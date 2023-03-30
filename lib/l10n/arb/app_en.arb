@@ -1,0 +1,6 @@
+{
+  "homePage": "Home",
+  "@homePage": {
+    "description": "Navagation bar description"
+  }
+}
