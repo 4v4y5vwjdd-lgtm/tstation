@@ -1,0 +1,34 @@
+import 'package:flutter/material.dart';
+
+class AppColor {
+  static const Color primary = Color(0xff00affa);
+  static const Color secondary = Color(0xffffe430);
+
+  static const Color hint = Color.fromARGB(255, 100, 100, 100);
+  static const Color disabled = Colors.grey;
+  static final Color url = Colors.blueAccent.shade700;
+
+  static const Color success = Color(0xFF14A44D);
+  static const Color warning = Color(0xFFE4A11B);
+  static const Color error = Color(0xFFDC4C64);
+
+  static final MaterialColor theme =
+      MaterialColor(AppColor.primary.value, const <int, Color>{
+    50: Color(0xFFE0F5FE),
+    100: Color(0xFFB3E7FE),
+    200: Color(0xFF80D7FD),
+    300: Color(0xFF4DC7FC),
+    400: Color(0xFF26BBFB),
+    500: AppColor.primary,
+    600: Color(0xFF00A8F9),
+    700: Color(0xFF009FF9),
+    800: Color(0xFF0096F8),
+    900: Color(0xFF0086F6),
+  });
+}
+
+const Locale defaultLocale = Locale('zh', 'tw');
+// const String defaultCtryCode = '86';
+// const String defaultCtryIso = 'CN';
+const String defaultCtryCode = '852';
+const String defaultCtryIso = 'HK';
