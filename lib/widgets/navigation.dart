@@ -1,10 +1,10 @@
-import 'package:deal/config/definition.dart';
-import 'package:deal/widgets/side_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
-import '../screens/profile.dart';
 import '../config/definition.dart' as def;
+import '../config/definition.dart';
+import '../screens/profile.dart';
+import '../widgets/side_menu.dart';
 
 GetIt getIt = GetIt.instance;
 
@@ -34,15 +34,14 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         backgroundColor: Colors.white,
         leading: Padding(
           padding: const EdgeInsets.all(8.0),
-          child:
-              Image.network('https://2022.udealideal.com/images/icon_100.png'),
+          child: Image.asset('assets/images/icon.png'),
         ),
         title: TextField(
           decoration: InputDecoration(
             hintText: 'Search...',
-            border: OutlineInputBorder(),
+            border: const OutlineInputBorder(),
             suffixIcon: IconButton(
-              icon: Icon(Icons.search),
+              icon: const Icon(Icons.search),
               onPressed: () {
                 // Perform the search query here
               },
@@ -78,9 +77,10 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
   void _onItemClick(int index) {
     setState(() {
-      _currentIndex = index;
       if (widget.pages[index] is UserProfile) {
         Navigator.pushNamed(context, '/login');
+      } else {
+        _currentIndex = index;
       }
     });
   }

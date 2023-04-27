@@ -15,6 +15,8 @@ mixin InputDecorationMixin {
   InputBorder? get focusedErrorBorder => const UnderlineInputBorder(
         borderSide: BorderSide(color: def.AppColor.error, width: 1.5),
       );
+  FloatingLabelBehavior? get floatingLabelBehavior =>
+      FloatingLabelBehavior.never;
 }
 
 class DealtInputDecoration = InputDecoration with InputDecorationMixin;

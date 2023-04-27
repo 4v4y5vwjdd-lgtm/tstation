@@ -1,17 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:get_it/get_it.dart';
 
-import 'package:deal/config/routes.dart';
-import 'package:deal/config/definition.dart' as def;
-import 'package:deal/widgets/bottom_nav_bar.dart';
-
+import 'config/routes.dart';
+import 'config/definition.dart' as def;
 import 'l10n/l10n.dart';
 import 'models/user.dart';
+import 'services/local_storage.dart';
+import 'utils/network.dart' as netutils;
+import 'utils/toast.dart' as toast;
+import 'widgets/navigation.dart';
 
 GetIt getIt = GetIt.instance;
 
-void main() {
-  getIt.registerSingleton<User>(User());
+Future<void> main() async {
+  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+
+  await dotenv.load(fileName: ".env");
+  getIt.registerSingleton<LocalStorage>(LocalStorage());
+  getIt.registerSingleton<User>(await User.fromLocal());
+
+  FlutterNativeSplash.remove(); // close the splash screen
   runApp(const DealApp());
 }
 
@@ -35,6 +47,9 @@ class _DealAppState extends State<DealApp> {
 
   @override
   Widget build(BuildContext context) {
+    netutils.isOnline().then((isOnline) =>
+        {if (!isOnline) toast.alert("未連接網路", length: Toast.LENGTH_LONG)});
+
     return MaterialApp(
       title: 'UdealIdeal',
       locale: _locale,

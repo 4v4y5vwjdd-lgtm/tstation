@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class AppColor {
   static const Color primary = Color(0xff00affa);
@@ -27,8 +28,11 @@ class AppColor {
   });
 }
 
-const Locale defaultLocale = Locale('zh', 'tw');
-// const String defaultCtryCode = '86';
-// const String defaultCtryIso = 'CN';
+const Locale defaultLocale = Locale('zh', 'hk');
 const String defaultCtryCode = '852';
 const String defaultCtryIso = 'HK';
+
+/// host name of the API server
+String appHost = dotenv.env['ENV'] == "production"
+    ? dotenv.env['APP_HOST']!
+    : dotenv.env['APP_DEV_HOST']!;

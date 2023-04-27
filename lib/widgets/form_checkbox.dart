@@ -1,7 +1,9 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:deal/config/definition.dart' as def;
 
+/// A `FormField` with validation error text
+///
+/// reference: https://stackoverflow.com/a/57897318
 class CheckboxFormField extends FormField<bool> {
   CheckboxFormField({
     super.key,
@@ -26,7 +28,7 @@ class CheckboxFormField extends FormField<bool> {
                 subtitle: state.hasError
                     ? Builder(
                         builder: (BuildContext context) => Text(
-                          state.errorText ?? "Errorfff",
+                          state.errorText ?? "Invalid",
                           style: const TextStyle(color: def.AppColor.error),
                         ),
                       )
