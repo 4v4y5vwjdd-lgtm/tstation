@@ -16,11 +16,11 @@ class AuthenticationScreen extends StatefulWidget {
 }
 
 class _AuthenticationScreenState extends State<AuthenticationScreen> {
-  final _formKey = GlobalKey<FormState>();
   PhoneNumber _phoneNumber = PhoneNumber(
-      countryISOCode: def.defaultCtryIso,
-      countryCode: '+${def.defaultCtryCode}',
-      number: '');
+    countryISOCode: def.defaultCtryIso,
+    countryCode: '+${def.defaultCtryCode}',
+    number: '',
+  );
 
   late TextEditingController _phoneController;
 
@@ -68,63 +68,60 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                   style: Theme.of(context).textTheme.headlineLarge,
                 ),
                 Center(
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: IntlPhoneField(
-                            autofocus: true,
-                            controller: _phoneController,
-                            initialCountryCode: def.defaultCtryIso,
-                            decoration: const DealtInputDecoration(
-                              label: Text('電話號碼'),
-                            ),
-                            onChanged: (phone) => _phoneNumber = phone,
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: IntlPhoneField(
+                          autofocus: true,
+                          controller: _phoneController,
+                          initialCountryCode: def.defaultCtryIso,
+                          decoration: const DealtInputDecoration(
+                            label: Text('電話號碼'),
                           ),
+                          onChanged: (phone) => _phoneNumber = phone,
                         ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.all(8.0),
-                                child: ElevatedButton(
-                                  onPressed: () {
-                                    Navigator.push(
-                                        context,
-                                        MaterialPageRoute<void>(
-                                          builder: (BuildContext context) =>
-                                              LoginScreen(
-                                                  phoneNumber: _phoneNumber),
-                                        ));
-                                  },
-                                  child: const WhiteText('登入'),
-                                ),
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: Container(
+                              padding: const EdgeInsets.all(8.0),
+                              child: ElevatedButton(
+                                onPressed: () {
+                                  Navigator.push(
+                                      context,
+                                      MaterialPageRoute<void>(
+                                        builder: (BuildContext context) =>
+                                            LoginScreen(
+                                                phoneNumber: _phoneNumber),
+                                      ));
+                                },
+                                child: const WhiteText('登入'),
                               ),
                             ),
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.all(8.0),
-                                child: ElevatedButton(
-                                  onPressed: () => {
-                                    Navigator.push(
-                                        context,
-                                        MaterialPageRoute<void>(
-                                          builder: (BuildContext context) =>
-                                              RegisterScreen(
-                                                  phoneNumber: _phoneNumber),
-                                        )),
-                                  },
-                                  child: const WhiteText('注冊'),
-                                ),
+                          ),
+                          Expanded(
+                            child: Container(
+                              padding: const EdgeInsets.all(8.0),
+                              child: ElevatedButton(
+                                onPressed: () => {
+                                  Navigator.push(
+                                      context,
+                                      MaterialPageRoute<void>(
+                                        builder: (BuildContext context) =>
+                                            RegisterScreen(
+                                                phoneNumber: _phoneNumber),
+                                      )),
+                                },
+                                child: const WhiteText('注冊'),
                               ),
                             ),
-                          ],
-                        )
-                      ],
-                    ),
+                          ),
+                        ],
+                      )
+                    ],
                   ),
                 ),
                 const SizedBox(

@@ -68,7 +68,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () => print(''),
+            onPressed: () => null, // TODO: 幫助 onpress
             child: const Text('幫助', style: TextStyle(color: Colors.grey)),
           )
         ],
@@ -143,7 +143,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       },
                                     );
 
-                                    if (!res['success']) {
+                                    if (!res.success) {
                                       toast.alert('請檢查電話是否以輸入正確');
                                     } else {
                                       startTimerCb();
@@ -166,27 +166,27 @@ class _LoginScreenState extends State<LoginScreen> {
                       minimumSize: const Size.fromHeight(45),
                     ),
                     onPressed: () async {
-                      if (_formKey.currentState!.validate()) {
-                        var credential = _loginMode == _LoginMode.password
-                            ? {'password': _passwdController.text}
-                            : {'otp': _otpController.text};
-                        var res = await Api().post(
-                          path: '/api/auth/login',
-                          payload: {
-                            'phone': {
-                              'country': _phoneNumber.countryCode
-                                  .replaceAll(RegExp(r'\D'), ''),
-                              'number': _phoneNumber.number,
-                            },
-                            ...credential,
-                          },
-                        );
+                      if (!_formKey.currentState!.validate()) return;
 
-                        if (!res['success']) {
-                          toast.alert(res['message']);
-                        } else {
-                          getIt.get<User>().login(token: res['data']['token']);
-                        }
+                      var credential = _loginMode == _LoginMode.password
+                          ? {'password': _passwdController.text}
+                          : {'otp': _otpController.text};
+                      var res = await Api().post(
+                        path: '/api/auth/login',
+                        payload: {
+                          'phone': {
+                            'country': _phoneNumber.countryCode
+                                .replaceAll(RegExp(r'\D'), ''),
+                            'number': _phoneNumber.number,
+                          },
+                          ...credential,
+                        },
+                      );
+
+                      if (!res.success) {
+                        toast.alert(res.message);
+                      } else {
+                        getIt.get<User>().login(token: res.data!['token']);
                       }
                     },
                     child: const WhiteText('登入'),

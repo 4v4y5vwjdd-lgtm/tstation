@@ -23,6 +23,8 @@ Future<void> main() async {
   getIt.registerSingleton<LocalStorage>(LocalStorage());
   getIt.registerSingleton<User>(await User.fromLocal());
 
+  getIt<User>().logout();
+
   FlutterNativeSplash.remove(); // close the splash screen
   runApp(const DealApp());
 }

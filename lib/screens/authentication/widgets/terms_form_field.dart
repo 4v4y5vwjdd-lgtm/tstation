@@ -33,7 +33,7 @@ class TermsCheckboxFormField extends StatelessWidget {
                           path: 'headers/'),
                       mode: url_launch.LaunchMode.inAppWebView,
                     )) {
-                      // TODO: handle error
+                      // TODO: handle open failure
                       return;
                     }
                   })

@@ -20,13 +20,13 @@ class Api {
 
   /// The default header for making requests to backend
   Map<String, String> get defaultHeaders => {
-        'Accept': 'application/json, application/x-www-form-urlencoded',
+        'Accept': 'application/json',
         'Access-Control-Allow-Origin': '*',
         'Authorization': 'Bearer ${user.token}',
         'Content-type': 'application/json',
       };
 
-  Future<Map<String, dynamic>> get({
+  Future<ApiResponse> get({
     required String path,
     Map<String, String>? headers,
     Map<String, dynamic>? queries,
@@ -35,7 +35,7 @@ class Api {
         method: 'get', path: path, headers: headers, queries: queries);
   }
 
-  Future<Map<String, dynamic>> post({
+  Future<ApiResponse> post({
     required String path,
     Map<String, String>? headers,
     Map<String, dynamic>? queries,
@@ -49,7 +49,7 @@ class Api {
         payload: payload);
   }
 
-  Future<Map<String, dynamic>> put({
+  Future<ApiResponse> put({
     required String path,
     Map<String, String>? headers,
     Map<String, dynamic>? queries,
@@ -63,7 +63,7 @@ class Api {
         payload: payload);
   }
 
-  Future<Map<String, dynamic>> delete({
+  Future<ApiResponse> delete({
     required String path,
     Map<String, String>? headers,
     Map<String, dynamic>? queries,
@@ -83,7 +83,7 @@ class Api {
   /// For more fine-grained control over the request, use [requests] or  [http] module instead.
   ///
   /// Supported [method]: `get`, `post`, `put`, `delete`
-  Future<Map<String, dynamic>> request({
+  Future<ApiResponse> request({
     required String method,
     required String path,
     Map<String, String>? headers,
@@ -131,29 +131,72 @@ class Api {
     return _decodeResponse(await res);
   }
 
-  Map<String, dynamic> _decodeResponse(http.Response res) {
-    Map<String, dynamic> details = {
-      'responseDetails': {
-        'status': res.statusCode,
-        'contentLength': res.contentLength,
-        'headers': res.headers,
-      }
-    };
-
-    switch (res.contentType) {
-      case 'application/json':
-        return {
-          ...res.json() as Map<String, dynamic>,
-          ...details,
-        };
-      case 'application/x-www-form-urlencoded':
-        res.url;
-        return {
-          ...Uri.splitQueryString(res.content()),
-          ...details,
-        };
+  ApiResponse _decodeResponse(http.Response res) {
+    if (res.contentType != null &&
+        res.contentType!.contains('application/json')) {
+      return ApiResponse.fromJson(
+        res.json() as Map<String, dynamic>,
+        ApiResponseDetails.fromResponse(res),
+      );
     }
+
     throw UnsupportedError(
-        'Unsupported response content type \'${res.contentType}\' with request: ${res.request}');
+        'Unsupported response content type \'${res.contentType}\' with the request: ${res.request}');
+  }
+}
+
+class ApiResponse {
+  late bool success;
+  late String message;
+  Map<String, dynamic>? data = {};
+  late ApiResponseDetails responseDetails;
+
+  ApiResponse({
+    required this.success,
+    required this.message,
+    this.data,
+    required this.responseDetails,
+  });
+
+  ApiResponse.fromJson(Map<String, dynamic> json, ApiResponseDetails details) {
+    success = json['success'];
+    message = json['message'];
+    data = json['data'];
+    responseDetails = details;
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'success': success,
+      'message': message,
+      'data': json.encode(data),
+      'responseDetails': responseDetails.toJson()
+    };
+  }
+}
+
+class ApiResponseDetails {
+  late int status;
+  int? contentLength;
+  late Map<String, String> headers;
+
+  ApiResponseDetails({
+    required this.status,
+    this.contentLength,
+    required this.headers,
+  });
+
+  ApiResponseDetails.fromResponse(http.Response res) {
+    status = res.statusCode;
+    contentLength = res.contentLength;
+    headers = res.headers;
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'status': status,
+      'contentLength': contentLength,
+      'headers': headers
+    };
   }
 }

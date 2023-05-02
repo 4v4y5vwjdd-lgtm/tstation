@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
 import '../config/definition.dart' as def;
-import '../config/definition.dart';
-import '../screens/profile.dart';
+import '../models/user.dart';
+import '../screens/user_profile/profile.dart';
 import '../widgets/side_menu.dart';
 
 GetIt getIt = GetIt.instance;
@@ -57,8 +57,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       body: widget.pages[_currentIndex],
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
-        selectedItemColor: AppColor.primary,
-        unselectedItemColor: AppColor.disabled,
+        selectedItemColor: def.AppColor.primary,
+        unselectedItemColor: def.AppColor.disabled,
         showSelectedLabels: true,
         showUnselectedLabels: true,
         items: const <BottomNavigationBarItem>[
@@ -76,12 +76,12 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   }
 
   void _onItemClick(int index) {
-    setState(() {
-      if (widget.pages[index] is UserProfile) {
-        Navigator.pushNamed(context, '/login');
-      } else {
+    if (!getIt<User>().isLoggedIn && widget.pages[index] is UserProfile) {
+      Navigator.pushNamed(context, '/login');
+    } else {
+      setState(() {
         _currentIndex = index;
-      }
-    });
+      });
+    }
   }
 }
