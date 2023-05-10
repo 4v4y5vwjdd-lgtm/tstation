@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
-import './widgets/otp_text_form_field.dart';
-import './widgets/terms_form_field.dart';
+import '../../config/definition.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
-import '../../utils/toast.dart' as toast;
 import '../../styles/input_decoration.dart';
 import '../../styles/text.dart';
+import '../../utils/toast.dart' as toast;
+import './widgets/otp_text_form_field.dart';
+import './widgets/terms_form_field.dart';
 
 GetIt getIt = GetIt.instance;
 
@@ -60,11 +62,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
           )
         ],
       ),
-      body: Container(
-        padding: const EdgeInsets.all(30.0),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.vertical,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.vertical,
+          child: Padding(
+            padding: const EdgeInsets.all(12.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -86,6 +88,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               label: Text('電話號碼'),
                             ),
                             onChanged: (phone) => _phoneNumber = phone,
+                            countries: AppLocalization.supportCtryCodes,
                           ),
                         ),
                         Padding(

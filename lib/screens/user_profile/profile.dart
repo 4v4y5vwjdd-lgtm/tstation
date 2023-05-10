@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:get_it/get_it.dart';
 
-import 'widgets/avatar_clipper.dart';
-import 'widgets/sataus_button.dart';
+import 'package:deal/screens/order/create.dart';
 import '../../models/user.dart';
+import '../../widgets/icon_text_button.dart';
+import 'widgets/avatar_clipper.dart';
 
 GetIt getIt = GetIt.instance;
 
@@ -48,7 +49,10 @@ class UserProfile extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 ElevatedButton.icon(
-                    onPressed: () => '',
+                    onPressed: () {
+                      Navigator.of(context).push(MaterialPageRoute(
+                          builder: (context) => const CreateOrderScreen()));
+                    },
                     icon: const Icon(Icons.abc),
                     label: Text("Create")),
                 ElevatedButton.icon(
@@ -68,36 +72,51 @@ class UserProfile extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text('Create'),
-                    TextButton(onPressed: () => '', child: Text('全部記錄'))
+                    TextButton(onPressed: () {}, child: Text('全部記錄'))
                   ],
                 ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    StatusFilterButton(
+                    IconTextButton(
                       onPress: () => '',
-                      image: AssetImage("assets/images/btn/applying.png"),
-                      text: '待刊登',
+                      image: Image.asset("assets/images/btn/applying.png"),
+                      text: const Text(
+                        '待刊登',
+                        style: TextStyle(color: Colors.black54),
+                      ),
                     ),
-                    StatusFilterButton(
+                    IconTextButton(
                       onPress: () => '',
-                      image: AssetImage("assets/images/btn/apply.png"),
-                      text: '待申請',
+                      image: Image.asset("assets/images/btn/apply.png"),
+                      text: const Text(
+                        '待申請',
+                        style: TextStyle(color: Colors.black54),
+                      ),
                     ),
-                    StatusFilterButton(
+                    IconTextButton(
                       onPress: () => '',
-                      image: AssetImage("assets/images/btn/complete.png"),
-                      text: '待完成',
+                      image: Image.asset("assets/images/btn/complete.png"),
+                      text: const Text(
+                        '待完成',
+                        style: TextStyle(color: Colors.black54),
+                      ),
                     ),
-                    StatusFilterButton(
+                    IconTextButton(
                       onPress: () => '',
-                      image: AssetImage("assets/images/btn/comment.png"),
-                      text: '待評價',
+                      image: Image.asset("assets/images/btn/comment.png"),
+                      text: const Text(
+                        '待評價',
+                        style: TextStyle(color: Colors.black54),
+                      ),
                     ),
-                    StatusFilterButton(
+                    IconTextButton(
                       onPress: () => '',
-                      // image: AssetImage("assets/images/btn/reply.png"),
-                      text: '待回應',
+                      image: Image.asset("assets/images/btn/reply.png"),
+                      text: const Text(
+                        '待回應',
+                        style: TextStyle(color: Colors.black54),
+                      ),
                     ),
                   ],
                 ),

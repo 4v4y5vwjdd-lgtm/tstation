@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:deal/config/definition.dart' as def;
+
+import 'package:deal/config/definition.dart';
 
 /// A `FormField` with validation error text
 ///
@@ -29,7 +30,7 @@ class CheckboxFormField extends FormField<bool> {
                     ? Builder(
                         builder: (BuildContext context) => Text(
                           state.errorText ?? "Invalid",
-                          style: const TextStyle(color: def.AppColor.error),
+                          style: const TextStyle(color: AppColor.error),
                         ),
                       )
                     : null,

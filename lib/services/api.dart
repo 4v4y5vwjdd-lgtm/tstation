@@ -4,13 +4,13 @@ import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:requests/requests.dart';
 
-import '../../config/definition.dart' as def;
+import '../../config/definition.dart';
 import '../../utils/network.dart' as netutils;
 import '../models/user.dart';
 
 class Api {
   User user = GetIt.instance<User>();
-  String host = def.appHost;
+  String host = AppConnectivity.appHost;
 
   String pathPrefix;
 

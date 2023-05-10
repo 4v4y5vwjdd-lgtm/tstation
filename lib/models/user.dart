@@ -3,17 +3,16 @@ import 'package:get_it/get_it.dart';
 import '../services/local_storage.dart';
 
 class User {
-  bool _loggedIn = false;
-  final _storage = GetIt.instance<LocalStorage>();
-
-  String? _token;
-
   String? get token => _token;
   bool get isLoggedIn => _loggedIn;
 
+  bool _loggedIn = false;
+  final _storage = GetIt.instance<LocalStorage>();
+  String? _token;
+
   User._({String? token}) {
     _token = token;
-    _loggedIn = _token == null;
+    _loggedIn = _token != null && _token != '';
   }
 
   /// Create user with the access token read from local storage/shared preference.

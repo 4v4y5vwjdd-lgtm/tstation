@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../screens/home.dart';
 import '../screens/authentication/authentication.dart';
+import '../screens/home/home.dart';
 
 Map<String, WidgetBuilder> routes = {
   '/index': (context) => const HomeScreen(),

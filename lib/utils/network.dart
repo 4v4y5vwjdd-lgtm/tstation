@@ -1,8 +1,9 @@
 import 'package:flutter/services.dart';
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-import '../../config/definition.dart' as def;
+import '../../config/definition.dart';
 
 /// Checks whether the device is connected to the internet
 Future<bool> isOnline() async {
@@ -23,7 +24,7 @@ Uri buildAppUri({
 }) {
   return Uri(
       scheme: 'https',
-      host: def.appHost,
+      host: AppConnectivity.appHost,
       path: path,
       queryParameters: queryParameters,
       fragment: fragment);

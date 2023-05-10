@@ -1,12 +1,13 @@
-import 'package:deal/screens/authentication/register.dart';
 import 'package:flutter/material.dart';
+
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
-import './login.dart';
-import '../../config/definition.dart' as def;
+import 'package:deal/screens/authentication/register.dart';
+import '../../config/definition.dart';
 import '../../styles/input_decoration.dart';
 import '../../styles/text.dart';
+import './login.dart';
 
 class AuthenticationScreen extends StatefulWidget {
   const AuthenticationScreen({super.key});
@@ -17,8 +18,8 @@ class AuthenticationScreen extends StatefulWidget {
 
 class _AuthenticationScreenState extends State<AuthenticationScreen> {
   PhoneNumber _phoneNumber = PhoneNumber(
-    countryISOCode: def.defaultCtryIso,
-    countryCode: '+${def.defaultCtryCode}',
+    countryISOCode: AppLocalization.defaultCtryIso,
+    countryCode: '+${AppLocalization.defaultCtryCode}',
     number: '',
   );
 
@@ -75,11 +76,11 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                         child: IntlPhoneField(
                           autofocus: true,
                           controller: _phoneController,
-                          initialCountryCode: def.defaultCtryIso,
-                          decoration: const DealtInputDecoration(
-                            label: Text('電話號碼'),
-                          ),
+                          initialCountryCode: AppLocalization.defaultCtryIso,
+                          decoration:
+                              const DealtInputDecoration(label: Text('電話號碼')),
                           onChanged: (phone) => _phoneNumber = phone,
+                          countries: AppLocalization.supportCtryCodes,
                         ),
                       ),
                       Row(

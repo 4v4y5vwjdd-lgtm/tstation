@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../config/definition.dart' as def;
+import '../config/definition.dart';
 
 mixin WhiteTextMixin {
   TextStyle? get style => const TextStyle(color: Colors.white);
@@ -11,7 +11,7 @@ mixin GreyTextMixin {
 }
 
 mixin HintTextMixin {
-  TextStyle? get style => const TextStyle(color: def.AppColor.hint);
+  TextStyle? get style => const TextStyle(color: AppColor.hint);
 }
 
 class WhiteText = Text with WhiteTextMixin;

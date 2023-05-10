@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../config/definition.dart' as def;
+import '../../../config/definition.dart';
 import '../../../styles/input_decoration.dart';
 
 /// A `TextFormField` with a button to request a OTP
@@ -10,7 +10,7 @@ class OtpTextInputField extends StatefulWidget {
   /// A callback function that will be invoked when user press the request OTP button.
   ///
   /// A [startTimerCb] callback function will be passed in as a parameter.
-  /// Invoke when the 'retry timer' should start.
+  /// Invoke it when the 'retry timer' should start.
   final Function(VoidCallback startTimerCb) onRequestOtp;
 
   /// Time window between each OTP request.
@@ -43,7 +43,7 @@ class _OtpTextInputFieldState extends State<OtpTextInputField> {
     super.dispose();
   }
 
-  /// Starts the 'retry timer' count down
+  /// Starts the "retry timer" count down
   void _startTimer() {
     _timer = Timer.periodic(
       const Duration(seconds: 1),
@@ -75,7 +75,7 @@ class _OtpTextInputFieldState extends State<OtpTextInputField> {
           child: _isTimerActivated()
               ? Text(
                   '發送驗證碼（${widget.retryTime - _timer!.tick}）',
-                  style: const TextStyle(color: def.AppColor.disabled),
+                  style: const TextStyle(color: AppColor.disabled),
                 )
               : Text('發送驗證碼'),
         ),

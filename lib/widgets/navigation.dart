@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 
-import '../config/definition.dart' as def;
+import '../../screens/home/home.dart';
+import '../config/definition.dart';
 import '../models/user.dart';
 import '../screens/user_profile/profile.dart';
 import '../widgets/side_menu.dart';
@@ -10,7 +12,7 @@ GetIt getIt = GetIt.instance;
 
 class DealAppLayout extends StatefulWidget {
   final List<Widget> pages = [
-    Placeholder(color: Colors.black),
+    HomeScreen(),
     Placeholder(color: Colors.yellow),
     Placeholder(color: Colors.red),
     Placeholder(color: Colors.blue),
@@ -57,8 +59,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       body: widget.pages[_currentIndex],
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
-        selectedItemColor: def.AppColor.primary,
-        unselectedItemColor: def.AppColor.disabled,
+        selectedItemColor: AppColor.primary,
+        unselectedItemColor: AppColor.disabled,
         showSelectedLabels: true,
         showUnselectedLabels: true,
         items: const <BottomNavigationBarItem>[

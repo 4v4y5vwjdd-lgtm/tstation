@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
+/// Color scheme of the Application
 class AppColor {
   static const Color primary = Color(0xff00affa);
   static const Color secondary = Color(0xffffe430);
@@ -28,11 +30,18 @@ class AppColor {
   });
 }
 
-const Locale defaultLocale = Locale('zh', 'hk');
-const String defaultCtryCode = '852';
-const String defaultCtryIso = 'HK';
+class AppLocalization {
+  static const Locale defaultLocale = Locale('zh', 'hk');
 
-/// host name of the API server
-String appHost = dotenv.env['ENV'] == "production"
-    ? dotenv.env['APP_HOST']!
-    : dotenv.env['APP_DEV_HOST']!;
+  /// Allowed contry code options for phone input fields
+  static const List<String> supportCtryCodes = ['CN', 'HK'];
+  static const String defaultCtryCode = '852';
+  static const String defaultCtryIso = 'HK';
+}
+
+class AppConnectivity {
+  /// URL `host name` of the API server
+  static String appHost = dotenv.env['ENV'] == "production"
+      ? dotenv.env['APP_HOST']!
+      : dotenv.env['APP_DEV_HOST']!;
+}

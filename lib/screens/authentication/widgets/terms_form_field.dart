@@ -1,8 +1,9 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+
 import 'package:url_launcher/url_launcher.dart' as url_launch;
 
-import '../../../config/definition.dart' as def;
+import '../../../config/definition.dart';
 import '../../../widgets/form_checkbox.dart';
 
 class TermsCheckboxFormField extends StatelessWidget {
@@ -21,7 +22,7 @@ class TermsCheckboxFormField extends StatelessWidget {
               text: '我已閱讀並同意',
             ),
             TextSpan(
-                style: TextStyle(color: def.AppColor.url),
+                style: TextStyle(color: AppColor.url),
                 text: '【條款】',
                 recognizer: TapGestureRecognizer()
                   ..onTap = () async {
