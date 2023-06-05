@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
-
 import 'package:get_it/get_it.dart';
 
-import 'package:deal/screens/order/create.dart';
-import '../../models/user.dart';
 import '../../widgets/icon_text_button.dart';
-import 'widgets/avatar_clipper.dart';
+import '../order/create_screen.dart';
 
 GetIt getIt = GetIt.instance;
 
-class UserProfile extends StatelessWidget {
-  const UserProfile({super.key});
+class UserProfileScreen extends StatelessWidget {
+  const UserProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +48,7 @@ class UserProfile extends StatelessWidget {
                 ElevatedButton.icon(
                     onPressed: () {
                       Navigator.of(context).push(MaterialPageRoute(
-                          builder: (context) => const CreateOrderScreen()));
+                          builder: (context) => CreateOrderScreen()));
                     },
                     icon: const Icon(Icons.abc),
                     label: Text("Create")),

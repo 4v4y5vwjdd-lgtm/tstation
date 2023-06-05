@@ -1,6 +1,5 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-
 import 'package:url_launcher/url_launcher.dart' as url_launch;
 
 import '../../../config/definition.dart';
@@ -42,7 +41,7 @@ class TermsCheckboxFormField extends StatelessWidget {
         ),
       ),
       validator: (value) {
-        if (!(value ?? false)) return "需同意條款才能繼續";
+        return value! ? null : '需同意條款才能繼續';
       },
     );
   }

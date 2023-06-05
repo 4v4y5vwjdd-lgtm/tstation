@@ -1,4 +1,8 @@
 {
+    "dartImport.fixOnSave": true,
+    "dartImport.showInfoMessages": false,
+    // "dartimportsorter.leaveEmptyLinesBetweenGroups": true,
+    // "dartimportsorter.sortOnSave": true,
     "todo-tree.general.tags": ["TODO","DEBUG","BUG","NOTE"],
     "todo-tree.regex.regex": "(//|#|\\{\\{--|<!--|;|/?\\*|^|^[ \\t]*(-|\\d+.))\\s*($TAGS)",
     "todo-tree.highlights.defaultHighlight": {

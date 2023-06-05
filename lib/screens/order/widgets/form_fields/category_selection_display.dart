@@ -1,0 +1,62 @@
+import 'package:flutter/material.dart';
+
+import '../../../../config/definition.dart';
+import '../../models/category_option.dart';
+
+class CategorySelectionDisplay extends StatelessWidget {
+  const CategorySelectionDisplay({
+    super.key,
+    this.width,
+    this.height,
+    this.deletable = true,
+    this.onDeleted,
+    required this.option,
+    required this.child,
+  });
+
+  final double? width;
+  final double? height;
+  final bool deletable;
+  final void Function(CategorySelectionDisplay box)? onDeleted;
+  final CategoryOption option;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: <Widget>[
+        Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            shape: BoxShape.rectangle,
+            border: Border.all(
+              color: AppColor.primary,
+              width: 1.0,
+            ),
+            borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+          ),
+          child: child,
+        ),
+        if (deletable)
+          Positioned(
+            top: -14.0,
+            right: -22.0,
+            child: ElevatedButton(
+              onPressed: () => onDeleted?.call(this),
+              style: ElevatedButton.styleFrom(
+                elevation: 5,
+                backgroundColor: Colors.transparent,
+                shadowColor: Colors.transparent.withOpacity(0.1),
+                shape: const CircleBorder(),
+              ),
+              child: const Icon(
+                Icons.cancel_outlined,
+                color: Colors.grey,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}

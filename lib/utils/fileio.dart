@@ -1,21 +1,23 @@
-import 'package:image_picker/image_picker.dart';
+import 'dart:io';
 
-Future<List<XFile?>> getImageGallery(bool multiple) async {
-  if (multiple) {
-    return await ImagePicker().pickMultiImage();
-  } else {
-    return [await ImagePicker().pickImage(source: ImageSource.gallery)];
-  }
+import 'package:images_picker/images_picker.dart';
+
+Future<List<File>?> getImageGallery({int count = 1}) {
+  return ImagesPicker.pick(count: count, pickType: PickType.image)
+      .then((images) => images?.map((e) => File(e.path)).toList());
 }
 
-Future<XFile?> getVideoGallery() async {
-  return await ImagePicker().pickVideo(source: ImageSource.gallery);
+Future<List<File>?> getVideoGallery({int count = 1}) {
+  return ImagesPicker.pick(count: count, pickType: PickType.video)
+      .then((images) => images?.map((e) => File(e.path)).toList());
 }
 
-Future<XFile?> getImageCamera() async {
-  return await ImagePicker().pickImage(source: ImageSource.camera);
+Future<List<File>?> getImageCamera() {
+  return ImagesPicker.openCamera(pickType: PickType.image)
+      .then((images) => images?.map((e) => File(e.path)).toList());
 }
 
-Future<XFile?> getVideoCamera() async {
-  return await ImagePicker().pickVideo(source: ImageSource.camera);
+Future<List<File>?> getVideoCamera() {
+  return ImagesPicker.openCamera(pickType: PickType.video)
+      .then((images) => images?.map((e) => File(e.path)).toList());
 }

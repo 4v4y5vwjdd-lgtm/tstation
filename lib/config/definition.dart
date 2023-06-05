@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+
+import '../enums/supported_country.dart';
+import '../enums/supported_locale.dart';
 
 /// Color scheme of the Application
 class AppColor {
@@ -31,17 +33,13 @@ class AppColor {
 }
 
 class AppLocalization {
-  static const Locale defaultLocale = Locale('zh', 'hk');
-
-  /// Allowed contry code options for phone input fields
-  static const List<String> supportCtryCodes = ['CN', 'HK'];
-  static const String defaultCtryCode = '852';
-  static const String defaultCtryIso = 'HK';
+  static const SupportedLocale defaultLocale = SupportedLocale.zhHk;
+  static const SupportedCountry defaultCountry = SupportedCountry.hk;
 }
 
 class AppConnectivity {
   /// URL `host name` of the API server
-  static String appHost = dotenv.env['ENV'] == "production"
+  static String appHost = dotenv.env['ENV'] == 'production'
       ? dotenv.env['APP_HOST']!
       : dotenv.env['APP_DEV_HOST']!;
 }

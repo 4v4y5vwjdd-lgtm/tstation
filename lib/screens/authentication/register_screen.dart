@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
-
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
-import '../../config/definition.dart';
+import '../../enums/supported_country.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
 import '../../styles/input_decoration.dart';
 import '../../styles/text.dart';
 import '../../utils/toast.dart' as toast;
-import './widgets/otp_text_form_field.dart';
-import './widgets/terms_form_field.dart';
+import 'widgets/otp_text_form_field.dart';
+import 'widgets/terms_form_field.dart';
 
 GetIt getIt = GetIt.instance;
 
@@ -28,18 +27,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
 
   late PhoneNumber _phoneNumber;
-  late TextEditingController _otpController;
+  late final TextEditingController _otpController = TextEditingController();
 
   @override
   void initState() {
     _phoneNumber = widget.phoneNumber;
-    _otpController = TextEditingController();
     super.initState();
   }
 
   @override
   void dispose() {
-    _otpController.clear();
+    _otpController.dispose();
     super.dispose();
   }
 
@@ -88,7 +86,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               label: Text('電話號碼'),
                             ),
                             onChanged: (phone) => _phoneNumber = phone,
-                            countries: AppLocalization.supportCtryCodes,
+                            countries: SupportedCountry.codes(),
                           ),
                         ),
                         Padding(

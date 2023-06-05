@@ -5,26 +5,25 @@ import 'package:http/http.dart' as http;
 import 'package:requests/requests.dart';
 
 import '../../config/definition.dart';
-import '../../utils/network.dart' as netutils;
 import '../models/user.dart';
 
 class Api {
-  User user = GetIt.instance<User>();
-  String host = AppConnectivity.appHost;
-
-  String pathPrefix;
-
   Api({String? host, this.pathPrefix = ''}) {
     if (host != null) this.host = host;
   }
 
-  /// The default header for making requests to backend
+  /// Default header for making requests to the backend
   Map<String, String> get defaultHeaders => {
         'Accept': 'application/json',
         'Access-Control-Allow-Origin': '*',
         'Authorization': 'Bearer ${user.token}',
         'Content-type': 'application/json',
       };
+
+  final String pathPrefix;
+
+  User user = GetIt.instance<User>();
+  String host = AppConnectivity.appHost;
 
   Future<ApiResponse> get({
     required String path,
@@ -95,6 +94,7 @@ class Api {
 
     switch (method.toLowerCase()) {
       case 'get':
+        print(Uri.https(host, path, queries));
         res = http.get(
           Uri.https(host, path, queries),
           headers: headers ?? defaultHeaders,
@@ -146,11 +146,6 @@ class Api {
 }
 
 class ApiResponse {
-  late bool success;
-  late String message;
-  Map<String, dynamic>? data = {};
-  late ApiResponseDetails responseDetails;
-
   ApiResponse({
     required this.success,
     required this.message,
@@ -165,6 +160,11 @@ class ApiResponse {
     responseDetails = details;
   }
 
+  late bool success;
+  late String message;
+  Map<String, dynamic>? data = {};
+  late ApiResponseDetails responseDetails;
+
   Map<String, dynamic> toJson() {
     return {
       'success': success,
@@ -176,10 +176,6 @@ class ApiResponse {
 }
 
 class ApiResponseDetails {
-  late int status;
-  int? contentLength;
-  late Map<String, String> headers;
-
   ApiResponseDetails({
     required this.status,
     this.contentLength,
@@ -191,6 +187,10 @@ class ApiResponseDetails {
     contentLength = res.contentLength;
     headers = res.headers;
   }
+
+  late int status;
+  late int? contentLength;
+  late Map<String, String> headers;
 
   Map<String, dynamic> toJson() {
     return {

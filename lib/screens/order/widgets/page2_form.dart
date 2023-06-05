@@ -1,56 +1,70 @@
 import 'package:flutter/material.dart';
 
-import 'package:image_picker/image_picker.dart';
-
-import 'package:deal/widgets/image_source_dialog.dart';
-import '../../../screens/order/widgets/titled_form_field.dart';
 import '../../../styles/input_decoration.dart';
 import '../../../utils/validation.dart';
+import '../models/category_option.dart';
+import 'form_fields/category_form_field.dart';
+import 'form_fields/photo_form_field.dart';
+import 'titled_form_field.dart';
 
-class ContentForm extends StatefulWidget {
-  const ContentForm({super.key});
+class Page2Form extends StatefulWidget {
+  const Page2Form({
+    super.key,
+    required this.formKey,
+  });
+
+  final GlobalKey<FormState> formKey;
 
   @override
-  State<ContentForm> createState() => _ContentFormState();
+  State<Page2Form> createState() => _Page2FormState();
 }
 
-class _ContentFormState extends State<ContentForm> {
-  final _formKey = GlobalKey<FormState>();
-
+class _Page2FormState extends State<Page2Form> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _priceController = TextEditingController();
   final TextEditingController _contentController = TextEditingController();
-  List<XFile?> _selectedImages = [];
+  List<CategoryOption> _selectedCategories = [];
+  List<Image> _selectedImages = [];
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _priceController.dispose();
+    _contentController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Form(
-      key: _formKey,
+      key: widget.formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 標題
           TitledTextFormField.apad8(
-            title: Text('標題'),
-            child: TextFormField(
+            title: const Text('標題'),
+            field: TextFormField(
               controller: _titleController,
               decoration: const DealtInputDecoration(),
               onChanged: (String text) {
                 setState(() {});
               },
-              validator: (String? value) => value?.trim() == '' ? '必填' : null,
+              validator: (String? value) {
+                if (value == null || value.trim().length < 5) {
+                  return '最少5個字';
+                }
+                return null;
+              },
             ),
           ),
           // 標題
           TitledTextFormField.apad8(
-            title: Text('價錢（會扣除10%）'),
-            child: TextFormField(
+            title: const Text('價錢（會扣除10%）'),
+            field: TextFormField(
               controller: _priceController,
               keyboardType: TextInputType.number,
               decoration: const DealtInputDecoration(label: Text('港幣 HKD')),
-              onChanged: (String text) {
-                setState(() {});
-              },
               validator: (String? value) {
                 if (value == '') {
                   return '必填';
@@ -62,16 +76,16 @@ class _ContentFormState extends State<ContentForm> {
             ),
           ),
           TitledTextFormField.apad8(
-            title: Text('類別'),
-            child: TextFormField(
-              // controller: _passwdController,
-              decoration: const DealtInputDecoration(),
-              validator: (String? value) => null,
+            title: const Text('類別'),
+            field: CategoryFormField(
+              boxHeight: 56,
+              onChanged: (categories) => _selectedCategories = categories,
+              // validator: (val) => (val ?? []).isEmpty ? '最少選擇一個' : null,
             ),
           ),
           TitledTextFormField.apad8(
-            title: Text('內容'),
-            child: TextFormField(
+            title: const Text('內容'),
+            field: TextFormField(
               controller: _contentController,
               maxLines: null,
               keyboardType: TextInputType.multiline,
@@ -80,34 +94,20 @@ class _ContentFormState extends State<ContentForm> {
             ),
           ),
           TitledTextFormField.apad8(
-            title: Text('圖片'),
-            child: ElevatedButton(
-              onPressed: () async {
-                showDialog<String>(
-                  context: context,
-                  builder: (BuildContext context) {
-                    return ImageSourceDialog(
-                      onSelected: (files) {
-                        print(files);
-                        Navigator.of(context, rootNavigator: true).pop();
-                      },
-                      multipleImages: true,
-                    );
-                  },
-                );
-              },
-              child: Text('image'),
+            title: const Text('圖片'),
+            field: PhotoFormField(
+              boxWidth: 130,
+              boxHeight: 130,
+              onChanged: (images) => _selectedImages = images,
             ),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               ElevatedButton(
-                onPressed: () {
-                  if (!_formKey.currentState!.validate()) return;
-                },
+                onPressed: () => null,
                 style: TextButton.styleFrom(foregroundColor: Colors.black),
-                child: const Text('下一步'),
+                child: Text('下一步'),
               )
             ],
           )

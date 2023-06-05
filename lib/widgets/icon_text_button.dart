@@ -3,11 +3,6 @@ import 'package:flutter/material.dart';
 /// A two-row button composed with an icon and text.
 /// The first row is icon and the second row is text
 class IconTextButton extends StatelessWidget {
-  final VoidCallback onPress;
-  final Icon? icon;
-  final Image? image;
-  final Text text;
-
   /// [image] has higher presidency than [icon], if both [image] and [icon]
   /// is supplied, [image] will be displayed.
   ///
@@ -19,6 +14,11 @@ class IconTextButton extends StatelessWidget {
     this.image,
     required this.text,
   });
+
+  final VoidCallback onPress;
+  final Icon? icon;
+  final Image? image;
+  final Text text;
 
   @override
   Widget build(BuildContext context) {

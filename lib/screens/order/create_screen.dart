@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
-import 'package:deal/screens/order/widgets/content_form.dart';
-import '../../screens/order/widgets/titled_form_field.dart';
-import '../../styles/input_decoration.dart';
+import 'widgets/page1_form.dart';
 
 class CreateOrderScreen extends StatelessWidget {
-  const CreateOrderScreen({super.key});
+  CreateOrderScreen({super.key});
+
+  final p1FormKey = GlobalKey<FormState>();
+  final p2FormKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +22,6 @@ class CreateOrderScreen extends StatelessWidget {
         actions: [],
       ),
       body: SingleChildScrollView(
-        scrollDirection: Axis.vertical,
         child: Padding(
           padding: const EdgeInsets.all(12.0),
           child: Column(
@@ -30,7 +30,9 @@ class CreateOrderScreen extends StatelessWidget {
                 'CREATE',
                 style: Theme.of(context).textTheme.headlineLarge,
               ),
-              const ContentForm(),
+              Page1Form(
+                formKey: p1FormKey,
+              ),
             ],
           ),
         ),

@@ -1,7 +1,5 @@
-import 'package:flutter/services.dart';
-
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter/services.dart';
 
 import '../../config/definition.dart';
 

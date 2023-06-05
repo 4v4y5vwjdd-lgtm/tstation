@@ -1,27 +1,27 @@
 import 'package:flutter/material.dart';
 
 class TitledTextFormField extends StatelessWidget {
-  final Text title;
-  final Widget child;
-  final EdgeInsets padding;
-
   const TitledTextFormField(
       {super.key,
       required this.title,
       required this.padding,
-      required this.child});
+      required this.field});
 
   factory TitledTextFormField.apad8(
-      {required Text title, required Widget child}) {
+      {required Widget title, required Widget field}) {
     return TitledTextFormField(
-        title: title, padding: const EdgeInsets.all(8.0), child: child);
+        title: title, padding: const EdgeInsets.all(8.0), field: field);
   }
 
   factory TitledTextFormField.nopad(
-      {required Text title, required Widget child}) {
+      {required Widget title, required Widget field}) {
     return TitledTextFormField(
-        title: title, padding: const EdgeInsets.all(0.0), child: child);
+        title: title, padding: const EdgeInsets.all(0.0), field: field);
   }
+
+  final Widget title;
+  final Widget field;
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +29,7 @@ class TitledTextFormField extends StatelessWidget {
       padding: padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [title, child],
+        children: [title, field],
       ),
     );
   }

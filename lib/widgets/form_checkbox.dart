@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:deal/config/definition.dart';
+import '../config/definition.dart';
 
 /// A `FormField` with validation error text
 ///

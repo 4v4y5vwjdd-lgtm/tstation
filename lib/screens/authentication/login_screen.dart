@@ -4,14 +4,14 @@ import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
-import '../../config/definition.dart';
+import '../../enums/supported_country.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
 import '../../styles/input_decoration.dart';
 import '../../styles/text.dart';
 import '../../utils/toast.dart' as toast;
-import './widgets/otp_text_form_field.dart';
-import './widgets/terms_form_field.dart';
+import 'widgets/otp_text_form_field.dart';
+import 'widgets/terms_form_field.dart';
 
 GetIt getIt = GetIt.instance;
 
@@ -42,21 +42,19 @@ class _LoginScreenState extends State<LoginScreen> {
   _LoginMode _loginMode = _LoginMode.password;
 
   late PhoneNumber _phoneNumber;
-  late TextEditingController _passwdController;
-  late TextEditingController _otpController;
+  final TextEditingController _passwdController = TextEditingController();
+  final TextEditingController _otpController = TextEditingController();
 
   @override
   void initState() {
     _phoneNumber = widget.phoneNumber;
-    _passwdController = TextEditingController();
-    _otpController = TextEditingController();
     super.initState();
   }
 
   @override
   void dispose() {
-    _passwdController.clear();
-    _otpController.clear();
+    _passwdController.dispose();
+    _otpController.dispose();
     super.dispose();
   }
 
@@ -105,7 +103,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             label: Text('電話號碼'),
                           ),
                           onChanged: (phone) => _phoneNumber = phone,
-                          countries: AppLocalization.supportCtryCodes,
+                          countries: SupportedCountry.codes(),
                         ),
                       ),
                       // Password / OTP

@@ -7,6 +7,13 @@ import '../../../styles/input_decoration.dart';
 
 /// A `TextFormField` with a button to request a OTP
 class OtpTextInputField extends StatefulWidget {
+  const OtpTextInputField({
+    super.key,
+    required this.onRequestOtp,
+    this.controller,
+    this.retryTime = 30,
+  });
+
   /// A callback function that will be invoked when user press the request OTP button.
   ///
   /// A [startTimerCb] callback function will be passed in as a parameter.
@@ -17,25 +24,17 @@ class OtpTextInputField extends StatefulWidget {
   ///
   /// Set to 0 to disable the time restriction between each request.
   final int retryTime;
-
   final TextEditingController? controller;
-
-  const OtpTextInputField({
-    super.key,
-    required this.onRequestOtp,
-    this.controller,
-    this.retryTime = 30,
-  });
 
   @override
   State<OtpTextInputField> createState() => _OtpTextInputFieldState();
 }
 
 class _OtpTextInputFieldState extends State<OtpTextInputField> {
-  Timer? _timer;
-
   /// user OTP input
   String? get userInput => widget.controller?.text;
+
+  Timer? _timer;
 
   @override
   void dispose() {

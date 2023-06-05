@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
-import 'package:deal/screens/authentication/register.dart';
 import '../../config/definition.dart';
+import '../../enums/supported_country.dart';
 import '../../styles/input_decoration.dart';
 import '../../styles/text.dart';
-import './login.dart';
+import 'login_screen.dart';
+import 'register_screen.dart';
 
 class AuthenticationScreen extends StatefulWidget {
   const AuthenticationScreen({super.key});
@@ -18,22 +18,16 @@ class AuthenticationScreen extends StatefulWidget {
 
 class _AuthenticationScreenState extends State<AuthenticationScreen> {
   PhoneNumber _phoneNumber = PhoneNumber(
-    countryISOCode: AppLocalization.defaultCtryIso,
-    countryCode: '+${AppLocalization.defaultCtryCode}',
+    countryISOCode: AppLocalization.defaultCountry.isoCode,
+    countryCode: '+${AppLocalization.defaultCountry.phonePrefix}',
     number: '',
   );
 
-  late TextEditingController _phoneController;
-
-  @override
-  void initState() {
-    _phoneController = TextEditingController();
-    super.initState();
-  }
+  final TextEditingController _phoneController = TextEditingController();
 
   @override
   void dispose() {
-    _phoneController.clear();
+    _phoneController.dispose();
     super.dispose();
   }
 
@@ -76,11 +70,12 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                         child: IntlPhoneField(
                           autofocus: true,
                           controller: _phoneController,
-                          initialCountryCode: AppLocalization.defaultCtryIso,
+                          initialCountryCode:
+                              AppLocalization.defaultCountry.isoCode,
                           decoration:
                               const DealtInputDecoration(label: Text('電話號碼')),
                           onChanged: (phone) => _phoneNumber = phone,
-                          countries: AppLocalization.supportCtryCodes,
+                          countries: SupportedCountry.codes(),
                         ),
                       ),
                       Row(

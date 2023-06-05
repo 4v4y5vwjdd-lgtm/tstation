@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -10,6 +9,7 @@ import 'config/routes.dart';
 import 'l10n/l10n.dart';
 import 'models/user.dart';
 import 'services/local_storage.dart';
+import 'styles/scroll_behabior.dart';
 import 'utils/network.dart' as netutils;
 import 'utils/toast.dart' as toast;
 import 'widgets/navigation.dart';
@@ -44,7 +44,7 @@ class DealApp extends StatefulWidget {
 }
 
 class _DealAppState extends State<DealApp> {
-  Locale _locale = AppLocalization.defaultLocale;
+  Locale _locale = AppLocalization.defaultLocale.locale;
 
   void setLocale(Locale value) => setState(() => _locale = value);
 
@@ -63,6 +63,7 @@ class _DealAppState extends State<DealApp> {
       ),
       home: DealAppLayout(),
       routes: routes,
+      scrollBehavior: const CustomScrollBehavior(),
     );
   }
 }

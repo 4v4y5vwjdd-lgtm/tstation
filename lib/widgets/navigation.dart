@@ -1,25 +1,24 @@
 import 'package:flutter/material.dart';
-
 import 'package:get_it/get_it.dart';
 
-import '../../screens/home/home.dart';
 import '../config/definition.dart';
 import '../models/user.dart';
-import '../screens/user_profile/profile.dart';
+import '../screens/home/home_screen.dart';
+import '../screens/user_profile/profile_screen.dart';
 import '../widgets/side_menu.dart';
 
 GetIt getIt = GetIt.instance;
 
 class DealAppLayout extends StatefulWidget {
-  final List<Widget> pages = [
-    HomeScreen(),
-    Placeholder(color: Colors.yellow),
-    Placeholder(color: Colors.red),
-    Placeholder(color: Colors.blue),
-    UserProfile()
-  ];
-
   DealAppLayout({super.key});
+
+  final List<Widget> pages = [
+    const HomeScreen(),
+    const Placeholder(color: Colors.yellow),
+    const Placeholder(color: Colors.red),
+    const Placeholder(color: Colors.blue),
+    const UserProfileScreen()
+  ];
 
   @override
   State<DealAppLayout> createState() => _DealAppLayoutState();
@@ -52,7 +51,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         ),
         actions: [
           IconButton(
-              icon: Icon(Icons.more_horiz),
+              icon: const Icon(Icons.more_horiz),
               onPressed: () => Scaffold.of(context).openDrawer())
         ],
       ),
@@ -78,7 +77,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   }
 
   void _onItemClick(int index) {
-    if (!getIt<User>().isLoggedIn && widget.pages[index] is UserProfile) {
+    if (!getIt<User>().isLoggedIn && widget.pages[index] is UserProfileScreen) {
       Navigator.pushNamed(context, '/login');
     } else {
       setState(() {
