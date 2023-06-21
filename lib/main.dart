@@ -3,6 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
 
 import 'config/definition.dart';
 import 'config/routes.dart';
@@ -20,9 +21,17 @@ Future<void> main() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
-  await dotenv.load(fileName: ".env");
+  await dotenv.load(fileName: '.env');
   getIt.registerSingleton<LocalStorage>(LocalStorage());
   getIt.registerSingleton<User>(await User.fromLocal());
+  getIt.registerSingleton<Logger>(Logger(
+    printer: PrettyPrinter(
+      methodCount: 3,
+      errorMethodCount: 5,
+      lineLength: 100,
+      printTime: false,
+    ),
+  ));
 
   // getIt.get<User>().logout();
 

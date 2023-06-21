@@ -16,4 +16,15 @@ class Page1FormInputs {
   final List<CategoryOption>? categories;
   final String? content;
   final List<Image>? images;
+
+  @override
+  String toString() {
+    return {
+      'title': title,
+      'price': price,
+      'categories': categories,
+      'content': content,
+      'images': images,
+    }.toString();
+  }
 }

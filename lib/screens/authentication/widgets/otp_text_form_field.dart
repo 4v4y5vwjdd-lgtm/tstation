@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../config/definition.dart';
-import '../../../styles/input_decoration.dart';
+import '../../../styles/input_decorations.dart';
 
 /// A `TextFormField` with a button to request a OTP
 class OtpTextInputField extends StatefulWidget {
@@ -61,7 +61,7 @@ class _OtpTextInputFieldState extends State<OtpTextInputField> {
     return TextFormField(
       controller: widget.controller,
       validator: (value) => value == '' ? '必填' : null,
-      decoration: DealtInputDecoration(
+      decoration: UlDealtInputDecoration(
         label: Text('驗證碼'),
         suffixIcon: TextButton(
           onPressed: () async {

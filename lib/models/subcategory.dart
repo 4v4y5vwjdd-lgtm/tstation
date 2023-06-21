@@ -27,6 +27,10 @@ class Subcategory {
 
   @override
   String toString() {
-    return '{id: $id, description: ${description.en}}';
+    return {
+      'id': id,
+      'categoryId': categoryId,
+      'description': description.en,
+    }.toString();
   }
 }

@@ -2,10 +2,13 @@ import 'dart:convert';
 
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
+import 'package:logger/logger.dart';
 import 'package:requests/requests.dart';
 
 import '../../config/definition.dart';
 import '../models/user.dart';
+
+Logger _logger = GetIt.instance.get<Logger>();
 
 class Api {
   Api({String? host, this.pathPrefix = ''}) {
@@ -90,18 +93,17 @@ class Api {
     Map<String, dynamic>? payload,
   }) async {
     path = pathPrefix + path;
-    late Future<http.Response> res;
+    late Future<http.Response> request;
 
     switch (method.toLowerCase()) {
       case 'get':
-        print(Uri.https(host, path, queries));
-        res = http.get(
+        request = http.get(
           Uri.https(host, path, queries),
           headers: headers ?? defaultHeaders,
         );
         break;
       case 'post':
-        res = Requests.post(
+        request = Requests.post(
           Uri.https(host, path, queries).toString(),
           body: payload,
           bodyEncoding: RequestBodyEncoding.JSON,
@@ -109,7 +111,7 @@ class Api {
         );
         break;
       case 'put':
-        res = Requests.put(
+        request = Requests.put(
           Uri.https(host, path, queries).toString(),
           body: payload,
           bodyEncoding: RequestBodyEncoding.JSON,
@@ -117,7 +119,7 @@ class Api {
         );
         break;
       case 'delete':
-        res = Requests.delete(
+        request = Requests.delete(
           Uri.https(host, path, queries).toString(),
           body: payload,
           bodyEncoding: RequestBodyEncoding.JSON,
@@ -125,23 +127,27 @@ class Api {
         );
         break;
       default:
-        UnsupportedError('unsupported request method: ${method.toLowerCase()}');
+        UnsupportedError(
+            'Unsupported request method: ${method.toLowerCase()}.');
     }
 
-    return _decodeResponse(await res);
-  }
+    return request.then(
+      (response) {
+        if (response.contentType != null &&
+            response.contentType!.contains('application/json')) {
+          return ApiResponse.fromJson(
+            response.json() as Map<String, dynamic>,
+            ApiResponseDetails.fromResponse(response),
+          );
+        }
 
-  ApiResponse _decodeResponse(http.Response res) {
-    if (res.contentType != null &&
-        res.contentType!.contains('application/json')) {
-      return ApiResponse.fromJson(
-        res.json() as Map<String, dynamic>,
-        ApiResponseDetails.fromResponse(res),
-      );
-    }
-
-    throw UnsupportedError(
-        'Unsupported response content type \'${res.contentType}\' with the request: ${res.request}');
+        throw UnsupportedError(
+            'Unsupported response content type \'${response.contentType}\' with the request: ${response.request}');
+      },
+    ).onError((error, stackTrace) {
+      _logger.e('Failed to make a request.', error, stackTrace);
+      throw error as Exception;
+    });
   }
 }
 
@@ -177,9 +183,9 @@ class ApiResponse {
 
 class ApiResponseDetails {
   ApiResponseDetails({
-    required this.status,
+    this.status,
     this.contentLength,
-    required this.headers,
+    this.headers,
   });
 
   ApiResponseDetails.fromResponse(http.Response res) {
@@ -188,9 +194,9 @@ class ApiResponseDetails {
     headers = res.headers;
   }
 
-  late int status;
+  late int? status;
   late int? contentLength;
-  late Map<String, String> headers;
+  late Map<String, String>? headers;
 
   Map<String, dynamic> toJson() {
     return {

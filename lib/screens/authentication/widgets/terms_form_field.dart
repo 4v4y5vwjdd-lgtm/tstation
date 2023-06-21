@@ -21,7 +21,7 @@ class TermsCheckboxFormField extends StatelessWidget {
               text: '我已閱讀並同意',
             ),
             TextSpan(
-                style: TextStyle(color: AppColor.url),
+                style: const TextStyle(color: Colors.black),
                 text: '【條款】',
                 recognizer: TapGestureRecognizer()
                   ..onTap = () async {

@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' as foundation;
+
 import '../../../enums/category_type.dart';
 import '../../../models/category.dart';
 import '../../../models/description.dart';
@@ -24,8 +26,22 @@ class CategoryOption {
   }
 
   @override
-  // ignore: hash_and_equals
-  bool operator ==(other) {
+  bool operator ==(Object other) {
+    if (other.runtimeType != runtimeType) {
+      return false;
+    }
     return other is CategoryOption && other.id == id && other.type == type;
+  }
+
+  @override
+  int get hashCode => Object.hash(id, type);
+
+  @override
+  String toString() {
+    return {
+      'id': id,
+      'description': description.en,
+      'type': type,
+    }.toString();
   }
 }

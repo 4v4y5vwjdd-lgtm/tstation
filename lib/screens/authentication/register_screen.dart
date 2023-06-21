@@ -6,7 +6,7 @@ import 'package:intl_phone_field/phone_number.dart';
 import '../../enums/supported_country.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
-import '../../styles/input_decoration.dart';
+import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/toast.dart' as toast;
 import 'widgets/otp_text_form_field.dart';
@@ -60,108 +60,108 @@ class _RegisterScreenState extends State<RegisterScreen> {
           )
         ],
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          scrollDirection: Axis.vertical,
-          child: Padding(
-            padding: const EdgeInsets.all(12.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '新用戶註冊',
-                  style: Theme.of(context).textTheme.headlineLarge,
-                ),
-                Center(
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: IntlPhoneField(
-                            autofocus: true,
-                            initialValue: _phoneNumber.completeNumber,
-                            decoration: const DealtInputDecoration(
-                              label: Text('電話號碼'),
-                            ),
-                            onChanged: (phone) => _phoneNumber = phone,
-                            countries: SupportedCountry.codes(),
+      body: SingleChildScrollView(
+        scrollDirection: Axis.vertical,
+        child: Padding(
+          padding: const EdgeInsets.all(12.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '新用戶註冊',
+                style: TextStyle(fontSize: 24),
+              ),
+              const SizedBox(height: 48),
+              Center(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: IntlPhoneField(
+                          readOnly: true,
+                          enabled: false,
+                          initialValue: _phoneNumber.completeNumber,
+                          decoration: const UlDealtInputDecoration(
+                            label: Text('電話號碼'),
+                            contentPadding: EdgeInsets.only(bottom: 16.0),
                           ),
+                          onChanged: (phone) => _phoneNumber = phone,
+                          countries: SupportedCountry.codes(),
                         ),
-                        Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: OtpTextInputField(
-                              onRequestOtp: (startTimerCb) async {
-                                var res = await Api().post(
-                                  path: '/api/auth/otp',
-                                  payload: {
-                                    'phone': {
-                                      'country': _phoneNumber.countryCode
-                                          .replaceAll(RegExp(r'\D'), ''),
-                                      'number': _phoneNumber.number,
-                                    },
+                      ),
+                      Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: OtpTextInputField(
+                            onRequestOtp: (startTimerCb) async {
+                              var res = await Api().post(
+                                path: '/api/auth/otp',
+                                payload: {
+                                  'phone': {
+                                    'country': _phoneNumber.countryCode
+                                        .replaceAll(RegExp(r'\D'), ''),
+                                    'number': _phoneNumber.number,
                                   },
-                                );
+                                },
+                              );
 
-                                if (!res.success) {
-                                  toast.alert('請檢查電話是否以輸入正確');
-                                } else {
-                                  startTimerCb();
-                                }
-                              },
-                              controller: _otpController,
-                            )),
-                        const TermsCheckboxFormField(),
-                      ],
-                    ),
+                              if (!res.success) {
+                                toast.alert('請檢查電話是否以輸入正確');
+                              } else {
+                                startTimerCb();
+                              }
+                            },
+                            controller: _otpController,
+                          )),
+                      const TermsCheckboxFormField(),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 5),
-                Container(
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.all(8.0),
-                  child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(45),
-                      ),
-                      onPressed: () async {
-                        if (!_formKey.currentState!.validate()) return;
+              ),
+              const SizedBox(height: 5),
+              Container(
+                alignment: Alignment.center,
+                padding: const EdgeInsets.all(8.0),
+                child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(45),
+                    ),
+                    onPressed: () async {
+                      if (!_formKey.currentState!.validate()) return;
 
-                        var res = await Api().post(
-                          path: '/api/auth/register',
-                          payload: {
-                            'phone': {
-                              'country': _phoneNumber.countryCode
-                                  .replaceAll(RegExp(r'\D'), ''),
-                              'number': _phoneNumber.number
-                            },
-                            'otp': _otpController.text,
+                      var res = await Api().post(
+                        path: '/api/auth/register',
+                        payload: {
+                          'phone': {
+                            'country': _phoneNumber.countryCode
+                                .replaceAll(RegExp(r'\D'), ''),
+                            'number': _phoneNumber.number
                           },
-                        );
+                          'otp': _otpController.text,
+                        },
+                      );
 
-                        if (!res.success) {
-                          toast.alert(res.message);
-                        } else {
-                          getIt.get<User>().login(token: res.data!['token']);
-                        }
-                      },
-                      child: const WhiteText('註冊')),
-                ),
-                const SizedBox(height: 5),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () {},
-                      style:
-                          TextButton.styleFrom(foregroundColor: Colors.black),
-                      child: const Text('遇到問題'),
-                    )
-                  ],
-                )
-              ],
-            ),
+                      if (!res.success) {
+                        toast.alert(res.message);
+                      } else {
+                        getIt.get<User>().login(token: res.data!['token']);
+                      }
+                    },
+                    child: const WhiteText('註冊')),
+              ),
+              const SizedBox(height: 5),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () {},
+                    style: TextButton.styleFrom(foregroundColor: Colors.black),
+                    child: const Text('遇到問題'),
+                  )
+                ],
+              )
+            ],
           ),
         ),
       ),

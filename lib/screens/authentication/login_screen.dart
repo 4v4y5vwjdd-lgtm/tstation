@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
@@ -7,7 +6,7 @@ import 'package:intl_phone_field/phone_number.dart';
 import '../../enums/supported_country.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
-import '../../styles/input_decoration.dart';
+import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/toast.dart' as toast;
 import 'widgets/otp_text_form_field.dart';
@@ -86,8 +85,9 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               Text(
                 '歡迎登入',
-                style: Theme.of(context).textTheme.headlineLarge,
+                style: TextStyle(fontSize: 24),
               ),
+              const SizedBox(height: 48),
               Center(
                 child: Form(
                   key: _formKey,
@@ -97,10 +97,12 @@ class _LoginScreenState extends State<LoginScreen> {
                       Padding(
                         padding: const EdgeInsets.all(8.0),
                         child: IntlPhoneField(
-                          autofocus: true,
+                          readOnly: true,
+                          enabled: false,
                           initialValue: _phoneNumber.completeNumber,
-                          decoration: const DealtInputDecoration(
+                          decoration: const UlDealtInputDecoration(
                             label: Text('電話號碼'),
+                            contentPadding: EdgeInsets.only(bottom: 16.0),
                           ),
                           onChanged: (phone) => _phoneNumber = phone,
                           countries: SupportedCountry.codes(),
@@ -113,7 +115,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               child: TextFormField(
                                 controller: _passwdController,
                                 obscureText: _passwdObscure,
-                                decoration: DealtInputDecoration(
+                                decoration: UlDealtInputDecoration(
                                   label: const Text('密碼'),
                                   suffixIcon: IconButton(
                                     icon: _passwdObscure
@@ -126,9 +128,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                     },
                                   ),
                                 ),
-                                onChanged: (String text) {
-                                  setState(() {});
-                                },
                                 validator: (String? value) => null,
                               ),
                             )

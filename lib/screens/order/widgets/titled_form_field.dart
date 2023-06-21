@@ -7,10 +7,10 @@ class TitledTextFormField extends StatelessWidget {
       required this.padding,
       required this.field});
 
-  factory TitledTextFormField.apad8(
+  factory TitledTextFormField.apad12(
       {required Widget title, required Widget field}) {
     return TitledTextFormField(
-        title: title, padding: const EdgeInsets.all(8.0), field: field);
+        title: title, padding: const EdgeInsets.all(12.0), field: field);
   }
 
   factory TitledTextFormField.nopad(

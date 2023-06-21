@@ -35,14 +35,16 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         backgroundColor: Colors.white,
         leading: Padding(
           padding: const EdgeInsets.all(8.0),
-          child: Image.asset('assets/images/icon.png'),
+          child: Image.asset('assets/images/icon_100.png'),
         ),
         title: TextField(
+          textAlignVertical: TextAlignVertical.center,
           decoration: InputDecoration(
             hintText: 'Search...',
-            border: const OutlineInputBorder(),
+            border: const UnderlineInputBorder(),
             suffixIcon: IconButton(
               icon: const Icon(Icons.search),
+              iconSize: 14.0,
               onPressed: () {
                 // Perform the search query here
               },
@@ -51,7 +53,10 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         ),
         actions: [
           IconButton(
-              icon: const Icon(Icons.more_horiz),
+              icon: const Icon(
+                Icons.more_horiz,
+                color: AppColor.primary,
+              ),
               onPressed: () => Scaffold.of(context).openDrawer())
         ],
       ),

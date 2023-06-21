@@ -25,4 +25,9 @@ class Description {
         return zhHk ?? (canFallback ? en : '');
     }
   }
+
+  @override
+  String toString() {
+    return {'en': en, 'zhCn': zhCn, 'zhHk': zhHk}.toString();
+  }
 }

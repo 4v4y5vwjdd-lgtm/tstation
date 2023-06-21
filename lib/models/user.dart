@@ -34,4 +34,9 @@ class User {
     _loggedIn = false;
     _storage.delete(key: 'userToken');
   }
+
+  @override
+  String toString() {
+    return {'_token': _token, '_loggedIn': _loggedIn}.toString();
+  }
 }

@@ -20,7 +20,7 @@ class CategoryFormField extends StatefulWidget {
 
   final double? boxWidth;
   final double? boxHeight;
-  final void Function(List<CategoryOption> images)? onChanged;
+  final void Function(List<CategoryOption> categories)? onChanged;
   final List<Category>? initialValues;
   final int capacity;
   final String? Function(List<CategoryOption>? categories)? validator;
@@ -46,6 +46,7 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
                   setState(() {
                     _categoryBoxes.remove(box);
                     state.didChange(_getCategories());
+                    widget.onChanged?.call(_getCategories());
                   });
                 },
                 child: Padding(
@@ -58,6 +59,7 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
             .toList();
 
         state.didChange(_getCategories());
+        widget.onChanged?.call(_getCategories());
       });
     }
 

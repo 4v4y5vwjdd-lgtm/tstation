@@ -4,7 +4,7 @@ import 'package:intl_phone_field/phone_number.dart';
 
 import '../../config/definition.dart';
 import '../../enums/supported_country.dart';
-import '../../styles/input_decoration.dart';
+import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import 'login_screen.dart';
 import 'register_screen.dart';
@@ -23,13 +23,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
     number: '',
   );
 
-  final TextEditingController _phoneController = TextEditingController();
-
-  @override
-  void dispose() {
-    _phoneController.dispose();
-    super.dispose();
-  }
+  final _formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +46,8 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
       ),
       body: Container(
         padding: const EdgeInsets.all(30.0),
-        child: SafeArea(
+        child: Form(
+          key: _formKey,
           child: SingleChildScrollView(
             scrollDirection: Axis.vertical,
             child: Column(
@@ -60,8 +55,9 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
               children: [
                 Text(
                   '歡迎登入',
-                  style: Theme.of(context).textTheme.headlineLarge,
+                  style: TextStyle(fontSize: 24),
                 ),
+                const SizedBox(height: 48),
                 Center(
                   child: Column(
                     children: [
@@ -69,12 +65,19 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                         padding: const EdgeInsets.all(8.0),
                         child: IntlPhoneField(
                           autofocus: true,
-                          controller: _phoneController,
                           initialCountryCode:
                               AppLocalization.defaultCountry.isoCode,
-                          decoration:
-                              const DealtInputDecoration(label: Text('電話號碼')),
+                          decoration: const UlDealtInputDecoration(
+                            label: Text('電話號碼'),
+                            contentPadding: EdgeInsets.only(bottom: 16.0),
+                          ),
                           onChanged: (phone) => _phoneNumber = phone,
+                          onCountryChanged: (country) {
+                            _phoneNumber = PhoneNumber(
+                                countryISOCode: country.code,
+                                countryCode: country.dialCode,
+                                number: _phoneNumber.number);
+                          },
                           countries: SupportedCountry.codes(),
                         ),
                       ),
@@ -86,13 +89,17 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                               padding: const EdgeInsets.all(8.0),
                               child: ElevatedButton(
                                 onPressed: () {
+                                  if (!_formKey.currentState!.validate()) {
+                                    return;
+                                  }
                                   Navigator.push(
-                                      context,
-                                      MaterialPageRoute<void>(
-                                        builder: (BuildContext context) =>
-                                            LoginScreen(
-                                                phoneNumber: _phoneNumber),
-                                      ));
+                                    context,
+                                    MaterialPageRoute<void>(
+                                      builder: (BuildContext context) =>
+                                          LoginScreen(
+                                              phoneNumber: _phoneNumber),
+                                    ),
+                                  );
                                 },
                                 child: const WhiteText('登入'),
                               ),
@@ -102,14 +109,18 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                             child: Container(
                               padding: const EdgeInsets.all(8.0),
                               child: ElevatedButton(
-                                onPressed: () => {
+                                onPressed: () {
+                                  if (!_formKey.currentState!.validate()) {
+                                    return;
+                                  }
                                   Navigator.push(
-                                      context,
-                                      MaterialPageRoute<void>(
-                                        builder: (BuildContext context) =>
-                                            RegisterScreen(
-                                                phoneNumber: _phoneNumber),
-                                      )),
+                                    context,
+                                    MaterialPageRoute<void>(
+                                      builder: (BuildContext context) =>
+                                          RegisterScreen(
+                                              phoneNumber: _phoneNumber),
+                                    ),
+                                  );
                                 },
                                 child: const WhiteText('注冊'),
                               ),
