@@ -7,6 +7,12 @@ class TitledTextFormField extends StatelessWidget {
       required this.padding,
       required this.field});
 
+  factory TitledTextFormField.apad8(
+      {required Widget title, required Widget field}) {
+    return TitledTextFormField(
+        title: title, padding: const EdgeInsets.all(8.0), field: field);
+  }
+
   factory TitledTextFormField.apad12(
       {required Widget title, required Widget field}) {
     return TitledTextFormField(

@@ -3,7 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
-import '../../enums/supported_country.dart';
+import '../../config/definition.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
 import '../../styles/input_decorations.dart';
@@ -105,7 +105,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             contentPadding: EdgeInsets.only(bottom: 16.0),
                           ),
                           onChanged: (phone) => _phoneNumber = phone,
-                          countries: SupportedCountry.codes(),
+                          countries: AppLocalization.supportedCountries,
                         ),
                       ),
                       // Password / OTP

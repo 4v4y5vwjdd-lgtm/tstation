@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:intl_phone_field/countries.dart' as intl_phone;
 
-import '../enums/supported_country.dart';
 import '../enums/supported_locale.dart';
 
 /// Color scheme of the Application
@@ -34,7 +34,11 @@ class AppColor {
 
 class AppLocalization {
   static const SupportedLocale defaultLocale = SupportedLocale.zhHk;
-  static const SupportedCountry defaultCountry = SupportedCountry.hk;
+  static intl_phone.Country defaultCountry =
+      intl_phone.countries.where((e) => e.dialCode == '852').first;
+  static List<intl_phone.Country> supportedCountries = intl_phone.countries
+      .where((e) => ['852', '86'].contains(e.dialCode))
+      .toList();
 }
 
 class AppConnectivity {

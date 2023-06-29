@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart' as url_launch;
 
 import '../../../config/definition.dart';
-import '../../../widgets/form_checkbox.dart';
+import '../../../widgets/checkbox_formfield.dart';
 
 class TermsCheckboxFormField extends StatelessWidget {
   const TermsCheckboxFormField({

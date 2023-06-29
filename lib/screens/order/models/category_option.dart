@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' as foundation;
+import 'package:flutter/widgets.dart';
 
 import '../../../enums/category_type.dart';
 import '../../../models/category.dart';

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:intl_phone_field/countries.dart' as intl_phone;
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
 import '../../config/definition.dart';
-import '../../enums/supported_country.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import 'login_screen.dart';
@@ -18,8 +18,8 @@ class AuthenticationScreen extends StatefulWidget {
 
 class _AuthenticationScreenState extends State<AuthenticationScreen> {
   PhoneNumber _phoneNumber = PhoneNumber(
-    countryISOCode: AppLocalization.defaultCountry.isoCode,
-    countryCode: '+${AppLocalization.defaultCountry.phonePrefix}',
+    countryISOCode: AppLocalization.defaultCountry.code,
+    countryCode: '+${AppLocalization.defaultCountry.dialCode}',
     number: '',
   );
 
@@ -66,7 +66,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                         child: IntlPhoneField(
                           autofocus: true,
                           initialCountryCode:
-                              AppLocalization.defaultCountry.isoCode,
+                              AppLocalization.defaultCountry.code,
                           decoration: const UlDealtInputDecoration(
                             label: Text('電話號碼'),
                             contentPadding: EdgeInsets.only(bottom: 16.0),
@@ -78,7 +78,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                                 countryCode: country.dialCode,
                                 number: _phoneNumber.number);
                           },
-                          countries: SupportedCountry.codes(),
+                          countries: AppLocalization.supportedCountries,
                         ),
                       ),
                       Row(
