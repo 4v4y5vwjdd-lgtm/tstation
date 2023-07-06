@@ -10,7 +10,7 @@ import 'config/routes.dart';
 import 'l10n/l10n.dart';
 import 'models/user.dart';
 import 'services/local_storage.dart';
-import 'styles/scroll_behabior.dart';
+import 'styles/scroll_behavior.dart';
 import 'utils/network.dart' as netutils;
 import 'utils/toast.dart' as toast;
 import 'widgets/navigation.dart';
@@ -18,12 +18,10 @@ import 'widgets/navigation.dart';
 GetIt getIt = GetIt.instance;
 
 Future<void> main() async {
-  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
-  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+  FlutterNativeSplash.preserve(
+      widgetsBinding: WidgetsFlutterBinding.ensureInitialized());
 
   await dotenv.load(fileName: '.env');
-  getIt.registerSingleton<LocalStorage>(LocalStorage());
-  getIt.registerSingleton<User>(await User.fromLocal());
   getIt.registerSingleton<Logger>(Logger(
     printer: PrettyPrinter(
       methodCount: 3,
@@ -32,6 +30,10 @@ Future<void> main() async {
       printTime: false,
     ),
   ));
+  getIt.registerSingleton<LocalStorage>(LocalStorage());
+  getIt.registerSingleton<User>(
+    await User.fromLocal(lstorage: getIt.get<LocalStorage>()),
+  );
 
   // getIt.get<User>().logout();
 
@@ -58,10 +60,18 @@ class _DealAppState extends State<DealApp> {
   void setLocale(Locale value) => setState(() => _locale = value);
 
   @override
-  Widget build(BuildContext context) {
-    netutils.isOnline().then((isOnline) =>
-        {if (!isOnline) toast.alert("未連接網路", length: Toast.LENGTH_LONG)});
+  void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      netutils.isOnline().then((isOnline) {
+        if (!isOnline) toast.alert('未連接網路', length: Toast.LENGTH_LONG);
+      });
+    });
 
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return MaterialApp(
       title: 'UdealIdeal',
       locale: _locale,

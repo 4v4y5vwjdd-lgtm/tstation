@@ -1,0 +1,46 @@
+import 'package:flutter/foundation.dart';
+
+import '../enums/supported_locale.dart';
+
+@immutable
+class Translation {
+  const Translation(this.fieldName, {required this.en, this.zhHk, this.zhCn});
+
+  static Translation fromFieldName(
+    String fieldName,
+    Map<String, dynamic> json,
+  ) {
+    return Translation(
+      fieldName,
+      en: json[fieldName]['en'],
+      zhCn: json[fieldName]['zh'],
+      zhHk: json[fieldName]['zh-Hant'],
+    );
+  }
+
+  /// Field name of which the translation belongs to
+  final String fieldName;
+  final String en;
+  final String? zhCn;
+  final String? zhHk;
+
+  /// Gets the translation text by [locale]
+  ///
+  /// Set [fallbackEn] to `false` to return an empty string when [locale] translation is not available,
+  /// otherwise it will return the translation text with English
+  String get(SupportedLocale locale, {bool fallbackEn = true}) {
+    switch (locale) {
+      case SupportedLocale.en:
+        return en;
+      case SupportedLocale.zhCn:
+        return zhCn ?? (fallbackEn ? en : '');
+      case SupportedLocale.zhHk:
+        return zhHk ?? (fallbackEn ? en : '');
+    }
+  }
+
+  @override
+  String toString() {
+    return {'en': en, 'zhCn': zhCn, 'zhHk': zhHk}.toString();
+  }
+}

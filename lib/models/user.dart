@@ -3,36 +3,36 @@ import 'package:get_it/get_it.dart';
 import '../services/local_storage.dart';
 
 class User {
-  User({String? token}) {
+  User({String? token, required this.lstorage}) {
     _token = token;
     _loggedIn = _token != null && _token != '';
   }
 
   /// Create user with the access token read from local storage/shared preference.
-  static Future<User> fromLocal() async {
-    return User(token: await _storage.read(key: 'userToken'));
+  static Future<User> fromLocal({required LocalStorage lstorage}) async {
+    return User(
+        token: await lstorage.read(key: 'userToken'), lstorage: lstorage);
   }
-
-  static final LocalStorage _storage = GetIt.instance<LocalStorage>();
 
   String? get token => _token;
   bool get isLoggedIn => _loggedIn;
 
   String? _token;
   late bool _loggedIn;
+  late final LocalStorage lstorage;
 
   void login({required String token, bool remember = true}) {
     _token = token;
     _loggedIn = true;
     if (remember) {
-      _storage.write(key: 'userToken', value: token);
+      lstorage.write(key: 'userToken', value: token);
     }
   }
 
   void logout() {
     _token = null;
     _loggedIn = false;
-    _storage.delete(key: 'userToken');
+    lstorage.delete(key: 'userToken');
   }
 
   @override

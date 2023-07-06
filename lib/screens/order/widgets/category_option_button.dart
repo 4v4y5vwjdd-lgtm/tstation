@@ -58,7 +58,7 @@ class _CategoryOptionButtonState extends State<CategoryOptionButton> {
                 ? MaterialStateProperty.all<Color>(_color())
                 : null),
         child: Text(
-          widget.option.description.text(SupportedLocale.zhHk),
+          widget.option.name.get(SupportedLocale.zhHk),
           style: TextStyle(
               color: _isSelected && _color() == AppColor.primary
                   ? Colors.white

@@ -4,6 +4,22 @@ import 'package:logger/logger.dart';
 
 Logger _logger = GetIt.instance.get<Logger>();
 
+Future<LocationPermission> requestPermission() {
+  return Geolocator.requestPermission().then((perms) {
+    switch (perms) {
+      case LocationPermission.denied:
+        _logger.w('Location services are disabled');
+        break;
+      case LocationPermission.deniedForever:
+        _logger.w('Location permissions are permanently denied.');
+        break;
+      default:
+        break;
+    }
+    return perms;
+  });
+}
+
 Future<Position?> getCurrentPosition() async {
   if (!(await Geolocator.isLocationServiceEnabled())) {
     // Location services are not enabled don't continue
@@ -15,15 +31,13 @@ Future<Position?> getCurrentPosition() async {
 
   LocationPermission permission = await Geolocator.checkPermission();
   if (permission == LocationPermission.denied) {
-    permission = await Geolocator.requestPermission();
+    permission = await requestPermission();
     if (permission == LocationPermission.denied) {
-      _logger.w('Location services are disabled');
       return Future.error('Location services are disabled');
     }
   }
 
   if (permission == LocationPermission.deniedForever) {
-    _logger.w('Location permissions are permanently denied.');
     return Future.error('Location permissions are permanently denied.');
   }
 

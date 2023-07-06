@@ -1,23 +1,23 @@
 import '../enums/category_type.dart';
-import '../models/description.dart';
+import 'translation.dart';
 import '../services/api.dart';
 import 'subcategory.dart';
 
 class Category {
-  Category({required this.id, required this.description, this.subcategories});
+  Category({required this.id, required this.name, this.subcategories});
 
   Category.fromJson(Map<String, dynamic> json) {
     id = json['id'] ??
         (throw const FormatException(
             'Key \'id\' does not exists in the json or it contains a Null value.'));
-    description = Description.fromJson(json);
+    name = Translation.fromFieldName('name', json);
     subcategories = (json['subcategories'] as List)
         .map((e) => Subcategory.fromJson(e))
         .toList();
   }
 
   late final int id;
-  late final Description description;
+  late final Translation name;
   late final List<Subcategory>? subcategories;
 
   CategoryType get type => CategoryType.mainCategory;
@@ -31,10 +31,7 @@ class Category {
 
   @override
   String toString() {
-    return {
-      'id': id,
-      'description': description.en,
-      'subcategories': subcategories
-    }.toString();
+    return {'id': id, 'description': name.en, 'subcategories': subcategories}
+        .toString();
   }
 }

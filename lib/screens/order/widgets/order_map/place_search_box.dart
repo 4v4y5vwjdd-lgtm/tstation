@@ -62,7 +62,11 @@ class PlaceSearchBox extends StatelessWidget {
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(5.0))),
+                    borderRadius: BorderRadius.circular(5.0)),
+                suffixIcon: IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: textEditingController.clear,
+                )),
             onFieldSubmitted: (String value) {
               onFieldSubmitted();
             },

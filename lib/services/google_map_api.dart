@@ -90,7 +90,7 @@ Future<Iterable<GoogleAddress>> textSearch(
         'pagetoken': pagetoken,
         'region': region,
         'type': type,
-      },
+      }..removeWhere((key, value) => value == null),
     ),
     headers: _header,
   )
@@ -124,7 +124,7 @@ Future<Iterable<GoogleAddress>> rGeocoding(
         'language': language,
         'result_type': resultType,
         'location_type': locationType,
-      },
+      }..removeWhere((key, value) => value == null),
     ),
     headers: _header,
   )

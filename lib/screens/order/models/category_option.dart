@@ -2,26 +2,25 @@ import 'package:flutter/widgets.dart';
 
 import '../../../enums/category_type.dart';
 import '../../../models/category.dart';
-import '../../../models/description.dart';
+import '../../../models/translation.dart';
 import '../../../models/subcategory.dart';
 
 class CategoryOption {
-  CategoryOption(
-      {required this.id, required this.description, required this.type});
+  CategoryOption({required this.id, required this.name, required this.type});
 
   late final int id;
-  late final Description description;
+  late final Translation name;
   late final CategoryType type;
 
   CategoryOption.fromCategory(Category category) {
     id = category.id;
-    description = category.description;
+    name = category.name;
     type = CategoryType.mainCategory;
   }
 
   CategoryOption.fromSubcategory(Subcategory subcategory) {
     id = subcategory.id;
-    description = subcategory.description;
+    name = subcategory.name;
     type = CategoryType.subCategory;
   }
 
@@ -40,7 +39,7 @@ class CategoryOption {
   String toString() {
     return {
       'id': id,
-      'description': description.en,
+      'description': name.en,
       'type': type,
     }.toString();
   }

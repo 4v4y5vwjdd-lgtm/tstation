@@ -8,9 +8,9 @@ import 'package:requests/requests.dart';
 import '../../config/definition.dart';
 import '../models/user.dart';
 
-Logger _logger = GetIt.instance.get<Logger>();
-
 class Api {
+  final Logger _logger = GetIt.instance.get<Logger>();
+
   Api({String? host, this.pathPrefix = ''}) {
     if (host != null) this.host = host;
   }
@@ -28,7 +28,7 @@ class Api {
   User user = GetIt.instance<User>();
   String host = AppConnectivity.appHost;
 
-  Future<ApiResponse> get({
+  Future<DealResponse> get({
     required String path,
     Map<String, String>? headers,
     Map<String, dynamic>? queries,
@@ -37,7 +37,7 @@ class Api {
         method: 'get', path: path, headers: headers, queries: queries);
   }
 
-  Future<ApiResponse> post({
+  Future<DealResponse> post({
     required String path,
     Map<String, String>? headers,
     Map<String, dynamic>? queries,
@@ -51,7 +51,7 @@ class Api {
         payload: payload);
   }
 
-  Future<ApiResponse> put({
+  Future<DealResponse> put({
     required String path,
     Map<String, String>? headers,
     Map<String, dynamic>? queries,
@@ -65,7 +65,7 @@ class Api {
         payload: payload);
   }
 
-  Future<ApiResponse> delete({
+  Future<DealResponse> delete({
     required String path,
     Map<String, String>? headers,
     Map<String, dynamic>? queries,
@@ -85,26 +85,26 @@ class Api {
   /// For more fine-grained control over the request, use [requests] or  [http] module instead.
   ///
   /// Supported [method]: `get`, `post`, `put`, `delete`
-  Future<ApiResponse> request({
+  Future<DealResponse> request({
     required String method,
     required String path,
     Map<String, String>? headers,
     Map<String, dynamic>? queries,
     Map<String, dynamic>? payload,
   }) async {
-    path = pathPrefix + path;
+    var uri = Uri.https(host, pathPrefix + path, queries);
     late Future<http.Response> request;
 
     switch (method.toLowerCase()) {
       case 'get':
         request = http.get(
-          Uri.https(host, path, queries),
+          uri,
           headers: headers ?? defaultHeaders,
         );
         break;
       case 'post':
         request = Requests.post(
-          Uri.https(host, path, queries).toString(),
+          uri.toString(),
           body: payload,
           bodyEncoding: RequestBodyEncoding.JSON,
           headers: headers ?? defaultHeaders,
@@ -112,7 +112,7 @@ class Api {
         break;
       case 'put':
         request = Requests.put(
-          Uri.https(host, path, queries).toString(),
+          uri.toString(),
           body: payload,
           bodyEncoding: RequestBodyEncoding.JSON,
           headers: headers ?? defaultHeaders,
@@ -120,7 +120,7 @@ class Api {
         break;
       case 'delete':
         request = Requests.delete(
-          Uri.https(host, path, queries).toString(),
+          uri.toString(),
           body: payload,
           bodyEncoding: RequestBodyEncoding.JSON,
           headers: headers ?? defaultHeaders,
@@ -135,10 +135,17 @@ class Api {
       (response) {
         if (response.contentType != null &&
             response.contentType!.contains('application/json')) {
-          return ApiResponse.fromJson(
+          var dealResponse = DealResponse.fromJson(
             response.json() as Map<String, dynamic>,
-            ApiResponseDetails.fromResponse(response),
+            ResponseInfo.fromResponse(response),
           );
+
+          if (!dealResponse.success) {
+            _logger.d('Unsuccess $method request to \'${uri.toString()}\'.\n'
+                'Payload: ${payload.toString()}');
+            _logger.w('Unsuccess request: ${dealResponse.message}');
+          }
+          return dealResponse;
         }
 
         throw UnsupportedError(
@@ -151,15 +158,15 @@ class Api {
   }
 }
 
-class ApiResponse {
-  ApiResponse({
+class DealResponse {
+  DealResponse({
     required this.success,
     required this.message,
     this.data,
     required this.responseDetails,
   });
 
-  ApiResponse.fromJson(Map<String, dynamic> json, ApiResponseDetails details) {
+  DealResponse.fromJson(Map<String, dynamic> json, ResponseInfo details) {
     success = json['success'];
     message = json['message'];
     data = json['data'];
@@ -169,7 +176,7 @@ class ApiResponse {
   late bool success;
   late String message;
   Map<String, dynamic>? data = {};
-  late ApiResponseDetails responseDetails;
+  late ResponseInfo responseDetails;
 
   Map<String, dynamic> toJson() {
     return {
@@ -179,24 +186,31 @@ class ApiResponse {
       'responseDetails': responseDetails.toJson()
     };
   }
+
+  @override
+  String toString() {
+    return toJson().toString();
+  }
 }
 
-class ApiResponseDetails {
-  ApiResponseDetails({
+class ResponseInfo {
+  const ResponseInfo({
     this.status,
     this.contentLength,
     this.headers,
   });
 
-  ApiResponseDetails.fromResponse(http.Response res) {
-    status = res.statusCode;
-    contentLength = res.contentLength;
-    headers = res.headers;
+  static ResponseInfo fromResponse(http.Response res) {
+    return ResponseInfo(
+      status: res.statusCode,
+      contentLength: res.contentLength,
+      headers: res.headers,
+    );
   }
 
-  late int? status;
-  late int? contentLength;
-  late Map<String, String>? headers;
+  final int? status;
+  final int? contentLength;
+  final Map<String, String>? headers;
 
   Map<String, dynamic> toJson() {
     return {
@@ -204,5 +218,10 @@ class ApiResponseDetails {
       'contentLength': contentLength,
       'headers': headers
     };
+  }
+
+  @override
+  String toString() {
+    return toJson().toString();
   }
 }

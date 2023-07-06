@@ -54,7 +54,7 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
                     vertical: 18.0,
                     horizontal: 12.0,
                   ),
-                  child: Text(e.description.text(SupportedLocale.zhHk)),
+                  child: Text(e.name.get(SupportedLocale.zhHk)),
                 )))
             .toList();
 
@@ -75,11 +75,6 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
 
   List<CategoryOption> _getCategories() {
     return _categoryBoxes.map((e) => e.option).toList();
-  }
-
-  @override
-  void initState() {
-    super.initState();
   }
 
   @override
