@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
@@ -9,6 +10,7 @@ import '../../services/api.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/toast.dart' as toast;
+
 import 'widgets/otp_text_form_field.dart';
 import 'widgets/terms_form_field.dart';
 
@@ -71,7 +73,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () => null, // TODO: 幫助 onpress
+            onPressed: () {}, // TODO: 幫助 onpress
             child: const Text('幫助', style: TextStyle(color: Colors.grey)),
           )
         ],

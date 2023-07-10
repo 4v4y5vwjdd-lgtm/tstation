@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl_phone_field/countries.dart' as intl_phone;
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
@@ -39,7 +38,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () => "",
+            onPressed: () => '',
             child: const Text('幫助', style: TextStyle(color: Colors.grey)),
           )
         ],

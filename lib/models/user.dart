@@ -1,5 +1,3 @@
-import 'package:get_it/get_it.dart';
-
 import '../services/local_storage.dart';
 
 class User {

@@ -1,10 +1,14 @@
-import 'package:flow_builder/flow_builder.dart';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+
+import 'package:flow_builder/flow_builder.dart';
 
 import '../../../styles/input_decorations.dart';
 import '../../../utils/validation.dart';
 import '../models/category_option.dart';
 import '../models/new_order.dart';
+
 import 'form_fields/category_form_field.dart';
 import 'form_fields/photo_form_field.dart';
 import 'titled_form_field.dart';
@@ -22,7 +26,7 @@ class _Page1FormState extends State<Page1Form> {
   final TextEditingController _priceController = TextEditingController();
   final TextEditingController _contentController = TextEditingController();
   List<CategoryOption> _selectedCategories = [];
-  List<Image> _selectedImages = [];
+  List<File> _selectedImages = [];
 
   void _nextPressed() {
     if (!_formKey.currentState!.validate()) {
@@ -32,7 +36,7 @@ class _Page1FormState extends State<Page1Form> {
           title: _titleController.text,
           price: double.parse(_priceController.text),
           categories: _selectedCategories,
-          content: _contentController.text,
+          details: _contentController.text,
           images: _selectedImages,
         ));
   }

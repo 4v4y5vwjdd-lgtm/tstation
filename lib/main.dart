@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get_it/get_it.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
 import 'config/definition.dart';
@@ -72,17 +74,19 @@ class _DealAppState extends State<DealApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'UdealIdeal',
-      locale: _locale,
-      localizationsDelegates: L10n.localizationsDelegates,
-      supportedLocales: L10n.supportedLocales,
-      theme: ThemeData(
-        primarySwatch: AppColor.theme,
+    return GlobalLoaderOverlay(
+      child: MaterialApp(
+        title: 'UdealIdeal',
+        locale: _locale,
+        localizationsDelegates: L10n.localizationsDelegates,
+        supportedLocales: L10n.supportedLocales,
+        theme: ThemeData(
+          primarySwatch: AppColor.theme,
+        ),
+        home: DealAppLayout(),
+        routes: routes,
+        scrollBehavior: const CustomScrollBehavior(),
       ),
-      home: DealAppLayout(),
-      routes: routes,
-      scrollBehavior: const CustomScrollBehavior(),
     );
   }
 }

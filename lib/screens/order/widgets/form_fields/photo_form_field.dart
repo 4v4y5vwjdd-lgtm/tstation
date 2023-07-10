@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../../../../widgets/image_source_dialog.dart';
+
 import 'photo_selection_display.dart';
 
 class PhotoFormField extends StatefulWidget {
@@ -16,10 +19,10 @@ class PhotoFormField extends StatefulWidget {
 
   final double? boxWidth;
   final double? boxHeight;
-  final void Function(List<Image> images)? onChanged;
+  final void Function(List<File> images)? onChanged;
   final int capacity;
-  final String? Function(List<Image>? images)? validator;
-  final void Function(List<Image>? images)? onSaved;
+  final String? Function(List<File>? images)? validator;
+  final void Function(List<File>? images)? onSaved;
 
   @override
   State<PhotoFormField> createState() => _PhotoFormFieldState();
@@ -27,9 +30,9 @@ class PhotoFormField extends StatefulWidget {
 
 class _PhotoFormFieldState extends State<PhotoFormField> {
   final List<PhotoSelectionDisplay> _photoBoxes = [];
-  final List<Image> _selectedImages = [];
+  final List<File> _selectedImages = [];
 
-  void _selectPhoto(FormFieldState<List<Image>> state) {
+  void _selectPhoto(FormFieldState<List<File>> state) {
     showDialog<String>(
       context: context,
       builder: (BuildContext context) {
@@ -41,8 +44,7 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
 
             images.then((imageFiles) {
               setState(() {
-                _selectedImages
-                    .addAll((imageFiles ?? []).map((e) => Image.file(e)));
+                _selectedImages.addAll(imageFiles ?? []);
                 widget.onChanged?.call(_selectedImages);
                 state.didChange(_selectedImages);
               });
@@ -59,7 +61,7 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
     return FormField(
       validator: widget.validator,
       onSaved: widget.onSaved,
-      builder: (FormFieldState<List<Image>> state) {
+      builder: (FormFieldState<List<File>> state) {
         return SizedBox(
           height: widget.boxHeight,
           child: ListView(

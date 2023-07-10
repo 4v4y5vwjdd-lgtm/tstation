@@ -1,9 +1,10 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:http/http.dart' as http;
+
+import '../models/map_address.dart';
 
 const Map<String, String> _header = {
   'Access-Control-Allow-Origin': '*',
@@ -13,56 +14,10 @@ const Map<String, String> _header = {
 
 final String _apiKey = dotenv.get('GOOGLE_GEO_API_KEY');
 
-@immutable
-class GoogleAddress {
-  const GoogleAddress(
-    this.name,
-    this.formattedAddress,
-    this.placeId,
-    this.latitude,
-    this.longitude,
-  );
-
-  static GoogleAddress fromJson(Map<String, dynamic> json) {
-    return GoogleAddress(
-      json['name'] ?? json['formatted_address'],
-      json['formatted_address'],
-      json['place_id'],
-      json['geometry']['location']['lat'],
-      json['geometry']['location']['lng'],
-    );
-  }
-
-  final String name;
-  final String formattedAddress;
-  final String placeId;
-  final double? latitude;
-  final double? longitude;
-
-  @override
-  String toString() {
-    return '$name ($latitude, $longitude)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (other.runtimeType != runtimeType) {
-      return false;
-    }
-    return other is GoogleAddress &&
-        other.placeId == placeId &&
-        other.latitude == latitude &&
-        other.longitude == longitude;
-  }
-
-  @override
-  int get hashCode => Object.hash(placeId, latitude, longitude);
-}
-
 /// Query list of places matching the text string and any location bias that has been set.
 ///
 /// https://developers.google.com/maps/documentation/places/web-service/search-text
-Future<Iterable<GoogleAddress>> textSearch(
+Future<Iterable<MapAddress>> textSearch(
   String input, {
   String? apiKey,
   double? radius,
@@ -98,7 +53,7 @@ Future<Iterable<GoogleAddress>> textSearch(
     var results = (json.decode(value.body)['results'] as List)
         .cast<Map<String, dynamic>>();
     return results.map(
-      (addr) => GoogleAddress.fromJson(addr),
+      (addr) => MapAddress.fromMapApiJson(addr),
     );
   });
 }
@@ -106,7 +61,7 @@ Future<Iterable<GoogleAddress>> textSearch(
 ///  Translating a location on the map into a human-readable address
 ///
 /// https://developers.google.com/maps/documentation/geocoding/requests-reverse-geocoding
-Future<Iterable<GoogleAddress>> rGeocoding(
+Future<Iterable<MapAddress>> rGeocoding(
   LatLng latlng, {
   String? apiKey,
   String? language,
@@ -131,6 +86,6 @@ Future<Iterable<GoogleAddress>> rGeocoding(
       .then((value) {
     var results = (json.decode(value.body)['results'] as List)
         .cast<Map<String, dynamic>>();
-    return results.map((addr) => GoogleAddress.fromJson(addr));
+    return results.map((addr) => MapAddress.fromMapApiJson(addr));
   });
 }

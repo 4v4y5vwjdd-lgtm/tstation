@@ -1,5 +1,3 @@
-import 'package:flutter/widgets.dart';
-
 import '../../../enums/category_type.dart';
 import '../../../models/category.dart';
 import '../../../models/translation.dart';

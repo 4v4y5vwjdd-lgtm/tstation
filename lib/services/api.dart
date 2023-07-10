@@ -127,7 +127,7 @@ class Api {
         );
         break;
       default:
-        UnsupportedError(
+        throw UnsupportedError(
             'Unsupported request method: ${method.toLowerCase()}.');
     }
 

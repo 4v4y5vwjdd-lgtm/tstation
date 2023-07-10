@@ -1,32 +1,33 @@
-import 'package:deal/config/definition.dart';
-import 'package:deal/services/api.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-class LocationSelection extends StatefulWidget {
-  const LocationSelection({super.key, this.onSelected});
+import 'package:deal/config/definition.dart';
+import 'package:deal/models/map_address.dart';
+import 'package:deal/services/api.dart';
 
-  final void Function(String value)? onSelected;
+class PresetAddressSelection extends StatefulWidget {
+  const PresetAddressSelection({super.key, this.onSelected});
+
+  final void Function(PresetAddress value)? onSelected;
 
   @override
-  State<LocationSelection> createState() => _LocationSelectionState();
+  State<PresetAddressSelection> createState() => _PresetAddressSelectionState();
 }
 
-class _LocationSelectionState extends State<LocationSelection> {
+class _PresetAddressSelectionState extends State<PresetAddressSelection> {
   Future<Widget> _locationOptions() async {
     List cities = (await Api().get(path: '/api/location/places')).data!['city'];
-    List<List<String>> options = [];
+    Map<String, List<PresetAddress>> options = {};
 
     for (Map city in cities) {
-      options.add((city['places'] as List)
-          .map((e) => e['name']['zh-Hant'] as String)
-          .toList());
+      options[city['name']['en']] = ((city['places'] as List).map((e) {
+        return PresetAddress(name: e['name']['zh-Hant'], cityId: e['id']);
+      }).toList());
     }
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
-        for (var items in options)
+        for (var region in options.keys)
           Padding(
             padding: const EdgeInsets.all(4.0),
             child: DropdownButton<String>(
@@ -39,13 +40,14 @@ class _LocationSelectionState extends State<LocationSelection> {
               ),
               borderRadius: BorderRadius.circular(5.0),
               focusColor: Colors.transparent,
-              value: items.first,
-              items: items
-                  .map(
-                      (e) => DropdownMenuItem<String>(value: e, child: Text(e)))
+              value: options[region]!.first.name,
+              items: options[region]!
+                  .map((e) => DropdownMenuItem<String>(
+                      value: e.name, child: Text(e.name)))
                   .toList(),
               onChanged: (value) {
-                widget.onSelected?.call(value!);
+                widget.onSelected?.call(
+                    options[region]!.firstWhere((el) => value == el.name));
               },
             ),
           )

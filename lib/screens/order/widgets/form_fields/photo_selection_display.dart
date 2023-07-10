@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 class PhotoSelectionDisplay extends StatelessWidget {
@@ -12,9 +14,9 @@ class PhotoSelectionDisplay extends StatelessWidget {
 
   final double? width;
   final double? height;
-  final Image image;
+  final File image;
   final bool deletable;
-  final void Function(Image image)? onDeleted;
+  final void Function(File image)? onDeleted;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +33,7 @@ class PhotoSelectionDisplay extends StatelessWidget {
             ),
             borderRadius: const BorderRadius.all(Radius.circular(8.0)),
           ),
-          child: image,
+          child: Image.file(image),
         ),
         if (deletable)
           Positioned(

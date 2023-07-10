@@ -1,11 +1,8 @@
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-import 'package:http/http.dart' as http;
-
+import '../../../../models/map_address.dart';
 import '../../../../services/google_map_api.dart';
 import '../../../../utils/toast.dart' as toast;
 
@@ -22,9 +19,9 @@ class PlaceSearchBox extends StatelessWidget {
 
   /// The max height of the autocomplete suggestion list.
   final double? maxListHeight;
-  final Function(GoogleAddress address)? onSelected;
+  final Function(MapAddress address)? onSelected;
 
-  String _getDisplayString(GoogleAddress address) {
+  String _getDisplayString(MapAddress address) {
     return '${address.name}, ${address.formattedAddress}';
   }
 
@@ -33,7 +30,7 @@ class PlaceSearchBox extends StatelessWidget {
     // LayoutBuilder is needed to make RawAutocomplete's autocomplete list to respect the parent width constraints.
     // See: https://stackoverflow.com/a/76134055
     return LayoutBuilder(builder: (context, constraints) {
-      return RawAutocomplete<GoogleAddress>(
+      return RawAutocomplete<MapAddress>(
         optionsBuilder: (TextEditingValue textEditingValue) {
           return textSearch(textEditingValue.text).onError(
             (error, stackTrace) {
@@ -73,8 +70,8 @@ class PlaceSearchBox extends StatelessWidget {
           );
         },
         optionsViewBuilder: (BuildContext context,
-            AutocompleteOnSelected<GoogleAddress> onSelected,
-            Iterable<GoogleAddress> options) {
+            AutocompleteOnSelected<MapAddress> onSelected,
+            Iterable<MapAddress> options) {
           return Align(
             alignment: Alignment.topLeft,
             child: ConstrainedBox(
@@ -93,7 +90,7 @@ class PlaceSearchBox extends StatelessWidget {
                   padding: const EdgeInsets.all(2.0),
                   itemCount: options.length,
                   itemBuilder: (BuildContext context, int index) {
-                    final GoogleAddress option = options.elementAt(index);
+                    final MapAddress option = options.elementAt(index);
                     return GestureDetector(
                       onTap: () => onSelected(option),
                       child: ListTile(

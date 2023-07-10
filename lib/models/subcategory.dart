@@ -1,20 +1,26 @@
 import '../enums/category_type.dart';
+
 import 'translation.dart';
 
 class Subcategory {
-  Subcategory({required this.id, this.categoryId, required this.name});
+  const Subcategory({required this.id, this.categoryId, required this.name});
 
-  Subcategory.fromJson(Map<String, dynamic> json) {
-    id = json['id'] ??
-        (throw const FormatException(
-            'Key \'id\' does not exists in the json or it contains a Null value.'));
-    categoryId = json['category_id'];
-    name = Translation.fromFieldName('name', json);
+  static Subcategory fromJson(Map<String, dynamic> json) {
+    if (json['id'] == null) {
+      throw const FormatException(
+          'Key \'id\' does not exists in the json or it contains a Null value.');
+    }
+
+    return Subcategory(
+      id: json['id'],
+      categoryId: json['category_id'],
+      name: Translation.fromFieldName('name', json),
+    );
   }
 
-  late final int id;
-  late final int? categoryId;
-  late final Translation name;
+  final int id;
+  final int? categoryId;
+  final Translation name;
 
   CategoryType get type => CategoryType.subCategory;
 
