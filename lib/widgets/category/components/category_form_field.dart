@@ -2,18 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../../../../enums/supported_locale.dart';
 import '../../../../models/category.dart';
-import '../../category_selection_screen.dart';
-import '../../models/category_option.dart';
+import '../category_selection_screen.dart';
+
+import 'category_option.dart';
 import 'category_selection_display.dart';
 
 class CategoryFormField extends StatefulWidget {
   const CategoryFormField({
     super.key,
+    required this.capacity,
     this.boxWidth,
     this.boxHeight,
     this.onChanged,
     this.initialValues,
-    this.capacity = 5,
     this.validator,
     this.onSaved,
   });
@@ -65,7 +66,7 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
 
     Navigator.of(context).push(MaterialPageRoute(
       builder: (BuildContext context) => CategorySelectionScreen(
-        max: 5,
+        max: widget.capacity,
         initialOptions: _categoryBoxes.map((e) => e.option).toList(),
         onChanged: onChanged,
         onClosed: onChanged,

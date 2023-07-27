@@ -42,18 +42,18 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
         },
         onComplete: (order) {
           context.loaderOverlay.show();
+          
           Api()
               .post(
                   path: '/api/order',
                   payload: order.toJson()
-                    ..removeWhere((key, value) => value == null))
+                    ..removeWhere((k, v) => v == null))
               .then((res) {
             context.loaderOverlay.hide();
 
             if (res.success) {
               Navigator.of(context).popUntil((route) => route.isFirst);
             } else {
-              print(res.data);
               setState(() {
                 _flowState = order;
               });

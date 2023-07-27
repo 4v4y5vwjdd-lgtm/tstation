@@ -37,7 +37,6 @@ class Category {
 
   @override
   String toString() {
-    return {'id': id, 'description': name.en, 'subcategories': subcategories}
-        .toString();
+    return '$runtimeType (id: $id, subcategories: $subcategories, name: ${name.en})';
   }
 }

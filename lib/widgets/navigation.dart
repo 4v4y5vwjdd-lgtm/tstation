@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 
 import '../config/definition.dart';
 import '../models/user.dart';
 import '../screens/home/home_screen.dart';
+import '../screens/search/search_screen.dart';
 import '../screens/user_profile/profile_screen.dart';
 import '../widgets/side_menu.dart';
 
@@ -14,7 +16,7 @@ class DealAppLayout extends StatefulWidget {
 
   final List<Widget> pages = [
     const HomeScreen(),
-    const Placeholder(color: Colors.yellow),
+    const SearchScreen(),
     const Placeholder(color: Colors.red),
     const Placeholder(color: Colors.blue),
     const UserProfileScreen()

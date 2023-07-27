@@ -8,7 +8,7 @@ class PhotoSelectionDisplay extends StatelessWidget {
     this.width = 100,
     this.height = 100,
     this.deletable = true,
-    this.onDeleted,
+    this.onRemoved,
     required this.image,
   });
 
@@ -16,7 +16,7 @@ class PhotoSelectionDisplay extends StatelessWidget {
   final double? height;
   final File image;
   final bool deletable;
-  final void Function(File image)? onDeleted;
+  final void Function(File image)? onRemoved;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +40,7 @@ class PhotoSelectionDisplay extends StatelessWidget {
             top: -10.0,
             right: -18.0,
             child: ElevatedButton(
-              onPressed: () => onDeleted?.call(image),
+              onPressed: () => onRemoved?.call(image),
               style: ElevatedButton.styleFrom(
                 elevation: 5,
                 backgroundColor: Colors.transparent,

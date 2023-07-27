@@ -72,7 +72,7 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
                   width: widget.boxWidth,
                   height: widget.boxHeight,
                   image: image,
-                  onDeleted: (image) => setState(() {
+                  onRemoved: (image) => setState(() {
                     _selectedImages.remove(image);
 
                     widget.onChanged?.call(_selectedImages);

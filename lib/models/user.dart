@@ -35,6 +35,6 @@ class User {
 
   @override
   String toString() {
-    return {'_token': _token, '_loggedIn': _loggedIn}.toString();
+    return '$runtimeType (token: $token, isLoggedIn: $isLoggedIn)';
   }
 }

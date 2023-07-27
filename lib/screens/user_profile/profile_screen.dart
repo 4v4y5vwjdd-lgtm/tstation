@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 
 import '../../config/definition.dart';
+import '../../models/user.dart';
 import '../../widgets/icon_text_button.dart';
 import '../order/create_order_screen.dart';
 
@@ -65,7 +67,9 @@ class UserProfileScreen extends StatelessWidget {
                     icon: const Icon(Icons.attach_money),
                     label: Text('款項')),
                 ElevatedButton.icon(
-                    onPressed: () => '',
+                    onPressed: () {
+                      getIt.get<User>().logout();
+                    },
                     icon: const Icon(Icons.settings),
                     label: Text('設定')),
               ],

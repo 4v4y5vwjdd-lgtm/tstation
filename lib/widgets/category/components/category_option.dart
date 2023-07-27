@@ -1,7 +1,7 @@
 import '../../../enums/category_type.dart';
 import '../../../models/category.dart';
-import '../../../models/translation.dart';
 import '../../../models/subcategory.dart';
+import '../../../models/translation.dart';
 
 class CategoryOption {
   CategoryOption({required this.id, required this.name, required this.type});

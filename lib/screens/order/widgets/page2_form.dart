@@ -57,6 +57,7 @@ class _Page2FormState extends State<Page2Form> {
               child: OrderMap(
                 key: _mapKey,
                 onAddressChanged: (address) {
+                  print((address as MapAddress));
                   _selectedAddress = address;
                   _locationController.text = address.name;
                 },

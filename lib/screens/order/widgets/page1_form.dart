@@ -6,10 +6,10 @@ import 'package:flow_builder/flow_builder.dart';
 
 import '../../../styles/input_decorations.dart';
 import '../../../utils/validation.dart';
-import '../models/category_option.dart';
+import '../../../widgets/category/components/category_form_field.dart';
+import '../../../widgets/category/components/category_option.dart';
 import '../models/new_order.dart';
 
-import 'form_fields/category_form_field.dart';
 import 'form_fields/photo_form_field.dart';
 import 'titled_form_field.dart';
 
@@ -90,6 +90,7 @@ class _Page1FormState extends State<Page1Form> {
             TitledTextFormField.apad12(
               title: const Text('類別'),
               field: CategoryFormField(
+                capacity: 5,
                 boxHeight: 56,
                 onChanged: (categories) => _selectedCategories = categories,
                 // validator: (val) => (val ?? []).isEmpty ? '最少選擇一個' : null,

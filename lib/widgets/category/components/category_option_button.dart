@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../config/definition.dart';
 import '../../../enums/category_type.dart';
 import '../../../enums/supported_locale.dart';
-import '../models/category_option.dart';
+
+import 'category_option.dart';
 
 class CategoryOptionButton extends StatefulWidget {
   const CategoryOptionButton({

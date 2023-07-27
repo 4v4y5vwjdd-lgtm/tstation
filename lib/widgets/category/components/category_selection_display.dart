@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../config/definition.dart';
-import '../../models/category_option.dart';
+
+import 'category_option.dart';
 
 class CategorySelectionDisplay extends StatelessWidget {
   const CategorySelectionDisplay({

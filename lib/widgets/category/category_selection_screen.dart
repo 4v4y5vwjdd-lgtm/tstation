@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import '../../config/definition.dart';
 import '../../models/category.dart';
 import '../../models/subcategory.dart';
-import 'models/category_option.dart';
-import 'widgets/category_option_button.dart';
+
+import 'components/category_option.dart';
+import 'components/category_option_button.dart';
 
 class CategorySelectionScreen extends StatefulWidget {
   const CategorySelectionScreen(
@@ -44,9 +45,9 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          '可選最多5個類別',
-          style: TextStyle(color: AppColor.hint),
+        Text(
+          '可選最多${widget.max}個類別',
+          style: const TextStyle(color: AppColor.hint),
         ),
         for (Category category in categories)
           Row(

@@ -18,7 +18,7 @@ class Translation {
     );
   }
 
-  /// Field name of which the translation belongs to
+  /// Field name of which the translation belongs to (from a API response)
   final String fieldName;
   final String en;
   final String? zhCn;
@@ -41,6 +41,6 @@ class Translation {
 
   @override
   String toString() {
-    return {'en': en, 'zhCn': zhCn, 'zhHk': zhHk}.toString();
+    return '$runtimeType (en: $en, zhCn: $zhCn, zhHk: $zhHk)';
   }
 }

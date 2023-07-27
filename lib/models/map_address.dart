@@ -3,8 +3,13 @@ import 'package:flutter/foundation.dart';
 abstract class OrderAddress {
   String get name;
 
-  // Serialize in JSON format
+  /// Serialize the address in JSON format
   Map<String, dynamic> toJson({bool removeNull = true});
+
+  @override
+  String toString() {
+    return '$runtimeType (name: $name, ...)';
+  }
 
   @override
   bool operator ==(Object other) {
@@ -51,6 +56,11 @@ class MapAddress extends OrderAddress {
       'latitude': latitude,
       'longitude': longitude,
     }..removeWhere((key, value) => !removeNull && value == null);
+  }
+
+  @override
+  String toString() {
+    return '$runtimeType (name: $name, placeId: $placeId, latitude: $latitude, longitude: $longitude)';
   }
 
   @override

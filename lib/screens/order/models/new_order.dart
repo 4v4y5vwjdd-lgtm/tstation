@@ -2,8 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../../../models/map_address.dart';
-
-import 'category_option.dart';
+import '../../../widgets/category/components/category_option.dart';
 
 class NewOrder {
   const NewOrder(
