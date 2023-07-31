@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
 import '../../config/definition.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
+import '../../utils/toast.dart' as toast;
+
 import 'login_screen.dart';
 import 'register_screen.dart';
 
@@ -52,7 +55,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   '歡迎登入',
                   style: TextStyle(fontSize: 24),
                 ),
@@ -88,9 +91,14 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                               padding: const EdgeInsets.all(8.0),
                               child: ElevatedButton(
                                 onPressed: () {
-                                  if (!_formKey.currentState!.validate()) {
+                                  if (_phoneNumber.number.isEmpty) {
+                                    toast.warn('請先輸入電話號碼');
+                                    return;
+                                  } else if (!_formKey.currentState!
+                                      .validate()) {
                                     return;
                                   }
+
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute<void>(
@@ -109,9 +117,14 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                               padding: const EdgeInsets.all(8.0),
                               child: ElevatedButton(
                                 onPressed: () {
-                                  if (!_formKey.currentState!.validate()) {
+                                  if (_phoneNumber.number.isEmpty) {
+                                    toast.warn('請先輸入電話號碼');
+                                    return;
+                                  } else if (!_formKey.currentState!
+                                      .validate()) {
                                     return;
                                   }
+
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute<void>(

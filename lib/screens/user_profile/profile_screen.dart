@@ -60,18 +60,27 @@ class UserProfileScreen extends StatelessWidget {
                       Navigator.of(context).push(MaterialPageRoute(
                           builder: (context) => const CreateOrderScreen()));
                     },
-                    icon: const Icon(Icons.abc),
-                    label: Text('Create')),
+                    icon: const Icon(Icons.abc, color: Colors.white),
+                    label: const Text(
+                      'Create',
+                      style: TextStyle(color: Colors.white),
+                    )),
                 ElevatedButton.icon(
                     onPressed: () => '',
-                    icon: const Icon(Icons.attach_money),
-                    label: Text('款項')),
+                    icon: const Icon(Icons.attach_money, color: Colors.white),
+                    label: const Text(
+                      '款項',
+                      style: TextStyle(color: Colors.white),
+                    )),
                 ElevatedButton.icon(
                     onPressed: () {
                       getIt.get<User>().logout();
                     },
-                    icon: const Icon(Icons.settings),
-                    label: Text('設定')),
+                    icon: const Icon(Icons.settings, color: Colors.white),
+                    label: const Text(
+                      '設定',
+                      style: TextStyle(color: Colors.white),
+                    )),
               ],
             ),
             const SizedBox(height: 8.0),
@@ -80,8 +89,8 @@ class UserProfileScreen extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Create'),
-                    TextButton(onPressed: () {}, child: Text('全部記錄'))
+                    const Text('Create'),
+                    TextButton(onPressed: () {}, child: const Text('全部記錄'))
                   ],
                 ),
                 Row(
@@ -137,8 +146,8 @@ class UserProfileScreen extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Accept'),
-                    TextButton(onPressed: () {}, child: Text('全部記錄'))
+                    const Text('Accept'),
+                    TextButton(onPressed: () {}, child: const Text('全部記錄'))
                   ],
                 ),
                 Row(

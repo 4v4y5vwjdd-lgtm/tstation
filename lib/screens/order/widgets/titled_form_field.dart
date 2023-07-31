@@ -7,6 +7,12 @@ class TitledTextFormField extends StatelessWidget {
       required this.padding,
       required this.field});
 
+  factory TitledTextFormField.apad6(
+      {required Widget title, required Widget field}) {
+    return TitledTextFormField(
+        title: title, padding: const EdgeInsets.all(6.0), field: field);
+  }
+
   factory TitledTextFormField.apad8(
       {required Widget title, required Widget field}) {
     return TitledTextFormField(
@@ -35,7 +41,13 @@ class TitledTextFormField extends StatelessWidget {
       padding: padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [title, field],
+        children: [
+          title,
+          const SizedBox(
+            height: 5.0,
+          ),
+          field,
+        ],
       ),
     );
   }

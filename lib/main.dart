@@ -25,13 +25,13 @@ Future<void> main() async {
 
   await dotenv.load(fileName: '.env');
   getIt.registerSingleton<Logger>(Logger(
-    printer: PrettyPrinter(
-      methodCount: 3,
-      errorMethodCount: 5,
-      lineLength: 100,
-      printTime: false,
-    ),
+    printer:
+        PrettyPrinter(methodCount: 3, errorMethodCount: 5, lineLength: 100),
   ));
+  getIt.registerSingleton<Logger>(
+    Logger(printer: PrettyPrinter(methodCount: 0, errorMethodCount: 0)),
+    instanceName: 'msgLogger',
+  );
   getIt.registerSingleton<LocalStorage>(LocalStorage());
   getIt.registerSingleton<User>(
     await User.fromLocal(lstorage: getIt.get<LocalStorage>()),

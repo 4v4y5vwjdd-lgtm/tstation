@@ -39,7 +39,7 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
         return ImageSourceDialog(
           onSelected: (images) {
             if (context.mounted) {
-              Navigator.of(context, rootNavigator: true).pop();
+              Navigator.of(context).pop();
             }
 
             images.then((imageFiles) {
@@ -87,7 +87,7 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
                     shape: BoxShape.rectangle,
                     border: Border.all(
                       color: Colors.grey,
-                      width: 2.0,
+                      width: 1.0,
                     ),
                     borderRadius: const BorderRadius.all(Radius.circular(8.0)),
                   ),

@@ -14,7 +14,11 @@ import 'form_fields/photo_form_field.dart';
 import 'titled_form_field.dart';
 
 class Page1Form extends StatefulWidget {
-  const Page1Form({super.key});
+  const Page1Form({super.key, this.onPrevious, this.onEntered, this.onNext});
+
+  final VoidCallback? onPrevious;
+  final VoidCallback? onEntered;
+  final VoidCallback? onNext;
 
   @override
   State<Page1Form> createState() => _Page1FormState();
@@ -32,6 +36,8 @@ class _Page1FormState extends State<Page1Form> {
     if (!_formKey.currentState!.validate()) {
       return;
     }
+
+    widget.onNext?.call();
     context.flow<NewOrder>().update((newOrder) => newOrder.copyWith(
           title: _titleController.text,
           price: double.parse(_priceController.text),
@@ -39,6 +45,26 @@ class _Page1FormState extends State<Page1Form> {
           details: _contentController.text,
           images: _selectedImages,
         ));
+  }
+
+  void _completePressed() {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    context.flow<NewOrder>().complete((newOrder) => newOrder.copyWith(
+          title: _titleController.text,
+          price: double.parse(_priceController.text),
+          categories: _selectedCategories,
+          details: _contentController.text,
+          images: _selectedImages,
+        ));
+  }
+
+  @override
+  void initState() {
+    widget.onEntered?.call();
+    super.initState();
   }
 
   @override
@@ -58,11 +84,17 @@ class _Page1FormState extends State<Page1Form> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TitledTextFormField.apad12(
+            TitledTextFormField.apad6(
               title: const Text('標題'),
               field: TextFormField(
                 controller: _titleController,
-                decoration: const OlDealtInputDecoration(),
+                decoration: const OlDealtInputDecoration(
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(
+                    vertical: 13.0,
+                    horizontal: 10.0,
+                  ),
+                ),
                 validator: (String? value) {
                   if (value == null || value.trim().length < 5) {
                     return '最少5個字';
@@ -71,12 +103,19 @@ class _Page1FormState extends State<Page1Form> {
                 },
               ),
             ),
-            TitledTextFormField.apad12(
+            TitledTextFormField.apad6(
               title: const Text('價錢（會扣除10%）'),
               field: TextFormField(
                 controller: _priceController,
                 keyboardType: TextInputType.number,
-                decoration: const OlDealtInputDecoration(label: Text('港幣 HKD')),
+                decoration: const OlDealtInputDecoration(
+                  label: Text('港幣 HKD'),
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(
+                    vertical: 13.0,
+                    horizontal: 10.0,
+                  ),
+                ),
                 validator: (String? value) {
                   if (value == '') {
                     return '必填';
@@ -87,40 +126,56 @@ class _Page1FormState extends State<Page1Form> {
                 },
               ),
             ),
-            TitledTextFormField.apad12(
+            TitledTextFormField.apad6(
               title: const Text('類別'),
               field: CategoryFormField(
                 capacity: 5,
-                boxHeight: 56,
+                boxHeight: 46,
                 onChanged: (categories) => _selectedCategories = categories,
                 // validator: (val) => (val ?? []).isEmpty ? '最少選擇一個' : null,
               ),
             ),
-            TitledTextFormField.apad12(
+            TitledTextFormField.apad6(
               title: const Text('內容'),
               field: TextFormField(
                 controller: _contentController,
                 maxLines: null,
                 keyboardType: TextInputType.multiline,
-                decoration: const OlDealtInputDecoration(),
+                decoration: const OlDealtInputDecoration(
+                  contentPadding: EdgeInsets.symmetric(
+                    vertical: 13.0,
+                    horizontal: 10.0,
+                  ),
+                ),
+                minLines: 3,
                 validator: (String? value) => null,
               ),
             ),
-            TitledTextFormField.apad12(
+            TitledTextFormField.apad6(
               title: const Text('圖片'),
               field: PhotoFormField(
-                boxWidth: 130,
-                boxHeight: 130,
+                boxWidth: 120,
+                boxHeight: 120,
                 onChanged: (images) => _selectedImages = images,
+              ),
+            ),
+            TitledTextFormField.apad6(
+              title: const Text('Deal 地址（非必填）'),
+              field: OutlinedButton(
+                onPressed: _nextPressed,
+                child: const Text('選擇 Deal 地址'),
               ),
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 ElevatedButton(
-                  onPressed: _nextPressed,
+                  onPressed: _completePressed,
                   style: TextButton.styleFrom(foregroundColor: Colors.black),
-                  child: Text('下一步'),
+                  child: const Text(
+                    '提交',
+                    style: TextStyle(color: Colors.white),
+                  ),
                 )
               ],
             )

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:flow_builder/flow_builder.dart';
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
 
 import 'package:deal/services/google_map_api.dart';
 
@@ -14,8 +16,14 @@ import '../models/new_order.dart';
 import 'order_map/preset_address_selection.dart';
 import 'titled_form_field.dart';
 
+final _msgLog = GetIt.instance.get<Logger>(instanceName: 'msgLogger');
+
 class Page2Form extends StatefulWidget {
-  const Page2Form({super.key});
+  const Page2Form({super.key, this.onPrevious, this.onEntered, this.onNext});
+
+  final VoidCallback? onPrevious;
+  final VoidCallback? onEntered;
+  final VoidCallback? onNext;
 
   @override
   State<Page2Form> createState() => _Page2FormState();
@@ -26,14 +34,30 @@ class _Page2FormState extends State<Page2Form> {
   final GlobalKey<OrderMapState> _mapKey = GlobalKey<OrderMapState>();
   final TextEditingController _locationController = TextEditingController();
   OrderAddress? _selectedAddress;
-  bool _isFixedLocation = true;
+  bool _isFixedLocation = false;
+
+  void _previousPressed() {
+    widget.onPrevious?.call();
+    context
+        .flow<NewOrder>()
+        .update((newOrder) => newOrder.copyWith(address: null, isArea: null));
+    Navigator.of(context).pop();
+  }
 
   void _nextPressed() {
     if (!_formKey.currentState!.validate()) {
       return;
     }
+
+    widget.onNext?.call();
     context.flow<NewOrder>().complete((newOrder) =>
         newOrder.copyWith(address: _selectedAddress, isArea: _isFixedLocation));
+  }
+
+  @override
+  void initState() {
+    widget.onEntered?.call();
+    super.initState();
   }
 
   @override
@@ -57,7 +81,8 @@ class _Page2FormState extends State<Page2Form> {
               child: OrderMap(
                 key: _mapKey,
                 onAddressChanged: (address) {
-                  print((address as MapAddress));
+                  _msgLog.d(address.toString());
+
                   _selectedAddress = address;
                   _locationController.text = address.name;
                 },
@@ -87,7 +112,7 @@ class _Page2FormState extends State<Page2Form> {
               ),
             ),
             TitledTextFormField.apad8(
-              title: Text('已選地點'),
+              title: const Text('已選地點'),
               field: TextFormField(
                 controller: _locationController,
                 style: const TextStyle(color: AppColor.primary),
@@ -96,9 +121,18 @@ class _Page2FormState extends State<Page2Form> {
               ),
             ),
             ToggleFormField(
-              title: Text(
-                '指定範圍 ',
-                style: TextStyle(color: AppColor.primary),
+              // title: const Text(
+              //   '指定範圍 ',
+              //   style: TextStyle(color: AppColor.primary),
+              // ),
+              title: const Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: '指定範圍'),
+                  TextSpan(
+                    text: '\n任務地點要在範圍內才可申請',
+                    style: TextStyle(color: AppColor.hint, fontSize: 11),
+                  ),
+                ]),
               ),
               initialValue: _isFixedLocation,
               onChanged: (value) => _isFixedLocation = value!,
@@ -107,14 +141,20 @@ class _Page2FormState extends State<Page2Form> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 ElevatedButton(
-                  onPressed: Navigator.of(context).pop,
+                  onPressed: _previousPressed,
                   style: TextButton.styleFrom(foregroundColor: Colors.black),
-                  child: Text('上一頁'),
+                  child: const Text(
+                    '上一頁',
+                    style: TextStyle(color: Colors.white),
+                  ),
                 ),
                 ElevatedButton(
                   onPressed: _nextPressed,
                   style: TextButton.styleFrom(foregroundColor: Colors.black),
-                  child: Text('下一步'),
+                  child: const Text(
+                    '提交',
+                    style: TextStyle(color: Colors.white),
+                  ),
                 )
               ],
             ),

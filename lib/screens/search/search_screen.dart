@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 
-import 'package:deal/widgets/category/category_selection_screen.dart';
-import 'package:deal/widgets/category/components/category_form_field.dart';
+import 'package:deal/screens/search/widgets/price_range_slider.dart';
+import 'package:deal/screens/search/widgets/sorting_option_button.dart';
 
+import '../../../models/map_address.dart';
+import '../../../widgets/category/components/category_form_field.dart';
 import '../../config/definition.dart';
+import '../../styles/input_decorations.dart';
+import '../../utils/toast.dart' as toast;
 import '../../widgets/toggle_formfield.dart';
 
 import 'widgets/filter_button.dart';
@@ -16,6 +20,15 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
+  PresetAddress? _addressFilter;
+  final TextEditingController _keywordContoller = TextEditingController();
+
+  @override
+  void dispose() {
+    _keywordContoller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -37,25 +50,36 @@ class _SearchScreenState extends State<SearchScreen> {
             ],
           ),
           const Divider(),
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              ExpandedFilterButton(
-                  child: Text('香港', style: TextStyle(color: AppColor.primary))),
+              // ExpandedFilterButton(
+              //     child: Text('香港', style: TextStyle(color: AppColor.primary))),
+              SortingOptionButton(text: '香港'),
             ],
           ),
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              ExpandedFilterButton(
-                  child: Text('港島', style: TextStyle(color: AppColor.primary))),
-              ExpandedFilterButton(
-                  child: Text('九龍', style: TextStyle(color: AppColor.primary))),
-              ExpandedFilterButton(
-                  child: Text('新界', style: TextStyle(color: AppColor.primary))),
-              ExpandedFilterButton(
-                  child: Text('離島', style: TextStyle(color: AppColor.primary))),
-            ],
+          // Row(
+          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          //   children: [
+          //     Expanded(
+          //       child: PresetAddressSelection(
+          //         onSelected: (address) {
+          //           setState(() {
+          //             _addressFilter = address;
+          //           });
+          //         },
+          //       ),
+          //     ),
+          //   ],
+          // ),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(
+              children: [
+                const Text('區域：'),
+                if (_addressFilter?.name != null) Text(_addressFilter!.name),
+              ],
+            ),
           ),
           const Divider(),
           Column(
@@ -80,11 +104,41 @@ class _SearchScreenState extends State<SearchScreen> {
           Padding(
             padding: const EdgeInsets.all(8.0),
             child: CategoryFormField(
-              capacity: 3,
-              boxHeight: 56,
+              capacity: 5,
+              boxHeight: 46,
               onChanged: (categories) {},
             ),
-          )
+          ),
+          const Divider(),
+          PriceRangeSlider(range: RangeValues(0.0, 1000.0)),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 8.0),
+            child: Text('關鍵字'),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: TextFormField(
+              controller: _keywordContoller,
+              decoration: const OlDealtInputDecoration(
+                isDense: true,
+                contentPadding: EdgeInsets.symmetric(
+                  vertical: 13.0,
+                  horizontal: 10.0,
+                ),
+              ),
+              validator: (String? value) {
+                if (value == null || value.trim().length < 5) {
+                  return '最少5個字';
+                }
+                return null;
+              },
+            ),
+          ),
+          Container(
+            height: 60.0,
+            alignment: Alignment.center,
+            child: const ExpandedFilterButton(child: Text('搜尋')),
+          ),
         ],
       ),
     );

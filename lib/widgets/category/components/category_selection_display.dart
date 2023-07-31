@@ -41,7 +41,7 @@ class CategorySelectionDisplay extends StatelessWidget {
         ),
         if (deletable)
           Positioned(
-            top: -14.0,
+            top: -13.0,
             right: -22.0,
             child: ElevatedButton(
               onPressed: () => onDeleted?.call(this),
@@ -52,8 +52,9 @@ class CategorySelectionDisplay extends StatelessWidget {
                 shape: const CircleBorder(),
               ),
               child: const Icon(
-                Icons.cancel_outlined,
+                Icons.remove_circle,
                 color: Colors.grey,
+                size: 18.0,
               ),
             ),
           ),

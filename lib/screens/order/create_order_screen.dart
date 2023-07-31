@@ -18,6 +18,7 @@ class CreateOrderScreen extends StatefulWidget {
 
 class _CreateOrderScreenState extends State<CreateOrderScreen> {
   NewOrder _flowState = const NewOrder();
+  int _targetPage = 1;
 
   @override
   Widget build(BuildContext context) {
@@ -25,29 +26,38 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
       appBar: AppBar(
         elevation: 0.0,
         leading: IconButton(
-          icon: const Icon(Icons.close),
+          icon: const Icon(Icons.close, color: Colors.white),
           onPressed: () {
-            Navigator.popUntil(context, ModalRoute.withName('/'));
+            Navigator.of(context).popUntil((route) => route.isFirst);
           },
         ),
-        // actions: [],
+        title: const Text('建立 Deal',
+            style: TextStyle(fontSize: 18.0, color: Colors.white)),
       ),
       body: FlowBuilder<NewOrder>(
         state: _flowState,
         onGeneratePages: (order, pages) {
           return [
-            const MaterialPage(child: Page1Form()),
-            if (order.isPage1Filled()) const MaterialPage(child: Page2Form()),
+            MaterialPage(
+                child: Page1Form(
+              onEntered: () => _targetPage = 1,
+              onNext: () => _targetPage = 2,
+            )),
+            if (order.isPage1Filled() && _targetPage == 2)
+              MaterialPage(
+                  child: Page2Form(
+                onPrevious: () => _targetPage = 1,
+                onEntered: () => _targetPage = 2,
+                onNext: () => _targetPage = 2,
+              )),
           ];
         },
         onComplete: (order) {
           context.loaderOverlay.show();
-          
           Api()
               .post(
                   path: '/api/order',
-                  payload: order.toJson()
-                    ..removeWhere((k, v) => v == null))
+                  payload: order.toJson()..removeWhere((k, v) => v == null))
               .then((res) {
             context.loaderOverlay.hide();
 

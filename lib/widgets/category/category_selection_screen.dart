@@ -50,28 +50,32 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
           style: const TextStyle(color: AppColor.hint),
         ),
         for (Category category in categories)
-          Row(
-            children: [
-              CategoryOptionButton(
-                option: CategoryOption.fromCategory(category),
-                canSelect: canSelect,
-                onPressed: onPressed,
-                isSelected: _selectedOptions
-                    .where((e) => e.type == category.type)
-                    .where((e) => e.id == category.id)
-                    .isNotEmpty,
-              ),
-              for (Subcategory subcategory in category.subcategories ?? [])
+          SizedBox(
+            height: 35.0,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
                 CategoryOptionButton(
-                  option: CategoryOption.fromSubcategory(subcategory),
+                  option: CategoryOption.fromCategory(category),
                   canSelect: canSelect,
                   onPressed: onPressed,
                   isSelected: _selectedOptions
-                      .where((e) => e.type == subcategory.type)
-                      .where((e) => e.id == subcategory.id)
+                      .where((e) => e.type == category.type)
+                      .where((e) => e.id == category.id)
                       .isNotEmpty,
                 ),
-            ],
+                for (Subcategory subcategory in category.subcategories ?? [])
+                  CategoryOptionButton(
+                    option: CategoryOption.fromSubcategory(subcategory),
+                    canSelect: canSelect,
+                    onPressed: onPressed,
+                    isSelected: _selectedOptions
+                        .where((e) => e.type == subcategory.type)
+                        .where((e) => e.id == subcategory.id)
+                        .isNotEmpty,
+                  ),
+              ],
+            ),
           )
       ],
     );
@@ -90,11 +94,15 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
         backgroundColor: Colors.white,
         elevation: 0.0,
         leading: IconButton(
-          icon: const Icon(Icons.close),
+          icon: const Icon(Icons.arrow_back_ios, color: AppColor.primary),
           onPressed: () {
             Navigator.of(context).pop();
             widget.onClosed?.call(_selectedOptions);
           },
+        ),
+        title: const Text(
+          '選擇 Deal 分類',
+          style: TextStyle(fontSize: 16.0, color: AppColor.hint),
         ),
       ),
       body: SingleChildScrollView(

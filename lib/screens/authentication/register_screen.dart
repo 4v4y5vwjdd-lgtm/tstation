@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
@@ -9,6 +10,7 @@ import '../../services/api.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/toast.dart' as toast;
+
 import 'widgets/otp_text_form_field.dart';
 import 'widgets/terms_form_field.dart';
 
@@ -50,12 +52,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: () {
-            Navigator.popUntil(context, ModalRoute.withName('/'));
+            Navigator.popUntil(context, (route) => route.isFirst);
           },
         ),
         actions: [
           TextButton(
-            onPressed: () => print(''),
+            onPressed: () => '',
             child: const Text('幫助', style: TextStyle(color: Colors.grey)),
           )
         ],
@@ -67,7 +69,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              const Text(
                 '新用戶註冊',
                 style: TextStyle(fontSize: 24),
               ),
@@ -146,6 +148,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         toast.alert(res.message);
                       } else {
                         getIt.get<User>().login(token: res.data!['token']);
+
+                        if (context.mounted) {
+                          Navigator.of(context)
+                              .popUntil((route) => route.isFirst);
+                        }
                       }
                     },
                     child: const WhiteText('註冊')),
