@@ -16,19 +16,19 @@ class ImageSourceDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text('選擇圖片'),
+      title: const Text('選擇圖片'),
       content: SingleChildScrollView(
         child: ListBody(
           children: [
             GestureDetector(
-              child: Text('Gallery'),
+              child: const Text('Gallery'),
               onTap: () {
                 onSelected(getImageGallery(count: count));
               },
             ),
             const Padding(padding: EdgeInsets.all(8.0)),
             GestureDetector(
-              child: Text('Camera'),
+              child: const Text('Camera'),
               onTap: () {
                 onSelected(getImageCamera());
               },

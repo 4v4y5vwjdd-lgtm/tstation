@@ -152,7 +152,8 @@ class Api {
             'Unsupported response content type \'${response.contentType}\' with the request: ${response.request}');
       },
     ).onError((error, stackTrace) {
-      _logger.e('Failed to make a request.', error, stackTrace);
+      _logger.e('Failed to make a request.',
+          error: error, stackTrace: stackTrace);
       throw error as Exception;
     });
   }

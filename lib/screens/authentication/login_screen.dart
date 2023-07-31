@@ -68,7 +68,7 @@ class _LoginScreenState extends State<LoginScreen> {
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: () {
-            Navigator.popUntil(context, ModalRoute.withName('/'));
+            Navigator.of(context).popUntil((route) => route.isFirst);
           },
         ),
         actions: [

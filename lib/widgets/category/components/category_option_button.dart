@@ -44,6 +44,12 @@ class _CategoryOptionButtonState extends State<CategoryOptionButton> {
     return Padding(
       padding: const EdgeInsets.all(4.0),
       child: OutlinedButton(
+        style: ButtonStyle(
+            side: MaterialStateProperty.all(BorderSide(
+                color: _color(), width: 1.0, style: BorderStyle.solid)),
+            backgroundColor: _isSelected
+                ? MaterialStateProperty.all<Color>(_color())
+                : null),
         onPressed: () {
           if (widget.canSelect?.call(_isSelected) ?? true) {
             setState(() {
@@ -52,12 +58,6 @@ class _CategoryOptionButtonState extends State<CategoryOptionButton> {
             widget.onPressed?.call(_isSelected, widget.option);
           }
         },
-        style: ButtonStyle(
-            side: MaterialStateProperty.all(BorderSide(
-                color: _color(), width: 1.0, style: BorderStyle.solid)),
-            backgroundColor: _isSelected
-                ? MaterialStateProperty.all<Color>(_color())
-                : null),
         child: Text(
           widget.option.name.get(SupportedLocale.zhHk),
           style: TextStyle(

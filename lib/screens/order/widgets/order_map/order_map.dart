@@ -32,10 +32,10 @@ class OrderMapState extends State<OrderMap> {
   bool _ignoreCameraMove = false;
   LatLng _cameraLatLnt = const LatLng(22.3027, 114.1772);
 
-  Future<void> moveCurrentPosition() async {
+  Future<void> moveCurrentPosition({required bool updateLocation}) async {
     getCurrentPosition().then((position) {
       if (position == null) return;
-      moveCamera(true, position.latitude, position.longitude, 16.0);
+      moveCamera(updateLocation, position.latitude, position.longitude, 16.0);
     });
   }
 
@@ -54,6 +54,7 @@ class OrderMapState extends State<OrderMap> {
   Future<void> moveCamera(
       bool updateLocation, double lat, double long, double zoom) async {
     _ignoreCameraMove = !updateLocation;
+
     await _mapController
         .moveCamera(CameraUpdate.newLatLngZoom(LatLng(lat, long), zoom));
 
@@ -81,7 +82,9 @@ class OrderMapState extends State<OrderMap> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Although the state and the widget is already built, but _mapController may not been returned from GoogleMap widget.
       // Need to add delays to wait for the initialization.
-      Timer(const Duration(milliseconds: 1000), moveCurrentPosition);
+      Timer(const Duration(milliseconds: 1000), () {
+        moveCurrentPosition(updateLocation: false);
+      });
     });
 
     super.initState();
@@ -89,6 +92,8 @@ class OrderMapState extends State<OrderMap> {
 
   @override
   Widget build(BuildContext context) {
+    _ignoreCameraMove = true; // ignore the initialCameraPosition movement
+
     return Stack(
       children: [
         GoogleMap(
@@ -100,12 +105,13 @@ class OrderMapState extends State<OrderMap> {
             target: _cameraLatLnt,
             zoom: 12.0,
           ),
-          myLocationEnabled: true,
-          myLocationButtonEnabled: true,
+          myLocationEnabled: false,
+          myLocationButtonEnabled: false,
           scrollGesturesEnabled: true,
           gestureRecognizers: {
             Factory<OneSequenceGestureRecognizer>(
-                () => EagerGestureRecognizer()),
+              () => EagerGestureRecognizer(),
+            ),
           },
           onCameraMove: (position) {
             _cameraLatLnt = position.target;
@@ -126,6 +132,26 @@ class OrderMapState extends State<OrderMap> {
                         .then((_) {
                       widget.onAddressChanged?.call(address);
                     });
+                  }),
+            ),
+          ),
+        ),
+        Positioned.fill(
+          top: 80.0,
+          right: 10.0,
+          child: Align(
+            alignment: Alignment.topRight,
+            child: Container(
+              height: 40.0,
+              width: 40.0,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.6),
+                borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+              ),
+              child: IconButton(
+                  icon: const Icon(Icons.location_on),
+                  onPressed: () async {
+                    await moveCurrentPosition(updateLocation: true);
                   }),
             ),
           ),

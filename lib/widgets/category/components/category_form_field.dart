@@ -50,13 +50,12 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
                     widget.onChanged?.call(_getCategories());
                   });
                 },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 18.0,
-                    horizontal: 12.0,
-                  ),
-                  child: Text(e.name.get(SupportedLocale.zhHk)),
-                )))
+                child: Container(
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 13.0),
+                    child: Text(
+                      e.name.get(SupportedLocale.zhHk),
+                    ))))
             .toList();
 
         state.didChange(_getCategories());
@@ -106,7 +105,7 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
                         shape: BoxShape.rectangle,
                         border: Border.all(
                           color: Colors.grey,
-                          width: 2.0,
+                          width: 1.0,
                         ),
                         borderRadius:
                             const BorderRadius.all(Radius.circular(8.0)),
