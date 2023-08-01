@@ -147,17 +147,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                       if (!res.success) {
                         toast.alert(res.message);
-
-                        if (res.details.status == 409 && mounted) {
-                          Navigator.of(context).pop();
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => LoginScreen(
-                                phoneNumber: _phoneNumber,
-                              ),
-                            ),
-                          );
-                        }
                       } else {
                         getIt.get<User>().login(token: res.data!['token']);
 

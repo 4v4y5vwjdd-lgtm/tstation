@@ -11,6 +11,7 @@ import 'package:logger/logger.dart';
 import '../../../../models/map_address.dart';
 import '../../../../services/google_map_api.dart';
 import '../../../../services/location.dart';
+import '../../../../utils/toast.dart' as toast;
 
 import 'place_search_box.dart';
 
@@ -36,6 +37,8 @@ class OrderMapState extends State<OrderMap> {
     getCurrentPosition().then((position) {
       if (position == null) return;
       moveCamera(updateLocation, position.latitude, position.longitude, 16.0);
+    }).onError((error, stackTrace) {
+      toast.info(error.toString());
     });
   }
 
@@ -43,6 +46,7 @@ class OrderMapState extends State<OrderMap> {
   ///
   /// Zoom in/out the camera by [amount].
   Future<void> zoomCamera(double amount) {
+    _ignoreCameraMove = true;
     return _mapController.moveCamera(CameraUpdate.zoomBy(amount));
   }
 
@@ -137,7 +141,7 @@ class OrderMapState extends State<OrderMap> {
           ),
         ),
         Positioned.fill(
-          top: 80.0,
+          top: 285.0,
           right: 10.0,
           child: Align(
             alignment: Alignment.topRight,
@@ -145,7 +149,7 @@ class OrderMapState extends State<OrderMap> {
               height: 40.0,
               width: 40.0,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.6),
+                color: Colors.white.withOpacity(0.8),
                 borderRadius: const BorderRadius.all(Radius.circular(8.0)),
               ),
               child: IconButton(

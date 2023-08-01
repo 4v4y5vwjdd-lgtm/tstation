@@ -36,6 +36,7 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
   List<CategorySelectionDisplay> _categoryBoxes = [];
 
   void _selectCategory(FormFieldState<List<CategoryOption>> state) {
+    print(widget.boxHeight);
     void onChanged(List<CategoryOption> selectedOptions) {
       setState(() {
         _categoryBoxes = selectedOptions

@@ -4,6 +4,7 @@ import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
 import '../../config/definition.dart';
+import '../../services/api.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/toast.dart' as toast;
@@ -26,6 +27,43 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
   );
 
   final _formKey = GlobalKey<FormState>();
+
+  Future<void> _proceed(PhoneNumber phoneNumber) async {
+    Api().post(
+      path: '/api/auth/check-registration',
+      payload: {
+        'country': phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
+        'number': phoneNumber.number
+      },
+    ).then((res) {
+      if (!mounted) {
+        return;
+      } else if (!res.success) {
+        toast.warn(res.message);
+        return;
+      }
+
+      if (res.data!['is_registered']) {
+        Navigator.push(
+          context,
+          MaterialPageRoute<void>(
+            builder: (BuildContext context) =>
+                LoginScreen(phoneNumber: phoneNumber),
+          ),
+        );
+      } else {
+        Navigator.push(
+          context,
+          MaterialPageRoute<void>(
+            builder: (BuildContext context) =>
+                RegisterScreen(phoneNumber: _phoneNumber),
+          ),
+        );
+      }
+    }).onError((error, stackTrace) {
+      toast.alert('Network Error.');
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -99,42 +137,9 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                                     return;
                                   }
 
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute<void>(
-                                      builder: (BuildContext context) =>
-                                          LoginScreen(
-                                              phoneNumber: _phoneNumber),
-                                    ),
-                                  );
+                                  _proceed(_phoneNumber);
                                 },
-                                child: const WhiteText('登入'),
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.all(8.0),
-                              child: ElevatedButton(
-                                onPressed: () {
-                                  if (_phoneNumber.number.isEmpty) {
-                                    toast.warn('請先輸入電話號碼');
-                                    return;
-                                  } else if (!_formKey.currentState!
-                                      .validate()) {
-                                    return;
-                                  }
-
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute<void>(
-                                      builder: (BuildContext context) =>
-                                          RegisterScreen(
-                                              phoneNumber: _phoneNumber),
-                                    ),
-                                  );
-                                },
-                                child: const WhiteText('注冊'),
+                                child: const WhiteText('繼續'),
                               ),
                             ),
                           ),

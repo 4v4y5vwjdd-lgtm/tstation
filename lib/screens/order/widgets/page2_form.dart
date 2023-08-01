@@ -74,20 +74,6 @@ class _Page2FormState extends State<Page2Form> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              height: 450,
-              width: MediaQuery.of(context).size.width,
-              padding: const EdgeInsets.all(8.0),
-              child: OrderMap(
-                key: _mapKey,
-                onAddressChanged: (address) {
-                  _msgLog.d(address.toString());
-
-                  _selectedAddress = address;
-                  _locationController.text = address.name;
-                },
-              ),
-            ),
             Padding(
               padding: const EdgeInsets.all(8.0),
               child: PresetAddressSelection(
@@ -95,7 +81,7 @@ class _Page2FormState extends State<Page2Form> {
                   textSearch(address.name).then((addresses) {
                     if (addresses.isEmpty) {
                       toast.warn('Address not found.');
-                      _mapKey.currentState?.zoomCamera(-3.0);
+                      _mapKey.currentState?.zoomCamera(-3.7);
                       return;
                     }
 
@@ -105,6 +91,20 @@ class _Page2FormState extends State<Page2Form> {
                         addresses.first.longitude,
                         16.0);
                   });
+
+                  _selectedAddress = address;
+                  _locationController.text = address.name;
+                },
+              ),
+            ),
+            Container(
+              height: 450,
+              width: MediaQuery.of(context).size.width,
+              padding: const EdgeInsets.all(8.0),
+              child: OrderMap(
+                key: _mapKey,
+                onAddressChanged: (address) {
+                  _msgLog.d(address.toString());
 
                   _selectedAddress = address;
                   _locationController.text = address.name;
@@ -122,10 +122,6 @@ class _Page2FormState extends State<Page2Form> {
               ),
             ),
             ToggleFormField(
-              // title: const Text(
-              //   '指定範圍 ',
-              //   style: TextStyle(color: AppColor.primary),
-              // ),
               title: const Text.rich(
                 TextSpan(children: [
                   TextSpan(text: '指定範圍'),

@@ -28,6 +28,60 @@ class CategorySelectionScreen extends StatefulWidget {
 class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
   late final List<CategoryOption> _selectedOptions;
 
+  // Future<Widget> _categoryOptions() async {
+  //   var categories = await Category.fetch();
+
+  //   bool canSelect(bool isSelected) =>
+  //       isSelected || _selectedOptions.length < widget.max;
+
+  //   void onPressed(bool isSelected, CategoryOption option) {
+  //     if (isSelected) {
+  //       _selectedOptions.add(option);
+  //     } else {
+  //       _selectedOptions.remove(option);
+  //     }
+  //   }
+
+  //   return Column(
+  //     crossAxisAlignment: CrossAxisAlignment.start,
+  //     children: [
+  //       Text(
+  //         '可選最多${widget.max}個類別',
+  //         style: const TextStyle(color: AppColor.hint),
+  //       ),
+  //       for (Category category in categories)
+  //         SizedBox(
+  //           height: 35.0,
+  //           child: Row(
+  //             // scrollDirection: Axis.horizontal,
+  //             // shrinkWrap: true,
+  //             children: [
+  //               CategoryOptionButton(
+  //                 option: CategoryOption.fromCategory(category),
+  //                 canSelect: canSelect,
+  //                 onPressed: onPressed,
+  //                 isSelected: _selectedOptions
+  //                     .where((e) => e.type == category.type)
+  //                     .where((e) => e.id == category.id)
+  //                     .isNotEmpty,
+  //               ),
+  //               for (Subcategory subcategory in category.subcategories ?? [])
+  //                 CategoryOptionButton(
+  //                   option: CategoryOption.fromSubcategory(subcategory),
+  //                   canSelect: canSelect,
+  //                   onPressed: onPressed,
+  //                   isSelected: _selectedOptions
+  //                       .where((e) => e.type == subcategory.type)
+  //                       .where((e) => e.id == subcategory.id)
+  //                       .isNotEmpty,
+  //                 ),
+  //             ],
+  //           ),
+  //         )
+  //     ],
+  //   );
+  // }
+
   Future<Widget> _categoryOptions() async {
     var categories = await Category.fetch();
 
@@ -40,6 +94,8 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
       } else {
         _selectedOptions.remove(option);
       }
+
+      widget.onChanged?.call(_selectedOptions);
     }
 
     return Column(
@@ -51,28 +107,33 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
         ),
         for (Category category in categories)
           SizedBox(
-            height: 35.0,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
+            child: Wrap(
+              spacing: 0.0,
               children: [
-                CategoryOptionButton(
-                  option: CategoryOption.fromCategory(category),
-                  canSelect: canSelect,
-                  onPressed: onPressed,
-                  isSelected: _selectedOptions
-                      .where((e) => e.type == category.type)
-                      .where((e) => e.id == category.id)
-                      .isNotEmpty,
-                ),
-                for (Subcategory subcategory in category.subcategories ?? [])
-                  CategoryOptionButton(
-                    option: CategoryOption.fromSubcategory(subcategory),
+                SizedBox(
+                  height: 35.0,
+                  child: CategoryOptionButton(
+                    option: CategoryOption.fromCategory(category),
                     canSelect: canSelect,
                     onPressed: onPressed,
                     isSelected: _selectedOptions
-                        .where((e) => e.type == subcategory.type)
-                        .where((e) => e.id == subcategory.id)
+                        .where((e) => e.type == category.type)
+                        .where((e) => e.id == category.id)
                         .isNotEmpty,
+                  ),
+                ),
+                for (Subcategory subcategory in category.subcategories ?? [])
+                  SizedBox(
+                    height: 35.0,
+                    child: CategoryOptionButton(
+                      option: CategoryOption.fromSubcategory(subcategory),
+                      canSelect: canSelect,
+                      onPressed: onPressed,
+                      isSelected: _selectedOptions
+                          .where((e) => e.type == subcategory.type)
+                          .where((e) => e.id == subcategory.id)
+                          .isNotEmpty,
+                    ),
                   ),
               ],
             ),

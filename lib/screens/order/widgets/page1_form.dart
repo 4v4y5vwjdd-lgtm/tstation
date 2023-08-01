@@ -6,6 +6,7 @@ import 'package:flow_builder/flow_builder.dart';
 
 import '../../../config/definition.dart';
 import '../../../styles/input_decorations.dart';
+import '../../../utils/permission.dart';
 import '../../../utils/validation.dart';
 import '../../../widgets/category/components/category_form_field.dart';
 import '../../../widgets/category/components/category_option.dart';
@@ -65,6 +66,9 @@ class _Page1FormState extends State<Page1Form> {
   @override
   void initState() {
     widget.onEntered?.call();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await storagePermission();
+    });
     super.initState();
   }
 

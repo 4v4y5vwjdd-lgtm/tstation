@@ -25,7 +25,7 @@ class CategorySelectionDisplay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Stack(
-      children: <Widget>[
+      children: [
         Container(
           width: width,
           height: height,
@@ -41,8 +41,8 @@ class CategorySelectionDisplay extends StatelessWidget {
         ),
         if (deletable)
           Positioned(
-            top: -5.0,
-            right: -18.0,
+            top: -17.0,
+            right: -22.0,
             child: ElevatedButton(
               onPressed: () => onDeleted?.call(this),
               style: ElevatedButton.styleFrom(
@@ -54,7 +54,7 @@ class CategorySelectionDisplay extends StatelessWidget {
               child: const Icon(
                 Icons.close,
                 color: Colors.grey,
-                size: 18.0,
+                size: 16.0,
               ),
             ),
           ),
