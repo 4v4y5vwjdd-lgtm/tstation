@@ -32,7 +32,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: const RigthSlideMenu(),
+      drawer: const RightSlideMenu(),
       appBar: AppBar(
         backgroundColor: Colors.white,
         leading: Padding(
@@ -54,12 +54,17 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           ),
         ),
         actions: [
-          IconButton(
-              icon: const Icon(
-                Icons.more_horiz,
-                color: AppColor.primary,
-              ),
-              onPressed: () => Scaffold.of(context).openDrawer())
+          Builder(
+            builder: (BuildContext context) {
+              return IconButton(
+                icon: const Icon(
+                  Icons.more_horiz,
+                  color: AppColor.primary,
+                ),
+                onPressed: () => Scaffold.of(context).openDrawer(),
+              );
+            },
+          )
         ],
       ),
       body: widget.pages[_currentIndex],

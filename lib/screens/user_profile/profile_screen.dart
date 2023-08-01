@@ -1,9 +1,9 @@
+import 'package:deal/screens/info_edit.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 
 import '../../config/definition.dart';
-import '../../models/user.dart';
 import '../../widgets/icon_text_button.dart';
 import '../order/create_order_screen.dart';
 
@@ -74,7 +74,12 @@ class UserProfileScreen extends StatelessWidget {
                     )),
                 ElevatedButton.icon(
                     onPressed: () {
-                      getIt.get<User>().logout();
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const InfoEdit(),
+                        ),
+                      );
                     },
                     icon: const Icon(Icons.settings, color: Colors.white),
                     label: const Text(

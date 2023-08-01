@@ -1,7 +1,10 @@
+import 'package:deal/models/user.dart';
 import 'package:flutter/material.dart';
 
-class RigthSlideMenu extends StatelessWidget {
-  const RigthSlideMenu({super.key});
+import '../main.dart';
+
+class RightSlideMenu extends StatelessWidget {
+  const RightSlideMenu({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -11,10 +14,11 @@ class RigthSlideMenu extends StatelessWidget {
         children: <Widget>[
           const DrawerHeader(
             decoration: BoxDecoration(
-                color: Colors.green,
-                image: DecorationImage(
-                    fit: BoxFit.fill,
-                    image: AssetImage('assets/images/cover.jpg'))),
+              color: Colors.green,
+              image: DecorationImage(
+                image: AssetImage('assets/images/dealicon.png'),
+              ),
+            ),
             child: Text(
               'Side menu',
               style: TextStyle(color: Colors.white, fontSize: 25),
@@ -43,7 +47,9 @@ class RigthSlideMenu extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.exit_to_app),
             title: Text('Logout'),
-            onTap: () => {Navigator.of(context).pop()},
+            onTap: () {
+              getIt.get<User>().logout();
+            },
           ),
         ],
       ),

@@ -7,11 +7,8 @@ import '../../../models/map_address.dart';
 import '../../../widgets/category/components/category_form_field.dart';
 import '../../config/definition.dart';
 import '../../styles/input_decorations.dart';
-import '../../utils/toast.dart' as toast;
 import '../../widgets/preset_address/preset_address_selection.dart';
 import '../../widgets/toggle_formfield.dart';
-
-import 'widgets/filter_button.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
