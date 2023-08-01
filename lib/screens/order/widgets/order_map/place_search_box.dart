@@ -51,23 +51,30 @@ class PlaceSearchBox extends StatelessWidget {
           FocusNode focusNode,
           VoidCallback onFieldSubmitted,
         ) {
-          return TextFormField(
-            controller: textEditingController,
-            focusNode: focusNode,
-            decoration: InputDecoration(
-              isDense: true,
-              filled: true,
-              fillColor: Colors.white,
-              border:
-                  OutlineInputBorder(borderRadius: BorderRadius.circular(5.0)),
-              suffixIcon: IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: textEditingController.clear),
-              hintText: '搜尋地址',
+          return SizedBox(
+            height: 35.0,
+            child: TextFormField(
+              controller: textEditingController,
+              focusNode: focusNode,
+              decoration: InputDecoration(
+                isDense: true,
+                filled: true,
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: 6.0,
+                  horizontal: 10.0,
+                ),
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(5.0)),
+                suffixIcon: IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: textEditingController.clear),
+                hintText: '搜尋地點',
+              ),
+              onFieldSubmitted: (String value) {
+                onFieldSubmitted();
+              },
             ),
-            onFieldSubmitted: (String value) {
-              onFieldSubmitted();
-            },
           );
         },
         optionsViewBuilder: (BuildContext context,

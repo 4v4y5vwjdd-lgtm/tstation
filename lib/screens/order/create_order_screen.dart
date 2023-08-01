@@ -4,6 +4,7 @@ import 'package:flow_builder/flow_builder.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../services/api.dart';
+import '../../utils/toast.dart' as toast;
 
 import 'models/new_order.dart';
 import 'widgets/page1_form.dart';
@@ -31,7 +32,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
             Navigator.of(context).popUntil((route) => route.isFirst);
           },
         ),
-        title: const Text('建立 Deal',
+        title: const Text('建立任務',
             style: TextStyle(fontSize: 18.0, color: Colors.white)),
       ),
       body: FlowBuilder<NewOrder>(
@@ -65,6 +66,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
               Navigator.of(context).popUntil((route) => route.isFirst);
             } else {
               setState(() {
+                toast.warn(res.message);
                 _flowState = order;
               });
             }

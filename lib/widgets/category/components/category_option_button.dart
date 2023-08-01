@@ -45,8 +45,9 @@ class _CategoryOptionButtonState extends State<CategoryOptionButton> {
       padding: const EdgeInsets.all(4.0),
       child: OutlinedButton(
         style: ButtonStyle(
-            side: MaterialStateProperty.all(BorderSide(
-                color: _color(), width: 1.0, style: BorderStyle.solid)),
+            side: MaterialStateProperty.all(
+              BorderSide(color: _color(), width: 1.0, style: BorderStyle.solid),
+            ),
             backgroundColor: _isSelected
                 ? MaterialStateProperty.all<Color>(_color())
                 : null),

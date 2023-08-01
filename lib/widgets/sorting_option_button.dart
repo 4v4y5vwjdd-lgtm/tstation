@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:deal/enums/sorting_order.dart';
 
-import '../../../config/definition.dart';
+import '../config/definition.dart';
 
 class SortingOptionButton extends StatefulWidget {
   const SortingOptionButton({super.key, required this.text, this.onChanged});
@@ -56,10 +56,13 @@ class _SortingOptionButtonState extends State<SortingOptionButton> {
           foregroundColor: _isOrdringNone()
               ? const MaterialStatePropertyAll(AppColor.primary)
               : const MaterialStatePropertyAll(Colors.white)),
-      child: Row(children: [
-        Text(widget.text),
-        if (!_isOrdringNone()) _getIcon()!,
-      ]),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(widget.text),
+          if (!_isOrdringNone()) _getIcon()!,
+        ],
+      ),
     );
   }
 }

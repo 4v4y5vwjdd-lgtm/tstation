@@ -101,7 +101,7 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
           },
         ),
         title: const Text(
-          '選擇 Deal 分類',
+          '選擇分類',
           style: TextStyle(fontSize: 16.0, color: AppColor.hint),
         ),
       ),

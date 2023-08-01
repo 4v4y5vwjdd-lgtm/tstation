@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:flow_builder/flow_builder.dart';
 
+import '../../../config/definition.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../utils/validation.dart';
 import '../../../widgets/category/components/category_form_field.dart';
@@ -130,7 +131,7 @@ class _Page1FormState extends State<Page1Form> {
               title: const Text('類別'),
               field: CategoryFormField(
                 capacity: 5,
-                boxHeight: 46,
+                boxHeight: 38,
                 onChanged: (categories) => _selectedCategories = categories,
                 // validator: (val) => (val ?? []).isEmpty ? '最少選擇一個' : null,
               ),
@@ -160,10 +161,14 @@ class _Page1FormState extends State<Page1Form> {
               ),
             ),
             TitledTextFormField.apad6(
-              title: const Text('Deal 地址（非必填）'),
+              title: const Text('任務地點'),
               field: OutlinedButton(
+                style: const ButtonStyle(
+                  side: MaterialStatePropertyAll(
+                      BorderSide(color: AppColor.primary)),
+                ),
                 onPressed: _nextPressed,
-                child: const Text('選擇 Deal 地址'),
+                child: const Text('選擇地點'),
               ),
             ),
             Row(

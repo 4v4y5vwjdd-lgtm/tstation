@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
-import 'package:deal/screens/search/widgets/price_range_slider.dart';
-import 'package:deal/screens/search/widgets/sorting_option_button.dart';
+import 'package:deal/screens/search/widgets/titled_range_slider.dart';
+import 'package:deal/widgets/sorting_option_button.dart';
 
 import '../../../models/map_address.dart';
 import '../../../widgets/category/components/category_form_field.dart';
 import '../../config/definition.dart';
 import '../../styles/input_decorations.dart';
 import '../../utils/toast.dart' as toast;
+import '../../widgets/preset_address/preset_address_selection.dart';
 import '../../widgets/toggle_formfield.dart';
 
 import 'widgets/filter_button.dart';
@@ -20,8 +21,9 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
-  PresetAddress? _addressFilter;
   final TextEditingController _keywordContoller = TextEditingController();
+  PresetAddress? _addressFilter;
+  RangeValues _priceFilter = const RangeValues(0.0, 1000.0);
 
   @override
   void dispose() {
@@ -39,14 +41,24 @@ class _SearchScreenState extends State<SearchScreen> {
           const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              ExpandedFilterButton(
-                  child: Text('距離', style: TextStyle(color: AppColor.primary))),
-              ExpandedFilterButton(
-                  child: Text('價格', style: TextStyle(color: AppColor.primary))),
-              ExpandedFilterButton(
-                  child: Text('最新', style: TextStyle(color: AppColor.primary))),
-              ExpandedFilterButton(
-                  child: Text('距離', style: TextStyle(color: AppColor.primary))),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.all(6.0),
+                  child: SortingOptionButton(text: '距離'),
+                ),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.all(6.0),
+                  child: SortingOptionButton(text: '價格'),
+                ),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.all(6.0),
+                  child: SortingOptionButton(text: '最新'),
+                ),
+              ),
             ],
           ),
           const Divider(),
@@ -55,23 +67,22 @@ class _SearchScreenState extends State<SearchScreen> {
             children: [
               // ExpandedFilterButton(
               //     child: Text('香港', style: TextStyle(color: AppColor.primary))),
-              SortingOptionButton(text: '香港'),
             ],
           ),
-          // Row(
-          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          //   children: [
-          //     Expanded(
-          //       child: PresetAddressSelection(
-          //         onSelected: (address) {
-          //           setState(() {
-          //             _addressFilter = address;
-          //           });
-          //         },
-          //       ),
-          //     ),
-          //   ],
-          // ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: PresetAddressSelection(
+                  onSelected: (address) {
+                    setState(() {
+                      _addressFilter = address;
+                    });
+                  },
+                ),
+              ),
+            ],
+          ),
           Padding(
             padding: const EdgeInsets.all(8.0),
             child: Row(
@@ -105,12 +116,17 @@ class _SearchScreenState extends State<SearchScreen> {
             padding: const EdgeInsets.all(8.0),
             child: CategoryFormField(
               capacity: 5,
-              boxHeight: 46,
+              boxHeight: 38,
               onChanged: (categories) {},
             ),
           ),
           const Divider(),
-          PriceRangeSlider(range: RangeValues(0.0, 1000.0)),
+          TitledRangeSlider(
+            _priceFilter,
+            title: '任務費 ',
+            upperCap: 1000.0,
+            onChanged: (range) => _priceFilter = range,
+          ),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 8.0),
             child: Text('關鍵字'),
@@ -134,11 +150,11 @@ class _SearchScreenState extends State<SearchScreen> {
               },
             ),
           ),
-          Container(
-            height: 60.0,
-            alignment: Alignment.center,
-            child: const ExpandedFilterButton(child: Text('搜尋')),
-          ),
+          // Container(
+          //   height: 60.0,
+          //   alignment: Alignment.center,
+          //   child: const ExpandedFilterButton(child: Text('搜尋')),
+          // ),
         ],
       ),
     );

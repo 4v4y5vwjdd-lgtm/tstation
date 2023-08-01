@@ -142,7 +142,8 @@ class Api {
 
           if (!dealResponse.success) {
             _logger.d('Unsuccess $method request to \'${uri.toString()}\'.\n'
-                'Payload: ${payload.toString()}');
+                'Payload: ${payload.toString()}\n'
+                'Validation Error: ${dealResponse.data?['errorss'].toString()}');
             _logger.w('Unsuccess request: ${dealResponse.message}');
           }
           return dealResponse;
@@ -152,7 +153,7 @@ class Api {
             'Unsupported response content type \'${response.contentType}\' with the request: ${response.request}');
       },
     ).onError((error, stackTrace) {
-      _logger.e('Failed to make a request.',
+      _logger.e('Failed to make the request.',
           error: error, stackTrace: stackTrace);
       throw error as Exception;
     });
@@ -164,27 +165,26 @@ class DealResponse {
     required this.success,
     required this.message,
     this.data,
-    required this.responseDetails,
+    required this.details,
   });
 
-  DealResponse.fromJson(Map<String, dynamic> json, ResponseInfo details) {
+  DealResponse.fromJson(Map<String, dynamic> json, this.details) {
     success = json['success'];
     message = json['message'];
     data = json['data'];
-    responseDetails = details;
   }
 
   late bool success;
   late String message;
   Map<String, dynamic>? data = {};
-  late ResponseInfo responseDetails;
+  late ResponseInfo details;
 
   Map<String, dynamic> toJson() {
     return {
       'success': success,
       'message': message,
       'data': json.encode(data),
-      'responseDetails': responseDetails.toJson()
+      'responseDetails': details.toJson()
     };
   }
 

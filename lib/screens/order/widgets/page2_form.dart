@@ -10,10 +10,10 @@ import '../../../config/definition.dart';
 import '../../../models/map_address.dart';
 import '../../../screens/order/widgets/order_map/order_map.dart';
 import '../../../utils/toast.dart' as toast;
+import '../../../widgets/preset_address/preset_address_selection.dart';
 import '../../../widgets/toggle_formfield.dart';
 import '../models/new_order.dart';
 
-import 'order_map/preset_address_selection.dart';
 import 'titled_form_field.dart';
 
 final _msgLog = GetIt.instance.get<Logger>(instanceName: 'msgLogger');
@@ -114,10 +114,11 @@ class _Page2FormState extends State<Page2Form> {
             TitledTextFormField.apad8(
               title: const Text('已選地點'),
               field: TextFormField(
-                controller: _locationController,
                 style: const TextStyle(color: AppColor.primary),
                 readOnly: true,
                 enabled: true,
+                controller: _locationController,
+                validator: (value) => value == '' ? '必填' : null,
               ),
             ),
             ToggleFormField(

@@ -11,6 +11,7 @@ import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/toast.dart' as toast;
 
+import 'login_screen.dart';
 import 'widgets/otp_text_form_field.dart';
 import 'widgets/terms_form_field.dart';
 
@@ -146,6 +147,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                       if (!res.success) {
                         toast.alert(res.message);
+
+                        if (res.details.status == 409 && mounted) {
+                          Navigator.of(context).pop();
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => LoginScreen(
+                                phoneNumber: _phoneNumber,
+                              ),
+                            ),
+                          );
+                        }
                       } else {
                         getIt.get<User>().login(token: res.data!['token']);
 
