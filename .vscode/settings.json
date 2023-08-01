@@ -1,0 +1,35 @@
+{
+    "dartimportsorter.leaveEmptyLinesBetweenGroups": true,
+    "dartimportsorter.sortOnSave": true,
+    "todo-tree.general.tags": ["TODO","DEBUG","BUG","NOTE"],
+    "todo-tree.regex.regex": "(//|#|\\{\\{--|<!--|;|/?\\*|^|^[ \\t]*(-|\\d+.))\\s*($TAGS)",
+    "todo-tree.highlights.defaultHighlight": {
+        "type": "text-and-comment",
+        "foreground": "#ffffff",
+        "gutterIcon": true
+    },
+    "todo-tree.highlights.customHighlight": {
+        "TODO": {
+            "icon": "check",
+            "iconColour": "#FFBF00",
+            "foreground": "#000000",
+            "background": "#FFBF00",
+            "backgroundColor": "transparent",
+        },
+        "DEBUG": {
+            "icon": "alert",
+            "iconColour": "#3d6000",
+            "background": "#3d6000",
+        },
+        "BUG": {
+            "icon": "bug",
+            "iconColour": "#ff0000",
+            "foreground": "#ff0000"
+        },
+        "NOTE": {
+            "icon": "info",
+            "iconColour": "#a5a5a5",
+            "foreground": "#a5a5a5"
+        }
+    }
+}

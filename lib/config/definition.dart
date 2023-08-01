@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:intl_phone_field/countries.dart' as intl_phone;
 
+import '../enums/supported_locale.dart';
+
+/// Color scheme of the Application
 class AppColor {
   static const Color primary = Color(0xff00affa);
   static const Color secondary = Color(0xffffe430);
@@ -27,8 +32,18 @@ class AppColor {
   });
 }
 
-const Locale defaultLocale = Locale('zh', 'tw');
-// const String defaultCtryCode = '86';
-// const String defaultCtryIso = 'CN';
-const String defaultCtryCode = '852';
-const String defaultCtryIso = 'HK';
+class AppLocalization {
+  static const SupportedLocale defaultLocale = SupportedLocale.zhHk;
+  static intl_phone.Country defaultCountry =
+      intl_phone.countries.where((e) => e.dialCode == '852').first;
+  static List<intl_phone.Country> supportedCountries = intl_phone.countries
+      .where((e) => ['852', '86'].contains(e.dialCode))
+      .toList();
+}
+
+class AppConnectivity {
+  /// URL `host name` of the API server
+  static String appHost = dotenv.env['ENV'] == 'production'
+      ? dotenv.env['APP_HOST']!
+      : dotenv.env['APP_DEV_HOST']!;
+}

@@ -1,0 +1,95 @@
+import 'package:flutter/material.dart';
+
+import 'package:get_it/get_it.dart';
+
+import '../config/definition.dart';
+import '../models/user.dart';
+import '../screens/home/home_screen.dart';
+import '../screens/search/search_screen.dart';
+import '../screens/user_profile/profile_screen.dart';
+import '../widgets/side_menu.dart';
+
+GetIt getIt = GetIt.instance;
+
+class DealAppLayout extends StatefulWidget {
+  DealAppLayout({super.key});
+
+  final List<Widget> pages = [
+    const HomeScreen(),
+    const SearchScreen(),
+    const Placeholder(color: Colors.red),
+    const Placeholder(color: Colors.blue),
+    const UserProfileScreen()
+  ];
+
+  @override
+  State<DealAppLayout> createState() => _DealAppLayoutState();
+}
+
+class _DealAppLayoutState extends State<DealAppLayout> {
+  int _currentIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      drawer: const RigthSlideMenu(),
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        leading: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Image.asset('assets/images/icon_100.png'),
+        ),
+        title: TextField(
+          textAlignVertical: TextAlignVertical.center,
+          decoration: InputDecoration(
+            hintText: 'Search...',
+            border: const UnderlineInputBorder(),
+            suffixIcon: IconButton(
+              icon: const Icon(Icons.search),
+              iconSize: 14.0,
+              onPressed: () {
+                // Perform the search query here
+              },
+            ),
+          ),
+        ),
+        actions: [
+          IconButton(
+              icon: const Icon(
+                Icons.more_horiz,
+                color: AppColor.primary,
+              ),
+              onPressed: () => Scaffold.of(context).openDrawer())
+        ],
+      ),
+      body: widget.pages[_currentIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: AppColor.primary,
+        unselectedItemColor: AppColor.disabled,
+        showSelectedLabels: true,
+        showUnselectedLabels: true,
+        items: const <BottomNavigationBarItem>[
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: '首頁'),
+          BottomNavigationBarItem(icon: Icon(Icons.search), label: '搜尋'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.new_releases_rounded), label: '最新'),
+          BottomNavigationBarItem(icon: Icon(Icons.location_on), label: '附近'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: '戶口'),
+        ],
+        currentIndex: _currentIndex,
+        onTap: _onItemClick,
+      ),
+    );
+  }
+
+  void _onItemClick(int index) {
+    if (!getIt<User>().isLoggedIn && widget.pages[index] is UserProfileScreen) {
+      Navigator.pushNamed(context, '/login');
+    } else {
+      setState(() {
+        _currentIndex = index;
+      });
+    }
+  }
+}

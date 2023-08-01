@@ -1,3 +1,40 @@
+import '../services/local_storage.dart';
+
 class User {
-  bool isLoggedIn = false;
+  User({String? token, required this.lstorage}) {
+    _token = token;
+    _loggedIn = _token != null && _token != '';
+  }
+
+  /// Create user with the access token read from local storage/shared preference.
+  static Future<User> fromLocal({required LocalStorage lstorage}) async {
+    return User(
+        token: await lstorage.read(key: 'userToken'), lstorage: lstorage);
+  }
+
+  String? get token => _token;
+  bool get isLoggedIn => _loggedIn;
+
+  String? _token;
+  late bool _loggedIn;
+  late final LocalStorage lstorage;
+
+  void login({required String token, bool remember = true}) {
+    _token = token;
+    _loggedIn = true;
+    if (remember) {
+      lstorage.write(key: 'userToken', value: token);
+    }
+  }
+
+  void logout() {
+    _token = null;
+    _loggedIn = false;
+    lstorage.delete(key: 'userToken');
+  }
+
+  @override
+  String toString() {
+    return '$runtimeType (token: $token, isLoggedIn: $isLoggedIn)';
+  }
 }
