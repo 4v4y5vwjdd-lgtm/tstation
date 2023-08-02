@@ -6,6 +6,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 import 'package:deal/utils/permission.dart';
 
+import '../../../../utils/toast.dart' as toast;
 import '../../../../widgets/image_source_dialog.dart';
 
 import 'photo_selection_display.dart';
@@ -98,19 +99,20 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
                   child: IconButton(
                     icon: const Icon(Icons.add),
                     onPressed: () async {
-                      final perms = [
-                        await requestStoragePerm(openSetting: false),
-                        await requestCameraPerm(openSetting: false)
-                      ];
-                      const accept = [
-                        PermissionStatus.granted,
-                        PermissionStatus.limited,
-                        PermissionStatus.provisional,
-                        PermissionStatus.restricted,
+                      final perms = {
+                        'storage': await requestStoragePerm(openSetting: false),
+                        'camera': await requestCameraPerm(openSetting: false)
+                      };
+                      const denieds = [
+                        PermissionStatus.denied,
+                        PermissionStatus.permanentlyDenied,
                       ];
 
-                      for (var permission in perms) {
-                        if (!accept.contains(permission)) return;
+                      for (var permission in perms.keys) {
+                        if (denieds.contains(perms[permission])) {
+                          toast.warn('未能取得 $permission 權限');
+                          return;
+                        }
                       }
                       _selectPhoto(state);
                     },

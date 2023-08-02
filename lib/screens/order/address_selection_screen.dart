@@ -20,9 +20,14 @@ import 'widgets/titled_form_field.dart';
 final _msgLog = GetIt.instance.get<Logger>(instanceName: 'msgLogger');
 
 class AddressSelectionScreen extends StatefulWidget {
-  const AddressSelectionScreen({super.key, required this.order});
+  const AddressSelectionScreen({
+    super.key,
+    required this.order,
+    this.onChanged,
+  });
 
   final NewOrder order;
+  final void Function(NewOrder order)? onChanged;
 
   @override
   State<AddressSelectionScreen> createState() => _AddressSelectionScreenState();
@@ -33,15 +38,18 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
   final GlobalKey<OrderMapState> _mapKey = GlobalKey<OrderMapState>();
   final TextEditingController _locationController = TextEditingController();
   OrderAddress? _selectedAddress;
-  bool _isFixedLocation = false;
+  int _radius = 0;
 
-  @override
-  void initState() {
-    super.initState();
+  NewOrder _getOrder() {
+    return widget.order.copyWith(
+      radius: _radius,
+      address: _selectedAddress,
+    );
   }
 
   @override
   void dispose() {
+    _locationController.dispose();
     super.dispose();
   }
 
@@ -84,8 +92,11 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
                           16.0);
                     });
 
-                    _selectedAddress = address;
-                    _locationController.text = address.name;
+                    setState(() {
+                      _selectedAddress = address;
+                      _locationController.text = address.name;
+                    });
+                    widget.onChanged?.call(_getOrder());
                   },
                 ),
               ),
@@ -98,8 +109,11 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
                   onAddressChanged: (address) {
                     _msgLog.d(address.toString());
 
-                    _selectedAddress = address;
-                    _locationController.text = address.name;
+                    setState(() {
+                      _selectedAddress = address;
+                      _locationController.text = address.name;
+                    });
+                    widget.onChanged?.call(_getOrder());
                   },
                 ),
               ),
@@ -121,64 +135,40 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
                 ),
                 spacing: 0.0,
               ),
-              ToggleFormField(
-                title: const Text.rich(
-                  TextSpan(children: [
-                    TextSpan(text: '指定範圍'),
-                    TextSpan(
-                      text: '\n任務地點要在範圍內才可申請',
-                      style: TextStyle(color: AppColor.hint, fontSize: 11),
+              if (_selectedAddress.runtimeType == MapAddress)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                  child: ToggleFormField(
+                    title: const Text.rich(
+                      TextSpan(children: [
+                        TextSpan(text: '指定範圍'),
+                        TextSpan(
+                          text: '\n任務地點要在範圍內才可申請',
+                          style: TextStyle(color: AppColor.hint, fontSize: 11),
+                        ),
+                      ]),
                     ),
-                  ]),
+                    initialValue: _radius != 0,
+                    onChanged: (value) {
+                      _radius = value! ? 800 : 0;
+                      widget.onChanged?.call(_getOrder());
+                    },
+                  ),
                 ),
-                initialValue: _isFixedLocation,
-                onChanged: (value) => _isFixedLocation = value!,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  ElevatedButton(
+              Container(
+                padding: const EdgeInsets.all(8.0),
+                alignment: Alignment.center,
+                child: SizedBox(
+                  width: MediaQuery.of(context).size.width,
+                  child: ElevatedButton(
                     onPressed: () => Navigator.of(context).pop(),
                     style: TextButton.styleFrom(foregroundColor: Colors.black),
                     child: const Text(
-                      '上一頁',
+                      '繼續',
                       style: TextStyle(color: Colors.white),
                     ),
                   ),
-                  ElevatedButton(
-                    onPressed: () {
-                      if (!_formKey.currentState!.validate()) return;
-
-                      Api()
-                          .post(
-                              path: '/api/order',
-                              payload: widget.order
-                                  .copyWith(
-                                    // isArea: !_isFixedLocation,
-                                    address: _selectedAddress,
-                                  )
-                                  .toJson()
-                                ..removeWhere((k, v) => v == null))
-                          .then((res) {
-                        context.loaderOverlay.hide();
-
-                        if (res.success) {
-                          Navigator.of(context)
-                              .popUntil((route) => route.isFirst);
-                        } else {
-                          toast.warn(res.message);
-                        }
-                      }).onError((error, stackTrace) {
-                        context.loaderOverlay.hide();
-                      });
-                    },
-                    style: TextButton.styleFrom(foregroundColor: Colors.black),
-                    child: const Text(
-                      '提交',
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  )
-                ],
+                ),
               ),
             ],
           ),

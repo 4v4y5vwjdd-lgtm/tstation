@@ -95,6 +95,12 @@ class OrderMapState extends State<OrderMap> {
   }
 
   @override
+  void dispose() {
+    _mapController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     _ignoreCameraMove = true; // ignore the initialCameraPosition movement
 

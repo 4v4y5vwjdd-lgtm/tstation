@@ -8,8 +8,9 @@ import '../../../widgets/category/components/category_form_field.dart';
 import '../../config/definition.dart';
 import '../../styles/input_decorations.dart';
 import '../../utils/toast.dart' as toast;
-import '../../widgets/preset_address/preset_address_selection.dart';
+import '../../widgets/preset_address/preset_province_screen.dart';
 import '../../widgets/toggle_formfield.dart';
+import '../order/widgets/order_map/place_search_box.dart';
 
 import 'widgets/filter_button.dart';
 
@@ -62,33 +63,37 @@ class _SearchScreenState extends State<SearchScreen> {
             ],
           ),
           const Divider(),
-          Row(
+          const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               // ExpandedFilterButton(
               //     child: Text('香港', style: TextStyle(color: AppColor.primary))),
             ],
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: PresetAddressSelection(
-                  onSelected: (address) {
-                    setState(() {
-                      _addressFilter = address;
-                    });
-                  },
-                ),
-              ),
-            ],
+          SizedBox(
+            height: 60.0,
+            width: MediaQuery.of(context).size.width,
+            child: PresetProvinceScreen(
+              onSelected: (address) {
+                setState(() {
+                  _addressFilter = address;
+                });
+              },
+            ),
           ),
           Padding(
             padding: const EdgeInsets.all(8.0),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text('區域：'),
-                if (_addressFilter?.name != null) Text(_addressFilter!.name),
+                SizedBox(
+                  height: 50.0,
+                  width: MediaQuery.of(context).size.width - 60.0,
+                  child: PlaceSearchBox(
+                    minListHeight: 250.0,
+                  ),
+                )
               ],
             ),
           ),

@@ -12,7 +12,7 @@ class NewOrder {
       this.details,
       this.images,
       this.address,
-      this.isArea});
+      this.radius});
 
   final String? title;
   final double? price;
@@ -20,7 +20,7 @@ class NewOrder {
   final String? details;
   final List<File>? images;
   final OrderAddress? address;
-  final bool? isArea;
+  final int? radius;
 
   NewOrder copyWith({
     String? title,
@@ -29,7 +29,7 @@ class NewOrder {
     String? details,
     List<File>? images,
     OrderAddress? address,
-    bool? isArea,
+    int? radius,
   }) {
     return NewOrder(
       title: title ?? this.title,
@@ -38,7 +38,7 @@ class NewOrder {
       details: details ?? this.details,
       images: images ?? this.images,
       address: address ?? this.address,
-      isArea: isArea ?? this.isArea,
+      radius: radius ?? this.radius,
     );
   }
 
@@ -58,7 +58,7 @@ class NewOrder {
       'images':
           images?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
       'address': address?.toJson(),
-      'is_area': isArea,
+      'radius': radius,
     };
   }
 

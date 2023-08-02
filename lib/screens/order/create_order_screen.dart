@@ -5,12 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../config/definition.dart';
+import '../../models/map_address.dart';
 import '../../services/api.dart';
 import '../../styles/input_decorations.dart';
 import '../../utils/toast.dart' as toast;
 import '../../utils/validation.dart';
 import '../../widgets/category/components/category_form_field.dart';
 import '../../widgets/category/components/category_option.dart';
+import '../../widgets/toggle_formfield.dart';
 
 import 'address_selection_screen.dart';
 import 'models/new_order.dart';
@@ -31,15 +33,97 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
   final TextEditingController _contentController = TextEditingController();
   List<CategoryOption> _selectedCategories = [];
   List<File> _selectedImages = [];
+  OrderAddress? _selectedAddress;
+  int? _radius;
 
   NewOrder _getOrder() {
     return NewOrder(
       title: _titleController.text,
-      price: double.parse(_priceController.text),
+      price: double.tryParse(_priceController.text),
       categories: _selectedCategories,
       details: _contentController.text,
       images: _selectedImages,
+      radius: _radius,
+      address: _selectedAddress,
     );
+  }
+
+  Widget _selectLocationWidgets() {
+    if (_selectedAddress != null) {
+      return TitledTextFormField.apad6(
+          title: const Text('任務地點'),
+          field: Column(
+            children: [
+              Row(
+                children: [
+                  IconButton(
+                    onPressed: () {
+                      setState(() {
+                        _selectedAddress = _radius = null;
+                      });
+                    },
+                    icon: const Icon(
+                      Icons.close,
+                      color: Colors.grey,
+                    ),
+                  ),
+                  Expanded(
+                    child: TextFormField(
+                      style: const TextStyle(color: AppColor.primary),
+                      decoration: const InputDecoration(
+                        isDense: true,
+                        border: InputBorder.none,
+                        errorBorder: UnderlineInputBorder(),
+                      ),
+                      readOnly: true,
+                      enabled: true,
+                      initialValue: _selectedAddress!.name,
+                    ),
+                  ),
+                ],
+              ),
+              if (_selectedAddress.runtimeType == MapAddress)
+                ToggleFormField(
+                  title: const Text.rich(
+                    TextSpan(children: [
+                      TextSpan(text: '指定範圍'),
+                      TextSpan(
+                        text: '\n任務地點要在範圍內才可申請',
+                        style: TextStyle(color: AppColor.hint, fontSize: 11),
+                      ),
+                    ]),
+                  ),
+                  initialValue: _radius != 0,
+                  onChanged: (value) {
+                    _radius = value! ? 800 : 0;
+                  },
+                ),
+            ],
+          ));
+    } else {
+      return TitledTextFormField.apad6(
+        title: const Text('任務地點'),
+        field: OutlinedButton(
+          style: const ButtonStyle(
+            side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
+          ),
+          onPressed: () {
+            Navigator.of(context).push(MaterialPageRoute(builder: (context) {
+              return AddressSelectionScreen(
+                order: _getOrder(),
+                onChanged: (order) {
+                  setState(() {
+                    _radius = order.radius!;
+                    _selectedAddress = order.address!;
+                  });
+                },
+              );
+            }));
+          },
+          child: const Text('選擇地點'),
+        ),
+      );
+    }
   }
 
   @override
@@ -146,24 +230,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                   onChanged: (images) => _selectedImages = images,
                 ),
               ),
-              TitledTextFormField.apad6(
-                title: const Text('任務地點'),
-                field: OutlinedButton(
-                  style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(
-                        BorderSide(color: AppColor.primary)),
-                  ),
-                  onPressed: () {
-                    if (!_formKey.currentState!.validate()) return;
-
-                    Navigator.of(context)
-                        .push(MaterialPageRoute(builder: (context) {
-                      return AddressSelectionScreen(order: _getOrder());
-                    }));
-                  },
-                  child: const Text('選擇地點'),
-                ),
-              ),
+              _selectLocationWidgets(),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [

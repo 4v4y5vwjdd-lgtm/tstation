@@ -23,8 +23,9 @@ class ToggleFormField extends FormField<bool> {
             autovalidateMode: autovalidateMode,
             builder: (FormFieldState<bool> state) {
               return SwitchListTile(
-                dense: state.hasError,
                 title: title,
+                dense: state.hasError,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 0.0),
                 value: state.value ?? initialValue,
                 subtitle: state.hasError
                     ? Builder(
