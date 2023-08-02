@@ -10,6 +10,8 @@ import '../models/user.dart';
 
 class Api {
   final Logger _logger = GetIt.instance.get<Logger>();
+  final Logger _msgLogger =
+      GetIt.instance.get<Logger>(instanceName: 'msgLogger');
 
   Api({String? host, this.pathPrefix = ''}) {
     if (host != null) this.host = host;
@@ -141,9 +143,15 @@ class Api {
           );
 
           if (!dealResponse.success) {
-            _logger.d('Unsuccess $method request to \'${uri.toString()}\'.\n'
-                'Payload: ${payload.toString()}\n'
-                'Validation Error: ${dealResponse.data?['errorss'].toString()}');
+            _logger.d(
+              'Unsuccess $method request to \'${uri.toString()}\'.\n'
+              'Payload: ${payload.toString()}',
+            );
+            if (dealResponse.data?['errors'] != null) {
+              _msgLogger.d(
+                'Validation Error: \n>\t${dealResponse.validationErrors().join('\n>\t')}',
+              );
+            }
             _logger.w('Unsuccess request: ${dealResponse.message}');
           }
           return dealResponse;
@@ -186,6 +194,14 @@ class DealResponse {
       'data': json.encode(data),
       'responseDetails': details.toJson()
     };
+  }
+
+  List<String> validationErrors() {
+    List<String> messages = [];
+    for (List errors in ((data?['errors'] ?? {}) as Map).values) {
+      errors.cast<String>().forEach(messages.add);
+    }
+    return messages;
   }
 
   @override

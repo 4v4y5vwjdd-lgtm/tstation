@@ -64,15 +64,6 @@ class _Page1FormState extends State<Page1Form> {
   }
 
   @override
-  void initState() {
-    widget.onEntered?.call();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await storagePermission();
-    });
-    super.initState();
-  }
-
-  @override
   void dispose() {
     _titleController.dispose();
     _priceController.dispose();

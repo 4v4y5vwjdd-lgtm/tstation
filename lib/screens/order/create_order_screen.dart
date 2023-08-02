@@ -1,14 +1,21 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
-import 'package:flow_builder/flow_builder.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
+import '../../config/definition.dart';
 import '../../services/api.dart';
+import '../../styles/input_decorations.dart';
 import '../../utils/toast.dart' as toast;
+import '../../utils/validation.dart';
+import '../../widgets/category/components/category_form_field.dart';
+import '../../widgets/category/components/category_option.dart';
 
+import 'address_selection_screen.dart';
 import 'models/new_order.dart';
-import 'widgets/page1_form.dart';
-import 'widgets/page2_form.dart';
+import 'widgets/form_fields/photo_form_field.dart';
+import 'widgets/titled_form_field.dart';
 
 class CreateOrderScreen extends StatefulWidget {
   const CreateOrderScreen({super.key});
@@ -18,8 +25,30 @@ class CreateOrderScreen extends StatefulWidget {
 }
 
 class _CreateOrderScreenState extends State<CreateOrderScreen> {
-  NewOrder _flowState = const NewOrder();
-  int _targetPage = 1;
+  final _formKey = GlobalKey<FormState>();
+  final TextEditingController _titleController = TextEditingController();
+  final TextEditingController _priceController = TextEditingController();
+  final TextEditingController _contentController = TextEditingController();
+  List<CategoryOption> _selectedCategories = [];
+  List<File> _selectedImages = [];
+
+  NewOrder _getOrder() {
+    return NewOrder(
+      title: _titleController.text,
+      price: double.parse(_priceController.text),
+      categories: _selectedCategories,
+      details: _contentController.text,
+      images: _selectedImages,
+    );
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _priceController.dispose();
+    _contentController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,49 +64,142 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
         title: const Text('建立任務',
             style: TextStyle(fontSize: 18.0, color: Colors.white)),
       ),
-      body: FlowBuilder<NewOrder>(
-        state: _flowState,
-        onGeneratePages: (order, pages) {
-          return [
-            MaterialPage(
-                child: Page1Form(
-              onEntered: () => _targetPage = 1,
-              onNext: () => _targetPage = 2,
-            )),
-            if (order.isPage1Filled() && _targetPage == 2)
-              MaterialPage(
-                  child: Page2Form(
-                onPrevious: () => _targetPage = 1,
-                onEntered: () => _targetPage = 2,
-                onNext: () => _targetPage = 2,
-              )),
-          ];
-        },
-        onComplete: (order) {
-          context.loaderOverlay.show();
-          Api()
-              .post(
-                  path: '/api/order',
-                  payload: order.toJson()..removeWhere((k, v) => v == null))
-              .then((res) {
-            context.loaderOverlay.hide();
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(12.0),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TitledTextFormField.apad6(
+                title: const Text('標題'),
+                field: TextFormField(
+                  controller: _titleController,
+                  decoration: const OlDealtInputDecoration(
+                    isDense: true,
+                    contentPadding: EdgeInsets.symmetric(
+                      vertical: 10.0,
+                      horizontal: 10.0,
+                    ),
+                  ),
+                  validator: (String? value) {
+                    if (value == null || value.trim().length < 5) {
+                      return '最少5個字';
+                    }
+                    return null;
+                  },
+                ),
+              ),
+              TitledTextFormField.apad6(
+                title: const Text('價錢（會扣除10%）'),
+                field: TextFormField(
+                  controller: _priceController,
+                  keyboardType: TextInputType.number,
+                  decoration: const OlDealtInputDecoration(
+                    label: Text('港幣 HKD'),
+                    isDense: true,
+                    contentPadding: EdgeInsets.symmetric(
+                      vertical: 10.0,
+                      horizontal: 10.0,
+                    ),
+                  ),
+                  validator: (String? value) {
+                    if (value == '') {
+                      return '必填';
+                    } else if (!isNumeric(value!)) {
+                      return '請輸入數字';
+                    }
+                    return null;
+                  },
+                ),
+              ),
+              TitledTextFormField.apad6(
+                title: const Text('類別'),
+                field: CategoryFormField(
+                  capacity: 5,
+                  boxHeight: 38,
+                  onChanged: (categories) => _selectedCategories = categories,
+                  // validator: (val) => (val ?? []).isEmpty ? '最少選擇一個' : null,
+                ),
+              ),
+              TitledTextFormField.apad6(
+                title: const Text('內容'),
+                field: TextFormField(
+                  controller: _contentController,
+                  maxLines: null,
+                  keyboardType: TextInputType.multiline,
+                  decoration: const OlDealtInputDecoration(
+                    contentPadding: EdgeInsets.symmetric(
+                      vertical: 13.0,
+                      horizontal: 10.0,
+                    ),
+                  ),
+                  minLines: 3,
+                  validator: (String? value) => null,
+                ),
+              ),
+              TitledTextFormField.apad6(
+                title: const Text('圖片'),
+                field: PhotoFormField(
+                  boxWidth: 120,
+                  boxHeight: 120,
+                  onChanged: (images) => _selectedImages = images,
+                ),
+              ),
+              TitledTextFormField.apad6(
+                title: const Text('任務地點'),
+                field: OutlinedButton(
+                  style: const ButtonStyle(
+                    side: MaterialStatePropertyAll(
+                        BorderSide(color: AppColor.primary)),
+                  ),
+                  onPressed: () {
+                    if (!_formKey.currentState!.validate()) return;
 
-            if (res.success) {
-              Navigator.of(context).popUntil((route) => route.isFirst);
-            } else {
-              setState(() {
-                toast.warn(res.message);
-                _flowState = order;
-              });
-            }
-          }).onError((error, stackTrace) {
-            context.loaderOverlay.hide();
+                    Navigator.of(context)
+                        .push(MaterialPageRoute(builder: (context) {
+                      return AddressSelectionScreen(order: _getOrder());
+                    }));
+                  },
+                  child: const Text('選擇地點'),
+                ),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  ElevatedButton(
+                    onPressed: () {
+                      if (!_formKey.currentState!.validate()) return;
 
-            setState(() {
-              _flowState = order;
-            });
-          });
-        },
+                      Api()
+                          .post(
+                              path: '/api/order',
+                              payload: _getOrder().toJson()
+                                ..removeWhere((k, v) => v == null))
+                          .then((res) {
+                        context.loaderOverlay.hide();
+
+                        if (res.success) {
+                          Navigator.of(context)
+                              .popUntil((route) => route.isFirst);
+                        } else {
+                          toast.warn(res.message);
+                        }
+                      }).onError((error, stackTrace) {
+                        context.loaderOverlay.hide();
+                      });
+                    },
+                    style: TextButton.styleFrom(foregroundColor: Colors.black),
+                    child: const Text(
+                      '提交',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  )
+                ],
+              )
+            ],
+          ),
+        ),
       ),
     );
   }

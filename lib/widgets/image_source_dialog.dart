@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../utils/fileio.dart';
+import '../utils/permission.dart';
 
 class ImageSourceDialog extends StatelessWidget {
   const ImageSourceDialog(

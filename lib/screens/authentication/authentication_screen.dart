@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../config/definition.dart';
 import '../../services/api.dart';
@@ -137,7 +138,9 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                                     return;
                                   }
 
-                                  _proceed(_phoneNumber);
+                                  context.loaderOverlay.show();
+                                  _proceed(_phoneNumber).then(
+                                      (value) => context.loaderOverlay.hide());
                                 },
                                 child: const WhiteText('繼續'),
                               ),

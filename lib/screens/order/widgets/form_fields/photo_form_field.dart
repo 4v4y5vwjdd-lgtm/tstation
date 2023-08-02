@@ -2,6 +2,10 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import 'package:permission_handler/permission_handler.dart';
+
+import 'package:deal/utils/permission.dart';
+
 import '../../../../widgets/image_source_dialog.dart';
 
 import 'photo_selection_display.dart';
@@ -92,8 +96,25 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
                     borderRadius: const BorderRadius.all(Radius.circular(8.0)),
                   ),
                   child: IconButton(
-                      icon: const Icon(Icons.add),
-                      onPressed: () => _selectPhoto(state)),
+                    icon: const Icon(Icons.add),
+                    onPressed: () async {
+                      final perms = [
+                        await requestStoragePerm(openSetting: false),
+                        await requestCameraPerm(openSetting: false)
+                      ];
+                      const accept = [
+                        PermissionStatus.granted,
+                        PermissionStatus.limited,
+                        PermissionStatus.provisional,
+                        PermissionStatus.restricted,
+                      ];
+
+                      for (var permission in perms) {
+                        if (!accept.contains(permission)) return;
+                      }
+                      _selectPhoto(state);
+                    },
+                  ),
                 )
             ],
           ),

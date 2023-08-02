@@ -1,6 +1,33 @@
 import 'package:permission_handler/permission_handler.dart';
 
-Future<void> storagePermission() async {
-  Map<Permission, PermissionStatus> statuses =
-      await [Permission.storage].request();
+Future<PermissionStatus> requestStoragePerm({required bool openSetting}) async {
+  var statuses = await [Permission.storage].request();
+
+  if (openSetting && statuses[Permission.storage] != PermissionStatus.granted) {
+    openAppSettings();
+  }
+
+  return statuses[Permission.storage]!;
+}
+
+Future<PermissionStatus> requestLocationPerm(
+    {required bool openSetting}) async {
+  var statuses = await [Permission.location].request();
+
+  if (openSetting &&
+      statuses[Permission.location] != PermissionStatus.granted) {
+    openAppSettings();
+  }
+
+  return statuses[Permission.location]!;
+}
+
+Future<PermissionStatus> requestCameraPerm({required bool openSetting}) async {
+  var statuses = await [Permission.camera].request();
+
+  if (openSetting && statuses[Permission.camera] != PermissionStatus.granted) {
+    openAppSettings();
+  }
+
+  return statuses[Permission.camera]!;
 }
