@@ -1,4 +1,3 @@
-import 'package:deal/screens/info_edit.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
@@ -6,6 +5,7 @@ import 'package:get_it/get_it.dart';
 import '../../config/definition.dart';
 import '../../widgets/icon_text_button.dart';
 import '../order/create_order_screen.dart';
+import 'info_edit/info_edit_screen.dart';
 
 GetIt getIt = GetIt.instance;
 

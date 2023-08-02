@@ -110,7 +110,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               );
 
                               if (!res.success) {
-                                toast.alert('請檢查電話是否以輸入正確');
+                                toast.alert('請檢查電話是否已輸入正確');
                               } else {
                                 startTimerCb();
                               }

@@ -1,0 +1,167 @@
+import 'package:deal/config/definition.dart';
+import 'package:flutter/material.dart';
+import 'package:deal/utils/toast.dart' as toast;
+
+class PwdChange extends StatefulWidget {
+  const PwdChange({super.key});
+
+  @override
+  State<PwdChange> createState() => _PwdChangeState();
+}
+
+class _PwdChangeState extends State<PwdChange> {
+  final GlobalKey _formKey = GlobalKey<FormState>();
+  // 0 -- old pwd; 1 -- new pwd; 2 -- confirm pwd
+  final List<bool> isObsure = [true, true, true];
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        elevation: 0.0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+          onPressed: () {
+            Navigator.of(context).pop();
+          },
+        ),
+        title: const Text(
+          '更改密碼',
+          style: TextStyle(fontSize: 18.0, color: Colors.white),
+        ),
+      ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(11.5),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: MediaQuery.of(context).size.width,
+                  child: TextFormField(
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return '必須填寫';
+                      }
+                      return null;
+                    },
+                    obscureText: isObsure[0],
+                    decoration: InputDecoration(
+                      floatingLabelBehavior: FloatingLabelBehavior.always,
+                      labelText: '現有密碼',
+                      labelStyle: TextStyle(
+                        color: AppColor.theme,
+                        fontSize: 16,
+                      ),
+                      suffixIcon: IconButton(
+                        splashColor: Colors.transparent,
+                        onPressed: () {
+                          setState(() {
+                            isObsure[0] = !isObsure[0];
+                          });
+                        },
+                        icon: Icon(
+                          isObsure[0] ? Icons.visibility : Icons.visibility_off,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(
+                  height: 12,
+                ),
+                SizedBox(
+                  width: MediaQuery.of(context).size.width,
+                  child: TextFormField(
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return '必須填寫';
+                      }
+                      return null;
+                    },
+                    obscureText: isObsure[1],
+                    decoration: InputDecoration(
+                      floatingLabelBehavior: FloatingLabelBehavior.always,
+                      labelText: '新密碼',
+                      labelStyle: TextStyle(
+                        color: AppColor.theme,
+                        fontSize: 16,
+                      ),
+                      suffixIcon: IconButton(
+                        splashColor: Colors.transparent,
+                        onPressed: () {
+                          setState(() {
+                            isObsure[1] = !isObsure[1];
+                          });
+                        },
+                        icon: Icon(
+                          isObsure[1] ? Icons.visibility : Icons.visibility_off,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(
+                  height: 12,
+                ),
+                SizedBox(
+                  width: MediaQuery.of(context).size.width,
+                  child: TextFormField(
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return '必須填寫';
+                      }
+                      return null;
+                    },
+                    obscureText: isObsure[2],
+                    decoration: InputDecoration(
+                      floatingLabelBehavior: FloatingLabelBehavior.always,
+                      labelText: '確認密碼',
+                      labelStyle: TextStyle(
+                        color: AppColor.theme,
+                        fontSize: 16,
+                      ),
+                      suffixIcon: IconButton(
+                        splashColor: Colors.transparent,
+                        onPressed: () {
+                          setState(() {
+                            isObsure[2] = !isObsure[2];
+                          });
+                        },
+                        icon: Icon(
+                          isObsure[2] ? Icons.visibility : Icons.visibility_off,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(
+                  height: 20,
+                ),
+                SizedBox(
+                  width: MediaQuery.of(context).size.width,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      if (!(_formKey.currentState as FormState).validate()) {
+                        toast.warn('請輸入資料');
+                        return;
+                      }
+                      Navigator.pop(context);
+                    },
+                    child: const Text(
+                      '保存更改',
+                      style: TextStyle(
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
