@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:deal/config/definition.dart';
 import 'package:deal/screens/user_profile/info_edit/phone_number_change.dart';
 import 'package:deal/screens/user_profile/info_edit/pwd_change.dart';
+import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:image_picker/image_picker.dart';
@@ -152,6 +153,7 @@ class _InfoEditState extends State<InfoEdit> {
                                   fontSize: 16,
                                 ),
                               ),
+                              style: const TextStyle(fontSize: 16),
                             ),
                           ),
                           const SizedBox(
@@ -184,6 +186,7 @@ class _InfoEditState extends State<InfoEdit> {
                                         fontSize: 16,
                                       ),
                                     ),
+                                    style: const TextStyle(fontSize: 16),
                                     keyboardType: TextInputType.none,
                                     onTap: () => _selectDate(context),
                                     controller: _date,
@@ -271,6 +274,7 @@ class _InfoEditState extends State<InfoEdit> {
                               fontSize: 16,
                             ),
                           ),
+                          style: const TextStyle(fontSize: 16),
                         ),
                       ),
                       // First name
@@ -293,6 +297,7 @@ class _InfoEditState extends State<InfoEdit> {
                               fontSize: 16,
                             ),
                           ),
+                          style: const TextStyle(fontSize: 16),
                         ),
                       ),
                     ],
@@ -308,9 +313,13 @@ class _InfoEditState extends State<InfoEdit> {
                         if (value == null || value.isEmpty) {
                           return '必須填寫';
                         }
+                        if (!EmailValidator.validate(value)) {
+                          return '請輸入有效的電郵地址';
+                        }
                         return null;
                       },
                       initialValue: 'senny@balloonsolution.com.hk',
+                      keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
                         contentPadding: EdgeInsets.zero,
                         floatingLabelBehavior: FloatingLabelBehavior.always,
@@ -320,6 +329,7 @@ class _InfoEditState extends State<InfoEdit> {
                           fontSize: 16,
                         ),
                       ),
+                      style: const TextStyle(fontSize: 16),
                     ),
                   ),
                   const SizedBox(
@@ -332,7 +342,7 @@ class _InfoEditState extends State<InfoEdit> {
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           Container(
-                            margin: const EdgeInsets.only(bottom: 10),
+                            margin: const EdgeInsets.only(bottom: 8),
                             child: Text(
                               '自我介紹',
                               style: TextStyle(
@@ -351,9 +361,13 @@ class _InfoEditState extends State<InfoEdit> {
                           minLines: 5,
                           keyboardType: TextInputType.multiline,
                           decoration: const InputDecoration(
-                            contentPadding: EdgeInsets.all(10),
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 12,
+                            ),
                             border: OutlineInputBorder(),
                           ),
+                          style: const TextStyle(fontSize: 16),
                         ),
                       ),
                     ],
@@ -367,7 +381,6 @@ class _InfoEditState extends State<InfoEdit> {
                     child: ElevatedButton(
                       onPressed: () {
                         if (!(_formKey.currentState as FormState).validate()) {
-                          toast.warn('請輸入資料');
                           return;
                         }
                         Navigator.pop(context);
@@ -400,7 +413,7 @@ class _InfoEditState extends State<InfoEdit> {
                             );
                           },
                           child: const Text(
-                            '更改手機號碼',
+                            '更改電話號碼',
                             style: TextStyle(
                               color: Colors.white,
                             ),

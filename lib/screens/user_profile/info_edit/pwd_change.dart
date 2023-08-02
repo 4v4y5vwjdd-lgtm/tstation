@@ -63,6 +63,7 @@ class _PwdChangeState extends State<PwdChange> {
                         },
                         icon: Icon(
                           isObsure[0] ? Icons.visibility : Icons.visibility_off,
+                          size: 20,
                         ),
                       ),
                     ),
@@ -97,6 +98,7 @@ class _PwdChangeState extends State<PwdChange> {
                         },
                         icon: Icon(
                           isObsure[1] ? Icons.visibility : Icons.visibility_off,
+                          size: 20,
                         ),
                       ),
                     ),
@@ -131,6 +133,7 @@ class _PwdChangeState extends State<PwdChange> {
                         },
                         icon: Icon(
                           isObsure[2] ? Icons.visibility : Icons.visibility_off,
+                          size: 20,
                         ),
                       ),
                     ),
