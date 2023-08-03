@@ -9,6 +9,8 @@ import 'package:get_it/get_it.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:deal/utils/toast.dart' as toast;
 
+import 'package:deal/services/api.dart';
+
 GetIt getIt = GetIt.instance;
 
 class DisableScrollGlow extends ScrollBehavior {
@@ -32,22 +34,40 @@ class InfoEdit extends StatefulWidget {
 class _InfoEditState extends State<InfoEdit> {
   final GlobalKey _formKey = GlobalKey<FormState>();
   String selectedDate = '';
-  final TextEditingController _date = TextEditingController();
   bool isMale = false;
   final picker = ImagePicker();
   File? _image;
+  final TextEditingController _dateController = TextEditingController();
+  final TextEditingController _usernameController = TextEditingController();
+  final TextEditingController _firstnameController = TextEditingController();
+  final TextEditingController _lastnameController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _descriptionController = TextEditingController();
 
   @override
-  // TODO: Get default user information through API
   void initState() {
-    _date.text = '2000-01-31';
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      var res = await Api().post(
+        path: '/api/user',
+        payload: {
+          'phone': '852 67891234',
+        },
+      );
+      var body = res.data!['original'];
+      _dateController.text = body['dob'];
+      _usernameController.text = body['username'];
+      _firstnameController.text = body['firstname'];
+      _lastnameController.text = body['lastname'];
+      _emailController.text = body['email'];
+      _descriptionController.text = body['des'];
+    });
     super.initState();
   }
 
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: DateTime.parse(_date.text),
+      initialDate: DateTime.parse(_dateController.text),
       firstDate: DateTime(0),
       lastDate: DateTime(2101),
       builder: (context, child) {
@@ -70,7 +90,8 @@ class _InfoEditState extends State<InfoEdit> {
     );
     if (picked != null && picked.toString() != selectedDate) {
       selectedDate = picked.toString();
-      _date.text = selectedDate.substring(0, selectedDate.indexOf(' '));
+      _dateController.text =
+          selectedDate.substring(0, selectedDate.indexOf(' '));
     }
     setState(() {});
   }
@@ -115,7 +136,7 @@ class _InfoEditState extends State<InfoEdit> {
                       // Avatar
                       GestureDetector(
                         child: CircleAvatar(
-                          radius: 50.0,
+                          radius: 50,
                           backgroundImage: _image != null
                               ? FileImage(_image!)
                               : const AssetImage(
@@ -128,6 +149,8 @@ class _InfoEditState extends State<InfoEdit> {
                         },
                       ),
                       Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           const SizedBox(
                             height: 10,
@@ -142,7 +165,7 @@ class _InfoEditState extends State<InfoEdit> {
                                 }
                                 return null;
                               },
-                              initialValue: 'Balloon',
+                              controller: _usernameController,
                               decoration: InputDecoration(
                                 contentPadding: EdgeInsets.zero,
                                 floatingLabelBehavior:
@@ -156,97 +179,96 @@ class _InfoEditState extends State<InfoEdit> {
                               style: const TextStyle(fontSize: 16),
                             ),
                           ),
-                          const SizedBox(
-                            height: 20,
-                          ),
-                          // Date of birth
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.7,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                SizedBox(
-                                  width:
-                                      MediaQuery.of(context).size.width * 0.35,
-                                  child: TextFormField(
-                                    validator: (value) {
-                                      if (value == null || value.isEmpty) {
-                                        return '必須填寫';
-                                      }
-                                      return null;
-                                    },
-                                    decoration: InputDecoration(
-                                      contentPadding: EdgeInsets.zero,
-                                      floatingLabelBehavior:
-                                          FloatingLabelBehavior.always,
-                                      labelText: '生日',
-                                      labelStyle: TextStyle(
-                                        color: AppColor.theme,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                    style: const TextStyle(fontSize: 16),
-                                    keyboardType: TextInputType.none,
-                                    onTap: () => _selectDate(context),
-                                    controller: _date,
-                                  ),
-                                ),
-                                // Gender
-                                OutlinedButton(
-                                  style: OutlinedButton.styleFrom(
-                                    side: BorderSide(
-                                      color:
-                                          isMale ? AppColor.theme : Colors.grey,
-                                    ),
-                                    splashFactory: NoSplash.splashFactory,
-                                  ),
-                                  onPressed: () {
-                                    if (!isMale) {
-                                      setState(() {
-                                        isMale = true;
-                                      });
-                                    }
-                                  },
-                                  child: Text(
-                                    '先生',
-                                    style: TextStyle(
-                                      color:
-                                          isMale ? AppColor.theme : Colors.grey,
-                                    ),
-                                  ),
-                                ),
-                                OutlinedButton(
-                                  style: OutlinedButton.styleFrom(
-                                    side: BorderSide(
-                                      color: !isMale
-                                          ? AppColor.theme
-                                          : Colors.grey,
-                                    ),
-                                    splashFactory: NoSplash.splashFactory,
-                                  ),
-                                  onPressed: () {
-                                    if (isMale) {
-                                      setState(() {
-                                        isMale = false;
-                                      });
-                                    }
-                                  },
-                                  child: Text(
-                                    '小姐',
-                                    style: TextStyle(
-                                      color: !isMale
-                                          ? AppColor.theme
-                                          : Colors.grey,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          )
                         ],
                       )
                     ],
+                  ),
+                  const SizedBox(
+                    height: 20,
+                  ),
+                  // Date of Birth
+                  SizedBox(
+                    width: MediaQuery.of(context).size.width,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.45,
+                          child: TextFormField(
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return '必須填寫';
+                              }
+                              return null;
+                            },
+                            decoration: InputDecoration(
+                              contentPadding: EdgeInsets.zero,
+                              floatingLabelBehavior:
+                                  FloatingLabelBehavior.always,
+                              labelText: '生日',
+                              labelStyle: TextStyle(
+                                color: AppColor.theme,
+                                fontSize: 16,
+                              ),
+                            ),
+                            style: const TextStyle(fontSize: 16),
+                            keyboardType: TextInputType.none,
+                            onTap: () => _selectDate(context),
+                            controller: _dateController,
+                          ),
+                        ),
+                        // Gender
+                        SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.2,
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              side: BorderSide(
+                                color: isMale ? AppColor.theme : Colors.grey,
+                              ),
+                              splashFactory: NoSplash.splashFactory,
+                            ),
+                            onPressed: () {
+                              if (!isMale) {
+                                setState(() {
+                                  isMale = true;
+                                });
+                              }
+                            },
+                            child: Text(
+                              '先生',
+                              style: TextStyle(
+                                color: isMale ? AppColor.theme : Colors.grey,
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.2,
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              side: BorderSide(
+                                color: !isMale ? AppColor.theme : Colors.grey,
+                              ),
+                              splashFactory: NoSplash.splashFactory,
+                            ),
+                            onPressed: () {
+                              if (isMale) {
+                                setState(() {
+                                  isMale = false;
+                                });
+                              }
+                            },
+                            child: Text(
+                              '小姐',
+                              style: TextStyle(
+                                color: !isMale ? AppColor.theme : Colors.grey,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(
                     height: 20,
@@ -264,7 +286,7 @@ class _InfoEditState extends State<InfoEdit> {
                             }
                             return null;
                           },
-                          initialValue: 'Balloon',
+                          controller: _lastnameController,
                           decoration: InputDecoration(
                             contentPadding: EdgeInsets.zero,
                             floatingLabelBehavior: FloatingLabelBehavior.always,
@@ -287,7 +309,7 @@ class _InfoEditState extends State<InfoEdit> {
                             }
                             return null;
                           },
-                          initialValue: 'Solution',
+                          controller: _firstnameController,
                           decoration: InputDecoration(
                             contentPadding: EdgeInsets.zero,
                             floatingLabelBehavior: FloatingLabelBehavior.always,
@@ -318,7 +340,7 @@ class _InfoEditState extends State<InfoEdit> {
                         }
                         return null;
                       },
-                      initialValue: 'senny@balloonsolution.com.hk',
+                      controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
                         contentPadding: EdgeInsets.zero,
@@ -333,7 +355,7 @@ class _InfoEditState extends State<InfoEdit> {
                     ),
                   ),
                   const SizedBox(
-                    height: 15,
+                    height: 20,
                   ),
                   // Intro
                   Column(
@@ -356,7 +378,7 @@ class _InfoEditState extends State<InfoEdit> {
                       SizedBox(
                         width: MediaQuery.of(context).size.width,
                         child: TextFormField(
-                          initialValue: '我就係😎🎈',
+                          controller: _descriptionController,
                           maxLines: null,
                           minLines: 5,
                           keyboardType: TextInputType.multiline,
@@ -373,17 +395,33 @@ class _InfoEditState extends State<InfoEdit> {
                     ],
                   ),
                   const SizedBox(
-                    height: 12,
+                    height: 20,
                   ),
                   // Save changes
                   SizedBox(
                     width: MediaQuery.of(context).size.width,
                     child: ElevatedButton(
-                      onPressed: () {
+                      onPressed: () async {
                         if (!(_formKey.currentState as FormState).validate()) {
                           return;
                         }
-                        Navigator.pop(context);
+                        var res = await Api().post(
+                          path: '/api/user/update',
+                          payload: {
+                            'phone': '852 67891234', // For query only
+                            'username': _usernameController.text,
+                            'lastname': _lastnameController.text,
+                            'firstname': _firstnameController.text,
+                            'dob': _dateController.text,
+                            'email': _emailController.text,
+                            'des': _descriptionController.text,
+                          },
+                        );
+                        if (!res.success) {
+                          toast.alert('發生錯誤');
+                        } else {
+                          toast.success('用戶資料已更新');
+                        }
                       },
                       child: const Text(
                         '保存更改',
@@ -394,13 +432,13 @@ class _InfoEditState extends State<InfoEdit> {
                     ),
                   ),
                   const SizedBox(
-                    height: 5,
+                    height: 14,
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.46,
+                        width: MediaQuery.of(context).size.width * 0.45,
                         child: ElevatedButton(
                           onPressed: () {
                             Navigator.push(
@@ -421,7 +459,7 @@ class _InfoEditState extends State<InfoEdit> {
                         ),
                       ),
                       SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.46,
+                        width: MediaQuery.of(context).size.width * 0.45,
                         child: ElevatedButton(
                           onPressed: () {
                             Navigator.push(

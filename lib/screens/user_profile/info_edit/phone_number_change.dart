@@ -60,6 +60,7 @@ class _PhoneNumberChangeState extends State<PhoneNumberChange> {
                         countryCode = phone.countryCode.substring(1);
                       });
                     },
+                    countries: AppLocalization.supportedCountries,
                   ),
                 ),
                 const SizedBox(

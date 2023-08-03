@@ -19,12 +19,14 @@ class User {
   late bool _loggedIn;
   late final LocalStorage lstorage;
 
-  void login({required String token, bool remember = true}) {
+  void login(
+      {required String token, bool remember = true, required String phone}) {
     _token = token;
     _loggedIn = true;
     if (remember) {
       lstorage.write(key: 'userToken', value: token);
     }
+    lstorage.write(key: 'userPhone', value: phone);
   }
 
   void logout() {

@@ -16,63 +16,96 @@ class UserProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: MediaQuery.of(context).size.width,
-      padding: const EdgeInsets.all(8.0),
+      padding: const EdgeInsets.all(12.0),
       child: SingleChildScrollView(
         child: Column(
           children: [
-            const Row(
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Expanded(
-                  flex: 2,
-                  child: CircleAvatar(
+                SizedBox(
+                  width: MediaQuery.of(context).size.width * 0.28,
+                  child: const CircleAvatar(
                     radius: 50.0,
-                    backgroundImage:
-                        AssetImage('assets/images/default_avatar.png'),
+                    backgroundImage: AssetImage(
+                      'assets/images/default_avatar.png',
+                    ),
                   ),
                 ),
-                Expanded(
-                  flex: 3,
-                  child: Column(
+                SizedBox(
+                  width: MediaQuery.of(context).size.width * 0.28,
+                  child: const Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Balloon',
                         style: TextStyle(
+                          fontSize: 18,
                           color: AppColor.primary,
                           decoration: TextDecoration.underline,
                           decorationColor: AppColor.secondary,
                         ),
                       ),
-                      Text('21-25歲  小姐'),
+                      SizedBox(
+                        height: 5,
+                      ),
+                      Row(
+                        children: [
+                          Text('21-25歲'),
+                          Text('  小姐'),
+                        ],
+                      ),
+                      SizedBox(
+                        height: 3,
+                      ),
                       Text('2018-11-21'),
+                      SizedBox(
+                        height: 3,
+                      ),
                       Text('我就係😎🎈'),
                     ],
                   ),
                 ),
+                // For right padding
+                SizedBox(
+                  width: MediaQuery.of(context).size.width * 0.28,
+                )
               ],
             ),
             const SizedBox(height: 8.0),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.of(context).push(MaterialPageRoute(
-                          builder: (context) => const CreateOrderScreen()));
-                    },
-                    icon: const Icon(Icons.abc, color: Colors.white),
-                    label: const Text(
-                      'Create',
-                      style: TextStyle(color: Colors.white),
-                    )),
-                ElevatedButton.icon(
+                SizedBox(
+                  width: MediaQuery.of(context).size.width * 0.28,
+                  child: ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const CreateOrderScreen(),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.abc, color: Colors.white),
+                      label: const Text(
+                        'Create',
+                        style: TextStyle(color: Colors.white),
+                      )),
+                ),
+                SizedBox(
+                  width: MediaQuery.of(context).size.width * 0.28,
+                  child: ElevatedButton.icon(
                     onPressed: () => '',
                     icon: const Icon(Icons.attach_money, color: Colors.white),
                     label: const Text(
                       '款項',
                       style: TextStyle(color: Colors.white),
-                    )),
-                ElevatedButton.icon(
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  width: MediaQuery.of(context).size.width * 0.28,
+                  child: ElevatedButton.icon(
                     onPressed: () {
                       Navigator.push(
                         context,
@@ -85,7 +118,9 @@ class UserProfileScreen extends StatelessWidget {
                     label: const Text(
                       '設定',
                       style: TextStyle(color: Colors.white),
-                    )),
+                    ),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 8.0),

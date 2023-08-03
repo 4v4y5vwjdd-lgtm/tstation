@@ -57,3 +57,22 @@ void alert(
     fontSize: 16.0,
   );
 }
+
+/// Displays a toast with [message] at the [position] of the screen with the durating [length].
+///
+/// Style: green brackground and white text
+void success(
+  String message, {
+  Toast? length = Toast.LENGTH_LONG,
+  ToastGravity? position = ToastGravity.BOTTOM,
+}) {
+  Fluttertoast.showToast(
+    msg: message,
+    toastLength: length,
+    gravity: position,
+    timeInSecForIosWeb: 1,
+    textColor: Colors.white,
+    backgroundColor: const Color(0xff28a745),
+    fontSize: 16.0,
+  );
+}
