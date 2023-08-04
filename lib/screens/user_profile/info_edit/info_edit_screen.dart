@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:deal/config/definition.dart';
+import 'package:deal/models/user.dart';
 import 'package:deal/screens/user_profile/info_edit/phone_number_change.dart';
 import 'package:deal/screens/user_profile/info_edit/pwd_change.dart';
 import 'package:email_validator/email_validator.dart';
@@ -24,6 +25,8 @@ class DisableScrollGlow extends ScrollBehavior {
   }
 }
 
+bool isMale = false;
+
 class InfoEdit extends StatefulWidget {
   const InfoEdit({super.key});
 
@@ -34,7 +37,6 @@ class InfoEdit extends StatefulWidget {
 class _InfoEditState extends State<InfoEdit> {
   final GlobalKey _formKey = GlobalKey<FormState>();
   String selectedDate = '';
-  bool isMale = false;
   final picker = ImagePicker();
   File? _image;
   final TextEditingController _dateController = TextEditingController();
@@ -47,19 +49,14 @@ class _InfoEditState extends State<InfoEdit> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      var res = await Api().post(
-        path: '/api/user',
-        payload: {
-          'phone': '852 67891234',
-        },
-      );
-      var body = res.data!['original'];
-      _dateController.text = body['dob'];
-      _usernameController.text = body['username'];
-      _firstnameController.text = body['firstname'];
-      _lastnameController.text = body['lastname'];
-      _emailController.text = body['email'];
-      _descriptionController.text = body['des'];
+      await User.fetchUserData();
+      _usernameController.text = User.username;
+      _lastnameController.text = User.lastname;
+      _firstnameController.text = User.firstname;
+      isMale = User.title;
+      _dateController.text = User.dob;
+      _emailController.text = User.email;
+      _descriptionController.text = User.description;
     });
     super.initState();
   }
@@ -136,7 +133,7 @@ class _InfoEditState extends State<InfoEdit> {
                       // Avatar
                       GestureDetector(
                         child: CircleAvatar(
-                          radius: 50,
+                          radius: MediaQuery.of(context).size.width * 0.145,
                           backgroundImage: _image != null
                               ? FileImage(_image!)
                               : const AssetImage(
@@ -157,7 +154,7 @@ class _InfoEditState extends State<InfoEdit> {
                           ),
                           // Username
                           SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.7,
+                            width: MediaQuery.of(context).size.width * 0.65,
                             child: TextFormField(
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
@@ -408,15 +405,19 @@ class _InfoEditState extends State<InfoEdit> {
                         var res = await Api().post(
                           path: '/api/user/update',
                           payload: {
-                            'phone': '852 67891234', // For query only
                             'username': _usernameController.text,
                             'lastname': _lastnameController.text,
                             'firstname': _firstnameController.text,
+                            'title': isMale ? 0 : 1,
                             'dob': _dateController.text,
                             'email': _emailController.text,
                             'des': _descriptionController.text,
                           },
+                          headers: Api().defaultHeaders,
                         );
+                        print('api: $res');
+                        print('api: $isMale');
+
                         if (!res.success) {
                           toast.alert('發生錯誤');
                         } else {

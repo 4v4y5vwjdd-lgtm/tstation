@@ -1,6 +1,15 @@
+import '../services/api.dart';
 import '../services/local_storage.dart';
 
 class User {
+  static String username = '';
+  static String lastname = '';
+  static String firstname = '';
+  static bool title = false;
+  static String dob = '';
+  static String email = '';
+  static String description = '';
+
   User({String? token, required this.lstorage}) {
     _token = token;
     _loggedIn = _token != null && _token != '';
@@ -33,6 +42,21 @@ class User {
     _token = null;
     _loggedIn = false;
     lstorage.delete(key: 'userToken');
+  }
+
+  static Future<void> fetchUserData() async {
+    var res = await Api().get(
+      path: '/api/user/get-user-data',
+      headers: Api().defaultHeaders,
+    );
+    var body = res.data!['user'];
+    User.username = body['username'];
+    User.lastname = body['lastname'];
+    User.firstname = body['firstname'];
+    User.title = body['title'] == 0;
+    User.dob = body['dob'];
+    User.email = body['email'];
+    User.description = body['des'];
   }
 
   @override

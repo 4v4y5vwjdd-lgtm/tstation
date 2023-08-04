@@ -1,3 +1,4 @@
+import 'package:deal/models/user.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
@@ -34,10 +35,10 @@ class UserProfileScreen extends StatelessWidget {
                 ),
                 SizedBox(
                   width: MediaQuery.of(context).size.width * 0.28,
-                  child: const Column(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         'Balloon',
                         style: TextStyle(
                           fontSize: 18,
@@ -46,23 +47,24 @@ class UserProfileScreen extends StatelessWidget {
                           decorationColor: AppColor.secondary,
                         ),
                       ),
-                      SizedBox(
+                      const SizedBox(
                         height: 5,
                       ),
                       Row(
                         children: [
-                          Text('21-25歲'),
-                          Text('  小姐'),
+                          Text(
+                              '${DateTime.now().year - int.parse(User.dob.substring(0, 4))} 歲'),
+                          Text(User.title ? '  先生' : '  小姐'),
                         ],
                       ),
-                      SizedBox(
+                      const SizedBox(
                         height: 3,
                       ),
-                      Text('2018-11-21'),
-                      SizedBox(
+                      Text(User.dob),
+                      const SizedBox(
                         height: 3,
                       ),
-                      Text('我就係😎🎈'),
+                      Text(User.description),
                     ],
                   ),
                 ),
