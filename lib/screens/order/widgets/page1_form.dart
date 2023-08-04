@@ -89,7 +89,7 @@ class _Page1FormState extends State<Page1Form> {
               title: const Text('標題'),
               field: TextFormField(
                 controller: _titleController,
-                decoration: const OlDealtInputDecoration(
+                decoration: const OlDealInputDecoration(
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(
                     vertical: 13.0,
@@ -109,7 +109,7 @@ class _Page1FormState extends State<Page1Form> {
               field: TextFormField(
                 controller: _priceController,
                 keyboardType: TextInputType.number,
-                decoration: const OlDealtInputDecoration(
+                decoration: const OlDealInputDecoration(
                   label: Text('港幣 HKD'),
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(
@@ -142,7 +142,7 @@ class _Page1FormState extends State<Page1Form> {
                 controller: _contentController,
                 maxLines: null,
                 keyboardType: TextInputType.multiline,
-                decoration: const OlDealtInputDecoration(
+                decoration: const OlDealInputDecoration(
                   contentPadding: EdgeInsets.symmetric(
                     vertical: 13.0,
                     horizontal: 10.0,

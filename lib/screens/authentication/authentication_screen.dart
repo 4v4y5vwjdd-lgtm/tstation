@@ -69,7 +69,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                           autofocus: true,
                           initialCountryCode:
                               AppLocalization.defaultCountry.code,
-                          decoration: const UlDealtInputDecoration(
+                          decoration: const UlDealInputDecoration(
                             label: Text('電話號碼'),
                             contentPadding: EdgeInsets.only(bottom: 16.0),
                           ),

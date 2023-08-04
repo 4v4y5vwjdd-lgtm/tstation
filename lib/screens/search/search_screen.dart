@@ -132,7 +132,7 @@ class _SearchScreenState extends State<SearchScreen> {
             padding: const EdgeInsets.all(8.0),
             child: TextFormField(
               controller: _keywordContoller,
-              decoration: const OlDealtInputDecoration(
+              decoration: const OlDealInputDecoration(
                 isDense: true,
                 contentPadding: EdgeInsets.symmetric(
                   vertical: 13.0,

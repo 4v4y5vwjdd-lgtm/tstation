@@ -102,7 +102,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           readOnly: true,
                           enabled: false,
                           initialValue: _phoneNumber.completeNumber,
-                          decoration: const UlDealtInputDecoration(
+                          decoration: const UlDealInputDecoration(
                             label: Text('電話號碼'),
                             contentPadding: EdgeInsets.only(bottom: 16.0),
                           ),
@@ -117,7 +117,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               child: TextFormField(
                                 controller: _passwdController,
                                 obscureText: _passwdObscure,
-                                decoration: UlDealtInputDecoration(
+                                decoration: UlDealInputDecoration(
                                   label: const Text('密碼'),
                                   suffixIcon: IconButton(
                                     icon: _passwdObscure
