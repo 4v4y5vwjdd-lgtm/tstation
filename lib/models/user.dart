@@ -8,7 +8,7 @@ class User {
   static bool title = false;
   static String dob = '';
   static String email = '';
-  static String description = '';
+  static String? description;
 
   User({String? token, required this.lstorage}) {
     _token = token;

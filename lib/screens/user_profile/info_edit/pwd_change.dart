@@ -1,4 +1,5 @@
 import 'package:deal/config/definition.dart';
+import 'package:deal/services/api.dart';
 import 'package:flutter/material.dart';
 import 'package:deal/utils/toast.dart' as toast;
 
@@ -13,6 +14,9 @@ class _PwdChangeState extends State<PwdChange> {
   final GlobalKey _formKey = GlobalKey<FormState>();
   // 0 -- old pwd; 1 -- new pwd; 2 -- confirm pwd
   final List<bool> isObsure = [true, true, true];
+  final TextEditingController _oldPwdController = TextEditingController();
+  final TextEditingController _newPwdController = TextEditingController();
+  final TextEditingController _confirmPwdController = TextEditingController();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -40,6 +44,7 @@ class _PwdChangeState extends State<PwdChange> {
                 SizedBox(
                   width: MediaQuery.of(context).size.width,
                   child: TextFormField(
+                    controller: _oldPwdController,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return '必須填寫';
@@ -75,6 +80,7 @@ class _PwdChangeState extends State<PwdChange> {
                 SizedBox(
                   width: MediaQuery.of(context).size.width,
                   child: TextFormField(
+                    controller: _newPwdController,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return '必須填寫';
@@ -110,6 +116,7 @@ class _PwdChangeState extends State<PwdChange> {
                 SizedBox(
                   width: MediaQuery.of(context).size.width,
                   child: TextFormField(
+                    controller: _confirmPwdController,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return '必須填寫';
@@ -145,12 +152,26 @@ class _PwdChangeState extends State<PwdChange> {
                 SizedBox(
                   width: MediaQuery.of(context).size.width,
                   child: ElevatedButton(
-                    onPressed: () {
+                    onPressed: () async {
                       if (!(_formKey.currentState as FormState).validate()) {
                         toast.warn('請輸入資料');
                         return;
                       }
-                      Navigator.pop(context);
+                      var res = await Api().post(
+                        path: '/api/user/update-password',
+                        payload: {
+                          'old_password': _oldPwdController.text,
+                          'new_password': _newPwdController.text,
+                          'confirm_password': _confirmPwdController.text,
+                        },
+                        headers: Api().defaultHeaders,
+                      );
+                      if (!res.success) {
+                        toast.alert('請確保資料正確');
+                      } else {
+                        toast.success('已更改密碼');
+                        if (context.mounted) Navigator.of(context).pop();
+                      }
                     },
                     child: const Text(
                       '保存更改',

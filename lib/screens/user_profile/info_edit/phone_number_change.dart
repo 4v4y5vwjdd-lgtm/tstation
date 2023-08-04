@@ -16,6 +16,7 @@ class PhoneNumberChange extends StatefulWidget {
 class _PhoneNumberChangeState extends State<PhoneNumberChange> {
   final GlobalKey _formKey = GlobalKey<FormState>();
   final TextEditingController _phoneNumberController = TextEditingController();
+  final TextEditingController _otpController = TextEditingController();
   String countryCode = '';
 
   @override
@@ -69,6 +70,7 @@ class _PhoneNumberChangeState extends State<PhoneNumberChange> {
                 SizedBox(
                   width: MediaQuery.of(context).size.width,
                   child: OtpTextInputField(
+                    controller: _otpController,
                     onRequestOtp: (startTimerCb) async {
                       var res = await Api().post(
                         path: '/api/auth/otp',
@@ -94,12 +96,28 @@ class _PhoneNumberChangeState extends State<PhoneNumberChange> {
                 SizedBox(
                   width: MediaQuery.of(context).size.width,
                   child: ElevatedButton(
-                    onPressed: () {
+                    onPressed: () async {
                       if (!(_formKey.currentState as FormState).validate()) {
                         toast.warn('請輸入資料');
                         return;
                       }
-                      Navigator.pop(context);
+                      var res = await Api().post(
+                        path: '/api/user/update-phone-number',
+                        payload: {
+                          'phone': {
+                            'country': countryCode,
+                            'number': _phoneNumberController.text,
+                          },
+                          'otp': _otpController.text,
+                        },
+                        headers: Api().defaultHeaders,
+                      );
+                      if (!res.success) {
+                        toast.alert(res.message);
+                      } else {
+                        toast.success('已更新電話號碼');
+                        if (context.mounted) Navigator.of(context).pop();
+                      }
                     },
                     child: const Text(
                       '保存更改',

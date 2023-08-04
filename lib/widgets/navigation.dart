@@ -32,7 +32,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: const RightSlideMenu(),
+      endDrawer: const RightSlideMenu(),
       appBar: AppBar(
         backgroundColor: Colors.white,
         leading: Padding(
@@ -61,7 +61,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                   Icons.more_horiz,
                   color: AppColor.primary,
                 ),
-                onPressed: () => Scaffold.of(context).openDrawer(),
+                onPressed: () => Scaffold.of(context).openEndDrawer(),
               );
             },
           )

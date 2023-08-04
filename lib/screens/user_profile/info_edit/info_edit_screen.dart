@@ -56,7 +56,7 @@ class _InfoEditState extends State<InfoEdit> {
       isMale = User.title;
       _dateController.text = User.dob;
       _emailController.text = User.email;
-      _descriptionController.text = User.description;
+      _descriptionController.text = User.description!;
     });
     super.initState();
   }
@@ -89,16 +89,6 @@ class _InfoEditState extends State<InfoEdit> {
       selectedDate = picked.toString();
       _dateController.text =
           selectedDate.substring(0, selectedDate.indexOf(' '));
-    }
-    setState(() {});
-  }
-
-  Future getImageFromGallery() async {
-    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
-    if (pickedFile != null) {
-      _image = File(pickedFile.path);
-    } else {
-      if (context.mounted) toast.warn('沒有選擇相片');
     }
     setState(() {});
   }
@@ -142,7 +132,14 @@ class _InfoEditState extends State<InfoEdit> {
                                   Object>?, // Cast for mismatch error
                         ),
                         onTap: () async {
-                          await getImageFromGallery();
+                          final pickedFile = await picker.pickImage(
+                              source: ImageSource.gallery);
+                          if (pickedFile != null) {
+                            _image = File(pickedFile.path);
+                          } else {
+                            if (context.mounted) toast.warn('沒有選擇相片');
+                          }
+                          setState(() {});
                         },
                       ),
                       Column(
@@ -415,13 +412,15 @@ class _InfoEditState extends State<InfoEdit> {
                           },
                           headers: Api().defaultHeaders,
                         );
-                        print('api: $res');
-                        print('api: $isMale');
 
                         if (!res.success) {
                           toast.alert('發生錯誤');
                         } else {
                           toast.success('用戶資料已更新');
+                          await User.fetchUserData().then((value) {
+                            setState(() {});
+                            Navigator.of(context).pop();
+                          });
                         }
                       },
                       child: const Text(

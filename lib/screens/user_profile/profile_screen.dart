@@ -10,9 +10,14 @@ import 'info_edit/info_edit_screen.dart';
 
 GetIt getIt = GetIt.instance;
 
-class UserProfileScreen extends StatelessWidget {
+class UserProfileScreen extends StatefulWidget {
   const UserProfileScreen({super.key});
 
+  @override
+  State<UserProfileScreen> createState() => _UserProfileScreenState();
+}
+
+class _UserProfileScreenState extends State<UserProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -38,9 +43,9 @@ class UserProfileScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Balloon',
-                        style: TextStyle(
+                      Text(
+                        User.username,
+                        style: const TextStyle(
                           fontSize: 18,
                           color: AppColor.primary,
                           decoration: TextDecoration.underline,
@@ -64,7 +69,9 @@ class UserProfileScreen extends StatelessWidget {
                       const SizedBox(
                         height: 3,
                       ),
-                      Text(User.description),
+                      User.description == null
+                          ? Container()
+                          : Text(User.description!),
                     ],
                   ),
                 ),
