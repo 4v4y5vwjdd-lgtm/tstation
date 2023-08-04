@@ -25,7 +25,7 @@ class DisableScrollGlow extends ScrollBehavior {
   }
 }
 
-bool isMale = false;
+var isMale = false;
 
 class InfoEdit extends StatefulWidget {
   const InfoEdit({super.key});
@@ -48,6 +48,7 @@ class _InfoEditState extends State<InfoEdit> {
 
   @override
   void initState() {
+    // Initial value for form fields
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await User.fetchUserData();
       _usernameController.text = User.username;
@@ -61,6 +62,7 @@ class _InfoEditState extends State<InfoEdit> {
     super.initState();
   }
 
+  // Date select calendar popup
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -113,7 +115,7 @@ class _InfoEditState extends State<InfoEdit> {
         behavior: DisableScrollGlow(),
         child: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.all(11.5),
+            padding: const EdgeInsets.symmetric(horizontal: 11.5),
             child: Form(
               key: _formKey,
               child: Column(
@@ -135,11 +137,12 @@ class _InfoEditState extends State<InfoEdit> {
                           final pickedFile = await picker.pickImage(
                               source: ImageSource.gallery);
                           if (pickedFile != null) {
-                            _image = File(pickedFile.path);
+                            setState(() {
+                              _image = File(pickedFile.path);
+                            });
                           } else {
                             if (context.mounted) toast.warn('沒有選擇相片');
                           }
-                          setState(() {});
                         },
                       ),
                       Column(
@@ -405,7 +408,7 @@ class _InfoEditState extends State<InfoEdit> {
                             'username': _usernameController.text,
                             'lastname': _lastnameController.text,
                             'firstname': _firstnameController.text,
-                            'title': isMale ? 0 : 1,
+                            'title': isMale ? 1 : 2,
                             'dob': _dateController.text,
                             'email': _emailController.text,
                             'des': _descriptionController.text,
@@ -480,7 +483,10 @@ class _InfoEditState extends State<InfoEdit> {
                         ),
                       ),
                     ],
-                  )
+                  ),
+                  const SizedBox(
+                    height: 14,
+                  ),
                 ],
               ),
             ),

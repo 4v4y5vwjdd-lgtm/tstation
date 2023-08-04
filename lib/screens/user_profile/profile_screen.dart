@@ -2,6 +2,7 @@ import 'package:deal/models/user.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
+import 'package:info_popup/info_popup.dart';
 
 import '../../config/definition.dart';
 import '../../widgets/icon_text_button.dart';
@@ -19,6 +20,14 @@ class UserProfileScreen extends StatefulWidget {
 
 class _UserProfileScreenState extends State<UserProfileScreen> {
   @override
+  void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await User.fetchUserData();
+    });
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Container(
       width: MediaQuery.of(context).size.width,
@@ -27,7 +36,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         child: Column(
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 SizedBox(
                   width: MediaQuery.of(context).size.width * 0.28,
@@ -38,8 +46,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     ),
                   ),
                 ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.28,
+                Container(
+                  padding: const EdgeInsets.only(left: 20),
+                  width: MediaQuery.of(context).size.width * 0.64,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -58,7 +67,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       Row(
                         children: [
                           Text(
-                              '${DateTime.now().year - int.parse(User.dob.substring(0, 4))} 歲'),
+                              '${DateTime.now().year - int.parse(User.dob.substring(0, User.dob.indexOf("-")))} 歲'),
                           Text(User.title ? '  先生' : '  小姐'),
                         ],
                       ),
@@ -71,14 +80,49 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       ),
                       User.description == null
                           ? Container()
-                          : Text(User.description!),
+                          : InfoPopupWidget(
+                              contentOffset: Offset(
+                                -MediaQuery.of(context).size.width * 0.1,
+                                5,
+                              ),
+                              indicatorOffset: Offset(
+                                -MediaQuery.of(context).size.width * 0.17,
+                                5,
+                              ),
+                              customContent: Container(
+                                width: MediaQuery.of(context).size.width * 0.9,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: Colors.black,
+                                  ),
+                                ),
+                                padding: const EdgeInsets.all(8),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '自我介紹：',
+                                      style: TextStyle(
+                                        color: AppColor.theme,
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                    Text(User.description!),
+                                  ],
+                                ),
+                              ),
+                              child: Text(
+                                User.description!,
+                                maxLines: 1,
+                                overflow: TextOverflow.fade,
+                                softWrap: false,
+                              ),
+                            ),
                     ],
                   ),
                 ),
-                // For right padding
-                SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.28,
-                )
               ],
             ),
             const SizedBox(height: 8.0),

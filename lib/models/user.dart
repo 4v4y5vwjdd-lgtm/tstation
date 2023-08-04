@@ -9,6 +9,7 @@ class User {
   static String dob = '';
   static String email = '';
   static String? description;
+  static String? avatar;
 
   User({String? token, required this.lstorage}) {
     _token = token;
@@ -53,7 +54,7 @@ class User {
     User.username = body['username'];
     User.lastname = body['lastname'];
     User.firstname = body['firstname'];
-    User.title = body['title'] == 0;
+    User.title = body['title'] == 1;
     User.dob = body['dob'];
     User.email = body['email'];
     User.description = body['des'];
