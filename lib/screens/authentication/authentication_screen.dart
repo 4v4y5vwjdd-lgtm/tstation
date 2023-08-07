@@ -8,6 +8,7 @@ import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/toast.dart' as toast;
 
+import '../../widgets/navigation.dart';
 import 'login_screen.dart';
 import 'register_screen.dart';
 
@@ -36,7 +37,14 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: () {
-            Navigator.pop(context);
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) {
+                  return DealAppLayout(index: 0);
+                },
+              ),
+              (route) => false,
+            );
           },
         ),
         actions: [

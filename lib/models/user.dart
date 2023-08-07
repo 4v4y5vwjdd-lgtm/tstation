@@ -36,7 +36,6 @@ class User {
     if (remember) {
       lstorage.write(key: 'userToken', value: token);
     }
-    lstorage.write(key: 'userPhone', value: phone);
   }
 
   void logout() {
@@ -47,7 +46,7 @@ class User {
 
   static Future<void> fetchUserData() async {
     var res = await Api().get(
-      path: '/api/user/get-user-data',
+      path: '/api/user',
       headers: Api().defaultHeaders,
     );
     var body = res.data!['user'];

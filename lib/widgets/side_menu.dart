@@ -1,4 +1,5 @@
 import 'package:deal/models/user.dart';
+import 'package:deal/screens/authentication/authentication_screen.dart';
 import 'package:flutter/material.dart';
 
 import '../main.dart';
@@ -8,7 +9,7 @@ class RightSlideMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: MediaQuery.of(context).size.width * 0.6,
       child: Drawer(
         child: ListView(
@@ -46,13 +47,23 @@ class RightSlideMenu extends StatelessWidget {
               title: Text('Feedback'),
               onTap: () => {Navigator.of(context).pop()},
             ),
-            ListTile(
-              leading: const Icon(Icons.exit_to_app),
-              title: Text('Logout'),
-              onTap: () {
-                getIt.get<User>().logout();
-              },
-            ),
+            getIt<User>().isLoggedIn
+                ? ListTile(
+                    leading: const Icon(Icons.exit_to_app),
+                    title: Text('Logout'),
+                    onTap: () {
+                      getIt.get<User>().logout();
+                      Scaffold.of(context).closeEndDrawer();
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) {
+                            return const AuthenticationScreen();
+                          },
+                        ),
+                      );
+                    },
+                  )
+                : Container(),
           ],
         ),
       ),

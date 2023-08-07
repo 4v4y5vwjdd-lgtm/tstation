@@ -11,6 +11,7 @@ import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/toast.dart' as toast;
 
+import '../../widgets/navigation.dart';
 import 'widgets/otp_text_form_field.dart';
 import 'widgets/terms_form_field.dart';
 
@@ -68,7 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: () {
-            Navigator.of(context).popUntil((route) => route.isFirst);
+            Navigator.of(context).pop();
           },
         ),
         actions: [
@@ -197,11 +198,16 @@ class _LoginScreenState extends State<LoginScreen> {
                                 '${_phoneNumber.countryCode.replaceAll(RegExp(r'\D'), '')} ${_phoneNumber.number}',
                           );
                       await User.fetchUserData();
-                      setState(() {
-                        Navigator.of(context).popUntil(
-                          (route) => route.isFirst,
+                      if (context.mounted) {
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(
+                            builder: (context) {
+                              return DealAppLayout(index: 0);
+                            },
+                          ),
+                          (route) => false,
                         );
-                      });
+                      }
                     }
                   },
                   child: const WhiteText('登入'),

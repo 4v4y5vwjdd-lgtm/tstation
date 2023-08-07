@@ -12,7 +12,8 @@ import '../widgets/side_menu.dart';
 GetIt getIt = GetIt.instance;
 
 class DealAppLayout extends StatefulWidget {
-  DealAppLayout({super.key});
+  DealAppLayout({super.key, required this.index});
+  final int index;
 
   final List<Widget> pages = [
     const HomeScreen(),
@@ -28,6 +29,11 @@ class DealAppLayout extends StatefulWidget {
 
 class _DealAppLayoutState extends State<DealAppLayout> {
   int _currentIndex = 0;
+  @override
+  void initState() {
+    _currentIndex = widget.index;
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {

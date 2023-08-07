@@ -166,7 +166,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             phone:
                                 '${_phoneNumber.countryCode.replaceAll(RegExp(r'\D'), '')} ${_phoneNumber.number}',
                           );
-                      await User.fetchUserData();
                       if (context.mounted) {
                         Navigator.of(context).push(
                           MaterialPageRoute(

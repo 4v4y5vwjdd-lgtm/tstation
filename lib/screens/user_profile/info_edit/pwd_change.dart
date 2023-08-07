@@ -170,7 +170,11 @@ class _PwdChangeState extends State<PwdChange> {
                         toast.alert('請確保資料正確');
                       } else {
                         toast.success('已更改密碼');
-                        if (context.mounted) Navigator.of(context).pop();
+                        if (context.mounted) {
+                          Navigator.of(context).popUntil(
+                            (route) => route.isFirst,
+                          );
+                        }
                       }
                     },
                     child: const Text(

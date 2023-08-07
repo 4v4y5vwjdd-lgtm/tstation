@@ -116,7 +116,11 @@ class _PhoneNumberChangeState extends State<PhoneNumberChange> {
                         toast.alert(res.message);
                       } else {
                         toast.success('已更新電話號碼');
-                        if (context.mounted) Navigator.of(context).pop();
+                        if (context.mounted) {
+                          Navigator.of(context).popUntil(
+                            (route) => route.isFirst,
+                          );
+                        }
                       }
                     },
                     child: const Text(

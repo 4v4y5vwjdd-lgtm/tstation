@@ -83,7 +83,7 @@ class _DealAppState extends State<DealApp> {
         theme: ThemeData(
           primarySwatch: AppColor.theme,
         ),
-        home: DealAppLayout(),
+        home: DealAppLayout(index: 0),
         routes: routes,
         scrollBehavior: const CustomScrollBehavior(),
       ),

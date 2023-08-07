@@ -4,6 +4,7 @@ import 'package:deal/config/definition.dart';
 import 'package:deal/models/user.dart';
 import 'package:deal/screens/user_profile/info_edit/phone_number_change.dart';
 import 'package:deal/screens/user_profile/info_edit/pwd_change.dart';
+import 'package:deal/widgets/navigation.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -162,8 +163,8 @@ class _InfoEditState extends State<InfoEdit> {
                                 if (value == null || value.isEmpty) {
                                   return '必須填寫';
                                 }
-                                if (value.length > 12) {
-                                  return '用戶名稱不可多於12個字元';
+                                if (value.length > 15) {
+                                  return '用戶名稱不可多於15個字元';
                                 }
                                 return null;
                               },
@@ -295,6 +296,7 @@ class _InfoEditState extends State<InfoEdit> {
                           },
                           autovalidateMode: AutovalidateMode.onUserInteraction,
                           controller: _lastnameController,
+                          textCapitalization: TextCapitalization.sentences,
                           decoration: InputDecoration(
                             contentPadding: EdgeInsets.zero,
                             floatingLabelBehavior: FloatingLabelBehavior.always,
@@ -317,6 +319,7 @@ class _InfoEditState extends State<InfoEdit> {
                             }
                             return null;
                           },
+                          textCapitalization: TextCapitalization.sentences,
                           autovalidateMode: AutovalidateMode.onUserInteraction,
                           controller: _firstnameController,
                           decoration: InputDecoration(
@@ -408,6 +411,7 @@ class _InfoEditState extends State<InfoEdit> {
                                 }
                                 return null;
                               },
+                              textCapitalization: TextCapitalization.sentences,
                               controller: _descriptionController,
                               maxLines: 5,
                               minLines: 5,
@@ -483,10 +487,17 @@ class _InfoEditState extends State<InfoEdit> {
                           toast.alert('發生錯誤');
                         } else {
                           toast.success('用戶資料已更新');
-                          await User.fetchUserData().then((value) {
-                            setState(() {});
-                            Navigator.of(context).pop();
-                          });
+                          await User.fetchUserData();
+                          if (context.mounted) {
+                            Navigator.of(context).pushAndRemoveUntil(
+                              MaterialPageRoute(
+                                builder: (context) {
+                                  return DealAppLayout(index: 4);
+                                },
+                              ),
+                              (route) => false,
+                            );
+                          }
                         }
                       },
                       child: const Text(

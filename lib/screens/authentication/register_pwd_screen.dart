@@ -1,3 +1,5 @@
+import 'package:deal/models/user.dart';
+import 'package:deal/widgets/navigation.dart';
 import 'package:flutter/material.dart';
 
 import '../../utils/toast.dart' as toast;
@@ -23,12 +25,6 @@ class _RegisterPwdState extends State<RegisterPwd> {
     return Scaffold(
       appBar: AppBar(
         elevation: 0.0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
-        ),
         title: const Text(
           '設置密碼',
           style: TextStyle(fontSize: 18.0, color: Colors.white),
@@ -137,9 +133,15 @@ class _RegisterPwdState extends State<RegisterPwd> {
                         toast.alert('請確保資料正確');
                       } else {
                         toast.success('已設置密碼');
+                        await User.fetchUserData();
                         if (context.mounted) {
-                          Navigator.of(context).popUntil(
-                            (route) => route.isFirst,
+                          Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(
+                              builder: (context) {
+                                return DealAppLayout(index: 0);
+                              },
+                            ),
+                            (route) => false,
                           );
                         }
                       }
