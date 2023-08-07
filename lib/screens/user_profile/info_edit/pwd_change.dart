@@ -13,7 +13,7 @@ class PwdChange extends StatefulWidget {
 class _PwdChangeState extends State<PwdChange> {
   final GlobalKey _formKey = GlobalKey<FormState>();
   // 0 -- old pwd; 1 -- new pwd; 2 -- confirm pwd
-  final List<bool> isObsure = [true, true, true];
+  List<bool> isObsure = [true, true, true];
   final TextEditingController _oldPwdController = TextEditingController();
   final TextEditingController _newPwdController = TextEditingController();
   final TextEditingController _confirmPwdController = TextEditingController();

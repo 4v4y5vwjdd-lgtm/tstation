@@ -1,3 +1,4 @@
+import 'package:deal/screens/authentication/register_pwd_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
@@ -31,9 +32,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   late PhoneNumber _phoneNumber;
   late final TextEditingController _otpController = TextEditingController();
-  late final TextEditingController _pwdController = TextEditingController();
-  late final TextEditingController _confirmPwdController =
-      TextEditingController();
 
   @override
   void initState() {
@@ -99,28 +97,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       Padding(
                         padding: const EdgeInsets.all(8.0),
-                        child: TextFormField(
-                          decoration: InputDecoration(
-                            label: const Text('密碼'),
-                            labelStyle: TextStyle(color: AppColor.theme),
-                            floatingLabelBehavior: FloatingLabelBehavior.always,
-                          ),
-                          controller: _pwdController,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: TextFormField(
-                          decoration: InputDecoration(
-                            label: const Text('確認密碼'),
-                            labelStyle: TextStyle(color: AppColor.theme),
-                            floatingLabelBehavior: FloatingLabelBehavior.always,
-                          ),
-                          controller: _confirmPwdController,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
                         child: OtpTextInputField(
                           onRequestOtp: (startTimerCb) async {
                             var res = await Api().post(
@@ -168,8 +144,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             'number': _phoneNumber.number
                           },
                           'otp': _otpController.text,
-                          'password': _pwdController.text,
-                          'confirm_password': _confirmPwdController.text,
                         },
                       );
 
@@ -193,8 +167,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 '${_phoneNumber.countryCode.replaceAll(RegExp(r'\D'), '')} ${_phoneNumber.number}');
 
                         if (context.mounted) {
-                          Navigator.of(context)
-                              .popUntil((route) => route.isFirst);
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (route) => const RegisterPwd(),
+                            ),
+                          );
                         }
                       }
                     },
