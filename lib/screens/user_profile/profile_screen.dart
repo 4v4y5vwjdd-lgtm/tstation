@@ -19,6 +19,7 @@ class UserProfileScreen extends StatefulWidget {
 }
 
 class _UserProfileScreenState extends State<UserProfileScreen> {
+  late final InfoPopupController _controller;
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -102,6 +103,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       User.description == null
                           ? Container()
                           : InfoPopupWidget(
+                              onControllerCreated: (controller) {
+                                setState(() {
+                                  _controller = controller;
+                                });
+                              },
                               contentOffset: Offset(
                                 -MediaQuery.of(context).size.width * 0.1,
                                 3,
@@ -110,6 +116,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 -MediaQuery.of(context).size.width * 0.165,
                                 3,
                               ),
+                              dismissTriggerBehavior:
+                                  PopupDismissTriggerBehavior.manuel,
                               customContent: Container(
                                 width: MediaQuery.of(context).size.width * 0.9,
                                 decoration: BoxDecoration(
@@ -125,21 +133,28 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               arrowTheme: InfoPopupArrowTheme(
                                 color: AppColor.theme,
                               ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      User.description!,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.fade,
-                                      softWrap: false,
+                              child: GestureDetector(
+                                onTap: () {
+                                  _controller.isShowing
+                                      ? _controller.dismissInfoPopup()
+                                      : _controller.show();
+                                },
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        User.description!,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.fade,
+                                        softWrap: false,
+                                      ),
                                     ),
-                                  ),
-                                  Icon(
-                                    Icons.arrow_drop_down,
-                                    color: AppColor.theme,
-                                  ),
-                                ],
+                                    Icon(
+                                      Icons.arrow_drop_down,
+                                      color: AppColor.theme,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                     ],
