@@ -123,17 +123,21 @@ class _InfoEditState extends State<InfoEdit> {
               child: Column(
                 children: [
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       // Avatar
                       GestureDetector(
-                        child: CircleAvatar(
-                          radius: MediaQuery.of(context).size.width * 0.145,
-                          backgroundImage: _image != null
-                              ? FileImage(_image!)
-                              : const AssetImage(
-                                  'assets/images/default_avatar.png',
-                                ) as ImageProvider<
-                                  Object>?, // Cast for mismatch error
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(30, 15, 0, 0),
+                          child: CircleAvatar(
+                            radius: MediaQuery.of(context).size.width * 0.15,
+                            backgroundImage: _image != null
+                                ? FileImage(_image!)
+                                : const AssetImage(
+                                    'assets/images/user_profile.jpg',
+                                  ) as ImageProvider<
+                                    Object>?, // Cast for mismatch error
+                          ),
                         ),
                         onTap: () async {
                           // TODO: Upload image as user avatar
@@ -149,7 +153,7 @@ class _InfoEditState extends State<InfoEdit> {
                         },
                       ),
                       Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.start,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           const SizedBox(
@@ -157,7 +161,7 @@ class _InfoEditState extends State<InfoEdit> {
                           ),
                           // Username
                           SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.65,
+                            width: MediaQuery.of(context).size.width * 0.45,
                             child: TextFormField(
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
@@ -189,7 +193,7 @@ class _InfoEditState extends State<InfoEdit> {
                     ],
                   ),
                   const SizedBox(
-                    height: 20,
+                    height: 12,
                   ),
                   // Date of Birth
                   SizedBox(

@@ -15,17 +15,14 @@ class RightSlideMenu extends StatelessWidget {
         child: ListView(
           padding: EdgeInsets.zero,
           children: <Widget>[
-            const DrawerHeader(
-              decoration: BoxDecoration(
-                color: Colors.green,
+            DrawerHeader(
+              decoration: const BoxDecoration(
+                color: Colors.white,
                 image: DecorationImage(
-                  image: AssetImage('assets/images/dealicon.png'),
+                  image: AssetImage('assets/images/icon_100.png'),
                 ),
               ),
-              child: Text(
-                'Side menu',
-                style: TextStyle(color: Colors.white, fontSize: 25),
-              ),
+              child: Container(),
             ),
             ListTile(
               leading: const Icon(Icons.input),

@@ -5,7 +5,7 @@ class User {
   static String username = '';
   static String? lastname = '';
   static String? firstname = '';
-  static bool title = true;
+  static bool title = true; // true -- Mr; false -- Ms
   static String dob = '1980-01-01';
   static String? email = '';
   static String? description;
@@ -49,7 +49,6 @@ class User {
       path: '/api/user',
       headers: Api().defaultHeaders,
     );
-    print('api: $res');
     var body = res.data!['user'];
     User.username = body['username'];
     User.lastname = body['lastname'];
@@ -58,7 +57,6 @@ class User {
     User.dob = body['dob'];
     User.email = body['email'];
     User.description = body['des'];
-    print('api: ${User.title}');
   }
 
   @override
