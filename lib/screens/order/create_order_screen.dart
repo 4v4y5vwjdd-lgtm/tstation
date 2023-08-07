@@ -51,58 +51,60 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
   Widget _selectLocationWidgets() {
     if (_selectedAddress != null) {
       return TitledTextFormField.apad6(
-          title: const Text('任務地點'),
-          field: Column(
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      setState(() {
-                        _selectedAddress = _radius = null;
-                      });
-                    },
-                    icon: const Icon(
-                      Icons.close,
-                      color: Colors.grey,
-                    ),
-                  ),
-                  Expanded(
-                    child: TextFormField(
-                      style: const TextStyle(color: AppColor.primary),
-                      decoration: const InputDecoration(
-                        isDense: true,
-                        border: InputBorder.none,
-                        errorBorder: UnderlineInputBorder(),
-                      ),
-                      readOnly: true,
-                      enabled: true,
-                      initialValue: _selectedAddress!.name,
-                    ),
-                  ),
-                ],
-              ),
-              if (_selectedAddress.runtimeType == MapAddress)
-                ToggleFormField(
-                  title: const Text.rich(
-                    TextSpan(children: [
-                      TextSpan(text: '指定範圍'),
-                      TextSpan(
-                        text: '\n任務地點要在範圍內才可申請',
-                        style: TextStyle(color: AppColor.hint, fontSize: 11),
-                      ),
-                    ]),
-                  ),
-                  initialValue: _radius != 0,
-                  onChanged: (value) {
-                    _radius = value! ? 800 : 0;
+        title: const Text('任務地點'),
+        field: Column(
+          children: [
+            Row(
+              children: [
+                IconButton(
+                  onPressed: () {
+                    setState(() {
+                      _selectedAddress = _radius = null;
+                    });
                   },
+                  icon: const Icon(
+                    Icons.close,
+                    color: Colors.grey,
+                  ),
                 ),
-            ],
-          ));
+                Expanded(
+                  child: TextFormField(
+                    style: const TextStyle(color: AppColor.primary),
+                    decoration: const InputDecoration(
+                      isDense: true,
+                      border: InputBorder.none,
+                      errorBorder: UnderlineInputBorder(),
+                    ),
+                    readOnly: true,
+                    enabled: true,
+                    initialValue: _selectedAddress!.name,
+                  ),
+                ),
+              ],
+            ),
+            if (_selectedAddress.runtimeType == MapAddress)
+              ToggleFormField(
+                title: const Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: '指定範圍'),
+                    TextSpan(
+                      text: '\n任務地點要在範圍內才可申請',
+                      style: TextStyle(color: AppColor.hint, fontSize: 11),
+                    ),
+                  ]),
+                ),
+                initialValue: _radius != 0,
+                onChanged: (value) {
+                  _radius = value! ? 800 : 0;
+                },
+              ),
+          ],
+        ),
+        spacing: 0.0,
+      );
     } else {
       return TitledTextFormField.apad6(
-        title: const Text('任務地點'),
+        title: const Text('任務起點'),
         field: OutlinedButton(
           style: const ButtonStyle(
             side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
@@ -111,10 +113,10 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
             Navigator.of(context).push(MaterialPageRoute(builder: (context) {
               return AddressSelectionScreen(
                 order: _getOrder(),
-                onChanged: (order) {
+                onClosed: (order) {
                   setState(() {
-                    _radius = order.radius!;
-                    _selectedAddress = order.address!;
+                    _radius = order.radius;
+                    _selectedAddress = order.address;
                   });
                 },
               );
@@ -122,6 +124,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
           },
           child: const Text('選擇地點'),
         ),
+        spacing: 0.0,
       );
     }
   }
@@ -149,13 +152,13 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
             style: TextStyle(fontSize: 18.0, color: Colors.white)),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(12.0),
+        padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 18.0),
         child: Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TitledTextFormField.apad6(
+              TitledTextFormField(
                 title: const Text('標題'),
                 field: TextFormField(
                   controller: _titleController,
@@ -173,8 +176,9 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                     return null;
                   },
                 ),
+                padding: const EdgeInsets.symmetric(vertical: 6.0),
               ),
-              TitledTextFormField.apad6(
+              TitledTextFormField(
                 title: const Text('價錢（會扣除10%）'),
                 field: TextFormField(
                   controller: _priceController,
@@ -196,8 +200,9 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                     return null;
                   },
                 ),
+                padding: const EdgeInsets.symmetric(vertical: 6.0),
               ),
-              TitledTextFormField.apad6(
+              TitledTextFormField(
                 title: const Text('類別'),
                 field: CategoryFormField(
                   capacity: 5,
@@ -205,8 +210,9 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                   onChanged: (categories) => _selectedCategories = categories,
                   // validator: (val) => (val ?? []).isEmpty ? '最少選擇一個' : null,
                 ),
+                padding: const EdgeInsets.symmetric(vertical: 6.0),
               ),
-              TitledTextFormField.apad6(
+              TitledTextFormField(
                 title: const Text('內容'),
                 field: TextFormField(
                   controller: _contentController,
@@ -221,48 +227,49 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                   minLines: 3,
                   validator: (String? value) => null,
                 ),
+                padding: const EdgeInsets.symmetric(vertical: 6.0),
               ),
-              TitledTextFormField.apad6(
+              TitledTextFormField(
                 title: const Text('圖片'),
                 field: PhotoFormField(
                   boxWidth: 120,
                   boxHeight: 120,
                   onChanged: (images) => _selectedImages = images,
                 ),
+                padding: const EdgeInsets.symmetric(vertical: 6.0),
               ),
               _selectLocationWidgets(),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  ElevatedButton(
-                    onPressed: () {
-                      if (!_formKey.currentState!.validate()) return;
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    if (!_formKey.currentState!.validate()) return;
 
-                      Api()
-                          .post(
-                              path: '/api/order',
-                              payload: _getOrder().toJson()
-                                ..removeWhere((k, v) => v == null))
-                          .then((res) {
-                        context.loaderOverlay.hide();
+                    Api()
+                        .post(
+                            path: '/api/order',
+                            payload: _getOrder().toJson()
+                              ..removeWhere((k, v) => v == null))
+                        .then((res) {
+                      context.loaderOverlay.hide();
 
-                        if (res.success) {
-                          Navigator.of(context)
-                              .popUntil((route) => route.isFirst);
-                        } else {
-                          toast.warn(res.message);
-                        }
-                      }).onError((error, stackTrace) {
-                        context.loaderOverlay.hide();
-                      });
-                    },
-                    style: TextButton.styleFrom(foregroundColor: Colors.black),
-                    child: const Text(
-                      '提交',
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  )
-                ],
+                      if (res.success) {
+                        Navigator.of(context)
+                            .popUntil((route) => route.isFirst);
+                      } else {
+                        toast.warn(res.message);
+                      }
+                    }).onError((error, stackTrace) {
+                      context.loaderOverlay.hide();
+                    });
+                  },
+                  style: TextButton.styleFrom(foregroundColor: Colors.black),
+                  child: const Text(
+                    '提交',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                ),
               )
             ],
           ),

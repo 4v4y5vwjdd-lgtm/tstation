@@ -98,45 +98,41 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
       widget.onChanged?.call(_selectedOptions);
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return ListView(
       children: [
         Text(
           '可選最多${widget.max}個類別',
           style: const TextStyle(color: AppColor.hint),
         ),
         for (Category category in categories)
-          SizedBox(
-            child: Wrap(
-              spacing: 0.0,
-              children: [
+          Wrap(
+            children: [
+              SizedBox(
+                height: 35.0,
+                child: CategoryOptionButton(
+                  option: CategoryOption.fromCategory(category),
+                  canSelect: canSelect,
+                  onPressed: onPressed,
+                  isSelected: _selectedOptions
+                      .where((e) => e.type == category.type)
+                      .where((e) => e.id == category.id)
+                      .isNotEmpty,
+                ),
+              ),
+              for (Subcategory subcategory in category.subcategories ?? [])
                 SizedBox(
                   height: 35.0,
                   child: CategoryOptionButton(
-                    option: CategoryOption.fromCategory(category),
+                    option: CategoryOption.fromSubcategory(subcategory),
                     canSelect: canSelect,
                     onPressed: onPressed,
                     isSelected: _selectedOptions
-                        .where((e) => e.type == category.type)
-                        .where((e) => e.id == category.id)
+                        .where((e) => e.type == subcategory.type)
+                        .where((e) => e.id == subcategory.id)
                         .isNotEmpty,
                   ),
                 ),
-                for (Subcategory subcategory in category.subcategories ?? [])
-                  SizedBox(
-                    height: 35.0,
-                    child: CategoryOptionButton(
-                      option: CategoryOption.fromSubcategory(subcategory),
-                      canSelect: canSelect,
-                      onPressed: onPressed,
-                      isSelected: _selectedOptions
-                          .where((e) => e.type == subcategory.type)
-                          .where((e) => e.id == subcategory.id)
-                          .isNotEmpty,
-                    ),
-                  ),
-              ],
-            ),
+            ],
           )
       ],
     );
@@ -166,27 +162,40 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
           style: TextStyle(fontSize: 16.0, color: AppColor.hint),
         ),
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(12.0),
-          child: FutureBuilder(
-            future: _categoryOptions(),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.done) {
-                if (snapshot.hasError) {
-                  return Text('Error: ${snapshot.error}');
-                }
-
-                return snapshot.data!;
-              } else {
-                return Container(
-                  height: MediaQuery.sizeOf(context).height,
-                  alignment: Alignment.center,
-                  child: const CircularProgressIndicator(),
-                );
+      body: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: FutureBuilder(
+          future: _categoryOptions(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.done) {
+              if (snapshot.hasError) {
+                return Text('Error: ${snapshot.error}');
               }
-            },
-          ),
+              return Column(
+                children: [
+                  Expanded(child: snapshot.data!),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {},
+                      style:
+                          TextButton.styleFrom(foregroundColor: Colors.black),
+                      child: const Text(
+                        '繼續',
+                        style: TextStyle(color: Colors.white),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            } else {
+              return Container(
+                height: MediaQuery.sizeOf(context).height,
+                alignment: Alignment.center,
+                child: const CircularProgressIndicator(),
+              );
+            }
+          },
         ),
       ),
     );

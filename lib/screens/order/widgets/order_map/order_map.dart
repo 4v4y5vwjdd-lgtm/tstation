@@ -34,7 +34,7 @@ class OrderMapState extends State<OrderMap> {
   LatLng _cameraLatLnt = const LatLng(22.3027, 114.1772);
 
   Future<void> moveCurrentPosition({required bool updateLocation}) async {
-    getCurrentPosition().then((position) {
+    await getCurrentPosition().then((position) {
       if (position == null) return;
       moveCamera(updateLocation, position.latitude, position.longitude, 16.0);
     }).onError((error, stackTrace) {
@@ -83,6 +83,8 @@ class OrderMapState extends State<OrderMap> {
 
   @override
   void initState() {
+    _ignoreCameraMove =
+        true; // ignore the GoogleMap.initialCameraPosition movement
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Although the state and the widget is already built, but _mapController may not been returned from GoogleMap widget.
       // Need to add delays to wait for the initialization.
@@ -102,8 +104,6 @@ class OrderMapState extends State<OrderMap> {
 
   @override
   Widget build(BuildContext context) {
-    _ignoreCameraMove = true; // ignore the initialCameraPosition movement
-
     return Stack(
       children: [
         GoogleMap(
