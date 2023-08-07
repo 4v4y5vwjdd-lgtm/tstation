@@ -7,7 +7,7 @@ import '../enums/supported_locale.dart';
 /// Color scheme of the Application
 class AppColor {
   static const Color primary = Color(0xff00affa);
-  static const Color secondary = Color(0xffffe430);
+  static const Color secondary = Color.fromARGB(255, 255, 223, 13);
 
   static const Color hint = Color.fromARGB(255, 100, 100, 100);
   static const Color disabled = Colors.grey;

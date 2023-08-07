@@ -54,7 +54,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: () {
-            Navigator.popUntil(context, (route) => route.isFirst);
+            Navigator.of(context).pop();
           },
         ),
         actions: [

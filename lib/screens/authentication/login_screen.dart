@@ -40,7 +40,7 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  bool _passwdObscure = false;
+  bool _passwdObscure = true;
   _LoginMode _loginMode = _LoginMode.password;
 
   late PhoneNumber _phoneNumber;
@@ -118,7 +118,12 @@ class _LoginScreenState extends State<LoginScreen> {
                               child: TextFormField(
                                 controller: _passwdController,
                                 obscureText: _passwdObscure,
-                                decoration: UlDealInputDecoration(
+                                decoration: InputDecoration(
+                                  floatingLabelBehavior:
+                                      FloatingLabelBehavior.always,
+                                  labelStyle: TextStyle(
+                                    color: AppColor.theme,
+                                  ),
                                   label: const Text('密碼'),
                                   suffixIcon: IconButton(
                                     icon: _passwdObscure

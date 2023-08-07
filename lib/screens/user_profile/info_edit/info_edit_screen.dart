@@ -26,7 +26,7 @@ class DisableScrollGlow extends ScrollBehavior {
   }
 }
 
-var _isMale = false;
+var _isMale = true;
 
 class InfoEdit extends StatefulWidget {
   const InfoEdit({super.key});
@@ -475,7 +475,7 @@ class _InfoEditState extends State<InfoEdit> {
                             'username': _usernameController.text,
                             'lastname': _lastnameController.text,
                             'firstname': _firstnameController.text,
-                            'title': _isMale ? 1 : 2,
+                            'title_id': _isMale ? 1 : 2,
                             'dob': _dateController.text,
                             'email': _emailController.text,
                             'des': _descriptionController.text,

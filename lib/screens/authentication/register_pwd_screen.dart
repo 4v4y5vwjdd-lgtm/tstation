@@ -25,10 +25,15 @@ class _RegisterPwdState extends State<RegisterPwd> {
     return Scaffold(
       appBar: AppBar(
         elevation: 0.0,
-        title: const Text(
-          '設置密碼',
-          style: TextStyle(fontSize: 18.0, color: Colors.white),
+        title: const Padding(
+          padding: EdgeInsets.only(left: 12.0),
+          child: Text(
+            '設置密碼',
+            style: TextStyle(fontSize: 18.0, color: Colors.white),
+          ),
         ),
+        automaticallyImplyLeading: false,
+        titleSpacing: 0,
       ),
       body: SingleChildScrollView(
         child: Padding(
