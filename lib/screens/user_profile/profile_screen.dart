@@ -159,13 +159,17 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 SizedBox(
                   width: MediaQuery.of(context).size.width * 0.28,
                   child: ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const InfoEdit(),
-                        ),
-                      );
+                    onPressed: () async {
+                      // Fetch data for initial values
+                      await User.fetchUserData();
+                      if (context.mounted) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const InfoEdit(),
+                          ),
+                        );
+                      }
                     },
                     icon: const Icon(Icons.settings, color: Colors.white),
                     label: const Text(

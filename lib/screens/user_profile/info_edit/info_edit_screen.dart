@@ -7,7 +7,7 @@ import 'package:deal/screens/user_profile/info_edit/pwd_change.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:image_picker/image_picker.dart';
+// import 'package:image_picker/image_picker.dart';
 import 'package:deal/utils/toast.dart' as toast;
 
 import 'package:deal/services/api.dart';
@@ -25,7 +25,7 @@ class DisableScrollGlow extends ScrollBehavior {
   }
 }
 
-var isMale = false;
+var _isMale = false;
 
 class InfoEdit extends StatefulWidget {
   const InfoEdit({super.key});
@@ -36,8 +36,8 @@ class InfoEdit extends StatefulWidget {
 
 class _InfoEditState extends State<InfoEdit> {
   final GlobalKey _formKey = GlobalKey<FormState>();
-  String selectedDate = '';
-  final picker = ImagePicker();
+  String _selectedDate = '';
+  // final _picker = ImagePicker();
   File? _image;
   final TextEditingController _dateController = TextEditingController();
   final TextEditingController _usernameController = TextEditingController();
@@ -45,19 +45,21 @@ class _InfoEditState extends State<InfoEdit> {
   final TextEditingController _lastnameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
+  bool onDesExeption = false;
 
   @override
   void initState() {
     // Initial value for form fields
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await User.fetchUserData();
       _usernameController.text = User.username;
       _lastnameController.text = User.lastname;
       _firstnameController.text = User.firstname;
-      isMale = User.title;
+      _isMale = User.title;
       _dateController.text = User.dob;
       _emailController.text = User.email;
-      _descriptionController.text = User.description!;
+      if (User.description != null) {
+        _descriptionController.text = User.description!;
+      }
     });
     super.initState();
   }
@@ -87,10 +89,10 @@ class _InfoEditState extends State<InfoEdit> {
         );
       },
     );
-    if (picked != null && picked.toString() != selectedDate) {
-      selectedDate = picked.toString();
+    if (picked != null && picked.toString() != _selectedDate) {
+      _selectedDate = picked.toString();
       _dateController.text =
-          selectedDate.substring(0, selectedDate.indexOf(' '));
+          _selectedDate.substring(0, _selectedDate.indexOf(' '));
     }
     setState(() {});
   }
@@ -134,15 +136,16 @@ class _InfoEditState extends State<InfoEdit> {
                                   Object>?, // Cast for mismatch error
                         ),
                         onTap: () async {
-                          final pickedFile = await picker.pickImage(
-                              source: ImageSource.gallery);
-                          if (pickedFile != null) {
-                            setState(() {
-                              _image = File(pickedFile.path);
-                            });
-                          } else {
-                            if (context.mounted) toast.warn('沒有選擇相片');
-                          }
+                          // TODO: Upload image as user avatar
+                          // final pickedFile = await picker.pickImage(
+                          //     source: ImageSource.gallery);
+                          // if (pickedFile != null) {
+                          //   setState(() {
+                          //     _image = File(pickedFile.path);
+                          //   });
+                          // } else {
+                          //   if (context.mounted) toast.warn('沒有選擇相片');
+                          // }
                         },
                       ),
                       Column(
@@ -160,9 +163,14 @@ class _InfoEditState extends State<InfoEdit> {
                                 if (value == null || value.isEmpty) {
                                   return '必須填寫';
                                 }
+                                if (value.length > 12) {
+                                  return '用戶名稱不可多於12個字元';
+                                }
                                 return null;
                               },
                               controller: _usernameController,
+                              autovalidateMode:
+                                  AutovalidateMode.onUserInteraction,
                               decoration: InputDecoration(
                                 contentPadding: EdgeInsets.zero,
                                 floatingLabelBehavior:
@@ -199,6 +207,8 @@ class _InfoEditState extends State<InfoEdit> {
                               }
                               return null;
                             },
+                            autovalidateMode:
+                                AutovalidateMode.onUserInteraction,
                             decoration: InputDecoration(
                               contentPadding: EdgeInsets.zero,
                               floatingLabelBehavior:
@@ -221,21 +231,21 @@ class _InfoEditState extends State<InfoEdit> {
                           child: OutlinedButton(
                             style: OutlinedButton.styleFrom(
                               side: BorderSide(
-                                color: isMale ? AppColor.theme : Colors.grey,
+                                color: _isMale ? AppColor.theme : Colors.grey,
                               ),
                               splashFactory: NoSplash.splashFactory,
                             ),
                             onPressed: () {
-                              if (!isMale) {
+                              if (!_isMale) {
                                 setState(() {
-                                  isMale = true;
+                                  _isMale = true;
                                 });
                               }
                             },
                             child: Text(
                               '先生',
                               style: TextStyle(
-                                color: isMale ? AppColor.theme : Colors.grey,
+                                color: _isMale ? AppColor.theme : Colors.grey,
                               ),
                             ),
                           ),
@@ -245,21 +255,21 @@ class _InfoEditState extends State<InfoEdit> {
                           child: OutlinedButton(
                             style: OutlinedButton.styleFrom(
                               side: BorderSide(
-                                color: !isMale ? AppColor.theme : Colors.grey,
+                                color: !_isMale ? AppColor.theme : Colors.grey,
                               ),
                               splashFactory: NoSplash.splashFactory,
                             ),
                             onPressed: () {
-                              if (isMale) {
+                              if (_isMale) {
                                 setState(() {
-                                  isMale = false;
+                                  _isMale = false;
                                 });
                               }
                             },
                             child: Text(
                               '小姐',
                               style: TextStyle(
-                                color: !isMale ? AppColor.theme : Colors.grey,
+                                color: !_isMale ? AppColor.theme : Colors.grey,
                               ),
                             ),
                           ),
@@ -273,6 +283,7 @@ class _InfoEditState extends State<InfoEdit> {
                   // Last name
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.45,
@@ -283,6 +294,7 @@ class _InfoEditState extends State<InfoEdit> {
                             }
                             return null;
                           },
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
                           controller: _lastnameController,
                           decoration: InputDecoration(
                             contentPadding: EdgeInsets.zero,
@@ -306,6 +318,7 @@ class _InfoEditState extends State<InfoEdit> {
                             }
                             return null;
                           },
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
                           controller: _firstnameController,
                           decoration: InputDecoration(
                             contentPadding: EdgeInsets.zero,
@@ -337,6 +350,7 @@ class _InfoEditState extends State<InfoEdit> {
                         }
                         return null;
                       },
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
@@ -372,34 +386,85 @@ class _InfoEditState extends State<InfoEdit> {
                           ),
                         ],
                       ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width,
-                        child: TextFormField(
-                          controller: _descriptionController,
-                          maxLines: null,
-                          minLines: 5,
-                          keyboardType: TextInputType.multiline,
-                          decoration: const InputDecoration(
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 12,
+                      Stack(
+                        children: [
+                          Container(
+                            width: MediaQuery.of(context).size.width,
+                            padding: EdgeInsets.only(
+                              bottom: onDesExeption ? 25 : 10,
                             ),
-                            border: OutlineInputBorder(),
+
+                            /// Custom error handling for removing the message's default leading padding
+                            /// See: https://stackoverflow.com/questions/71654017/flutter-is-it-possible-to-change-textformfield-errortext-padding
+                            child: TextFormField(
+                              validator: (value) {
+                                setState(() {
+                                  onDesExeption = false;
+                                });
+                                if (value!.length > 800) {
+                                  setState(() {
+                                    onDesExeption = true;
+                                  });
+                                  return null;
+                                }
+                                return null;
+                              },
+                              controller: _descriptionController,
+                              maxLines: 5,
+                              minLines: 5,
+                              keyboardType: TextInputType.multiline,
+                              decoration: InputDecoration(
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 12,
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color: onDesExeption
+                                        ? const Color.fromARGB(255, 212, 58, 47)
+                                        : AppColor.theme,
+                                  ),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                    width: 1.8,
+                                    color: onDesExeption
+                                        ? const Color.fromARGB(255, 212, 58, 47)
+                                        : AppColor.theme,
+                                  ),
+                                ),
+                                border: const OutlineInputBorder(),
+                              ),
+                              style: const TextStyle(fontSize: 16),
+                            ),
                           ),
-                          style: const TextStyle(fontSize: 16),
-                        ),
+                          onDesExeption
+                              ? const Positioned(
+                                  bottom: 0,
+                                  child: Text(
+                                    '自我介紹不可多於800個字元',
+                                    style: TextStyle(
+                                      color: Color.fromARGB(255, 201, 55, 44),
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                )
+                              : Container()
+                        ],
                       ),
                     ],
                   ),
                   const SizedBox(
-                    height: 20,
+                    height: 10,
                   ),
                   // Save changes
                   SizedBox(
                     width: MediaQuery.of(context).size.width,
                     child: ElevatedButton(
                       onPressed: () async {
-                        if (!(_formKey.currentState as FormState).validate()) {
+                        if (!(_formKey.currentState as FormState).validate() ||
+                            onDesExeption) {
                           return;
                         }
                         var res = await Api().post(
@@ -408,7 +473,7 @@ class _InfoEditState extends State<InfoEdit> {
                             'username': _usernameController.text,
                             'lastname': _lastnameController.text,
                             'firstname': _firstnameController.text,
-                            'title': isMale ? 1 : 2,
+                            'title': _isMale ? 1 : 2,
                             'dob': _dateController.text,
                             'email': _emailController.text,
                             'des': _descriptionController.text,
