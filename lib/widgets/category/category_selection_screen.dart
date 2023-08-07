@@ -11,12 +11,13 @@ class CategorySelectionScreen extends StatefulWidget {
   const CategorySelectionScreen(
       {super.key,
       required this.max,
-      this.initialOptions,
+      required this.initialOptions,
       this.onChanged,
       this.onClosed});
 
+  /// Maximum amount of selection
   final int max;
-  final List<CategoryOption>? initialOptions;
+  final List<CategoryOption> initialOptions;
   final void Function(List<CategoryOption> selectedOptions)? onChanged;
   final void Function(List<CategoryOption> selectedOptions)? onClosed;
 
@@ -27,60 +28,6 @@ class CategorySelectionScreen extends StatefulWidget {
 
 class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
   late final List<CategoryOption> _selectedOptions;
-
-  // Future<Widget> _categoryOptions() async {
-  //   var categories = await Category.fetch();
-
-  //   bool canSelect(bool isSelected) =>
-  //       isSelected || _selectedOptions.length < widget.max;
-
-  //   void onPressed(bool isSelected, CategoryOption option) {
-  //     if (isSelected) {
-  //       _selectedOptions.add(option);
-  //     } else {
-  //       _selectedOptions.remove(option);
-  //     }
-  //   }
-
-  //   return Column(
-  //     crossAxisAlignment: CrossAxisAlignment.start,
-  //     children: [
-  //       Text(
-  //         '可選最多${widget.max}個類別',
-  //         style: const TextStyle(color: AppColor.hint),
-  //       ),
-  //       for (Category category in categories)
-  //         SizedBox(
-  //           height: 35.0,
-  //           child: Row(
-  //             // scrollDirection: Axis.horizontal,
-  //             // shrinkWrap: true,
-  //             children: [
-  //               CategoryOptionButton(
-  //                 option: CategoryOption.fromCategory(category),
-  //                 canSelect: canSelect,
-  //                 onPressed: onPressed,
-  //                 isSelected: _selectedOptions
-  //                     .where((e) => e.type == category.type)
-  //                     .where((e) => e.id == category.id)
-  //                     .isNotEmpty,
-  //               ),
-  //               for (Subcategory subcategory in category.subcategories ?? [])
-  //                 CategoryOptionButton(
-  //                   option: CategoryOption.fromSubcategory(subcategory),
-  //                   canSelect: canSelect,
-  //                   onPressed: onPressed,
-  //                   isSelected: _selectedOptions
-  //                       .where((e) => e.type == subcategory.type)
-  //                       .where((e) => e.id == subcategory.id)
-  //                       .isNotEmpty,
-  //                 ),
-  //             ],
-  //           ),
-  //         )
-  //     ],
-  //   );
-  // }
 
   Future<Widget> _categoryOptions() async {
     var categories = await Category.fetch();
@@ -140,8 +87,14 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
 
   @override
   void initState() {
-    _selectedOptions = widget.initialOptions ?? [];
+    _selectedOptions = widget.initialOptions;
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    widget.onClosed?.call(_selectedOptions);
+    super.dispose();
   }
 
   @override
@@ -152,10 +105,7 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
         elevation: 0.0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: AppColor.primary),
-          onPressed: () {
-            Navigator.of(context).pop();
-            widget.onClosed?.call(_selectedOptions);
-          },
+          onPressed: () => Navigator.of(context).pop(),
         ),
         title: const Text(
           '選擇分類',
@@ -177,7 +127,7 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: () => Navigator.of(context).pop(),
                       style:
                           TextButton.styleFrom(foregroundColor: Colors.black),
                       child: const Text(

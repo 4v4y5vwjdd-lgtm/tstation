@@ -40,6 +40,21 @@ class Translation {
   }
 
   @override
+  bool operator ==(Object other) {
+    if (other.runtimeType != runtimeType) {
+      return false;
+    }
+    return other is Translation &&
+        other.fieldName == fieldName &&
+        other.en == en &&
+        other.zhCn == zhCn &&
+        other.zhHk == zhHk;
+  }
+
+  @override
+  int get hashCode => Object.hash(fieldName, en, zhCn, zhHk);
+
+  @override
   String toString() {
     return '$runtimeType (en: $en, zhCn: $zhCn, zhHk: $zhHk)';
   }

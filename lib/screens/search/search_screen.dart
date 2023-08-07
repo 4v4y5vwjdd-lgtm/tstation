@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:deal/screens/order/models/preset_address_option.dart';
 import 'package:deal/screens/search/widgets/titled_range_slider.dart';
 import 'package:deal/widgets/sorting_option_button.dart';
 
@@ -8,7 +9,7 @@ import '../../../widgets/category/components/category_form_field.dart';
 import '../../config/definition.dart';
 import '../../styles/input_decorations.dart';
 import '../../utils/toast.dart' as toast;
-import '../../widgets/preset_address/preset_province_screen.dart';
+import '../../widgets/preset_address/preset_province_dropdown.dart';
 import '../../widgets/toggle_formfield.dart';
 import '../order/widgets/order_map/place_search_box.dart';
 
@@ -23,7 +24,7 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _keywordContoller = TextEditingController();
-  PresetAddress? _addressFilter;
+  List<PresetAddressOption> _addressFilter = [];
   RangeValues _priceFilter = const RangeValues(0.0, 1000.0);
 
   @override
@@ -72,9 +73,11 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
           SizedBox(
             height: 60.0,
-            width: MediaQuery.of(context).size.width,
-            child: PresetProvinceScreen(
-              onSelected: (address) {
+            // width: MediaQuery.of(context).size.width,
+            child: PresetProvinceDropdown(
+              exitOnMax: false,
+              selectionCount: true,
+              onChanged: (address) {
                 setState(() {
                   _addressFilter = address;
                 });

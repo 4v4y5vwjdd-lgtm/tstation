@@ -62,16 +62,17 @@ class _PresetAddressSelectionState extends State<PresetAddressSelection> {
   @override
   Widget build(BuildContext context) {
     return FutureBuilder(
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.done) {
-            if (snapshot.hasError) {
-              return Text('Error: ${snapshot.error}');
-            }
-            return snapshot.data!;
-          } else {
-            return const CircularProgressIndicator();
+      future: _locationOptions(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.done) {
+          if (snapshot.hasError) {
+            return Text('Error: ${snapshot.error}');
           }
-        },
-        future: _locationOptions());
+          return snapshot.data!;
+        } else {
+          return const CircularProgressIndicator();
+        }
+      },
+    );
   }
 }

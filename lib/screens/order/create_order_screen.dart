@@ -88,7 +88,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                   TextSpan(children: [
                     TextSpan(text: '指定範圍'),
                     TextSpan(
-                      text: '\n任務地點要在範圍內才可申請',
+                      text: '\n用戶要在你選的地點800米範圍內才可申請',
                       style: TextStyle(color: AppColor.hint, fontSize: 11),
                     ),
                   ]),

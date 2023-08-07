@@ -41,8 +41,8 @@ class CategorySelectionDisplay extends StatelessWidget {
         ),
         if (deletable)
           Positioned(
-            top: -17.0,
-            right: -22.0,
+            top: -5.0,
+            right: -20.0,
             child: ElevatedButton(
               onPressed: () => onDeleted?.call(this),
               style: ElevatedButton.styleFrom(

@@ -35,6 +35,8 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final GlobalKey<OrderMapState> _mapKey = GlobalKey<OrderMapState>();
   final TextEditingController _locationController = TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
   OrderAddress? _selectedAddress;
   int _radius = 0;
 
@@ -80,9 +82,62 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    '選擇任務地區或搜尋地點',
-                    style: TextStyle(fontSize: 18.0),
+                  const Text('選擇任務地區或搜尋地點'),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.all(2.0),
+                          child: OutlinedButton(
+                            style: const ButtonStyle(
+                              side: MaterialStatePropertyAll(
+                                  BorderSide(color: AppColor.primary)),
+                            ),
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: const Text(
+                              '全香港',
+                              style: TextStyle(fontSize: 12.0),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.all(2.0),
+                          child: OutlinedButton.icon(
+                            style: const ButtonStyle(
+                              side: MaterialStatePropertyAll(
+                                  BorderSide(color: AppColor.primary)),
+                            ),
+                            onPressed: () => _searchFocusNode.requestFocus(),
+                            icon: const Icon(Icons.search),
+                            label: const Text(
+                              '地圖搜尋',
+                              style: TextStyle(fontSize: 12.0),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.all(2.0),
+                          child: OutlinedButton.icon(
+                            style: const ButtonStyle(
+                              side: MaterialStatePropertyAll(
+                                  BorderSide(color: AppColor.primary)),
+                            ),
+                            onPressed: () => _mapKey.currentState
+                                ?.moveCurrentPosition(updateLocation: true),
+                            icon: const Icon(Icons.location_on),
+                            label: const Text(
+                              '現在位置',
+                              style: TextStyle(fontSize: 12.0),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   PresetAddressSelection(
                     onSelected: (address) {
@@ -93,6 +148,7 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
                           return;
                         }
 
+                        _searchController.text = '';
                         _mapKey.currentState?.moveCamera(
                             false,
                             addresses.first.latitude,
@@ -111,6 +167,8 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
                     width: MediaQuery.of(context).size.width,
                     child: OrderMap(
                       key: _mapKey,
+                      textEditingController: _searchController,
+                      focusNode: _searchFocusNode,
                       onAddressChanged: (address) {
                         _msgLog.d(address.toString());
 

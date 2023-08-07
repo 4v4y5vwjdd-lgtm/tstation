@@ -18,9 +18,20 @@ import 'place_search_box.dart';
 var logger = GetIt.instance.get<Logger>();
 
 class OrderMap extends StatefulWidget {
-  const OrderMap({super.key, this.onAddressChanged});
+  const OrderMap({
+    super.key,
+    this.onAddressChanged,
+    this.textEditingController,
+    this.focusNode,
+  });
 
   final void Function(OrderAddress address)? onAddressChanged;
+
+  /// Editing controller for the location search box
+  final TextEditingController? textEditingController;
+
+  /// FocusNode for the location search box
+  final FocusNode? focusNode;
 
   @override
   State<OrderMap> createState() => OrderMapState();
@@ -137,6 +148,8 @@ class OrderMapState extends State<OrderMap> {
               child: PlaceSearchBox(
                   minListHeight: 50.0,
                   maxListHeight: 150.0,
+                  textEditingController: widget.textEditingController,
+                  focusNode: widget.focusNode,
                   onSelected: (address) {
                     moveCamera(false, address.latitude, address.longitude, 16.0)
                         .then((_) {

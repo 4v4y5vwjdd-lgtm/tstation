@@ -7,10 +7,12 @@ import '../../../../services/google_map_api.dart';
 import '../../../../utils/toast.dart' as toast;
 
 class PlaceSearchBox extends StatelessWidget {
-  const PlaceSearchBox({
+  PlaceSearchBox({
     super.key,
     required this.minListHeight,
     this.maxListHeight,
+    this.textEditingController,
+    this.focusNode,
     this.onSelected,
   });
 
@@ -20,6 +22,9 @@ class PlaceSearchBox extends StatelessWidget {
   /// The max height of the autocomplete suggestion list.
   final double? maxListHeight;
   final Function(MapAddress address)? onSelected;
+
+  final TextEditingController? textEditingController;
+  final FocusNode? focusNode;
 
   String _getDisplayString(MapAddress address) {
     return '${address.name}, ${address.formattedAddress}';
@@ -44,6 +49,9 @@ class PlaceSearchBox extends StatelessWidget {
             },
           );
         },
+        textEditingController: textEditingController,
+        focusNode: focusNode,
+        onSelected: (option) => onSelected?.call(option),
         displayStringForOption: _getDisplayString,
         fieldViewBuilder: (
           BuildContext context,
@@ -114,7 +122,6 @@ class PlaceSearchBox extends StatelessWidget {
             ),
           );
         },
-        onSelected: (option) => onSelected?.call(option),
       );
     });
   }
