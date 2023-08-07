@@ -3,11 +3,11 @@ import '../services/local_storage.dart';
 
 class User {
   static String username = '';
-  static String lastname = '';
-  static String firstname = '';
+  static String? lastname = '';
+  static String? firstname = '';
   static bool title = false;
-  static String dob = '';
-  static String email = '';
+  static String dob = '1980-01-01';
+  static String? email = '';
   static String? description;
   static String? avatar;
 

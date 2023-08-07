@@ -61,17 +61,12 @@ class _DealAppState extends State<DealApp> {
 
   void setLocale(Locale value) => setState(() => _locale = value);
 
-  Future<void> initialize() async {
-    await User.fetchUserData();
-  }
-
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       netutils.isOnline().then((isOnline) {
         if (!isOnline) toast.alert('未連接網路', length: Toast.LENGTH_LONG);
       });
-      await initialize();
     });
 
     super.initState();

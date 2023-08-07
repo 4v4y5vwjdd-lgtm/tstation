@@ -192,12 +192,15 @@ class _LoginScreenState extends State<LoginScreen> {
                       toast.alert(res.message);
                     } else {
                       getIt.get<User>().login(
-                          token: res.data!['token'],
-                          phone:
-                              '${_phoneNumber.countryCode.replaceAll(RegExp(r'\D'), '')} ${_phoneNumber.number}');
+                            token: res.data!['token'],
+                            phone:
+                                '${_phoneNumber.countryCode.replaceAll(RegExp(r'\D'), '')} ${_phoneNumber.number}',
+                          );
+                      await User.fetchUserData();
                       setState(() {
-                        Navigator.of(context).pop();
-                        Navigator.of(context).pop();
+                        Navigator.of(context).popUntil(
+                          (route) => route.isFirst,
+                        );
                       });
                     }
                   },

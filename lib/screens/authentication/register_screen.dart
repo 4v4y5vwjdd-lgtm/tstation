@@ -162,10 +162,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         }
                       } else {
                         getIt.get<User>().login(
-                            token: res.data!['token'],
-                            phone:
-                                '${_phoneNumber.countryCode.replaceAll(RegExp(r'\D'), '')} ${_phoneNumber.number}');
-
+                              token: res.data!['token'],
+                              phone:
+                                  '${_phoneNumber.countryCode.replaceAll(RegExp(r'\D'), '')} ${_phoneNumber.number}',
+                            );
                         if (context.mounted) {
                           Navigator.of(context).push(
                             MaterialPageRoute(

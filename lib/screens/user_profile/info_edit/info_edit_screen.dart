@@ -52,15 +52,14 @@ class _InfoEditState extends State<InfoEdit> {
     // Initial value for form fields
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       _usernameController.text = User.username;
-      _lastnameController.text = User.lastname;
-      _firstnameController.text = User.firstname;
+      _lastnameController.text = User.lastname ?? '';
+      _firstnameController.text = User.firstname ?? '';
       _isMale = User.title;
       _dateController.text = User.dob;
-      _emailController.text = User.email;
-      if (User.description != null) {
-        _descriptionController.text = User.description!;
-      }
+      _emailController.text = User.email ?? '';
+      _descriptionController.text = User.description ?? '';
     });
+
     super.initState();
   }
 
@@ -422,7 +421,7 @@ class _InfoEditState extends State<InfoEdit> {
                                   borderSide: BorderSide(
                                     color: onDesExeption
                                         ? const Color.fromARGB(255, 212, 58, 47)
-                                        : AppColor.theme,
+                                        : Colors.grey,
                                   ),
                                 ),
                                 focusedBorder: OutlineInputBorder(
@@ -433,7 +432,6 @@ class _InfoEditState extends State<InfoEdit> {
                                         : AppColor.theme,
                                   ),
                                 ),
-                                border: const OutlineInputBorder(),
                               ),
                               style: const TextStyle(fontSize: 16),
                             ),
