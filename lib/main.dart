@@ -67,8 +67,8 @@ class _DealAppState extends State<DealApp> {
       netutils.isOnline().then((isOnline) {
         if (!isOnline) toast.alert('未連接網路', length: Toast.LENGTH_LONG);
       });
+      await User.fetchUserData();
     });
-
     super.initState();
   }
 

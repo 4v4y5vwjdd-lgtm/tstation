@@ -129,53 +129,55 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 alignment: Alignment.center,
                 padding: const EdgeInsets.all(8.0),
                 child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(45),
-                    ),
-                    onPressed: () async {
-                      if (!_formKey.currentState!.validate()) return;
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(45),
+                  ),
+                  onPressed: () async {
+                    if (!_formKey.currentState!.validate()) return;
 
-                      var res = await Api().post(
-                        path: '/api/auth/register',
-                        payload: {
-                          'phone': {
-                            'country': _phoneNumber.countryCode
-                                .replaceAll(RegExp(r'\D'), ''),
-                            'number': _phoneNumber.number
-                          },
-                          'otp': _otpController.text,
+                    var res = await Api().post(
+                      path: '/api/auth/register',
+                      payload: {
+                        'phone': {
+                          'country': _phoneNumber.countryCode
+                              .replaceAll(RegExp(r'\D'), ''),
+                          'number': _phoneNumber.number
                         },
-                      );
+                        'otp': _otpController.text,
+                      },
+                    );
 
-                      if (!res.success) {
-                        toast.alert(res.message);
+                    if (!res.success) {
+                      toast.alert(res.message);
 
-                        if (res.details.status == 409 && mounted) {
-                          Navigator.of(context).pop();
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => LoginScreen(
-                                phoneNumber: _phoneNumber,
-                              ),
+                      if (res.details.status == 409 && mounted) {
+                        Navigator.of(context).pop();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => LoginScreen(
+                              phoneNumber: _phoneNumber,
                             ),
-                          );
-                        }
-                      } else {
-                        getIt.get<User>().login(
-                              token: res.data!['token'],
-                              phone:
-                                  '${_phoneNumber.countryCode.replaceAll(RegExp(r'\D'), '')} ${_phoneNumber.number}',
-                            );
-                        if (context.mounted) {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (route) => const RegisterPwd(),
-                            ),
-                          );
-                        }
+                          ),
+                        );
                       }
-                    },
-                    child: const WhiteText('註冊')),
+                    } else {
+                      getIt.get<User>().login(
+                            token: res.data!['token'],
+                            phone:
+                                '${_phoneNumber.countryCode.replaceAll(RegExp(r'\D'), '')} ${_phoneNumber.number}',
+                          );
+                      await User.fetchUserData();
+                      if (context.mounted) {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (route) => const RegisterPwd(),
+                          ),
+                        );
+                      }
+                    }
+                  },
+                  child: const WhiteText('註冊'),
+                ),
               ),
               const SizedBox(height: 5),
               Row(

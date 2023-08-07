@@ -67,14 +67,35 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       Row(
                         children: [
                           Text(
-                              '${DateTime.now().year - int.parse(User.dob.substring(0, User.dob.indexOf("-")))} 歲'),
+                            '${DateTime.now().year - int.parse(User.dob.substring(0, User.dob.indexOf("-")))} 歲',
+                          ),
                           Text(User.title ? '  先生' : '  小姐'),
                         ],
                       ),
                       const SizedBox(
-                        height: 3,
+                        height: 4,
                       ),
-                      Text(User.dob),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.calendar_month,
+                            color: AppColor.theme,
+                            size: 18,
+                          ),
+                          const SizedBox(
+                            width: 3,
+                          ),
+                          Column(
+                            children: [
+                              // For adjusting text position
+                              const SizedBox(
+                                height: 1,
+                              ),
+                              Text(User.dob),
+                            ],
+                          ),
+                        ],
+                      ),
                       const SizedBox(
                         height: 3,
                       ),
@@ -83,11 +104,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           : InfoPopupWidget(
                               contentOffset: Offset(
                                 -MediaQuery.of(context).size.width * 0.1,
-                                5,
+                                3,
                               ),
                               indicatorOffset: Offset(
-                                -MediaQuery.of(context).size.width * 0.17,
-                                5,
+                                -MediaQuery.of(context).size.width * 0.165,
+                                3,
                               ),
                               customContent: Container(
                                 width: MediaQuery.of(context).size.width * 0.9,
@@ -99,25 +120,27 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   ),
                                 ),
                                 padding: const EdgeInsets.all(8),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      '自我介紹：',
-                                      style: TextStyle(
-                                        color: AppColor.theme,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                    Text(User.description!),
-                                  ],
-                                ),
+                                child: Text(User.description!),
                               ),
-                              child: Text(
-                                User.description!,
-                                maxLines: 1,
-                                overflow: TextOverflow.fade,
-                                softWrap: false,
+                              arrowTheme: InfoPopupArrowTheme(
+                                color: AppColor.theme,
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      User.description!,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.fade,
+                                      softWrap: false,
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.arrow_drop_down,
+                                    color: AppColor.theme,
+                                  ),
+                                ],
                               ),
                             ),
                     ],
@@ -132,18 +155,19 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 SizedBox(
                   width: MediaQuery.of(context).size.width * 0.28,
                   child: ElevatedButton.icon(
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const CreateOrderScreen(),
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.abc, color: Colors.white),
-                      label: const Text(
-                        'Create',
-                        style: TextStyle(color: Colors.white),
-                      )),
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const CreateOrderScreen(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.abc, color: Colors.white),
+                    label: const Text(
+                      'Create',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
                 ),
                 SizedBox(
                   width: MediaQuery.of(context).size.width * 0.28,

@@ -393,7 +393,7 @@ class _InfoEditState extends State<InfoEdit> {
                               bottom: onDesExeption ? 25 : 10,
                             ),
 
-                            /// Custom error handling for removing the message's default leading padding
+                            /// Custom validator for removing the message's default leading padding
                             /// See: https://stackoverflow.com/questions/71654017/flutter-is-it-possible-to-change-textformfield-errortext-padding
                             child: TextFormField(
                               validator: (value) {
