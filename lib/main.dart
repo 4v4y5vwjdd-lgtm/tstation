@@ -20,8 +20,8 @@ import 'widgets/navigation.dart';
 GetIt getIt = GetIt.instance;
 
 Future<void> main() async {
-  FlutterNativeSplash.preserve(
-      widgetsBinding: WidgetsFlutterBinding.ensureInitialized());
+  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
   await dotenv.load(fileName: '.env');
   getIt.registerSingleton<Logger>(Logger(
@@ -37,9 +37,6 @@ Future<void> main() async {
     await User.fromLocal(lstorage: getIt.get<LocalStorage>()),
   );
 
-  // getIt.get<User>().logout();
-
-  FlutterNativeSplash.remove();
   runApp(const DealApp());
 }
 
@@ -69,6 +66,7 @@ class _DealAppState extends State<DealApp> {
       });
       await User.fetchUserData();
     });
+    FlutterNativeSplash.remove();
     super.initState();
   }
 
