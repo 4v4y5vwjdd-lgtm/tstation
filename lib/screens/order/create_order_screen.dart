@@ -8,6 +8,7 @@ import '../../config/definition.dart';
 import '../../models/map_address.dart';
 import '../../services/api.dart';
 import '../../styles/input_decorations.dart';
+import '../../styles/text.dart';
 import '../../utils/toast.dart' as toast;
 import '../../utils/validation.dart';
 import '../../widgets/category/components/category_form_field.dart';
@@ -264,11 +265,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                       context.loaderOverlay.hide();
                     });
                   },
-                  style: TextButton.styleFrom(foregroundColor: Colors.black),
-                  child: const Text(
-                    '提交',
-                    style: TextStyle(color: Colors.white),
-                  ),
+                  child: const WhiteText('提交'),
                 ),
               )
             ],

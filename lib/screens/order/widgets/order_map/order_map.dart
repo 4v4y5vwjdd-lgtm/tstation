@@ -12,8 +12,7 @@ import '../../../../models/map_address.dart';
 import '../../../../services/google_map_api.dart';
 import '../../../../services/location.dart';
 import '../../../../utils/toast.dart' as toast;
-
-import 'place_search_box.dart';
+import '../../../../widgets/place_search_box.dart';
 
 var logger = GetIt.instance.get<Logger>();
 
@@ -21,17 +20,12 @@ class OrderMap extends StatefulWidget {
   const OrderMap({
     super.key,
     this.onAddressChanged,
-    this.textEditingController,
-    this.focusNode,
+    this.searchBox,
   });
 
   final void Function(OrderAddress address)? onAddressChanged;
 
-  /// Editing controller for the location search box
-  final TextEditingController? textEditingController;
-
-  /// FocusNode for the location search box
-  final FocusNode? focusNode;
+  final PlaceSearchBox? searchBox;
 
   @override
   State<OrderMap> createState() => OrderMapState();
@@ -50,6 +44,10 @@ class OrderMapState extends State<OrderMap> {
       moveCamera(updateLocation, position.latitude, position.longitude, 16.0);
     }).onError((error, stackTrace) {
       toast.info(error.toString());
+      if (kDebugMode) {
+        // fake position for debuging
+        moveCamera(updateLocation, 22.3027, 114.1772, 16.0);
+      }
     });
   }
 
@@ -96,6 +94,7 @@ class OrderMapState extends State<OrderMap> {
   void initState() {
     _ignoreCameraMove =
         true; // ignore the GoogleMap.initialCameraPosition movement
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Although the state and the widget is already built, but _mapController may not been returned from GoogleMap widget.
       // Need to add delays to wait for the initialization.
@@ -145,17 +144,7 @@ class OrderMapState extends State<OrderMap> {
             alignment: Alignment.topCenter,
             child: SizedBox(
               width: MediaQuery.of(context).size.width - 60.0,
-              child: PlaceSearchBox(
-                  minListHeight: 50.0,
-                  maxListHeight: 150.0,
-                  textEditingController: widget.textEditingController,
-                  focusNode: widget.focusNode,
-                  onSelected: (address) {
-                    moveCamera(false, address.latitude, address.longitude, 16.0)
-                        .then((_) {
-                      widget.onAddressChanged?.call(address);
-                    });
-                  }),
+              child: widget.searchBox,
             ),
           ),
         ),

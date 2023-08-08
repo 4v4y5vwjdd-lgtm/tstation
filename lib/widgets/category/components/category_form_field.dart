@@ -35,40 +35,37 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
   late final Map<String, dynamic> categoris;
   List<CategorySelectionDisplay> _categoryBoxes = [];
 
-  void _selectCategory(FormFieldState<List<CategoryOption>> state) {
-    void onChanged(List<CategoryOption> selectedOptions) {
-      setState(() {
-        _categoryBoxes = selectedOptions
-            .map((e) => CategorySelectionDisplay(
-                width: widget.boxWidth,
-                height: widget.boxHeight,
-                option: e,
-                onDeleted: (box) {
-                  setState(() {
-                    _categoryBoxes.remove(box);
-                    state.didChange(_getCategories());
-                    widget.onChanged?.call(_getCategories());
-                  });
-                },
-                child: Container(
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(horizontal: 13.0),
-                    child: Text(
-                      e.name.get(SupportedLocale.zhHk),
-                    ))))
-            .toList();
-
-        state.didChange(_getCategories());
-        widget.onChanged?.call(_getCategories());
-      });
-    }
-
+  void _onSelectCategory(FormFieldState<List<CategoryOption>> state) {
     Navigator.of(context).push(MaterialPageRoute(
       builder: (BuildContext context) => CategorySelectionScreen(
         max: widget.capacity,
         initialOptions: _categoryBoxes.map((e) => e.option).toList(),
-        onChanged: onChanged,
-        onClosed: onChanged,
+        onChanged: (selectedOptions) {
+          setState(() {
+            _categoryBoxes = selectedOptions
+                .map((e) => CategorySelectionDisplay(
+                    width: widget.boxWidth,
+                    height: widget.boxHeight,
+                    option: e,
+                    onDeleted: (box) {
+                      setState(() {
+                        _categoryBoxes.remove(box);
+                        state.didChange(_getCategories());
+                        widget.onChanged?.call(_getCategories());
+                      });
+                    },
+                    child: Container(
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 13.0),
+                        child: Text(
+                          e.name.get(SupportedLocale.zhHk),
+                        ))))
+                .toList();
+
+            state.didChange(_getCategories());
+            widget.onChanged?.call(_getCategories());
+          });
+        },
       ),
     ));
   }
@@ -112,7 +109,7 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
                       ),
                       child: IconButton(
                         icon: const Icon(Icons.add, size: 14.0),
-                        onPressed: () => _selectCategory(state),
+                        onPressed: () => _onSelectCategory(state),
                       ),
                     ),
                 ],

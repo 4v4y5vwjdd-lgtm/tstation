@@ -86,15 +86,7 @@ class PresetAddress extends OrderAddress {
     this.provinceId,
     this.regionId,
     this.cityId,
-  }) {
-    if ([countryId, provinceId, regionId, cityId]
-            .where((el) => el != null)
-            .singleOrNull ==
-        null) {
-      throw Exception(
-          'None or More than 1 location ID is supplied, only 1 is allowed.');
-    }
-  }
+  });
 
   @override
   final String name;

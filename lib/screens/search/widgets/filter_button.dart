@@ -6,13 +6,13 @@ class ExpandedFilterButton extends StatelessWidget {
   const ExpandedFilterButton({
     super.key,
     this.id,
-    this.padding,
+    this.padding = const EdgeInsets.all(8.0),
     this.onPressed,
     required this.child,
   });
 
   final int? id;
-  final EdgeInsets? padding;
+  final EdgeInsets padding;
   final Function()? onPressed;
   final Widget child;
 
@@ -20,7 +20,7 @@ class ExpandedFilterButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Container(
-        padding: padding ?? const EdgeInsets.all(8.0),
+        padding: padding,
         child: OutlinedButton(
           onPressed: onPressed,
           style: ButtonStyle(

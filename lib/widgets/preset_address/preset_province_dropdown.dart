@@ -3,9 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
-import 'package:deal/config/definition.dart';
 import 'package:deal/models/map_address.dart';
-import 'package:deal/screens/order/models/preset_address_option.dart';
 import 'package:deal/services/api.dart';
 import 'package:deal/widgets/preset_address/preset_city_selection_screen.dart';
 
@@ -14,18 +12,26 @@ Logger _logger = GetIt.instance.get<Logger>();
 class PresetProvinceDropdown extends StatefulWidget {
   const PresetProvinceDropdown({
     super.key,
+    required this.max,
     required this.exitOnMax,
-    required this.selectionCount,
+    required this.showCount,
+    required this.forgetOnExit,
     this.onChanged,
   });
+
+  /// Maximum amount of selection
+  final int max;
 
   /// Should the option menu be closed automatically after the selected option count reaches [max]
   final bool exitOnMax;
 
   /// Whether to display the selected option count for each regions.
-  final bool selectionCount;
+  final bool showCount;
 
-  final void Function(List<PresetAddressOption> value)? onChanged;
+  /// Do not remember the selected options
+  final bool forgetOnExit;
+
+  final void Function(List<PresetAddress> value)? onChanged;
 
   @override
   State<PresetProvinceDropdown> createState() => _PresetProvinceDropdownState();
@@ -33,7 +39,11 @@ class PresetProvinceDropdown extends StatefulWidget {
 
 class _PresetProvinceDropdownState extends State<PresetProvinceDropdown> {
   List<Map<String, dynamic>>? _regions;
-  List<PresetAddressOption> _selectedCities = [];
+  final List<PresetAddress> _selectedCities = [];
+
+  int _getSelectedCount(int regionId) {
+    return _selectedCities.where((e) => e.regionId == regionId).length;
+  }
 
   @override
   void initState() {
@@ -74,25 +84,32 @@ class _PresetProvinceDropdownState extends State<PresetProvinceDropdown> {
               onPressed: () {
                 Navigator.of(context).push(MaterialPageRoute(
                   builder: (context) => PresetCitySelectionScreen(
-                    provinceId: region['id'],
-                    max: 3,
-                    exitOnMax: widget.exitOnMax,
+                    regionId: region['id'],
+                    max: widget.max,
                     initialOptions: _selectedCities,
                     onChanged: (options) {
-                      _selectedCities = options;
+                      if (options.length >= widget.max && widget.exitOnMax) {
+                        Navigator.of(context).pop();
+                      }
+
+                      if (!widget.forgetOnExit) {
+                        setState(() {
+                          // No direct assignment to aviod shadow copy
+                          _selectedCities
+                            ..clear()
+                            ..addAll(options);
+                        });
+                      }
                       widget.onChanged?.call(options);
                     },
                   ),
                 ));
               },
-              icon: widget.selectionCount ||
-                      _selectedCities.where((e) => false).isEmpty
-                  ? const Icon(Icons.arrow_drop_down)
-                  : Padding(
-                      padding: const EdgeInsets.all(4.0),
-                      child: Text('3'),
-                    ), // TODO
-              label: Text(region['name']['zh-Hant']),
+              icon: const Icon(Icons.arrow_drop_down),
+              label: widget.showCount && _getSelectedCount(region['id']) > 0
+                  ? Text(
+                      '${region['name']['zh-Hant']} (${_getSelectedCount(region['id'])})')
+                  : Text(region['name']['zh-Hant']),
             ),
           ),
       ],

@@ -2,12 +2,12 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import '../../../../models/map_address.dart';
-import '../../../../services/google_map_api.dart';
-import '../../../../utils/toast.dart' as toast;
+import '../models/map_address.dart';
+import '../services/google_map_api.dart';
+import '../utils/toast.dart' as toast;
 
 class PlaceSearchBox extends StatelessWidget {
-  PlaceSearchBox({
+  const PlaceSearchBox({
     super.key,
     required this.minListHeight,
     this.maxListHeight,

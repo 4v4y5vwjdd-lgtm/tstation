@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:deal/screens/order/models/preset_address_option.dart';
-
 import '../../../config/definition.dart';
-import '../../../enums/supported_locale.dart';
+import '../../../models/map_address.dart';
 
 class PresetCityOptionButton extends StatefulWidget {
   const PresetCityOptionButton({
@@ -14,10 +12,10 @@ class PresetCityOptionButton extends StatefulWidget {
     this.onPressed,
   });
 
-  final PresetAddressOption option;
+  final PresetAddress option;
   final bool isSelected;
   final bool Function(bool isSelected) canSelect;
-  final void Function(bool isSelected, PresetAddressOption option)? onPressed;
+  final void Function(bool isSelected, PresetAddress option)? onPressed;
 
   @override
   State<PresetCityOptionButton> createState() => _PresetCityOptionButtonState();
@@ -53,7 +51,7 @@ class _PresetCityOptionButtonState extends State<PresetCityOptionButton> {
           ),
         ),
         child: Text(
-          widget.option.name.get(SupportedLocale.zhHk),
+          widget.option.name,
           style:
               TextStyle(color: _isSelected ? Colors.white : AppColor.primary),
         ),

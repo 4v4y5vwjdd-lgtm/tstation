@@ -4,9 +4,12 @@ import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
 import 'package:deal/services/google_map_api.dart';
+import 'package:deal/widgets/place_search_box.dart';
+import 'package:deal/widgets/preset_address/preset_province_dropdown.dart';
 
 import '../../config/definition.dart';
 import '../../models/map_address.dart';
+import '../../styles/text.dart';
 import '../../utils/toast.dart' as toast;
 import '../../widgets/preset_address/preset_address_selection.dart';
 import '../../widgets/toggle_formfield.dart';
@@ -139,36 +142,56 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
                       ),
                     ],
                   ),
-                  PresetAddressSelection(
-                    onSelected: (address) {
-                      textSearch(address.name).then((addresses) {
-                        if (addresses.isEmpty) {
-                          toast.warn('Address not found.');
-                          _mapKey.currentState?.zoomCamera(-3.7);
-                          return;
-                        }
+                  SizedBox(
+                    height: 60.0,
+                    child: PresetProvinceDropdown(
+                      max: 1,
+                      exitOnMax: true,
+                      showCount: false,
+                      forgetOnExit: true,
+                      onChanged: (address) {
+                        textSearch(address.first.name).then((addresses) {
+                          if (addresses.isEmpty) {
+                            toast.warn('Address not found.');
+                            _mapKey.currentState?.zoomCamera(-3.7);
+                            return;
+                          }
 
-                        _searchController.text = '';
-                        _mapKey.currentState?.moveCamera(
-                            false,
-                            addresses.first.latitude,
-                            addresses.first.longitude,
-                            10.0);
-                      });
+                          _searchController.text = '';
+                          _mapKey.currentState?.moveCamera(
+                              false,
+                              addresses.first.latitude,
+                              addresses.first.longitude,
+                              10.0);
+                        });
 
-                      setState(() {
-                        _selectedAddress = address;
-                        _locationController.text = address.name;
-                      });
-                    },
+                        setState(() {
+                          _selectedAddress = address.first;
+                          _locationController.text = _selectedAddress!.name;
+                        });
+                      },
+                    ),
                   ),
                   SizedBox(
                     height: 450,
                     width: MediaQuery.of(context).size.width,
                     child: OrderMap(
                       key: _mapKey,
-                      textEditingController: _searchController,
-                      focusNode: _searchFocusNode,
+                      searchBox: PlaceSearchBox(
+                        textEditingController: _searchController,
+                        focusNode: _searchFocusNode,
+                        minListHeight: 50.0,
+                        maxListHeight: 150.0,
+                        onSelected: (address) {
+                          _mapKey.currentState?.moveCamera(
+                              false, address.latitude, address.longitude, 16.0);
+
+                          setState(() {
+                            _selectedAddress = address;
+                            _locationController.text = address.name;
+                          });
+                        },
+                      ),
                       onAddressChanged: (address) {
                         _msgLog.d(address.toString());
 
@@ -234,10 +257,7 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
                 child: ElevatedButton(
                   onPressed: _onScreenClose,
                   style: TextButton.styleFrom(foregroundColor: Colors.black),
-                  child: const Text(
-                    '繼續',
-                    style: TextStyle(color: Colors.white),
-                  ),
+                  child: const WhiteText('繼續'),
                 ),
               ),
             ),

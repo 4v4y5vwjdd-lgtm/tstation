@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'package:deal/enums/preset_address_type.dart';
+import 'package:deal/enums/supported_locale.dart';
 
+import '../../models/map_address.dart';
 import '../../models/translation.dart';
-import '../../screens/order/models/preset_address_option.dart';
 import '../../services/api.dart';
 
 import 'component/preset_city_option_button.dart';
@@ -11,26 +12,22 @@ import 'component/preset_city_option_button.dart';
 class PresetCitySelectionScreen extends StatefulWidget {
   const PresetCitySelectionScreen({
     super.key,
-    required this.provinceId,
+    required this.regionId,
     required this.max,
-    required this.exitOnMax,
     required this.initialOptions,
     this.onChanged,
     this.onClosed,
   });
 
-  final int provinceId;
+  final int regionId;
 
   /// Maximum amount of selection
   final int max;
 
-  /// Should the option menu be closed automatically after the selected option count reaches [max]
-  final bool exitOnMax;
+  final List<PresetAddress> initialOptions;
 
-  final List<PresetAddressOption> initialOptions;
-
-  final Function(List<PresetAddressOption> options)? onChanged;
-  final Function(List<PresetAddressOption> options)? onClosed;
+  final Function(List<PresetAddress> options)? onChanged;
+  final Function(List<PresetAddress> options)? onClosed;
 
   @override
   State<PresetCitySelectionScreen> createState() =>
@@ -38,19 +35,19 @@ class PresetCitySelectionScreen extends StatefulWidget {
 }
 
 class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
-  List<PresetAddressOption> _selectedOptions = [];
+  final List<PresetAddress> _selectedOptions = [];
 
-  Future<List<PresetAddressOption>> _fetchCity() {
-    return Api().get(path: '/api/location/city/${widget.provinceId}').then(
+  Future<List<PresetAddress>> _fetchCity() {
+    return Api().get(path: '/api/location/city/${widget.regionId}').then(
       (res) {
-        List<PresetAddressOption> options = [];
+        List<PresetAddress> options = [];
         for (Map<String, dynamic> city in res.data?['city']) {
           options.add(
-            PresetAddressOption(
-              type: PresetAddressType.city,
-              id: city['id'],
-              name: Translation.fromFieldName('name', city),
-            ),
+            PresetAddress(
+                name: Translation.fromFieldName('name', city)
+                    .get(SupportedLocale.zhHk),
+                regionId: city['region_id'],
+                cityId: city['id']),
           );
         }
         return options;
@@ -60,13 +57,13 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
 
   @override
   void initState() {
-    _selectedOptions = widget.initialOptions;
+    _selectedOptions.addAll(widget.initialOptions);
     super.initState();
   }
 
   @override
   void dispose() {
-    widget.onClosed?.call(_selectedOptions);
+    widget.onClosed?.call(_selectedOptions..clear());
     super.dispose();
   }
 
@@ -109,11 +106,6 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
                         }
 
                         widget.onChanged?.call(_selectedOptions);
-
-                        if (_selectedOptions.length >= widget.max &&
-                            widget.exitOnMax) {
-                          Navigator.of(context).pop();
-                        }
                       },
                     )
                 ],

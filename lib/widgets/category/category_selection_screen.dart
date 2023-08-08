@@ -121,6 +121,7 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
               if (snapshot.hasError) {
                 return Text('Error: ${snapshot.error}');
               }
+
               return Column(
                 children: [
                   Expanded(child: snapshot.data!),

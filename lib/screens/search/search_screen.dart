@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 
-import 'package:deal/screens/order/models/preset_address_option.dart';
-import 'package:deal/screens/search/widgets/titled_range_slider.dart';
-import 'package:deal/widgets/sorting_option_button.dart';
+import 'package:deal/enums/sorting_order.dart';
+import 'package:deal/screens/order/widgets/titled_form_field.dart';
 
 import '../../../models/map_address.dart';
 import '../../../widgets/category/components/category_form_field.dart';
 import '../../config/definition.dart';
+import '../../screens/search/widgets/titled_range_slider.dart';
 import '../../styles/input_decorations.dart';
+import '../../styles/text.dart';
 import '../../utils/toast.dart' as toast;
+import '../../widgets/category/components/category_option.dart';
+import '../../widgets/place_search_box.dart';
 import '../../widgets/preset_address/preset_province_dropdown.dart';
+import '../../widgets/sorting_option_button.dart';
 import '../../widgets/toggle_formfield.dart';
-import '../order/widgets/order_map/place_search_box.dart';
 
 import 'widgets/filter_button.dart';
 
@@ -24,7 +27,15 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _keywordContoller = TextEditingController();
-  List<PresetAddressOption> _addressFilter = [];
+  final List<PresetAddress> _addressFilter = [];
+  final Map<String, SortingOrder> _sortingOptions = {
+    'distance': SortingOrder.none,
+    'price': SortingOrder.none,
+    'time': SortingOrder.none,
+  };
+
+  List<CategoryOption>? _categories;
+  MapAddress? _mapAddreddFilter;
   RangeValues _priceFilter = const RangeValues(0.0, 1000.0);
 
   @override
@@ -40,64 +51,63 @@ class _SearchScreenState extends State<SearchScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
                 child: Padding(
-                  padding: EdgeInsets.all(6.0),
-                  child: SortingOptionButton(text: '距離'),
+                  padding: const EdgeInsets.all(6.0),
+                  child: SortingOptionButton(
+                    text: '距離',
+                    onChanged: (val) => _sortingOptions['distance'] = val,
+                  ),
                 ),
               ),
               Expanded(
                 child: Padding(
-                  padding: EdgeInsets.all(6.0),
-                  child: SortingOptionButton(text: '價格'),
+                  padding: const EdgeInsets.all(6.0),
+                  child: SortingOptionButton(
+                    text: '價格',
+                    onChanged: (val) => _sortingOptions['price'] = val,
+                  ),
                 ),
               ),
               Expanded(
                 child: Padding(
-                  padding: EdgeInsets.all(6.0),
-                  child: SortingOptionButton(text: '最新'),
+                  padding: const EdgeInsets.all(6.0),
+                  child: SortingOptionButton(
+                    text: '最新',
+                    onChanged: (val) => _sortingOptions['time'] = val,
+                  ),
                 ),
               ),
             ],
           ),
           const Divider(),
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // ExpandedFilterButton(
-              //     child: Text('香港', style: TextStyle(color: AppColor.primary))),
-            ],
-          ),
-          SizedBox(
-            height: 60.0,
-            // width: MediaQuery.of(context).size.width,
-            child: PresetProvinceDropdown(
-              exitOnMax: false,
-              selectionCount: true,
-              onChanged: (address) {
-                setState(() {
-                  _addressFilter = address;
-                });
-              },
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('區域：'),
-                SizedBox(
-                  height: 50.0,
-                  width: MediaQuery.of(context).size.width - 60.0,
-                  child: PlaceSearchBox(
-                    minListHeight: 250.0,
-                  ),
-                )
-              ],
+          // SizedBox(
+          //   height: 60.0,
+          //   // width: MediaQuery.of(context).size.width,
+          //   child: PresetProvinceDropdown(
+          //     max: 3,
+          //     exitOnMax: false,
+          //     showCount: true,
+          //     forgetOnExit: false,
+          //     onChanged: (address) {
+          //       setState(() {
+          //         _addressFilter = address;
+          //       });
+          //     },
+          //   ),
+          // ),
+          TitledTextFormField.nopad(
+            title: const Text('區域：'),
+            field: SizedBox(
+              height: 50.0,
+              width: MediaQuery.of(context).size.width,
+              child: PlaceSearchBox(
+                minListHeight: 250.0,
+                onSelected: (address) => _mapAddreddFilter = address,
+              ),
             ),
           ),
           const Divider(),
@@ -120,12 +130,12 @@ class _SearchScreenState extends State<SearchScreen> {
             ],
           ),
           const Divider(),
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: CategoryFormField(
+          TitledTextFormField.nopad(
+            title: const Text('分類'),
+            field: CategoryFormField(
               capacity: 5,
               boxHeight: 38,
-              onChanged: (categories) {},
+              onChanged: (categories) => _categories = categories,
             ),
           ),
           const Divider(),
@@ -135,6 +145,7 @@ class _SearchScreenState extends State<SearchScreen> {
             upperCap: 1000.0,
             onChanged: (range) => _priceFilter = range,
           ),
+          const Divider(),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 8.0),
             child: Text('關鍵字'),
@@ -158,11 +169,20 @@ class _SearchScreenState extends State<SearchScreen> {
               },
             ),
           ),
-          // Container(
-          //   height: 60.0,
-          //   alignment: Alignment.center,
-          //   child: const ExpandedFilterButton(child: Text('搜尋')),
-          // ),
+          Container(
+            height: 50.0,
+            width: double.infinity,
+            padding: const EdgeInsets.all(8.0),
+            child: ElevatedButton(
+              onPressed: () {
+                print(_sortingOptions);
+                print(_mapAddreddFilter);
+                print(_categories);
+                print(_priceFilter);
+              },
+              child: const WhiteText('搜尋'),
+            ),
+          ),
         ],
       ),
     );

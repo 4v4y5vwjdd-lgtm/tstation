@@ -5,17 +5,23 @@ import 'package:deal/enums/sorting_order.dart';
 import '../config/definition.dart';
 
 class SortingOptionButton extends StatefulWidget {
-  const SortingOptionButton({super.key, required this.text, this.onChanged});
+  const SortingOptionButton({
+    super.key,
+    required this.text,
+    this.onChanged,
+    this.initialValue = SortingOrder.none,
+  });
 
   final String text;
   final void Function(SortingOrder val)? onChanged;
+  final SortingOrder initialValue;
 
   @override
   State<SortingOptionButton> createState() => _SortingOptionButtonState();
 }
 
 class _SortingOptionButtonState extends State<SortingOptionButton> {
-  SortingOrder _order = SortingOrder.none;
+  late SortingOrder _order;
 
   Icon? _getIcon() {
     switch (_order) {
@@ -30,6 +36,12 @@ class _SortingOptionButtonState extends State<SortingOptionButton> {
 
   bool _isOrdringNone() {
     return _order == SortingOrder.none;
+  }
+
+  @override
+  void initState() {
+    _order = widget.initialValue;
+    super.initState();
   }
 
   @override

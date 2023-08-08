@@ -35,10 +35,6 @@ class CategoryOption {
 
   @override
   String toString() {
-    return {
-      'id': id,
-      'description': name.en,
-      'type': type,
-    }.toString();
+    return '$runtimeType (id: $id, name: ${name.en}, type: $type)';
   }
 }

@@ -1,18 +1,21 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:deal/enums/category_type.dart';
+
 import '../../../models/map_address.dart';
 import '../../../widgets/category/components/category_option.dart';
 
 class NewOrder {
-  const NewOrder(
-      {this.title,
-      this.price,
-      this.categories,
-      this.details,
-      this.images,
-      this.address,
-      this.radius});
+  const NewOrder({
+    this.title,
+    this.price,
+    this.categories,
+    this.details,
+    this.images,
+    this.address,
+    this.radius,
+  });
 
   final String? title;
   final double? price;
@@ -42,18 +45,20 @@ class NewOrder {
     );
   }
 
-  bool isPage1Filled() {
-    return [title, price, categories, details, images]
-        // ignore: prefer_void_to_null
-        .whereType<Null>()
-        .isEmpty;
-  }
-
   Map<String, dynamic> toJson() {
+    var categories_ = {'main_category': [], 'sub_category': []};
+    for (CategoryOption cat in categories ?? []) {
+      if (cat.type == CategoryType.mainCategory) {
+        categories_['main_category']?.add(cat.id);
+      } else {
+        categories_['sub_category']?.add(cat.id);
+      }
+    }
+
     return {
       'title': title,
       'price': price,
-      'categories': categories?.map((e) => e.id).toList(),
+      'categories': json.encode(categories_),
       'details': details,
       'images':
           images?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
@@ -64,6 +69,7 @@ class NewOrder {
 
   @override
   String toString() {
-    return toJson().toString();
+    return '$runtimeType (title: $title, price: $price, category: ${categories.toString()})'
+        'images: x${images?.length}, address: ${address.toString()}, radius: $radius';
   }
 }

@@ -1,6 +1,11 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
+
 import '../enums/supported_locale.dart';
+
+final Logger _logger = GetIt.instance.get<Logger>();
 
 @immutable
 class Translation {
@@ -10,9 +15,16 @@ class Translation {
     String fieldName,
     Map<String, dynamic> json,
   ) {
+    if (json[fieldName]['en'] == null) {
+      _logger.f(
+          'field \'$fieldName\' does not contains the translation for English.');
+    }
+
     return Translation(
       fieldName,
-      en: json[fieldName]['en'],
+      en: kDebugMode
+          ? json[fieldName]['en']
+          : json[fieldName]['en'] ?? 'Undefinded',
       zhCn: json[fieldName]['zh'],
       zhHk: json[fieldName]['zh-Hant'],
     );
