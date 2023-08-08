@@ -163,7 +163,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                 title: const Text('標題'),
                 field: TextFormField(
                   controller: _titleController,
-                  decoration: const OlDealtInputDecoration(
+                  decoration: const OlDealInputDecoration(
                     isDense: true,
                     contentPadding: EdgeInsets.symmetric(
                       vertical: 10.0,
@@ -184,7 +184,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                 field: TextFormField(
                   controller: _priceController,
                   keyboardType: TextInputType.number,
-                  decoration: const OlDealtInputDecoration(
+                  decoration: const OlDealInputDecoration(
                     label: Text('港幣 HKD'),
                     isDense: true,
                     contentPadding: EdgeInsets.symmetric(
@@ -219,7 +219,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                   controller: _contentController,
                   maxLines: null,
                   keyboardType: TextInputType.multiline,
-                  decoration: const OlDealtInputDecoration(
+                  decoration: const OlDealInputDecoration(
                     contentPadding: EdgeInsets.symmetric(
                       vertical: 13.0,
                       horizontal: 10.0,

@@ -9,10 +9,11 @@ import '../screens/search/search_screen.dart';
 import '../screens/user_profile/profile_screen.dart';
 import '../widgets/side_menu.dart';
 
-GetIt getIt = GetIt.instance;
+GetIt _getIt = GetIt.instance;
 
 class DealAppLayout extends StatefulWidget {
-  DealAppLayout({super.key});
+  DealAppLayout({super.key, required this.index});
+  final int index;
 
   final List<Widget> pages = [
     const HomeScreen(),
@@ -28,11 +29,16 @@ class DealAppLayout extends StatefulWidget {
 
 class _DealAppLayoutState extends State<DealAppLayout> {
   int _currentIndex = 0;
+  @override
+  void initState() {
+    _currentIndex = widget.index;
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: const RigthSlideMenu(),
+      endDrawer: const RightSlideMenu(),
       appBar: AppBar(
         backgroundColor: Colors.white,
         leading: Padding(
@@ -54,12 +60,17 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           ),
         ),
         actions: [
-          IconButton(
-              icon: const Icon(
-                Icons.more_horiz,
-                color: AppColor.primary,
-              ),
-              onPressed: () => Scaffold.of(context).openDrawer())
+          Builder(
+            builder: (BuildContext context) {
+              return IconButton(
+                icon: const Icon(
+                  Icons.more_horiz,
+                  color: AppColor.primary,
+                ),
+                onPressed: () => Scaffold.of(context).openEndDrawer(),
+              );
+            },
+          )
         ],
       ),
       body: widget.pages[_currentIndex],
@@ -84,7 +95,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   }
 
   void _onItemClick(int index) {
-    if (!getIt<User>().isLoggedIn && widget.pages[index] is UserProfileScreen) {
+    if (!_getIt<User>().isLoggedIn &&
+        widget.pages[index] is UserProfileScreen) {
       Navigator.pushNamed(context, '/login');
     } else {
       setState(() {

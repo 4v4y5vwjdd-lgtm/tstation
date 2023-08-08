@@ -25,7 +25,7 @@ mixin UlInputDecorationMixin {
       FloatingLabelBehavior.never;
 }
 
-class UlDealtInputDecoration = InputDecoration with UlInputDecorationMixin;
+class UlDealInputDecoration = InputDecoration with UlInputDecorationMixin;
 
 mixin OlInputDecorationMixin {
   TextStyle? get labelStyle => const TextStyle(color: AppColor.hint);
@@ -52,4 +52,4 @@ mixin OlInputDecorationMixin {
       FloatingLabelBehavior.never;
 }
 
-class OlDealtInputDecoration = InputDecoration with OlInputDecorationMixin;
+class OlDealInputDecoration = InputDecoration with OlInputDecorationMixin;

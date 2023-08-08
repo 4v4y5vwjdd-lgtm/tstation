@@ -10,11 +10,12 @@ import '../../services/api.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/toast.dart' as toast;
+import '../../widgets/navigation.dart';
 
 import 'widgets/otp_text_form_field.dart';
 import 'widgets/terms_form_field.dart';
 
-GetIt getIt = GetIt.instance;
+GetIt _getIt = GetIt.instance;
 
 enum _LoginMode {
   password('密碼登入'),
@@ -39,7 +40,7 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  bool _passwdObscure = false;
+  bool _passwdObscure = true;
   _LoginMode _loginMode = _LoginMode.password;
 
   late PhoneNumber _phoneNumber;
@@ -68,7 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: () {
-            Navigator.of(context).popUntil((route) => route.isFirst);
+            Navigator.of(context).pop();
           },
         ),
         actions: [
@@ -102,7 +103,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           readOnly: true,
                           enabled: false,
                           initialValue: _phoneNumber.completeNumber,
-                          decoration: const UlDealtInputDecoration(
+                          decoration: const UlDealInputDecoration(
                             label: Text('電話號碼'),
                             contentPadding: EdgeInsets.only(bottom: 16.0),
                           ),
@@ -117,7 +118,12 @@ class _LoginScreenState extends State<LoginScreen> {
                               child: TextFormField(
                                 controller: _passwdController,
                                 obscureText: _passwdObscure,
-                                decoration: UlDealtInputDecoration(
+                                decoration: InputDecoration(
+                                  floatingLabelBehavior:
+                                      FloatingLabelBehavior.always,
+                                  labelStyle: TextStyle(
+                                    color: AppColor.theme,
+                                  ),
                                   label: const Text('密碼'),
                                   suffixIcon: IconButton(
                                     icon: _passwdObscure
@@ -149,7 +155,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   );
 
                                   if (!res.success) {
-                                    toast.alert('請檢查電話是否以輸入正確');
+                                    toast.alert('請檢查電話是否已輸入正確');
                                   } else {
                                     startTimerCb();
                                   }
@@ -191,10 +197,18 @@ class _LoginScreenState extends State<LoginScreen> {
                     if (!res.success) {
                       toast.alert(res.message);
                     } else {
-                      getIt.get<User>().login(token: res.data!['token']);
-                      setState(() {
-                        Navigator.of(context).pop();
-                        Navigator.of(context).pop();
+                      _getIt.get<User>().login(token: res.data!['token']);
+                      _getIt.get<User>().fetchUserData().then((_) {
+                        if (context.mounted) {
+                          Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(
+                              builder: (context) {
+                                return DealAppLayout(index: 0);
+                              },
+                            ),
+                            (route) => false,
+                          );
+                        }
                       });
                     }
                   },

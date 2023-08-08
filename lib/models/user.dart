@@ -1,3 +1,5 @@
+import '../enums/user_title.dart';
+import '../services/api.dart';
 import '../services/local_storage.dart';
 
 class User {
@@ -15,6 +17,15 @@ class User {
   String? get token => _token;
   bool get isLoggedIn => _loggedIn;
 
+  String username = '';
+  String? lastname;
+  String? firstname;
+  UserTitle? title;
+  String dob = '1980-01-01';
+  String? email;
+  String? description;
+  String? avatar;
+
   String? _token;
   late bool _loggedIn;
   late final LocalStorage lstorage;
@@ -31,6 +42,19 @@ class User {
     _token = null;
     _loggedIn = false;
     lstorage.delete(key: 'userToken');
+  }
+
+  Future<void> fetchUserData() async {
+    var res = await Api().get(path: '/api/user');
+    Map<String, dynamic> userData = res.data!['user'];
+
+    username = userData['username'];
+    lastname = userData['lastname'];
+    firstname = userData['firstname'];
+    title = UserTitle.fromId(userData['title_id']);
+    dob = userData['dob'];
+    email = userData['email'];
+    description = userData['des'];
   }
 
   @override

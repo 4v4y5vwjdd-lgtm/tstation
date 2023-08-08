@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../config/definition.dart';
-import '../../../styles/input_decorations.dart';
 
 /// A `TextFormField` with a button to request a OTP
 class OtpTextInputField extends StatefulWidget {
@@ -60,9 +59,14 @@ class _OtpTextInputFieldState extends State<OtpTextInputField> {
   Widget build(BuildContext context) {
     return TextFormField(
       controller: widget.controller,
-      validator: (value) => value == '' ? '必填' : null,
-      decoration: UlDealtInputDecoration(
-        label: Text('驗證碼'),
+      validator: (value) => value == '' ? '必須填寫' : null,
+      decoration: InputDecoration(
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        labelText: '驗證碼',
+        labelStyle: TextStyle(
+          color: AppColor.theme,
+          fontSize: 16,
+        ),
         suffixIcon: TextButton(
           onPressed: () async {
             if (_isTimerActivated()) {
@@ -74,9 +78,17 @@ class _OtpTextInputFieldState extends State<OtpTextInputField> {
           child: _isTimerActivated()
               ? Text(
                   '發送驗證碼（${widget.retryTime - _timer!.tick}）',
-                  style: const TextStyle(color: AppColor.disabled),
+                  style: const TextStyle(
+                    color: AppColor.disabled,
+                    fontSize: 14,
+                  ),
                 )
-              : Text('發送驗證碼'),
+              : const Text(
+                  '發送驗證碼',
+                  style: TextStyle(
+                    fontSize: 14,
+                  ),
+                ),
         ),
       ),
     );

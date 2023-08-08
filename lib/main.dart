@@ -17,29 +17,26 @@ import 'utils/network.dart' as netutils;
 import 'utils/toast.dart' as toast;
 import 'widgets/navigation.dart';
 
-GetIt getIt = GetIt.instance;
+GetIt _getIt = GetIt.instance;
 
 Future<void> main() async {
-  FlutterNativeSplash.preserve(
-      widgetsBinding: WidgetsFlutterBinding.ensureInitialized());
+  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
   await dotenv.load(fileName: '.env');
-  getIt.registerSingleton<Logger>(Logger(
+  _getIt.registerSingleton<Logger>(Logger(
     printer:
         PrettyPrinter(methodCount: 3, errorMethodCount: 5, lineLength: 100),
   ));
-  getIt.registerSingleton<Logger>(
+  _getIt.registerSingleton<Logger>(
     Logger(printer: PrettyPrinter(methodCount: 0, errorMethodCount: 0)),
     instanceName: 'msgLogger',
   );
-  getIt.registerSingleton<LocalStorage>(LocalStorage());
-  getIt.registerSingleton<User>(
-    await User.fromLocal(lstorage: getIt.get<LocalStorage>()),
+  _getIt.registerSingleton<LocalStorage>(LocalStorage());
+  _getIt.registerSingleton<User>(
+    await User.fromLocal(lstorage: _getIt.get<LocalStorage>()),
   );
 
-  // getIt.get<User>().logout();
-
-  FlutterNativeSplash.remove();
   runApp(const DealApp());
 }
 
@@ -63,12 +60,14 @@ class _DealAppState extends State<DealApp> {
 
   @override
   void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       netutils.isOnline().then((isOnline) {
         if (!isOnline) toast.alert('未連接網路', length: Toast.LENGTH_LONG);
       });
-    });
 
+      _getIt.get<User>().fetchUserData();
+    });
+    FlutterNativeSplash.remove();
     super.initState();
   }
 
@@ -83,7 +82,7 @@ class _DealAppState extends State<DealApp> {
         theme: ThemeData(
           primarySwatch: AppColor.theme,
         ),
-        home: DealAppLayout(),
+        home: DealAppLayout(index: 0),
         routes: routes,
         scrollBehavior: const CustomScrollBehavior(),
       ),

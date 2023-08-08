@@ -4,6 +4,8 @@ import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
+import 'package:deal/screens/authentication/register_pwd_screen.dart';
+
 import '../../config/definition.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
@@ -52,7 +54,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: () {
-            Navigator.popUntil(context, (route) => route.isFirst);
+            Navigator.of(context).pop();
           },
         ),
         actions: [
@@ -85,7 +87,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           readOnly: true,
                           enabled: false,
                           initialValue: _phoneNumber.completeNumber,
-                          decoration: const UlDealtInputDecoration(
+                          decoration: const UlDealInputDecoration(
                             label: Text('電話號碼'),
                             contentPadding: EdgeInsets.only(bottom: 16.0),
                           ),
@@ -94,28 +96,29 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                       ),
                       Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: OtpTextInputField(
-                            onRequestOtp: (startTimerCb) async {
-                              var res = await Api().post(
-                                path: '/api/auth/otp',
-                                payload: {
-                                  'phone': {
-                                    'country': _phoneNumber.countryCode
-                                        .replaceAll(RegExp(r'\D'), ''),
-                                    'number': _phoneNumber.number,
-                                  },
+                        padding: const EdgeInsets.all(8.0),
+                        child: OtpTextInputField(
+                          onRequestOtp: (startTimerCb) async {
+                            var res = await Api().post(
+                              path: '/api/auth/otp',
+                              payload: {
+                                'phone': {
+                                  'country': _phoneNumber.countryCode
+                                      .replaceAll(RegExp(r'\D'), ''),
+                                  'number': _phoneNumber.number,
                                 },
-                              );
+                              },
+                            );
 
-                              if (!res.success) {
-                                toast.alert('請檢查電話是否以輸入正確');
-                              } else {
-                                startTimerCb();
-                              }
-                            },
-                            controller: _otpController,
-                          )),
+                            if (!res.success) {
+                              toast.alert('請檢查電話是否已輸入正確');
+                            } else {
+                              startTimerCb();
+                            }
+                          },
+                          controller: _otpController,
+                        ),
+                      ),
                       const TermsCheckboxFormField(),
                     ],
                   ),
