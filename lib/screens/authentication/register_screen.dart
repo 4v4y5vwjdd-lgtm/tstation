@@ -153,8 +153,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         getIt.get<User>().login(token: res.data!['token']);
 
                         if (context.mounted) {
-                          Navigator.of(context)
-                              .popUntil((route) => route.isFirst);
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) {
+                                return const RegisterPwdScreen();
+                              },
+                            ),
+                          );
                         }
                       }
                     },

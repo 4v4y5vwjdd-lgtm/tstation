@@ -53,17 +53,17 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
 
   @override
   void initState() {
-    User _user = _getIt.get<User>();
+    User user = _getIt.get<User>();
 
     // Initial value for form fields
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      _usernameController.text = _user.username;
-      _lastnameController.text = _user.lastname ?? '';
-      _firstnameController.text = _user.firstname ?? '';
-      _isMale = _user.title == UserTitle.mr;
-      _dateController.text = _user.dob;
-      _emailController.text = _user.email ?? '';
-      _descriptionController.text = _user.description ?? '';
+      _usernameController.text = user.username;
+      _lastnameController.text = user.lastname ?? '';
+      _firstnameController.text = user.firstname ?? '';
+      _isMale = user.title == UserTitle.mr;
+      _dateController.text = user.dob;
+      _emailController.text = user.email ?? '';
+      _descriptionController.text = user.description ?? '';
     });
 
     super.initState();
