@@ -53,12 +53,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           child: CircularProgressIndicator(),
                         );
                       } else {
-                        return CircleAvatar(
+                        return const CircleAvatar(
                           radius: 50.0,
+                          // backgroundImage:
+                          //     Image.memory(base64Decode(_user.avatar)).image,
                           backgroundImage:
-                              Image.memory(base64Decode(_user.avatar)).image,
+                              AssetImage('assets/images/user_profile.jpg'),
                         );
-                        return Container();
                       }
                     },
                   ),
