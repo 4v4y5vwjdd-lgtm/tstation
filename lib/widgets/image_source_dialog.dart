@@ -16,19 +16,32 @@ class ImageSourceDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      contentPadding: const EdgeInsets.fromLTRB(24, 25, 25, 8),
       title: const Text('選擇圖片'),
       content: SingleChildScrollView(
         child: ListBody(
           children: [
             GestureDetector(
-              child: const Text('Gallery'),
+              child: const Text(
+                '從圖庫中選擇圖片',
+                style: TextStyle(
+                  decoration: TextDecoration.underline,
+                ),
+              ),
               onTap: () {
                 onSelected(getImageGallery(count: count));
               },
             ),
-            const Padding(padding: EdgeInsets.all(8.0)),
+            const SizedBox(
+              height: 8,
+            ),
             GestureDetector(
-              child: const Text('Camera'),
+              child: const Text(
+                '拍攝相片',
+                style: TextStyle(
+                  decoration: TextDecoration.underline,
+                ),
+              ),
               onTap: () {
                 onSelected(getImageCamera());
               },
@@ -36,6 +49,14 @@ class ImageSourceDialog extends StatelessWidget {
           ],
         ),
       ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            Navigator.of(context).pop();
+          },
+          child: const Text('取消'),
+        ),
+      ],
     );
   }
 }

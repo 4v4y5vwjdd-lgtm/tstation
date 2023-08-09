@@ -31,7 +31,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
       appBar: AppBar(
         elevation: 0.0,
         title: const Padding(
-          padding: EdgeInsets.only(left: 12.0),
+          padding: EdgeInsets.only(left: 20.0),
           child: Text(
             '設置密碼',
             style: TextStyle(fontSize: 18.0, color: Colors.white),
@@ -42,7 +42,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(11.5),
+          padding: const EdgeInsets.all(16),
           child: Form(
             key: _formKey,
             child: Column(

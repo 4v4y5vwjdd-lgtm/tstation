@@ -36,7 +36,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(11.5),
+          padding: const EdgeInsets.all(16),
           child: Form(
             key: _formKey,
             child: Column(
