@@ -24,7 +24,7 @@ class User {
   String dob = '1980-01-01';
   String? email;
   String? description;
-  String? avatar;
+  String avatar = 'no photo';
 
   String? _token;
   late bool _loggedIn;
@@ -55,6 +55,8 @@ class User {
     dob = userData['dob'];
     email = userData['email'];
     description = userData['des'];
+    avatar = res.data!['photo'];
+    print('api: $avatar');
   }
 
   @override

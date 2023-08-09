@@ -1,9 +1,13 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:deal/utils/permission.dart';
+import 'package:deal/widgets/image_source_dialog.dart';
 import 'package:flutter/material.dart';
 
 import 'package:email_validator/email_validator.dart';
 import 'package:get_it/get_it.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/user_title.dart';
@@ -46,24 +50,47 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
 
   late User _user;
   String _selectedDate = '';
-  // final _picker = ImagePicker();
   File? _image;
+  String? _imageUpload;
   bool _isMale = false;
   bool onDesExeption = false;
 
+  void _selectPhoto(FormFieldState<File> state) {
+    showDialog<String>(
+      context: context,
+      builder: (BuildContext context) {
+        return ImageSourceDialog(
+          onSelected: (images) {
+            if (context.mounted) {
+              Navigator.of(context).pop();
+            }
+
+            images.then((imageFiles) {
+              setState(() {
+                _image = imageFiles![0];
+                state.didChange(_image);
+              });
+            });
+          },
+          count: 1,
+        );
+      },
+    );
+  }
+
   @override
   void initState() {
-    User _user = _getIt.get<User>();
+    User user = _getIt.get<User>();
 
     // Initial value for form fields
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      _usernameController.text = _user.username;
-      _lastnameController.text = _user.lastname ?? '';
-      _firstnameController.text = _user.firstname ?? '';
-      _isMale = _user.title == UserTitle.mr;
-      _dateController.text = _user.dob;
-      _emailController.text = _user.email ?? '';
-      _descriptionController.text = _user.description ?? '';
+      _usernameController.text = user.username;
+      _lastnameController.text = user.lastname ?? '';
+      _firstnameController.text = user.firstname ?? '';
+      _isMale = user.title == UserTitle.mr;
+      _dateController.text = user.dob;
+      _emailController.text = user.email ?? '';
+      _descriptionController.text = user.description ?? '';
     });
 
     super.initState();
@@ -122,7 +149,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
         behavior: DisableScrollGlow(),
         child: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 11.5),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Form(
               key: _formKey,
               child: Column(
@@ -131,30 +158,64 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       // Avatar
-                      GestureDetector(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(30, 15, 0, 0),
-                          child: CircleAvatar(
-                            radius: MediaQuery.of(context).size.width * 0.15,
-                            backgroundImage: _image != null
-                                ? FileImage(_image!)
-                                : const AssetImage(
-                                    'assets/images/user_profile.jpg',
-                                  ) as ImageProvider<
-                                    Object>?, // Cast for mismatch error
-                          ),
-                        ),
-                        onTap: () async {
-                          // TODO: Upload image as user avatar
-                          // final pickedFile = await picker.pickImage(
-                          //     source: ImageSource.gallery);
-                          // if (pickedFile != null) {
-                          //   setState(() {
-                          //     _image = File(pickedFile.path);
-                          //   });
-                          // } else {
-                          //   if (context.mounted) toast.warn('沒有選擇相片');
-                          // }
+                      FormField(
+                        builder: (FormFieldState<File> state) {
+                          return GestureDetector(
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(22, 15, 0, 0),
+                              child: Row(
+                                children: [
+                                  CircleAvatar(
+                                    radius: MediaQuery.of(context).size.width *
+                                        0.15,
+                                    backgroundImage: _image != null
+                                        ? FileImage(_image!)
+                                        : const AssetImage(
+                                            'assets/images/user_profile.jpg',
+                                          ) as ImageProvider<
+                                            Object>?, // Cast for mismatch error
+                                  ),
+                                  Padding(
+                                    padding:
+                                        const EdgeInsets.fromLTRB(0, 95, 0, 0),
+                                    child: Icon(
+                                      Icons.edit,
+                                      size: 18,
+                                      color: AppColor.theme,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            onTap: () async {
+                              final perms = {
+                                'storage': await requestStoragePerm(
+                                    openSetting: false),
+                                'camera':
+                                    await requestCameraPerm(openSetting: false)
+                              };
+                              const denieds = [
+                                PermissionStatus.denied,
+                                PermissionStatus.permanentlyDenied,
+                              ];
+
+                              for (var permission in perms.keys) {
+                                if (denieds.contains(perms[permission])) {
+                                  toast.warn('未能取得 $permission 權限');
+                                  return;
+                                }
+                              }
+                              _selectPhoto(state);
+                              if (_image!.existsSync()) {
+                                List<int> fileBytes = _image!.readAsBytesSync();
+                                setState(() {
+                                  _imageUpload = base64Encode(fileBytes);
+                                });
+                              } else {
+                                toast.alert('File does not exists.');
+                              }
+                            },
+                          );
                         },
                       ),
                       Column(
@@ -166,7 +227,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           ),
                           // Username
                           SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.45,
+                            width: MediaQuery.of(context).size.width * 0.44,
                             child: TextFormField(
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
@@ -201,90 +262,85 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                     height: 12,
                   ),
                   // Date of Birth
-                  SizedBox(
-                    width: MediaQuery.of(context).size.width,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.45,
-                          child: TextFormField(
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return '必須填寫';
-                              }
-                              return null;
-                            },
-                            autovalidateMode:
-                                AutovalidateMode.onUserInteraction,
-                            decoration: InputDecoration(
-                              contentPadding: EdgeInsets.zero,
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
-                              labelText: '生日',
-                              labelStyle: TextStyle(
-                                color: AppColor.theme,
-                                fontSize: 16,
-                              ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.44,
+                        child: TextFormField(
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return '必須填寫';
+                            }
+                            return null;
+                          },
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
+                          decoration: InputDecoration(
+                            contentPadding: EdgeInsets.zero,
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                            labelText: '生日',
+                            labelStyle: TextStyle(
+                              color: AppColor.theme,
+                              fontSize: 16,
                             ),
-                            style: const TextStyle(fontSize: 16),
-                            keyboardType: TextInputType.none,
-                            onTap: () => _selectDate(context),
-                            controller: _dateController,
                           ),
+                          style: const TextStyle(fontSize: 16),
+                          keyboardType: TextInputType.none,
+                          onTap: () => _selectDate(context),
+                          controller: _dateController,
                         ),
-                        // Gender
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.2,
-                          child: OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              side: BorderSide(
-                                color: _isMale ? AppColor.theme : Colors.grey,
-                              ),
-                              splashFactory: NoSplash.splashFactory,
+                      ),
+                      // Gender
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.2,
+                        child: OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(
+                              color: _isMale ? AppColor.theme : Colors.grey,
                             ),
-                            onPressed: () {
-                              if (!_isMale) {
-                                setState(() {
-                                  _isMale = true;
-                                });
-                              }
-                            },
-                            child: Text(
-                              '先生',
-                              style: TextStyle(
-                                color: _isMale ? AppColor.theme : Colors.grey,
-                              ),
+                            splashFactory: NoSplash.splashFactory,
+                          ),
+                          onPressed: () {
+                            if (!_isMale) {
+                              setState(() {
+                                _isMale = true;
+                              });
+                            }
+                          },
+                          child: Text(
+                            '先生',
+                            style: TextStyle(
+                              color: _isMale ? AppColor.theme : Colors.grey,
                             ),
                           ),
                         ),
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.2,
-                          child: OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              side: BorderSide(
-                                color: !_isMale ? AppColor.theme : Colors.grey,
-                              ),
-                              splashFactory: NoSplash.splashFactory,
+                      ),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.2,
+                        child: OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(
+                              color: !_isMale ? AppColor.theme : Colors.grey,
                             ),
-                            onPressed: () {
-                              if (_isMale) {
-                                setState(() {
-                                  _isMale = false;
-                                });
-                              }
-                            },
-                            child: Text(
-                              '小姐',
-                              style: TextStyle(
-                                color: !_isMale ? AppColor.theme : Colors.grey,
-                              ),
+                            splashFactory: NoSplash.splashFactory,
+                          ),
+                          onPressed: () {
+                            if (_isMale) {
+                              setState(() {
+                                _isMale = false;
+                              });
+                            }
+                          },
+                          child: Text(
+                            '小姐',
+                            style: TextStyle(
+                              color: !_isMale ? AppColor.theme : Colors.grey,
                             ),
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                   const SizedBox(
                     height: 20,
@@ -295,7 +351,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.45,
+                        width: MediaQuery.of(context).size.width * 0.44,
                         child: TextFormField(
                           validator: (value) {
                             if (value == null || value.isEmpty) {
@@ -320,7 +376,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                       ),
                       // First name
                       SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.45,
+                        width: MediaQuery.of(context).size.width * 0.44,
                         child: TextFormField(
                           validator: (value) {
                             if (value == null || value.isEmpty) {
@@ -488,6 +544,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                             'dob': _dateController.text,
                             'email': _emailController.text,
                             'des': _descriptionController.text,
+                            'photo': _imageUpload,
                           },
                           headers: Api().defaultHeaders,
                         );

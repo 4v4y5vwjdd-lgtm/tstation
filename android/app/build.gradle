@@ -48,7 +48,12 @@ android {
         // You can update the following values to match your application needs.
         // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-gradle-build-configuration.
         minSdkVersion 21 // 'google_maps_flutter' requires <= 20
-        targetSdkVersion flutter.targetSdkVersion
+
+        // Storage permission for Android 13 or higher
+        // See: https://github.com/flutter-package/images_picker/issues/92
+        targetSdkVersion 32
+        compileSdkVersion 33
+        
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
     }
