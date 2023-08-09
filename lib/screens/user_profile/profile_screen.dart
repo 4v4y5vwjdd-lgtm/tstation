@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
@@ -43,11 +45,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               children: [
                 SizedBox(
                   width: MediaQuery.of(context).size.width * 0.28,
-                  child: const CircleAvatar(
-                    radius: 50.0,
-                    backgroundImage: AssetImage(
-                      'assets/images/user_profile.jpg',
-                    ),
+                  child: FutureBuilder(
+                    future: _user.fetchUserData(),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(
+                          child: CircularProgressIndicator(),
+                        );
+                      } else {
+                        return CircleAvatar(
+                          radius: 50.0,
+                          backgroundImage:
+                              Image.memory(base64Decode(_user.avatar)).image,
+                        );
+                        return Container();
+                      }
+                    },
                   ),
                 ),
                 Container(

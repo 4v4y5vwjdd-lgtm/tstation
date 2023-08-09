@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:deal/utils/permission.dart';
@@ -50,6 +51,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
   late User _user;
   String _selectedDate = '';
   File? _image;
+  String? _imageUpload;
   bool _isMale = false;
   bool onDesExeption = false;
 
@@ -204,6 +206,14 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                 }
                               }
                               _selectPhoto(state);
+                              if (_image!.existsSync()) {
+                                List<int> fileBytes = _image!.readAsBytesSync();
+                                setState(() {
+                                  _imageUpload = base64Encode(fileBytes);
+                                });
+                              } else {
+                                toast.alert('File does not exists.');
+                              }
                             },
                           );
                         },
@@ -534,6 +544,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                             'dob': _dateController.text,
                             'email': _emailController.text,
                             'des': _descriptionController.text,
+                            'photo': _imageUpload,
                           },
                           headers: Api().defaultHeaders,
                         );
