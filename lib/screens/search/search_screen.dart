@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 
+import 'package:loader_overlay/loader_overlay.dart';
+
 import 'package:deal/enums/sorting_order.dart';
 import 'package:deal/screens/order/widgets/titled_form_field.dart';
+import 'package:deal/services/location.dart';
 
 import '../../../models/map_address.dart';
 import '../../../widgets/category/components/category_form_field.dart';
 import '../../config/definition.dart';
+import '../../models/order.dart';
 import '../../screens/search/widgets/titled_range_slider.dart';
+import '../../services/api.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/toast.dart' as toast;
@@ -15,6 +20,8 @@ import '../../widgets/place_search_box.dart';
 import '../../widgets/preset_address/preset_province_dropdown.dart';
 import '../../widgets/sorting_option_button.dart';
 import '../../widgets/toggle_formfield.dart';
+
+import 'search_result_screen.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -138,7 +145,7 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
           const Divider(),
           TitledRangeSlider(
-            _priceFilter,
+            const RangeValues(0.0, 1000.0),
             title: '任務費 ',
             upperCap: 1000.0,
             onChanged: (range) => _priceFilter = range,
@@ -172,11 +179,34 @@ class _SearchScreenState extends State<SearchScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(8.0),
             child: ElevatedButton(
-              onPressed: () {
-                print(_sortingOptions);
-                print(_mapAddreddFilter);
-                print(_categories);
-                print(_priceFilter);
+              onPressed: () async {
+                context.loaderOverlay.show();
+                var position = await getCurrentPosition();
+
+                Api().get(
+                  path: '/api/order',
+                  queries: {
+                    'current_position[latitude]': position?.latitude.toString(),
+                    'current_position[longitude]':
+                        position?.longitude.toString(),
+                    'price_range[from]': _priceFilter.start.toString(),
+                    'price_range[to]': _priceFilter.end.toString(),
+                  },
+                ).then((res) async {
+                  List<Order> orders = [
+                    for (var order in res.data!['deals']) Order.fromJson(order)
+                  ];
+
+                  context.loaderOverlay.hide();
+                  Navigator.of(context).push(MaterialPageRoute(
+                    builder: (context) {
+                      return SearchResultScreen(orders: orders);
+                    },
+                  ));
+                }).onError((error, stackTrace) {
+                  print(error);
+                  context.loaderOverlay.hide();
+                });
               },
               child: const WhiteText('搜尋'),
             ),

@@ -22,7 +22,7 @@ class CategoryFormField extends StatefulWidget {
   final double? boxWidth;
   final double? boxHeight;
   final void Function(List<CategoryOption> categories)? onChanged;
-  final List<Category>? initialValues;
+  final List<MainCategory>? initialValues;
   final int capacity;
   final String? Function(List<CategoryOption>? categories)? validator;
   final void Function(List<CategoryOption>?)? onSaved;

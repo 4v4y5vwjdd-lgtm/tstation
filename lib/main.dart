@@ -24,6 +24,7 @@ Future<void> main() async {
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
   await dotenv.load(fileName: '.env');
+
   _getIt.registerSingleton<Logger>(Logger(
     printer:
         PrettyPrinter(methodCount: 3, errorMethodCount: 5, lineLength: 100),

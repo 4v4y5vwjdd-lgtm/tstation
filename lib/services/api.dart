@@ -33,7 +33,7 @@ class Api {
   Future<DealResponse> get({
     required String path,
     Map<String, String>? headers,
-    Map<String, dynamic>? queries,
+    Map<String, String?>? queries,
   }) {
     return request(
         method: 'get', path: path, headers: headers, queries: queries);

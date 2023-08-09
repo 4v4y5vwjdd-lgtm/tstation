@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../config/definition.dart';
 import '../../models/category.dart';
-import '../../models/subcategory.dart';
 
 import 'components/category_option.dart';
 import 'components/category_option_button.dart';
@@ -30,7 +29,7 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
   late final List<CategoryOption> _selectedOptions;
 
   Future<Widget> _categoryOptions() async {
-    var categories = await Category.fetch();
+    var categories = await MainCategory.fetch();
 
     bool canSelect(bool isSelected) =>
         isSelected || _selectedOptions.length < widget.max;
@@ -51,7 +50,7 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
           '可選最多${widget.max}個類別',
           style: const TextStyle(color: AppColor.hint),
         ),
-        for (Category category in categories)
+        for (MainCategory category in categories)
           Wrap(
             children: [
               SizedBox(
@@ -66,7 +65,7 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
                       .isNotEmpty,
                 ),
               ),
-              for (Subcategory subcategory in category.subcategories ?? [])
+              for (SubCategory subcategory in category.subcategories ?? [])
                 SizedBox(
                   height: 35.0,
                   child: CategoryOptionButton(
