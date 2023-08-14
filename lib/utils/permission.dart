@@ -39,14 +39,14 @@ Future<PermissionStatus> requestStoragePerm({required bool openSetting}) async {
     }
     return statuses[Permission.storage]!;
   } else {
-    var statuses = await [Permission.storage].request();
+    var statuses = await [Permission.photos].request();
 
-    if (!_allowedPerms.contains(statuses[Permission.storage])) {
-      _logger.i('Fail to get storage permission (iOs).');
+    if (!_allowedPerms.contains(statuses[Permission.photos])) {
+      _logger.i('Fail to get storage permission (iOS).');
       if (openSetting) openAppSettings();
     }
 
-    return statuses[Permission.storage]!;
+    return statuses[Permission.photos]!;
   }
 }
 
