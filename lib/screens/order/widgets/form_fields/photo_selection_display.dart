@@ -29,7 +29,7 @@ class PhotoSelectionDisplay extends StatelessWidget {
             shape: BoxShape.rectangle,
             border: Border.all(
               color: Colors.grey,
-              width: 2.0,
+              width: 1.0,
             ),
             borderRadius: const BorderRadius.all(Radius.circular(8.0)),
           ),
