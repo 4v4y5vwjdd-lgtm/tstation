@@ -85,13 +85,16 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('選擇任務地區或搜尋地點'),
+                  const Padding(
+                    padding: EdgeInsets.all(8.0),
+                    child: Text('選擇任務地區或搜尋地點'),
+                  ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
                       Expanded(
                         child: Padding(
-                          padding: const EdgeInsets.all(2.0),
+                          padding: const EdgeInsets.symmetric(vertical: 8.0),
                           child: OutlinedButton(
                             style: const ButtonStyle(
                               side: MaterialStatePropertyAll(
@@ -99,7 +102,7 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
                             ),
                             onPressed: () => Navigator.of(context).pop(),
                             child: const Text(
-                              '全香港',
+                              '任何地方',
                               style: TextStyle(fontSize: 12.0),
                             ),
                           ),
