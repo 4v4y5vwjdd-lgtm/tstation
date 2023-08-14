@@ -56,7 +56,6 @@ class User {
     email = userData['email'];
     description = userData['des'];
     avatar = res.data!['photo'];
-    print('api: $avatar');
   }
 
   @override
