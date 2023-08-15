@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:deal/screens/user_profile/history_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
@@ -53,12 +54,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           child: CircularProgressIndicator(),
                         );
                       } else {
-                        return CircleAvatar(
+                        return const CircleAvatar(
                           radius: 50.0,
+                          // backgroundImage:
+                          //     Image.memory(base64Decode(_user.avatar)).image,
                           backgroundImage:
-                              Image.memory(base64Decode(_user.avatar)).image,
+                              AssetImage('assets/images/user_profile.jpg'),
                         );
-                        return Container();
                       }
                     },
                   ),
@@ -195,7 +197,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     icon: const Icon(Icons.abc, color: Colors.white),
                     label: const Text(
                       'Create',
-                      style: TextStyle(color: Colors.white),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                      ),
                     ),
                   ),
                 ),
@@ -206,7 +211,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     icon: const Icon(Icons.attach_money, color: Colors.white),
                     label: const Text(
                       '款項',
-                      style: TextStyle(color: Colors.white),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                      ),
                     ),
                   ),
                 ),
@@ -228,7 +236,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     icon: const Icon(Icons.settings, color: Colors.white),
                     label: const Text(
                       '設定',
-                      style: TextStyle(color: Colors.white),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                      ),
                     ),
                   ),
                 ),
@@ -263,7 +274,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           'Create',
                           style: TextStyle(
                             color: AppColor.theme,
-                            fontSize: 18,
+                            fontSize: 17,
                             decoration: TextDecoration.underline,
                             decorationColor: AppColor.secondary,
                           ),
@@ -272,51 +283,93 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       Padding(
                         padding: EdgeInsets.zero,
                         child: TextButton(
-                            onPressed: () {}, child: const Text('全部記錄')),
+                          onPressed: () {},
+                          child: const Text(
+                            '全部記錄',
+                          ),
+                        ),
                       )
                     ],
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      IconTextButton(
-                        onPress: () => '',
-                        image: Image.asset('assets/images/btn/applying.png'),
-                        text: const Text(
-                          '待刊登',
-                          style: TextStyle(color: Colors.black54),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.14,
+                        child: IconTextButton(
+                          onPress: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => const HistoryScreen(
+                                  tabindex: 0,
+                                ),
+                              ),
+                            );
+                          },
+                          image: Image.asset('assets/images/btn/applying.png'),
+                          text: const Text(
+                            '待刊登',
+                            style: TextStyle(
+                              color: Colors.black54,
+                              fontSize: 13,
+                            ),
+                          ),
                         ),
                       ),
-                      IconTextButton(
-                        onPress: () => '',
-                        image: Image.asset('assets/images/btn/apply.png'),
-                        text: const Text(
-                          '待申請',
-                          style: TextStyle(color: Colors.black54),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.14,
+                        child: IconTextButton(
+                          onPress: () => '',
+                          image: Image.asset('assets/images/btn/apply.png'),
+                          text: const Text(
+                            '待申請',
+                            style: TextStyle(
+                              color: Colors.black54,
+                              fontSize: 13,
+                            ),
+                          ),
                         ),
                       ),
-                      IconTextButton(
-                        onPress: () => '',
-                        image: Image.asset('assets/images/btn/complete.png'),
-                        text: const Text(
-                          '待完成',
-                          style: TextStyle(color: Colors.black54),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.14,
+                        child: IconTextButton(
+                          onPress: () => '',
+                          image: Image.asset('assets/images/btn/complete.png'),
+                          text: const Text(
+                            '待完成',
+                            style: TextStyle(
+                              color: Colors.black54,
+                              fontSize: 13,
+                            ),
+                          ),
                         ),
                       ),
-                      IconTextButton(
-                        onPress: () => '',
-                        image: Image.asset('assets/images/btn/comment.png'),
-                        text: const Text(
-                          '待評價',
-                          style: TextStyle(color: Colors.black54),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.14,
+                        child: IconTextButton(
+                          onPress: () => '',
+                          image: Image.asset('assets/images/btn/comment.png'),
+                          text: const Text(
+                            '待評價',
+                            style: TextStyle(
+                              color: Colors.black54,
+                              fontSize: 13,
+                            ),
+                          ),
                         ),
                       ),
-                      IconTextButton(
-                        onPress: () => '',
-                        image: Image.asset('assets/images/btn/reply.png'),
-                        text: const Text(
-                          '待回應',
-                          style: TextStyle(color: Colors.black54),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.14,
+                        child: IconTextButton(
+                          onPress: () => '',
+                          image: Image.asset('assets/images/btn/reply.png'),
+                          text: const Text(
+                            '待回應',
+                            style: TextStyle(
+                              color: Colors.black54,
+                              fontSize: 13,
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -351,55 +404,88 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         'Accept',
                         style: TextStyle(
                           color: AppColor.theme,
-                          fontSize: 18,
+                          fontSize: 17,
                           decoration: TextDecoration.underline,
                           decorationColor: AppColor.secondary,
                         ),
                       ),
-                      TextButton(onPressed: () {}, child: const Text('全部記錄'))
+                      TextButton(
+                        onPressed: () {},
+                        child: const Text('全部記錄'),
+                      )
                     ],
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      IconTextButton(
-                        onPress: () => '',
-                        image: Image.asset('assets/images/btn/applying.png'),
-                        text: const Text(
-                          '申請中',
-                          style: TextStyle(color: Colors.black54),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.14,
+                        child: IconTextButton(
+                          onPress: () => '',
+                          image: Image.asset('assets/images/btn/applying.png'),
+                          text: const Text(
+                            '申請中',
+                            style: TextStyle(
+                              color: Colors.black54,
+                              fontSize: 13,
+                            ),
+                          ),
                         ),
                       ),
-                      IconTextButton(
-                        onPress: () => '',
-                        image: Image.asset('assets/images/btn/doing.png'),
-                        text: const Text(
-                          '進行中',
-                          style: TextStyle(color: Colors.black54),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.14,
+                        child: IconTextButton(
+                          onPress: () => '',
+                          image: Image.asset('assets/images/btn/doing.png'),
+                          text: const Text(
+                            '進行中',
+                            style: TextStyle(
+                              color: Colors.black54,
+                              fontSize: 13,
+                            ),
+                          ),
                         ),
                       ),
-                      IconTextButton(
-                        onPress: () => '',
-                        image: Image.asset('assets/images/btn/pay.png'),
-                        text: const Text(
-                          '待收款',
-                          style: TextStyle(color: Colors.black54),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.14,
+                        child: IconTextButton(
+                          onPress: () => '',
+                          image: Image.asset('assets/images/btn/pay.png'),
+                          text: const Text(
+                            '待收款',
+                            style: TextStyle(
+                              color: Colors.black54,
+                              fontSize: 13,
+                            ),
+                          ),
                         ),
                       ),
-                      IconTextButton(
-                        onPress: () => '',
-                        image: Image.asset('assets/images/btn/comment.png'),
-                        text: const Text(
-                          '待評價',
-                          style: TextStyle(color: Colors.black54),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.14,
+                        child: IconTextButton(
+                          onPress: () => '',
+                          image: Image.asset('assets/images/btn/comment.png'),
+                          text: const Text(
+                            '待評價',
+                            style: TextStyle(
+                              color: Colors.black54,
+                              fontSize: 13,
+                            ),
+                          ),
                         ),
                       ),
-                      IconTextButton(
-                        onPress: () => '',
-                        image: Image.asset('assets/images/btn/reply.png'),
-                        text: const Text(
-                          '待回應',
-                          style: TextStyle(color: Colors.black54),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.14,
+                        child: IconTextButton(
+                          onPress: () => '',
+                          image: Image.asset('assets/images/btn/reply.png'),
+                          text: const Text(
+                            '待回應',
+                            style: TextStyle(
+                              color: Colors.black54,
+                              fontSize: 13,
+                            ),
+                          ),
                         ),
                       ),
                     ],

@@ -16,6 +16,7 @@ class AppColor {
   static const Color success = Color(0xFF14A44D);
   static const Color warning = Color(0xFFE4A11B);
   static const Color error = Color(0xFFDC4C64);
+  static Color paragraph = Colors.grey.shade600;
 
   static final MaterialColor theme =
       MaterialColor(AppColor.primary.value, const <int, Color>{

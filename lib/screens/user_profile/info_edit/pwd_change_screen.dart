@@ -158,6 +158,10 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                         toast.warn('請輸入資料');
                         return;
                       }
+                      if (_newPwdController.text !=
+                          _confirmPwdController.text) {
+                        toast.alert('密碼不一致');
+                      }
                       var res = await Api().post(
                         path: '/api/user/update-password',
                         payload: {
