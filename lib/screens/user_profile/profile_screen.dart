@@ -1,6 +1,7 @@
 import 'dart:convert';
 
-import 'package:deal/screens/user_profile/history_screen.dart';
+import 'package:deal/screens/user_profile/info_edit/history_screen/accepted_history_screen.dart';
+import 'package:deal/screens/user_profile/info_edit/history_screen/created_history_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
@@ -54,12 +55,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           child: CircularProgressIndicator(),
                         );
                       } else {
-                        return const CircleAvatar(
+                        return CircleAvatar(
                           radius: 50.0,
-                          // backgroundImage:
-                          //     Image.memory(base64Decode(_user.avatar)).image,
-                          backgroundImage:
-                              AssetImage('assets/images/user_profile.jpg'),
+                          backgroundImage: _user.avatar,
                         );
                       }
                     },
@@ -247,7 +245,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             ),
             const SizedBox(height: 15),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(8),
@@ -283,7 +281,16 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       Padding(
                         padding: EdgeInsets.zero,
                         child: TextButton(
-                          onPressed: () {},
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const CreatedHistoryScreen(
+                                  tabindex: 0,
+                                ),
+                              ),
+                            );
+                          },
                           child: const Text(
                             '全部記錄',
                           ),
@@ -300,7 +307,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           onPress: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) => const HistoryScreen(
+                                builder: (context) =>
+                                    const CreatedHistoryScreen(
                                   tabindex: 0,
                                 ),
                               ),
@@ -311,7 +319,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             '待刊登',
                             style: TextStyle(
                               color: Colors.black54,
-                              fontSize: 13,
+                              fontSize: 12,
                             ),
                           ),
                         ),
@@ -319,13 +327,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.14,
                         child: IconTextButton(
-                          onPress: () => '',
+                          onPress: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const CreatedHistoryScreen(
+                                  tabindex: 1,
+                                ),
+                              ),
+                            );
+                          },
                           image: Image.asset('assets/images/btn/apply.png'),
                           text: const Text(
                             '待申請',
                             style: TextStyle(
                               color: Colors.black54,
-                              fontSize: 13,
+                              fontSize: 12,
                             ),
                           ),
                         ),
@@ -333,13 +350,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.14,
                         child: IconTextButton(
-                          onPress: () => '',
+                          onPress: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const CreatedHistoryScreen(
+                                  tabindex: 2,
+                                ),
+                              ),
+                            );
+                          },
                           image: Image.asset('assets/images/btn/complete.png'),
                           text: const Text(
                             '待完成',
                             style: TextStyle(
                               color: Colors.black54,
-                              fontSize: 13,
+                              fontSize: 12,
                             ),
                           ),
                         ),
@@ -347,13 +373,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.14,
                         child: IconTextButton(
-                          onPress: () => '',
+                          onPress: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const CreatedHistoryScreen(
+                                  tabindex: 3,
+                                ),
+                              ),
+                            );
+                          },
                           image: Image.asset('assets/images/btn/comment.png'),
                           text: const Text(
                             '待評價',
                             style: TextStyle(
                               color: Colors.black54,
-                              fontSize: 13,
+                              fontSize: 12,
                             ),
                           ),
                         ),
@@ -361,13 +396,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.14,
                         child: IconTextButton(
-                          onPress: () => '',
+                          onPress: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const CreatedHistoryScreen(
+                                  tabindex: 4,
+                                ),
+                              ),
+                            );
+                          },
                           image: Image.asset('assets/images/btn/reply.png'),
                           text: const Text(
                             '待回應',
                             style: TextStyle(
                               color: Colors.black54,
-                              fontSize: 13,
+                              fontSize: 12,
                             ),
                           ),
                         ),
@@ -379,7 +423,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             ),
             const SizedBox(height: 15),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(8),
@@ -410,7 +454,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         ),
                       ),
                       TextButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const AcceptedHistoryScreen(
+                                tabindex: 0,
+                              ),
+                            ),
+                          );
+                        },
                         child: const Text('全部記錄'),
                       )
                     ],
@@ -421,13 +473,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.14,
                         child: IconTextButton(
-                          onPress: () => '',
+                          onPress: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const AcceptedHistoryScreen(
+                                  tabindex: 0,
+                                ),
+                              ),
+                            );
+                          },
                           image: Image.asset('assets/images/btn/applying.png'),
                           text: const Text(
                             '申請中',
                             style: TextStyle(
                               color: Colors.black54,
-                              fontSize: 13,
+                              fontSize: 12,
                             ),
                           ),
                         ),
@@ -435,13 +496,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.14,
                         child: IconTextButton(
-                          onPress: () => '',
+                          onPress: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const AcceptedHistoryScreen(
+                                  tabindex: 1,
+                                ),
+                              ),
+                            );
+                          },
                           image: Image.asset('assets/images/btn/doing.png'),
                           text: const Text(
                             '進行中',
                             style: TextStyle(
                               color: Colors.black54,
-                              fontSize: 13,
+                              fontSize: 12,
                             ),
                           ),
                         ),
@@ -449,13 +519,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.14,
                         child: IconTextButton(
-                          onPress: () => '',
+                          onPress: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const AcceptedHistoryScreen(
+                                  tabindex: 2,
+                                ),
+                              ),
+                            );
+                          },
                           image: Image.asset('assets/images/btn/pay.png'),
                           text: const Text(
                             '待收款',
                             style: TextStyle(
                               color: Colors.black54,
-                              fontSize: 13,
+                              fontSize: 12,
                             ),
                           ),
                         ),
@@ -463,13 +542,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.14,
                         child: IconTextButton(
-                          onPress: () => '',
+                          onPress: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const AcceptedHistoryScreen(
+                                  tabindex: 3,
+                                ),
+                              ),
+                            );
+                          },
                           image: Image.asset('assets/images/btn/comment.png'),
                           text: const Text(
                             '待評價',
                             style: TextStyle(
                               color: Colors.black54,
-                              fontSize: 13,
+                              fontSize: 12,
                             ),
                           ),
                         ),
@@ -477,13 +565,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.14,
                         child: IconTextButton(
-                          onPress: () => '',
+                          onPress: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const AcceptedHistoryScreen(
+                                  tabindex: 4,
+                                ),
+                              ),
+                            );
+                          },
                           image: Image.asset('assets/images/btn/reply.png'),
                           text: const Text(
                             '待回應',
                             style: TextStyle(
                               color: Colors.black54,
-                              fontSize: 13,
+                              fontSize: 12,
                             ),
                           ),
                         ),

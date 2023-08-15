@@ -51,7 +51,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
 
   Widget _selectLocationWidgets() {
     if (_selectedAddress != null) {
-      return TitledTextFormField.apad6(
+      return TitledTextFormField.nopad(
         title: const Text('任務地點'),
         field: Column(
           children: [
@@ -104,24 +104,28 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
         spacing: 0.0,
       );
     } else {
-      return TitledTextFormField.apad6(
+      return TitledTextFormField.nopad(
         title: const Text('任務起點'),
         field: OutlinedButton(
           style: const ButtonStyle(
             side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
           ),
           onPressed: () {
-            Navigator.of(context).push(MaterialPageRoute(builder: (context) {
-              return AddressSelectionScreen(
-                order: _getOrder(),
-                onClosed: (order) {
-                  setState(() {
-                    _radius = order.radius;
-                    _selectedAddress = order.address;
-                  });
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) {
+                  return AddressSelectionScreen(
+                    order: _getOrder(),
+                    onClosed: (order) {
+                      setState(() {
+                        _radius = order.radius;
+                        _selectedAddress = order.address;
+                      });
+                    },
+                  );
                 },
-              );
-            }));
+              ),
+            );
           },
           child: const Text('選擇地點'),
         ),
@@ -144,7 +148,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
       appBar: AppBar(
         elevation: 0.0,
         leading: IconButton(
-          icon: const Icon(Icons.close, color: Colors.white),
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () {
             Navigator.of(context).popUntil((route) => route.isFirst);
           },
@@ -238,6 +242,9 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                   onChanged: (images) => _selectedImages = images,
                 ),
                 padding: const EdgeInsets.symmetric(vertical: 6.0),
+              ),
+              const SizedBox(
+                height: 5,
               ),
               _selectLocationWidgets(),
               Container(
