@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+
 import '../enums/user_title.dart';
 import '../services/api.dart';
 import '../services/local_storage.dart';
@@ -24,7 +28,7 @@ class User {
   String dob = '1980-01-01';
   String? email;
   String? description;
-  String avatar = 'no photo';
+  ImageProvider? avatar;
 
   String? _token;
   late bool _loggedIn;
@@ -55,8 +59,7 @@ class User {
     dob = userData['dob'];
     email = userData['email'];
     description = userData['des'];
-    avatar = res.data!['photo'];
-    print('api: $avatar');
+    avatar = Image.memory(base64Decode(res.data!['photo'])).image;
   }
 
   @override

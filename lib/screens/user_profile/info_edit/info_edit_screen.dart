@@ -50,7 +50,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
 
   late User _user;
   String _selectedDate = '';
-  File? _image;
+  ImageProvider? _image;
   String? _imageUpload;
   bool _isMale = false;
   bool onDesExeption = false;
@@ -67,8 +67,8 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
 
             images.then((imageFiles) {
               setState(() {
-                _image = imageFiles![0];
-                state.didChange(_image);
+                // _image = imageFiles![0];
+                // state.didChange(_image);
               });
             });
           },
@@ -91,6 +91,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
       _dateController.text = user.dob;
       _emailController.text = user.email ?? '';
       _descriptionController.text = user.description ?? '';
+      _image = _user.avatar;
     });
 
     super.initState();
@@ -168,12 +169,10 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                   CircleAvatar(
                                     radius: MediaQuery.of(context).size.width *
                                         0.15,
-                                    backgroundImage: _image != null
-                                        ? FileImage(_image!)
-                                        : const AssetImage(
-                                            'assets/images/user_profile.jpg',
-                                          ) as ImageProvider<
-                                            Object>?, // Cast for mismatch error
+                                    backgroundImage: _image ??
+                                        const AssetImage(
+                                          'assets/images/user_profile.jpg',
+                                        ), // Cast for mismatch error
                                   ),
                                   Padding(
                                     padding:
@@ -206,14 +205,14 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                 }
                               }
                               _selectPhoto(state);
-                              if (_image!.existsSync()) {
-                                List<int> fileBytes = _image!.readAsBytesSync();
-                                setState(() {
-                                  _imageUpload = base64Encode(fileBytes);
-                                });
-                              } else {
-                                toast.alert('File does not exists.');
-                              }
+                              // if (_image!.existsSync()) {
+                              //   List<int> fileBytes = _image!.readAsBytesSync();
+                              //   setState(() {
+                              //     _imageUpload = base64Encode(fileBytes);
+                              //   });
+                              // } else {
+                              //   toast.alert('File does not exists.');
+                              // }
                             },
                           );
                         },
