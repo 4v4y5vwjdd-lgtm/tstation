@@ -21,7 +21,7 @@ Future<PermissionStatus> requestStoragePerm({required bool openSetting}) async {
     statuses = await [Permission.storage].request();
 
     if (_allowedPerms.contains(statuses[Permission.storage])) {
-      return statuses[Permission.photos]!;
+      return statuses[Permission.storage]!;
     }
 
     _msgLogger.d('Fail to request SDK v32 stroage permissions (<= Android 12),'
