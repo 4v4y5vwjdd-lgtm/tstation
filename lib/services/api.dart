@@ -27,7 +27,7 @@ class Api {
 
   final String pathPrefix;
 
-  User user = GetIt.instance<User>();
+  User user = GetIt.instance.get<User>();
   String host = AppConnectivity.appHost;
 
   Future<DealResponse> get({
@@ -130,7 +130,7 @@ class Api {
         break;
       default:
         throw UnsupportedError(
-            'Unsupported request method: ${method.toLowerCase()}.');
+            'Request method is not supported: ${method.toLowerCase()}.');
     }
 
     return request.then(
@@ -144,7 +144,7 @@ class Api {
 
           if (!dealResponse.success) {
             _logger.d(
-              'Unsuccess $method request to \'${uri.toString()}\'.\n'
+              'Unsuccess \'$method\' request to \'${uri.toString()}\'.\n'
               'Payload: ${payload.toString()}',
             );
             if (dealResponse.data?['errors'] != null) {
@@ -152,13 +152,14 @@ class Api {
                 'Validation Error: \n>\t${dealResponse.validationErrors().join('\n>\t')}',
               );
             }
-            _logger.w('Unsuccess request: ${dealResponse.message}');
+            _logger.w('Failed request: ${dealResponse.message}');
           }
           return dealResponse;
         }
 
         throw UnsupportedError(
-            'Unsupported response content type \'${response.contentType}\' with the request: ${response.request}');
+            'Response content type \'${response.contentType}\' is not supported'
+            'with the request: ${response.request}');
       },
     ).onError((error, stackTrace) {
       _logger.e('Failed to make the request.',
