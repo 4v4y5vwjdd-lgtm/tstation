@@ -1,7 +1,5 @@
-import 'dart:convert';
-
-import 'package:deal/screens/user_profile/info_edit/history_screen/accepted_history_screen.dart';
-import 'package:deal/screens/user_profile/info_edit/history_screen/created_history_screen.dart';
+import 'package:deal/screens/user_profile/history_screen/accepted_history_screen.dart';
+import 'package:deal/screens/user_profile/history_screen/created_history_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
@@ -245,7 +243,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             ),
             const SizedBox(height: 15),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(8),
@@ -263,40 +261,48 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               ),
               child: Column(
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.zero,
-                        child: Text(
-                          'Create',
-                          style: TextStyle(
-                            color: AppColor.theme,
-                            fontSize: 17,
-                            decoration: TextDecoration.underline,
-                            decorationColor: AppColor.secondary,
+                  SizedBox(
+                    height: 42,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.zero,
+                          child: Text(
+                            'Create',
+                            style: TextStyle(
+                              color: AppColor.theme,
+                              fontSize: 19,
+                              decoration: TextDecoration.underline,
+                              decorationColor: AppColor.secondary,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
-                      ),
-                      Padding(
-                        padding: EdgeInsets.zero,
-                        child: TextButton(
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    const CreatedHistoryScreen(
-                                  tabindex: 0,
+                        Padding(
+                          padding: EdgeInsets.zero,
+                          child: TextButton(
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const CreatedHistoryScreen(
+                                    tabindex: 0,
+                                  ),
                                 ),
+                              );
+                            },
+                            child: Text(
+                              '全部記錄',
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 13,
                               ),
-                            );
-                          },
-                          child: const Text(
-                            '全部記錄',
+                            ),
                           ),
-                        ),
-                      )
-                    ],
+                        )
+                      ],
+                    ),
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -322,6 +328,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               fontSize: 12,
                             ),
                           ),
+                          badgeContent: '2',
                         ),
                       ),
                       SizedBox(
@@ -423,7 +430,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             ),
             const SizedBox(height: 15),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(8),
@@ -441,31 +448,42 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               ),
               child: Column(
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Accept',
-                        style: TextStyle(
-                          color: AppColor.theme,
-                          fontSize: 17,
-                          decoration: TextDecoration.underline,
-                          decorationColor: AppColor.secondary,
+                  SizedBox(
+                    height: 42,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Accept',
+                          style: TextStyle(
+                            color: AppColor.theme,
+                            fontSize: 19,
+                            decoration: TextDecoration.underline,
+                            decorationColor: AppColor.secondary,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => const AcceptedHistoryScreen(
-                                tabindex: 0,
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const AcceptedHistoryScreen(
+                                  tabindex: 0,
+                                ),
                               ),
+                            );
+                          },
+                          child: Text(
+                            '全部記錄',
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 13,
                             ),
-                          );
-                        },
-                        child: const Text('全部記錄'),
-                      )
-                    ],
+                          ),
+                        )
+                      ],
+                    ),
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,

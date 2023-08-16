@@ -59,7 +59,7 @@ class User {
     dob = userData['dob'];
     email = userData['email'];
     description = userData['des'];
-    avatar = MemoryImage((base64Decode(res.data!['photo'])));
+    avatar = MemoryImage(base64Decode(userData['photo_content']));
   }
 
   @override

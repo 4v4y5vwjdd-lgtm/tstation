@@ -1,8 +1,7 @@
-// ignore_for_file: prefer_const_constructors, prefer_const_literals_to_create_immutables
-
 import 'package:deal/config/definition.dart';
 import 'package:deal/models/user.dart';
 import 'package:deal/screens/user_profile/widgets/created_history_item.dart';
+import 'package:deal/styles/scroll_behavior.dart';
 import 'package:expandable_page_view/expandable_page_view.dart';
 // import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -28,8 +27,6 @@ class _CreatedHistoryScreenState extends State<CreatedHistoryScreen>
   late final PageController _pageController = PageController(
     initialPage: widget.tabindex,
   );
-
-  int page = 1;
   User user = _getIt.get<User>();
 
   @override
@@ -85,7 +82,7 @@ class _CreatedHistoryScreenState extends State<CreatedHistoryScreen>
           children: [
             Container(
               width: MediaQuery.of(context).size.width,
-              height: MediaQuery.of(context).size.height * 0.06,
+              height: 40,
               alignment: Alignment.center,
               color: Colors.grey.shade100,
               child: TabBar(
@@ -142,91 +139,89 @@ class _CreatedHistoryScreenState extends State<CreatedHistoryScreen>
               ),
             ),
             ExpandablePageView(
+              scrollBehavior: DisableScrollGlow(),
+              estimatedPageSize: MediaQuery.of(context).size.height * 0.7,
               controller: _pageController,
               children: [
-                Column(
-                  children: [
-                    CreatedHistoryItem(
-                      image: 'assets/images/example_1.png',
-                      date: '3日前',
-                      title:
-                          'Venenatis lectus magna fringilla urna porttitor rhoncus dolor purus non',
-                      hashtags: '#清潔 #煮飯 #等位 #叫車 #排隊',
-                      location: '藍田',
-                      price: '258.00',
-                      locationLimitation: true,
-                    ),
-                    CreatedHistoryItem(
-                      image: 'assets/images/example_2.jpg',
-                      date: '3日前',
-                      title:
-                          'Feugiat nisl pretium fusce id velit ut tortor pretium viverra',
-                      hashtags: '#禮物 #寫論文 #自製禮物 #心思物品',
-                      location: '全香港',
-                      price: '約4千',
-                      locationLimitation: false,
-                    ),
-                  ],
+                Container(
+                  constraints: BoxConstraints(
+                    minHeight: MediaQuery.of(context).size.height * 0.9 - 42,
+                  ),
+                  child: const Column(
+                    children: [
+                      CreatedHistoryItem(
+                        image: 'assets/images/example_1.png',
+                        date: '3日前',
+                        title:
+                            'Venenatis lectus magna fringilla urna porttitor rhoncus dolor purus non',
+                        hashtags: '#清潔 #煮飯 #等位 #叫車 #排隊',
+                        location: '藍田',
+                        price: '258.00',
+                        locationLimitation: true,
+                      ),
+                      CreatedHistoryItem(
+                        image: 'assets/images/example_2.jpg',
+                        date: '3日前',
+                        title:
+                            'Feugiat nisl pretium fusce id velit ut tortor pretium viverra',
+                        hashtags: '#禮物 #寫論文 #自製禮物 #心思物品',
+                        location: '全香港',
+                        price: '約4千',
+                        locationLimitation: false,
+                      ),
+                    ],
+                  ),
                 ),
-                Column(
-                  children: [
-                    SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.7,
-                      child: Center(
-                        child: Text(
-                          '暫時沒有任何記錄',
-                          style: TextStyle(
-                            color: AppColor.paragraph,
-                          ),
-                        ),
+                Container(
+                  alignment: Alignment.center,
+                  constraints: BoxConstraints(
+                    minHeight: MediaQuery.of(context).size.height * 0.9 - 42,
+                  ),
+                  child: Text(
+                    '暫時沒有任何記錄',
+                    style: TextStyle(
+                      color: AppColor.paragraph,
+                    ),
+                  ),
+                ),
+                Container(
+                  constraints: BoxConstraints(
+                    minHeight: MediaQuery.of(context).size.height * 0.9 - 42,
+                  ),
+                  child: Center(
+                    child: Text(
+                      '暫時沒有任何記錄',
+                      style: TextStyle(
+                        color: AppColor.paragraph,
                       ),
                     ),
-                  ],
+                  ),
                 ),
-                Column(
-                  children: [
-                    SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.7,
-                      child: Center(
-                        child: Text(
-                          '暫時沒有任何記錄',
-                          style: TextStyle(
-                            color: AppColor.paragraph,
-                          ),
-                        ),
+                Container(
+                  constraints: BoxConstraints(
+                    minHeight: MediaQuery.of(context).size.height * 0.9 - 42,
+                  ),
+                  child: Center(
+                    child: Text(
+                      '暫時沒有任何記錄',
+                      style: TextStyle(
+                        color: AppColor.paragraph,
                       ),
                     ),
-                  ],
+                  ),
                 ),
-                Column(
-                  children: [
-                    SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.7,
-                      child: Center(
-                        child: Text(
-                          '暫時沒有任何記錄',
-                          style: TextStyle(
-                            color: AppColor.paragraph,
-                          ),
-                        ),
+                Container(
+                  constraints: BoxConstraints(
+                    minHeight: MediaQuery.of(context).size.height * 0.9 - 42,
+                  ),
+                  child: Center(
+                    child: Text(
+                      '暫時沒有任何記錄',
+                      style: TextStyle(
+                        color: AppColor.paragraph,
                       ),
                     ),
-                  ],
-                ),
-                Column(
-                  children: [
-                    SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.7,
-                      child: Center(
-                        child: Text(
-                          '暫時沒有任何記錄',
-                          style: TextStyle(
-                            color: AppColor.paragraph,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ],
             ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:deal/styles/scroll_behavior.dart';
 import 'package:flutter/services.dart';
 
 import 'package:deal/utils/permission.dart';
@@ -24,17 +25,6 @@ import 'phone_number_change_screen.dart';
 import 'pwd_change_screen.dart';
 
 GetIt _getIt = GetIt.instance;
-
-class DisableScrollGlow extends ScrollBehavior {
-  @override
-  Widget buildOverscrollIndicator(
-    BuildContext context,
-    Widget child,
-    ScrollableDetails details,
-  ) {
-    return child;
-  }
-}
 
 class InfoEditScreen extends StatefulWidget {
   const InfoEditScreen({super.key});
@@ -62,6 +52,9 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
     final tempDir = await getTemporaryDirectory();
     final tempPath = '${tempDir.path}/temp_image';
     final tempFile = File(tempPath);
+    if (await tempFile.exists()) {
+      await tempFile.delete();
+    }
     Uint8List? bodyBytes = image?.bytes;
     File file = await tempFile.writeAsBytes(
       await FlutterImageCompress.compressWithList(
@@ -86,7 +79,6 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                 _image = imageFiles![0];
                 state.didChange(_image);
               });
-              print('image: selecting $_image');
             });
           },
           count: 1,
@@ -100,6 +92,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
   void initState() {
     // Initial value for form fields
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      user.fetchUserData();
       _usernameController.text = user.username;
       _lastnameController.text = user.lastname ?? '';
       _firstnameController.text = user.firstname ?? '';
@@ -108,7 +101,6 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
       _emailController.text = user.email ?? '';
       _descriptionController.text = user.description ?? '';
       _image = await convertImageToFile(user.avatar);
-      print('image: init $_image');
 
       setState(() {});
     });
@@ -545,7 +537,6 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           return;
                         }
                         _imageUpload = base64Encode(_image!.readAsBytesSync());
-                        print('image: selected $_image');
 
                         var res = await Api().post(
                           path: '/api/user/update',

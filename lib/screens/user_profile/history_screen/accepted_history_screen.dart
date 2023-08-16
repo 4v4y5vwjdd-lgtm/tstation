@@ -2,6 +2,7 @@
 
 import 'package:deal/config/definition.dart';
 import 'package:deal/models/user.dart';
+import 'package:deal/styles/scroll_behavior.dart';
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -140,82 +141,71 @@ class _AcceptedHistoryScreenState extends State<AcceptedHistoryScreen>
               ),
             ),
             ExpandablePageView(
+              scrollBehavior: DisableScrollGlow(),
               controller: _pageController,
               children: [
-                Column(
-                  children: [
-                    SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.7,
-                      child: Center(
-                        child: Text(
-                          '暫時沒有任何記錄',
-                          style: TextStyle(
-                            color: AppColor.paragraph,
-                          ),
-                        ),
-                      ),
+                Container(
+                  alignment: Alignment.center,
+                  constraints: BoxConstraints(
+                    minHeight: MediaQuery.of(context).size.height * 0.9 - 42,
+                  ),
+                  child: Text(
+                    '暫時沒有任何記錄',
+                    style: TextStyle(
+                      color: AppColor.paragraph,
                     ),
-                  ],
+                  ),
                 ),
-                Column(
-                  children: [
-                    SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.7,
-                      child: Center(
-                        child: Text(
-                          '暫時沒有任何記錄',
-                          style: TextStyle(
-                            color: AppColor.paragraph,
-                          ),
-                        ),
-                      ),
+                Container(
+                  alignment: Alignment.center,
+                  constraints: BoxConstraints(
+                    minHeight: MediaQuery.of(context).size.height * 0.9 - 42,
+                  ),
+                  child: Text(
+                    '暫時沒有任何記錄',
+                    style: TextStyle(
+                      color: AppColor.paragraph,
                     ),
-                  ],
+                  ),
                 ),
-                Column(
-                  children: [
-                    SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.7,
-                      child: Center(
-                        child: Text(
-                          '暫時沒有任何記錄',
-                          style: TextStyle(
-                            color: AppColor.paragraph,
-                          ),
-                        ),
+                Container(
+                  constraints: BoxConstraints(
+                    minHeight: MediaQuery.of(context).size.height * 0.9 - 42,
+                  ),
+                  child: Center(
+                    child: Text(
+                      '暫時沒有任何記錄',
+                      style: TextStyle(
+                        color: AppColor.paragraph,
                       ),
                     ),
-                  ],
+                  ),
                 ),
-                Column(
-                  children: [
-                    SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.7,
-                      child: Center(
-                        child: Text(
-                          '暫時沒有任何記錄',
-                          style: TextStyle(
-                            color: AppColor.paragraph,
-                          ),
-                        ),
+                Container(
+                  constraints: BoxConstraints(
+                    minHeight: MediaQuery.of(context).size.height * 0.9 - 42,
+                  ),
+                  child: Center(
+                    child: Text(
+                      '暫時沒有任何記錄',
+                      style: TextStyle(
+                        color: AppColor.paragraph,
                       ),
                     ),
-                  ],
+                  ),
                 ),
-                Column(
-                  children: [
-                    SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.7,
-                      child: Center(
-                        child: Text(
-                          '暫時沒有任何記錄',
-                          style: TextStyle(
-                            color: AppColor.paragraph,
-                          ),
-                        ),
+                Container(
+                  constraints: BoxConstraints(
+                    minHeight: MediaQuery.of(context).size.height * 0.9 - 42,
+                  ),
+                  child: Center(
+                    child: Text(
+                      '暫時沒有任何記錄',
+                      style: TextStyle(
+                        color: AppColor.paragraph,
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ],
             ),

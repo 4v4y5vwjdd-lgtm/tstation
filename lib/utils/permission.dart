@@ -13,7 +13,7 @@ Future<PermissionStatus> requestStoragePerm({required bool openSetting}) async {
     openAppSettings();
   }
 
-  return statuses[Permission.photos]!;
+  return statuses[Permission.manageExternalStorage]!;
 }
 
 Future<PermissionStatus> requestLocationPerm(

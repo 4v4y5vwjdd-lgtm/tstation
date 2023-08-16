@@ -1,5 +1,4 @@
 import 'package:deal/config/definition.dart';
-import 'package:deal/screens/user_profile/info_edit/history_screen/history_item_edit.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
@@ -36,21 +35,15 @@ class _CreatedHistoryItemState extends State<CreatedHistoryItem> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        // Navigator.of(context).push(
-        //   MaterialPageRoute(
-        //     builder: (context) => const HistoryItemEditScreen(),
-        //   ),
-        // );
-      },
+      onTap: () {},
       child: Column(
         children: [
           Row(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
                 child: SizedBox(
-                  height: MediaQuery.of(context).size.height * 0.2,
+                  height: MediaQuery.of(context).size.height * 0.22,
                   child: Row(
                     children: [
                       Column(
