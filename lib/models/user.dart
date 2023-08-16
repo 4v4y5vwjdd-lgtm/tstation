@@ -61,7 +61,8 @@ class User {
       email = userData['email'];
       description = userData['des'];
       avatar = res.data!['photo'];
-    } catch (e) {
+    } catch (e, s) {
+      print(s);
       _logger.e('Unexpected error occurs during user data fetching', error: e);
     }
   }

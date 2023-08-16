@@ -8,13 +8,15 @@ class SortingOptionButton extends StatefulWidget {
   const SortingOptionButton({
     super.key,
     required this.text,
-    this.onChanged,
     this.initialValue = SortingOrder.none,
+    this.value,
+    this.onChanged,
   });
 
   final String text;
-  final void Function(SortingOrder val)? onChanged;
   final SortingOrder initialValue;
+  final SortingOrder? value;
+  final void Function(SortingOrder val)? onChanged;
 
   @override
   State<SortingOptionButton> createState() => _SortingOptionButtonState();
@@ -46,6 +48,8 @@ class _SortingOptionButtonState extends State<SortingOptionButton> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.value != null) _order = widget.value!;
+
     return OutlinedButton(
       onPressed: () {
         setState(() {

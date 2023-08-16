@@ -31,6 +31,7 @@ dependencies:
   connectivity_plus: ^4.0.1
   cupertino_icons: ^1.0.2
   email_validator: ^2.1.17
+  expandable_page_view: ^1.0.17
   flow_builder: ^0.0.9
   flutter:
     sdk: flutter
@@ -52,11 +53,10 @@ dependencies:
   intl_phone_field: ^3.1.0
   loader_overlay: ^2.2.0
   logger: ^2.0.1
-  permission_handler: ^10.4.3
   path_provider: ^2.0.15
+  permission_handler: ^10.4.3
   requests: ^4.7.0
   url_launcher: ^6.1.10
-  expandable_page_view: ^1.0.17
 
 dev_dependencies:
   # The "flutter_lints" package below contains a set of recommended lints to
