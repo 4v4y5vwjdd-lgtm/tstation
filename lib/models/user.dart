@@ -28,7 +28,7 @@ class User {
   String dob = '1980-01-01';
   String? email;
   String? description;
-  ImageProvider? avatar;
+  MemoryImage? avatar;
 
   String? _token;
   late bool _loggedIn;
@@ -59,7 +59,7 @@ class User {
     dob = userData['dob'];
     email = userData['email'];
     description = userData['des'];
-    avatar = Image.memory(base64Decode(res.data!['photo'])).image;
+    avatar = MemoryImage((base64Decode(res.data!['photo'])));
   }
 
   @override

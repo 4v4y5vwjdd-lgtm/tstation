@@ -1,12 +1,16 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/services.dart';
 
 import 'package:deal/utils/permission.dart';
 import 'package:deal/widgets/image_source_dialog.dart';
 import 'package:flutter/material.dart';
 
 import 'package:email_validator/email_validator.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:get_it/get_it.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../../config/definition.dart';
@@ -14,8 +18,8 @@ import '../../../enums/user_title.dart';
 import '../../../models/user.dart';
 import '../../../services/api.dart';
 import '../../../utils/toast.dart' as toast;
-import '../../../widgets/navigation.dart';
 
+import '../../../widgets/navigation.dart';
 import 'phone_number_change_screen.dart';
 import 'pwd_change_screen.dart';
 
@@ -48,12 +52,24 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
 
-  late User _user;
   String _selectedDate = '';
-  ImageProvider? _image;
+  File? _image;
   String? _imageUpload;
   bool _isMale = false;
   bool onDesExeption = false;
+
+  Future<File> convertImageToFile(MemoryImage? image) async {
+    final tempDir = await getTemporaryDirectory();
+    final tempPath = '${tempDir.path}/temp_image';
+    final tempFile = File(tempPath);
+    Uint8List? bodyBytes = image?.bytes;
+    File file = await tempFile.writeAsBytes(
+      await FlutterImageCompress.compressWithList(
+        bodyBytes!,
+      ),
+    );
+    return file;
+  }
 
   void _selectPhoto(FormFieldState<File> state) {
     showDialog<String>(
@@ -67,9 +83,10 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
 
             images.then((imageFiles) {
               setState(() {
-                // _image = imageFiles![0];
-                // state.didChange(_image);
+                _image = imageFiles![0];
+                state.didChange(_image);
               });
+              print('image: selecting $_image');
             });
           },
           count: 1,
@@ -78,10 +95,9 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
     );
   }
 
+  User user = _getIt.get<User>();
   @override
   void initState() {
-    User user = _getIt.get<User>();
-
     // Initial value for form fields
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       _usernameController.text = user.username;
@@ -91,7 +107,10 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
       _dateController.text = user.dob;
       _emailController.text = user.email ?? '';
       _descriptionController.text = user.description ?? '';
-      _image = _user.avatar;
+      _image = await convertImageToFile(user.avatar);
+      print('image: init $_image');
+
+      setState(() {});
     });
 
     super.initState();
@@ -169,10 +188,10 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                   CircleAvatar(
                                     radius: MediaQuery.of(context).size.width *
                                         0.15,
-                                    backgroundImage: _image ??
-                                        const AssetImage(
-                                          'assets/images/user_profile.jpg',
-                                        ), // Cast for mismatch error
+                                    backgroundImage: _image == null
+                                        ? const AssetImage(
+                                            'assets/images/grey_bg.jpg')
+                                        : FileImage(_image!) as ImageProvider,
                                   ),
                                   Padding(
                                     padding:
@@ -205,14 +224,6 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                 }
                               }
                               _selectPhoto(state);
-                              // if (_image!.existsSync()) {
-                              //   List<int> fileBytes = _image!.readAsBytesSync();
-                              //   setState(() {
-                              //     _imageUpload = base64Encode(fileBytes);
-                              //   });
-                              // } else {
-                              //   toast.alert('File does not exists.');
-                              // }
                             },
                           );
                         },
@@ -533,6 +544,9 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                             onDesExeption) {
                           return;
                         }
+                        _imageUpload = base64Encode(_image!.readAsBytesSync());
+                        print('image: selected $_image');
+
                         var res = await Api().post(
                           path: '/api/user/update',
                           payload: {
@@ -552,7 +566,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           toast.alert('發生錯誤');
                         } else {
                           toast.success('用戶資料已更新');
-                          await _user.fetchUserData();
+                          await user.fetchUserData();
                           if (context.mounted) {
                             Navigator.of(context).pushAndRemoveUntil(
                               MaterialPageRoute(
