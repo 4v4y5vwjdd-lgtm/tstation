@@ -50,7 +50,7 @@ class RightSlideMenu extends StatelessWidget {
             _getIt<User>().isLoggedIn
                 ? ListTile(
                     leading: const Icon(Icons.exit_to_app),
-                    title: Text('Logout'),
+                    title: const Text('登出'),
                     onTap: () {
                       _getIt.get<User>().logout();
                       Scaffold.of(context).closeEndDrawer();

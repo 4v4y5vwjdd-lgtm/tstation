@@ -1,4 +1,5 @@
 import 'package:deal/config/definition.dart';
+import 'package:deal/enums/order_status.dart';
 import 'package:deal/models/user.dart';
 import 'package:deal/screens/user_profile/widgets/created_history_item.dart';
 import 'package:deal/styles/scroll_behavior.dart';
@@ -6,6 +7,9 @@ import 'package:expandable_page_view/expandable_page_view.dart';
 // import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:get_time_ago/get_time_ago.dart';
+
+import '../../../models/order.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -28,7 +32,14 @@ class _CreatedHistoryScreenState extends State<CreatedHistoryScreen>
     initialPage: widget.tabindex,
   );
   User user = _getIt.get<User>();
+  List<Order> _deals = [];
   int _currentPage = 0;
+
+  Future<void> refresh() async {
+    _deals = await Order.getDealHistory(OrderStatus.post);
+    setState(() {});
+  }
+
   @override
   void initState() {
     _tabController.addListener(() {
@@ -49,6 +60,11 @@ class _CreatedHistoryScreenState extends State<CreatedHistoryScreen>
           curve: Curves.ease,
         );
       }
+    });
+    GetTimeAgo.setDefaultLocale('zh_tr');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      _deals = await Order.getDealHistory(OrderStatus.post);
+      setState(() {});
     });
     super.initState();
   }
@@ -86,6 +102,16 @@ class _CreatedHistoryScreenState extends State<CreatedHistoryScreen>
               alignment: Alignment.center,
               color: Colors.grey.shade100,
               child: TabBar(
+                onTap: (value) {
+                  setState(() {
+                    _currentPage = value;
+                    _pageController.animateToPage(
+                      _currentPage,
+                      duration: const Duration(milliseconds: 100),
+                      curve: Curves.ease,
+                    );
+                  });
+                },
                 controller: _tabController,
                 isScrollable: true,
                 indicatorColor: AppColor.secondary,
@@ -140,6 +166,7 @@ class _CreatedHistoryScreenState extends State<CreatedHistoryScreen>
             ),
             ExpandablePageView(
               onPageChanged: (value) {
+                // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
                 setState(() {
                   _currentPage = value.round();
                 });
@@ -148,39 +175,32 @@ class _CreatedHistoryScreenState extends State<CreatedHistoryScreen>
               estimatedPageSize: MediaQuery.of(context).size.height * 0.7,
               controller: _pageController,
               children: [
-                Container(
-                  constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 42,
-                  ),
-                  child: const Column(
-                    children: [
-                      CreatedHistoryItem(
-                        image: 'assets/images/example_1.png',
-                        date: '3日前',
-                        title:
-                            'Venenatis lectus magna fringilla urna porttitor rhoncus dolor purus non',
-                        hashtags: '#清潔 #煮飯 #等位 #叫車 #排隊',
-                        location: '藍田',
-                        price: '258.00',
-                        locationLimitation: true,
-                      ),
-                      CreatedHistoryItem(
-                        image: 'assets/images/example_2.jpg',
-                        date: '3日前',
-                        title:
-                            'Feugiat nisl pretium fusce id velit ut tortor pretium viverra',
-                        hashtags: '#禮物 #寫論文 #自製禮物 #心思物品',
-                        location: '全香港',
-                        price: '約4千',
-                        locationLimitation: false,
-                      ),
-                    ],
+                RefreshIndicator(
+                  onRefresh: refresh,
+                  child: SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.9 - 40,
+                    width: MediaQuery.of(context).size.width,
+                    child: ListView.builder(
+                      itemCount: _deals.length,
+                      itemBuilder: (context, index) {
+                        return CreatedHistoryItem(
+                          image: _deals[index].thumbUrl.toString(),
+                          time: GetTimeAgo.parse(_deals[index].createTime),
+                          title: _deals[index].title,
+                          categories: '',
+                          location: '藍田',
+                          price: _deals[index].price,
+                          locationLimitation: true,
+                          ownerUsername: _deals[index].ownerUsername,
+                        );
+                      },
+                    ),
                   ),
                 ),
                 Container(
                   alignment: Alignment.center,
                   constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 42,
+                    minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
                   ),
                   child: Text(
                     '暫時沒有任何記錄',
@@ -191,7 +211,7 @@ class _CreatedHistoryScreenState extends State<CreatedHistoryScreen>
                 ),
                 Container(
                   constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 42,
+                    minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
                   ),
                   child: Center(
                     child: Text(
@@ -204,7 +224,7 @@ class _CreatedHistoryScreenState extends State<CreatedHistoryScreen>
                 ),
                 Container(
                   constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 42,
+                    minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
                   ),
                   child: Center(
                     child: Text(
@@ -217,7 +237,7 @@ class _CreatedHistoryScreenState extends State<CreatedHistoryScreen>
                 ),
                 Container(
                   constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 42,
+                    minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
                   ),
                   child: Center(
                     child: Text(

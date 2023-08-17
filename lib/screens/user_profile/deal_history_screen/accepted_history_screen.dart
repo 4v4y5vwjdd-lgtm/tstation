@@ -27,16 +27,15 @@ class _AcceptedHistoryScreenState extends State<AcceptedHistoryScreen>
   late final PageController _pageController = PageController(
     initialPage: widget.tabindex,
   );
-
-  int page = 1;
+  int _currentPage = 0;
   User user = _getIt.get<User>();
 
   @override
   void initState() {
     _tabController.addListener(() {
-      if (_tabController.index != _pageController.page?.toInt()) {
+      if (_tabController.index != _currentPage) {
         _pageController.animateToPage(
-          _tabController.index,
+          _currentPage,
           duration: const Duration(milliseconds: 100),
           curve: Curves.ease,
         );
@@ -44,9 +43,9 @@ class _AcceptedHistoryScreenState extends State<AcceptedHistoryScreen>
     });
 
     _pageController.addListener(() {
-      if (_tabController.index != _pageController.page?.toInt()) {
+      if (_tabController.index != _currentPage) {
         _tabController.animateTo(
-          _pageController.page?.toInt() ?? 0,
+          _currentPage,
           duration: const Duration(milliseconds: 100),
           curve: Curves.ease,
         );
@@ -84,13 +83,23 @@ class _AcceptedHistoryScreenState extends State<AcceptedHistoryScreen>
           children: [
             Container(
               width: MediaQuery.of(context).size.width,
-              height: MediaQuery.of(context).size.height * 0.06,
+              height: 40,
               alignment: Alignment.center,
               color: Colors.grey.shade100,
               child: TabBar(
                 controller: _tabController,
                 isScrollable: true,
                 indicatorColor: AppColor.secondary,
+                onTap: (value) {
+                  setState(() {
+                    _currentPage = value;
+                    _pageController.animateToPage(
+                      _currentPage,
+                      duration: const Duration(milliseconds: 100),
+                      curve: Curves.ease,
+                    );
+                  });
+                },
                 tabs: [
                   Tab(
                     child: Text(
@@ -141,13 +150,18 @@ class _AcceptedHistoryScreenState extends State<AcceptedHistoryScreen>
               ),
             ),
             ExpandablePageView(
+              onPageChanged: (value) {
+                setState(() {
+                  _currentPage = value.round();
+                });
+              },
               scrollBehavior: DisableScrollGlow(),
               controller: _pageController,
               children: [
                 Container(
                   alignment: Alignment.center,
                   constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 42,
+                    minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
                   ),
                   child: Text(
                     '暫時沒有任何記錄',
@@ -159,7 +173,7 @@ class _AcceptedHistoryScreenState extends State<AcceptedHistoryScreen>
                 Container(
                   alignment: Alignment.center,
                   constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 42,
+                    minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
                   ),
                   child: Text(
                     '暫時沒有任何記錄',
@@ -170,7 +184,7 @@ class _AcceptedHistoryScreenState extends State<AcceptedHistoryScreen>
                 ),
                 Container(
                   constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 42,
+                    minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
                   ),
                   child: Center(
                     child: Text(
@@ -183,7 +197,7 @@ class _AcceptedHistoryScreenState extends State<AcceptedHistoryScreen>
                 ),
                 Container(
                   constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 42,
+                    minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
                   ),
                   child: Center(
                     child: Text(
@@ -196,7 +210,7 @@ class _AcceptedHistoryScreenState extends State<AcceptedHistoryScreen>
                 ),
                 Container(
                   constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 42,
+                    minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
                   ),
                   child: Center(
                     child: Text(

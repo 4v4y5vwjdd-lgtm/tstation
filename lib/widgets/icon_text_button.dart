@@ -27,7 +27,7 @@ class IconTextButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return badges.Badge(
-      showBadge: badgeContent != null,
+      showBadge: badgeContent != null && badgeContent != '0',
       badgeStyle: const badges.BadgeStyle(
         badgeColor: AppColor.secondary,
         padding: EdgeInsets.all(6.5),
@@ -43,8 +43,10 @@ class IconTextButton extends StatelessWidget {
         ),
       ),
       child: TextButton(
-        style: TextButton.styleFrom(
-          padding: const EdgeInsets.all(3),
+        style: ButtonStyle(
+          padding: MaterialStateProperty.all(const EdgeInsets.all(3)),
+          // Disable splash
+          overlayColor: MaterialStateProperty.all(Colors.transparent),
         ),
         onPressed: onPress,
         child: Column(

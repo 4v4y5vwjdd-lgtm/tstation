@@ -60,6 +60,7 @@ dependencies:
   image: ^4.0.17
   badges: ^3.1.1
   mime: ^1.0.4
+  get_time_ago: ^1.2.5
 
 dev_dependencies:
   # The "flutter_lints" package below contains a set of recommended lints to

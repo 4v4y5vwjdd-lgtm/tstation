@@ -1,8 +1,10 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:deal/screens/user_profile/history_screen/accepted_history_screen.dart';
-import 'package:deal/screens/user_profile/history_screen/created_history_screen.dart';
+import 'package:deal/enums/order_status.dart';
+import 'package:deal/models/order.dart';
+import 'package:deal/screens/user_profile/deal_history_screen/accepted_history_screen.dart';
+import 'package:deal/screens/user_profile/deal_history_screen/created_history_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
@@ -28,8 +30,9 @@ class UserProfileScreen extends StatefulWidget {
 class _UserProfileScreenState extends State<UserProfileScreen> {
   late final InfoPopupController _controller;
   final User _user = _getIt.get<User>();
+  List<Order> _deals = [];
 
-  // For avatar image upload display
+  // For avatar edit display
   Future<File> convertImageToTempFile(
       MemoryImage? image, String? fileName) async {
     final tempDir = await getTemporaryDirectory();
@@ -47,6 +50,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _user.fetchUserData();
+      _deals = await Order.getDealHistory(OrderStatus.post);
+      setState(() {});
     });
     super.initState();
   }
@@ -63,20 +68,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               children: [
                 SizedBox(
                   width: MediaQuery.of(context).size.width * 0.28,
-                  child: FutureBuilder(
-                    future: _user.fetchUserData(),
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Center(
-                          child: CircularProgressIndicator(),
-                        );
-                      } else {
-                        return CircleAvatar(
-                          radius: 50.0,
-                          backgroundImage: _user.avatar,
-                        );
-                      }
-                    },
+                  child: CircleAvatar(
+                    radius: 50.0,
+                    backgroundImage: _user.avatar,
                   ),
                 ),
                 Container(
@@ -237,7 +231,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   child: ElevatedButton.icon(
                     onPressed: () async {
                       // Fetch data for initial values
-                      await _user.fetchUserData();
                       var image = await convertImageToTempFile(
                         _user.avatar,
                         _user.avatarFileName,
@@ -306,15 +299,23 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         Padding(
                           padding: EdgeInsets.zero,
                           child: TextButton(
+                            // Disable splash
+                            style: ButtonStyle(
+                              overlayColor: MaterialStateProperty.all(
+                                Colors.transparent,
+                              ),
+                            ),
                             onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      const CreatedHistoryScreen(
-                                    tabindex: 0,
+                              if (context.mounted) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        const CreatedHistoryScreen(
+                                      tabindex: 0,
+                                    ),
                                   ),
-                                ),
-                              );
+                                );
+                              }
                             },
                             child: Text(
                               '全部記錄',
@@ -352,7 +353,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               fontSize: 12,
                             ),
                           ),
-                          badgeContent: '2',
+                          badgeContent: _deals.length.toString(),
                         ),
                       ),
                       SizedBox(

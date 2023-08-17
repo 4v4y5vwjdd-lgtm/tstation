@@ -65,7 +65,8 @@ class User {
       email = userData['email'];
       description = userData['des'];
       avatarFileName = userData['photo'];
-      avatar = MemoryImage(base64Decode(userData['photo_content']));
+      // Avoid circle avatar null display bug when decoding
+      avatar ??= MemoryImage(base64Decode(userData['photo_content']));
     } catch (e, s) {
       print(s);
       _logger.e('Unexpected error occurs during user data fetching', error: e);
