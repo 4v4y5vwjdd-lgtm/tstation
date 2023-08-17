@@ -33,6 +33,7 @@ class User {
   String? email;
   String? description;
   MemoryImage? avatar;
+  String? avatarFileName;
 
   String? _token;
   late bool _loggedIn;
@@ -63,6 +64,7 @@ class User {
       dob = userData['dob'];
       email = userData['email'];
       description = userData['des'];
+      avatarFileName = userData['photo'];
       avatar = MemoryImage(base64Decode(userData['photo_content']));
     } catch (e, s) {
       print(s);

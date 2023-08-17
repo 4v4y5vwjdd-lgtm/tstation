@@ -1,9 +1,13 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:deal/screens/user_profile/history_screen/accepted_history_screen.dart';
 import 'package:deal/screens/user_profile/history_screen/created_history_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:info_popup/info_popup.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../../models/user.dart';
 import '../../config/definition.dart';
@@ -24,6 +28,20 @@ class UserProfileScreen extends StatefulWidget {
 class _UserProfileScreenState extends State<UserProfileScreen> {
   late final InfoPopupController _controller;
   final User _user = _getIt.get<User>();
+
+  // For avatar image upload display
+  Future<File> convertImageToTempFile(
+      MemoryImage? image, String? fileName) async {
+    final tempDir = await getTemporaryDirectory();
+    final tempPath = '${tempDir.path}/$fileName';
+    if (!File(tempPath).existsSync()) {
+      File tempFile = await File(tempPath).create();
+      Uint8List? bodyBytes = image?.bytes;
+      tempFile.writeAsBytesSync(bodyBytes!);
+      return tempFile;
+    }
+    return File(tempPath);
+  }
 
   @override
   void initState() {
@@ -220,11 +238,17 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     onPressed: () async {
                       // Fetch data for initial values
                       await _user.fetchUserData();
+                      var image = await convertImageToTempFile(
+                        _user.avatar,
+                        _user.avatarFileName,
+                      );
                       if (context.mounted) {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const InfoEditScreen(),
+                            builder: (context) => InfoEditScreen(
+                              passedInAvatar: image,
+                            ),
                           ),
                         );
                       }

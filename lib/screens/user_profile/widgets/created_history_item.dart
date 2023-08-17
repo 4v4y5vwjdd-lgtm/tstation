@@ -43,7 +43,7 @@ class _CreatedHistoryItemState extends State<CreatedHistoryItem> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
                 child: SizedBox(
-                  height: MediaQuery.of(context).size.height * 0.22,
+                  height: 150,
                   child: Row(
                     children: [
                       Column(

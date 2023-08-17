@@ -2,16 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:deal/styles/scroll_behavior.dart';
-import 'package:flutter/services.dart';
 
 import 'package:deal/utils/permission.dart';
 import 'package:deal/widgets/image_source_dialog.dart';
 import 'package:flutter/material.dart';
 
 import 'package:email_validator/email_validator.dart';
-import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:get_it/get_it.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../../config/definition.dart';
@@ -27,7 +24,11 @@ import 'pwd_change_screen.dart';
 GetIt _getIt = GetIt.instance;
 
 class InfoEditScreen extends StatefulWidget {
-  const InfoEditScreen({super.key});
+  const InfoEditScreen({
+    super.key,
+    required this.passedInAvatar,
+  });
+  final File passedInAvatar;
 
   @override
   State<InfoEditScreen> createState() => _InfoEditScreenState();
@@ -47,22 +48,6 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
   String? _imageUpload;
   bool _isMale = false;
   bool onDesExeption = false;
-
-  Future<File> convertImageToFile(MemoryImage? image) async {
-    final tempDir = await getTemporaryDirectory();
-    final tempPath = '${tempDir.path}/temp_image';
-    final tempFile = File(tempPath);
-    if (await tempFile.exists()) {
-      await tempFile.delete();
-    }
-    Uint8List? bodyBytes = image?.bytes;
-    File file = await tempFile.writeAsBytes(
-      await FlutterImageCompress.compressWithList(
-        bodyBytes!,
-      ),
-    );
-    return file;
-  }
 
   void _selectPhoto(FormFieldState<File> state) {
     showDialog<String>(
@@ -92,7 +77,6 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
   void initState() {
     // Initial value for form fields
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      user.fetchUserData();
       _usernameController.text = user.username;
       _lastnameController.text = user.lastname ?? '';
       _firstnameController.text = user.firstname ?? '';
@@ -100,10 +84,9 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
       _dateController.text = user.dob;
       _emailController.text = user.email ?? '';
       _descriptionController.text = user.description ?? '';
-      _image = await convertImageToFile(user.avatar);
-
       setState(() {});
     });
+    _image = widget.passedInAvatar;
 
     super.initState();
   }
@@ -180,10 +163,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                   CircleAvatar(
                                     radius: MediaQuery.of(context).size.width *
                                         0.15,
-                                    backgroundImage: _image == null
-                                        ? const AssetImage(
-                                            'assets/images/grey_bg.jpg')
-                                        : FileImage(_image!) as ImageProvider,
+                                    backgroundImage: FileImage(_image!),
                                   ),
                                   Padding(
                                     padding:
