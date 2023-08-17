@@ -1,6 +1,5 @@
 import '../../../enums/category_type.dart';
 import '../../../models/category.dart';
-import '../../../models/subcategory.dart';
 import '../../../models/translation.dart';
 
 class CategoryOption {
@@ -10,13 +9,13 @@ class CategoryOption {
   late final Translation name;
   late final CategoryType type;
 
-  CategoryOption.fromCategory(Category category) {
+  CategoryOption.fromCategory(MainCategory category) {
     id = category.id;
     name = category.name;
     type = CategoryType.mainCategory;
   }
 
-  CategoryOption.fromSubcategory(Subcategory subcategory) {
+  CategoryOption.fromSubcategory(SubCategory subcategory) {
     id = subcategory.id;
     name = subcategory.name;
     type = CategoryType.subCategory;

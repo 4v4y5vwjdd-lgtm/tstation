@@ -1,10 +1,14 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
 
 import '../enums/user_title.dart';
 import '../services/api.dart';
 import '../services/local_storage.dart';
+
+final Logger _logger = GetIt.instance.get<Logger>();
 
 class User {
   User({String? token, required this.lstorage}) {
@@ -37,9 +41,7 @@ class User {
   void login({required String token, bool remember = true}) {
     _token = token;
     _loggedIn = true;
-    if (remember) {
-      lstorage.write(key: 'userToken', value: token);
-    }
+    if (remember) lstorage.write(key: 'userToken', value: token);
   }
 
   void logout() {
@@ -49,21 +51,27 @@ class User {
   }
 
   Future<void> fetchUserData() async {
-    var res = await Api().get(path: '/api/user');
-    Map<String, dynamic> userData = res.data!['user'];
+    try {
+      var res = await Api().get(path: '/api/user');
+      if (res.details.status == 401) return; // unauthenticated
 
-    username = userData['username'];
-    lastname = userData['lastname'];
-    firstname = userData['firstname'];
-    title = UserTitle.fromId(userData['title_id']);
-    dob = userData['dob'];
-    email = userData['email'];
-    description = userData['des'];
-    avatar = MemoryImage(base64Decode(userData['photo_content']));
+      Map<String, dynamic> userData = res.data!['user'];
+      username = userData['username'];
+      lastname = userData['lastname'];
+      firstname = userData['firstname'];
+      title = UserTitle.fromId(userData['title_id']);
+      dob = userData['dob'];
+      email = userData['email'];
+      description = userData['des'];
+      avatar = MemoryImage(base64Decode(userData['photo_content']));
+    } catch (e, s) {
+      print(s);
+      _logger.e('Unexpected error occurs during user data fetching', error: e);
+    }
   }
 
   @override
   String toString() {
-    return '$runtimeType (token: $token, isLoggedIn: $isLoggedIn)';
+    return '$runtimeType (token: $token, isLoggedIn: $isLoggedIn, username: $username)';
   }
 }
