@@ -28,13 +28,13 @@ class _CreatedHistoryScreenState extends State<CreatedHistoryScreen>
     initialPage: widget.tabindex,
   );
   User user = _getIt.get<User>();
-
+  int _currentPage = 0;
   @override
   void initState() {
     _tabController.addListener(() {
-      if (_tabController.index != _pageController.page?.toInt()) {
+      if (_tabController.index != _currentPage) {
         _pageController.animateToPage(
-          _tabController.index,
+          _currentPage,
           duration: const Duration(milliseconds: 100),
           curve: Curves.ease,
         );
@@ -42,9 +42,9 @@ class _CreatedHistoryScreenState extends State<CreatedHistoryScreen>
     });
 
     _pageController.addListener(() {
-      if (_tabController.index != _pageController.page?.toInt()) {
+      if (_tabController.index != _currentPage) {
         _tabController.animateTo(
-          _pageController.page?.toInt() ?? 0,
+          _currentPage,
           duration: const Duration(milliseconds: 100),
           curve: Curves.ease,
         );
@@ -139,6 +139,11 @@ class _CreatedHistoryScreenState extends State<CreatedHistoryScreen>
               ),
             ),
             ExpandablePageView(
+              onPageChanged: (value) {
+                setState(() {
+                  _currentPage = value.round();
+                });
+              },
               scrollBehavior: DisableScrollGlow(),
               estimatedPageSize: MediaQuery.of(context).size.height * 0.7,
               controller: _pageController,

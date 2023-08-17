@@ -32,10 +32,14 @@ class IconTextButton extends StatelessWidget {
         badgeColor: AppColor.secondary,
         padding: EdgeInsets.all(6.5),
       ),
+      badgeAnimation: const badges.BadgeAnimation.fade(
+        animationDuration: Duration(seconds: 0),
+      ),
       badgeContent: Text(
         badgeContent ?? '',
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
+          color: AppColor.paragraph,
         ),
       ),
       child: TextButton(
