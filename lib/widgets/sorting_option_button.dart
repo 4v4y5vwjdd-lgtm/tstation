@@ -4,29 +4,20 @@ import 'package:deal/enums/sorting_order.dart';
 
 import '../config/definition.dart';
 
-class SortingOptionButton extends StatefulWidget {
+class SortingOptionButton extends StatelessWidget {
   const SortingOptionButton({
     super.key,
     required this.text,
-    this.initialValue = SortingOrder.none,
-    this.value,
-    this.onChanged,
+    this.value = SortingOrder.none,
+    this.onPressed,
   });
 
   final String text;
-  final SortingOrder initialValue;
-  final SortingOrder? value;
-  final void Function(SortingOrder val)? onChanged;
-
-  @override
-  State<SortingOptionButton> createState() => _SortingOptionButtonState();
-}
-
-class _SortingOptionButtonState extends State<SortingOptionButton> {
-  late SortingOrder _order;
+  final SortingOrder value;
+  final void Function(SortingOrder val)? onPressed;
 
   Icon? _getIcon() {
-    switch (_order) {
+    switch (value) {
       case SortingOrder.none:
         return null;
       case SortingOrder.ascending:
@@ -37,26 +28,15 @@ class _SortingOptionButtonState extends State<SortingOptionButton> {
   }
 
   bool _isOrdringNone() {
-    return _order == SortingOrder.none;
-  }
-
-  @override
-  void initState() {
-    _order = widget.initialValue;
-    super.initState();
+    return value == SortingOrder.none;
   }
 
   @override
   Widget build(BuildContext context) {
-    if (widget.value != null) _order = widget.value!;
-
     return OutlinedButton(
       onPressed: () {
-        setState(() {
-          _order = SortingOrder
-              .values[(SortingOrder.values.indexOf(_order) + 1) % 3];
-        });
-        widget.onChanged?.call(_order);
+        onPressed?.call(
+            SortingOrder.values[(SortingOrder.values.indexOf(value) + 1) % 3]);
       },
       style: ButtonStyle(
           side: const MaterialStatePropertyAll(
@@ -75,7 +55,7 @@ class _SortingOptionButtonState extends State<SortingOptionButton> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(widget.text),
+          Text(text),
           if (!_isOrdringNone()) _getIcon()!,
         ],
       ),

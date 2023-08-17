@@ -1,13 +1,72 @@
 import 'package:flutter/material.dart';
 
+import 'package:loader_overlay/loader_overlay.dart';
+
+import 'package:deal/enums/sorting_order.dart';
+import 'package:deal/services/location.dart';
+
+import '../../config/definition.dart';
 import '../../models/order.dart';
+import '../../models/search_query.dart';
+import '../../services/api.dart';
+import '../../utils/toast.dart' as toast;
 
+import 'enums/sporting_option.dart';
 import 'widgets/search_result_tile.dart';
+import 'widgets/sorting_button_group.dart';
 
-class SearchResultScreen extends StatelessWidget {
-  const SearchResultScreen({super.key, required this.orders});
+class SearchResultScreen extends StatefulWidget {
+  const SearchResultScreen({
+    super.key,
+    required this.query,
+    this.onQueryChanged,
+  });
 
-  final List<Order> orders;
+  final SearchQuery query;
+  final void Function(SortingOption option, SortingOrder ordering)?
+      onQueryChanged;
+
+  @override
+  State<SearchResultScreen> createState() => _SearchResultScreenState();
+}
+
+class _SearchResultScreenState extends State<SearchResultScreen> {
+  List<Order> _orders = [];
+  late SearchQuery _query;
+
+  int _filterCount() {
+    // return (_query.toQuery()
+    //       ..removeWhere(
+    //           (key, value) => key.contains('sort') || key.contains('radius')))
+    //     .length;
+    return 0;
+  }
+
+  Future<List<Order>> _search(SearchQuery query) async {
+    context.loaderOverlay.show();
+    List<Order> orders = [];
+
+    try {
+      if (query.sortingOptions![SortingOption.distance] != SortingOrder.none) {
+        query = query.copyWith(position: await getCurrentPosition());
+      }
+
+      var res = await Api().get(path: '/api/order', queries: query.toQuery());
+      orders = [for (var order in res.data!['deals']) Order.fromJson(order)];
+    } catch (e) {
+      toast.warn('未能搜尋');
+    } finally {
+      context.loaderOverlay.hide();
+    }
+    return orders;
+  }
+
+  @override
+  void initState() {
+    _query = widget.query;
+    _search(_query).then((orders) => setState(() => _orders = orders));
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +82,7 @@ class SearchResultScreen extends StatelessWidget {
           style: TextStyle(fontSize: 18.0, color: Colors.white),
         ),
       ),
-      body: orders.isEmpty
+      body: _orders.isEmpty
           ? const Center(
               child: Text('沒有符合條件的任務'),
             )
@@ -32,26 +91,57 @@ class SearchResultScreen extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    OutlinedButton(
-                        onPressed: () => null, child: Text('button')),
-                    OutlinedButton(
-                        onPressed: () => null, child: Text('button')),
-                    OutlinedButton(
-                        onPressed: () => null, child: Text('button')),
-                    OutlinedButton(
-                        onPressed: () => null, child: Text('button')),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6.0),
+                        child: OutlinedButton(
+                          style: const ButtonStyle(
+                            side: MaterialStatePropertyAll(
+                              BorderSide(
+                                color: AppColor.primary,
+                                width: 1.0,
+                                style: BorderStyle.solid,
+                              ),
+                            ),
+                          ),
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: Text('篩選 ${_filterCount()}'),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      flex: 3,
+                      child: SortingToggleButton(
+                        values: _query.sortingOptions!,
+                        onChanged: (option, ordering) {
+                          widget.onQueryChanged?.call(option, ordering);
+
+                          setState(() {
+                            for (SortingOption key
+                                in _query.sortingOptions!.keys) {
+                              _query.sortingOptions![key] =
+                                  option == key ? ordering : SortingOrder.none;
+                            }
+                          });
+
+                          _search(_query).then((orders) {
+                            setState(() => _orders = orders);
+                          });
+                        },
+                      ),
+                    ),
                   ],
                 ),
                 Expanded(
                   // padding: const EdgeInsets.all(8.0),
                   child: ListView.builder(
-                    itemCount: orders.length,
+                    itemCount: _orders.length,
                     itemBuilder: (context, index) {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          SearchResultTile(order: orders[index]),
-                          Divider(),
+                          SearchResultTile(order: _orders[index]),
+                          const Divider(height: 4.0),
                         ],
                       );
                     },
