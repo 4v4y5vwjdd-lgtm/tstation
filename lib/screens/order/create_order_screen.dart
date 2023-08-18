@@ -184,7 +184,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 6.0),
               ),
               TitledTextFormField(
-                title: const Text('價錢（會扣除10%）'),
+                title: const Text('價錢'),
                 field: TextFormField(
                   controller: _priceController,
                   keyboardType: TextInputType.number,

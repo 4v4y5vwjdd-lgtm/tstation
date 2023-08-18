@@ -67,7 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
         backgroundColor: Colors.white,
         elevation: 0.0,
         leading: IconButton(
-          icon: const Icon(Icons.close),
+          icon: const Icon(Icons.arrow_back_ios),
           onPressed: () {
             Navigator.of(context).pop();
           },
@@ -202,9 +202,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         if (context.mounted) {
                           Navigator.of(context).pushAndRemoveUntil(
                             MaterialPageRoute(
-                              builder: (context) {
-                                return DealAppLayout(index: 0);
-                              },
+                              builder: (context) => DealAppLayout(index: 4),
                             ),
                             (route) => false,
                           );

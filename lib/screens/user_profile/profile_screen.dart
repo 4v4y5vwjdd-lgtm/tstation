@@ -1,11 +1,15 @@
-import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
 
-import 'package:deal/screens/user_profile/info_edit/history_screen/accepted_history_screen.dart';
-import 'package:deal/screens/user_profile/info_edit/history_screen/created_history_screen.dart';
+import 'package:deal/enums/order_status.dart';
+import 'package:deal/models/order.dart';
+import 'package:deal/screens/user_profile/deal_record_screen/accepted_deal_record_screen.dart';
+import 'package:deal/screens/user_profile/deal_record_screen/created_deal_record_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:info_popup/info_popup.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../../models/user.dart';
 import '../../config/definition.dart';
@@ -26,11 +30,28 @@ class UserProfileScreen extends StatefulWidget {
 class _UserProfileScreenState extends State<UserProfileScreen> {
   late final InfoPopupController _controller;
   final User _user = _getIt.get<User>();
+  List<Order> _deals = [];
+
+  // For avatar edit display
+  Future<File> convertImageToTempFile(
+      MemoryImage? image, String? fileName) async {
+    final tempDir = await getTemporaryDirectory();
+    final tempPath = '${tempDir.path}/$fileName';
+    if (!File(tempPath).existsSync()) {
+      File tempFile = await File(tempPath).create();
+      Uint8List? bodyBytes = image?.bytes;
+      tempFile.writeAsBytesSync(bodyBytes!);
+      return tempFile;
+    }
+    return File(tempPath);
+  }
 
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _user.fetchUserData();
+      _deals = await Order.getDealHistory(OrderStatus.post);
+      setState(() {});
     });
     super.initState();
   }
@@ -47,20 +68,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               children: [
                 SizedBox(
                   width: MediaQuery.of(context).size.width * 0.28,
-                  child: FutureBuilder(
-                    future: _user.fetchUserData(),
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Center(
-                          child: CircularProgressIndicator(),
-                        );
-                      } else {
-                        return CircleAvatar(
-                          radius: 50.0,
-                          backgroundImage: _user.avatar,
-                        );
-                      }
-                    },
+                  child: CircleAvatar(
+                    radius: 50.0,
+                    backgroundImage: _user.avatar,
                   ),
                 ),
                 Container(
@@ -221,12 +231,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   child: ElevatedButton.icon(
                     onPressed: () async {
                       // Fetch data for initial values
-                      await _user.fetchUserData();
+                      var image = await convertImageToTempFile(
+                        _user.avatar,
+                        _user.avatarFileName,
+                      );
+                      setState(() {});
                       if (context.mounted) {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const InfoEditScreen(),
+                            builder: (context) => InfoEditScreen(
+                              passedInAvatar: image,
+                            ),
                           ),
                         );
                       }
@@ -245,7 +261,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             ),
             const SizedBox(height: 15),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              padding: const EdgeInsets.fromLTRB(10, 5, 10, 10),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(8),
@@ -263,40 +279,56 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               ),
               child: Column(
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.zero,
-                        child: Text(
-                          'Create',
-                          style: TextStyle(
-                            color: AppColor.theme,
-                            fontSize: 17,
-                            decoration: TextDecoration.underline,
-                            decorationColor: AppColor.secondary,
+                  SizedBox(
+                    height: 42,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.zero,
+                          child: Text(
+                            'Create',
+                            style: TextStyle(
+                              color: AppColor.theme,
+                              fontSize: 19,
+                              decoration: TextDecoration.underline,
+                              decorationColor: AppColor.secondary,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
-                      ),
-                      Padding(
-                        padding: EdgeInsets.zero,
-                        child: TextButton(
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    const CreatedHistoryScreen(
-                                  tabindex: 0,
-                                ),
+                        Padding(
+                          padding: EdgeInsets.zero,
+                          child: TextButton(
+                            // Disable splash
+                            style: ButtonStyle(
+                              overlayColor: MaterialStateProperty.all(
+                                Colors.transparent,
                               ),
-                            );
-                          },
-                          child: const Text(
-                            '全部記錄',
+                            ),
+                            onPressed: () {
+                              if (context.mounted) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        const CreatedDealRecordScreen(
+                                      tabindex: 0,
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
+                            child: Text(
+                              '全部記錄',
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 13,
+                              ),
+                            ),
                           ),
-                        ),
-                      )
-                    ],
+                        )
+                      ],
+                    ),
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -308,7 +340,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    const CreatedHistoryScreen(
+                                    const CreatedDealRecordScreen(
                                   tabindex: 0,
                                 ),
                               ),
@@ -322,6 +354,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               fontSize: 12,
                             ),
                           ),
+                          badgeContent: _deals.isNotEmpty
+                              ? Padding(
+                                  padding: const EdgeInsets.all(2),
+                                  child: Text(
+                                    _deals.length.toString(),
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                )
+                              : null,
                         ),
                       ),
                       SizedBox(
@@ -331,7 +375,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    const CreatedHistoryScreen(
+                                    const CreatedDealRecordScreen(
                                   tabindex: 1,
                                 ),
                               ),
@@ -354,7 +398,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    const CreatedHistoryScreen(
+                                    const CreatedDealRecordScreen(
                                   tabindex: 2,
                                 ),
                               ),
@@ -377,7 +421,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    const CreatedHistoryScreen(
+                                    const CreatedDealRecordScreen(
                                   tabindex: 3,
                                 ),
                               ),
@@ -400,7 +444,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    const CreatedHistoryScreen(
+                                    const CreatedDealRecordScreen(
                                   tabindex: 4,
                                 ),
                               ),
@@ -414,6 +458,16 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               fontSize: 12,
                             ),
                           ),
+                          badgeContent: Padding(
+                            padding: const EdgeInsets.all(1),
+                            child: Text(
+                              '9+',
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -423,7 +477,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             ),
             const SizedBox(height: 15),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              padding: const EdgeInsets.fromLTRB(10, 5, 10, 10),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(8),
@@ -441,31 +495,42 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               ),
               child: Column(
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Accept',
-                        style: TextStyle(
-                          color: AppColor.theme,
-                          fontSize: 17,
-                          decoration: TextDecoration.underline,
-                          decorationColor: AppColor.secondary,
+                  SizedBox(
+                    height: 42,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Accept',
+                          style: TextStyle(
+                            color: AppColor.theme,
+                            fontSize: 19,
+                            decoration: TextDecoration.underline,
+                            decorationColor: AppColor.secondary,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => const AcceptedHistoryScreen(
-                                tabindex: 0,
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const AcceptedDealRecordScreen(
+                                  tabindex: 0,
+                                ),
                               ),
+                            );
+                          },
+                          child: Text(
+                            '全部記錄',
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 13,
                             ),
-                          );
-                        },
-                        child: const Text('全部記錄'),
-                      )
-                    ],
+                          ),
+                        )
+                      ],
+                    ),
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -477,7 +542,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    const AcceptedHistoryScreen(
+                                    const AcceptedDealRecordScreen(
                                   tabindex: 0,
                                 ),
                               ),
@@ -500,7 +565,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    const AcceptedHistoryScreen(
+                                    const AcceptedDealRecordScreen(
                                   tabindex: 1,
                                 ),
                               ),
@@ -523,7 +588,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    const AcceptedHistoryScreen(
+                                    const AcceptedDealRecordScreen(
                                   tabindex: 2,
                                 ),
                               ),
@@ -546,7 +611,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    const AcceptedHistoryScreen(
+                                    const AcceptedDealRecordScreen(
                                   tabindex: 3,
                                 ),
                               ),
@@ -569,7 +634,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    const AcceptedHistoryScreen(
+                                    const AcceptedDealRecordScreen(
                                   tabindex: 4,
                                 ),
                               ),

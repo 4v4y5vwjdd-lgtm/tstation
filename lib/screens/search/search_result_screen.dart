@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../models/order.dart';
 
+import 'widgets/search_result_tile.dart';
+
 class SearchResultScreen extends StatelessWidget {
   const SearchResultScreen({super.key, required this.orders});
 
@@ -21,23 +23,42 @@ class SearchResultScreen extends StatelessWidget {
           style: TextStyle(fontSize: 18.0, color: Colors.white),
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: ListView.builder(
-          itemCount: orders.length,
-          itemBuilder: (context, index) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      body: orders.isEmpty
+          ? const Center(
+              child: Text('沒有符合條件的任務'),
+            )
+          : Column(
               children: [
-                Text(orders[index].title),
-                Text(orders[index].price.toString()),
-                Text(orders[index].details.toString()),
-                Divider(),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    OutlinedButton(
+                        onPressed: () => null, child: Text('button')),
+                    OutlinedButton(
+                        onPressed: () => null, child: Text('button')),
+                    OutlinedButton(
+                        onPressed: () => null, child: Text('button')),
+                    OutlinedButton(
+                        onPressed: () => null, child: Text('button')),
+                  ],
+                ),
+                Expanded(
+                  // padding: const EdgeInsets.all(8.0),
+                  child: ListView.builder(
+                    itemCount: orders.length,
+                    itemBuilder: (context, index) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SearchResultTile(order: orders[index]),
+                          Divider(),
+                        ],
+                      );
+                    },
+                  ),
+                ),
               ],
-            );
-          },
-        ),
-      ),
+            ),
     );
   }
 }

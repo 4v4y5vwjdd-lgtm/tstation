@@ -1,5 +1,4 @@
 import 'package:deal/config/definition.dart';
-import 'package:deal/screens/user_profile/info_edit/history_screen/history_item_edit.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
@@ -7,50 +6,46 @@ import '../../../models/user.dart';
 
 GetIt _getIt = GetIt.instance;
 
-class CreatedHistoryItem extends StatefulWidget {
+class DealRecord extends StatefulWidget {
+  final String ownerUsername;
   final String image;
-  final String date;
+  final String time;
   final String title;
-  final String hashtags;
+  final String? categories;
   final String location;
-  final String price;
+  final num price;
   final bool locationLimitation;
-  const CreatedHistoryItem({
+  const DealRecord({
     super.key,
     required this.image,
-    required this.date,
+    required this.time,
     required this.title,
-    required this.hashtags,
+    required this.categories,
     required this.location,
     required this.price,
     required this.locationLimitation,
+    required this.ownerUsername,
   });
 
   @override
-  State<CreatedHistoryItem> createState() => _CreatedHistoryItemState();
+  State<DealRecord> createState() => _DealRecordState();
 }
 
-class _CreatedHistoryItemState extends State<CreatedHistoryItem> {
+class _DealRecordState extends State<DealRecord> {
   User user = _getIt.get<User>();
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        // Navigator.of(context).push(
-        //   MaterialPageRoute(
-        //     builder: (context) => const HistoryItemEditScreen(),
-        //   ),
-        // );
-      },
+    return SizedBox(
+      height: 200,
       child: Column(
         children: [
           Row(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
                 child: SizedBox(
-                  height: MediaQuery.of(context).size.height * 0.2,
+                  height: 150,
                   child: Row(
                     children: [
                       Column(
@@ -61,7 +56,7 @@ class _CreatedHistoryItemState extends State<CreatedHistoryItem> {
                             child: SizedBox(
                               height: 120,
                               width: 120,
-                              child: Image.asset(
+                              child: Image.network(
                                 widget.image,
                                 fit: BoxFit.cover,
                               ),
@@ -80,7 +75,7 @@ class _CreatedHistoryItemState extends State<CreatedHistoryItem> {
                                 size: 20,
                               ),
                               Text(
-                                user.username,
+                                widget.ownerUsername,
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: AppColor.paragraph,
@@ -103,7 +98,7 @@ class _CreatedHistoryItemState extends State<CreatedHistoryItem> {
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
                                 Text(
-                                  widget.date,
+                                  widget.time.toString(),
                                   style: const TextStyle(
                                     fontSize: 10,
                                   ),
@@ -130,7 +125,7 @@ class _CreatedHistoryItemState extends State<CreatedHistoryItem> {
                           ),
                           // Hashtags
                           Text(
-                            widget.hashtags,
+                            widget.categories ?? '',
                             style: TextStyle(
                               color: AppColor.paragraph,
                               fontSize: 12,
