@@ -202,9 +202,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         if (context.mounted) {
                           Navigator.of(context).pushAndRemoveUntil(
                             MaterialPageRoute(
-                              builder: (context) {
-                                return DealAppLayout(index: 0);
-                              },
+                              builder: (context) => DealAppLayout(index: 4),
                             ),
                             (route) => false,
                           );

@@ -1,3 +1,4 @@
+import 'package:deal/widgets/navigation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
@@ -56,9 +57,7 @@ class RightSlideMenu extends StatelessWidget {
                       Scaffold.of(context).closeEndDrawer();
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (context) {
-                            return const AuthenticationScreen();
-                          },
+                          builder: (context) => DealAppLayout(index: 0),
                         ),
                       );
                     },

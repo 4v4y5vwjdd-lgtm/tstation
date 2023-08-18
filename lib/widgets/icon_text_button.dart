@@ -22,33 +22,30 @@ class IconTextButton extends StatelessWidget {
   final Icon? icon;
   final Image? image;
   final Text text;
-  final String? badgeContent;
+  final Widget? badgeContent;
 
   @override
   Widget build(BuildContext context) {
-    return badges.Badge(
-      showBadge: badgeContent != null && badgeContent != '0',
-      badgeStyle: const badges.BadgeStyle(
-        badgeColor: AppColor.secondary,
-        padding: EdgeInsets.all(6.5),
+    return TextButton(
+      style: ButtonStyle(
+        padding: MaterialStateProperty.all(const EdgeInsets.all(3)),
+        // Disable splash
+        overlayColor: MaterialStateProperty.all(Colors.transparent),
       ),
-      badgeAnimation: const badges.BadgeAnimation.fade(
-        animationDuration: Duration(seconds: 0),
-      ),
-      badgeContent: Text(
-        badgeContent ?? '',
-        style: TextStyle(
-          fontSize: 12,
-          color: AppColor.paragraph,
+      onPressed: onPress,
+      child: badges.Badge(
+        showBadge: badgeContent != null,
+        badgeStyle: const badges.BadgeStyle(
+          badgeColor: AppColor.secondary,
+          borderSide: BorderSide(
+            color: Colors.white,
+            width: 1.5,
+          ),
         ),
-      ),
-      child: TextButton(
-        style: ButtonStyle(
-          padding: MaterialStateProperty.all(const EdgeInsets.all(3)),
-          // Disable splash
-          overlayColor: MaterialStateProperty.all(Colors.transparent),
+        badgeAnimation: const badges.BadgeAnimation.fade(
+          animationDuration: Duration(milliseconds: 0),
         ),
-        onPressed: onPress,
+        badgeContent: badgeContent,
         child: Column(
           children: [
             image != null

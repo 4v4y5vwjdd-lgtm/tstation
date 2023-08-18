@@ -149,7 +149,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                             Navigator.of(context).pushAndRemoveUntil(
                               MaterialPageRoute(
                                 builder: (context) {
-                                  return DealAppLayout(index: 0);
+                                  return DealAppLayout(index: 4);
                                 },
                               ),
                               (route) => false,

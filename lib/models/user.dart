@@ -45,7 +45,8 @@ class User {
     if (remember) lstorage.write(key: 'userToken', value: token);
   }
 
-  void logout() {
+  void logout() async {
+    avatar = null;
     _token = null;
     _loggedIn = false;
     lstorage.delete(key: 'userToken');

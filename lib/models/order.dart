@@ -70,11 +70,12 @@ class Order {
   static Future<List<Order>> getDealHistory(OrderStatus status) async {
     List<Order> deals = [];
     var res = await Api().get(
-      path: '/api/order/history',
+      path: '/api/order/record',
       headers: Api().defaultHeaders,
     );
     if (res.success) {
       for (var order in res.data!['deals']) {
+        print('api: $order');
         if (order['deal_status_id'] == status.id) {
           deals.add(Order.fromJson(order));
         }

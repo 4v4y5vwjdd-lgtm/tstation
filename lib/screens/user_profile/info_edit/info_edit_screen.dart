@@ -47,7 +47,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
   File? _image;
   String? _imageUpload;
   bool _newAvatar = false;
-  bool? _isMale;
+  late bool _isMale;
   bool _onDesExeption = false;
 
   void _selectPhoto(FormFieldState<File> state) {
@@ -78,17 +78,15 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
   @override
   void initState() {
     // Initial value for form fields
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      _usernameController.text = user.username;
-      _lastnameController.text = user.lastname ?? '';
-      _firstnameController.text = user.firstname ?? '';
-      _isMale = user.title == UserTitle.mr;
-      _dateController.text = user.dob;
-      _emailController.text = user.email ?? '';
-      _descriptionController.text = user.description ?? '';
-      setState(() {});
-    });
+    _usernameController.text = user.username;
+    _lastnameController.text = user.lastname ?? '';
+    _firstnameController.text = user.firstname ?? '';
+    _isMale = user.title == UserTitle.mr;
+    _dateController.text = user.dob;
+    _emailController.text = user.email ?? '';
+    _descriptionController.text = user.description ?? '';
     _image = widget.passedInAvatar;
+    setState(() {});
 
     super.initState();
   }
@@ -537,7 +535,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         );
 
                         if (!res.success) {
-                          toast.alert('發生錯誤');
+                          toast.alert(res.message);
                         } else {
                           toast.success('用戶資料已更新');
                           await user.fetchUserData();

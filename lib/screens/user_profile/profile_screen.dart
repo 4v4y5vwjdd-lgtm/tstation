@@ -3,8 +3,8 @@ import 'dart:typed_data';
 
 import 'package:deal/enums/order_status.dart';
 import 'package:deal/models/order.dart';
-import 'package:deal/screens/user_profile/deal_history_screen/accepted_deal_record_screen.dart';
-import 'package:deal/screens/user_profile/deal_history_screen/created_deal_record_screen.dart';
+import 'package:deal/screens/user_profile/deal_record_screen/accepted_deal_record_screen.dart';
+import 'package:deal/screens/user_profile/deal_record_screen/created_deal_record_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
@@ -235,6 +235,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         _user.avatar,
                         _user.avatarFileName,
                       );
+                      setState(() {});
                       if (context.mounted) {
                         Navigator.push(
                           context,
@@ -353,7 +354,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               fontSize: 12,
                             ),
                           ),
-                          badgeContent: _deals.length.toString(),
+                          badgeContent: _deals.isNotEmpty
+                              ? Padding(
+                                  padding: const EdgeInsets.all(2),
+                                  child: Text(
+                                    _deals.length.toString(),
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                )
+                              : null,
                         ),
                       ),
                       SizedBox(
@@ -444,6 +456,16 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             style: TextStyle(
                               color: Colors.black54,
                               fontSize: 12,
+                            ),
+                          ),
+                          badgeContent: Padding(
+                            padding: const EdgeInsets.all(1),
+                            child: Text(
+                              '9+',
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 11,
+                              ),
                             ),
                           ),
                         ),
