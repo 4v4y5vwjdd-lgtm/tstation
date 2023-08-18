@@ -279,12 +279,12 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         child: OutlinedButton(
                           style: OutlinedButton.styleFrom(
                             side: BorderSide(
-                              color: _isMale! ? AppColor.theme : Colors.grey,
+                              color: _isMale ? AppColor.theme : Colors.grey,
                             ),
                             splashFactory: NoSplash.splashFactory,
                           ),
                           onPressed: () {
-                            if (!_isMale!) {
+                            if (!_isMale) {
                               setState(() {
                                 _isMale = true;
                               });
@@ -293,7 +293,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           child: Text(
                             '先生',
                             style: TextStyle(
-                              color: _isMale! ? AppColor.theme : Colors.grey,
+                              color: _isMale ? AppColor.theme : Colors.grey,
                             ),
                           ),
                         ),
@@ -303,12 +303,12 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         child: OutlinedButton(
                           style: OutlinedButton.styleFrom(
                             side: BorderSide(
-                              color: !_isMale! ? AppColor.theme : Colors.grey,
+                              color: !_isMale ? AppColor.theme : Colors.grey,
                             ),
                             splashFactory: NoSplash.splashFactory,
                           ),
                           onPressed: () {
-                            if (_isMale!) {
+                            if (_isMale) {
                               setState(() {
                                 _isMale = false;
                               });
@@ -317,7 +317,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           child: Text(
                             '小姐',
                             style: TextStyle(
-                              color: !_isMale! ? AppColor.theme : Colors.grey,
+                              color: !_isMale ? AppColor.theme : Colors.grey,
                             ),
                           ),
                         ),
@@ -525,7 +525,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                             'username': _usernameController.text,
                             'lastname': _lastnameController.text,
                             'firstname': _firstnameController.text,
-                            'title_id': _isMale! ? 1 : 2,
+                            'title_id': _isMale ? 1 : 2,
                             'dob': _dateController.text,
                             'email': _emailController.text,
                             'des': _descriptionController.text,

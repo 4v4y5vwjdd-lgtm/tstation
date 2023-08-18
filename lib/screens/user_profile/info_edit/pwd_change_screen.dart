@@ -161,6 +161,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                       if (_newPwdController.text !=
                           _confirmPwdController.text) {
                         toast.alert('密碼不一致');
+                        return;
                       }
                       var res = await Api().post(
                         path: '/api/user/update-password',
