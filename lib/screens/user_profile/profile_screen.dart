@@ -3,8 +3,8 @@ import 'dart:typed_data';
 
 import 'package:deal/enums/order_status.dart';
 import 'package:deal/models/order.dart';
-import 'package:deal/screens/user_profile/deal_history_screen/accepted_history_screen.dart';
-import 'package:deal/screens/user_profile/deal_history_screen/created_history_screen.dart';
+import 'package:deal/screens/user_profile/deal_history_screen/accepted_deal_record_screen.dart';
+import 'package:deal/screens/user_profile/deal_history_screen/created_deal_record_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
@@ -310,7 +310,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (context) =>
-                                        const CreatedHistoryScreen(
+                                        const CreatedDealRecordScreen(
                                       tabindex: 0,
                                     ),
                                   ),
@@ -339,7 +339,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    const CreatedHistoryScreen(
+                                    const CreatedDealRecordScreen(
                                   tabindex: 0,
                                 ),
                               ),
@@ -363,7 +363,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    const CreatedHistoryScreen(
+                                    const CreatedDealRecordScreen(
                                   tabindex: 1,
                                 ),
                               ),
@@ -386,7 +386,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    const CreatedHistoryScreen(
+                                    const CreatedDealRecordScreen(
                                   tabindex: 2,
                                 ),
                               ),
@@ -409,7 +409,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    const CreatedHistoryScreen(
+                                    const CreatedDealRecordScreen(
                                   tabindex: 3,
                                 ),
                               ),
@@ -432,7 +432,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    const CreatedHistoryScreen(
+                                    const CreatedDealRecordScreen(
                                   tabindex: 4,
                                 ),
                               ),
@@ -493,7 +493,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    const AcceptedHistoryScreen(
+                                    const AcceptedDealRecordScreen(
                                   tabindex: 0,
                                 ),
                               ),
@@ -520,7 +520,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    const AcceptedHistoryScreen(
+                                    const AcceptedDealRecordScreen(
                                   tabindex: 0,
                                 ),
                               ),
@@ -543,7 +543,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    const AcceptedHistoryScreen(
+                                    const AcceptedDealRecordScreen(
                                   tabindex: 1,
                                 ),
                               ),
@@ -566,7 +566,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    const AcceptedHistoryScreen(
+                                    const AcceptedDealRecordScreen(
                                   tabindex: 2,
                                 ),
                               ),
@@ -589,7 +589,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    const AcceptedHistoryScreen(
+                                    const AcceptedDealRecordScreen(
                                   tabindex: 3,
                                 ),
                               ),
@@ -612,7 +612,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    const AcceptedHistoryScreen(
+                                    const AcceptedDealRecordScreen(
                                   tabindex: 4,
                                 ),
                               ),

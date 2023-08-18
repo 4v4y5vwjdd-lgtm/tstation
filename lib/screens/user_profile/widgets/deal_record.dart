@@ -6,7 +6,7 @@ import '../../../models/user.dart';
 
 GetIt _getIt = GetIt.instance;
 
-class CreatedHistoryItem extends StatefulWidget {
+class DealRecord extends StatefulWidget {
   final String ownerUsername;
   final String image;
   final String time;
@@ -15,7 +15,7 @@ class CreatedHistoryItem extends StatefulWidget {
   final String location;
   final num price;
   final bool locationLimitation;
-  const CreatedHistoryItem({
+  const DealRecord({
     super.key,
     required this.image,
     required this.time,
@@ -28,10 +28,10 @@ class CreatedHistoryItem extends StatefulWidget {
   });
 
   @override
-  State<CreatedHistoryItem> createState() => _CreatedHistoryItemState();
+  State<DealRecord> createState() => _DealRecordState();
 }
 
-class _CreatedHistoryItemState extends State<CreatedHistoryItem> {
+class _DealRecordState extends State<DealRecord> {
   User user = _getIt.get<User>();
 
   @override

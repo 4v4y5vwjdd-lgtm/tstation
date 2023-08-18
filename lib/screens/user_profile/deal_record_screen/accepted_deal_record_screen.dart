@@ -9,15 +9,16 @@ import 'package:get_it/get_it.dart';
 
 GetIt _getIt = GetIt.instance;
 
-class AcceptedHistoryScreen extends StatefulWidget {
+class AcceptedDealRecordScreen extends StatefulWidget {
   final int tabindex;
-  const AcceptedHistoryScreen({super.key, required this.tabindex});
+  const AcceptedDealRecordScreen({super.key, required this.tabindex});
 
   @override
-  State<AcceptedHistoryScreen> createState() => _AcceptedHistoryScreenState();
+  State<AcceptedDealRecordScreen> createState() =>
+      _AcceptedDealRecordScreenState();
 }
 
-class _AcceptedHistoryScreenState extends State<AcceptedHistoryScreen>
+class _AcceptedDealRecordScreenState extends State<AcceptedDealRecordScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController = TabController(
     length: 5,

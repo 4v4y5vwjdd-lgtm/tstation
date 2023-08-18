@@ -1,7 +1,7 @@
 import 'package:deal/config/definition.dart';
 import 'package:deal/enums/order_status.dart';
 import 'package:deal/models/user.dart';
-import 'package:deal/screens/user_profile/widgets/created_history_item.dart';
+import 'package:deal/screens/user_profile/widgets/deal_record.dart';
 import 'package:deal/styles/scroll_behavior.dart';
 import 'package:expandable_page_view/expandable_page_view.dart';
 // import 'package:flutter/gestures.dart';
@@ -13,15 +13,16 @@ import '../../../models/order.dart';
 
 GetIt _getIt = GetIt.instance;
 
-class CreatedHistoryScreen extends StatefulWidget {
+class CreatedDealRecordScreen extends StatefulWidget {
   final int tabindex;
-  const CreatedHistoryScreen({super.key, required this.tabindex});
+  const CreatedDealRecordScreen({super.key, required this.tabindex});
 
   @override
-  State<CreatedHistoryScreen> createState() => _CreatedHistoryScreenState();
+  State<CreatedDealRecordScreen> createState() =>
+      _CreatedDealRecordScreenState();
 }
 
-class _CreatedHistoryScreenState extends State<CreatedHistoryScreen>
+class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController = TabController(
     length: 5,
@@ -183,7 +184,7 @@ class _CreatedHistoryScreenState extends State<CreatedHistoryScreen>
                     child: ListView.builder(
                       itemCount: _deals.length,
                       itemBuilder: (context, index) {
-                        return CreatedHistoryItem(
+                        return DealRecord(
                           image: _deals[index].thumbUrl.toString(),
                           time: GetTimeAgo.parse(_deals[index].createTime),
                           title: _deals[index].title,
