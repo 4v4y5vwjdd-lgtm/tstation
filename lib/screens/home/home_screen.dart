@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:deal/screens/home/widgets/list_item.dart';
+import 'package:deal/screens/home/widgets/list_item1.dart';
+import 'package:deal/screens/home/widgets/list_item2.dart';
+import 'package:deal/screens/home/widgets/list_item3.dart';
 
 import '../../config/definition.dart';
 import '../../styles/text.dart';
@@ -15,10 +17,8 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: MediaQuery.of(context).size.width, //當前屏幕寬度
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: SingleChildScrollView(
+    return Scaffold(
+      body: SingleChildScrollView(
         child: Column(
           children: [
             Row(
@@ -32,8 +32,14 @@ class HomeScreen extends StatelessWidget {
                         children: [
                           Column(
                             children: [
-                              Text('附近'),
-                              Text('ORDER'),
+                              Text(
+                                '附近',
+                                style: TextStyle(color: AppColor.paragraph),
+                              ),
+                              Text(
+                                'ORDER',
+                                style: TextStyle(color: AppColor.paragraph),
+                              ),
                             ],
                           ),
                           Icon(
@@ -46,35 +52,38 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
                 Expanded(
-                  child: Container(
-                    child: Column(
-                      children: [
-                        IntrinsicHeight(
-                          // VerticalDivider needs a IntrinsicHeight to properly display the divider bar
-                          // see: https://stackoverflow.com/a/49388387
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              IconTextButton(
-                                  onPress: () => '',
-                                  image: Image.asset(
-                                    'assets/images/btn/nearinfo.png',
-                                  ),
-                                  text: Text('地圖顯示')),
-                              const VerticalDivider(
-                                thickness: 1.5,
-                                color: AppColor.secondary,
-                              ),
-                              IconTextButton(
-                                  onPress: () => '',
-                                  image: Image.asset(
-                                    'assets/images/btn/nearmap.png',
-                                  ),
-                                  text: Text('資料顯示')),
-                            ],
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 5, 0, 0),
+                    child: Container(
+                      child: Column(
+                        children: [
+                          IntrinsicHeight(
+                            // VerticalDivider needs a IntrinsicHeight to properly display the divider bar
+                            // see: https://stackoverflow.com/a/49388387
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                IconTextButton(
+                                    onPress: () {},
+                                    image: Image.asset(
+                                      'assets/images/btn/nearmap.png',
+                                    ),
+                                    text: Text('地圖顯示')),
+                                const VerticalDivider(
+                                  thickness: 1.5,
+                                  color: AppColor.secondary,
+                                ),
+                                IconTextButton(
+                                    onPress: () {},
+                                    image: Image.asset(
+                                      'assets/images/btn/nearinfo.png',
+                                    ),
+                                    text: Text('資料顯示')),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -82,7 +91,7 @@ class HomeScreen extends StatelessWidget {
             ),
             SizedBox(height: 10),
             Container(
-              color: AppColor.primary, // 替换为您想要的背景颜色
+              color: AppColor.primary,
               child: Column(
                 children: [
                   Row(
@@ -90,7 +99,7 @@ class HomeScreen extends StatelessWidget {
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Padding(
-                          padding: EdgeInsets.only(left: 10.0),
+                          padding: EdgeInsets.fromLTRB(10, 5, 0, 0),
                           child: WhiteText(
                             '快速搜尋',
                           ),
@@ -98,83 +107,83 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  SizedBox(
-                    height: 3,
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      ElevatedButton(
-                        onPressed: () => '',
-                        style: ElevatedButton.styleFrom(
-                          primary: Colors.white,
-                          fixedSize:
-                              Size(MediaQuery.of(context).size.width * 0.3, 30),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              'assets/images/btn/search.png',
-                              height: 25,
-                            ),
-                            const Text(
-                              '搜尋',
-                              style: TextStyle(
-                                color: AppColor.primary,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 5.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        ElevatedButton(
+                          onPressed: () {},
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            fixedSize: Size(
+                                MediaQuery.of(context).size.width * 0.3, 30),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                'assets/images/btn/search.png',
+                                height: 25,
                               ),
-                            ),
-                          ],
+                              const Text(
+                                '搜尋',
+                                style: TextStyle(
+                                  color: AppColor.primary,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      ElevatedButton(
-                        onPressed: () => '',
-                        style: ElevatedButton.styleFrom(
-                          primary: Colors.white,
-                          fixedSize:
-                              Size(MediaQuery.of(context).size.width * 0.3, 30),
+                        ElevatedButton(
+                          onPressed: () {},
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            fixedSize: Size(
+                                MediaQuery.of(context).size.width * 0.3, 30),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                'assets/images/btn/cat.png',
+                                height: 25,
+                              ),
+                              const Text(
+                                '類別',
+                                style: TextStyle(color: AppColor.primary),
+                              ),
+                            ],
+                          ),
                         ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              'assets/images/btn/cat.png',
-                              height: 25,
-                            ),
-                            const Text(
-                              '類別',
-                              style: TextStyle(color: AppColor.primary),
-                            ),
-                          ],
+                        ElevatedButton(
+                          onPressed: () {},
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            fixedSize: Size(
+                                MediaQuery.of(context).size.width * 0.3, 30),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                'assets/images/btn/area.png',
+                                height: 25,
+                              ),
+                              const Text(
+                                '區域',
+                                style: TextStyle(color: AppColor.primary),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      ElevatedButton(
-                        onPressed: () {},
-                        style: ElevatedButton.styleFrom(
-                          primary: Colors.white,
-                          fixedSize:
-                              Size(MediaQuery.of(context).size.width * 0.3, 30),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              'assets/images/btn/area.png',
-                              height: 25,
-                            ),
-                            const Text(
-                              '區域',
-                              style: TextStyle(color: AppColor.primary),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
-            SizedBox(height: 10),
+            SizedBox(height: 5),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -218,38 +227,60 @@ class HomeScreen extends StatelessWidget {
               height: 5,
               color: AppColor.primary,
             ),
-            ListItem(
+            ListItem1(
               image: 'assets/images/app1.jpg',
               date: '2019-07-19',
-              title: 'testing create',
-              hashtags: '#清潔 #煮飯 #等位 #叫車 #排隊',
+              title:
+                  'testing create awdawdawdawdawdawdawdawdawdawdawdawawdawdawdawd',
+              hashtags: '清潔 煮飯 等位 叫車 排隊',
               location: '藍田',
               price: '258.00',
               locationLimitation: true,
             ),
-            ListItem(
+            ListItem2(
               image: 'assets/images/app2.jpg',
               date: '2019-07-19',
               title: 'testing update',
-              hashtags: '#清潔 #煮飯 #等位 #叫車 #排隊',
+              hashtags: '清潔 煮飯 等位 叫車 排隊',
               location: '藍田',
               price: '258.00',
               locationLimitation: true,
             ),
-            ListItem(
+            ListItem3(
               image: 'assets/images/app3.jpeg',
               date: '2019-07-19',
               title: 'testing create',
-              hashtags: '#清潔 #煮飯 #等位 #叫車 #排隊',
+              hashtags: [
+                '清潔',
+                '煮飯',
+                '等位',
+                '叫車',
+                '排隊',
+              ],
               location: '藍田',
               price: '258.00',
               locationLimitation: true,
             ),
-            ListItem(
+            ListItem3(
+              image: 'assets/images/app3.jpeg',
+              date: '2019-07-19',
+              title: 'testing create',
+              hashtags: [
+                '玩具模型及精品',
+                '玩具模型及精品',
+                '玩具模型及精品',
+                '玩具模型及精品',
+                '玩具模型及精品',
+              ],
+              location: '藍田',
+              price: '258.00',
+              locationLimitation: true,
+            ),
+            ListItem1(
               image: 'assets/images/app4.jpg',
               date: '2019-07-19',
               title: 'testing user',
-              hashtags: '#清潔 #煮飯 #等位 #叫車 #排隊',
+              hashtags: '清潔 煮飯 等位 叫車 排隊',
               location: '藍田',
               price: '258.00',
               locationLimitation: true,

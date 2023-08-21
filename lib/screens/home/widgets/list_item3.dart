@@ -8,15 +8,15 @@ import '../../../models/user.dart';
 
 GetIt _getIt = GetIt.instance;
 
-class ListItem extends StatefulWidget {
+class ListItem3 extends StatefulWidget {
   final String image;
   final String date;
   final String title;
-  final String hashtags;
+  final List<String> hashtags;
   final String location;
   final String price;
   final bool locationLimitation;
-  const ListItem({
+  const ListItem3({
     super.key,
     required this.image,
     required this.date,
@@ -28,10 +28,10 @@ class ListItem extends StatefulWidget {
   });
 
   @override
-  State<ListItem> createState() => _ListItemState();
+  State<ListItem3> createState() => _ListItemState();
 }
 
-class _ListItemState extends State<ListItem> {
+class _ListItemState extends State<ListItem3> {
   User user = _getIt.get<User>();
 
   @override
@@ -86,7 +86,7 @@ class _ListItemState extends State<ListItem> {
                         widget.title,
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: 15,
+                          fontSize: 23,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -101,30 +101,71 @@ class _ListItemState extends State<ListItem> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-                child: SizedBox(
-                  height: 150,
-                  child: Row(
-                    children: [
-                      Column(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 110,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           // Image
                           ClipRRect(
                             borderRadius: BorderRadius.circular(5),
                             child: SizedBox(
-                              height: 120,
-                              width: 120,
+                              height: 70,
+                              width: 70,
                               child: Image.asset(
                                 widget.image,
                                 fit: BoxFit.cover,
                               ),
                             ),
                           ),
-                          const SizedBox(
-                            height: 8,
+                        ],
+                      ),
+                    ),
+                    const SizedBox(
+                      width: 8,
+                    ),
+                    Container(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Hashtags
+                          Container(
+                            width: MediaQuery.of(context).size.width * 0.65,
+                            child: Wrap(
+                              runSpacing: 8,
+                              children: List.generate(widget.hashtags.length,
+                                  (index) {
+                                final hashtag = widget.hashtags[index];
+                                return Container(
+                                  decoration: BoxDecoration(
+                                    color: AppColor.secondary,
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 4,
+                                    horizontal: 8,
+                                  ),
+                                  margin: const EdgeInsets.only(right: 8),
+                                  child: Text(
+                                    hashtag,
+                                    style: TextStyle(
+                                      color: AppColor.primary,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                );
+                              }),
+                            ),
                           ),
 
+                          const SizedBox(
+                            height: 30,
+                          ),
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.start,
                             children: [
                               Icon(
                                 Icons.person_sharp,
@@ -140,26 +181,7 @@ class _ListItemState extends State<ListItem> {
                               ),
                             ],
                           ),
-                        ],
-                      ),
-                      const SizedBox(
-                        width: 8,
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Hashtags
-                          Text(
-                            widget.hashtags,
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 12,
-                            ),
-                          ),
-                          const SizedBox(
-                            height: 75,
-                          ),
-                          SizedBox(
+                          Container(
                             width: MediaQuery.of(context).size.width * 0.6,
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -211,7 +233,7 @@ class _ListItemState extends State<ListItem> {
                                     Text(
                                       '\$${widget.price}',
                                       style: TextStyle(
-                                        fontSize: 25,
+                                        fontSize: 23,
                                         color: AppColor.primary,
                                         decoration: TextDecoration.underline,
                                         decorationColor: AppColor.secondary,
@@ -224,8 +246,8 @@ class _ListItemState extends State<ListItem> {
                           )
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ],
