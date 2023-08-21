@@ -143,6 +143,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               padding: const EdgeInsets.all(8.0),
                               child: OtpTextInputField(
                                 onRequestOtp: (startTimerCb) async {
+                                  FocusManager.instance.primaryFocus?.unfocus();
+
                                   var res = await Api().post(
                                     path: '/api/auth/otp',
                                     payload: {
