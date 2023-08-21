@@ -1,17 +1,19 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
-import '../enums/user_title.dart';
 import '../services/api.dart';
 import '../services/local_storage.dart';
+
+import 'user_title.dart';
 
 final Logger _logger = GetIt.instance.get<Logger>();
 
 class User {
-  User({String? token, required this.lstorage}) {
+  User({String? token, required LocalStorage lstorage}) : _lstorage = lstorage {
     _token = token;
     _loggedIn = _token != null && _token != '';
   }
@@ -37,19 +39,19 @@ class User {
 
   String? _token;
   late bool _loggedIn;
-  late final LocalStorage lstorage;
+  late final LocalStorage _lstorage;
 
   void login({required String token, bool remember = true}) {
     _token = token;
     _loggedIn = true;
-    if (remember) lstorage.write(key: 'userToken', value: token);
+    if (remember) _lstorage.write(key: 'userToken', value: token);
   }
 
   void logout() async {
     avatar = null;
     _token = null;
     _loggedIn = false;
-    lstorage.delete(key: 'userToken');
+    _lstorage.delete(key: 'userToken');
   }
 
   Future<void> fetchUserData() async {
@@ -61,7 +63,7 @@ class User {
       username = userData['username'];
       lastname = userData['lastname'];
       firstname = userData['firstname'];
-      title = UserTitle.fromId(userData['title_id']);
+      title = UserTitle.fromJson(userData['title']);
       dob = userData['dob'];
       email = userData['email'];
       description = userData['des'];

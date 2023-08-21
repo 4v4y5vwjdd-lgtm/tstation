@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:deal/config/definition.dart';
-import 'package:deal/models/map_address.dart';
+import 'package:deal/models/address.dart';
 import 'package:deal/services/api.dart';
 
 class PresetAddressSelection extends StatefulWidget {

@@ -6,6 +6,7 @@ import 'package:deal/enums/sorting_order.dart';
 import 'package:deal/services/location.dart';
 
 import '../../config/definition.dart';
+import '../../models/optional.dart';
 import '../../models/order.dart';
 import '../../models/search_query.dart';
 import '../../services/api.dart';
@@ -35,11 +36,13 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
   late SearchQuery _query;
 
   int _filterCount() {
-    // return (_query.toQuery()
-    //       ..removeWhere(
-    //           (key, value) => key.contains('sort') || key.contains('radius')))
-    //     .length;
-    return 0;
+    var count = 0;
+    if (_query.keyword != null && _query.keyword!.isNotEmpty) count += 1;
+    if (_query.placeId != null && _query.placeId!.isNotEmpty) count += 1;
+    if (_query.radius != null && _query.radius! > 0) count += 1;
+    if (_query.priceRange != null) count += 1;
+    if (_query.categories != null && _query.categories!.isNotEmpty) count += 1;
+    return count;
   }
 
   Future<List<Order>> _search(SearchQuery query) async {
@@ -48,7 +51,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
 
     try {
       if (query.sortingOptions![SortingOption.distance] != SortingOrder.none) {
-        query = query.copyWith(position: await getCurrentPosition());
+        query = query.copyWith(position: Optional(await getCurrentPosition()));
       }
 
       var res = await Api().get(path: '/api/order', queries: query.toQuery());

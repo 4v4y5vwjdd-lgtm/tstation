@@ -180,6 +180,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   onPressed: () async {
                     if (!_formKey.currentState!.validate()) return;
+                    FocusManager.instance.primaryFocus?.unfocus();
 
                     var credential = _loginMode == _LoginMode.password
                         ? {'password': _passwdController.text}

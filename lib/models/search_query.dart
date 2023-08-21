@@ -7,6 +7,8 @@ import 'package:deal/enums/sorting_order.dart';
 import '../screens/search/enums/sporting_option.dart';
 import '../widgets/category/components/category_option.dart';
 
+import 'optional.dart';
+
 class SearchQuery {
   final Position? position;
   final String? placeId;
@@ -48,21 +50,23 @@ class SearchQuery {
   }
 
   SearchQuery copyWith({
-    Position? position,
-    String? placeId,
-    Map<SortingOption, SortingOrder>? sortingOptions,
-    List<CategoryOption>? categories,
-    RangeValues? priceRange,
-    double? radius,
-    String? keyword,
+    Optional<Position>? position,
+    Optional<String>? placeId,
+    Optional<Map<SortingOption, SortingOrder>>? sortingOptions,
+    Optional<List<CategoryOption>>? categories,
+    Optional<RangeValues>? priceRange,
+    Optional<double>? radius,
+    Optional<String>? keyword,
   }) {
     return SearchQuery(
-        position: position ?? this.position,
-        placeId: placeId ?? this.placeId,
-        sortingOptions: sortingOptions ?? this.sortingOptions,
-        categories: categories ?? this.categories,
-        priceRange: priceRange ?? this.priceRange,
-        radius: radius ?? this.radius,
-        keyword: keyword ?? this.keyword);
+      position: position == null ? this.position : position.value,
+      placeId: placeId == null ? this.placeId : placeId.value,
+      sortingOptions:
+          sortingOptions == null ? this.sortingOptions : sortingOptions.value,
+      categories: categories == null ? this.categories : categories.value,
+      priceRange: priceRange == null ? this.priceRange : priceRange.value,
+      radius: radius == null ? this.radius : radius.value,
+      keyword: keyword == null ? this.keyword : keyword.value,
+    );
   }
 }

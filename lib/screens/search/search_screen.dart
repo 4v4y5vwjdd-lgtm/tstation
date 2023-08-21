@@ -7,9 +7,10 @@ import 'package:deal/enums/sorting_order.dart';
 import 'package:deal/screens/order/widgets/titled_form_field.dart';
 import 'package:deal/services/location.dart';
 
-import '../../../models/map_address.dart';
+import '../../models/address.dart';
 import '../../../widgets/category/components/category_form_field.dart';
 import '../../config/definition.dart';
+import '../../models/optional.dart';
 import '../../models/search_query.dart';
 import '../../screens/search/widgets/titled_range_slider.dart';
 import '../../styles/input_decorations.dart';
@@ -70,16 +71,6 @@ class _SearchScreenState extends State<SearchScreen> {
             onChanged: (option, ordering) {
               setState(() {
                 _updateSortingOption(option, ordering);
-
-                // if (_query.sortingOptions![SortingOption.distance] != null &&
-                //     _query.sortingOptions![SortingOption.distance] !=
-                //         SortingOrder.none) {
-                //   context.loaderOverlay.show();
-                //   getCurrentPosition().then((position) {
-                //     _query = _query.copyWith(position: position);
-                //     context.loaderOverlay.hide();
-                //   });
-                // }
               });
             },
           ),
@@ -106,8 +97,12 @@ class _SearchScreenState extends State<SearchScreen> {
               width: MediaQuery.of(context).size.width,
               child: PlaceSearchBox(
                 minListHeight: 250.0,
-                onSelected: (address) =>
-                    _query = _query.copyWith(placeId: address.placeId),
+                onSelected: (address) {
+                  _query = _query.copyWith(placeId: Optional(address.placeId));
+                },
+                onCleared: () {
+                  _query = _query.copyWith(placeId: const Optional(null));
+                },
               ),
             ),
           ),
@@ -128,7 +123,10 @@ class _SearchScreenState extends State<SearchScreen> {
                   ),
                 ),
                 initialValue: _query.radius! > 0,
-                onChanged: (value) => _query.copyWith(radius: value! ? 800 : 0),
+                onChanged: (value) {
+                  _query =
+                      _query.copyWith(radius: Optional(value! ? 800.0 : 0.0));
+                },
               ),
             ],
           ),
@@ -139,7 +137,7 @@ class _SearchScreenState extends State<SearchScreen> {
               capacity: 5,
               boxHeight: 38,
               onChanged: (categories) =>
-                  _query = _query.copyWith(categories: categories),
+                  _query = _query.copyWith(categories: Optional(categories)),
             ),
           ),
           const Divider(),
@@ -147,7 +145,8 @@ class _SearchScreenState extends State<SearchScreen> {
             const RangeValues(0.0, 1000.0),
             title: '任務費 ',
             upperCap: 1000.0,
-            onChanged: (range) => _query.copyWith(priceRange: range),
+            onChanged: (range) =>
+                _query = _query.copyWith(priceRange: Optional(range)),
           ),
           const Divider(),
           const Padding(
@@ -175,7 +174,8 @@ class _SearchScreenState extends State<SearchScreen> {
               onPressed: () async {
                 Navigator.of(context).push(MaterialPageRoute(
                   builder: (context) {
-                    _query = _query.copyWith(keyword: _keywordContoller.text);
+                    _query = _query.copyWith(
+                        keyword: Optional(_keywordContoller.text));
                     return SearchResultScreen(
                       query: _query,
                       onQueryChanged: (option, ordering) {

@@ -136,6 +136,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     onPressed: () async {
                       if (!_formKey.currentState!.validate()) return;
+                      FocusManager.instance.primaryFocus?.unfocus();
 
                       var res = await Api().post(
                         path: '/api/auth/register',
