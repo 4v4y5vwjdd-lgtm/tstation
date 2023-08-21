@@ -37,13 +37,7 @@ class _ListItemState extends State<ListItem> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        // Navigator.of(context).push(
-        //   MaterialPageRoute(
-        //     builder: (context) => const HistoryItemEditScreen(),
-        //   ),
-        // );
-      },
+      onTap: () {},
       child: Column(
         children: [
           SizedBox(
@@ -210,11 +204,12 @@ class _ListItemState extends State<ListItem> {
                                   children: [
                                     Text(
                                       '\$${widget.price}',
-                                      style: TextStyle(
-                                        fontSize: 25,
+                                      style: const TextStyle(
+                                        fontSize: 23,
                                         color: AppColor.primary,
                                         decoration: TextDecoration.underline,
                                         decorationColor: AppColor.secondary,
+                                        decorationThickness: 1.6,
                                       ),
                                     ),
                                   ],

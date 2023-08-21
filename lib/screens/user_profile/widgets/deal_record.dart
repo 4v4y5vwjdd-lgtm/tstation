@@ -8,12 +8,12 @@ GetIt _getIt = GetIt.instance;
 
 class DealRecord extends StatefulWidget {
   final String ownerUsername;
-  final String image;
+  final String? image;
   final String time;
   final String title;
   final String? categories;
   final String location;
-  final num price;
+  final String price;
   final bool locationLimitation;
   const DealRecord({
     super.key,
@@ -37,13 +37,13 @@ class _DealRecordState extends State<DealRecord> {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 200,
+      height: 180,
       child: Column(
         children: [
           Row(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
                 child: SizedBox(
                   height: 150,
                   child: Row(
@@ -56,10 +56,14 @@ class _DealRecordState extends State<DealRecord> {
                             child: SizedBox(
                               height: 120,
                               width: 120,
-                              child: Image.network(
-                                widget.image,
-                                fit: BoxFit.cover,
-                              ),
+                              child: widget.image != ''
+                                  ? Image.network(
+                                      widget.image!,
+                                      fit: BoxFit.cover,
+                                    )
+                                  : Image.asset(
+                                      'assets/images/icon_100.png',
+                                    ),
                             ),
                           ),
                           const SizedBox(
@@ -107,9 +111,6 @@ class _DealRecordState extends State<DealRecord> {
                               ],
                             ),
                           ),
-                          const SizedBox(
-                            height: 8,
-                          ),
                           // Title
                           SizedBox(
                             width: MediaQuery.of(context).size.width * 0.6,
@@ -123,68 +124,85 @@ class _DealRecordState extends State<DealRecord> {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          // Hashtags
-                          Text(
-                            widget.categories ?? '',
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 12,
+                          // Categories
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Text(
+                              widget.categories ?? '',
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 12,
+                              ),
                             ),
-                          ),
-                          const SizedBox(
-                            height: 10,
                           ),
                           SizedBox(
                             width: MediaQuery.of(context).size.width * 0.6,
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 // Location
-                                Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        // No circle dot icon in flutter default library
-                                        widget.locationLimitation
-                                            ? ColorFiltered(
-                                                colorFilter:
-                                                    const ColorFilter.mode(
-                                                  AppColor.secondary,
-                                                  BlendMode.srcIn,
+                                SizedBox(
+                                  width:
+                                      MediaQuery.of(context).size.width * 0.38,
+                                  child: Column(
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          // No circle dot icon in flutter default library
+                                          widget.locationLimitation
+                                              ? Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          top: 3.0),
+                                                  child: ColorFiltered(
+                                                    colorFilter:
+                                                        const ColorFilter.mode(
+                                                      AppColor.secondary,
+                                                      BlendMode.srcIn,
+                                                    ),
+                                                    child: Image.asset(
+                                                      'assets/images/circle-dot.png',
+                                                      height: 12,
+                                                    ),
+                                                  ),
+                                                )
+                                              : const Padding(
+                                                  padding:
+                                                      EdgeInsets.only(top: 3.5),
+                                                  child: Icon(
+                                                    Icons.location_pin,
+                                                    color: AppColor.secondary,
+                                                    size: 14,
+                                                  ),
                                                 ),
-                                                child: Image.asset(
-                                                  'assets/images/circle-dot.png',
-                                                  height: 12,
-                                                ),
-                                              )
-                                            : const Icon(
-                                                Icons.location_pin,
-                                                color: AppColor.secondary,
-                                                size: 14,
-                                              ),
-                                        const SizedBox(
-                                          width: 2,
-                                        ),
-                                        Padding(
-                                          padding:
-                                              const EdgeInsets.only(bottom: 2),
-                                          child: Text(
-                                            widget.location,
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              color: AppColor.primary,
-                                            ),
+                                          const SizedBox(
+                                            width: 2,
                                           ),
-                                        )
-                                      ],
-                                    ),
-                                  ],
+                                          Expanded(
+                                            child: Text(
+                                              widget.location,
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                color: AppColor.primary,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.fade,
+                                              softWrap: false,
+                                            ),
+                                          )
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
                                 // Price
                                 Column(
                                   children: [
                                     Text(
-                                      '\$${widget.price}',
+                                      widget.price,
                                       style: TextStyle(
                                         fontSize: 15,
                                         color: AppColor.paragraph,

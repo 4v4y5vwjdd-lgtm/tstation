@@ -541,7 +541,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           await user.fetchUserData();
                           // Avoid circle avatar null display flash bug when decoding
                           setState(() {
-                            user.avatar = null;
+                            user.avatar = '';
                           });
                           if (context.mounted) {
                             Navigator.of(context).pushAndRemoveUntil(

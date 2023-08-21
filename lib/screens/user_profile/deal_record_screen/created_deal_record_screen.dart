@@ -2,12 +2,15 @@ import 'package:deal/config/definition.dart';
 import 'package:deal/enums/order_status.dart';
 import 'package:deal/models/user.dart';
 import 'package:deal/screens/user_profile/widgets/deal_record.dart';
+import 'package:deal/screens/user_profile/widgets/no_record.dart';
 import 'package:deal/styles/scroll_behavior.dart';
+import 'package:deal/utils/price_estimate.dart';
 import 'package:expandable_page_view/expandable_page_view.dart';
 // import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:get_time_ago/get_time_ago.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../models/order.dart';
 
@@ -30,11 +33,13 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
     initialIndex: widget.tabindex,
   );
   late final PageController _pageController = PageController(
+    keepPage: false,
     initialPage: widget.tabindex,
   );
   User user = _getIt.get<User>();
   List<Order> _deals = [];
-  int _currentPage = 0;
+  late int _currentPage;
+  bool _isLoading = true;
 
   Future<void> refresh() async {
     _deals = await Order.getDealHistory(OrderStatus.post);
@@ -43,6 +48,7 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
 
   @override
   void initState() {
+    _currentPage = widget.tabindex;
     _tabController.addListener(() {
       if (_tabController.index != _currentPage) {
         _pageController.animateToPage(
@@ -64,7 +70,11 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
     });
     GetTimeAgo.setDefaultLocale('zh_tr');
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      context.loaderOverlay.show();
       _deals = await Order.getDealHistory(OrderStatus.post);
+      if (context.mounted) context.loaderOverlay.hide();
+      _isLoading = false;
+      print('api: ${_deals[0].address}');
       setState(() {});
     });
     super.initState();
@@ -170,85 +180,49 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
                 // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
                 setState(() {
                   _currentPage = value.round();
+                  _tabController.animateTo(_currentPage);
                 });
               },
               scrollBehavior: DisableScrollGlow(),
               estimatedPageSize: MediaQuery.of(context).size.height * 0.7,
               controller: _pageController,
               children: [
-                RefreshIndicator(
-                  onRefresh: refresh,
-                  child: SizedBox(
-                    height: MediaQuery.of(context).size.height * 0.9 - 40,
-                    width: MediaQuery.of(context).size.width,
-                    child: ListView.builder(
-                      itemCount: _deals.length,
-                      itemBuilder: (context, index) {
-                        return DealRecord(
-                          image: _deals[index].thumbUrl.toString(),
-                          time: GetTimeAgo.parse(_deals[index].createTime),
-                          title: _deals[index].title,
-                          categories: '',
-                          location: '藍田',
-                          price: _deals[index].price,
-                          locationLimitation: true,
-                          ownerUsername: _deals[index].ownerUsername,
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                Container(
-                  alignment: Alignment.center,
-                  constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
-                  ),
-                  child: Text(
-                    '暫時沒有任何記錄',
-                    style: TextStyle(
-                      color: AppColor.paragraph,
-                    ),
-                  ),
-                ),
-                Container(
-                  constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
-                  ),
-                  child: Center(
-                    child: Text(
-                      '暫時沒有任何記錄',
-                      style: TextStyle(
-                        color: AppColor.paragraph,
-                      ),
-                    ),
-                  ),
-                ),
-                Container(
-                  constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
-                  ),
-                  child: Center(
-                    child: Text(
-                      '暫時沒有任何記錄',
-                      style: TextStyle(
-                        color: AppColor.paragraph,
-                      ),
-                    ),
-                  ),
-                ),
-                Container(
-                  constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
-                  ),
-                  child: Center(
-                    child: Text(
-                      '暫時沒有任何記錄',
-                      style: TextStyle(
-                        color: AppColor.paragraph,
-                      ),
-                    ),
-                  ),
-                ),
+                !_isLoading
+                    ? _deals.isNotEmpty
+                        ? RefreshIndicator(
+                            onRefresh: refresh,
+                            child: SizedBox(
+                              height:
+                                  MediaQuery.of(context).size.height * 0.9 - 40,
+                              width: MediaQuery.of(context).size.width,
+                              child: ListView.builder(
+                                itemCount: _deals.length,
+                                itemBuilder: (context, index) {
+                                  return DealRecord(
+                                    image: _deals[index].thumbUrl != null
+                                        ? _deals[index].thumbUrl.toString()
+                                        : '',
+                                    time: GetTimeAgo.parse(
+                                        _deals[index].createTime),
+                                    title: _deals[index].title,
+                                    categories: '#清潔 #煮飯 #等位 #叫車 #排隊',
+                                    location: _deals[index]
+                                        .address['full_address_zh-Hant'],
+                                    price: priceEstimate(_deals[index].price),
+                                    locationLimitation:
+                                        _deals[index].address['radius'] > 0,
+                                    ownerUsername: _deals[index].ownerUsername,
+                                  );
+                                },
+                              ),
+                            ),
+                          )
+                        : const NoRecord()
+                    : Container(),
+                const NoRecord(),
+                const NoRecord(),
+                const NoRecord(),
+                const NoRecord(),
               ],
             ),
           ],
