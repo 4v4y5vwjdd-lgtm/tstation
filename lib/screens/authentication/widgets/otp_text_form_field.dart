@@ -58,6 +58,7 @@ class _OtpTextInputFieldState extends State<OtpTextInputField> {
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      keyboardType: TextInputType.number,
       controller: widget.controller,
       validator: (value) => value == '' ? '必須填寫' : null,
       decoration: InputDecoration(

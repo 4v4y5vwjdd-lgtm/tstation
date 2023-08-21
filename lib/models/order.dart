@@ -1,7 +1,9 @@
+import 'package:deal/enums/order_status.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:deal/models/translation.dart';
 
+import '../services/api.dart';
 import 'category.dart';
 
 @immutable
@@ -13,6 +15,7 @@ class Order {
     required this.title,
     required this.price,
     required this.categories,
+    this.statusId,
     this.thumbUrl,
     required this.imageUrls,
     this.details,
@@ -29,6 +32,7 @@ class Order {
   final Uri? thumbUrl;
   final List<Uri?> imageUrls;
   final DateTime createTime;
+  final int? statusId;
 
   static Order fromJson(Map<String, dynamic> json) {
     return Order(
@@ -41,16 +45,19 @@ class Order {
         ...[
           for (Map<String, dynamic> category in json['main_categories'])
             MainCategory(
-                id: category['id'],
-                name: Translation.fromFieldName('name', category))
+              id: category['id'],
+              name: Translation.fromFieldName('name', category),
+            )
         ],
         ...[
           for (Map<String, dynamic> category in json['sub_categories'])
             SubCategory(
-                id: category['id'],
-                name: Translation.fromFieldName('name', category))
+              id: category['id'],
+              name: Translation.fromFieldName('name', category),
+            )
         ]
       ],
+      statusId: json['deal_status_id'],
       thumbUrl: json['thumb'] == null ? null : Uri.tryParse(json['thumb']),
       imageUrls: json['images'] == null
           ? []
@@ -58,6 +65,24 @@ class Order {
       details: json['details'],
       createTime: DateTime.parse(json['created_at']),
     );
+  }
+
+  static Future<List<Order>> getDealHistory(OrderStatus status) async {
+    List<Order> deals = [];
+    var res = await Api().get(
+      path: '/api/order/record',
+      headers: Api().defaultHeaders,
+    );
+    if (res.success) {
+      for (var order in res.data!['deals']) {
+        print('api: $order');
+        if (order['deal_status_id'] == status.id) {
+          deals.add(Order.fromJson(order));
+        }
+      }
+      return deals;
+    }
+    return [];
   }
 
   @override

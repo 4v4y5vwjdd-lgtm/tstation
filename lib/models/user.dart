@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
@@ -29,7 +32,8 @@ class User {
   String dob = '1980-01-01';
   String? email;
   String? description;
-  String avatar = 'no photo';
+  MemoryImage? avatar;
+  String? avatarFileName;
 
   String? _token;
   late bool _loggedIn;
@@ -41,7 +45,8 @@ class User {
     if (remember) lstorage.write(key: 'userToken', value: token);
   }
 
-  void logout() {
+  void logout() async {
+    avatar = null;
     _token = null;
     _loggedIn = false;
     lstorage.delete(key: 'userToken');
@@ -60,7 +65,9 @@ class User {
       dob = userData['dob'];
       email = userData['email'];
       description = userData['des'];
-      avatar = res.data!['photo'];
+      avatarFileName = userData['photo'];
+      // Avoid circle avatar null display bug when decoding
+      avatar ??= MemoryImage(base64Decode(userData['photo_content']));
     } catch (e, s) {
       _logger.e('Unexpected error occurs during user data fetching',
           error: e, stackTrace: s);

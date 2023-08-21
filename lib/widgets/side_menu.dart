@@ -1,3 +1,4 @@
+import 'package:deal/widgets/navigation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
@@ -50,15 +51,13 @@ class RightSlideMenu extends StatelessWidget {
             _getIt<User>().isLoggedIn
                 ? ListTile(
                     leading: const Icon(Icons.exit_to_app),
-                    title: Text('Logout'),
+                    title: const Text('登出'),
                     onTap: () {
                       _getIt.get<User>().logout();
                       Scaffold.of(context).closeEndDrawer();
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (context) {
-                            return const AuthenticationScreen();
-                          },
+                          builder: (context) => DealAppLayout(index: 0),
                         ),
                       );
                     },

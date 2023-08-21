@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:deal/styles/scroll_behavior.dart';
 
 import 'package:deal/utils/permission.dart';
 import 'package:deal/widgets/image_source_dialog.dart';
@@ -14,26 +16,19 @@ import '../../../enums/user_title.dart';
 import '../../../models/user.dart';
 import '../../../services/api.dart';
 import '../../../utils/toast.dart' as toast;
-import '../../../widgets/navigation.dart';
 
+import '../../../widgets/navigation.dart';
 import 'phone_number_change_screen.dart';
 import 'pwd_change_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
-class DisableScrollGlow extends ScrollBehavior {
-  @override
-  Widget buildOverscrollIndicator(
-    BuildContext context,
-    Widget child,
-    ScrollableDetails details,
-  ) {
-    return child;
-  }
-}
-
 class InfoEditScreen extends StatefulWidget {
-  const InfoEditScreen({super.key});
+  const InfoEditScreen({
+    super.key,
+    required this.passedInAvatar,
+  });
+  final File passedInAvatar;
 
   @override
   State<InfoEditScreen> createState() => _InfoEditScreenState();
@@ -48,12 +43,12 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
 
-  late User _user;
   String _selectedDate = '';
   File? _image;
   String? _imageUpload;
-  bool _isMale = false;
-  bool onDesExeption = false;
+  bool _newAvatar = false;
+  late bool _isMale;
+  bool _onDesExeption = false;
 
   void _selectPhoto(FormFieldState<File> state) {
     showDialog<String>(
@@ -68,6 +63,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
             images.then((imageFiles) {
               setState(() {
                 _image = imageFiles![0];
+                _newAvatar = true;
                 state.didChange(_image);
               });
             });
@@ -78,20 +74,19 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
     );
   }
 
+  User user = _getIt.get<User>();
   @override
   void initState() {
-    User user = _getIt.get<User>();
-
     // Initial value for form fields
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      _usernameController.text = user.username;
-      _lastnameController.text = user.lastname ?? '';
-      _firstnameController.text = user.firstname ?? '';
-      _isMale = user.title == UserTitle.mr;
-      _dateController.text = user.dob;
-      _emailController.text = user.email ?? '';
-      _descriptionController.text = user.description ?? '';
-    });
+    _usernameController.text = user.username;
+    _lastnameController.text = user.lastname ?? '';
+    _firstnameController.text = user.firstname ?? '';
+    _isMale = user.title == UserTitle.mr;
+    _dateController.text = user.dob;
+    _emailController.text = user.email ?? '';
+    _descriptionController.text = user.description ?? '';
+    _image = widget.passedInAvatar;
+    setState(() {});
 
     super.initState();
   }
@@ -168,12 +163,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                   CircleAvatar(
                                     radius: MediaQuery.of(context).size.width *
                                         0.15,
-                                    backgroundImage: _image != null
-                                        ? FileImage(_image!)
-                                        : const AssetImage(
-                                            'assets/images/user_profile.jpg',
-                                          ) as ImageProvider<
-                                            Object>?, // Cast for mismatch error
+                                    backgroundImage: FileImage(_image!),
                                   ),
                                   Padding(
                                     padding:
@@ -206,14 +196,6 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                 }
                               }
                               _selectPhoto(state);
-                              if (_image!.existsSync()) {
-                                List<int> fileBytes = _image!.readAsBytesSync();
-                                setState(() {
-                                  _imageUpload = base64Encode(fileBytes);
-                                });
-                              } else {
-                                toast.alert('File does not exists.');
-                              }
                             },
                           );
                         },
@@ -458,7 +440,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           Container(
                             width: MediaQuery.of(context).size.width,
                             padding: EdgeInsets.only(
-                              bottom: onDesExeption ? 25 : 10,
+                              bottom: _onDesExeption ? 25 : 10,
                             ),
 
                             /// Custom validator for removing the message's default leading padding
@@ -466,11 +448,11 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                             child: TextFormField(
                               validator: (value) {
                                 setState(() {
-                                  onDesExeption = false;
+                                  _onDesExeption = false;
                                 });
                                 if (value!.length > 800) {
                                   setState(() {
-                                    onDesExeption = true;
+                                    _onDesExeption = true;
                                   });
                                   return null;
                                 }
@@ -488,7 +470,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                 ),
                                 enabledBorder: OutlineInputBorder(
                                   borderSide: BorderSide(
-                                    color: onDesExeption
+                                    color: _onDesExeption
                                         ? const Color.fromARGB(255, 212, 58, 47)
                                         : Colors.grey,
                                   ),
@@ -496,7 +478,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                 focusedBorder: OutlineInputBorder(
                                   borderSide: BorderSide(
                                     width: 1.8,
-                                    color: onDesExeption
+                                    color: _onDesExeption
                                         ? const Color.fromARGB(255, 212, 58, 47)
                                         : AppColor.theme,
                                   ),
@@ -505,7 +487,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                               style: const TextStyle(fontSize: 16),
                             ),
                           ),
-                          onDesExeption
+                          _onDesExeption
                               ? const Positioned(
                                   bottom: 0,
                                   child: Text(
@@ -531,9 +513,12 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                     child: ElevatedButton(
                       onPressed: () async {
                         if (!(_formKey.currentState as FormState).validate() ||
-                            onDesExeption) {
+                            _onDesExeption) {
                           return;
                         }
+                        _imageUpload = _newAvatar
+                            ? base64Encode(_image!.readAsBytesSync())
+                            : null;
                         var res = await Api().post(
                           path: '/api/user/update',
                           payload: {
@@ -550,10 +535,14 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         );
 
                         if (!res.success) {
-                          toast.alert('發生錯誤');
+                          toast.alert(res.message);
                         } else {
                           toast.success('用戶資料已更新');
-                          await _user.fetchUserData();
+                          await user.fetchUserData();
+                          // Avoid circle avatar null display flash bug when decoding
+                          setState(() {
+                            user.avatar = null;
+                          });
                           if (context.mounted) {
                             Navigator.of(context).pushAndRemoveUntil(
                               MaterialPageRoute(
