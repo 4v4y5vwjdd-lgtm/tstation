@@ -70,17 +70,25 @@ class Order {
     );
   }
 
-  static Future<List<Order>> getDealHistory(OrderStatus status) async {
+  static Future<List<Order>> getDealHistory(
+    OrderStatus? status, {
+    required bool all,
+  }) async {
     List<Order> deals = [];
-    var res = await Api().get(
+    var res = await Api().post(
       path: '/api/order/record',
+      payload: {'all': all},
       headers: Api().defaultHeaders,
     );
     if (res.success) {
       for (var order in res.data!['deals']) {
         // print('api: $order');
-        if (order['deal_status_id'] == status.id) {
+        if (all) {
           deals.add(Order.fromJson(order));
+        } else {
+          if (order['deal_status_id'] == status!.id) {
+            deals.add(Order.fromJson(order));
+          }
         }
       }
       return deals;

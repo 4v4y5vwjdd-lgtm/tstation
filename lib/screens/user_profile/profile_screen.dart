@@ -58,7 +58,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _user.fetchUserData();
-      _deals = await Order.getDealHistory(OrderStatus.post);
+      _deals = await Order.getDealHistory(OrderStatus.post, all: false);
       setState(() {});
     });
     super.initState();
