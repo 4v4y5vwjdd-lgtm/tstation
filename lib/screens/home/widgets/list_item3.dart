@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
 import 'package:deal/config/definition.dart';
+import 'package:deal/screens/order/view_order_screen.dart';
 
 import '../../../models/user.dart';
 
@@ -38,11 +39,19 @@ class _ListItemState extends State<ListItem3> {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        // Navigator.of(context).push(
-        //   MaterialPageRoute(
-        //     builder: (context) => const HistoryItemEditScreen(),
-        //   ),
-        // );
+        Order order = Order(
+          image: widget.image,
+          date: widget.date,
+          title: widget.title,
+          location: widget.location,
+          price: widget.price,
+          locationLimitation: widget.locationLimitation,
+        );
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => ViewOrderScreen(order: order),
+          ),
+        );
       },
       child: Column(
         children: [

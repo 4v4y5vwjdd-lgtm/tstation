@@ -7,6 +7,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:deal/screens/home/widgets/list_item1.dart';
 import 'package:deal/screens/home/widgets/list_item2.dart';
 import 'package:deal/screens/home/widgets/list_item3.dart';
+import 'package:deal/screens/home/widgets/list_item4.dart';
+import 'package:deal/screens/home/widgets/list_item5.dart';
 
 import '../../config/definition.dart';
 import '../../styles/text.dart';
@@ -249,7 +251,7 @@ class HomeScreen extends StatelessWidget {
             ListItem3(
               image: 'assets/images/app3.jpeg',
               date: '2019-07-19',
-              title: 'testing create',
+              title: 'yello BG Blue text',
               hashtags: [
                 '清潔',
                 '煮飯',
@@ -264,7 +266,7 @@ class HomeScreen extends StatelessWidget {
             ListItem3(
               image: 'assets/images/app3.jpeg',
               date: '2019-07-19',
-              title: 'testing create',
+              title: 'Long category name',
               hashtags: [
                 '玩具模型及精品',
                 '玩具模型及精品',
@@ -276,11 +278,114 @@ class HomeScreen extends StatelessWidget {
               price: '258.00',
               locationLimitation: true,
             ),
-            ListItem1(
+            ListItem4(
+              image: 'assets/images/app4.jpg',
+              date: '2019-07-19',
+              title: 'Blue BG yellow text',
+              hashtags: [
+                '清潔',
+                '煮飯',
+                '等位',
+                '叫車',
+                '排隊',
+              ],
+              location: '藍田',
+              price: '258.00',
+              locationLimitation: true,
+            ),
+            ListItem4(
               image: 'assets/images/app4.jpg',
               date: '2019-07-19',
               title: 'testing user',
-              hashtags: '清潔 煮飯 等位 叫車 排隊',
+              hashtags: [
+                '玩具模型及精品',
+                '玩具模型及精品',
+                '玩具模型及精品',
+                '玩具模型及精品',
+                '玩具模型及精品',
+              ],
+              location: '藍田',
+              price: '258.00',
+              locationLimitation: true,
+            ),
+            ListItem4(
+              image: 'assets/images/app4.jpg',
+              date: '2019-07-19',
+              title: 'testing user',
+              hashtags: [
+                '玩具模型及精品',
+                '玩具模型及精品',
+                '玩具模型及精品',
+                '玩具模型及精品',
+              ],
+              location: '藍田',
+              price: '258.00',
+              locationLimitation: true,
+            ),
+            ListItem5(
+              image: 'assets/images/app4.jpg',
+              date: '2019-07-19',
+              title: 'testing user',
+              hashtags: [
+                '玩具模型及精品',
+                '玩具模型及精品',
+                '玩具模型及精品',
+                '玩具模型及精品',
+                '玩具模型及精品',
+              ],
+              location: '藍田',
+              price: '258.00',
+              locationLimitation: true,
+            ),
+            ListItem5(
+              image: 'assets/images/app4.jpg',
+              date: '2019-07-19',
+              title: 'username stick with location and price',
+              hashtags: [
+                '玩具模型及精品',
+                '玩具模型及精品',
+                '玩具模型及精品',
+                '玩具模型及精品',
+              ],
+              location: '藍田',
+              price: '258.00',
+              locationLimitation: true,
+            ),
+            ListItem5(
+              image: 'assets/images/app4.jpg',
+              date: '2019-07-19',
+              title: 'testing user',
+              hashtags: [
+                '清潔',
+                '煮飯',
+                '等位',
+                '叫車',
+                '排隊',
+              ],
+              location: '藍田',
+              price: '258.00',
+              locationLimitation: true,
+            ),
+            ListItem5(
+              image: 'assets/images/app4.jpg',
+              date: '2019-07-19',
+              title: 'testing user',
+              hashtags: [
+                '清潔',
+              ],
+              location: '藍田',
+              price: '258.00',
+              locationLimitation: true,
+            ),
+            ListItem5(
+              image: 'assets/images/app4.jpg',
+              date: '2019-07-19',
+              title: 'username stick with location and price',
+              hashtags: [
+                '玩具模型及精品',
+                '玩具模型及精品',
+                '玩具模型及精品',
+              ],
               location: '藍田',
               price: '258.00',
               locationLimitation: true,
