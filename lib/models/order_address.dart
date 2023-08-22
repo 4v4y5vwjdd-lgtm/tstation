@@ -30,7 +30,11 @@ class OrderAddress {
     return OrderAddress(
       id: json['id'],
       placeId: json['place_id'],
-      fullAddress: Translation.fromFieldName('full_address', json),
+      fullAddress: Translation(
+        'full_address',
+        en: json['full_address_en'],
+        zhHk: json['full_address_zh-Hant'],
+      ),
     );
   }
 }

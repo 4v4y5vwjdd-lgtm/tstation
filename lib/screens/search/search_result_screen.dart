@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 
 import 'package:deal/enums/sorting_order.dart';
 import 'package:deal/services/location.dart';
@@ -55,8 +57,12 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
       }
 
       var res = await Api().get(path: '/api/order', queries: query.toQuery());
+
       orders = [for (var order in res.data!['deals']) Order.fromJson(order)];
-    } catch (e) {
+    } catch (e, s) {
+      GetIt.instance
+          .get<Logger>()
+          .e('Failed to search.', error: e, stackTrace: s);
       toast.warn('未能搜尋');
     } finally {
       context.loaderOverlay.hide();

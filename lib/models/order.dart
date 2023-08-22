@@ -61,7 +61,9 @@ class Order {
             )
         ]
       ],
-      address: OrderAddress.fromJson(json['address']),
+      address: json['address'] == null
+          ? null
+          : OrderAddress.fromJson(json['address']),
       statusId: json['deal_status_id'],
       details: json['details'],
       thumbUrl:
