@@ -33,7 +33,7 @@ class User {
   UserTitle? title;
   String dob = '1980-01-01';
   String? email;
-  String? description;
+  String description = '';
   MemoryImage? avatar;
   String? avatarFileName;
 
