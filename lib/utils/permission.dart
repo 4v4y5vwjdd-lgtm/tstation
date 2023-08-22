@@ -40,6 +40,11 @@ Future<PermissionStatus> requestStoragePerm({required bool openSetting}) async {
     }
     return statuses[Permission.photos]!;
   } else if (Platform.isIOS) {
+    statuses = await [Permission.storage].request();
+
+    if (_allowedPerms.contains(statuses[Permission.storage])) {
+      return statuses[Permission.storage]!;
+    }
     statuses = await [Permission.photos].request();
 
     if (!_allowedPerms.contains(statuses[Permission.photos])) {

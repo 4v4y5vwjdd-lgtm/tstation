@@ -15,6 +15,7 @@ class Order {
     required this.title,
     required this.price,
     required this.categories,
+    required this.address,
     this.statusId,
     this.thumbUrl,
     required this.imageUrls,
@@ -33,6 +34,7 @@ class Order {
   final List<Uri?> imageUrls;
   final DateTime createTime;
   final int? statusId;
+  final Map<String, dynamic> address;
 
   static Order fromJson(Map<String, dynamic> json) {
     return Order(
@@ -57,6 +59,7 @@ class Order {
             )
         ]
       ],
+      address: json['address'],
       statusId: json['deal_status_id'],
       thumbUrl: json['thumb'] == null ? null : Uri.tryParse(json['thumb']),
       imageUrls: json['images'] == null
@@ -75,7 +78,7 @@ class Order {
     );
     if (res.success) {
       for (var order in res.data!['deals']) {
-        print('api: $order');
+        // print('api: $order');
         if (order['deal_status_id'] == status.id) {
           deals.add(Order.fromJson(order));
         }

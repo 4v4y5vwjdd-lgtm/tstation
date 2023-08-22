@@ -32,7 +32,7 @@ class User {
   String dob = '1980-01-01';
   String? email;
   String? description;
-  MemoryImage? avatar;
+  String avatar = '';
   String? avatarFileName;
 
   String? _token;
@@ -46,7 +46,7 @@ class User {
   }
 
   void logout() async {
-    avatar = null;
+    // avatar = '';
     _token = null;
     _loggedIn = false;
     lstorage.delete(key: 'userToken');
@@ -66,8 +66,7 @@ class User {
       email = userData['email'];
       description = userData['des'];
       avatarFileName = userData['photo'];
-      // Avoid circle avatar null display bug when decoding
-      avatar ??= MemoryImage(base64Decode(userData['photo_content']));
+      avatar = userData['photo_url'];
     } catch (e, s) {
       print(s);
       _logger.e('Unexpected error occurs during user data fetching', error: e);

@@ -28,11 +28,12 @@ class _AcceptedDealRecordScreenState extends State<AcceptedDealRecordScreen>
   late final PageController _pageController = PageController(
     initialPage: widget.tabindex,
   );
-  int _currentPage = 0;
+  late int _currentPage;
   User user = _getIt.get<User>();
 
   @override
   void initState() {
+    _currentPage = widget.tabindex;
     _tabController.addListener(() {
       if (_tabController.index != _currentPage) {
         _pageController.animateToPage(

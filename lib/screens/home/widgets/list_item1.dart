@@ -37,13 +37,7 @@ class _ListItemState extends State<ListItem1> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        // Navigator.of(context).push(
-        //   MaterialPageRoute(
-        //     builder: (context) => const HistoryItemEditScreen(),
-        //   ),
-        // );
-      },
+      onTap: () {},
       child: Column(
         children: [
           SizedBox(
@@ -219,11 +213,16 @@ class _ListItemState extends State<ListItem1> {
                                   children: [
                                     Text(
                                       '\$${widget.price}',
+<<<<<<< HEAD:lib/screens/home/widgets/list_item1.dart
                                       style: TextStyle(
+=======
+                                      style: const TextStyle(
+>>>>>>> origin/kelvin:lib/screens/home/widgets/list_item.dart
                                         fontSize: 23,
                                         color: AppColor.primary,
                                         decoration: TextDecoration.underline,
                                         decorationColor: AppColor.secondary,
+                                        decorationThickness: 1.6,
                                       ),
                                     ),
                                   ],

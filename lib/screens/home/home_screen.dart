@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 
+<<<<<<< HEAD
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:deal/screens/home/widgets/list_item1.dart';
@@ -9,6 +10,9 @@ import 'package:deal/screens/home/widgets/list_item2.dart';
 import 'package:deal/screens/home/widgets/list_item3.dart';
 import 'package:deal/screens/home/widgets/list_item4.dart';
 import 'package:deal/screens/home/widgets/list_item5.dart';
+=======
+import 'package:deal/screens/home/widgets/list_item.dart';
+>>>>>>> origin/kelvin
 
 import '../../config/definition.dart';
 import '../../styles/text.dart';
@@ -54,6 +58,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
                 Expanded(
+<<<<<<< HEAD
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(0, 5, 0, 0),
                     child: Container(
@@ -87,6 +92,38 @@ class HomeScreen extends StatelessWidget {
                         ],
                       ),
                     ),
+=======
+                  child: Column(
+                    children: [
+                      IntrinsicHeight(
+                        /// VerticalDivider needs a IntrinsicHeight to properly display the divider bar
+                        /// See: https://stackoverflow.com/a/49388387
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            IconTextButton(
+                              onPress: () {},
+                              image: Image.asset(
+                                'assets/images/btn/nearinfo.png',
+                              ),
+                              text: Text('地圖顯示'),
+                            ),
+                            const VerticalDivider(
+                              thickness: 1.5,
+                              color: AppColor.secondary,
+                            ),
+                            IconTextButton(
+                              onPress: () => '',
+                              image: Image.asset(
+                                'assets/images/btn/nearmap.png',
+                              ),
+                              text: Text('資料顯示'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+>>>>>>> origin/kelvin
                   ),
                 ),
               ],
@@ -115,7 +152,11 @@ class HomeScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         ElevatedButton(
+<<<<<<< HEAD
                           onPressed: () {},
+=======
+                          onPressed: () => '',
+>>>>>>> origin/kelvin
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.white,
                             fixedSize: Size(
@@ -138,7 +179,11 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                         ElevatedButton(
+<<<<<<< HEAD
                           onPressed: () {},
+=======
+                          onPressed: () => '',
+>>>>>>> origin/kelvin
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.white,
                             fixedSize: Size(
@@ -214,8 +259,11 @@ class HomeScreen extends StatelessWidget {
                           child: Row(
                             children: [
                               GreyText('更多'),
-                              Icon(Icons.arrow_forward_ios,
-                                  color: Colors.grey, size: 12),
+                              Icon(
+                                Icons.arrow_forward_ios,
+                                color: AppColor.paragraph,
+                                size: 12,
+                              ),
                             ],
                           ),
                         ),

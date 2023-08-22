@@ -40,6 +40,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     return Scaffold(
       endDrawer: const RightSlideMenu(),
       appBar: AppBar(
+        elevation: 2,
         backgroundColor: Colors.white,
         leading: Padding(
           padding: const EdgeInsets.all(8.0),
