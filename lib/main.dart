@@ -78,6 +78,7 @@ class _DealAppState extends State<DealApp> {
   @override
   Widget build(BuildContext context) {
     return GlobalLoaderOverlay(
+      overlayColor: Colors.grey.withOpacity(0.5),
       child: MaterialApp(
         title: 'UdealIdeal',
         locale: _locale,
