@@ -2,24 +2,44 @@
 
 import 'package:flutter/material.dart';
 
-<<<<<<< HEAD
+import 'package:get_it/get_it.dart';
+import 'package:get_time_ago/get_time_ago.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:deal/screens/home/widgets/list_item1.dart';
+import 'package:deal/models/order.dart';
 import 'package:deal/screens/home/widgets/list_item2.dart';
 import 'package:deal/screens/home/widgets/list_item3.dart';
 import 'package:deal/screens/home/widgets/list_item4.dart';
 import 'package:deal/screens/home/widgets/list_item5.dart';
-=======
-import 'package:deal/screens/home/widgets/list_item.dart';
->>>>>>> origin/kelvin
+import 'package:deal/utils/price_estimate.dart';
 
+import '../../../models/user.dart';
 import '../../config/definition.dart';
 import '../../styles/text.dart';
 import '../../widgets/icon_text_button.dart';
 
-class HomeScreen extends StatelessWidget {
+GetIt _getIt = GetIt.instance;
+
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final User _user = _getIt.get<User>();
+  List<Order> _deals = [];
+
+  @override
+  void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _user.fetchUserData();
+      _deals = await Order.getDealHistory(all: true);
+      setState(() {});
+    });
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +78,6 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
                 Expanded(
-<<<<<<< HEAD
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(0, 5, 0, 0),
                     child: Container(
@@ -71,7 +90,9 @@ class HomeScreen extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                               children: [
                                 IconTextButton(
-                                    onPress: () {},
+                                    onPress: () {
+                                      print(_deals.last.categories);
+                                    },
                                     image: Image.asset(
                                       'assets/images/btn/nearmap.png',
                                     ),
@@ -92,38 +113,6 @@ class HomeScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-=======
-                  child: Column(
-                    children: [
-                      IntrinsicHeight(
-                        /// VerticalDivider needs a IntrinsicHeight to properly display the divider bar
-                        /// See: https://stackoverflow.com/a/49388387
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            IconTextButton(
-                              onPress: () {},
-                              image: Image.asset(
-                                'assets/images/btn/nearinfo.png',
-                              ),
-                              text: Text('地圖顯示'),
-                            ),
-                            const VerticalDivider(
-                              thickness: 1.5,
-                              color: AppColor.secondary,
-                            ),
-                            IconTextButton(
-                              onPress: () => '',
-                              image: Image.asset(
-                                'assets/images/btn/nearmap.png',
-                              ),
-                              text: Text('資料顯示'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
->>>>>>> origin/kelvin
                   ),
                 ),
               ],
@@ -152,11 +141,7 @@ class HomeScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         ElevatedButton(
-<<<<<<< HEAD
                           onPressed: () {},
-=======
-                          onPressed: () => '',
->>>>>>> origin/kelvin
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.white,
                             fixedSize: Size(
@@ -179,11 +164,7 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                         ElevatedButton(
-<<<<<<< HEAD
                           onPressed: () {},
-=======
-                          onPressed: () => '',
->>>>>>> origin/kelvin
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.white,
                             fixedSize: Size(
@@ -277,166 +258,29 @@ class HomeScreen extends StatelessWidget {
               height: 5,
               color: AppColor.primary,
             ),
-            ListItem1(
-              image: 'assets/images/app1.jpg',
-              date: '2019-07-19',
-              title:
-                  'testing create awdawdawdawdawdawdawdawdawdawdawdawawdawdawdawd',
-              hashtags: '清潔 煮飯 等位 叫車 排隊',
-              location: '藍田',
-              price: '258.00',
-              locationLimitation: true,
-            ),
-            ListItem2(
-              image: 'assets/images/app2.jpg',
-              date: '2019-07-19',
-              title: 'testing update',
-              hashtags: '清潔 煮飯 等位 叫車 排隊',
-              location: '藍田',
-              price: '258.00',
-              locationLimitation: true,
-            ),
-            ListItem3(
-              image: 'assets/images/app3.jpeg',
-              date: '2019-07-19',
-              title: 'yello BG Blue text',
-              hashtags: [
-                '清潔',
-                '煮飯',
-                '等位',
-                '叫車',
-                '排隊',
-              ],
-              location: '藍田',
-              price: '258.00',
-              locationLimitation: true,
-            ),
-            ListItem3(
-              image: 'assets/images/app3.jpeg',
-              date: '2019-07-19',
-              title: 'Long category name',
-              hashtags: [
-                '玩具模型及精品',
-                '玩具模型及精品',
-                '玩具模型及精品',
-                '玩具模型及精品',
-                '玩具模型及精品',
-              ],
-              location: '藍田',
-              price: '258.00',
-              locationLimitation: true,
-            ),
-            ListItem4(
-              image: 'assets/images/app4.jpg',
-              date: '2019-07-19',
-              title: 'Blue BG yellow text',
-              hashtags: [
-                '清潔',
-                '煮飯',
-                '等位',
-                '叫車',
-                '排隊',
-              ],
-              location: '藍田',
-              price: '258.00',
-              locationLimitation: true,
-            ),
-            ListItem4(
-              image: 'assets/images/app4.jpg',
-              date: '2019-07-19',
-              title: 'testing user',
-              hashtags: [
-                '玩具模型及精品',
-                '玩具模型及精品',
-                '玩具模型及精品',
-                '玩具模型及精品',
-                '玩具模型及精品',
-              ],
-              location: '藍田',
-              price: '258.00',
-              locationLimitation: true,
-            ),
-            ListItem4(
-              image: 'assets/images/app4.jpg',
-              date: '2019-07-19',
-              title: 'testing user',
-              hashtags: [
-                '玩具模型及精品',
-                '玩具模型及精品',
-                '玩具模型及精品',
-                '玩具模型及精品',
-              ],
-              location: '藍田',
-              price: '258.00',
-              locationLimitation: true,
-            ),
-            ListItem5(
-              image: 'assets/images/app4.jpg',
-              date: '2019-07-19',
-              title: 'testing user',
-              hashtags: [
-                '玩具模型及精品',
-                '玩具模型及精品',
-                '玩具模型及精品',
-                '玩具模型及精品',
-                '玩具模型及精品',
-              ],
-              location: '藍田',
-              price: '258.00',
-              locationLimitation: true,
-            ),
-            ListItem5(
-              image: 'assets/images/app4.jpg',
-              date: '2019-07-19',
-              title: 'username stick with location and price',
-              hashtags: [
-                '玩具模型及精品',
-                '玩具模型及精品',
-                '玩具模型及精品',
-                '玩具模型及精品',
-              ],
-              location: '藍田',
-              price: '258.00',
-              locationLimitation: true,
-            ),
-            ListItem5(
-              image: 'assets/images/app4.jpg',
-              date: '2019-07-19',
-              title: 'testing user',
-              hashtags: [
-                '清潔',
-                '煮飯',
-                '等位',
-                '叫車',
-                '排隊',
-              ],
-              location: '藍田',
-              price: '258.00',
-              locationLimitation: true,
-            ),
-            ListItem5(
-              image: 'assets/images/app4.jpg',
-              date: '2019-07-19',
-              title: 'testing user',
-              hashtags: [
-                '清潔',
-              ],
-              location: '藍田',
-              price: '258.00',
-              locationLimitation: true,
-            ),
-            ListItem5(
-              image: 'assets/images/app4.jpg',
-              date: '2019-07-19',
-              title: 'username stick with location and price',
-              hashtags: [
-                '玩具模型及精品',
-                '玩具模型及精品',
-                '玩具模型及精品',
-              ],
-              location: '藍田',
-              price: '258.00',
-              locationLimitation: true,
+            ListView.builder(
+              shrinkWrap: true,
+              primary: false,
+              itemCount: _deals.length,
+              itemBuilder: (context, index) {
+                List<String> catname = [];
+                for (var i = 0; i < _deals[index].categories.length; i++) {
+                  catname.add(_deals[index].categories[i].name.zhCn.toString());
+                }
+                return ListItem5(
+                  image: _deals[index].thumbUrl.toString(),
+                  date: GetTimeAgo.parse(_deals[index].createTime),
+                  title: _deals[index].title,
+                  hashtags: catname,
+                  location: _deals[index].address?.fullAddress.zhHk,
+                  price: priceEstimate(_deals[index].price),
+                  username: _deals[index].ownerUsername,
+                  details: _deals[index].details,
+                  latitude: _deals[index].address?.latitude ?? 0.0,
+                  longitude: _deals[index].address?.longitude ?? 0.0,
+                  locationLimitation: true,
+                );
+              },
             ),
             Container(
               color: AppColor.primary,

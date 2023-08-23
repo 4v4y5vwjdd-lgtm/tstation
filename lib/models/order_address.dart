@@ -28,13 +28,19 @@ class OrderAddress {
 
   static OrderAddress fromJson(Map<String, dynamic> json) {
     return OrderAddress(
-      id: json['id'],
-      placeId: json['place_id'],
-      fullAddress: Translation(
-        'full_address',
-        en: json['full_address_en'],
-        zhHk: json['full_address_zh-Hant'],
-      ),
-    );
+        id: json['id'],
+        placeId: json['place_id'],
+        fullAddress: Translation(
+          'full_address',
+          en: json['full_address_en'],
+          zhHk: json['full_address_zh-Hant'],
+        ),
+        latitude: json['latitude'],
+        longitude: json['longitude'],
+        countryId: json['country_id'],
+        provinceId: json['province_id'],
+        regionId: json['region_id'],
+        cityId: json['city_id'],
+        radius: json['radius']);
   }
 }

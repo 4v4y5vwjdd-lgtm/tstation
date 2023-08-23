@@ -1,3 +1,11 @@
+// import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+
+import 'package:expandable_page_view/expandable_page_view.dart';
+import 'package:get_it/get_it.dart';
+import 'package:get_time_ago/get_time_ago.dart';
+import 'package:loader_overlay/loader_overlay.dart';
+
 import 'package:deal/config/definition.dart';
 import 'package:deal/enums/order_status.dart';
 import 'package:deal/models/user.dart';
@@ -5,12 +13,6 @@ import 'package:deal/screens/user_profile/widgets/deal_record.dart';
 import 'package:deal/screens/user_profile/widgets/no_record.dart';
 import 'package:deal/styles/scroll_behavior.dart';
 import 'package:deal/utils/price_estimate.dart';
-import 'package:expandable_page_view/expandable_page_view.dart';
-// import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
-import 'package:get_time_ago/get_time_ago.dart';
-import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../models/order.dart';
 
@@ -187,42 +189,42 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
               estimatedPageSize: MediaQuery.of(context).size.height * 0.7,
               controller: _pageController,
               children: [
-                !_isLoading
-                    ? _deals.isNotEmpty
-                        ? RefreshIndicator(
-                            onRefresh: refresh,
-                            child: SizedBox(
-                              height:
-                                  MediaQuery.of(context).size.height * 0.9 - 40,
-                              width: MediaQuery.of(context).size.width,
-                              child: ListView.builder(
-                                itemCount: _deals.length,
-                                itemBuilder: (context, index) {
-                                  return DealRecord(
-                                    image: _deals[index].thumbUrl != null
-                                        ? _deals[index].thumbUrl.toString()
-                                        : '',
-                                    time: GetTimeAgo.parse(
-                                        _deals[index].createTime),
-                                    title: _deals[index].title,
-                                    categories: '#清潔 #煮飯 #等位 #叫車 #排隊',
-                                    location: _deals[index]
-                                        .address['full_address_zh-Hant'],
-                                    price: priceEstimate(_deals[index].price),
-                                    locationLimitation:
-                                        _deals[index].address['radius'] > 0,
-                                    ownerUsername: _deals[index].ownerUsername,
-                                  );
-                                },
-                              ),
-                            ),
-                          )
-                        : const NoRecord()
-                    : Container(),
-                const NoRecord(),
-                const NoRecord(),
-                const NoRecord(),
-                const NoRecord(),
+                // !_isLoading
+                //     ? _deals.isNotEmpty
+                //         ? RefreshIndicator(
+                //             onRefresh: refresh,
+                //             child: SizedBox(
+                //               height:
+                //                   MediaQuery.of(context).size.height * 0.9 - 40,
+                //               width: MediaQuery.of(context).size.width,
+                //               child: ListView.builder(
+                //                 itemCount: _deals.length,
+                //                 itemBuilder: (context, index) {
+                //                   return DealRecord(
+                //                     image: _deals[index].thumbUrl != null
+                //                         ? _deals[index].thumbUrl.toString()
+                //                         : '',
+                //                     time: GetTimeAgo.parse(
+                //                         _deals[index].createTime),
+                //                     title: _deals[index].title,
+                //                     categories: '#清潔 #煮飯 #等位 #叫車 #排隊',
+                //                     location: _deals[index]
+                //                         .address['full_address_zh-Hant'],
+                // price: priceEstimate(_deals[index].price),
+                //                     locationLimitation:
+                //                         _deals[index].address['radius'] > 0,
+                //                     ownerUsername: _deals[index].ownerUsername,
+                //                   );
+                //                 },
+                //               ),
+                //             ),
+                //           )
+                //         : const NoRecord()
+                //     : Container(),
+                // const NoRecord(),
+                // const NoRecord(),
+                // const NoRecord(),
+                // const NoRecord(),
               ],
             ),
           ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
+import 'package:intl/intl.dart';
 
 import 'package:deal/config/definition.dart';
 import 'package:deal/screens/order/view_order_screen.dart';
@@ -14,9 +15,13 @@ class ListItem5 extends StatefulWidget {
   final String date;
   final String title;
   final List<String> hashtags;
-  final String location;
+  final String? location;
   final String price;
+  final String username;
+  final String? details;
   final bool locationLimitation;
+  final double latitude;
+  final double longitude;
   const ListItem5({
     super.key,
     required this.image,
@@ -25,11 +30,24 @@ class ListItem5 extends StatefulWidget {
     required this.hashtags,
     required this.location,
     required this.price,
+    required this.username,
+    required this.details,
+    required this.latitude,
+    required this.longitude,
     required this.locationLimitation,
   });
 
   @override
   State<ListItem5> createState() => _ListItemState();
+}
+
+String truncateText(String text, int maxLength) {
+  if (text.length <= maxLength) {
+    return text;
+  } else {
+    final truncatedText = text.substring(0, maxLength);
+    return '${truncatedText}...';
+  }
 }
 
 class _ListItemState extends State<ListItem5> {
@@ -43,8 +61,12 @@ class _ListItemState extends State<ListItem5> {
           image: widget.image,
           date: widget.date,
           title: widget.title,
-          location: widget.location,
+          location: widget.location ?? '',
           price: widget.price,
+          username: widget.username,
+          details: widget.details ?? '',
+          latitude: widget.latitude,
+          longitude: widget.longitude,
           locationLimitation: widget.locationLimitation,
         );
         Navigator.of(context).push(
@@ -125,7 +147,7 @@ class _ListItemState extends State<ListItem5> {
                               child: SizedBox(
                                 height: 70,
                                 width: 70,
-                                child: Image.asset(
+                                child: Image.network(
                                   widget.image,
                                   fit: BoxFit.cover,
                                 ),
@@ -205,7 +227,7 @@ class _ListItemState extends State<ListItem5> {
                                   size: 20,
                                 ),
                                 Text(
-                                  user.username,
+                                  widget.username,
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: AppColor.paragraph,
@@ -260,7 +282,8 @@ class _ListItemState extends State<ListItem5> {
                                             padding: const EdgeInsets.only(
                                                 bottom: 2),
                                             child: Text(
-                                              widget.location,
+                                              truncateText(
+                                                  widget.location ?? '', 6),
                                               style: const TextStyle(
                                                 fontSize: 12,
                                                 color: AppColor.primary,
@@ -275,7 +298,7 @@ class _ListItemState extends State<ListItem5> {
                                   Column(
                                     children: [
                                       Text(
-                                        '\$${widget.price}',
+                                        '${widget.price}',
                                         style: TextStyle(
                                           fontSize: 23,
                                           color: AppColor.primary,

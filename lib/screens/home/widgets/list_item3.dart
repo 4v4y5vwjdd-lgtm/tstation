@@ -16,6 +16,10 @@ class ListItem3 extends StatefulWidget {
   final List<String> hashtags;
   final String location;
   final String price;
+  final String username;
+  final String details;
+  final double latitude;
+  final double longitude;
   final bool locationLimitation;
   const ListItem3({
     super.key,
@@ -25,6 +29,10 @@ class ListItem3 extends StatefulWidget {
     required this.hashtags,
     required this.location,
     required this.price,
+    required this.username,
+    required this.details,
+    required this.latitude,
+    required this.longitude,
     required this.locationLimitation,
   });
 
@@ -45,6 +53,10 @@ class _ListItemState extends State<ListItem3> {
           title: widget.title,
           location: widget.location,
           price: widget.price,
+          username: widget.username,
+          details: widget.details,
+          latitude: widget.latitude,
+          longitude: widget.longitude,
           locationLimitation: widget.locationLimitation,
         );
         Navigator.of(context).push(
