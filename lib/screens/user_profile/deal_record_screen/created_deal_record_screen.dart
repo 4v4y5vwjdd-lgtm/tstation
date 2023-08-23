@@ -74,7 +74,6 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
       _deals = await Order.getDealHistory(status: OrderStatus.post, all: false);
       if (context.mounted) context.loaderOverlay.hide();
       _isLoading = false;
-      print('api: ${_deals[0].address}');
       setState(() {});
     });
     super.initState();
@@ -198,20 +197,24 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
                               child: ListView.builder(
                                 itemCount: _deals.length,
                                 itemBuilder: (context, index) {
+                                  Order deal = _deals[index];
                                   return DealRecord(
-                                    image: _deals[index].thumbUrl != null
-                                        ? _deals[index].thumbUrl.toString()
+                                    image: deal.thumbUrl != null
+                                        ? deal.thumbUrl.toString()
                                         : '',
                                     time: GetTimeAgo.parse(
-                                        _deals[index].createTime),
-                                    title: _deals[index].title,
-                                    categories: '#清潔 #煮飯 #等位 #叫車 #排隊',
+                                      deal.createTime,
+                                      pattern: 'dd/MM/yyyy',
+                                    ),
+                                    title: deal.title,
+                                    categories: deal.categories,
                                     location:
-                                        _deals[index].address!.fullAddress.zhHk,
-                                    price: priceEstimate(_deals[index].price),
-                                    locationLimitation:
-                                        _deals[index].address!.radius! > 0,
-                                    ownerUsername: _deals[index].ownerUsername,
+                                        _deals[index].address?.fullAddress.zhHk,
+                                    price: priceEstimate(deal.price),
+                                    locationLimitation: deal.address == null
+                                        ? false
+                                        : deal.address!.radius! > 0,
+                                    ownerUsername: deal.ownerUsername,
                                   );
                                 },
                               ),

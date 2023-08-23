@@ -14,7 +14,6 @@ import 'package:deal/widgets/image_source_dialog.dart';
 
 import '../../../config/definition.dart';
 import '../../../models/user.dart';
-import '../../../models/user_title.dart';
 import '../../../services/api.dart';
 import '../../../utils/toast.dart' as toast;
 import '../../../widgets/navigation.dart';
