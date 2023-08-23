@@ -6,6 +6,7 @@ import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import 'package:deal/config/definition.dart';
+import 'package:deal/models/order.dart';
 
 import '../../../../services/google_map_api.dart';
 import '../../../models/user.dart';
@@ -28,6 +29,10 @@ class Order {
   final String title;
   final String location;
   final String price;
+  final String username;
+  final String details;
+  final double latitude;
+  final double longitude;
   final bool locationLimitation;
 
   Order({
@@ -36,13 +41,30 @@ class Order {
     required this.title,
     required this.location,
     required this.price,
+    required this.username,
+    required this.details,
+    required this.latitude,
+    required this.longitude,
     required this.locationLimitation,
   });
 }
 
-class ViewOrderScreen extends StatelessWidget {
+class ViewOrderScreen extends StatefulWidget {
   const ViewOrderScreen({super.key, required this.order});
   final Order order;
+
+  @override
+  State<ViewOrderScreen> createState() => _ViewOrderScreenState();
+}
+
+class _ViewOrderScreenState extends State<ViewOrderScreen> {
+  late Order order;
+
+  @override
+  void initState() {
+    super.initState();
+    order = widget.order;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +114,7 @@ class ViewOrderScreen extends StatelessWidget {
               child: Stack(
                 children: [
                   Positioned.fill(
-                      child: Image.asset(
+                      child: Image.network(
                     order.image,
                     fit: BoxFit.cover,
                   )),
@@ -135,7 +157,7 @@ class ViewOrderScreen extends StatelessWidget {
                           width: 5,
                         ),
                         Text(
-                          '\$${order.price}',
+                          '${order.price}',
                           style: TextStyle(
                             fontSize: 23,
                             color: AppColor.primary,
@@ -152,14 +174,16 @@ class ViewOrderScreen extends StatelessWidget {
                     padding: EdgeInsets.fromLTRB(12, 12, 12, 0),
                     child: Row(
                       children: [
-                        Icon(Icons.location_on, color: Colors.grey),
-                        Text(
-                          order.location,
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: AppColor.primary,
+                        if (order.location != '') ...[
+                          Icon(Icons.location_on, color: Colors.grey),
+                          Text(
+                            order.location,
+                            style: TextStyle(
+                              fontSize: 18,
+                              color: AppColor.primary,
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),
@@ -200,7 +224,7 @@ class ViewOrderScreen extends StatelessWidget {
                           size: 20,
                         ),
                         Text(
-                          user.username,
+                          order.username,
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 12,
@@ -222,10 +246,20 @@ class ViewOrderScreen extends StatelessWidget {
                     style: TextStyle(color: AppColor.paragraph),
                   ),
                   SizedBox(width: 8),
-                  Text(
-                    '沒有提供',
-                    style: TextStyle(color: AppColor.primary),
-                  ),
+                  if (order.details != '') ...[
+                    Expanded(
+                      child: Text(
+                        order.details,
+                        style: TextStyle(color: AppColor.primary),
+                        softWrap: true,
+                      ),
+                    ),
+                  ] else ...[
+                    Text(
+                      '沒有提供',
+                      style: TextStyle(color: AppColor.primary),
+                    ),
+                  ]
                 ],
               ),
             ),
@@ -244,7 +278,7 @@ class ViewOrderScreen extends StatelessWidget {
                       child: SizedBox(
                         height: 100,
                         width: 100,
-                        child: Image.asset(
+                        child: Image.network(
                           order.image,
                           fit: BoxFit.cover,
                         ),
@@ -258,7 +292,7 @@ class ViewOrderScreen extends StatelessWidget {
                       child: SizedBox(
                         height: 100,
                         width: 100,
-                        child: Image.asset(
+                        child: Image.network(
                           order.image,
                           fit: BoxFit.cover,
                         ),
@@ -272,7 +306,7 @@ class ViewOrderScreen extends StatelessWidget {
                       child: SizedBox(
                         height: 100,
                         width: 100,
-                        child: Image.asset(
+                        child: Image.network(
                           order.image,
                           fit: BoxFit.cover,
                         ),
@@ -306,28 +340,49 @@ class ViewOrderScreen extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(
-              height: 300,
-              width: MediaQuery.of(context).size.width,
-              child: GoogleMap(
-                compassEnabled: true,
-                initialCameraPosition: CameraPosition(
-                  target: _cameraLatLnt,
-                  zoom: 12.0,
-                ),
-                myLocationEnabled: false,
-                myLocationButtonEnabled: false,
-                scrollGesturesEnabled: true,
-                gestureRecognizers: {
-                  Factory<OneSequenceGestureRecognizer>(
-                    () => EagerGestureRecognizer(),
+            if (order.latitude != 0.0 && order.longitude != 0.0) ...[
+              SizedBox(
+                height: 300,
+                width: MediaQuery.of(context).size.width,
+                child: GoogleMap(
+                  compassEnabled: true,
+                  initialCameraPosition: CameraPosition(
+                    target: LatLng(order.latitude, order.longitude),
+                    zoom: 15.0,
                   ),
-                },
-                onCameraMove: (position) {
-                  _cameraLatLnt = position.target;
-                },
+                  markers: Set<Marker>.from([
+                    Marker(
+                      markerId: MarkerId('marker1'),
+                      position: LatLng(order.latitude, order.longitude),
+                      infoWindow: InfoWindow(title: 'Marker 1'),
+                    ),
+                  ]),
+                  myLocationEnabled: false,
+                  myLocationButtonEnabled: false,
+                  scrollGesturesEnabled: true,
+                  gestureRecognizers: {
+                    Factory<OneSequenceGestureRecognizer>(
+                      () => EagerGestureRecognizer(),
+                    ),
+                  },
+                  onCameraMove: (position) {
+                    _cameraLatLnt = position.target;
+                  },
+                ),
               ),
-            ),
+            ] else ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+                child: Row(
+                  children: [
+                    Text(
+                      '沒有位置',
+                      style: TextStyle(color: AppColor.paragraph),
+                    ),
+                  ],
+                ),
+              )
+            ]
           ]),
         ));
   }
