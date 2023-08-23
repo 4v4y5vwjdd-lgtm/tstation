@@ -42,7 +42,7 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
   bool _isLoading = true;
 
   Future<void> refresh() async {
-    _deals = await Order.getDealHistory(OrderStatus.post);
+    _deals = await Order.getDealHistory(OrderStatus.post, all: false);
     setState(() {});
   }
 
@@ -71,7 +71,7 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
     GetTimeAgo.setDefaultLocale('zh_tr');
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      _deals = await Order.getDealHistory(OrderStatus.post);
+      _deals = await Order.getDealHistory(OrderStatus.post, all: false);
       if (context.mounted) context.loaderOverlay.hide();
       _isLoading = false;
       print('api: ${_deals[0].address}');
