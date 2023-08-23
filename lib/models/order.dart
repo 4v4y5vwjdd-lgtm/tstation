@@ -70,8 +70,8 @@ class Order {
     );
   }
 
-  static Future<List<Order>> getDealHistory(
-    OrderStatus? status, {
+  static Future<List<Order>> getDealHistory({
+    OrderStatus? status,
     required bool all,
   }) async {
     List<Order> deals = [];
