@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-abstract class OrderAddress {
+abstract class Address {
   String get name;
 
   /// Serialize the address in JSON format
@@ -21,7 +21,7 @@ abstract class OrderAddress {
 }
 
 @immutable
-class MapAddress extends OrderAddress {
+class MapAddress extends Address {
   MapAddress({
     required this.name,
     required this.formattedAddress,
@@ -79,7 +79,7 @@ class MapAddress extends OrderAddress {
 }
 
 @immutable
-class PresetAddress extends OrderAddress {
+class PresetAddress extends Address {
   PresetAddress({
     required this.name,
     this.countryId,

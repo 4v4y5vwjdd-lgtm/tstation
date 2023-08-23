@@ -1,9 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deal/enums/category_type.dart';
-
-import '../../../models/map_address.dart';
+import '../../../enums/category_type.dart';
+import '../../../models/address.dart';
 import '../../../widgets/category/components/category_option.dart';
 
 class NewOrder {
@@ -22,7 +21,7 @@ class NewOrder {
   final List<CategoryOption>? categories;
   final String? details;
   final List<File>? images;
-  final OrderAddress? address;
+  final Address? address;
   final int? radius;
 
   NewOrder copyWith({
@@ -31,7 +30,7 @@ class NewOrder {
     List<CategoryOption>? categories,
     String? details,
     List<File>? images,
-    OrderAddress? address,
+    Address? address,
     int? radius,
   }) {
     return NewOrder(
@@ -58,7 +57,7 @@ class NewOrder {
     return {
       'title': title,
       'price': price,
-      'categories': json.encode(categories_),
+      'categories': categories_,
       'details': details,
       'images':
           images?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),

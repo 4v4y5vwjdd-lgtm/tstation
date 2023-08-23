@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../config/definition.dart';
-import '../../models/map_address.dart';
+import '../../models/address.dart';
 import '../../services/api.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
@@ -34,7 +34,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
   final TextEditingController _contentController = TextEditingController();
   List<CategoryOption> _selectedCategories = [];
   List<File> _selectedImages = [];
-  OrderAddress? _selectedAddress;
+  Address? _selectedAddress;
   int? _radius;
 
   NewOrder _getOrder() {

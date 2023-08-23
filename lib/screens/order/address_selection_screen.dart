@@ -8,7 +8,7 @@ import 'package:deal/widgets/place_search_box.dart';
 import 'package:deal/widgets/preset_address/preset_province_dropdown.dart';
 
 import '../../config/definition.dart';
-import '../../models/map_address.dart';
+import '../../models/address.dart';
 import '../../styles/text.dart';
 import '../../utils/toast.dart' as toast;
 import '../../widgets/preset_address/preset_address_selection.dart';
@@ -40,7 +40,7 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
   final TextEditingController _locationController = TextEditingController();
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
-  OrderAddress? _selectedAddress;
+  Address? _selectedAddress;
   int _radius = 0;
 
   NewOrder _getOrder() {

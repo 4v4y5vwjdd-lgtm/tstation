@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:intl/intl.dart';
 
+import 'package:deal/enums/supported_locale.dart';
+
 import '../../../config/definition.dart';
 import '../../../models/order.dart';
 
@@ -13,6 +15,7 @@ class SearchResultTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: MediaQuery.of(context).size.width,
       padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 1.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -20,21 +23,8 @@ class SearchResultTile extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 1.0),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      const WidgetSpan(
-                        child: Icon(Icons.person, size: 14.0),
-                      ),
-                      TextSpan(
-                        text: order.ownerUsername,
-                        style: const TextStyle(fontSize: 13.0),
-                      ),
-                    ],
-                  ),
-                ),
                 Text(
                   DateFormat('yyyy-MM-dd').format(order.createTime),
                   style: const TextStyle(fontSize: 13.0),
@@ -72,15 +62,57 @@ class SearchResultTile extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      SizedBox(
-                        height: 50.0,
-                        child: Text(
-                          order.details ?? '',
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 14.0,
+                      const SizedBox(height: 30.0),
+                      // TODO: no hardcode width
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Flexible(
+                            child: Text.rich(
+                              overflow: TextOverflow.ellipsis,
+                              TextSpan(
+                                children: [
+                                  const WidgetSpan(
+                                    child: Icon(
+                                      Icons.location_on,
+                                      size: 19.0,
+                                      color: AppColor.secondary,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: order.address?.fullAddress
+                                            .get(SupportedLocale.zhHk) ??
+                                        '任何地方',
+                                    style: const TextStyle(
+                                      color: AppColor.primary,
+                                      fontSize: 18.0,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
-                        ),
+                          Container(
+                            padding: const EdgeInsets.only(left: 5.0),
+                            constraints: const BoxConstraints(maxWidth: 60.0),
+                            child: Text(
+                              '\$ ${order.price.toString()}',
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.transparent,
+                                fontSize: 20.0,
+                                shadows: [
+                                  Shadow(
+                                      color: AppColor.primary,
+                                      offset: Offset(0, -2))
+                                ],
+                                decoration: TextDecoration.underline,
+                                decorationColor: AppColor.secondary,
+                                decorationThickness: 2,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -88,43 +120,21 @@ class SearchResultTile extends StatelessWidget {
               ),
             ],
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text.rich(
-                TextSpan(
-                  children: [
-                    const WidgetSpan(
-                      child: Icon(
-                        Icons.location_on,
-                        size: 19.0,
-                        color: AppColor.secondary,
-                      ),
-                    ),
-                    TextSpan(
-                      text: order.title,
-                      style: const TextStyle(
-                        color: AppColor.primary,
-                        fontSize: 18.0,
-                      ),
-                    ),
-                  ],
-                ),
+          Padding(
+            padding: const EdgeInsets.only(top: 1.0, left: 1.0),
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  const WidgetSpan(
+                    child: Icon(Icons.person, size: 14.0),
+                  ),
+                  TextSpan(
+                    text: order.ownerUsername,
+                    style: const TextStyle(fontSize: 13.0),
+                  ),
+                ],
               ),
-              Text(
-                '\$ ${order.price.toString()}',
-                style: const TextStyle(
-                  color: Colors.transparent,
-                  fontSize: 20.0,
-                  shadows: [
-                    Shadow(color: AppColor.primary, offset: Offset(0, -2))
-                  ],
-                  decoration: TextDecoration.underline,
-                  decorationColor: AppColor.secondary,
-                  decorationThickness: 2,
-                ),
-              ),
-            ],
+            ),
           ),
         ],
       ),

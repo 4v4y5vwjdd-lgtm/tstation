@@ -1,11 +1,13 @@
-import 'package:deal/enums/order_status.dart';
 import 'package:flutter/widgets.dart';
 
-import 'package:deal/models/translation.dart';
-
+import '../../../enums/order_status.dart';
+import '../../../models/translation.dart';
 import '../services/api.dart';
-import 'category.dart';
 
+import 'category.dart';
+import 'order_address.dart';
+
+/// A dataclass representing table "deals"/deal JSON response.
 @immutable
 class Order {
   const Order({
@@ -15,11 +17,11 @@ class Order {
     required this.title,
     required this.price,
     required this.categories,
-    required this.address,
+    this.address,
+    this.details,
     this.statusId,
     this.thumbUrl,
     required this.imageUrls,
-    this.details,
     required this.createTime,
   });
 
@@ -29,12 +31,12 @@ class Order {
   final String title;
   final num price;
   final List<Category> categories;
+  final OrderAddress? address;
   final String? details;
+  final int? statusId;
   final Uri? thumbUrl;
   final List<Uri?> imageUrls;
   final DateTime createTime;
-  final int? statusId;
-  final Map<String, dynamic> address;
 
   static Order fromJson(Map<String, dynamic> json) {
     return Order(
@@ -59,13 +61,16 @@ class Order {
             )
         ]
       ],
-      address: json['address'],
+      address: json['address'] == null
+          ? null
+          : OrderAddress.fromJson(json['address']),
       statusId: json['deal_status_id'],
-      thumbUrl: json['thumb'] == null ? null : Uri.tryParse(json['thumb']),
-      imageUrls: json['images'] == null
-          ? []
-          : (json['images'] as List).map((e) => Uri.tryParse(e)).toList(),
       details: json['details'],
+      thumbUrl:
+          json['thumb_url'] == null ? null : Uri.tryParse(json['thumb_url']),
+      imageUrls: json['images_url'] == null
+          ? []
+          : (json['images_url'] as List).map((e) => Uri.tryParse(e)).toList(),
       createTime: DateTime.parse(json['created_at']),
     );
   }

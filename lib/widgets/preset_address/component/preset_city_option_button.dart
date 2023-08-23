@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../config/definition.dart';
-import '../../../models/map_address.dart';
+import '../../../models/address.dart';
 
 class PresetCityOptionButton extends StatefulWidget {
   const PresetCityOptionButton({
