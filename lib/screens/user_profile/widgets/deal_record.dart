@@ -12,7 +12,7 @@ class DealRecord extends StatefulWidget {
   final String time;
   final String title;
   final String? categories;
-  final String location;
+  final String? location;
   final String price;
   final bool locationLimitation;
   const DealRecord({
@@ -183,7 +183,7 @@ class _DealRecordState extends State<DealRecord> {
                                           ),
                                           Expanded(
                                             child: Text(
-                                              widget.location,
+                                              widget.location!,
                                               style: const TextStyle(
                                                 fontSize: 12,
                                                 color: AppColor.primary,

@@ -206,11 +206,11 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
                                         _deals[index].createTime),
                                     title: _deals[index].title,
                                     categories: '#清潔 #煮飯 #等位 #叫車 #排隊',
-                                    location: _deals[index]
-                                        .address['full_address_zh-Hant'],
+                                    location:
+                                        _deals[index].address!.fullAddress.zhHk,
                                     price: priceEstimate(_deals[index].price),
                                     locationLimitation:
-                                        _deals[index].address['radius'] > 0,
+                                        _deals[index].address!.radius! > 0,
                                     ownerUsername: _deals[index].ownerUsername,
                                   );
                                 },

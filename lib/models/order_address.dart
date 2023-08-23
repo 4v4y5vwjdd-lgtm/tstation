@@ -29,6 +29,7 @@ class OrderAddress {
   static OrderAddress fromJson(Map<String, dynamic> json) {
     return OrderAddress(
       id: json['id'],
+      radius: json['radius'],
       placeId: json['place_id'],
       fullAddress: Translation(
         'full_address',
