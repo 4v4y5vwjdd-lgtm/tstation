@@ -1,23 +1,24 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'package:deal/styles/scroll_behavior.dart';
 
-import 'package:deal/utils/permission.dart';
-import 'package:deal/widgets/image_source_dialog.dart';
 import 'package:flutter/material.dart';
 
 import 'package:email_validator/email_validator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import 'package:deal/styles/scroll_behavior.dart';
+import 'package:deal/utils/permission.dart';
+import 'package:deal/widgets/image_source_dialog.dart';
+
 import '../../../config/definition.dart';
-import '../../../enums/user_title.dart';
 import '../../../models/user.dart';
+import '../../../models/user_title.dart';
 import '../../../services/api.dart';
 import '../../../utils/toast.dart' as toast;
-
 import '../../../widgets/navigation.dart';
+
 import 'phone_number_change_screen.dart';
 import 'pwd_change_screen.dart';
 
@@ -81,7 +82,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
     _usernameController.text = user.username;
     _lastnameController.text = user.lastname ?? '';
     _firstnameController.text = user.firstname ?? '';
-    _isMale = user.title == UserTitle.mr;
+    _isMale = user.title!.id == 1;
     _dateController.text = user.dob;
     _emailController.text = user.email ?? '';
     _descriptionController.text = user.description ?? '';

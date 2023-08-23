@@ -2,75 +2,38 @@ import 'package:flutter/material.dart';
 
 import '../../../enums/sorting_order.dart';
 import '../../../widgets/sorting_option_button.dart';
+import '../enums/sporting_option.dart';
 
-class SortingButtonGroup extends StatefulWidget {
-  const SortingButtonGroup({
+class SortingToggleButton extends StatelessWidget {
+  const SortingToggleButton({
     super.key,
+    this.multiSelect = false,
+    required this.values,
     this.onChanged,
-    this.onCleared,
   });
 
-  final void Function(String option, SortingOrder value)? onChanged;
-  final VoidCallback? onCleared;
+  final bool multiSelect;
+  final Map<SortingOption, SortingOrder> values;
+  final void Function(SortingOption option, SortingOrder ordering)? onChanged;
 
-  @override
-  State<SortingButtonGroup> createState() => _SortingButtonGroupState();
-}
-
-class _SortingButtonGroupState extends State<SortingButtonGroup> {
-  final Map<String, SortingOrder> _sortingOptions = {
-    'distance': SortingOrder.none,
-    'price': SortingOrder.none,
-    'time': SortingOrder.none,
-  };
-
-  void _onSortingOptionChanged(String option, SortingOrder value) {
-    setState(() {
-      for (String key in _sortingOptions.keys) {
-        _sortingOptions[key] = option == key ? value : SortingOrder.none;
-      }
-    });
-
-    value == SortingOrder.none
-        ? widget.onCleared?.call()
-        : widget.onChanged?.call(option, value);
-  }
+  // late final Map<SortingOption, SortingOrder> _sortingOptions;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.all(6.0),
-            child: SortingOptionButton(
-              text: '距離',
-              value: _sortingOptions['distance']!,
-              onChanged: (val) => _onSortingOptionChanged('distance', val),
+        for (var option in values.keys)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(6.0),
+              child: SortingOptionButton(
+                text: option.text(),
+                value: values[option]!,
+                onPressed: (ordering) => onChanged?.call(option, ordering),
+              ),
             ),
           ),
-        ),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.all(6.0),
-            child: SortingOptionButton(
-              text: '價格',
-              value: _sortingOptions['price']!,
-              onChanged: (val) => _onSortingOptionChanged('price', val),
-            ),
-          ),
-        ),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.all(6.0),
-            child: SortingOptionButton(
-              text: '最新',
-              value: _sortingOptions['time']!,
-              onChanged: (val) => _onSortingOptionChanged('time', val),
-            ),
-          ),
-        ),
       ],
     );
   }

@@ -1,15 +1,17 @@
 import 'dart:io';
 
-import 'package:deal/enums/order_status.dart';
-import 'package:deal/models/order.dart';
-import 'package:deal/screens/user_profile/deal_record_screen/accepted_deal_record_screen.dart';
-import 'package:deal/screens/user_profile/deal_record_screen/created_deal_record_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:path_provider/path_provider.dart';
+
+import 'package:deal/enums/order_status.dart';
+import 'package:deal/enums/supported_locale.dart';
+import 'package:deal/models/order.dart';
+import 'package:deal/screens/user_profile/deal_record_screen/accepted_deal_record_screen.dart';
+import 'package:deal/screens/user_profile/deal_record_screen/created_deal_record_screen.dart';
 
 import '../../../models/user.dart';
 import '../../config/definition.dart';
@@ -58,7 +60,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _user.fetchUserData();
-      _deals = await Order.getDealHistory(OrderStatus.post, all: false);
+      _deals = await Order.getDealHistory(status: OrderStatus.post, all: false);
       setState(() {});
     });
     super.initState();
@@ -117,7 +119,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Text(
                                 '${DateTime.now().year - int.parse(_user.dob.substring(0, _user.dob.indexOf("-")))} 歲',
                               ),
-                              Text(_user.title?.text ?? ''),
+                              Text(
+                                  _user.title?.name.get(SupportedLocale.zhHk) ??
+                                      ''),
                             ],
                           ),
                           const SizedBox(

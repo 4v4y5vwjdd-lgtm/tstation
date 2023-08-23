@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:deal/enums/preset_address_type.dart';
 import 'package:deal/enums/supported_locale.dart';
 
-import '../../models/map_address.dart';
+import '../../models/address.dart';
 import '../../models/translation.dart';
 import '../../services/api.dart';
 

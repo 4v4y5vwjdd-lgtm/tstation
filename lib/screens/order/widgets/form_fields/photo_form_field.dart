@@ -34,7 +34,6 @@ class PhotoFormField extends StatefulWidget {
 }
 
 class _PhotoFormFieldState extends State<PhotoFormField> {
-  final List<PhotoSelectionDisplay> _photoBoxes = [];
   final List<File> _selectedImages = [];
 
   void _selectPhoto(FormFieldState<List<File>> state) {
@@ -55,7 +54,7 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
               });
             });
           },
-          count: widget.capacity - _photoBoxes.length,
+          count: widget.capacity - _selectedImages.length,
         );
       },
     );
@@ -87,7 +86,7 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
                     }),
                   ),
                 ),
-              if (_photoBoxes.length < widget.capacity)
+              if (_selectedImages.length < widget.capacity)
                 Padding(
                   padding: const EdgeInsets.all(2.0),
                   child: Container(

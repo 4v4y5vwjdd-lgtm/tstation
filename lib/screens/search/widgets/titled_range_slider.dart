@@ -32,7 +32,7 @@ class _TitledRangeSliderState extends State<TitledRangeSlider> {
         ? '<${widget.lowerCap}'
         : _priceRange.start.round().toString();
     var end = widget.upperCap != null && _priceRange.end >= widget.upperCap!
-        ? '${widget.upperCap}+'
+        ? '${widget.upperCap?.round()}+'
         : _priceRange.end.round().toString();
     return '$start - $end';
   }
