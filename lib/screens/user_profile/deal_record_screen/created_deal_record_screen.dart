@@ -1,3 +1,11 @@
+// import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+
+import 'package:expandable_page_view/expandable_page_view.dart';
+import 'package:get_it/get_it.dart';
+import 'package:get_time_ago/get_time_ago.dart';
+import 'package:loader_overlay/loader_overlay.dart';
+
 import 'package:deal/config/definition.dart';
 import 'package:deal/enums/order_status.dart';
 import 'package:deal/models/user.dart';
@@ -5,12 +13,6 @@ import 'package:deal/screens/user_profile/widgets/deal_record.dart';
 import 'package:deal/screens/user_profile/widgets/no_record.dart';
 import 'package:deal/styles/scroll_behavior.dart';
 import 'package:deal/utils/price_estimate.dart';
-import 'package:expandable_page_view/expandable_page_view.dart';
-// import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
-import 'package:get_time_ago/get_time_ago.dart';
-import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../models/order.dart';
 
