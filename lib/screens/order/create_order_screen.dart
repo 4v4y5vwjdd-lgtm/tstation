@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
 
+import 'package:deal/screens/order/address_selection_button.dart';
+
 import '../../config/definition.dart';
 import '../../models/address.dart';
 import '../../services/api.dart';
@@ -15,7 +17,7 @@ import '../../widgets/category/components/category_form_field.dart';
 import '../../widgets/category/components/category_option.dart';
 import '../../widgets/toggle_formfield.dart';
 
-import 'address_selection_screen.dart';
+import 'map_address_select_screen.dart';
 import 'models/new_order.dart';
 import 'widgets/form_fields/photo_form_field.dart';
 import 'widgets/titled_form_field.dart';
@@ -44,7 +46,6 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
       categories: _selectedCategories,
       details: _contentController.text,
       images: _selectedImages,
-      radius: _radius,
       address: _selectedAddress,
     );
   }
@@ -114,11 +115,10 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
             Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (context) {
-                  return AddressSelectionScreen(
+                  return MapAddressSelectScreen(
                     order: _getOrder(),
                     onClosed: (order) {
                       setState(() {
-                        _radius = order.radius;
                         _selectedAddress = order.address;
                       });
                     },
@@ -166,10 +166,13 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
               TitledTextFormField(
                 title: const Text('標題'),
                 field: TextFormField(
+                  maxLength: 30,
                   controller: _titleController,
-                  decoration: const OlDealInputDecoration(
+                  onChanged: (_) => setState(() {}),
+                  decoration: OlDealInputDecoration(
+                    counterText: '${_titleController.text.length} / 30',
                     isDense: true,
-                    contentPadding: EdgeInsets.symmetric(
+                    contentPadding: const EdgeInsets.symmetric(
                       vertical: 10.0,
                       horizontal: 10.0,
                     ),
@@ -213,18 +216,20 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                   capacity: 5,
                   boxHeight: 38,
                   onChanged: (categories) => _selectedCategories = categories,
-                  // validator: (val) => (val ?? []).isEmpty ? '最少選擇一個' : null,
                 ),
                 padding: const EdgeInsets.symmetric(vertical: 6.0),
               ),
               TitledTextFormField(
                 title: const Text('內容'),
                 field: TextFormField(
+                  maxLength: 500,
                   controller: _contentController,
+                  onChanged: (_) => setState(() {}),
                   maxLines: null,
                   keyboardType: TextInputType.multiline,
-                  decoration: const OlDealInputDecoration(
-                    contentPadding: EdgeInsets.symmetric(
+                  decoration: OlDealInputDecoration(
+                    counterText: '${_contentController.text.length} / 500',
+                    contentPadding: const EdgeInsets.symmetric(
                       vertical: 13.0,
                       horizontal: 10.0,
                     ),
@@ -246,12 +251,20 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
               const SizedBox(
                 height: 5,
               ),
-              _selectLocationWidgets(),
+              // _selectLocationWidgets(),
+              AddressSelectionButton(
+                order: _getOrder(),
+                onChanged: (order) {
+                  _selectedAddress = order.address;
+                },
+              ),
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 8.0),
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () {
+                    print(_getOrder());
+                    return;
                     if (!_formKey.currentState!.validate()) return;
 
                     Api()

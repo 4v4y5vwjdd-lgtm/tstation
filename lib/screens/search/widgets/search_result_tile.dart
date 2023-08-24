@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:intl/intl.dart';
 
-import 'package:deal/enums/supported_locale.dart';
-
 import '../../../config/definition.dart';
+import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
 
 class SearchResultTile extends StatelessWidget {

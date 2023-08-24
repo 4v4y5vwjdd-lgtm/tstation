@@ -66,7 +66,7 @@ class User {
       title = UserTitle.fromJson(userData['title']);
       dob = userData['dob'];
       email = userData['email'];
-      description = userData['des'];
+      description = userData['des'] ?? '';
       avatarFileName = userData['photo'];
       // Avoid circle avatar null display bug when decoding
       avatar ??= MemoryImage(base64Decode(userData['photo_content']));

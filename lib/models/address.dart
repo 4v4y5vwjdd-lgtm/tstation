@@ -1,10 +1,14 @@
 import 'package:flutter/foundation.dart';
 
+import 'optional.dart';
+
 abstract class Address {
   String get name;
 
   /// Serialize the address in JSON format
   Map<String, dynamic> toJson({bool removeNull = true});
+
+  Address copyWith();
 
   @override
   String toString() {
@@ -28,6 +32,7 @@ class MapAddress extends Address {
     required this.placeId,
     required this.latitude,
     required this.longitude,
+    required this.radius,
   });
 
   @override
@@ -36,6 +41,7 @@ class MapAddress extends Address {
   final String placeId;
   final double latitude;
   final double longitude;
+  final int radius;
 
   static MapAddress fromMapApiJson(Map<String, dynamic> json) {
     return MapAddress(
@@ -44,6 +50,26 @@ class MapAddress extends Address {
       placeId: json['place_id'],
       latitude: json['geometry']['location']['lat'],
       longitude: json['geometry']['location']['lng'],
+      radius: 0,
+    );
+  }
+
+  @override
+  MapAddress copyWith({
+    String? name,
+    String? formattedAddress,
+    String? placeId,
+    double? latitude,
+    double? longitude,
+    int? radius,
+  }) {
+    return MapAddress(
+      name: name ?? this.name,
+      formattedAddress: formattedAddress ?? this.formattedAddress,
+      placeId: placeId ?? this.placeId,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      radius: radius ?? this.radius,
     );
   }
 
@@ -55,12 +81,15 @@ class MapAddress extends Address {
       'place_id': placeId,
       'latitude': latitude,
       'longitude': longitude,
+      'radius': radius
     }..removeWhere((key, value) => !removeNull && value == null);
   }
 
   @override
   String toString() {
-    return '$runtimeType (name: $name, placeId: $placeId, latitude: $latitude, longitude: $longitude)';
+    return '$runtimeType'
+        '(name: "$name", placeId: $placeId, latitude: $latitude, longitude: $longitude, '
+        'radius: $radius)';
   }
 
   @override
@@ -94,6 +123,23 @@ class PresetAddress extends Address {
   final int? provinceId;
   final int? regionId;
   final int? cityId;
+
+  @override
+  PresetAddress copyWith({
+    String? name,
+    Optional<int>? countryId,
+    Optional<int>? provinceId,
+    Optional<int>? regionId,
+    Optional<int>? cityId,
+  }) {
+    return PresetAddress(
+      name: name ?? this.name,
+      countryId: countryId == null ? this.countryId : countryId.value,
+      provinceId: provinceId == null ? this.provinceId : provinceId.value,
+      regionId: regionId == null ? this.regionId : regionId.value,
+      cityId: cityId == null ? this.cityId : cityId.value,
+    );
+  }
 
   @override
   Map<String, dynamic> toJson({bool removeNull = true}) {
