@@ -199,7 +199,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                   validator: (String? value) {
                     if (value == '') {
                       return '必填';
-                    } else if (!isNumeric(value!)) {
+                    } else if (!isNumeric(value)) {
                       return '請輸入數字';
                     }
                     return null;
