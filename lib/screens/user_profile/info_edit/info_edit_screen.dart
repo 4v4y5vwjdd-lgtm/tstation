@@ -519,18 +519,23 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         _imageUpload = _newAvatar
                             ? base64Encode(_image!.readAsBytesSync())
                             : null;
+
+                        Map<String, dynamic> payload = {
+                          'username': _usernameController.text,
+                          'lastname': _lastnameController.text,
+                          'firstname': _firstnameController.text,
+                          'title_id': _isMale ? 1 : 2,
+                          'dob': _dateController.text,
+                          'email': _emailController.text,
+                          'des': _descriptionController.text,
+                        };
+                        if (_imageUpload != null) {
+                          payload['photo'] = _imageUpload;
+                        }
+
                         var res = await Api().post(
                           path: '/api/user/update',
-                          payload: {
-                            'username': _usernameController.text,
-                            'lastname': _lastnameController.text,
-                            'firstname': _firstnameController.text,
-                            'title_id': _isMale ? 1 : 2,
-                            'dob': _dateController.text,
-                            'email': _emailController.text,
-                            'des': _descriptionController.text,
-                            'photo': _imageUpload,
-                          },
+                          payload: payload,
                           headers: Api().defaultHeaders,
                         );
 
