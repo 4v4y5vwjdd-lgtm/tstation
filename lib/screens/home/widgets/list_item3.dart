@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
 import 'package:deal/config/definition.dart';
-import 'package:deal/screens/order/view_order_screen.dart';
 
 import '../../../models/user.dart';
 
@@ -13,13 +12,9 @@ class ListItem3 extends StatefulWidget {
   final String image;
   final String date;
   final String title;
-  final List<String> hashtags;
+  final String hashtags;
   final String location;
   final String price;
-  final String username;
-  final String details;
-  final double latitude;
-  final double longitude;
   final bool locationLimitation;
   const ListItem3({
     super.key,
@@ -29,10 +24,6 @@ class ListItem3 extends StatefulWidget {
     required this.hashtags,
     required this.location,
     required this.price,
-    required this.username,
-    required this.details,
-    required this.latitude,
-    required this.longitude,
     required this.locationLimitation,
   });
 
@@ -45,72 +36,28 @@ class _ListItemState extends State<ListItem3> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        Order order = Order(
-          image: widget.image,
-          date: widget.date,
-          title: widget.title,
-          location: widget.location,
-          price: widget.price,
-          username: widget.username,
-          details: widget.details,
-          latitude: widget.latitude,
-          longitude: widget.longitude,
-          locationLimitation: widget.locationLimitation,
-        );
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => ViewOrderScreen(order: order),
-          ),
-        );
-      },
-      child: Column(
-        children: [
-          SizedBox(
-            height: 25,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                      child: SizedBox(
-                        child: Row(
-                          children: [
-                            Text(
-                              widget.date,
-                              style: const TextStyle(
-                                fontSize: 10,
-                              ),
-                              textAlign: TextAlign.end,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          Row(
+    return Column(
+      children: [
+        SizedBox(
+          height: 25,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
             children: [
               Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                     child: SizedBox(
-                      width: MediaQuery.of(context).size.width * 0.9,
-                      child: Text(
-                        widget.title,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 23,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                      child: Row(
+                        children: [
+                          Text(
+                            widget.date,
+                            style: const TextStyle(
+                              fontSize: 10,
+                            ),
+                            textAlign: TextAlign.end,
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -118,10 +65,35 @@ class _ListItemState extends State<ListItem3> {
               ),
             ],
           ),
-          Row(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+        ),
+        Row(
+          children: [
+            Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+                  child: SizedBox(
+                    width: MediaQuery.of(context).size.width * 0.9,
+                    child: Text(
+                      widget.title,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 23,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        Row(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+              child: IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -159,11 +131,10 @@ class _ListItemState extends State<ListItem3> {
                               runSpacing: 8,
                               children: List.generate(widget.hashtags.length,
                                   (index) {
-                                final hashtag = widget.hashtags[index];
                                 return Container(
                                   decoration: BoxDecoration(
-                                    color: AppColor.secondary,
                                     borderRadius: BorderRadius.circular(5),
+                                    border: Border.all(color: AppColor.primary),
                                   ),
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 4,
@@ -171,9 +142,9 @@ class _ListItemState extends State<ListItem3> {
                                   ),
                                   margin: const EdgeInsets.only(right: 8),
                                   child: Text(
-                                    hashtag,
+                                    widget.hashtags,
                                     style: TextStyle(
-                                      color: AppColor.primary,
+                                      color: AppColor.secondary,
                                       fontSize: 12,
                                     ),
                                   ),
@@ -181,12 +152,34 @@ class _ListItemState extends State<ListItem3> {
                               }),
                             ),
                           ),
-
-                          const SizedBox(
-                            height: 30,
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        Row(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 110,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            height: 5,
                           ),
+                          //username
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(
                                 Icons.person_sharp,
@@ -202,6 +195,17 @@ class _ListItemState extends State<ListItem3> {
                               ),
                             ],
                           ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(
+                      width: 8,
+                    ),
+                    Container(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Hashtags
                           Container(
                             width: MediaQuery.of(context).size.width * 0.6,
                             child: Row(
@@ -213,7 +217,7 @@ class _ListItemState extends State<ListItem3> {
                                     Row(
                                       children: [
                                         // No circle dot icon in flutter default library
-                                        widget.locationLimitation
+                                        widget.locationLimitation == true
                                             ? ColorFiltered(
                                                 colorFilter:
                                                     const ColorFilter.mode(
@@ -236,11 +240,18 @@ class _ListItemState extends State<ListItem3> {
                                         Padding(
                                           padding:
                                               const EdgeInsets.only(bottom: 2),
-                                          child: Text(
-                                            widget.location,
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              color: AppColor.primary,
+                                          child: SizedBox(
+                                            width: MediaQuery.of(context)
+                                                    .size
+                                                    .width *
+                                                0.25,
+                                            child: Text(
+                                              widget.location,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                color: AppColor.primary,
+                                              ),
                                             ),
                                           ),
                                         )
@@ -252,7 +263,7 @@ class _ListItemState extends State<ListItem3> {
                                 Column(
                                   children: [
                                     Text(
-                                      '\$${widget.price}',
+                                      widget.price,
                                       style: TextStyle(
                                         fontSize: 23,
                                         color: AppColor.primary,
@@ -271,13 +282,13 @@ class _ListItemState extends State<ListItem3> {
                   ],
                 ),
               ),
-            ],
-          ),
-          const Divider(
-            thickness: 1.1,
-          ),
-        ],
-      ),
+            ),
+          ],
+        ),
+        const Divider(
+          thickness: 1.1,
+        ),
+      ],
     );
   }
 }

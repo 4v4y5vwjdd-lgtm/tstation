@@ -1,20 +1,21 @@
+import 'dart:async';
+import 'dart:ui' as ui;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:intl/intl.dart';
 
 import 'package:deal/config/definition.dart';
+import 'package:deal/enums/supported_locale.dart';
 import 'package:deal/models/order.dart';
+import 'package:deal/utils/price_estimate.dart';
 
-import '../../../../services/google_map_api.dart';
 import '../../../models/user.dart';
-import '../../../models/user.dart';
-
-import 'models/new_order.dart';
-import 'widgets/order_map/order_map.dart';
-import 'widgets/titled_form_field.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -22,32 +23,6 @@ bool _ignoreCameraMove = false;
 LatLng _cameraLatLnt = const LatLng(22.3027, 114.1772);
 
 User user = _getIt.get<User>();
-
-class Order {
-  final String image;
-  final String date;
-  final String title;
-  final String location;
-  final String price;
-  final String username;
-  final String details;
-  final double latitude;
-  final double longitude;
-  final bool locationLimitation;
-
-  Order({
-    required this.image,
-    required this.date,
-    required this.title,
-    required this.location,
-    required this.price,
-    required this.username,
-    required this.details,
-    required this.latitude,
-    required this.longitude,
-    required this.locationLimitation,
-  });
-}
 
 class ViewOrderScreen extends StatefulWidget {
   const ViewOrderScreen({super.key, required this.order});
@@ -58,12 +33,12 @@ class ViewOrderScreen extends StatefulWidget {
 }
 
 class _ViewOrderScreenState extends State<ViewOrderScreen> {
-  late Order order;
+  final Map<String, Marker> _markers = {};
 
   @override
   void initState() {
+    _generateMarkers();
     super.initState();
-    order = widget.order;
   }
 
   @override
@@ -95,9 +70,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         floatingActionButton: Container(
           width: 300,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(0, 0, 0, 20),
+            padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
             child: FloatingActionButton.extended(
-                backgroundColor: Colors.blue.withOpacity(0.8),
+                backgroundColor: Colors.blue.withOpacity(0.6),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(5)),
                 label: Text(
@@ -115,7 +90,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 children: [
                   Positioned.fill(
                       child: Image.network(
-                    order.image,
+                    widget.order.thumbUrl.toString(),
                     fit: BoxFit.cover,
                   )),
                   Positioned(
@@ -128,7 +103,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         ),
                         padding: EdgeInsets.all(8),
                         child: Text(
-                          order.title,
+                          widget.order.title,
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 20,
@@ -157,7 +132,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           width: 5,
                         ),
                         Text(
-                          '${order.price}',
+                          priceEstimate(widget.order.price),
                           style: TextStyle(
                             fontSize: 23,
                             color: AppColor.primary,
@@ -174,10 +149,10 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     padding: EdgeInsets.fromLTRB(12, 12, 12, 0),
                     child: Row(
                       children: [
-                        if (order.location != '') ...[
+                        if (widget.order.address != '') ...[
                           Icon(Icons.location_on, color: Colors.grey),
                           Text(
-                            order.location,
+                            '荃灣',
                             style: TextStyle(
                               fontSize: 18,
                               color: AppColor.primary,
@@ -196,7 +171,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Text(
-                    order.date,
+                    DateFormat('yyyy-MM-dd HH:mm:ss')
+                        .format(widget.order.createTime),
                     style: TextStyle(color: AppColor.paragraph),
                   ),
                 ],
@@ -224,7 +200,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           size: 20,
                         ),
                         Text(
-                          order.username,
+                          widget.order.ownerUsername,
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 12,
@@ -246,10 +222,10 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     style: TextStyle(color: AppColor.paragraph),
                   ),
                   SizedBox(width: 8),
-                  if (order.details != '') ...[
+                  if (widget.order.details != '') ...[
                     Expanded(
                       child: Text(
-                        order.details,
+                        widget.order.details ?? '',
                         style: TextStyle(color: AppColor.primary),
                         softWrap: true,
                       ),
@@ -279,7 +255,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         height: 100,
                         width: 100,
                         child: Image.network(
-                          order.image,
+                          widget.order.thumbUrl.toString(),
                           fit: BoxFit.cover,
                         ),
                       ),
@@ -293,7 +269,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         height: 100,
                         width: 100,
                         child: Image.network(
-                          order.image,
+                          widget.order.thumbUrl.toString(),
                           fit: BoxFit.cover,
                         ),
                       ),
@@ -307,7 +283,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         height: 100,
                         width: 100,
                         child: Image.network(
-                          order.image,
+                          widget.order.thumbUrl.toString(),
                           fit: BoxFit.cover,
                         ),
                       ),
@@ -330,7 +306,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                   ),
                   SizedBox(width: 8),
                   Text(
-                    order.location,
+                    widget.order.address!.fullAddress.get(SupportedLocale.zhHk),
                     style: TextStyle(color: AppColor.primary),
                   ),
                   Text(
@@ -340,34 +316,33 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 ],
               ),
             ),
-            if (order.latitude != 0.0 && order.longitude != 0.0) ...[
-              SizedBox(
-                height: 300,
-                width: MediaQuery.of(context).size.width,
-                child: GoogleMap(
-                  compassEnabled: true,
-                  initialCameraPosition: CameraPosition(
-                    target: LatLng(order.latitude, order.longitude),
-                    zoom: 15.0,
+            if (widget.order.address?.latitude != null &&
+                widget.order.address?.longitude != null) ...[
+              Padding(
+                padding: const EdgeInsets.all(10.0),
+                child: SizedBox(
+                  height: 300,
+                  width: MediaQuery.of(context).size.width,
+                  child: GoogleMap(
+                    compassEnabled: true,
+                    initialCameraPosition: CameraPosition(
+                      target: LatLng(widget.order.address!.latitude!,
+                          widget.order.address!.longitude!),
+                      zoom: 15.0,
+                    ),
+                    myLocationEnabled: false,
+                    myLocationButtonEnabled: false,
+                    scrollGesturesEnabled: true,
+                    markers: _markers.values.toSet(),
+                    gestureRecognizers: {
+                      Factory<OneSequenceGestureRecognizer>(
+                        () => EagerGestureRecognizer(),
+                      ),
+                    },
+                    onCameraMove: (position) {
+                      _cameraLatLnt = position.target;
+                    },
                   ),
-                  markers: Set<Marker>.from([
-                    Marker(
-                      markerId: MarkerId('marker1'),
-                      position: LatLng(order.latitude, order.longitude),
-                      infoWindow: InfoWindow(title: 'Marker 1'),
-                    ),
-                  ]),
-                  myLocationEnabled: false,
-                  myLocationButtonEnabled: false,
-                  scrollGesturesEnabled: true,
-                  gestureRecognizers: {
-                    Factory<OneSequenceGestureRecognizer>(
-                      () => EagerGestureRecognizer(),
-                    ),
-                  },
-                  onCameraMove: (position) {
-                    _cameraLatLnt = position.target;
-                  },
                 ),
               ),
             ] else ...[
@@ -382,8 +357,45 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                   ],
                 ),
               )
-            ]
+            ],
+            SizedBox(
+              height: 100,
+            )
           ]),
         ));
+  }
+
+  _generateMarkers() async {
+    List<Map<String, dynamic>> data = [
+      {
+        'id': '1',
+        'position': LatLng(
+            widget.order.address!.latitude!, widget.order.address!.longitude!),
+        'assetPath': 'assets/images/dealicon.png',
+      }
+    ];
+
+    for (int i = 0; i < data.length; i++) {
+      Uint8List markerIconBytes =
+          await getBytesFromAsset(data[i]['assetPath'], 80); // 调整图标大小
+      BitmapDescriptor markerIcon = BitmapDescriptor.fromBytes(markerIconBytes);
+
+      _markers[i.toString()] = Marker(
+        markerId: MarkerId(i.toString()),
+        position: data[i]['position'],
+        icon: markerIcon,
+      );
+      setState(() {});
+    }
+  }
+
+  Future<Uint8List> getBytesFromAsset(String path, int width) async {
+    ByteData data = await rootBundle.load(path);
+    ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List(),
+        targetWidth: width);
+    ui.FrameInfo fi = await codec.getNextFrame();
+    return (await fi.image.toByteData(format: ui.ImageByteFormat.png))!
+        .buffer
+        .asUint8List();
   }
 }

@@ -1,17 +1,18 @@
 // ignore_for_file: sized_box_for_whitespace, prefer_const_constructors, prefer_const_literals_to_create_immutables
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
-import 'package:get_time_ago/get_time_ago.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import 'package:deal/models/order.dart';
+import 'package:deal/screens/home/widgets/list_item1.dart';
 import 'package:deal/screens/home/widgets/list_item2.dart';
 import 'package:deal/screens/home/widgets/list_item3.dart';
 import 'package:deal/screens/home/widgets/list_item4.dart';
 import 'package:deal/screens/home/widgets/list_item5.dart';
-import 'package:deal/utils/price_estimate.dart';
 
 import '../../../models/user.dart';
 import '../../config/definition.dart';
@@ -91,7 +92,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               children: [
                                 IconTextButton(
                                     onPress: () {
-                                      print(_deals.last.categories);
+                                      print(_deals[0].address!.latitude);
                                     },
                                     image: Image.asset(
                                       'assets/images/btn/nearmap.png',
@@ -258,6 +259,38 @@ class _HomeScreenState extends State<HomeScreen> {
               height: 5,
               color: AppColor.primary,
             ),
+            ListItem1(
+                image: 'assets/images/app1.jpg',
+                date: '2019-07-30',
+                title: 'title',
+                hashtags: '清潔',
+                location: '西環',
+                price: '\$123',
+                locationLimitation: true),
+            ListItem3(
+                image: 'assets/images/app1.jpg',
+                date: '2019-07-30',
+                title: 'title',
+                hashtags: '清潔',
+                location: '西環',
+                price: '\$123',
+                locationLimitation: true),
+            ListItem4(
+                image: 'assets/images/app1.jpg',
+                date: '2019-07-30',
+                title: 'title',
+                hashtags: '清潔',
+                location: '西環',
+                price: '\$123',
+                locationLimitation: true),
+            ListItem2(
+                image: 'assets/images/app1.jpg',
+                date: '2019-07-30',
+                title: 'title',
+                hashtags: '清潔',
+                location: '西環',
+                price: '\$123',
+                locationLimitation: true),
             ListView.builder(
               shrinkWrap: true,
               primary: false,
@@ -267,26 +300,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 for (var i = 0; i < _deals[index].categories.length; i++) {
                   catname.add(_deals[index].categories[i].name.zhCn.toString());
                 }
-                return ListItem5(
-                  image: _deals[index].thumbUrl.toString(),
-                  date: GetTimeAgo.parse(_deals[index].createTime),
-                  title: _deals[index].title,
-                  hashtags: catname,
-                  location: _deals[index].address?.fullAddress.zhHk,
-                  price: priceEstimate(_deals[index].price),
-                  username: _deals[index].ownerUsername,
-                  details: _deals[index].details,
-                  latitude: _deals[index].address?.latitude ?? 0.0,
-                  longitude: _deals[index].address?.longitude ?? 0.0,
-                  locationLimitation: true,
-                );
+                return ListItem5(order: _deals[index]);
               },
-            ),
-            Container(
-              color: AppColor.primary,
-              child: Row(
-                children: [],
-              ),
             ),
           ],
         ),

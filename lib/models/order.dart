@@ -86,7 +86,7 @@ class Order {
       headers: Api().defaultHeaders,
     );
     if (res.success) {
-      for (var order in res.data!['deals']) {
+      for (var order in res.data!['deals']['data']) {
         // print('api: $order');
         if (all) {
           deals.add(Order.fromJson(order));
