@@ -54,7 +54,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
               hintText: '找好東西...',
               hintStyle: const TextStyle(fontSize: 14),
               contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               border: const OutlineInputBorder(
                 borderRadius: BorderRadius.all(Radius.circular(5)),
               ),

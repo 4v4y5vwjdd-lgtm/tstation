@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:info_popup/info_popup.dart';
+import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:deal/enums/order_status.dart';
@@ -57,6 +58,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _user.fetchUserData();
       _deals = await Order.getDealHistory(status: OrderStatus.post, all: false);
+      if (_controller.isShowing) {
+        _controller.dismissInfoPopup();
+      }
       if (mounted) {
         setState(() {});
       }
@@ -132,7 +136,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 const SizedBox(
                                   height: 1,
                                 ),
-                                Text(_user.dob),
+                                Text(
+                                  DateFormat('yyyy-MM-dd')
+                                      .format(DateTime.parse(_user.dob))
+                                      .toString(),
+                                ),
                               ],
                             ),
                           ],
@@ -211,11 +219,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     width: MediaQuery.of(context).size.width * 0.28,
                     child: ElevatedButton.icon(
                       onPressed: () {
-                        Navigator.of(context).push(
+                        Navigator.of(context)
+                            .push(
                           MaterialPageRoute(
                             builder: (context) => const CreateOrderScreen(),
                           ),
-                        );
+                        )
+                            .then((value) {
+                          _controller.dismissInfoPopup();
+                        });
                       },
                       icon: const Icon(Icons.abc, color: Colors.white),
                       label: const Text(
@@ -252,14 +264,17 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         );
                         setState(() {});
                         if (context.mounted) {
-                          Navigator.push(
-                            context,
+                          Navigator.of(context)
+                              .push(
                             MaterialPageRoute(
                               builder: (context) => InfoEditScreen(
                                 passedInAvatar: image,
                               ),
                             ),
-                          );
+                          )
+                              .then((value) {
+                            _controller.dismissInfoPopup();
+                          });
                         }
                       },
                       icon: const Icon(Icons.settings, color: Colors.white),
@@ -321,14 +336,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               ),
                               onPressed: () {
                                 if (context.mounted) {
-                                  Navigator.of(context).push(
+                                  Navigator.of(context)
+                                      .push(
                                     MaterialPageRoute(
                                       builder: (context) =>
                                           const CreatedDealRecordScreen(
                                         tabindex: 0,
                                       ),
                                     ),
-                                  );
+                                  )
+                                      .then((value) {
+                                    _controller.dismissInfoPopup();
+                                  });
                                 }
                               },
                               child: Text(
@@ -350,14 +369,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           width: MediaQuery.of(context).size.width * 0.14,
                           child: IconTextButton(
                             onPress: () {
-                              Navigator.of(context).push(
+                              Navigator.of(context)
+                                  .push(
                                 MaterialPageRoute(
                                   builder: (context) =>
                                       const CreatedDealRecordScreen(
                                     tabindex: 0,
                                   ),
                                 ),
-                              );
+                              )
+                                  .then((value) {
+                                _controller.dismissInfoPopup();
+                              });
                             },
                             image:
                                 Image.asset('assets/images/btn/applying.png'),
@@ -389,14 +412,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           width: MediaQuery.of(context).size.width * 0.14,
                           child: IconTextButton(
                             onPress: () {
-                              Navigator.of(context).push(
+                              Navigator.of(context)
+                                  .push(
                                 MaterialPageRoute(
                                   builder: (context) =>
                                       const CreatedDealRecordScreen(
                                     tabindex: 1,
                                   ),
                                 ),
-                              );
+                              )
+                                  .then((value) {
+                                _controller.dismissInfoPopup();
+                              });
                             },
                             image: Image.asset('assets/images/btn/apply.png'),
                             text: const Text(
@@ -412,14 +439,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           width: MediaQuery.of(context).size.width * 0.14,
                           child: IconTextButton(
                             onPress: () {
-                              Navigator.of(context).push(
+                              Navigator.of(context)
+                                  .push(
                                 MaterialPageRoute(
                                   builder: (context) =>
                                       const CreatedDealRecordScreen(
                                     tabindex: 2,
                                   ),
                                 ),
-                              );
+                              )
+                                  .then((value) {
+                                _controller.dismissInfoPopup();
+                              });
                             },
                             image:
                                 Image.asset('assets/images/btn/complete.png'),
@@ -436,14 +467,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           width: MediaQuery.of(context).size.width * 0.14,
                           child: IconTextButton(
                             onPress: () {
-                              Navigator.of(context).push(
+                              Navigator.of(context)
+                                  .push(
                                 MaterialPageRoute(
                                   builder: (context) =>
                                       const CreatedDealRecordScreen(
                                     tabindex: 3,
                                   ),
                                 ),
-                              );
+                              )
+                                  .then((value) {
+                                _controller.dismissInfoPopup();
+                              });
                             },
                             image: Image.asset('assets/images/btn/comment.png'),
                             text: const Text(
@@ -459,14 +494,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           width: MediaQuery.of(context).size.width * 0.14,
                           child: IconTextButton(
                             onPress: () {
-                              Navigator.of(context).push(
+                              Navigator.of(context)
+                                  .push(
                                 MaterialPageRoute(
                                   builder: (context) =>
                                       const CreatedDealRecordScreen(
                                     tabindex: 4,
                                   ),
                                 ),
-                              );
+                              )
+                                  .then((value) {
+                                _controller.dismissInfoPopup();
+                              });
                             },
                             image: Image.asset('assets/images/btn/reply.png'),
                             text: const Text(
@@ -528,14 +567,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           ),
                           TextButton(
                             onPressed: () {
-                              Navigator.of(context).push(
+                              Navigator.of(context)
+                                  .push(
                                 MaterialPageRoute(
                                   builder: (context) =>
                                       const AcceptedDealRecordScreen(
                                     tabindex: 0,
                                   ),
                                 ),
-                              );
+                              )
+                                  .then((value) {
+                                _controller.dismissInfoPopup();
+                              });
                             },
                             child: Text(
                               '全部記錄',
@@ -555,14 +598,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           width: MediaQuery.of(context).size.width * 0.14,
                           child: IconTextButton(
                             onPress: () {
-                              Navigator.of(context).push(
+                              Navigator.of(context)
+                                  .push(
                                 MaterialPageRoute(
                                   builder: (context) =>
                                       const AcceptedDealRecordScreen(
                                     tabindex: 0,
                                   ),
                                 ),
-                              );
+                              )
+                                  .then((value) {
+                                _controller.dismissInfoPopup();
+                              });
                             },
                             image:
                                 Image.asset('assets/images/btn/applying.png'),
@@ -579,14 +626,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           width: MediaQuery.of(context).size.width * 0.14,
                           child: IconTextButton(
                             onPress: () {
-                              Navigator.of(context).push(
+                              Navigator.of(context)
+                                  .push(
                                 MaterialPageRoute(
                                   builder: (context) =>
                                       const AcceptedDealRecordScreen(
                                     tabindex: 1,
                                   ),
                                 ),
-                              );
+                              )
+                                  .then((value) {
+                                _controller.dismissInfoPopup();
+                              });
                             },
                             image: Image.asset('assets/images/btn/doing.png'),
                             text: const Text(
@@ -602,14 +653,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           width: MediaQuery.of(context).size.width * 0.14,
                           child: IconTextButton(
                             onPress: () {
-                              Navigator.of(context).push(
+                              Navigator.of(context)
+                                  .push(
                                 MaterialPageRoute(
                                   builder: (context) =>
                                       const AcceptedDealRecordScreen(
                                     tabindex: 2,
                                   ),
                                 ),
-                              );
+                              )
+                                  .then((value) {
+                                _controller.dismissInfoPopup();
+                              });
                             },
                             image: Image.asset('assets/images/btn/pay.png'),
                             text: const Text(
@@ -625,14 +680,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           width: MediaQuery.of(context).size.width * 0.14,
                           child: IconTextButton(
                             onPress: () {
-                              Navigator.of(context).push(
+                              Navigator.of(context)
+                                  .push(
                                 MaterialPageRoute(
                                   builder: (context) =>
                                       const AcceptedDealRecordScreen(
                                     tabindex: 3,
                                   ),
                                 ),
-                              );
+                              )
+                                  .then((value) {
+                                _controller.dismissInfoPopup();
+                              });
                             },
                             image: Image.asset('assets/images/btn/comment.png'),
                             text: const Text(
@@ -648,14 +707,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           width: MediaQuery.of(context).size.width * 0.14,
                           child: IconTextButton(
                             onPress: () {
-                              Navigator.of(context).push(
+                              Navigator.of(context)
+                                  .push(
                                 MaterialPageRoute(
                                   builder: (context) =>
                                       const AcceptedDealRecordScreen(
                                     tabindex: 4,
                                   ),
                                 ),
-                              );
+                              )
+                                  .then((value) {
+                                _controller.dismissInfoPopup();
+                              });
                             },
                             image: Image.asset('assets/images/btn/reply.png'),
                             text: const Text(

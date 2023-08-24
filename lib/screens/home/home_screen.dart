@@ -4,12 +4,8 @@ import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:get_time_ago/get_time_ago.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'package:deal/models/order.dart';
-import 'package:deal/screens/home/widgets/list_item2.dart';
-import 'package:deal/screens/home/widgets/list_item3.dart';
-import 'package:deal/screens/home/widgets/list_item4.dart';
 import 'package:deal/screens/home/widgets/list_item5.dart';
 import 'package:deal/utils/price_estimate.dart';
 

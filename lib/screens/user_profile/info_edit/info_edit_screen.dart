@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'package:email_validator/email_validator.dart';
 import 'package:get_it/get_it.dart';
+import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'package:deal/styles/scroll_behavior.dart';
@@ -82,7 +83,8 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
     _lastnameController.text = user.lastname ?? '';
     _firstnameController.text = user.firstname ?? '';
     _isMale = user.title!.id == 1;
-    _dateController.text = user.dob;
+    _dateController.text =
+        DateFormat('yyyy-MM-dd').format(DateTime.parse(user.dob)).toString();
     _emailController.text = user.email ?? '';
     _descriptionController.text = user.description ?? '';
     _image = widget.passedInAvatar;
@@ -132,14 +134,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () {
-            // For dismissing the description popup
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(
-                builder: (context) => DealAppLayout(
-                  index: 4,
-                ),
-              ),
-            );
+            Navigator.of(context).pop();
           },
         ),
         title: const Text(
