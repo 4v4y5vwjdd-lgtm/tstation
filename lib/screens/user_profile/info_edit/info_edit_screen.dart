@@ -132,7 +132,14 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () {
-            Navigator.of(context).popUntil((route) => route.isFirst);
+            // For dismissing the description popup
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                builder: (context) => DealAppLayout(
+                  index: 4,
+                ),
+              ),
+            );
           },
         ),
         title: const Text(

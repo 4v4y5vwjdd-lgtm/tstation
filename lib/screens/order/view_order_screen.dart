@@ -24,7 +24,7 @@ LatLng _cameraLatLnt = const LatLng(22.3027, 114.1772);
 User user = _getIt.get<User>();
 
 class Order {
-  final String image;
+  final Uri? image;
   final String date;
   final String title;
   final String location;
@@ -109,13 +109,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         ),
         body: SingleChildScrollView(
           child: Column(children: [
-            Container(
+            SizedBox(
               height: 200,
               child: Stack(
                 children: [
                   Positioned.fill(
                       child: Image.network(
-                    order.image,
+                    order.image.toString(),
                     fit: BoxFit.cover,
                   )),
                   Positioned(
@@ -126,7 +126,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           color: AppColor.primary.withOpacity(0.8),
                           borderRadius: BorderRadius.circular(5),
                         ),
-                        padding: EdgeInsets.all(8),
+                        padding: const EdgeInsets.all(8),
                         child: Text(
                           order.title,
                           style: const TextStyle(
@@ -147,45 +147,41 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(12, 12, 12, 0),
-                    child: Row(
-                      children: [
-                        Text('任務費'),
-                        SizedBox(
-                          width: 5,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                  child: Row(
+                    children: [
+                      const Text('任務費'),
+                      const SizedBox(
+                        width: 5,
+                      ),
+                      Text(
+                        order.price,
+                        style: const TextStyle(
+                          fontSize: 23,
+                          color: AppColor.primary,
+                          decoration: TextDecoration.underline,
+                          decorationColor: AppColor.secondary,
                         ),
-                        Text(
-                          '${order.price}',
-                          style: TextStyle(
-                            fontSize: 23,
-                            color: AppColor.primary,
-                            decoration: TextDecoration.underline,
-                            decorationColor: AppColor.secondary,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
-                Container(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(12, 12, 12, 0),
-                    child: Row(
-                      children: [
-                        if (order.location != '') ...[
-                          Icon(Icons.location_on, color: Colors.grey),
-                          Text(
-                            order.location,
-                            style: TextStyle(
-                              fontSize: 18,
-                              color: AppColor.primary,
-                            ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                  child: Row(
+                    children: [
+                      if (order.location != '') ...[
+                        const Icon(Icons.location_on, color: Colors.grey),
+                        Text(
+                          order.location,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            color: AppColor.primary,
                           ),
-                        ],
+                        ),
                       ],
-                    ),
+                    ],
                   ),
                 )
               ],
@@ -218,14 +214,14 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     ),
                     child: Row(
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.person_sharp,
                           color: Colors.white,
                           size: 20,
                         ),
                         Text(
                           order.username,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 12,
                           ),
@@ -245,17 +241,17 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     '内容',
                     style: TextStyle(color: AppColor.paragraph),
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   if (order.details != '') ...[
                     Expanded(
                       child: Text(
                         order.details,
-                        style: TextStyle(color: AppColor.primary),
+                        style: const TextStyle(color: AppColor.primary),
                         softWrap: true,
                       ),
                     ),
                   ] else ...[
-                    Text(
+                    const Text(
                       '沒有提供',
                       style: TextStyle(color: AppColor.primary),
                     ),
@@ -263,7 +259,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 ],
               ),
             ),
-            SizedBox(
+            const SizedBox(
               height: 10,
             ),
             Padding(
@@ -279,7 +275,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         height: 100,
                         width: 100,
                         child: Image.network(
-                          order.image,
+                          order.image.toString(),
                           fit: BoxFit.cover,
                         ),
                       ),
@@ -293,7 +289,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         height: 100,
                         width: 100,
                         child: Image.network(
-                          order.image,
+                          order.image.toString(),
                           fit: BoxFit.cover,
                         ),
                       ),
@@ -307,7 +303,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         height: 100,
                         width: 100,
                         child: Image.network(
-                          order.image,
+                          order.image.toString(),
                           fit: BoxFit.cover,
                         ),
                       ),
@@ -316,7 +312,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 ],
               ),
             ),
-            SizedBox(
+            const SizedBox(
               height: 10,
             ),
             Padding(
@@ -328,12 +324,12 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     '起點',
                     style: TextStyle(color: AppColor.paragraph),
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Text(
                     order.location,
-                    style: TextStyle(color: AppColor.primary),
+                    style: const TextStyle(color: AppColor.primary),
                   ),
-                  Text(
+                  const Text(
                     '區',
                     style: TextStyle(color: AppColor.primary),
                   ),
@@ -350,13 +346,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     target: LatLng(order.latitude, order.longitude),
                     zoom: 15.0,
                   ),
-                  markers: Set<Marker>.from([
+                  markers: <Marker>{
                     Marker(
-                      markerId: MarkerId('marker1'),
+                      markerId: const MarkerId('marker1'),
                       position: LatLng(order.latitude, order.longitude),
-                      infoWindow: InfoWindow(title: 'Marker 1'),
+                      infoWindow: const InfoWindow(title: 'Marker 1'),
                     ),
-                  ]),
+                  },
                   myLocationEnabled: false,
                   myLocationButtonEnabled: false,
                   scrollGesturesEnabled: true,

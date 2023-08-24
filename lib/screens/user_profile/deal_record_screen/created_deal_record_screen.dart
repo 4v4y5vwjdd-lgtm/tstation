@@ -70,7 +70,6 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
         );
       }
     });
-    GetTimeAgo.setDefaultLocale('zh_tr');
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       _deals = await Order.getDealHistory(status: OrderStatus.post, all: false);

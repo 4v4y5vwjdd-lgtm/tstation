@@ -10,7 +10,7 @@ import '../../../models/user.dart';
 GetIt _getIt = GetIt.instance;
 
 class ListItem3 extends StatefulWidget {
-  final String image;
+  final Uri? image;
   final String date;
   final String title;
   final List<String> hashtags;
@@ -137,7 +137,7 @@ class _ListItemState extends State<ListItem3> {
                               height: 70,
                               width: 70,
                               child: Image.asset(
-                                widget.image,
+                                widget.image.toString(),
                                 fit: BoxFit.cover,
                               ),
                             ),

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:deal/widgets/navigation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
@@ -150,7 +151,14 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () {
-            Navigator.of(context).popUntil((route) => route.isFirst);
+            // For dismissing the description popup
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                builder: (context) => DealAppLayout(
+                  index: 4,
+                ),
+              ),
+            );
           },
         ),
         title: const Text('建立任務',

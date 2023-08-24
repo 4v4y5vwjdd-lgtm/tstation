@@ -36,7 +36,9 @@ class _HomeScreenState extends State<HomeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _user.fetchUserData();
       _deals = await Order.getDealHistory(all: true);
-      setState(() {});
+      if (mounted) {
+        setState(() {});
+      }
     });
     super.initState();
   }
@@ -80,38 +82,36 @@ class _HomeScreenState extends State<HomeScreen> {
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(0, 5, 0, 0),
-                    child: Container(
-                      child: Column(
-                        children: [
-                          IntrinsicHeight(
-                            // VerticalDivider needs a IntrinsicHeight to properly display the divider bar
-                            // see: https://stackoverflow.com/a/49388387
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: [
-                                IconTextButton(
-                                    onPress: () {
-                                      print(_deals.last.categories);
-                                    },
-                                    image: Image.asset(
-                                      'assets/images/btn/nearmap.png',
-                                    ),
-                                    text: Text('地圖顯示')),
-                                const VerticalDivider(
-                                  thickness: 1.5,
-                                  color: AppColor.secondary,
-                                ),
-                                IconTextButton(
-                                    onPress: () {},
-                                    image: Image.asset(
-                                      'assets/images/btn/nearinfo.png',
-                                    ),
-                                    text: Text('資料顯示')),
-                              ],
-                            ),
+                    child: Column(
+                      children: [
+                        IntrinsicHeight(
+                          // VerticalDivider needs a IntrinsicHeight to properly display the divider bar
+                          // see: https://stackoverflow.com/a/49388387
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              IconTextButton(
+                                  onPress: () {
+                                    print(_deals.last.categories);
+                                  },
+                                  image: Image.asset(
+                                    'assets/images/btn/nearmap.png',
+                                  ),
+                                  text: Text('地圖顯示')),
+                              const VerticalDivider(
+                                thickness: 1.5,
+                                color: AppColor.secondary,
+                              ),
+                              IconTextButton(
+                                  onPress: () {},
+                                  image: Image.asset(
+                                    'assets/images/btn/nearinfo.png',
+                                  ),
+                                  text: Text('資料顯示')),
+                            ],
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -268,7 +268,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   catname.add(_deals[index].categories[i].name.zhCn.toString());
                 }
                 return ListItem5(
-                  image: _deals[index].thumbUrl.toString(),
+                  image: _deals[index].thumbUrl,
                   date: GetTimeAgo.parse(_deals[index].createTime),
                   title: _deals[index].title,
                   hashtags: catname,

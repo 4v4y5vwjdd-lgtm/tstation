@@ -1,7 +1,7 @@
+import 'package:deal/styles/text.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
-import 'package:intl/intl.dart';
 
 import 'package:deal/config/definition.dart';
 import 'package:deal/screens/order/view_order_screen.dart';
@@ -11,7 +11,7 @@ import '../../../models/user.dart';
 GetIt _getIt = GetIt.instance;
 
 class ListItem5 extends StatefulWidget {
-  final String image;
+  final Uri? image;
   final String date;
   final String title;
   final List<String> hashtags;
@@ -46,7 +46,7 @@ String truncateText(String text, int maxLength) {
     return text;
   } else {
     final truncatedText = text.substring(0, maxLength);
-    return '${truncatedText}...';
+    return '$truncatedText...';
   }
 }
 
@@ -132,71 +132,71 @@ class _ListItemState extends State<ListItem5> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 110,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            // Image
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(5),
-                              child: SizedBox(
-                                height: 70,
-                                width: 70,
-                                child: Image.network(
-                                  widget.image,
-                                  fit: BoxFit.cover,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 110,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          // Image
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(5),
+                            child: SizedBox(
+                              height: 70,
+                              width: 70,
+                              child: widget.image != null
+                                  ? Image.network(
+                                      widget.image.toString(),
+                                      fit: BoxFit.cover,
+                                    )
+                                  : Image.asset(
+                                      'assets/images/icon_100.png',
+                                    ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(
+                      width: 8,
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Hashtags
+                        SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.62,
+                          child: Wrap(
+                            spacing: 5,
+                            runSpacing: 5,
+                            children:
+                                List.generate(widget.hashtags.length, (index) {
+                              final hashtag = widget.hashtags[index];
+                              return Container(
+                                decoration: BoxDecoration(
+                                  color: AppColor.primary,
+                                  borderRadius: BorderRadius.circular(5),
                                 ),
-                              ),
-                            ),
-                          ],
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 4,
+                                  horizontal: 8,
+                                ),
+                                child: Text(
+                                  hashtag,
+                                  style: const TextStyle(
+                                    color: AppColor.secondary,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              );
+                            }),
+                          ),
                         ),
-                      ),
-                      const SizedBox(
-                        width: 8,
-                      ),
-                      Container(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Hashtags
-                            Container(
-                              width: MediaQuery.of(context).size.width * 0.65,
-                              child: Wrap(
-                                runSpacing: 8,
-                                children: List.generate(widget.hashtags.length,
-                                    (index) {
-                                  final hashtag = widget.hashtags[index];
-                                  return Container(
-                                    decoration: BoxDecoration(
-                                      color: AppColor.primary,
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 4,
-                                      horizontal: 8,
-                                    ),
-                                    margin: const EdgeInsets.only(right: 8),
-                                    child: Text(
-                                      hashtag,
-                                      style: TextStyle(
-                                        color: AppColor.secondary,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  );
-                                }),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -209,12 +209,12 @@ class _ListItemState extends State<ListItem5> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
+                      SizedBox(
                         width: 110,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            SizedBox(
+                            const SizedBox(
                               height: 5,
                             ),
                             //username
@@ -241,78 +241,81 @@ class _ListItemState extends State<ListItem5> {
                       const SizedBox(
                         width: 8,
                       ),
-                      Container(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Hashtags
-                            Container(
-                              width: MediaQuery.of(context).size.width * 0.6,
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  // Location
-                                  Column(
-                                    children: [
-                                      Row(
-                                        children: [
-                                          // No circle dot icon in flutter default library
-                                          widget.locationLimitation
-                                              ? ColorFiltered(
-                                                  colorFilter:
-                                                      const ColorFilter.mode(
-                                                    AppColor.secondary,
-                                                    BlendMode.srcIn,
-                                                  ),
-                                                  child: Image.asset(
-                                                    'assets/images/circle-dot.png',
-                                                    height: 12,
-                                                  ),
-                                                )
-                                              : const Icon(
-                                                  Icons.location_pin,
-                                                  color: AppColor.secondary,
-                                                  size: 14,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Hashtags
+                          SizedBox(
+                            width: MediaQuery.of(context).size.width * 0.6,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                // Location
+                                Column(
+                                  children: [
+                                    Row(
+                                      children: [
+                                        // No circle dot icon in flutter default library
+                                        widget.locationLimitation
+                                            ? ColorFiltered(
+                                                colorFilter:
+                                                    const ColorFilter.mode(
+                                                  AppColor.secondary,
+                                                  BlendMode.srcIn,
                                                 ),
-                                          const SizedBox(
-                                            width: 2,
-                                          ),
-                                          Padding(
+                                                child: Image.asset(
+                                                  'assets/images/circle-dot.png',
+                                                  height: 12,
+                                                ),
+                                              )
+                                            : const Icon(
+                                                Icons.location_pin,
+                                                color: AppColor.secondary,
+                                                size: 14,
+                                              ),
+                                        const SizedBox(
+                                          width: 2,
+                                        ),
+                                        SizedBox(
+                                          width: MediaQuery.of(context)
+                                                  .size
+                                                  .width *
+                                              0.32,
+                                          child: Padding(
                                             padding: const EdgeInsets.only(
                                                 bottom: 2),
                                             child: Text(
-                                              truncateText(
-                                                  widget.location ?? '', 6),
+                                              widget.location ?? '',
                                               style: const TextStyle(
                                                 fontSize: 12,
                                                 color: AppColor.primary,
                                               ),
+                                              maxLines: 1,
+                                              softWrap: false,
+                                              overflow: TextOverflow.ellipsis,
                                             ),
-                                          )
-                                        ],
+                                          ),
+                                        )
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                                // Price
+                                Column(
+                                  children: [
+                                    UnderlineText(
+                                      text: widget.price,
+                                      style: const TextStyle(
+                                        fontSize: 23,
+                                        color: AppColor.primary,
                                       ),
-                                    ],
-                                  ),
-                                  // Price
-                                  Column(
-                                    children: [
-                                      Text(
-                                        '${widget.price}',
-                                        style: TextStyle(
-                                          fontSize: 23,
-                                          color: AppColor.primary,
-                                          decoration: TextDecoration.underline,
-                                          decorationColor: AppColor.secondary,
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                ],
-                              ),
-                            )
-                          ],
-                        ),
+                                    ),
+                                  ],
+                                )
+                              ],
+                            ),
+                          )
+                        ],
                       ),
                     ],
                   ),
