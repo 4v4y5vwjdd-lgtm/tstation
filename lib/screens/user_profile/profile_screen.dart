@@ -57,10 +57,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _user.fetchUserData();
-      _deals = await Order.getDealHistory(status: OrderStatus.post, all: false);
-      if (_controller.isShowing) {
-        _controller.dismissInfoPopup();
-      }
+      _deals = await Order.getDealHistory(
+          status: OrderStatus.post, all: false, page: 1);
       if (mounted) {
         setState(() {});
       }
@@ -113,8 +111,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Text(
                               '${DateTime.now().year - int.parse(_user.dob.substring(0, _user.dob.indexOf("-")))} 歲',
                             ),
-                            Text(_user.title?.name.get(SupportedLocale.zhHk) ??
-                                ''),
+                            Text(
+                              _user.title?.name.get(SupportedLocale.zhHk) ?? '',
+                            ),
                           ],
                         ),
                         const SizedBox(

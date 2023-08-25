@@ -31,7 +31,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _user.fetchUserData();
-      _deals = await Order.getDealHistory(all: true);
+      _deals = await Order.getDealHistory(all: true, page: 1);
       if (mounted) {
         setState(() {});
       }
