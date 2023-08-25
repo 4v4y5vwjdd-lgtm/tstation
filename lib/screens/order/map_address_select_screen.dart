@@ -3,14 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
-import '../../../services/google_map_api.dart';
 import '../../../widgets/place_search_box.dart';
 import '../../config/definition.dart';
 import '../../models/address.dart';
 import '../../styles/text.dart';
-import '../../utils/toast.dart' as toast;
-import '../../widgets/preset_address/preset_address_selection.dart';
-import '../../widgets/toggle_formfield.dart';
 
 import 'models/new_order.dart';
 import 'widgets/order_map/order_map.dart';

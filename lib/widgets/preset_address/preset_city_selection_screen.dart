@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:deal/enums/preset_address_type.dart';
 import 'package:deal/enums/supported_locale.dart';
 
 import '../../models/address.dart';
