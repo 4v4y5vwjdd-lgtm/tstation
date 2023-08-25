@@ -6,8 +6,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:carousel_slider/carousel_slider.dart';
+import 'package:easy_image_viewer/easy_image_viewer.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:images_picker/images_picker.dart';
 import 'package:intl/intl.dart';
 
 import 'package:deal/config/definition.dart';
@@ -48,6 +51,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   Address? _selectedAddress;
+  int _currentPage = 0;
+  final CarouselController _carouselController = CarouselController();
 
   @override
   void initState() {
@@ -57,81 +62,89 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-            icon: Icon(
-              Icons.arrow_back_ios,
-              color: Colors.white,
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios,
+            color: Colors.white,
+            _ios,
+            color: Colors.white,
+          ),
+          onPressed: () {
+            Navigator.of(context).pop();
+
+            Navigator.pop(context);
+          },
+        ),
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Align(
+              alignment: Alignment.center,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 50),
+                child: Image.asset(
+                  'assets/images/icon_100.png',
+                  width: 40,
+                  height: 40,
+                ),
+              ),
+            )
+          ],
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: SizedBox(
+        width: MediaQuery.of(context).size.width * 0.8,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(0, 0, 0, 30),
+          child: FloatingActionButton.extended(
+            backgroundColor: Colors.blue.withAlpha(168),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+            label: const Text(
+              '提出申請',
+              style: TextStyle(color: Colors.white),
             ),
-            onPressed: () {
-              Navigator.pop(context);
-            },
-          ),
-          title: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Align(
-                alignment: Alignment.center,
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 50),
-                  child: Image.asset(
-                    'assets/images/icon_100.png',
-                    width: 40,
-                    height: 40,
-                  ),
-                ),
-              )
-            ],
+            onPressed: () {},
           ),
         ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        floatingActionButton: Container(
-          width: MediaQuery.of(context).size.width * 0.8,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(0, 0, 0, 30),
-            child: FloatingActionButton.extended(
-                backgroundColor: Colors.blue.withAlpha(168),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(5)),
-                label: Text(
-                  '提出申請',
-                  style: TextStyle(color: Colors.white),
-                ),
-                onPressed: () {}),
-          ),
-        ),
-        body: SingleChildScrollView(
-          child: Column(children: [
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
             SizedBox(
               height: 200,
               child: Stack(
                 children: [
                   if (widget.order.thumbUrl != null) ...[
                     Positioned.fill(
-                        child: Image.network(
-                      widget.order.thumbUrl.toString(),
-                      fit: BoxFit.cover,
-                    )),
+                      child: Image.network(
+                        widget.order.thumbUrl.toString(),
+                        fit: BoxFit.cover,
+                      ),
+                    ),
                   ],
                   Positioned(
-                      bottom: 0,
-                      left: 0,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: AppColor.primary.withOpacity(0.8),
-                          borderRadius: BorderRadius.circular(5),
+                    bottom: 0,
+                    left: 0,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: AppColor.primary.withOpacity(0.8),
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      padding: const EdgeInsets.all(8),
+                      child: Text(
+                        widget.order.title,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
                         ),
-                        padding: const EdgeInsets.all(8),
-                        child: Text(
-                          widget.order.title,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 20,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ))
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  )
                 ],
               ),
             ),
@@ -190,6 +203,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 children: [
                   Text(
                     DateFormat('yyyy-MM-dd').format(widget.order.createTime),
+                    DateFormat('yyyy-MM-dd').format(widget.order.createTime),
                     style: TextStyle(color: AppColor.paragraph),
                   ),
                 ],
@@ -218,7 +232,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         ),
                         Text(
                           widget.order.ownerUsername,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 12,
                           ),
@@ -243,7 +257,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     Expanded(
                       child: Text(
                         widget.order.details ?? '',
-                        style: TextStyle(color: AppColor.primary),
+                        style: const TextStyle(color: AppColor.primary),
                         softWrap: true,
                       ),
                     ),
@@ -259,58 +273,92 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             const SizedBox(
               height: 10,
             ),
-            if (widget.order.thumbUrl != null) ...[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(4.0),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(5),
-                        child: SizedBox(
-                          height: 100,
-                          width: 100,
-                          child: Image.network(
-                            widget.order.thumbUrl.toString(),
-                            fit: BoxFit.cover,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  for (var img in widget.order.imageUrls.asMap().entries) ...[
+                    GestureDetector(
+                      onTap: () {
+                        showDialog(
+                          barrierColor: Colors.black.withOpacity(0.45),
+                          context: context,
+                          builder: (context) {
+                            return Dialog(
+                              alignment: Alignment.center,
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              insetPadding:
+                                  const EdgeInsets.symmetric(horizontal: 4.0),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceEvenly,
+                                children: [
+                                  IconButton(
+                                    onPressed: () {
+                                      _carouselController.previousPage();
+                                    },
+                                    icon: const Icon(
+                                      Icons.arrow_back_ios,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: MediaQuery.of(context).size.width *
+                                        0.72,
+                                    child: CarouselSlider(
+                                      carouselController: _carouselController,
+                                      items: [
+                                        for (var img in widget.order.imageUrls)
+                                          Image.network(
+                                            img.toString(),
+                                            fit: BoxFit.contain,
+                                          ),
+                                      ],
+                                      options: CarouselOptions(
+                                        height:
+                                            MediaQuery.of(context).size.height *
+                                                0.6,
+                                        initialPage: img.key,
+                                        viewportFraction: 1,
+                                      ),
+                                    ),
+                                  ),
+                                  IconButton(
+                                    onPressed: () {
+                                      _carouselController.nextPage();
+                                    },
+                                    icon: const Icon(
+                                      Icons.arrow_forward_ios,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        );
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 8.0),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(5),
+                          child: SizedBox(
+                            height: 100,
+                            width: 100,
+                            child: Image.network(
+                              img.value.toString(),
+                              fit: BoxFit.cover,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.all(4.0),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(5),
-                        child: SizedBox(
-                          height: 100,
-                          width: 100,
-                          child: Image.network(
-                            widget.order.thumbUrl.toString(),
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(4.0),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(5),
-                        child: SizedBox(
-                          height: 100,
-                          width: 100,
-                          child: Image.network(
-                            widget.order.thumbUrl.toString(),
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ]
+                ],
               ),
-            ],
+            ),
             const SizedBox(
               height: 10,
             ),
@@ -371,10 +419,12 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 ),
               )
             ],
-            SizedBox(
+            const SizedBox(
               height: 100,
             )
-          ]),
-        ));
+          ],
+        ),
+      ),
+    );
   }
 }

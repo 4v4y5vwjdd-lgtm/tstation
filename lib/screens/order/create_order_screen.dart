@@ -264,7 +264,6 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                 child: ElevatedButton(
                   onPressed: () {
                     print(_getOrder());
-
                     if (!_formKey.currentState!.validate()) return;
 
                     Api()

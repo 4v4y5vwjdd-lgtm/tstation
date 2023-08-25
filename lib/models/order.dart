@@ -24,6 +24,7 @@ class Order {
     this.thumbUrl,
     required this.imageUrls,
     required this.createTime,
+    this.nextPageUrl,
   });
 
   final int id;
@@ -38,8 +39,9 @@ class Order {
   final Uri? thumbUrl;
   final List<Uri?> imageUrls;
   final DateTime createTime;
+  final String? nextPageUrl;
 
-  static Order fromJson(Map<String, dynamic> json) {
+  static Order fromJson(Map<String, dynamic> json, String? nextPageUrl) {
     return Order(
       id: json['id'],
       ownerId: json['user']['id'],
@@ -73,6 +75,7 @@ class Order {
           ? []
           : (json['images_url'] as List).map((e) => Uri.tryParse(e)).toList(),
       createTime: DateTime.parse(json['created_at']),
+      nextPageUrl: nextPageUrl,
     );
   }
 
@@ -85,19 +88,19 @@ class Order {
     var res = await Api().post(
       path: '/api/order/record',
       payload: {
-        'all': all,
-        'page': page,
         'status': status?.id,
+        'page': page,
+        'all': all,
       },
       headers: Api().defaultHeaders,
     );
     if (res.success) {
       for (var order in res.data!['deals']['data']) {
-        deals.add(Order.fromJson(order));
+        deals.add(Order.fromJson(order, res.data!['deals']['next_page_url']));
       }
       return deals;
     } else {
-      toast.alert('Error occured when fetching deal history');
+      toast.alert('無法取得記錄');
       return [];
     }
   }

@@ -38,7 +38,7 @@ class SearchResultTile extends StatelessWidget {
                 width: 80,
                 height: 80,
                 child: order.thumbUrl == null
-                    ? Placeholder()
+                    ? const Placeholder()
                     : ClipRRect(
                         borderRadius: BorderRadius.circular(4.0),
                         child: Image.network(
