@@ -143,17 +143,20 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                 ),
                 Expanded(
                   // padding: const EdgeInsets.all(8.0),
-                  child: ListView.builder(
-                    itemCount: _orders.length,
-                    itemBuilder: (context, index) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SearchResultTile(order: _orders[index]),
-                          const Divider(height: 4.0),
-                        ],
-                      );
-                    },
+                  child: Scrollbar(
+                    interactive: true,
+                    child: ListView.builder(
+                      itemCount: _orders.length,
+                      itemBuilder: (context, index) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SearchResultTile(order: _orders[index]),
+                            const Divider(height: 4.0),
+                          ],
+                        );
+                      },
+                    ),
                   ),
                 ),
               ],

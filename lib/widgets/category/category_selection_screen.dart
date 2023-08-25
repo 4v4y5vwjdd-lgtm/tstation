@@ -28,60 +28,17 @@ class CategorySelectionScreen extends StatefulWidget {
 class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
   late final List<CategoryOption> _selectedOptions;
 
-  Future<Widget> _categoryOptions() async {
-    var categories = await MainCategory.fetch();
+  bool _isOptionSelectable(bool isSelected) =>
+      isSelected || _selectedOptions.length < widget.max;
 
-    bool canSelect(bool isSelected) =>
-        isSelected || _selectedOptions.length < widget.max;
-
-    void onPressed(bool isSelected, CategoryOption option) {
-      if (isSelected) {
-        _selectedOptions.add(option);
-      } else {
-        _selectedOptions.remove(option);
-      }
-
-      widget.onChanged?.call(_selectedOptions);
+  void _optionOnPressed(bool isSelected, CategoryOption option) {
+    if (isSelected) {
+      _selectedOptions.add(option);
+    } else {
+      _selectedOptions.remove(option);
     }
 
-    return ListView(
-      children: [
-        Text(
-          '可選最多${widget.max}個類別',
-          style: const TextStyle(color: AppColor.hint),
-        ),
-        for (MainCategory category in categories)
-          Wrap(
-            children: [
-              SizedBox(
-                height: 35.0,
-                child: CategoryOptionButton(
-                  option: CategoryOption.fromCategory(category),
-                  canSelect: canSelect,
-                  onPressed: onPressed,
-                  isSelected: _selectedOptions
-                      .where((e) => e.type == category.type)
-                      .where((e) => e.id == category.id)
-                      .isNotEmpty,
-                ),
-              ),
-              for (SubCategory subcategory in category.subcategories ?? [])
-                SizedBox(
-                  height: 35.0,
-                  child: CategoryOptionButton(
-                    option: CategoryOption.fromSubcategory(subcategory),
-                    canSelect: canSelect,
-                    onPressed: onPressed,
-                    isSelected: _selectedOptions
-                        .where((e) => e.type == subcategory.type)
-                        .where((e) => e.id == subcategory.id)
-                        .isNotEmpty,
-                  ),
-                ),
-            ],
-          )
-      ],
-    );
+    widget.onChanged?.call(_selectedOptions);
   }
 
   @override
@@ -114,28 +71,77 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
       body: Padding(
         padding: const EdgeInsets.all(12.0),
         child: FutureBuilder(
-          future: _categoryOptions(),
+          future: MainCategory.fetch(),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.done) {
               if (snapshot.hasError) {
                 return Text('Error: ${snapshot.error}');
               }
 
-              return Column(
+              // return snapshot.data!;
+              return Stack(
                 children: [
-                  Expanded(child: snapshot.data!),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      style:
-                          TextButton.styleFrom(foregroundColor: Colors.black),
-                      child: const Text(
-                        '繼續',
-                        style: TextStyle(color: Colors.white),
+                  ListView(
+                    padding: const EdgeInsets.only(
+                      bottom: 55.0,
+                    ), // spacing for the floating button
+                    children: [
+                      Text(
+                        '可選最多${widget.max}個類別',
+                        style: const TextStyle(color: AppColor.hint),
+                      ),
+                      for (MainCategory category in snapshot.data ?? [])
+                        Wrap(
+                          children: [
+                            SizedBox(
+                              height: 35.0,
+                              child: CategoryOptionButton(
+                                option: CategoryOption.fromCategory(category),
+                                canSelect: _isOptionSelectable,
+                                onPressed: _optionOnPressed,
+                                isSelected: _selectedOptions
+                                    .where((e) => e.type == category.type)
+                                    .where((e) => e.id == category.id)
+                                    .isNotEmpty,
+                              ),
+                            ),
+                            for (SubCategory subcategory
+                                in category.subcategories ?? [])
+                              SizedBox(
+                                height: 35.0,
+                                child: CategoryOptionButton(
+                                  option: CategoryOption.fromSubcategory(
+                                      subcategory),
+                                  canSelect: _isOptionSelectable,
+                                  onPressed: _optionOnPressed,
+                                  isSelected: _selectedOptions
+                                      .where((e) => e.type == subcategory.type)
+                                      .where((e) => e.id == subcategory.id)
+                                      .isNotEmpty,
+                                ),
+                              ),
+                          ],
+                        ),
+                    ],
+                  ),
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: SizedBox(
+                      width: MediaQuery.of(context).size.width * 0.8,
+                      child: ElevatedButton(
+                        style: ButtonStyle(
+                          backgroundColor: MaterialStatePropertyAll(
+                            AppColor.primary.withAlpha(168),
+                          ),
+                        ),
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text(
+                          '繼續',
+                          style: TextStyle(color: Colors.white),
+                        ),
                       ),
                     ),
-                  ),
+                  )
                 ],
               );
             } else {

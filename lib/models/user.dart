@@ -62,7 +62,7 @@ class User {
       title = UserTitle.fromJson(userData['title']);
       dob = userData['dob'];
       email = userData['email'];
-      description = userData['des'];
+      description = userData['des'] ?? '';
       avatarFileName = userData['photo'];
       avatar = userData['photo_url'];
     } catch (e, s) {
