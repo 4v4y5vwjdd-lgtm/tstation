@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
 
-import 'package:geolocator/geolocator.dart';
-import 'package:loader_overlay/loader_overlay.dart';
 
 import 'package:deal/enums/sorting_order.dart';
 import 'package:deal/screens/order/widgets/titled_form_field.dart';
-import 'package:deal/services/location.dart';
 
-import '../../models/address.dart';
 import '../../../widgets/category/components/category_form_field.dart';
 import '../../config/definition.dart';
 import '../../models/optional.dart';
@@ -15,9 +11,7 @@ import '../../models/search_query.dart';
 import '../../screens/search/widgets/titled_range_slider.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
-import '../../widgets/category/components/category_option.dart';
 import '../../widgets/place_search_box.dart';
-import '../../widgets/preset_address/preset_province_dropdown.dart';
 import '../../widgets/toggle_formfield.dart';
 
 import 'enums/sporting_option.dart';

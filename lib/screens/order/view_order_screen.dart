@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:carousel_slider/carousel_slider.dart';
+import 'package:easy_image_viewer/easy_image_viewer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +10,7 @@ import 'package:flutter/services.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:images_picker/images_picker.dart';
 import 'package:intl/intl.dart';
 
 import 'package:deal/config/definition.dart';
@@ -34,6 +37,8 @@ class ViewOrderScreen extends StatefulWidget {
 
 class _ViewOrderScreenState extends State<ViewOrderScreen> {
   final Map<String, Marker> _markers = {};
+  int _currentPage = 0;
+  final CarouselController _carouselController = CarouselController();
 
   @override
   void initState() {
@@ -44,79 +49,83 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-            icon: const Icon(
-              Icons.arrow_back_ios,
-              color: Colors.white,
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios,
+            color: Colors.white,
+          ),
+          onPressed: () {
+            Navigator.of(context).pop();
+          },
+        ),
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Align(
+              alignment: Alignment.center,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 50),
+                child: Image.asset(
+                  'assets/images/icon_100.png',
+                  width: 40,
+                  height: 40,
+                ),
+              ),
+            )
+          ],
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: SizedBox(
+        width: 300,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
+          child: FloatingActionButton.extended(
+            backgroundColor: Colors.blue.withOpacity(0.6),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+            label: const Text(
+              '提出申請',
+              style: TextStyle(color: Colors.white),
             ),
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-          ),
-          title: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Align(
-                alignment: Alignment.center,
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 50),
-                  child: Image.asset(
-                    'assets/images/icon_100.png',
-                    width: 40,
-                    height: 40,
-                  ),
-                ),
-              )
-            ],
+            onPressed: () {},
           ),
         ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        floatingActionButton: Container(
-          width: 300,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
-            child: FloatingActionButton.extended(
-                backgroundColor: Colors.blue.withOpacity(0.6),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(5)),
-                label: Text(
-                  '提出申請',
-                  style: TextStyle(color: Colors.white),
-                ),
-                onPressed: () {}),
-          ),
-        ),
-        body: SingleChildScrollView(
-          child: Column(children: [
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
             SizedBox(
               height: 200,
               child: Stack(
                 children: [
                   Positioned.fill(
-                      child: Image.network(
-                    widget.order.thumbUrl.toString(),
-                    fit: BoxFit.cover,
-                  )),
+                    child: Image.network(
+                      widget.order.thumbUrl.toString(),
+                      fit: BoxFit.cover,
+                    ),
+                  ),
                   Positioned(
-                      bottom: 0,
-                      left: 0,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: AppColor.primary.withOpacity(0.8),
-                          borderRadius: BorderRadius.circular(5),
+                    bottom: 0,
+                    left: 0,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: AppColor.primary.withOpacity(0.8),
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      padding: const EdgeInsets.all(8),
+                      child: Text(
+                        widget.order.title,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
                         ),
-                        padding: const EdgeInsets.all(8),
-                        child: Text(
-                          widget.order.title,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 20,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ))
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  )
                 ],
               ),
             ),
@@ -127,45 +136,41 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(12, 12, 12, 0),
-                    child: Row(
-                      children: [
-                        Text('任務費'),
-                        SizedBox(
-                          width: 5,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                  child: Row(
+                    children: [
+                      const Text('任務費'),
+                      const SizedBox(
+                        width: 5,
+                      ),
+                      Text(
+                        priceEstimate(widget.order.price),
+                        style: const TextStyle(
+                          fontSize: 23,
+                          color: AppColor.primary,
+                          decoration: TextDecoration.underline,
+                          decorationColor: AppColor.secondary,
                         ),
-                        Text(
-                          priceEstimate(widget.order.price),
-                          style: TextStyle(
-                            fontSize: 23,
-                            color: AppColor.primary,
-                            decoration: TextDecoration.underline,
-                            decorationColor: AppColor.secondary,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
-                Container(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(12, 12, 12, 0),
-                    child: Row(
-                      children: [
-                        if (widget.order.address != '') ...[
-                          Icon(Icons.location_on, color: Colors.grey),
-                          Text(
-                            '荃灣',
-                            style: TextStyle(
-                              fontSize: 18,
-                              color: AppColor.primary,
-                            ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                  child: Row(
+                    children: [
+                      if (widget.order.address != '') ...[
+                        const Icon(Icons.location_on, color: Colors.grey),
+                        const Text(
+                          '荃灣',
+                          style: TextStyle(
+                            fontSize: 18,
+                            color: AppColor.primary,
                           ),
-                        ],
+                        ),
                       ],
-                    ),
+                    ],
                   ),
                 )
               ],
@@ -176,8 +181,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Text(
-                    DateFormat('yyyy-MM-dd HH:mm:ss')
-                        .format(widget.order.createTime),
+                    DateFormat('yyyy-MM-dd').format(widget.order.createTime),
                     style: TextStyle(color: AppColor.paragraph),
                   ),
                 ],
@@ -206,7 +210,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         ),
                         Text(
                           widget.order.ownerUsername,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 12,
                           ),
@@ -226,12 +230,12 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     '内容',
                     style: TextStyle(color: AppColor.paragraph),
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   if (widget.order.details != '') ...[
                     Expanded(
                       child: Text(
                         widget.order.details ?? '',
-                        style: TextStyle(color: AppColor.primary),
+                        style: const TextStyle(color: AppColor.primary),
                         softWrap: true,
                       ),
                     ),
@@ -252,48 +256,84 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.all(4.0),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(5),
-                      child: SizedBox(
-                        height: 100,
-                        width: 100,
-                        child: Image.network(
-                          widget.order.thumbUrl.toString(),
-                          fit: BoxFit.cover,
+                  for (var img in widget.order.imageUrls.asMap().entries) ...[
+                    GestureDetector(
+                      onTap: () {
+                        showDialog(
+                          barrierColor: Colors.black.withOpacity(0.45),
+                          context: context,
+                          builder: (context) {
+                            return Dialog(
+                              alignment: Alignment.center,
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              insetPadding:
+                                  const EdgeInsets.symmetric(horizontal: 4.0),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceEvenly,
+                                children: [
+                                  IconButton(
+                                    onPressed: () {
+                                      _carouselController.previousPage();
+                                    },
+                                    icon: const Icon(
+                                      Icons.arrow_back_ios,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: MediaQuery.of(context).size.width *
+                                        0.72,
+                                    child: CarouselSlider(
+                                      carouselController: _carouselController,
+                                      items: [
+                                        for (var img in widget.order.imageUrls)
+                                          Image.network(
+                                            img.toString(),
+                                            fit: BoxFit.contain,
+                                          ),
+                                      ],
+                                      options: CarouselOptions(
+                                        height:
+                                            MediaQuery.of(context).size.height *
+                                                0.6,
+                                        initialPage: img.key,
+                                        viewportFraction: 1,
+                                      ),
+                                    ),
+                                  ),
+                                  IconButton(
+                                    onPressed: () {
+                                      _carouselController.nextPage();
+                                    },
+                                    icon: const Icon(
+                                      Icons.arrow_forward_ios,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        );
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 8.0),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(5),
+                          child: SizedBox(
+                            height: 100,
+                            width: 100,
+                            child: Image.network(
+                              img.value.toString(),
+                              fit: BoxFit.cover,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(4.0),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(5),
-                      child: SizedBox(
-                        height: 100,
-                        width: 100,
-                        child: Image.network(
-                          widget.order.thumbUrl.toString(),
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(4.0),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(5),
-                      child: SizedBox(
-                        height: 100,
-                        width: 100,
-                        child: Image.network(
-                          widget.order.thumbUrl.toString(),
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                    ),
-                  ),
+                  ]
                 ],
               ),
             ),
@@ -314,7 +354,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     widget.order.address?.fullAddress
                             .get(SupportedLocale.zhHk) ??
                         '',
-                    style: TextStyle(color: AppColor.primary),
+                    style: const TextStyle(color: AppColor.primary),
                   ),
                   const Text(
                     '區',
@@ -365,14 +405,16 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 ),
               )
             ],
-            SizedBox(
+            const SizedBox(
               height: 100,
             )
-          ]),
-        ));
+          ],
+        ),
+      ),
+    );
   }
 
-  _generateMarkers() async {
+  Future<void> _generateMarkers() async {
     List<Map<String, dynamic>> data = [
       {
         'id': '1',
@@ -383,8 +425,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
     ];
 
     for (int i = 0; i < data.length; i++) {
-      Uint8List markerIconBytes =
-          await getBytesFromAsset(data[i]['assetPath'], 80); // 调整图标大小
+      Uint8List markerIconBytes = await getBytesFromAsset(
+          data[i]['assetPath'], 80); // Adjust image size
       BitmapDescriptor markerIcon = BitmapDescriptor.fromBytes(markerIconBytes);
 
       _markers[i.toString()] = Marker(

@@ -86,7 +86,7 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              const Text(
                 '歡迎登入',
                 style: TextStyle(fontSize: 24),
               ),

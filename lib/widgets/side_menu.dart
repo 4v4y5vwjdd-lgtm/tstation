@@ -29,22 +29,22 @@ class RightSlideMenu extends StatelessWidget {
             ),
             ListTile(
               leading: const Icon(Icons.input),
-              title: Text('Welcome'),
+              title: const Text('Welcome'),
               onTap: () => {},
             ),
             ListTile(
               leading: const Icon(Icons.verified_user),
-              title: Text('Profile'),
+              title: const Text('Profile'),
               onTap: () => {Navigator.of(context).pop()},
             ),
             ListTile(
               leading: const Icon(Icons.settings),
-              title: Text('Settings'),
+              title: const Text('Settings'),
               onTap: () => {Navigator.of(context).pop()},
             ),
             ListTile(
               leading: const Icon(Icons.border_color),
-              title: Text('Feedback'),
+              title: const Text('Feedback'),
               onTap: () => {Navigator.of(context).pop()},
             ),
             _getIt<User>().isLoggedIn
