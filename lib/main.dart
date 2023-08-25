@@ -66,9 +66,12 @@ class _DealAppState extends State<DealApp> {
         if (!isOnline) toast.alert('未連接網路', length: Toast.LENGTH_LONG);
       });
 
-      _getIt.get<User>().fetchUserData();
+      if (_getIt.get<User>().isLoggedIn) {
+        await _getIt.get<User>().fetchUserData();
+      }
+
+      FlutterNativeSplash.remove();
     });
-    FlutterNativeSplash.remove();
     super.initState();
   }
 

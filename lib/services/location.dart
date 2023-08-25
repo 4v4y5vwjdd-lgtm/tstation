@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
@@ -16,16 +18,23 @@ Future<Position?> getCurrentPosition() async {
     return Future.error('Location services are disabled.');
   }
 
-  var permStatus = await requestLocationPerm(openSetting: false);
-  if (permStatus == PermissionStatus.denied) {
-    if (permStatus == PermissionStatus.denied) {
-      return Future.error('Location services are disabled');
+  if (!kIsWeb) {
+    switch (await requestLocationPerm(openSetting: false)) {
+      case PermissionStatus.denied:
+        return Future.error('Location services are disabled');
+      case PermissionStatus.permanentlyDenied:
+        return Future.error('Location permissions are permanently denied.');
+      default:
+        return await Geolocator.getCurrentPosition();
+    }
+  } else {
+    switch (await Geolocator.requestPermission()) {
+      case LocationPermission.denied:
+        return Future.error('Location services are disabled');
+      case LocationPermission.deniedForever:
+        return Future.error('Location permissions are permanently denied.');
+      default:
+        return await Geolocator.getCurrentPosition();
     }
   }
-
-  if (permStatus == PermissionStatus.permanentlyDenied) {
-    return Future.error('Location permissions are permanently denied.');
-  }
-
-  return await Geolocator.getCurrentPosition();
 }

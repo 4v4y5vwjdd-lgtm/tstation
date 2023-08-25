@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import '../models/map_address.dart';
+import '../models/address.dart';
 import '../services/google_map_api.dart';
 import '../utils/toast.dart' as toast;
 
@@ -14,6 +14,7 @@ class PlaceSearchBox extends StatelessWidget {
     this.textEditingController,
     this.focusNode,
     this.onSelected,
+    this.onCleared,
   });
 
   /// The max height of the autocomplete suggestion list.
@@ -22,6 +23,7 @@ class PlaceSearchBox extends StatelessWidget {
   /// The max height of the autocomplete suggestion list.
   final double? maxListHeight;
   final Function(MapAddress address)? onSelected;
+  final VoidCallback? onCleared;
 
   final TextEditingController? textEditingController;
   final FocusNode? focusNode;
@@ -76,7 +78,10 @@ class PlaceSearchBox extends StatelessWidget {
                     borderRadius: BorderRadius.circular(5.0)),
                 suffixIcon: IconButton(
                     icon: const Icon(Icons.close),
-                    onPressed: textEditingController.clear),
+                    onPressed: () {
+                      textEditingController.clear();
+                      onCleared?.call();
+                    }),
                 hintText: '搜尋地點',
               ),
               onFieldSubmitted: (String value) {

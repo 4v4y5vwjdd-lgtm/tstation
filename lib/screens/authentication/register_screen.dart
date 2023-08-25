@@ -52,7 +52,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         backgroundColor: Colors.white,
         elevation: 0.0,
         leading: IconButton(
-          icon: const Icon(Icons.close),
+          icon: const Icon(Icons.arrow_back_ios),
           onPressed: () {
             Navigator.of(context).pop();
           },
@@ -99,6 +99,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         padding: const EdgeInsets.all(8.0),
                         child: OtpTextInputField(
                           onRequestOtp: (startTimerCb) async {
+                            FocusManager.instance.primaryFocus?.unfocus();
+
                             var res = await Api().post(
                               path: '/api/auth/otp',
                               payload: {
@@ -134,6 +136,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     onPressed: () async {
                       if (!_formKey.currentState!.validate()) return;
+                      FocusManager.instance.primaryFocus?.unfocus();
 
                       var res = await Api().post(
                         path: '/api/auth/register',

@@ -34,7 +34,6 @@ class PhotoFormField extends StatefulWidget {
 }
 
 class _PhotoFormFieldState extends State<PhotoFormField> {
-  final List<PhotoSelectionDisplay> _photoBoxes = [];
   final List<File> _selectedImages = [];
 
   void _selectPhoto(FormFieldState<List<File>> state) {
@@ -55,7 +54,7 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
               });
             });
           },
-          count: widget.capacity - _photoBoxes.length,
+          count: widget.capacity - _selectedImages.length,
         );
       },
     );
@@ -73,49 +72,57 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
             scrollDirection: Axis.horizontal,
             children: [
               for (var image in _selectedImages)
-                PhotoSelectionDisplay(
-                  width: widget.boxWidth,
-                  height: widget.boxHeight,
-                  image: image,
-                  onRemoved: (image) => setState(() {
-                    _selectedImages.remove(image);
+                Padding(
+                  padding: const EdgeInsets.all(2.0),
+                  child: PhotoSelectionDisplay(
+                    width: widget.boxWidth,
+                    height: widget.boxHeight,
+                    image: image,
+                    onRemoved: (image) => setState(() {
+                      _selectedImages.remove(image);
 
-                    widget.onChanged?.call(_selectedImages);
-                    state.didChange(_selectedImages);
-                  }),
-                ),
-              if (_photoBoxes.length < widget.capacity)
-                Container(
-                  width: widget.boxWidth,
-                  height: widget.boxHeight,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.rectangle,
-                    border: Border.all(
-                      color: Colors.grey,
-                      width: 1.0,
-                    ),
-                    borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                      widget.onChanged?.call(_selectedImages);
+                      state.didChange(_selectedImages);
+                    }),
                   ),
-                  child: IconButton(
-                    icon: const Icon(Icons.add),
-                    onPressed: () async {
-                      final perms = {
-                        'storage': await requestStoragePerm(openSetting: false),
-                        'camera': await requestCameraPerm(openSetting: false)
-                      };
-                      const denieds = [
-                        PermissionStatus.denied,
-                        PermissionStatus.permanentlyDenied,
-                      ];
+                ),
+              if (_selectedImages.length < widget.capacity)
+                Padding(
+                  padding: const EdgeInsets.all(2.0),
+                  child: Container(
+                    width: widget.boxWidth,
+                    height: widget.boxHeight,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.rectangle,
+                      border: Border.all(
+                        color: Colors.grey,
+                        width: 1.0,
+                      ),
+                      borderRadius:
+                          const BorderRadius.all(Radius.circular(8.0)),
+                    ),
+                    child: IconButton(
+                      icon: const Icon(Icons.add),
+                      onPressed: () async {
+                        final perms = {
+                          'storage':
+                              await requestStoragePerm(openSetting: false),
+                          'camera': await requestCameraPerm(openSetting: false)
+                        };
+                        const denieds = [
+                          PermissionStatus.denied,
+                          PermissionStatus.permanentlyDenied,
+                        ];
 
-                      for (var permission in perms.keys) {
-                        if (denieds.contains(perms[permission])) {
-                          toast.warn('未能取得 $permission 權限');
-                          return;
+                        for (var permission in perms.keys) {
+                          if (denieds.contains(perms[permission])) {
+                            toast.warn('未能取得 $permission 權限');
+                            return;
+                          }
                         }
-                      }
-                      _selectPhoto(state);
-                    },
+                        _selectPhoto(state);
+                      },
+                    ),
                   ),
                 )
             ],

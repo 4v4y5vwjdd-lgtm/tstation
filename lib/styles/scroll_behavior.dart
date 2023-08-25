@@ -18,3 +18,14 @@ mixin CustomScrollBehaviorMixin {
 /// Reference: https://juejin.cn/post/7143623032006213640
 class CustomScrollBehavior = MaterialScrollBehavior
     with CustomScrollBehaviorMixin;
+
+class DisableScrollGlow extends ScrollBehavior {
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    return child;
+  }
+}

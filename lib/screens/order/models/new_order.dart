@@ -1,9 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deal/enums/category_type.dart';
-
-import '../../../models/map_address.dart';
+import '../../../enums/category_type.dart';
+import '../../../models/address.dart';
 import '../../../widgets/category/components/category_option.dart';
 
 class NewOrder {
@@ -14,7 +13,6 @@ class NewOrder {
     this.details,
     this.images,
     this.address,
-    this.radius,
   });
 
   final String? title;
@@ -22,8 +20,7 @@ class NewOrder {
   final List<CategoryOption>? categories;
   final String? details;
   final List<File>? images;
-  final OrderAddress? address;
-  final int? radius;
+  final Address? address;
 
   NewOrder copyWith({
     String? title,
@@ -31,8 +28,7 @@ class NewOrder {
     List<CategoryOption>? categories,
     String? details,
     List<File>? images,
-    OrderAddress? address,
-    int? radius,
+    Address? address,
   }) {
     return NewOrder(
       title: title ?? this.title,
@@ -41,7 +37,6 @@ class NewOrder {
       details: details ?? this.details,
       images: images ?? this.images,
       address: address ?? this.address,
-      radius: radius ?? this.radius,
     );
   }
 
@@ -58,18 +53,19 @@ class NewOrder {
     return {
       'title': title,
       'price': price,
-      'categories': json.encode(categories_),
+      'categories': categories_,
       'details': details,
       'images':
           images?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
       'address': address?.toJson(),
-      'radius': radius,
     };
   }
 
   @override
   String toString() {
-    return '$runtimeType (title: $title, price: $price, category: ${categories.toString()})'
-        'images: x${images?.length}, address: ${address.toString()}, radius: $radius';
+    return '$runtimeType '
+        '(title: "$title", price: $price, category: ${categories.toString()}), '
+        'details: ${details?.length} word(s), '
+        'images: ${images?.length} piece(s), address: ${address.toString()}';
   }
 }

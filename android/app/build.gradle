@@ -50,7 +50,7 @@ android {
         minSdkVersion 21 // 'google_maps_flutter' requires <= 20
 
         // Storage permission for Android 13 or higher
-        // See: https://github.com/flutter-package/images_picker/issues/92
+        // See: https://github.com/flutter-package/images_picker/issues/92#issuecomment-1291927993
         targetSdkVersion 32
         compileSdkVersion 33
         

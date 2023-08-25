@@ -8,7 +8,7 @@ import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:logger/logger.dart';
 
-import '../../../../models/map_address.dart';
+import '../../../../models/address.dart';
 import '../../../../services/google_map_api.dart';
 import '../../../../services/location.dart';
 import '../../../../utils/toast.dart' as toast;
@@ -23,7 +23,7 @@ class OrderMap extends StatefulWidget {
     this.searchBox,
   });
 
-  final void Function(OrderAddress address)? onAddressChanged;
+  final void Function(Address address)? onAddressChanged;
 
   final PlaceSearchBox? searchBox;
 
