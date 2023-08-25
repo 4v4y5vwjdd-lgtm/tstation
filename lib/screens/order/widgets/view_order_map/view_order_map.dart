@@ -1,0 +1,228 @@
+import 'dart:async';
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'package:get_it/get_it.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:logger/logger.dart';
+
+import 'package:deal/config/definition.dart';
+import 'package:deal/models/order.dart';
+import 'package:deal/screens/order/widgets/view_order_map/custom_marker.dart';
+
+import '../../../../models/address.dart';
+import '../../../../services/google_map_api.dart';
+import '../../../../services/location.dart';
+import '../../../../utils/toast.dart' as toast;
+import '../../../../widgets/place_search_box.dart';
+
+var logger = GetIt.instance.get<Logger>();
+
+class ViewOrderMap extends StatefulWidget {
+  const ViewOrderMap(
+      {super.key, this.onAddressChanged, this.searchBox, required this.order});
+  final Order order;
+
+  final void Function(Address address)? onAddressChanged;
+
+  final PlaceSearchBox? searchBox;
+
+  @override
+  State<ViewOrderMap> createState() => OrderMapState();
+}
+
+class OrderMapState extends State<ViewOrderMap> {
+  final Map<String, Marker> _markers = {};
+  late GoogleMapController _mapController;
+
+  /// Whether the camera movement should be ignore (i.e. don't invoke `rGeocoding`)
+  bool _ignoreCameraMove = false;
+  LatLng _cameraLatLnt = const LatLng(22.3027, 114.1772);
+
+  Future<void> moveCurrentPosition({required bool updateLocation}) async {
+    await getCurrentPosition().then((position) {
+      if (position == null) return;
+      moveCamera(updateLocation, position.latitude, position.longitude, 16.0);
+    }).onError((error, stackTrace) {
+      toast.info(error.toString());
+      if (kDebugMode) {
+        // fake position for debuging
+        moveCamera(updateLocation, 22.3027, 114.1772, 16.0);
+      }
+    });
+  }
+
+  /// A wrapper function for `GoogleMapController.moveCamera(CameraUpdate.zoomBy(amount))`
+  ///
+  /// Zoom in/out the camera by [amount].
+  Future<void> zoomCamera(double amount) {
+    _ignoreCameraMove = true;
+    return _mapController.moveCamera(CameraUpdate.zoomBy(amount));
+  }
+
+  /// A wrapper function for `GoogleMapController.moveCamera()`
+  ///
+  /// As place search will trigger camera movement which then trigger the
+  /// invocation of `onAddressChanged`, this function will update the state's internal varible(s)
+  /// to prevent incorrect address updates.
+  Future<void> moveCamera(
+      bool updateLocation, double lat, double long, double zoom) async {
+    _ignoreCameraMove = !updateLocation;
+
+    await _mapController
+        .moveCamera(CameraUpdate.newLatLngZoom(LatLng(lat, long), zoom));
+
+    // NOTE: Awaiting `moveCamera()` DOES NOT guarantee `_onCameraIdle` is invoked.
+    // NOTE: I.e. `_onCameraIdle()` could be invoked after this function call.
+  }
+
+  /// Callback function for `GoogleMap` `onCameraIdle`
+  ///
+  /// If [_ignoreCameraMove] if `true`, `onAddressChanged` will be called.\
+  /// Otherwise, change [_ignoreCameraMove] to `false`;
+  void _onCameraIdle() {
+    if (_ignoreCameraMove) {
+      _ignoreCameraMove = false;
+      return;
+    }
+
+    rGeocoding(_cameraLatLnt).then((codings) {
+      widget.onAddressChanged?.call(codings.first);
+    });
+  }
+
+  @override
+  void initState() {
+    _generateMarkers();
+    _ignoreCameraMove =
+        false; // ignore the GoogleMap.initialCameraPosition movement
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Although the state and the widget is already built, but _mapController may not been returned from GoogleMap widget.
+      // Need to add delays to wait for the initialization.
+      Timer(const Duration(milliseconds: 500), () {
+        moveCamera(false, widget.order.address!.latitude!,
+            widget.order.address!.longitude!, 15.0);
+      });
+    });
+
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _mapController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        GoogleMap(
+          onMapCreated: (GoogleMapController controller) {
+            _mapController = controller;
+          },
+          compassEnabled: true,
+          initialCameraPosition: CameraPosition(
+            target: LatLng(widget.order.address!.latitude!,
+                widget.order.address!.longitude!),
+            zoom: 15.0,
+          ),
+          myLocationEnabled: false,
+          myLocationButtonEnabled: false,
+          scrollGesturesEnabled: true,
+          markers: _markers.values.toSet(),
+          circles: {
+            Circle(
+              circleId: CircleId("1"),
+              center: LatLng(widget.order.address!.latitude!,
+                  widget.order.address!.longitude!),
+              radius: widget.order.address!.radius!.toDouble(),
+              strokeWidth: 2,
+              strokeColor: AppColor.primary,
+              fillColor: AppColor.primary.withOpacity(0.2),
+            )
+          },
+          gestureRecognizers: {
+            Factory<OneSequenceGestureRecognizer>(
+              () => EagerGestureRecognizer(),
+            ),
+          },
+          onCameraMove: (position) {
+            _cameraLatLnt = position.target;
+          },
+          onCameraIdle: _onCameraIdle,
+        ),
+        Positioned.fill(
+          top: 250.0,
+          right: 10.0,
+          child: Align(
+            alignment: Alignment.topRight,
+            child: Container(
+              height: 40.0,
+              width: 40.0,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.8),
+                borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+              ),
+              child: IconButton(
+                  icon: const Icon(Icons.location_on),
+                  onPressed: () async {
+                    await moveCurrentPosition(updateLocation: false);
+                  }),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  _generateMarkers() async {
+    final currentposition = await getCurrentPosition();
+    List<Map<String, dynamic>> data = [
+      {
+        'id': '1',
+        'position': LatLng(
+            widget.order.address!.latitude!, widget.order.address!.longitude!),
+        'assetPath': 'assets/images/dealicon.png',
+        'infoWindow': InfoWindow(title: '\$${widget.order.price.toString()}')
+      },
+      {
+        'id': '2',
+        'position':
+            LatLng(currentposition!.latitude, currentposition.longitude),
+        'assetPath': 'assets/images/myicon.png',
+        'infoWindow': InfoWindow(title: 'Your location')
+      },
+    ];
+
+    for (int i = 0; i < data.length; i++) {
+      Uint8List markerIconBytes =
+          await getBytesFromAsset(data[i]['assetPath'], 80);
+      BitmapDescriptor markerIcon = BitmapDescriptor.fromBytes(markerIconBytes);
+
+      _markers[i.toString()] = Marker(
+        markerId: MarkerId(i.toString()),
+        position: data[i]['position'],
+        infoWindow: data[i]['infoWindow'],
+        icon: markerIcon,
+      );
+      setState(() {});
+    }
+  }
+
+  Future<Uint8List> getBytesFromAsset(String path, int width) async {
+    ByteData data = await rootBundle.load(path);
+    ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List(),
+        targetWidth: width);
+    ui.FrameInfo fi = await codec.getNextFrame();
+    return (await fi.image.toByteData(format: ui.ImageByteFormat.png))!
+        .buffer
+        .asUint8List();
+  }
+}
