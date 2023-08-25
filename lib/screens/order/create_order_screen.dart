@@ -150,7 +150,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () {
-            Navigator.of(context).popUntil((route) => route.isFirst);
+            Navigator.of(context).pop();
           },
         ),
         title: const Text('建立任務',
@@ -264,7 +264,6 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                 child: ElevatedButton(
                   onPressed: () {
                     print(_getOrder());
-                    return;
                     if (!_formKey.currentState!.validate()) return;
 
                     Api()

@@ -1,15 +1,19 @@
+// import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+
+import 'package:expandable_page_view/expandable_page_view.dart';
+import 'package:get_it/get_it.dart';
+import 'package:loader_overlay/loader_overlay.dart';
+
 import 'package:deal/config/definition.dart';
 import 'package:deal/enums/order_status.dart';
 import 'package:deal/models/user.dart';
 import 'package:deal/screens/user_profile/widgets/deal_record.dart';
+import 'package:deal/screens/user_profile/widgets/no_record.dart';
 import 'package:deal/styles/scroll_behavior.dart';
-import 'package:expandable_page_view/expandable_page_view.dart';
-// import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
-import 'package:get_time_ago/get_time_ago.dart';
 
 import '../../../models/order.dart';
+import '../../../utils/toast.dart' as toast;
 
 GetIt _getIt = GetIt.instance;
 
@@ -32,17 +36,69 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
   late final PageController _pageController = PageController(
     initialPage: widget.tabindex,
   );
+
   User user = _getIt.get<User>();
-  List<Order> _deals = [];
-  int _currentPage = 0;
+  final List<Order> _deals = [];
+  late int _currentPage;
+  bool _isLoading = true; // Init & refresh loading
+
+  final _scrollController = ScrollController();
+  int _page = 1;
+  bool _hasMore = true;
+  bool _isFetching = false; // Scroll fetching loading
 
   Future<void> refresh() async {
-    _deals = await Order.getDealHistory(OrderStatus.post);
-    setState(() {});
+    setState(() {
+      _isLoading = true;
+      _isFetching = false;
+      _hasMore = true;
+      _page = 1;
+      _deals.clear();
+    });
+    context.loaderOverlay.show();
+    await _fetchHistory();
+    _isLoading = false;
+    if (context.mounted) context.loaderOverlay.hide();
+  }
+
+  Future<void> _fetchHistory() async {
+    if (_isFetching) return;
+    _isFetching = true;
+    try {
+      List<Order> record = await Order.getDealHistory(
+          status: OrderStatus.post, all: false, page: _page);
+
+      if (record.isNotEmpty) {
+        setState(() {
+          _deals.addAll(record);
+          _isFetching = false;
+          _page++;
+          if (record.first.nextPageUrl == null) {
+            _hasMore = false;
+          }
+        });
+      } else {
+        setState(() {
+          _hasMore = false;
+        });
+      }
+    } catch (e) {
+      toast.warn('無法取得記錄');
+    }
   }
 
   @override
   void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      context.loaderOverlay.show();
+      await _fetchHistory();
+      if (context.mounted) context.loaderOverlay.hide();
+      _isLoading = false;
+      setState(() {});
+    });
+
+    // Expandable Page View controls
+    _currentPage = widget.tabindex;
     _tabController.addListener(() {
       if (_tabController.index != _currentPage) {
         _pageController.animateToPage(
@@ -52,7 +108,6 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
         );
       }
     });
-
     _pageController.addListener(() {
       if (_tabController.index != _currentPage) {
         _tabController.animateTo(
@@ -62,10 +117,13 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
         );
       }
     });
-    GetTimeAgo.setDefaultLocale('zh_tr');
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      _deals = await Order.getDealHistory(OrderStatus.post);
-      setState(() {});
+
+    // Controller for fetching on scroll
+    _scrollController.addListener(() async {
+      if (_scrollController.position.maxScrollExtent ==
+          _scrollController.offset) {
+        _fetchHistory();
+      }
     });
     super.initState();
   }
@@ -74,6 +132,7 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
   void dispose() {
     _tabController.dispose();
     _pageController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -170,85 +229,51 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
                 // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
                 setState(() {
                   _currentPage = value.round();
+                  _tabController.animateTo(_currentPage);
                 });
               },
               scrollBehavior: DisableScrollGlow(),
               estimatedPageSize: MediaQuery.of(context).size.height * 0.7,
               controller: _pageController,
               children: [
-                RefreshIndicator(
-                  onRefresh: refresh,
-                  child: SizedBox(
-                    height: MediaQuery.of(context).size.height * 0.9 - 40,
-                    width: MediaQuery.of(context).size.width,
-                    child: ListView.builder(
-                      itemCount: _deals.length,
-                      itemBuilder: (context, index) {
-                        return DealRecord(
-                          image: _deals[index].thumbUrl.toString(),
-                          time: GetTimeAgo.parse(_deals[index].createTime),
-                          title: _deals[index].title,
-                          categories: '',
-                          location: '藍田',
-                          price: _deals[index].price,
-                          locationLimitation: true,
-                          ownerUsername: _deals[index].ownerUsername,
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                Container(
-                  alignment: Alignment.center,
-                  constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
-                  ),
-                  child: Text(
-                    '暫時沒有任何記錄',
-                    style: TextStyle(
-                      color: AppColor.paragraph,
-                    ),
-                  ),
-                ),
-                Container(
-                  constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
-                  ),
-                  child: Center(
-                    child: Text(
-                      '暫時沒有任何記錄',
-                      style: TextStyle(
-                        color: AppColor.paragraph,
-                      ),
-                    ),
-                  ),
-                ),
-                Container(
-                  constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
-                  ),
-                  child: Center(
-                    child: Text(
-                      '暫時沒有任何記錄',
-                      style: TextStyle(
-                        color: AppColor.paragraph,
-                      ),
-                    ),
-                  ),
-                ),
-                Container(
-                  constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
-                  ),
-                  child: Center(
-                    child: Text(
-                      '暫時沒有任何記錄',
-                      style: TextStyle(
-                        color: AppColor.paragraph,
-                      ),
-                    ),
-                  ),
-                ),
+                !_isLoading
+                    ? _deals.isNotEmpty
+                        ? RefreshIndicator(
+                            onRefresh: refresh,
+                            child: SizedBox(
+                              height:
+                                  MediaQuery.of(context).size.height * 0.9 - 40,
+                              width: MediaQuery.of(context).size.width,
+                              child: ListView.builder(
+                                controller: _scrollController,
+                                itemCount: _deals.length + 1,
+                                itemBuilder: (context, index) {
+                                  if (index < _deals.length) {
+                                    return DealRecord(
+                                      deal: _deals[index],
+                                    );
+                                  } else {
+                                    return Center(
+                                      child: Padding(
+                                        padding: _hasMore
+                                            ? const EdgeInsets.all(32.0)
+                                            : EdgeInsets.zero,
+                                        child: _hasMore
+                                            ? const CircularProgressIndicator()
+                                            : null,
+                                      ),
+                                    );
+                                  }
+                                },
+                              ),
+                            ),
+                          )
+                        : const NoRecord()
+                    : Container(),
+                const NoRecord(),
+                const NoRecord(),
+                const NoRecord(),
+                const NoRecord(),
               ],
             ),
           ],

@@ -4,6 +4,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get_it/get_it.dart';
+import 'package:get_time_ago/get_time_ago.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
@@ -22,7 +23,6 @@ GetIt _getIt = GetIt.instance;
 Future<void> main() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
-
   await dotenv.load(fileName: '.env');
 
   _getIt.registerSingleton<Logger>(Logger(
@@ -69,6 +69,7 @@ class _DealAppState extends State<DealApp> {
       if (_getIt.get<User>().isLoggedIn) {
         await _getIt.get<User>().fetchUserData();
       }
+      GetTimeAgo.setDefaultLocale('zh_tr');
 
       FlutterNativeSplash.remove();
     });
@@ -78,6 +79,7 @@ class _DealAppState extends State<DealApp> {
   @override
   Widget build(BuildContext context) {
     return GlobalLoaderOverlay(
+      overlayColor: Colors.grey.withOpacity(0.5),
       child: MaterialApp(
         title: 'UdealIdeal',
         locale: _locale,

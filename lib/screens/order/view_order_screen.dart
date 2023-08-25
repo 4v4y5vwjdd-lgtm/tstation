@@ -1,0 +1,408 @@
+import 'dart:async';
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'package:get_it/get_it.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:intl/intl.dart';
+
+import 'package:deal/config/definition.dart';
+import 'package:deal/enums/supported_locale.dart';
+import 'package:deal/models/order.dart';
+import 'package:deal/utils/price_estimate.dart';
+
+import '../../../models/user.dart';
+
+GetIt _getIt = GetIt.instance;
+
+bool _ignoreCameraMove = false;
+LatLng _cameraLatLnt = const LatLng(22.3027, 114.1772);
+
+User user = _getIt.get<User>();
+
+class ViewOrderScreen extends StatefulWidget {
+  const ViewOrderScreen({super.key, required this.order});
+  final Order order;
+
+  @override
+  State<ViewOrderScreen> createState() => _ViewOrderScreenState();
+}
+
+class _ViewOrderScreenState extends State<ViewOrderScreen> {
+  final Map<String, Marker> _markers = {};
+
+  @override
+  void initState() {
+    _generateMarkers();
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(
+              Icons.arrow_back_ios,
+              color: Colors.white,
+            ),
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+          ),
+          title: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Align(
+                alignment: Alignment.center,
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 50),
+                  child: Image.asset(
+                    'assets/images/icon_100.png',
+                    width: 40,
+                    height: 40,
+                  ),
+                ),
+              )
+            ],
+          ),
+        ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+        floatingActionButton: Container(
+          width: 300,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
+            child: FloatingActionButton.extended(
+                backgroundColor: Colors.blue.withOpacity(0.6),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(5)),
+                label: Text(
+                  '提出申請',
+                  style: TextStyle(color: Colors.white),
+                ),
+                onPressed: () {}),
+          ),
+        ),
+        body: SingleChildScrollView(
+          child: Column(children: [
+            SizedBox(
+              height: 200,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                      child: Image.network(
+                    widget.order.thumbUrl.toString(),
+                    fit: BoxFit.cover,
+                  )),
+                  Positioned(
+                      bottom: 0,
+                      left: 0,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: AppColor.primary.withOpacity(0.8),
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                        padding: const EdgeInsets.all(8),
+                        child: Text(
+                          widget.order.title,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 20,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ))
+                ],
+              ),
+            ),
+            Container(
+              height: 5,
+              color: AppColor.secondary,
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(12, 12, 12, 0),
+                    child: Row(
+                      children: [
+                        Text('任務費'),
+                        SizedBox(
+                          width: 5,
+                        ),
+                        Text(
+                          priceEstimate(widget.order.price),
+                          style: TextStyle(
+                            fontSize: 23,
+                            color: AppColor.primary,
+                            decoration: TextDecoration.underline,
+                            decorationColor: AppColor.secondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Container(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(12, 12, 12, 0),
+                    child: Row(
+                      children: [
+                        if (widget.order.address != '') ...[
+                          Icon(Icons.location_on, color: Colors.grey),
+                          Text(
+                            '荃灣',
+                            style: TextStyle(
+                              fontSize: 18,
+                              color: AppColor.primary,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                )
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Text(
+                    DateFormat('yyyy-MM-dd HH:mm:ss')
+                        .format(widget.order.createTime),
+                    style: TextStyle(color: AppColor.paragraph),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      color: AppColor.primary,
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 4,
+                      horizontal: 8,
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.person_sharp,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                        Text(
+                          widget.order.ownerUsername,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Text(
+                    '内容',
+                    style: TextStyle(color: AppColor.paragraph),
+                  ),
+                  SizedBox(width: 8),
+                  if (widget.order.details != '') ...[
+                    Expanded(
+                      child: Text(
+                        widget.order.details ?? '',
+                        style: TextStyle(color: AppColor.primary),
+                        softWrap: true,
+                      ),
+                    ),
+                  ] else ...[
+                    const Text(
+                      '沒有提供',
+                      style: TextStyle(color: AppColor.primary),
+                    ),
+                  ]
+                ],
+              ),
+            ),
+            const SizedBox(
+              height: 10,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(4.0),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(5),
+                      child: SizedBox(
+                        height: 100,
+                        width: 100,
+                        child: Image.network(
+                          widget.order.thumbUrl.toString(),
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(4.0),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(5),
+                      child: SizedBox(
+                        height: 100,
+                        width: 100,
+                        child: Image.network(
+                          widget.order.thumbUrl.toString(),
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(4.0),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(5),
+                      child: SizedBox(
+                        height: 100,
+                        width: 100,
+                        child: Image.network(
+                          widget.order.thumbUrl.toString(),
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(
+              height: 10,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Text(
+                    '起點',
+                    style: TextStyle(color: AppColor.paragraph),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    widget.order.address?.fullAddress
+                            .get(SupportedLocale.zhHk) ??
+                        '',
+                    style: TextStyle(color: AppColor.primary),
+                  ),
+                  const Text(
+                    '區',
+                    style: TextStyle(color: AppColor.primary),
+                  ),
+                ],
+              ),
+            ),
+            if (widget.order.address?.latitude != null &&
+                widget.order.address?.longitude != null) ...[
+              Padding(
+                padding: const EdgeInsets.all(10.0),
+                child: SizedBox(
+                  height: 300,
+                  width: MediaQuery.of(context).size.width,
+                  child: GoogleMap(
+                    compassEnabled: true,
+                    initialCameraPosition: CameraPosition(
+                      target: LatLng(widget.order.address!.latitude!,
+                          widget.order.address!.longitude!),
+                      zoom: 15.0,
+                    ),
+                    myLocationEnabled: false,
+                    myLocationButtonEnabled: false,
+                    scrollGesturesEnabled: true,
+                    markers: _markers.values.toSet(),
+                    gestureRecognizers: {
+                      Factory<OneSequenceGestureRecognizer>(
+                        () => EagerGestureRecognizer(),
+                      ),
+                    },
+                    onCameraMove: (position) {
+                      _cameraLatLnt = position.target;
+                    },
+                  ),
+                ),
+              ),
+            ] else ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+                child: Row(
+                  children: [
+                    Text(
+                      '沒有位置',
+                      style: TextStyle(color: AppColor.paragraph),
+                    ),
+                  ],
+                ),
+              )
+            ],
+            SizedBox(
+              height: 100,
+            )
+          ]),
+        ));
+  }
+
+  _generateMarkers() async {
+    List<Map<String, dynamic>> data = [
+      {
+        'id': '1',
+        'position': LatLng(
+            widget.order.address!.latitude!, widget.order.address!.longitude!),
+        'assetPath': 'assets/images/dealicon.png',
+      }
+    ];
+
+    for (int i = 0; i < data.length; i++) {
+      Uint8List markerIconBytes =
+          await getBytesFromAsset(data[i]['assetPath'], 80); // 调整图标大小
+      BitmapDescriptor markerIcon = BitmapDescriptor.fromBytes(markerIconBytes);
+
+      _markers[i.toString()] = Marker(
+        markerId: MarkerId(i.toString()),
+        position: data[i]['position'],
+        icon: markerIcon,
+      );
+      setState(() {});
+    }
+  }
+
+  Future<Uint8List> getBytesFromAsset(String path, int width) async {
+    ByteData data = await rootBundle.load(path);
+    ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List(),
+        targetWidth: width);
+    ui.FrameInfo fi = await codec.getNextFrame();
+    return (await fi.image.toByteData(format: ui.ImageByteFormat.png))!
+        .buffer
+        .asUint8List();
+  }
+}

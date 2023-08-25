@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'package:email_validator/email_validator.dart';
 import 'package:get_it/get_it.dart';
+import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'package:deal/styles/scroll_behavior.dart';
@@ -14,7 +15,6 @@ import 'package:deal/widgets/image_source_dialog.dart';
 
 import '../../../config/definition.dart';
 import '../../../models/user.dart';
-import '../../../models/user_title.dart';
 import '../../../services/api.dart';
 import '../../../utils/toast.dart' as toast;
 import '../../../widgets/navigation.dart';
@@ -83,7 +83,8 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
     _lastnameController.text = user.lastname ?? '';
     _firstnameController.text = user.firstname ?? '';
     _isMale = user.title!.id == 1;
-    _dateController.text = user.dob;
+    _dateController.text =
+        DateFormat('yyyy-MM-dd').format(DateTime.parse(user.dob)).toString();
     _emailController.text = user.email ?? '';
     _descriptionController.text = user.description ?? '';
     _image = widget.passedInAvatar;
@@ -133,7 +134,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () {
-            Navigator.of(context).popUntil((route) => route.isFirst);
+            Navigator.of(context).pop();
           },
         ),
         title: const Text(
@@ -520,18 +521,23 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         _imageUpload = _newAvatar
                             ? base64Encode(_image!.readAsBytesSync())
                             : null;
+
+                        Map<String, dynamic> payload = {
+                          'username': _usernameController.text,
+                          'lastname': _lastnameController.text,
+                          'firstname': _firstnameController.text,
+                          'title_id': _isMale ? 1 : 2,
+                          'dob': _dateController.text,
+                          'email': _emailController.text,
+                          'des': _descriptionController.text,
+                        };
+                        if (_imageUpload != null) {
+                          payload['photo'] = _imageUpload;
+                        }
+
                         var res = await Api().post(
                           path: '/api/user/update',
-                          payload: {
-                            'username': _usernameController.text,
-                            'lastname': _lastnameController.text,
-                            'firstname': _firstnameController.text,
-                            'title_id': _isMale ? 1 : 2,
-                            'dob': _dateController.text,
-                            'email': _emailController.text,
-                            'des': _descriptionController.text,
-                            'photo': _imageUpload,
-                          },
+                          payload: payload,
                           headers: Api().defaultHeaders,
                         );
 
@@ -541,9 +547,9 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           toast.success('用戶資料已更新');
                           await user.fetchUserData();
                           // Avoid circle avatar null display flash bug when decoding
-                          setState(() {
-                            user.avatar = null;
-                          });
+                          // setState(() {
+                          //   user.avatar = '';
+                          // });
                           if (context.mounted) {
                             Navigator.of(context).pushAndRemoveUntil(
                               MaterialPageRoute(
