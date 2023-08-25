@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../enums/order_status.dart';
 import '../../../models/translation.dart';
+import '../../../utils/toast.dart' as toast;
 import '../services/api.dart';
 
 import 'category.dart';
@@ -77,28 +78,28 @@ class Order {
 
   static Future<List<Order>> getDealHistory({
     OrderStatus? status,
+    required int page,
     required bool all,
   }) async {
     List<Order> deals = [];
     var res = await Api().post(
       path: '/api/order/record',
-      payload: {'all': all},
+      payload: {
+        'all': all,
+        'page': page,
+        'status': status?.id,
+      },
       headers: Api().defaultHeaders,
     );
     if (res.success) {
       for (var order in res.data!['deals']['data']) {
-        // print('api: $order');
-        if (all) {
-          deals.add(Order.fromJson(order));
-        } else {
-          if (order['deal_status_id'] == status!.id) {
-            deals.add(Order.fromJson(order));
-          }
-        }
+        deals.add(Order.fromJson(order));
       }
       return deals;
+    } else {
+      toast.alert('Error occured when fetching deal history');
+      return [];
     }
-    return [];
   }
 
   @override

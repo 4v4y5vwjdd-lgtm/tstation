@@ -1,4 +1,5 @@
 import 'package:deal/config/definition.dart';
+import 'package:deal/models/category.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
@@ -11,8 +12,8 @@ class DealRecord extends StatefulWidget {
   final String? image;
   final String time;
   final String title;
-  final String? categories;
-  final String location;
+  final List<Category>? categories;
+  final String? location;
   final String price;
   final bool locationLimitation;
   const DealRecord({
@@ -111,6 +112,9 @@ class _DealRecordState extends State<DealRecord> {
                               ],
                             ),
                           ),
+                          const SizedBox(
+                            height: 5,
+                          ),
                           // Title
                           SizedBox(
                             width: MediaQuery.of(context).size.width * 0.6,
@@ -124,16 +128,31 @@ class _DealRecordState extends State<DealRecord> {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
+                          const SizedBox(
+                            height: 10,
+                          ),
                           // Categories
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            child: Text(
-                              widget.categories ?? '',
-                              style: TextStyle(
-                                color: AppColor.paragraph,
-                                fontSize: 12,
-                              ),
+                          SizedBox(
+                            width: MediaQuery.of(context).size.width * 0.6,
+                            child: Wrap(
+                              runSpacing: 2,
+                              spacing: 5,
+                              children: [
+                                for (var category
+                                    in widget.categories ?? []) ...[
+                                  Text(
+                                    '#${category.name.zhHk}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ]
+                              ],
                             ),
+                          ),
+                          const SizedBox(
+                            height: 10,
                           ),
                           SizedBox(
                             width: MediaQuery.of(context).size.width * 0.6,
@@ -183,7 +202,7 @@ class _DealRecordState extends State<DealRecord> {
                                           ),
                                           Expanded(
                                             child: Text(
-                                              widget.location,
+                                              widget.location ?? '全香港',
                                               style: const TextStyle(
                                                 fontSize: 12,
                                                 color: AppColor.primary,

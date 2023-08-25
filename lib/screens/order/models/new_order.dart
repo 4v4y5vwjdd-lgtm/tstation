@@ -13,7 +13,6 @@ class NewOrder {
     this.details,
     this.images,
     this.address,
-    this.radius,
   });
 
   final String? title;
@@ -22,7 +21,6 @@ class NewOrder {
   final String? details;
   final List<File>? images;
   final Address? address;
-  final int? radius;
 
   NewOrder copyWith({
     String? title,
@@ -31,7 +29,6 @@ class NewOrder {
     String? details,
     List<File>? images,
     Address? address,
-    int? radius,
   }) {
     return NewOrder(
       title: title ?? this.title,
@@ -40,7 +37,6 @@ class NewOrder {
       details: details ?? this.details,
       images: images ?? this.images,
       address: address ?? this.address,
-      radius: radius ?? this.radius,
     );
   }
 
@@ -62,13 +58,14 @@ class NewOrder {
       'images':
           images?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
       'address': address?.toJson(),
-      'radius': radius,
     };
   }
 
   @override
   String toString() {
-    return '$runtimeType (title: $title, price: $price, category: ${categories.toString()})'
-        'images: x${images?.length}, address: ${address.toString()}, radius: $radius';
+    return '$runtimeType '
+        '(title: "$title", price: $price, category: ${categories.toString()}), '
+        'details: ${details?.length} word(s), '
+        'images: ${images?.length} piece(s), address: ${address.toString()}';
   }
 }

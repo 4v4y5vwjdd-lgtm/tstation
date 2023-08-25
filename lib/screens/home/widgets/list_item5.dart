@@ -6,6 +6,7 @@ import 'package:get_time_ago/get_time_ago.dart';
 import 'package:deal/config/definition.dart';
 import 'package:deal/enums/supported_locale.dart';
 import 'package:deal/screens/order/view_order_screen.dart';
+import 'package:deal/styles/text.dart';
 import 'package:deal/utils/price_estimate.dart';
 
 import '../../../models/order.dart';
@@ -169,12 +170,12 @@ class _ListItemState extends State<ListItem5> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
+                      SizedBox(
                         width: 110,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            SizedBox(
+                            const SizedBox(
                               height: 5,
                             ),
                             //username

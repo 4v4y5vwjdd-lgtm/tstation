@@ -46,17 +46,25 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           padding: const EdgeInsets.all(8.0),
           child: Image.asset('assets/images/icon_100.png'),
         ),
-        title: TextField(
-          textAlignVertical: TextAlignVertical.center,
-          decoration: InputDecoration(
-            hintText: 'Search...',
-            border: const UnderlineInputBorder(),
-            suffixIcon: IconButton(
-              icon: const Icon(Icons.search),
-              iconSize: 14.0,
-              onPressed: () {
-                // Perform the search query here
-              },
+        title: SizedBox(
+          height: 40,
+          child: TextField(
+            textAlignVertical: TextAlignVertical.center,
+            decoration: InputDecoration(
+              hintText: '找好東西...',
+              hintStyle: const TextStyle(fontSize: 14),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              border: const OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(5)),
+              ),
+              suffixIcon: IconButton(
+                icon: const Icon(Icons.search),
+                iconSize: 16.0,
+                onPressed: () {
+                  // Perform the search query here
+                },
+              ),
             ),
           ),
         ),

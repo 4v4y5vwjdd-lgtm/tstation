@@ -1,7 +1,3 @@
-import 'dart:convert';
-
-import 'package:flutter/material.dart';
-
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
@@ -66,7 +62,7 @@ class User {
       title = UserTitle.fromJson(userData['title']);
       dob = userData['dob'];
       email = userData['email'];
-      description = userData['des'];
+      description = userData['des'] ?? '';
       avatarFileName = userData['photo'];
       avatar = userData['photo_url'];
     } catch (e, s) {

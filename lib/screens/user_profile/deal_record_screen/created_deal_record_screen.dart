@@ -15,6 +15,7 @@ import 'package:deal/styles/scroll_behavior.dart';
 import 'package:deal/utils/price_estimate.dart';
 
 import '../../../models/order.dart';
+import '../../../utils/toast.dart' as toast;
 
 GetIt _getIt = GetIt.instance;
 
@@ -35,21 +36,72 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
     initialIndex: widget.tabindex,
   );
   late final PageController _pageController = PageController(
-    keepPage: false,
     initialPage: widget.tabindex,
   );
+
   User user = _getIt.get<User>();
-  List<Order> _deals = [];
+  final List<Order> _deals = [];
   late int _currentPage;
-  bool _isLoading = true;
+  bool _isLoading = true; // Init & refresh loading
+
+  final _scrollController = ScrollController();
+  int _page = 1;
+  bool _hasMore = true;
+  bool _isFetching = false; // Scroll fetching loading
 
   Future<void> refresh() async {
-    _deals = await Order.getDealHistory(status: OrderStatus.post, all: false);
-    setState(() {});
+    setState(() {
+      _isLoading = true;
+      _isFetching = false;
+      _hasMore = true;
+      _page = 1;
+      _deals.clear();
+    });
+    context.loaderOverlay.show();
+    await _fetchHistory();
+    _isLoading = false;
+    if (context.mounted) context.loaderOverlay.hide();
+  }
+
+  Future<void> _fetchHistory() async {
+    if (_isFetching) return;
+    _isFetching = true;
+    try {
+      List<Order> record = await Order.getDealHistory(
+          status: OrderStatus.post, all: false, page: _page);
+      // TODO: Change logic for checking to non-future type
+      bool lastPage = record == [];
+
+      if (record.isNotEmpty) {
+        setState(() {
+          _deals.addAll(record);
+          _isFetching = false;
+          _page++;
+          if (lastPage) {
+            _hasMore = false;
+          }
+        });
+      } else {
+        setState(() {
+          _hasMore = false;
+        });
+      }
+    } catch (e) {
+      toast.warn('Error occured when fetching records');
+    }
   }
 
   @override
   void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      context.loaderOverlay.show();
+      await _fetchHistory();
+      if (context.mounted) context.loaderOverlay.hide();
+      _isLoading = false;
+      setState(() {});
+    });
+
+    // Expandable Page View controls
     _currentPage = widget.tabindex;
     _tabController.addListener(() {
       if (_tabController.index != _currentPage) {
@@ -60,7 +112,6 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
         );
       }
     });
-
     _pageController.addListener(() {
       if (_tabController.index != _currentPage) {
         _tabController.animateTo(
@@ -70,14 +121,13 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
         );
       }
     });
-    GetTimeAgo.setDefaultLocale('zh_tr');
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      context.loaderOverlay.show();
-      _deals = await Order.getDealHistory(status: OrderStatus.post, all: false);
-      if (context.mounted) context.loaderOverlay.hide();
-      _isLoading = false;
-      print('api: ${_deals[0].address}');
-      setState(() {});
+
+    // Controller for fetching on scroll
+    _scrollController.addListener(() async {
+      if (_scrollController.position.maxScrollExtent ==
+          _scrollController.offset) {
+        await _fetchHistory();
+      }
     });
     super.initState();
   }
@@ -86,6 +136,7 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
   void dispose() {
     _tabController.dispose();
     _pageController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -189,42 +240,62 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
               estimatedPageSize: MediaQuery.of(context).size.height * 0.7,
               controller: _pageController,
               children: [
-                // !_isLoading
-                //     ? _deals.isNotEmpty
-                //         ? RefreshIndicator(
-                //             onRefresh: refresh,
-                //             child: SizedBox(
-                //               height:
-                //                   MediaQuery.of(context).size.height * 0.9 - 40,
-                //               width: MediaQuery.of(context).size.width,
-                //               child: ListView.builder(
-                //                 itemCount: _deals.length,
-                //                 itemBuilder: (context, index) {
-                //                   return DealRecord(
-                //                     image: _deals[index].thumbUrl != null
-                //                         ? _deals[index].thumbUrl.toString()
-                //                         : '',
-                //                     time: GetTimeAgo.parse(
-                //                         _deals[index].createTime),
-                //                     title: _deals[index].title,
-                //                     categories: '#清潔 #煮飯 #等位 #叫車 #排隊',
-                //                     location: _deals[index]
-                //                         .address['full_address_zh-Hant'],
-                // price: priceEstimate(_deals[index].price),
-                //                     locationLimitation:
-                //                         _deals[index].address['radius'] > 0,
-                //                     ownerUsername: _deals[index].ownerUsername,
-                //                   );
-                //                 },
-                //               ),
-                //             ),
-                //           )
-                //         : const NoRecord()
-                //     : Container(),
-                // const NoRecord(),
-                // const NoRecord(),
-                // const NoRecord(),
-                // const NoRecord(),
+                !_isLoading
+                    ? _deals.isNotEmpty
+                        ? RefreshIndicator(
+                            onRefresh: refresh,
+                            child: SizedBox(
+                              height:
+                                  MediaQuery.of(context).size.height * 0.9 - 40,
+                              width: MediaQuery.of(context).size.width,
+                              child: ListView.builder(
+                                controller: _scrollController,
+                                itemCount: _deals.length + 1,
+                                itemBuilder: (context, index) {
+                                  if (index < _deals.length) {
+                                    Order deal = _deals[index];
+                                    return DealRecord(
+                                      image: deal.thumbUrl != null
+                                          ? deal.thumbUrl.toString()
+                                          : '',
+                                      time: GetTimeAgo.parse(
+                                        deal.createTime,
+                                        pattern: 'dd/MM/yyyy',
+                                      ),
+                                      title: deal.title,
+                                      categories: deal.categories,
+                                      location: _deals[index]
+                                          .address
+                                          ?.fullAddress
+                                          .zhHk,
+                                      price: priceEstimate(deal.price),
+                                      locationLimitation: deal.address == null
+                                          ? false
+                                          : deal.address!.radius! > 0,
+                                      ownerUsername: deal.ownerUsername,
+                                    );
+                                  } else {
+                                    return Center(
+                                      child: Padding(
+                                        padding: _hasMore
+                                            ? const EdgeInsets.all(32.0)
+                                            : EdgeInsets.zero,
+                                        child: _hasMore
+                                            ? const CircularProgressIndicator()
+                                            : null,
+                                      ),
+                                    );
+                                  }
+                                },
+                              ),
+                            ),
+                          )
+                        : const NoRecord()
+                    : Container(),
+                const NoRecord(),
+                const NoRecord(),
+                const NoRecord(),
+                const NoRecord(),
               ],
             ),
           ],

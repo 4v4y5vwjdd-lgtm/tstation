@@ -1,0 +1,202 @@
+import 'package:flutter/material.dart';
+
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
+
+import 'package:deal/screens/order/map_address_select_screen.dart';
+
+import '../../../services/google_map_api.dart';
+import '../../../widgets/preset_address/preset_province_dropdown.dart';
+import '../../config/definition.dart';
+import '../../models/address.dart';
+import '../../utils/toast.dart' as toast;
+import '../../widgets/toggle_formfield.dart';
+
+import 'models/new_order.dart';
+import 'widgets/titled_form_field.dart';
+
+final _msgLog = GetIt.instance.get<Logger>(instanceName: 'msgLogger');
+
+class AddressSelectionButton extends StatefulWidget {
+  const AddressSelectionButton({
+    super.key,
+    required this.order,
+    this.onChanged,
+  });
+
+  final NewOrder order;
+  final void Function(NewOrder order)? onChanged;
+
+  @override
+  State<AddressSelectionButton> createState() => _AddressSelectionButtonState();
+}
+
+class _AddressSelectionButtonState extends State<AddressSelectionButton> {
+  final TextEditingController _locationController = TextEditingController();
+  Address? _selectedAddress;
+
+  NewOrder _getOrder() {
+    return widget.order.copyWith(
+      address: _selectedAddress,
+    );
+  }
+
+  @override
+  void dispose() {
+    _locationController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.all(8.0),
+          child: Text('選擇任務地區或搜尋地點'),
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                child: OutlinedButton(
+                  style: const ButtonStyle(
+                    side: MaterialStatePropertyAll(
+                        BorderSide(color: AppColor.primary)),
+                  ),
+                  onPressed: () {
+                    _selectedAddress = null;
+                    _locationController.text = '任何地方';
+                    widget.onChanged?.call(_getOrder());
+                  },
+                  child: const Text(
+                    '任何地方',
+                    style: TextStyle(fontSize: 12.0),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(2.0),
+                child: OutlinedButton.icon(
+                  style: const ButtonStyle(
+                    side: MaterialStatePropertyAll(
+                        BorderSide(color: AppColor.primary)),
+                  ),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) {
+                          return MapAddressSelectScreen(
+                            order: _getOrder(),
+                            onClosed: (order) {
+                              setState(() {
+                                _selectedAddress = order.address;
+                                _locationController.text = order.address!.name;
+                                widget.onChanged?.call(_getOrder());
+                              });
+                            },
+                          );
+                        },
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.search),
+                  label: const Text(
+                    '地圖搜尋',
+                    style: TextStyle(fontSize: 12.0),
+                  ),
+                ),
+              ),
+            ),
+            // Expanded(
+            //   child: Padding(
+            //     padding: const EdgeInsets.all(2.0),
+            //     child: OutlinedButton.icon(
+            //       style: const ButtonStyle(
+            //         side: MaterialStatePropertyAll(
+            //             BorderSide(color: AppColor.primary)),
+            //       ),
+            //       onPressed: () => _mapKey.currentState
+            //           ?.moveCurrentPosition(updateLocation: true),
+            //       icon: const Icon(Icons.location_on),
+            //       label: const Text(
+            //         '現在位置',
+            //         style: TextStyle(fontSize: 12.0),
+            //       ),
+            //     ),
+            //   ),
+            // ),
+          ],
+        ),
+        SizedBox(
+          height: 60.0,
+          child: PresetProvinceDropdown(
+            max: 1,
+            exitOnMax: true,
+            showCount: false,
+            forgetOnExit: true,
+            onChanged: (address) {
+              textSearch(address.first.name).then((addresses) {
+                if (addresses.isEmpty) {
+                  toast.warn('Address not found.');
+                  return;
+                }
+
+                setState(() {
+                  _selectedAddress = address.first;
+                  _locationController.text = _selectedAddress!.name;
+                  widget.onChanged?.call(_getOrder());
+                });
+              });
+            },
+          ),
+        ),
+        TitledTextFormField(
+          title: const Text('已選地點'),
+          field: TextFormField(
+            style: const TextStyle(color: AppColor.primary),
+            decoration: const InputDecoration(
+                isDense: true,
+                border: InputBorder.none,
+                errorBorder: UnderlineInputBorder(),
+                hintText: '尚未選擇任務地址',
+                hintStyle: TextStyle(color: Colors.grey)),
+            readOnly: true,
+            enabled: true,
+            controller: _locationController,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            validator: (value) => value == '' ? '必填' : null,
+          ),
+          spacing: 0.0,
+          padding: const EdgeInsets.symmetric(vertical: 8.0),
+        ),
+        if (_selectedAddress.runtimeType == MapAddress)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8.0),
+            child: ToggleFormField(
+              title: const Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: '指定範圍'),
+                  TextSpan(
+                    text: '\n用戶要在你選的地點800米範圍內才可申請',
+                    style: TextStyle(color: AppColor.hint, fontSize: 11),
+                  ),
+                ]),
+              ),
+              initialValue: (_selectedAddress as MapAddress).radius != 0,
+              onChanged: (value) {
+                _selectedAddress = (_selectedAddress as MapAddress)
+                    .copyWith(radius: value! ? 800 : 0);
+                widget.onChanged?.call(_getOrder());
+              },
+            ),
+          ),
+      ],
+    );
+  }
+}

@@ -5,7 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:get_time_ago/get_time_ago.dart';
 
 import 'package:deal/models/order.dart';
 import 'package:deal/screens/home/widgets/list_item1.dart';
@@ -36,8 +36,10 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _user.fetchUserData();
-      _deals = await Order.getDealHistory(all: true);
-      setState(() {});
+      _deals = await Order.getDealHistory(all: true, page: 1);
+      if (mounted) {
+        setState(() {});
+      }
     });
     super.initState();
   }

@@ -84,7 +84,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         ),
         body: SingleChildScrollView(
           child: Column(children: [
-            Container(
+            SizedBox(
               height: 200,
               child: Stack(
                 children: [
@@ -101,7 +101,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           color: AppColor.primary.withOpacity(0.8),
                           borderRadius: BorderRadius.circular(5),
                         ),
-                        padding: EdgeInsets.all(8),
+                        padding: const EdgeInsets.all(8),
                         child: Text(
                           widget.order.title,
                           style: const TextStyle(
@@ -194,7 +194,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     ),
                     child: Row(
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.person_sharp,
                           color: Colors.white,
                           size: 20,
@@ -231,7 +231,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                       ),
                     ),
                   ] else ...[
-                    Text(
+                    const Text(
                       '沒有提供',
                       style: TextStyle(color: AppColor.primary),
                     ),
@@ -239,7 +239,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 ],
               ),
             ),
-            SizedBox(
+            const SizedBox(
               height: 10,
             ),
             Padding(
@@ -292,7 +292,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 ],
               ),
             ),
-            SizedBox(
+            const SizedBox(
               height: 10,
             ),
             Padding(
@@ -304,12 +304,12 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     '起點',
                     style: TextStyle(color: AppColor.paragraph),
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Text(
                     widget.order.address!.fullAddress.get(SupportedLocale.zhHk),
                     style: TextStyle(color: AppColor.primary),
                   ),
-                  Text(
+                  const Text(
                     '區',
                     style: TextStyle(color: AppColor.primary),
                   ),
