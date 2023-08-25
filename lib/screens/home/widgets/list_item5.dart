@@ -133,7 +133,7 @@ class _ListItemState extends State<ListItem5> {
                                     widget.order.categories.length, (index) {
                                   return Container(
                                     decoration: BoxDecoration(
-                                      color: AppColor.primary,
+                                      color: AppColor.secondary,
                                       borderRadius: BorderRadius.circular(5),
                                     ),
                                     padding: const EdgeInsets.symmetric(
@@ -145,7 +145,7 @@ class _ListItemState extends State<ListItem5> {
                                       widget.order.categories[index].name
                                           .get(SupportedLocale.zhCn),
                                       style: TextStyle(
-                                        color: AppColor.secondary,
+                                        color: AppColor.paragraph,
                                         fontSize: 12,
                                       ),
                                     ),
@@ -219,23 +219,28 @@ class _ListItemState extends State<ListItem5> {
                                       Row(
                                         children: [
                                           // No circle dot icon in flutter default library
-                                          widget.order.address?.radius == 0
-                                              ? ColorFiltered(
-                                                  colorFilter:
-                                                      const ColorFilter.mode(
-                                                    AppColor.secondary,
-                                                    BlendMode.srcIn,
-                                                  ),
-                                                  child: Image.asset(
-                                                    'assets/images/circle-dot.png',
-                                                    height: 12,
-                                                  ),
-                                                )
-                                              : const Icon(
-                                                  Icons.location_pin,
-                                                  color: AppColor.secondary,
-                                                  size: 14,
-                                                ),
+                                          if (widget.order.address?.radius !=
+                                                  0 &&
+                                              widget.order.address != null) ...[
+                                            ColorFiltered(
+                                              colorFilter:
+                                                  const ColorFilter.mode(
+                                                AppColor.secondary,
+                                                BlendMode.srcIn,
+                                              ),
+                                              child: Image.asset(
+                                                'assets/images/circle-dot.png',
+                                                height: 12,
+                                              ),
+                                            ),
+                                          ] else ...[
+                                            const Icon(
+                                              Icons.location_pin,
+                                              color: AppColor.secondary,
+                                              size: 14,
+                                            ),
+                                          ],
+
                                           const SizedBox(
                                             width: 2,
                                           ),

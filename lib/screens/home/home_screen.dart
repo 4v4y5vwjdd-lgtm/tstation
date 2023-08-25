@@ -1,17 +1,10 @@
 // ignore_for_file: sized_box_for_whitespace, prefer_const_constructors, prefer_const_literals_to_create_immutables
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
-import 'package:get_time_ago/get_time_ago.dart';
 
 import 'package:deal/models/order.dart';
-import 'package:deal/screens/home/widgets/list_item1.dart';
-import 'package:deal/screens/home/widgets/list_item2.dart';
-import 'package:deal/screens/home/widgets/list_item3.dart';
-import 'package:deal/screens/home/widgets/list_item4.dart';
 import 'package:deal/screens/home/widgets/list_item5.dart';
 
 import '../../../models/user.dart';
@@ -94,7 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               children: [
                                 IconTextButton(
                                     onPress: () {
-                                      print(_deals[0].address!.latitude);
+                                      print(_deals[0].address == null);
                                     },
                                     image: Image.asset(
                                       'assets/images/btn/nearmap.png',
@@ -105,7 +98,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                   color: AppColor.secondary,
                                 ),
                                 IconTextButton(
-                                    onPress: () {},
+                                    onPress: () {
+                                      print(_deals[0].id);
+                                    },
                                     image: Image.asset(
                                       'assets/images/btn/nearinfo.png',
                                     ),
@@ -261,38 +256,6 @@ class _HomeScreenState extends State<HomeScreen> {
               height: 5,
               color: AppColor.primary,
             ),
-            ListItem1(
-                image: 'assets/images/app1.jpg',
-                date: '2019-07-30',
-                title: 'title',
-                hashtags: '清潔',
-                location: '西環',
-                price: '\$123',
-                locationLimitation: true),
-            ListItem3(
-                image: 'assets/images/app1.jpg',
-                date: '2019-07-30',
-                title: 'title',
-                hashtags: '清潔',
-                location: '西環',
-                price: '\$123',
-                locationLimitation: true),
-            ListItem4(
-                image: 'assets/images/app1.jpg',
-                date: '2019-07-30',
-                title: 'title',
-                hashtags: '清潔',
-                location: '西環',
-                price: '\$123',
-                locationLimitation: true),
-            ListItem2(
-                image: 'assets/images/app1.jpg',
-                date: '2019-07-30',
-                title: 'title',
-                hashtags: '清潔',
-                location: '西環',
-                price: '\$123',
-                locationLimitation: true),
             ListView.builder(
               shrinkWrap: true,
               primary: false,
