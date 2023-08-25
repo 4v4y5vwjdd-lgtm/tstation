@@ -2,8 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import '../../../enums/order_status.dart';
 import '../../../models/translation.dart';
-import '../services/api.dart';
 import '../../../utils/toast.dart' as toast;
+import '../services/api.dart';
 
 import 'category.dart';
 import 'order_address.dart';

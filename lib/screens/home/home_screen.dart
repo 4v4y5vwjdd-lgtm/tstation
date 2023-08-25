@@ -1,18 +1,15 @@
-// ignore_for_file: sized_box_for_whitespace, prefer_const_constructors, prefer_const_literals_to_create_immutables
-
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
-import 'package:get_time_ago/get_time_ago.dart';
 
 import 'package:deal/models/order.dart';
 import 'package:deal/screens/home/widgets/list_item5.dart';
-import 'package:deal/utils/price_estimate.dart';
 
 import '../../../models/user.dart';
 import '../../config/definition.dart';
 import '../../styles/text.dart';
 import '../../widgets/icon_text_button.dart';
+import '../../../utils/toast.dart' as toast;
 
 GetIt _getIt = GetIt.instance;
 
@@ -25,15 +22,67 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final User _user = _getIt.get<User>();
-  List<Order> _deals = [];
+  final List<Order> _deals = [];
+  bool _isLoading = true; // Init & refresh loading
+
+  final _scrollController = ScrollController();
+  int _page = 1;
+  bool _hasMore = true;
+  bool _isFetching = false; // Scroll fetching loading
+
+  Future<void> refresh() async {
+    setState(() {
+      _isLoading = true;
+      _isFetching = false;
+      _hasMore = true;
+      _page = 1;
+      _deals.clear();
+    });
+    await _fetchHistory();
+    _isLoading = false;
+  }
+
+  Future<void> _fetchHistory() async {
+    if (_isFetching) return;
+    _isFetching = true;
+    print('fetching');
+    try {
+      List<Order> record = await Order.getDealHistory(all: true, page: _page);
+
+      if (record.isNotEmpty) {
+        setState(() {
+          _deals.addAll(record);
+          _isFetching = false;
+          _page++;
+          if (record.first.nextPageUrl == null) {
+            _hasMore = false;
+          }
+        });
+      } else {
+        setState(() {
+          _hasMore = false;
+        });
+      }
+    } catch (e) {
+      toast.warn('無法取得記錄');
+    }
+  }
 
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _user.fetchUserData();
-      _deals = await Order.getDealHistory(all: true, page: 1);
-      if (mounted) {
-        setState(() {});
+      await _fetchHistory();
+      _isLoading = false;
+      setState(() {});
+    });
+
+    // Controller for fetching on scroll
+    _scrollController.addListener(() async {
+      if (_scrollController.position.maxScrollExtent ==
+          _scrollController.offset) {
+        _fetchHistory();
+        print('bottom');
       }
     });
     super.initState();
@@ -41,8 +90,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SingleChildScrollView(
+    return RefreshIndicator(
+      onRefresh: refresh,
+      child: SingleChildScrollView(
+        controller: _scrollController,
         child: Column(
           children: [
             Row(
@@ -66,7 +117,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ],
                           ),
-                          Icon(
+                          const Icon(
                             Icons.arrow_forward_ios,
                             color: Colors.yellow,
                           ),
@@ -88,22 +139,24 @@ class _HomeScreenState extends State<HomeScreen> {
                             children: [
                               IconTextButton(
                                   onPress: () {
-                                    print(_deals.last.categories);
+                                    // print(_deals[0].address == null);
                                   },
                                   image: Image.asset(
                                     'assets/images/btn/nearmap.png',
                                   ),
-                                  text: Text('地圖顯示')),
+                                  text: const Text('地圖顯示')),
                               const VerticalDivider(
                                 thickness: 1.5,
                                 color: AppColor.secondary,
                               ),
                               IconTextButton(
-                                  onPress: () {},
+                                  onPress: () {
+                                    // print(_deals[0].id);
+                                  },
                                   image: Image.asset(
                                     'assets/images/btn/nearinfo.png',
                                   ),
-                                  text: Text('資料顯示')),
+                                  text: const Text('資料顯示')),
                             ],
                           ),
                         ),
@@ -113,23 +166,19 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
             Container(
               color: AppColor.primary,
               child: Column(
                 children: [
-                  Row(
-                    children: [
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(10, 5, 0, 0),
-                          child: WhiteText(
-                            '快速搜尋',
-                          ),
-                        ),
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(10, 5, 0, 0),
+                      child: WhiteText(
+                        '快速搜尋',
                       ),
-                    ],
+                    ),
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 5.0),
@@ -207,12 +256,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
-            SizedBox(height: 5),
+            const SizedBox(height: 5),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 0, 0, 0),
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(8, 0, 0, 0),
                   child: Column(
                     children: [
                       Row(
@@ -235,7 +284,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           onPressed: () {},
                           child: Row(
                             children: [
-                              GreyText('更多'),
+                              const GreyText('更多'),
                               Icon(
                                 Icons.arrow_forward_ios,
                                 color: AppColor.paragraph,
@@ -250,40 +299,39 @@ class _HomeScreenState extends State<HomeScreen> {
                 )
               ],
             ),
-            Container(
-              height: 5,
-              color: AppColor.primary,
-            ),
-            ListView.builder(
-              shrinkWrap: true,
-              primary: false,
-              itemCount: _deals.length,
-              itemBuilder: (context, index) {
-                List<String> catname = [];
-                for (var i = 0; i < _deals[index].categories.length; i++) {
-                  catname.add(_deals[index].categories[i].name.zhCn.toString());
-                }
-                return ListItem5(
-                  image: _deals[index].thumbUrl,
-                  date: GetTimeAgo.parse(_deals[index].createTime),
-                  title: _deals[index].title,
-                  hashtags: catname,
-                  location: _deals[index].address?.fullAddress.zhHk,
-                  price: priceEstimate(_deals[index].price),
-                  username: _deals[index].ownerUsername,
-                  details: _deals[index].details,
-                  latitude: _deals[index].address?.latitude ?? 0.0,
-                  longitude: _deals[index].address?.longitude ?? 0.0,
-                  locationLimitation: true,
-                );
-              },
-            ),
-            Container(
-              color: AppColor.primary,
-              child: Row(
-                children: [],
-              ),
-            ),
+            const Divider(),
+            !_isLoading
+                ? ListView.builder(
+                    shrinkWrap: true,
+                    primary: false,
+                    itemCount: _deals.length + 1,
+                    itemBuilder: (context, index) {
+                      if (index < _deals.length) {
+                        List<String> catname = [];
+                        for (var i = 0;
+                            i < _deals[index].categories.length;
+                            i++) {
+                          catname.add(
+                              _deals[index].categories[i].name.zhCn.toString());
+                        }
+                        return ListItem5(order: _deals[index]);
+                      } else {
+                        return Center(
+                          child: Padding(
+                            padding: _hasMore
+                                ? const EdgeInsets.all(32.0)
+                                : EdgeInsets.zero,
+                            child: _hasMore
+                                ? const CircularProgressIndicator()
+                                : null,
+                          ),
+                        );
+                      }
+                    },
+                  )
+                : const Center(
+                    child: CircularProgressIndicator(),
+                  ),
           ],
         ),
       ),
