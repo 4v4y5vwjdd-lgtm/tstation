@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:get_it/get_it.dart';
-import 'package:get_time_ago/get_time_ago.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import 'package:deal/config/definition.dart';
@@ -12,7 +11,6 @@ import 'package:deal/models/user.dart';
 import 'package:deal/screens/user_profile/widgets/deal_record.dart';
 import 'package:deal/screens/user_profile/widgets/no_record.dart';
 import 'package:deal/styles/scroll_behavior.dart';
-import 'package:deal/utils/price_estimate.dart';
 
 import '../../../models/order.dart';
 import '../../../utils/toast.dart' as toast;
@@ -69,15 +67,13 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
     try {
       List<Order> record = await Order.getDealHistory(
           status: OrderStatus.post, all: false, page: _page);
-      // TODO: Change logic for checking to non-future type
-      bool lastPage = record == [];
 
       if (record.isNotEmpty) {
         setState(() {
           _deals.addAll(record);
           _isFetching = false;
           _page++;
-          if (lastPage) {
+          if (record.first.nextPageUrl == null) {
             _hasMore = false;
           }
         });
@@ -87,7 +83,7 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
         });
       }
     } catch (e) {
-      toast.warn('Error occured when fetching records');
+      toast.warn('無法取得記錄');
     }
   }
 
@@ -126,7 +122,7 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
     _scrollController.addListener(() async {
       if (_scrollController.position.maxScrollExtent ==
           _scrollController.offset) {
-        await _fetchHistory();
+        _fetchHistory();
       }
     });
     super.initState();
@@ -253,26 +249,8 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
                                 itemCount: _deals.length + 1,
                                 itemBuilder: (context, index) {
                                   if (index < _deals.length) {
-                                    Order deal = _deals[index];
                                     return DealRecord(
-                                      image: deal.thumbUrl != null
-                                          ? deal.thumbUrl.toString()
-                                          : '',
-                                      time: GetTimeAgo.parse(
-                                        deal.createTime,
-                                        pattern: 'dd/MM/yyyy',
-                                      ),
-                                      title: deal.title,
-                                      categories: deal.categories,
-                                      location: _deals[index]
-                                          .address
-                                          ?.fullAddress
-                                          .zhHk,
-                                      price: priceEstimate(deal.price),
-                                      locationLimitation: deal.address == null
-                                          ? false
-                                          : deal.address!.radius! > 0,
-                                      ownerUsername: deal.ownerUsername,
+                                      deal: _deals[index],
                                     );
                                   } else {
                                     return Center(

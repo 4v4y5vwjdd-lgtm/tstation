@@ -1,31 +1,20 @@
 import 'package:deal/config/definition.dart';
-import 'package:deal/models/category.dart';
+import 'package:deal/enums/supported_locale.dart';
+import 'package:deal/models/order.dart';
+import 'package:deal/utils/price_estimate.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:get_time_ago/get_time_ago.dart';
 
 import '../../../models/user.dart';
 
 GetIt _getIt = GetIt.instance;
 
 class DealRecord extends StatefulWidget {
-  final String ownerUsername;
-  final String? image;
-  final String time;
-  final String title;
-  final List<Category>? categories;
-  final String? location;
-  final String price;
-  final bool locationLimitation;
+  final Order deal;
   const DealRecord({
     super.key,
-    required this.image,
-    required this.time,
-    required this.title,
-    required this.categories,
-    required this.location,
-    required this.price,
-    required this.locationLimitation,
-    required this.ownerUsername,
+    required this.deal,
   });
 
   @override
@@ -57,9 +46,9 @@ class _DealRecordState extends State<DealRecord> {
                             child: SizedBox(
                               height: 120,
                               width: 120,
-                              child: widget.image != ''
+                              child: widget.deal.thumbUrl != null
                                   ? Image.network(
-                                      widget.image!,
+                                      widget.deal.thumbUrl.toString(),
                                       fit: BoxFit.cover,
                                     )
                                   : Image.asset(
@@ -80,7 +69,7 @@ class _DealRecordState extends State<DealRecord> {
                                 size: 20,
                               ),
                               Text(
-                                widget.ownerUsername,
+                                widget.deal.ownerUsername,
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: AppColor.paragraph,
@@ -103,7 +92,7 @@ class _DealRecordState extends State<DealRecord> {
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
                                 Text(
-                                  widget.time.toString(),
+                                  GetTimeAgo.parse(widget.deal.createTime),
                                   style: const TextStyle(
                                     fontSize: 10,
                                   ),
@@ -119,7 +108,7 @@ class _DealRecordState extends State<DealRecord> {
                           SizedBox(
                             width: MediaQuery.of(context).size.width * 0.6,
                             child: Text(
-                              widget.title,
+                              widget.deal.title,
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15,
@@ -139,7 +128,7 @@ class _DealRecordState extends State<DealRecord> {
                               spacing: 5,
                               children: [
                                 for (var category
-                                    in widget.categories ?? []) ...[
+                                    in widget.deal.categories) ...[
                                   Text(
                                     '#${category.name.zhHk}',
                                     style: TextStyle(
@@ -171,7 +160,8 @@ class _DealRecordState extends State<DealRecord> {
                                             MainAxisAlignment.center,
                                         children: [
                                           // No circle dot icon in flutter default library
-                                          widget.locationLimitation
+                                          widget.deal.address?.radius != 0 &&
+                                                  widget.deal.address != null
                                               ? Padding(
                                                   padding:
                                                       const EdgeInsets.only(
@@ -202,7 +192,11 @@ class _DealRecordState extends State<DealRecord> {
                                           ),
                                           Expanded(
                                             child: Text(
-                                              widget.location ?? '全香港',
+                                              widget.deal.address?.fullAddress
+                                                      .get(
+                                                    SupportedLocale.zhHk,
+                                                  ) ??
+                                                  '任何位置',
                                               style: const TextStyle(
                                                 fontSize: 12,
                                                 color: AppColor.primary,
@@ -221,7 +215,7 @@ class _DealRecordState extends State<DealRecord> {
                                 Column(
                                   children: [
                                     Text(
-                                      widget.price,
+                                      priceEstimate(widget.deal.price),
                                       style: TextStyle(
                                         fontSize: 15,
                                         color: AppColor.paragraph,

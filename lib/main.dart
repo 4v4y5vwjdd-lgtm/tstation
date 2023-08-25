@@ -78,8 +78,6 @@ class _DealAppState extends State<DealApp> {
 
   @override
   Widget build(BuildContext context) {
-    final routeObserver = RouteObserver<PageRoute<dynamic>>();
-
     return GlobalLoaderOverlay(
       overlayColor: Colors.grey.withOpacity(0.5),
       child: MaterialApp(
@@ -93,7 +91,6 @@ class _DealAppState extends State<DealApp> {
         home: DealAppLayout(index: 0),
         routes: routes,
         scrollBehavior: const CustomScrollBehavior(),
-        navigatorObservers: [routeObserver],
       ),
     );
   }
