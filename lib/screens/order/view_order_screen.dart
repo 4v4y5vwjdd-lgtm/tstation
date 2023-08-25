@@ -13,9 +13,15 @@ import 'package:intl/intl.dart';
 import 'package:deal/config/definition.dart';
 import 'package:deal/enums/supported_locale.dart';
 import 'package:deal/models/order.dart';
+import 'package:deal/styles/text.dart';
 import 'package:deal/utils/price_estimate.dart';
 
+import '../../../../services/location.dart';
+import '../../../../utils/toast.dart' as toast;
 import '../../../models/user.dart';
+import '../../models/address.dart';
+
+import 'widgets/view_order_map/view_order_map.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -34,10 +40,17 @@ class ViewOrderScreen extends StatefulWidget {
 
 class _ViewOrderScreenState extends State<ViewOrderScreen> {
   final Map<String, Marker> _markers = {};
+  late GoogleMapController _mapController;
+
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final GlobalKey<OrderMapState> _mapKey = GlobalKey<OrderMapState>();
+  final TextEditingController _locationController = TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
+  Address? _selectedAddress;
 
   @override
   void initState() {
-    _generateMarkers();
     super.initState();
   }
 
@@ -46,8 +59,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
     return Scaffold(
         appBar: AppBar(
           leading: IconButton(
-            icon: Icon(Icons.arrow_back),
-            onPressed: () {},
+            icon: Icon(
+              Icons.arrow_back_ios,
+              color: Colors.white,
+            ),
+            onPressed: () {
+              Navigator.pop(context);
+            },
           ),
           title: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -68,11 +86,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
         floatingActionButton: Container(
-          width: 300,
+          width: MediaQuery.of(context).size.width * 0.8,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
+            padding: const EdgeInsets.fromLTRB(0, 0, 0, 30),
             child: FloatingActionButton.extended(
-                backgroundColor: Colors.blue.withOpacity(0.6),
+                backgroundColor: Colors.blue.withAlpha(168),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(5)),
                 label: Text(
@@ -88,11 +106,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
               height: 200,
               child: Stack(
                 children: [
-                  Positioned.fill(
-                      child: Image.network(
-                    widget.order.thumbUrl.toString(),
-                    fit: BoxFit.cover,
-                  )),
+                  if (widget.order.thumbUrl != null) ...[
+                    Positioned.fill(
+                        child: Image.network(
+                      widget.order.thumbUrl.toString(),
+                      fit: BoxFit.cover,
+                    )),
+                  ],
                   Positioned(
                       bottom: 0,
                       left: 0,
@@ -131,13 +151,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         SizedBox(
                           width: 5,
                         ),
-                        Text(
-                          priceEstimate(widget.order.price),
+                        UnderlineText(
+                          text: '\$${widget.order.price}',
                           style: TextStyle(
                             fontSize: 23,
                             color: AppColor.primary,
-                            decoration: TextDecoration.underline,
-                            decorationColor: AppColor.secondary,
                           ),
                         ),
                       ],
@@ -149,7 +167,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     padding: EdgeInsets.fromLTRB(12, 12, 12, 0),
                     child: Row(
                       children: [
-                        if (widget.order.address != '') ...[
+                        if (widget.order.address != null) ...[
                           Icon(Icons.location_on, color: Colors.grey),
                           Text(
                             '荃灣',
@@ -171,8 +189,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Text(
-                    DateFormat('yyyy-MM-dd HH:mm:ss')
-                        .format(widget.order.createTime),
+                    DateFormat('yyyy-MM-dd').format(widget.order.createTime),
                     style: TextStyle(color: AppColor.paragraph),
                   ),
                 ],
@@ -222,7 +239,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     style: TextStyle(color: AppColor.paragraph),
                   ),
                   SizedBox(width: 8),
-                  if (widget.order.details != '') ...[
+                  if (widget.order.details != null) ...[
                     Expanded(
                       child: Text(
                         widget.order.details ?? '',
@@ -242,106 +259,102 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             const SizedBox(
               height: 10,
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(4.0),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(5),
-                      child: SizedBox(
-                        height: 100,
-                        width: 100,
-                        child: Image.network(
-                          widget.order.thumbUrl.toString(),
-                          fit: BoxFit.cover,
+            if (widget.order.thumbUrl != null) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(4.0),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(5),
+                        child: SizedBox(
+                          height: 100,
+                          width: 100,
+                          child: Image.network(
+                            widget.order.thumbUrl.toString(),
+                            fit: BoxFit.cover,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(4.0),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(5),
-                      child: SizedBox(
-                        height: 100,
-                        width: 100,
-                        child: Image.network(
-                          widget.order.thumbUrl.toString(),
-                          fit: BoxFit.cover,
+                    Padding(
+                      padding: const EdgeInsets.all(4.0),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(5),
+                        child: SizedBox(
+                          height: 100,
+                          width: 100,
+                          child: Image.network(
+                            widget.order.thumbUrl.toString(),
+                            fit: BoxFit.cover,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(4.0),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(5),
-                      child: SizedBox(
-                        height: 100,
-                        width: 100,
-                        child: Image.network(
-                          widget.order.thumbUrl.toString(),
-                          fit: BoxFit.cover,
+                    Padding(
+                      padding: const EdgeInsets.all(4.0),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(5),
+                        child: SizedBox(
+                          height: 100,
+                          width: 100,
+                          child: Image.network(
+                            widget.order.thumbUrl.toString(),
+                            fit: BoxFit.cover,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+            ],
             const SizedBox(
               height: 10,
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Text(
-                    '起點',
-                    style: TextStyle(color: AppColor.paragraph),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    widget.order.address!.fullAddress.get(SupportedLocale.zhHk),
-                    style: TextStyle(color: AppColor.primary),
-                  ),
-                  const Text(
-                    '區',
-                    style: TextStyle(color: AppColor.primary),
-                  ),
-                ],
+            if (widget.order.address != null) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Text(
+                      '起點',
+                      style: TextStyle(color: AppColor.paragraph),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        widget.order.address?.fullAddress
+                                .get(SupportedLocale.zhHk) ??
+                            '',
+                        style: TextStyle(color: AppColor.primary),
+                        softWrap: true,
+                      ),
+                    ),
+                    const Text(
+                      '區',
+                      style: TextStyle(color: AppColor.primary),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            if (widget.order.address?.latitude != null &&
-                widget.order.address?.longitude != null) ...[
               Padding(
                 padding: const EdgeInsets.all(10.0),
                 child: SizedBox(
-                  height: 300,
+                  height: 400,
                   width: MediaQuery.of(context).size.width,
-                  child: GoogleMap(
-                    compassEnabled: true,
-                    initialCameraPosition: CameraPosition(
-                      target: LatLng(widget.order.address!.latitude!,
-                          widget.order.address!.longitude!),
-                      zoom: 15.0,
-                    ),
-                    myLocationEnabled: false,
-                    myLocationButtonEnabled: false,
-                    scrollGesturesEnabled: true,
-                    markers: _markers.values.toSet(),
-                    gestureRecognizers: {
-                      Factory<OneSequenceGestureRecognizer>(
-                        () => EagerGestureRecognizer(),
-                      ),
+                  child: ViewOrderMap(
+                    key: _mapKey,
+                    onAddressChanged: (address) {
+                      setState(() {
+                        _selectedAddress = address;
+                        _locationController.text = address.name;
+                      });
                     },
-                    onCameraMove: (position) {
-                      _cameraLatLnt = position.target;
-                    },
+                    order: widget.order,
                   ),
                 ),
               ),
@@ -351,7 +364,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 child: Row(
                   children: [
                     Text(
-                      '沒有位置',
+                      '任何位置',
                       style: TextStyle(color: AppColor.paragraph),
                     ),
                   ],
@@ -363,39 +376,5 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             )
           ]),
         ));
-  }
-
-  _generateMarkers() async {
-    List<Map<String, dynamic>> data = [
-      {
-        'id': '1',
-        'position': LatLng(
-            widget.order.address!.latitude!, widget.order.address!.longitude!),
-        'assetPath': 'assets/images/dealicon.png',
-      }
-    ];
-
-    for (int i = 0; i < data.length; i++) {
-      Uint8List markerIconBytes =
-          await getBytesFromAsset(data[i]['assetPath'], 80); // 调整图标大小
-      BitmapDescriptor markerIcon = BitmapDescriptor.fromBytes(markerIconBytes);
-
-      _markers[i.toString()] = Marker(
-        markerId: MarkerId(i.toString()),
-        position: data[i]['position'],
-        icon: markerIcon,
-      );
-      setState(() {});
-    }
-  }
-
-  Future<Uint8List> getBytesFromAsset(String path, int width) async {
-    ByteData data = await rootBundle.load(path);
-    ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List(),
-        targetWidth: width);
-    ui.FrameInfo fi = await codec.getNextFrame();
-    return (await fi.image.toByteData(format: ui.ImageByteFormat.png))!
-        .buffer
-        .asUint8List();
   }
 }

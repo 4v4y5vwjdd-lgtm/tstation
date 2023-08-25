@@ -103,17 +103,31 @@ class _ListItemState extends State<ListItem5> {
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             // Image
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(5),
-                              child: SizedBox(
-                                height: 70,
-                                width: 70,
-                                child: Image.network(
-                                  widget.order.thumbUrl.toString(),
-                                  fit: BoxFit.cover,
+                            if (widget.order.thumbUrl != null) ...[
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(5),
+                                child: SizedBox(
+                                  height: 70,
+                                  width: 70,
+                                  child: Image.network(
+                                    widget.order.thumbUrl.toString(),
+                                    fit: BoxFit.cover,
+                                  ),
                                 ),
                               ),
-                            ),
+                            ] else ...[
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(5),
+                                child: SizedBox(
+                                  height: 70,
+                                  width: 70,
+                                  child: Image.asset(
+                                    'assets/images/icon_200.png',
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              ),
+                            ]
                           ],
                         ),
                       ),
@@ -274,13 +288,11 @@ class _ListItemState extends State<ListItem5> {
                                   // Price
                                   Column(
                                     children: [
-                                      Text(
-                                        priceEstimate(widget.order.price),
+                                      UnderlineText(
+                                        text: priceEstimate(widget.order.price),
                                         style: TextStyle(
                                           fontSize: 23,
                                           color: AppColor.primary,
-                                          decoration: TextDecoration.underline,
-                                          decorationColor: AppColor.secondary,
                                         ),
                                       ),
                                     ],
