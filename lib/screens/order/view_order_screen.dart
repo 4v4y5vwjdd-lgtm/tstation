@@ -67,8 +67,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           icon: const Icon(
             Icons.arrow_back_ios,
             color: Colors.white,
-            _ios,
-            color: Colors.white,
           ),
           onPressed: () {
             Navigator.of(context).pop();
@@ -202,7 +200,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Text(
-                    DateFormat('yyyy-MM-dd').format(widget.order.createTime),
                     DateFormat('yyyy-MM-dd').format(widget.order.createTime),
                     style: TextStyle(color: AppColor.paragraph),
                   ),
