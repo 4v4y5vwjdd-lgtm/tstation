@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
 import 'package:deal/models/order.dart';
-import 'package:deal/screens/home/widgets/list_item5.dart';
+import 'package:deal/screens/home/widgets/deal_item.dart';
 
 import '../../../models/user.dart';
 import '../../config/definition.dart';
@@ -74,7 +74,9 @@ class _HomeScreenState extends State<HomeScreen> {
       await _user.fetchUserData();
       await _fetchHistory();
       _isLoading = false;
-      setState(() {});
+      if (mounted) {
+        setState(() {});
+      }
     });
 
     // Controller for fetching on scroll
@@ -321,7 +323,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 .zhCn
                                 .toString());
                           }
-                          return ListItem5(order: _deals[index]);
+                          return DealItem(order: _deals[index]);
                         } else {
                           return Center(
                             child: Padding(

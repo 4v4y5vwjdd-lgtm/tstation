@@ -100,12 +100,13 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                   width: MediaQuery.of(context).size.width,
                   child: ElevatedButton(
                     onPressed: () async {
+                      FocusManager.instance.primaryFocus?.unfocus();
                       if (!(_formKey.currentState as FormState).validate()) {
                         toast.warn('請輸入資料');
                         return;
                       }
-                      var res = await Api().post(
-                        path: '/api/user/update-phone-number',
+                      var res = await Api().put(
+                        path: '/api/user',
                         payload: {
                           'phone': {
                             'country': countryCode,

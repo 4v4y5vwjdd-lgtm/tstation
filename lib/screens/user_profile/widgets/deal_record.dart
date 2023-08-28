@@ -1,7 +1,6 @@
 import 'package:deal/config/definition.dart';
 import 'package:deal/enums/supported_locale.dart';
 import 'package:deal/models/order.dart';
-import 'package:deal/screens/order/view_order_screen.dart';
 import 'package:deal/utils/price_estimate.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -13,9 +12,11 @@ GetIt _getIt = GetIt.instance;
 
 class DealRecord extends StatefulWidget {
   final Order deal;
+  final Function()? onTap;
   const DealRecord({
     super.key,
     required this.deal,
+    this.onTap,
   });
 
   @override
@@ -28,13 +29,7 @@ class _DealRecordState extends State<DealRecord> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => ViewOrderScreen(order: widget.deal),
-          ),
-        );
-      },
+      onTap: widget.onTap,
       child: Container(
         color: Colors.transparent,
         height: 180,

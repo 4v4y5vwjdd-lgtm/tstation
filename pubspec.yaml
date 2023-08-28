@@ -61,7 +61,6 @@ dependencies:
   badges: ^3.1.1
   mime: ^1.0.4
   get_time_ago: ^1.2.5
-  easy_image_viewer: ^1.2.1
   carousel_slider: ^4.2.1
 
 dev_dependencies:

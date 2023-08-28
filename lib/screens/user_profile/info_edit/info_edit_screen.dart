@@ -514,6 +514,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                     width: MediaQuery.of(context).size.width,
                     child: ElevatedButton(
                       onPressed: () async {
+                        FocusManager.instance.primaryFocus?.unfocus();
                         if (!(_formKey.currentState as FormState).validate() ||
                             _onDesExeption) {
                           return;
@@ -535,8 +536,8 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           payload['photo'] = _imageUpload;
                         }
 
-                        var res = await Api().post(
-                          path: '/api/user/update',
+                        var res = await Api().put(
+                          path: '/api/user',
                           payload: payload,
                           headers: Api().defaultHeaders,
                         );
@@ -546,10 +547,6 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         } else {
                           toast.success('用戶資料已更新');
                           await user.fetchUserData();
-                          // Avoid circle avatar null display flash bug when decoding
-                          // setState(() {
-                          //   user.avatar = '';
-                          // });
                           if (context.mounted) {
                             Navigator.of(context).pushAndRemoveUntil(
                               MaterialPageRoute(

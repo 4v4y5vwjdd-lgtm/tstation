@@ -1,6 +1,7 @@
+import 'package:deal/styles/text.dart';
+import 'package:deal/utils/price_estimate.dart';
 import 'package:flutter/material.dart';
-
-import 'package:intl/intl.dart';
+import 'package:get_time_ago/get_time_ago.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
@@ -15,18 +16,18 @@ class SearchResultTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: MediaQuery.of(context).size.width,
-      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 1.0),
+      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(bottom: 1.0),
+            padding: const EdgeInsets.only(bottom: 8.0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 Text(
-                  DateFormat('yyyy-MM-dd').format(order.createTime),
-                  style: const TextStyle(fontSize: 13.0),
+                  GetTimeAgo.parse(order.createTime),
+                  style: const TextStyle(fontSize: 10.0),
                 ),
               ],
             ),
@@ -34,18 +35,53 @@ class SearchResultTile extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                width: 80,
-                height: 80,
-                child: order.thumbUrl == null
-                    ? const Placeholder()
-                    : ClipRRect(
-                        borderRadius: BorderRadius.circular(4.0),
-                        child: Image.network(
-                          order.thumbUrl.toString(),
-                          fit: BoxFit.cover,
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 80,
+                    height: 80,
+                    child: order.thumbUrl == null
+                        ? Image.asset('assets/images/icon_200.png')
+                        : ClipRRect(
+                            borderRadius: BorderRadius.circular(4.0),
+                            child: Image.network(
+                              order.thumbUrl.toString(),
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                  ),
+                  const SizedBox(
+                    height: 15,
+                  ),
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        WidgetSpan(
+                          child: Icon(
+                            Icons.person,
+                            size: 13.0,
+                            color: AppColor.paragraph,
+                          ),
                         ),
-                      ),
+                        const WidgetSpan(
+                          child: SizedBox(
+                            width: 3,
+                          ),
+                        ),
+                        TextSpan(
+                          text: order.ownerUsername,
+                          style: TextStyle(
+                            fontSize: 11.0,
+                            color: AppColor.paragraph,
+                          ),
+                        ),
+                      ],
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
               ),
               Expanded(
                 child: Padding(
@@ -62,7 +98,6 @@ class SearchResultTile extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 30.0),
-                      // TODO: no hardcode width
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -74,7 +109,7 @@ class SearchResultTile extends StatelessWidget {
                                   const WidgetSpan(
                                     child: Icon(
                                       Icons.location_on,
-                                      size: 19.0,
+                                      size: 13,
                                       color: AppColor.secondary,
                                     ),
                                   ),
@@ -84,7 +119,7 @@ class SearchResultTile extends StatelessWidget {
                                         '任何地方',
                                     style: const TextStyle(
                                       color: AppColor.primary,
-                                      fontSize: 18.0,
+                                      fontSize: 11,
                                     ),
                                   ),
                                 ],
@@ -93,21 +128,11 @@ class SearchResultTile extends StatelessWidget {
                           ),
                           Container(
                             padding: const EdgeInsets.only(left: 5.0),
-                            constraints: const BoxConstraints(maxWidth: 60.0),
-                            child: Text(
-                              '\$ ${order.price.toString()}',
-                              overflow: TextOverflow.ellipsis,
+                            child: UnderlineText(
+                              text: priceEstimate(order.price),
                               style: const TextStyle(
-                                color: Colors.transparent,
-                                fontSize: 20.0,
-                                shadows: [
-                                  Shadow(
-                                      color: AppColor.primary,
-                                      offset: Offset(0, -2))
-                                ],
-                                decoration: TextDecoration.underline,
-                                decorationColor: AppColor.secondary,
-                                decorationThickness: 2,
+                                color: AppColor.primary,
+                                fontSize: 20,
                               ),
                             ),
                           ),
@@ -118,22 +143,6 @@ class SearchResultTile extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 1.0, left: 1.0),
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  const WidgetSpan(
-                    child: Icon(Icons.person, size: 14.0),
-                  ),
-                  TextSpan(
-                    text: order.ownerUsername,
-                    style: const TextStyle(fontSize: 13.0),
-                  ),
-                ],
-              ),
-            ),
           ),
         ],
       ),

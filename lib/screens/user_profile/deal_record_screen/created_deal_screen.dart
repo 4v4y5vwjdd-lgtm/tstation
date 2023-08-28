@@ -1,4 +1,6 @@
 // import 'package:flutter/gestures.dart';
+import 'package:deal/screens/user_profile/deal_status/dealer_apply_record_screen.dart';
+import 'package:deal/screens/user_profile/deal_status/dealer_post_record_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:expandable_page_view/expandable_page_view.dart';
@@ -17,16 +19,15 @@ import '../../../utils/toast.dart' as toast;
 
 GetIt _getIt = GetIt.instance;
 
-class CreatedDealRecordScreen extends StatefulWidget {
+class CreatedDealScreen extends StatefulWidget {
   final int tabindex;
-  const CreatedDealRecordScreen({super.key, required this.tabindex});
+  const CreatedDealScreen({super.key, required this.tabindex});
 
   @override
-  State<CreatedDealRecordScreen> createState() =>
-      _CreatedDealRecordScreenState();
+  State<CreatedDealScreen> createState() => _CreatedDealScreenState();
 }
 
-class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
+class _CreatedDealScreenState extends State<CreatedDealScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController = TabController(
     length: 5,
@@ -42,7 +43,13 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
   late int _currentPage;
   bool _isLoading = true; // Init & refresh loading
 
-  final _scrollController = ScrollController();
+  final List<ScrollController> _scrollController = [
+    ScrollController(),
+    ScrollController(),
+    ScrollController(),
+    ScrollController(),
+    ScrollController(),
+  ];
   int _page = 1;
   bool _hasMore = true;
   bool _isFetching = false; // Scroll fetching loading
@@ -56,17 +63,17 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
       _deals.clear();
     });
     context.loaderOverlay.show();
-    await _fetchHistory();
+    await _fetchHistory(getStatusFromIndex(_currentPage));
     _isLoading = false;
     if (context.mounted) context.loaderOverlay.hide();
   }
 
-  Future<void> _fetchHistory() async {
+  Future<void> _fetchHistory(OrderStatus status) async {
     if (_isFetching) return;
     _isFetching = true;
     try {
-      List<Order> record = await Order.getDealHistory(
-          status: OrderStatus.post, all: false, page: _page);
+      List<Order> record =
+          await Order.getDealHistory(status: status, all: false, page: _page);
 
       if (record.isNotEmpty) {
         setState(() {
@@ -87,11 +94,22 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
     }
   }
 
+  OrderStatus getStatusFromIndex(int index) {
+    switch (index) {
+      case 0:
+        return OrderStatus.dealerPost;
+      case 1:
+        return OrderStatus.dealerApply;
+      default:
+        return OrderStatus.dealerPost;
+    }
+  }
+
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      await _fetchHistory();
+      await _fetchHistory(getStatusFromIndex(widget.tabindex));
       if (context.mounted) context.loaderOverlay.hide();
       _isLoading = false;
       setState(() {});
@@ -118,13 +136,14 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
       }
     });
 
-    // Controller for fetching on scroll
-    _scrollController.addListener(() async {
-      if (_scrollController.position.maxScrollExtent ==
-          _scrollController.offset) {
-        _fetchHistory();
-      }
-    });
+    for (var controller in _scrollController) {
+      // Controller for fetching on scroll
+      controller.addListener(() async {
+        if (controller.position.maxScrollExtent == controller.offset) {
+          _fetchHistory(getStatusFromIndex(_currentPage));
+        }
+      });
+    }
     super.initState();
   }
 
@@ -132,7 +151,9 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
   void dispose() {
     _tabController.dispose();
     _pageController.dispose();
-    _scrollController.dispose();
+    for (var controller in _scrollController) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
@@ -144,7 +165,7 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () {
-            Navigator.of(context).pop();
+            Navigator.of(context).popUntil((route) => route.isFirst);
           },
         ),
         title: const Text(
@@ -162,12 +183,12 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
               alignment: Alignment.center,
               color: Colors.grey.shade100,
               child: TabBar(
-                onTap: (value) {
+                onTap: (value) async {
                   setState(() {
                     _currentPage = value;
                     _pageController.animateToPage(
                       _currentPage,
-                      duration: const Duration(milliseconds: 100),
+                      duration: const Duration(milliseconds: 300),
                       curve: Curves.ease,
                     );
                   });
@@ -229,7 +250,12 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
                 // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
                 setState(() {
                   _currentPage = value.round();
-                  _tabController.animateTo(_currentPage);
+                  _tabController.animateTo(
+                    _currentPage,
+                    duration: const Duration(
+                      milliseconds: 100,
+                    ),
+                  );
                 });
               },
               scrollBehavior: DisableScrollGlow(),
@@ -245,12 +271,66 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
                                   MediaQuery.of(context).size.height * 0.9 - 40,
                               width: MediaQuery.of(context).size.width,
                               child: ListView.builder(
-                                controller: _scrollController,
+                                controller: _scrollController[0],
                                 itemCount: _deals.length + 1,
                                 itemBuilder: (context, index) {
                                   if (index < _deals.length) {
                                     return DealRecord(
                                       deal: _deals[index],
+                                      onTap: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                DealerPostRecordScreen(
+                                              order: _deals[index],
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    );
+                                  } else {
+                                    return Center(
+                                      child: Padding(
+                                        padding: _hasMore
+                                            ? const EdgeInsets.all(32.0)
+                                            : EdgeInsets.zero,
+                                        child: _hasMore
+                                            ? const CircularProgressIndicator()
+                                            : null,
+                                      ),
+                                    );
+                                  }
+                                },
+                              ),
+                            ),
+                          )
+                        : const NoRecord()
+                    : Container(),
+                !_isLoading
+                    ? _deals.isNotEmpty
+                        ? RefreshIndicator(
+                            onRefresh: refresh,
+                            child: SizedBox(
+                              height:
+                                  MediaQuery.of(context).size.height * 0.9 - 40,
+                              width: MediaQuery.of(context).size.width,
+                              child: ListView.builder(
+                                controller: _scrollController[1],
+                                itemCount: _deals.length + 1,
+                                itemBuilder: (context, index) {
+                                  if (index < _deals.length) {
+                                    return DealRecord(
+                                      deal: _deals[index],
+                                      onTap: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                DealerApplyRecordScreen(
+                                              order: _deals[index],
+                                            ),
+                                          ),
+                                        );
+                                      },
                                     );
                                   } else {
                                     return Center(
@@ -273,7 +353,7 @@ class _CreatedDealRecordScreenState extends State<CreatedDealRecordScreen>
                 const NoRecord(),
                 const NoRecord(),
                 const NoRecord(),
-                const NoRecord(),
+                // const NoRecord(),
               ],
             ),
           ],

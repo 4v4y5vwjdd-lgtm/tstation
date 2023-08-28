@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:easy_image_viewer/easy_image_viewer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -10,7 +9,6 @@ import 'package:flutter/services.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:images_picker/images_picker.dart';
 import 'package:intl/intl.dart';
 
 import 'package:deal/config/definition.dart';
@@ -28,8 +26,8 @@ LatLng _cameraLatLnt = const LatLng(22.3027, 114.1772);
 User user = _getIt.get<User>();
 
 class ViewOrderScreen extends StatefulWidget {
-  const ViewOrderScreen({super.key, required this.order});
   final Order order;
+  const ViewOrderScreen({super.key, required this.order});
 
   @override
   State<ViewOrderScreen> createState() => _ViewOrderScreenState();
@@ -37,11 +35,12 @@ class ViewOrderScreen extends StatefulWidget {
 
 class _ViewOrderScreenState extends State<ViewOrderScreen> {
   final Map<String, Marker> _markers = {};
-  int _currentPage = 0;
   final CarouselController _carouselController = CarouselController();
+  late final int numberOfImg;
 
   @override
   void initState() {
+    numberOfImg = widget.order.imageUrls.length;
     _generateMarkers();
     super.initState();
   }
@@ -82,7 +81,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
           child: FloatingActionButton.extended(
-            backgroundColor: Colors.blue.withOpacity(0.6),
+            elevation: 0,
+            backgroundColor: AppColor.primary.withOpacity(0.7),
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
             label: const Text(
@@ -97,14 +97,16 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         child: Column(
           children: [
             SizedBox(
-              height: 200,
+              height: 180,
               child: Stack(
                 children: [
                   Positioned.fill(
-                    child: Image.network(
-                      widget.order.thumbUrl.toString(),
-                      fit: BoxFit.cover,
-                    ),
+                    child: widget.order.thumbUrl != null
+                        ? Image.network(
+                            widget.order.thumbUrl.toString(),
+                            fit: BoxFit.cover,
+                          )
+                        : Container(),
                   ),
                   Positioned(
                     bottom: 0,
@@ -112,7 +114,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     child: Container(
                       decoration: BoxDecoration(
                         color: AppColor.primary.withOpacity(0.8),
-                        borderRadius: BorderRadius.circular(5),
+                        borderRadius: const BorderRadius.only(
+                          topRight: Radius.circular(5),
+                        ),
                       ),
                       padding: const EdgeInsets.all(8),
                       child: Text(
@@ -270,46 +274,61 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               insetPadding:
                                   const EdgeInsets.symmetric(horizontal: 4.0),
                               child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceEvenly,
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   IconButton(
-                                    onPressed: () {
-                                      _carouselController.previousPage();
-                                    },
-                                    icon: const Icon(
+                                    splashColor: Colors.transparent,
+                                    onPressed: numberOfImg > 1
+                                        ? () {
+                                            _carouselController.previousPage();
+                                          }
+                                        : null,
+                                    icon: Icon(
                                       Icons.arrow_back_ios,
-                                      color: Colors.white,
+                                      color: numberOfImg > 1
+                                          ? Colors.white
+                                          : Colors.transparent,
                                     ),
                                   ),
                                   SizedBox(
                                     width: MediaQuery.of(context).size.width *
                                         0.72,
-                                    child: CarouselSlider(
-                                      carouselController: _carouselController,
-                                      items: [
-                                        for (var img in widget.order.imageUrls)
-                                          Image.network(
-                                            img.toString(),
-                                            fit: BoxFit.contain,
-                                          ),
-                                      ],
-                                      options: CarouselOptions(
-                                        height:
-                                            MediaQuery.of(context).size.height *
-                                                0.6,
-                                        initialPage: img.key,
-                                        viewportFraction: 1,
+                                    height: MediaQuery.of(context).size.height *
+                                        0.5,
+                                    child: Center(
+                                      child: CarouselSlider(
+                                        carouselController: _carouselController,
+                                        items: [
+                                          for (var img
+                                              in widget.order.imageUrls)
+                                            Image.network(
+                                              img.toString(),
+                                              fit: BoxFit.fitHeight,
+                                            ),
+                                        ],
+                                        options: CarouselOptions(
+                                          height: MediaQuery.of(context)
+                                                  .size
+                                                  .height *
+                                              0.5,
+                                          initialPage: img.key,
+                                          viewportFraction: 1,
+                                        ),
                                       ),
                                     ),
                                   ),
                                   IconButton(
-                                    onPressed: () {
-                                      _carouselController.nextPage();
-                                    },
-                                    icon: const Icon(
+                                    splashColor: Colors.transparent,
+                                    onPressed: numberOfImg > 1
+                                        ? () {
+                                            _carouselController.nextPage();
+                                          }
+                                        : null,
+                                    icon: Icon(
                                       Icons.arrow_forward_ios,
-                                      color: Colors.white,
+                                      color: numberOfImg > 1
+                                          ? Colors.white
+                                          : Colors.transparent,
                                     ),
                                   ),
                                 ],

@@ -14,16 +14,16 @@ import '../../../models/user.dart';
 
 GetIt _getIt = GetIt.instance;
 
-class ListItem5 extends StatefulWidget {
+class DealItem extends StatefulWidget {
   final Order order;
 
-  const ListItem5({super.key, required this.order});
+  const DealItem({super.key, required this.order});
 
   @override
-  State<ListItem5> createState() => _ListItemState();
+  State<DealItem> createState() => _ListItemState();
 }
 
-class _ListItemState extends State<ListItem5> {
+class _ListItemState extends State<DealItem> {
   User user = _getIt.get<User>();
 
   @override

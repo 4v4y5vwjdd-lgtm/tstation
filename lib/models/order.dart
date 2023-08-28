@@ -70,10 +70,12 @@ class Order {
       statusId: json['deal_status_id'],
       details: json['details'],
       thumbUrl:
-          json['thumb_url'] == null ? null : Uri.tryParse(json['thumb_url']),
-      imageUrls: json['images_url'] == null
+          json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
+      imageUrls: json['images'] == null
           ? []
-          : (json['images_url'] as List).map((e) => Uri.tryParse(e)).toList(),
+          : (json['images'] as List)
+              .map((img) => Uri.tryParse(img['url']))
+              .toList(),
       createTime: DateTime.parse(json['created_at']),
       nextPageUrl: nextPageUrl,
     );
@@ -102,6 +104,31 @@ class Order {
     } else {
       toast.alert('無法取得記錄');
       return [];
+    }
+  }
+
+  static Future<Map<String, dynamic>> getStatusCount() async {
+    var res = await Api().get(
+      path: '/api/order/count',
+      headers: Api().defaultHeaders,
+    );
+    if (res.success) {
+      print('count: ${res.data!['counts']}');
+      return res.data!['counts'];
+    } else {
+      toast.alert('無法取得記錄');
+      return {};
+    }
+  }
+
+  static Future<void> publishDeal({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/publish/$id',
+    );
+    if (!res.success) {
+      toast.alert('無法更新狀態');
     }
   }
 
