@@ -5,15 +5,15 @@ import 'package:logger/logger.dart';
 
 import 'package:deal/screens/order/map_address_select_screen.dart';
 
-import '../../../services/google_map_api.dart';
-import '../../../widgets/preset_address/preset_province_dropdown.dart';
-import '../../config/definition.dart';
-import '../../models/address.dart';
-import '../../utils/toast.dart' as toast;
-import '../../widgets/toggle_formfield.dart';
+import '../../../../services/google_map_api.dart';
+import '../../../../widgets/preset_address/preset_province_dropdown.dart';
+import '../../../config/definition.dart';
+import '../../../models/address.dart';
+import '../../../utils/toast.dart' as toast;
+import '../../../widgets/toggle_formfield.dart';
+import '../models/new_order.dart';
 
-import 'models/new_order.dart';
-import 'widgets/titled_form_field.dart';
+import 'titled_form_field.dart';
 
 final _msgLog = GetIt.instance.get<Logger>(instanceName: 'msgLogger');
 
@@ -133,29 +133,31 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
             // ),
           ],
         ),
-        SizedBox(
-          height: 60.0,
-          child: PresetProvinceDropdown(
-            max: 1,
-            exitOnMax: true,
-            showCount: false,
-            forgetOnExit: true,
-            onChanged: (address) {
-              textSearch(address.first.name).then((addresses) {
-                if (addresses.isEmpty) {
-                  toast.warn('Address not found.');
-                  return;
-                }
+        // SizedBox(
+        //   height: 60.0,
+        //   child: PresetProvinceDropdown(
+        //     max: 1,
+        //     exitOnMax: true,
+        //     showCount: false,
+        //     forgetOnExit: true,
+        //     onChanged: (address) {
+        //       textSearch(address.first.name).then((addresses) {
+        //         if (addresses.isEmpty) {
+        //           toast.warn('Address not found.');
+        //           return;
+        //         }
 
-                setState(() {
-                  _selectedAddress = address.first;
-                  _locationController.text = _selectedAddress!.name;
-                  widget.onChanged?.call(_getOrder());
-                });
-              });
-            },
-          ),
-        ),
+        //         setState(() {
+        //           _selectedAddress = address.first;
+        //           _locationController.text = _selectedAddress!.name;
+        //           widget.onChanged?.call(_getOrder());
+        //         });
+        //       }).onError((error, stackTrace) {
+        //         toast.warn('Address not found.');
+        //       });
+        //     },
+        //   ),
+        // ),
         TitledTextFormField(
           title: const Text('已選地點'),
           field: TextFormField(
