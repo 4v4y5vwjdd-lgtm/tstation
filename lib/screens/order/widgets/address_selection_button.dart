@@ -54,7 +54,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Padding(
-          padding: EdgeInsets.all(8.0),
+          padding: EdgeInsets.symmetric(vertical: 8.0),
           child: Text('選擇任務地區或搜尋地點'),
         ),
         Row(
@@ -65,8 +65,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(
-                        BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
                     _selectedAddress = null;
@@ -87,8 +86,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(
-                        BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
                     setState(() => _showCityDropDown = true);
@@ -105,8 +103,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton.icon(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(
-                        BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
                     Navigator.of(context).push(
@@ -216,8 +213,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
               ),
               initialValue: (_selectedAddress as MapAddress).radius != 0,
               onChanged: (value) {
-                _selectedAddress = (_selectedAddress as MapAddress)
-                    .copyWith(radius: value! ? 800 : 0);
+                _selectedAddress = (_selectedAddress as MapAddress).copyWith(radius: value! ? 800 : 0);
                 widget.onChanged?.call(_getOrder());
               },
             ),

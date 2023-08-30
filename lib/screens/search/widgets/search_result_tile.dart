@@ -114,9 +114,7 @@ class SearchResultTile extends StatelessWidget {
                                     ),
                                   ),
                                   TextSpan(
-                                    text: order.address?.fullAddress
-                                            .get(SupportedLocale.zhHk) ??
-                                        '任何地方',
+                                    text: order.address?.fullAddress.get(SupportedLocale.zhHk) ?? '任何地方',
                                     style: const TextStyle(
                                       color: AppColor.primary,
                                       fontSize: 11,
@@ -129,7 +127,7 @@ class SearchResultTile extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.only(left: 5.0),
                             child: UnderlineText(
-                              text: priceEstimate(order.price),
+                              text: priceEstimate(order.finalPrice),
                               style: const TextStyle(
                                 color: AppColor.primary,
                                 fontSize: 20,

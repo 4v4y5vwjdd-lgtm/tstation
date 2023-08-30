@@ -134,8 +134,7 @@ class _ListItemState extends State<DealItem> {
                                 width: MediaQuery.of(context).size.width * 0.62,
                                 child: Wrap(
                                   runSpacing: 8,
-                                  children: List.generate(
-                                      widget.order.categories.length, (index) {
+                                  children: List.generate(widget.order.categories.length, (index) {
                                     return Container(
                                       decoration: BoxDecoration(
                                         color: AppColor.secondary,
@@ -147,8 +146,7 @@ class _ListItemState extends State<DealItem> {
                                       ),
                                       margin: const EdgeInsets.only(right: 8),
                                       child: Text(
-                                        widget.order.categories[index].name
-                                            .get(SupportedLocale.zhHk),
+                                        widget.order.categories[index].name.get(SupportedLocale.zhHk),
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 12,
@@ -214,8 +212,7 @@ class _ListItemState extends State<DealItem> {
                             SizedBox(
                               width: MediaQuery.of(context).size.width * 0.6,
                               child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   // Location
                                   Column(
@@ -223,12 +220,9 @@ class _ListItemState extends State<DealItem> {
                                       Row(
                                         children: [
                                           // No circle dot icon in flutter default library
-                                          if (widget.order.address?.radius !=
-                                                  0 &&
-                                              widget.order.address != null) ...[
+                                          if (widget.order.address?.radius != 0 && widget.order.address != null) ...[
                                             ColorFiltered(
-                                              colorFilter:
-                                                  const ColorFilter.mode(
+                                              colorFilter: const ColorFilter.mode(
                                                 AppColor.secondary,
                                                 BlendMode.srcIn,
                                               ),
@@ -249,20 +243,13 @@ class _ListItemState extends State<DealItem> {
                                             width: 2,
                                           ),
                                           Padding(
-                                            padding: const EdgeInsets.only(
-                                                bottom: 2),
+                                            padding: const EdgeInsets.only(bottom: 2),
                                             child: SizedBox(
-                                              width: MediaQuery.of(context)
-                                                      .size
-                                                      .width *
-                                                  0.25,
+                                              width: MediaQuery.of(context).size.width * 0.25,
                                               child: Text(
                                                 widget.order.address == null
                                                     ? '任何位置'
-                                                    : widget.order.address!
-                                                        .fullAddress
-                                                        .get(SupportedLocale
-                                                            .zhHk),
+                                                    : widget.order.address!.fullAddress.get(SupportedLocale.zhHk),
                                                 overflow: TextOverflow.ellipsis,
                                                 style: const TextStyle(
                                                   fontSize: 12,
@@ -277,7 +264,7 @@ class _ListItemState extends State<DealItem> {
                                   ),
                                   // Price
                                   UnderlineText(
-                                    text: priceEstimate(widget.order.price),
+                                    text: priceEstimate(widget.order.finalPrice),
                                     style: const TextStyle(
                                       fontSize: 23,
                                       color: AppColor.primary,

@@ -48,7 +48,8 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_isFetching) return;
     _isFetching = true;
     try {
-      List<Order> record = await Order.getDealHistory(all: true, page: _page);
+      List<Order> record = [];
+      // List<Order> record = await Order.getDealHistory(all: true, page: _page);
 
       if (record.isNotEmpty) {
         setState(() {
@@ -337,8 +338,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         }
                       },
                     )
-                  : const Center(
-                      child: CircularProgressIndicator(),
+                  : Padding(
+                      padding: EdgeInsets.only(top: MediaQuery.of(context).size.width * 0.45),
+                      child: const Center(
+                        child: CircularProgressIndicator(),
+                      ),
                     ),
             ],
           ),

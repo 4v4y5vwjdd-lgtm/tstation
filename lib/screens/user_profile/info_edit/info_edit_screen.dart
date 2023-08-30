@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'package:deal/styles/scroll_behavior.dart';
@@ -83,8 +84,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
     _lastnameController.text = user.lastname ?? '';
     _firstnameController.text = user.firstname ?? '';
     _isMale = user.title!.id == 1;
-    _dateController.text =
-        DateFormat('yyyy-MM-dd').format(DateTime.parse(user.dob)).toString();
+    _dateController.text = DateFormat('yyyy-MM-dd').format(DateTime.parse(user.dob)).toString();
     _emailController.text = user.email ?? '';
     _descriptionController.text = user.description ?? '';
     _image = widget.passedInAvatar;
@@ -120,8 +120,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
     );
     if (picked != null && picked.toString() != _selectedDate) {
       _selectedDate = picked.toString();
-      _dateController.text =
-          _selectedDate.substring(0, _selectedDate.indexOf(' '));
+      _dateController.text = _selectedDate.substring(0, _selectedDate.indexOf(' '));
     }
     setState(() {});
   }
@@ -163,13 +162,11 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                               child: Row(
                                 children: [
                                   CircleAvatar(
-                                    radius: MediaQuery.of(context).size.width *
-                                        0.15,
+                                    radius: MediaQuery.of(context).size.width * 0.15,
                                     backgroundImage: FileImage(_image!),
                                   ),
                                   Padding(
-                                    padding:
-                                        const EdgeInsets.fromLTRB(0, 95, 0, 0),
+                                    padding: const EdgeInsets.fromLTRB(0, 95, 0, 0),
                                     child: Icon(
                                       Icons.edit,
                                       size: 18,
@@ -181,10 +178,8 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                             ),
                             onTap: () async {
                               final perms = {
-                                'storage': await requestStoragePerm(
-                                    openSetting: false),
-                                'camera':
-                                    await requestCameraPerm(openSetting: false)
+                                'storage': await requestStoragePerm(openSetting: false),
+                                'camera': await requestCameraPerm(openSetting: false)
                               };
                               const denieds = [
                                 PermissionStatus.denied,
@@ -223,12 +218,10 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                 return null;
                               },
                               controller: _usernameController,
-                              autovalidateMode:
-                                  AutovalidateMode.onUserInteraction,
+                              autovalidateMode: AutovalidateMode.onUserInteraction,
                               decoration: InputDecoration(
                                 contentPadding: EdgeInsets.zero,
-                                floatingLabelBehavior:
-                                    FloatingLabelBehavior.always,
+                                floatingLabelBehavior: FloatingLabelBehavior.always,
                                 labelText: '用戶名稱',
                                 labelStyle: TextStyle(
                                   color: AppColor.theme,
@@ -472,17 +465,13 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                 ),
                                 enabledBorder: OutlineInputBorder(
                                   borderSide: BorderSide(
-                                    color: _onDesExeption
-                                        ? const Color.fromARGB(255, 212, 58, 47)
-                                        : Colors.grey,
+                                    color: _onDesExeption ? const Color.fromARGB(255, 212, 58, 47) : Colors.grey,
                                   ),
                                 ),
                                 focusedBorder: OutlineInputBorder(
                                   borderSide: BorderSide(
                                     width: 1.8,
-                                    color: _onDesExeption
-                                        ? const Color.fromARGB(255, 212, 58, 47)
-                                        : AppColor.theme,
+                                    color: _onDesExeption ? const Color.fromARGB(255, 212, 58, 47) : AppColor.theme,
                                   ),
                                 ),
                               ),
@@ -515,13 +504,10 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                     child: ElevatedButton(
                       onPressed: () async {
                         FocusManager.instance.primaryFocus?.unfocus();
-                        if (!(_formKey.currentState as FormState).validate() ||
-                            _onDesExeption) {
+                        if (!(_formKey.currentState as FormState).validate() || _onDesExeption) {
                           return;
                         }
-                        _imageUpload = _newAvatar
-                            ? base64Encode(_image!.readAsBytesSync())
-                            : null;
+                        _imageUpload = _newAvatar ? base64Encode(_image!.readAsBytesSync()) : null;
 
                         Map<String, dynamic> payload = {
                           'username': _usernameController.text,
@@ -536,11 +522,15 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           payload['photo'] = _imageUpload;
                         }
 
+                        context.loaderOverlay.show();
                         var res = await Api().put(
                           path: '/api/user',
                           payload: payload,
                           headers: Api().defaultHeaders,
                         );
+                        if (context.mounted) {
+                          context.loaderOverlay.hide();
+                        }
 
                         if (!res.success) {
                           toast.alert(res.message);

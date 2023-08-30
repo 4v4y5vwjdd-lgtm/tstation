@@ -63,7 +63,9 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
       GetIt.instance.get<Logger>().e('Failed to search.', error: e, stackTrace: s);
       toast.warn('未能搜尋');
     } finally {
-      context.loaderOverlay.hide();
+      if (context.mounted) {
+        context.loaderOverlay.hide();
+      }
     }
     return orders;
   }
@@ -128,6 +130,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                           widget.onQueryChanged?.call(option, ordering);
 
                           setState(() {
+                            _orders.clear(); // Rebuild ListView for text underline
                             for (SortingOption key in _query.sortingOptions!.keys) {
                               _query.sortingOptions![key] = option == key ? ordering : SortingOrder.none;
                             }
@@ -153,13 +156,6 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                     child: ListView.builder(
                       itemCount: _orders.length,
                       itemBuilder: (context, index) {
-                        // return Column(
-                        //   crossAxisAlignment: CrossAxisAlignment.start,
-                        //   children: [
-                        //     SearchResultTile(order: _orders[index]),
-                        //     const Divider(height: 4.0),
-                        //   ],
-                        // );
                         return DealItem(
                           order: _orders[index],
                           isLast: index == _orders.length - 1,

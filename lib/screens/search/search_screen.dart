@@ -31,8 +31,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   void _updateSortingOption(SortingOption option, SortingOrder ordering) {
     for (SortingOption key in _query.sortingOptions!.keys) {
-      _query.sortingOptions![key] =
-          option == key ? ordering : SortingOrder.none;
+      _query.sortingOptions![key] = option == key ? ordering : SortingOrder.none;
     }
   }
 
@@ -40,8 +39,7 @@ class _SearchScreenState extends State<SearchScreen> {
   void initState() {
     _query = SearchQuery(
       radius: 0,
-      sortingOptions: Map.fromIterable(SortingOption.values,
-          value: (e) => SortingOrder.none),
+      sortingOptions: Map.fromIterable(SortingOption.values, value: (e) => SortingOrder.none),
     );
     super.initState();
   }
@@ -113,8 +111,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
                 initialValue: _query.radius! > 0,
                 onChanged: (value) {
-                  _query =
-                      _query.copyWith(radius: Optional(value! ? 800.0 : 0.0));
+                  _query = _query.copyWith(radius: Optional(value! ? 800.0 : 0.0));
                 },
               ),
             ],
@@ -128,8 +125,7 @@ class _SearchScreenState extends State<SearchScreen> {
             field: CategoryFormField(
               capacity: 5,
               boxHeight: 38,
-              onChanged: (categories) =>
-                  _query = _query.copyWith(categories: Optional(categories)),
+              onChanged: (categories) => _query = _query.copyWith(categories: Optional(categories)),
             ),
           ),
           const Divider(
@@ -140,8 +136,7 @@ class _SearchScreenState extends State<SearchScreen> {
             const RangeValues(0.0, 1000.0),
             title: '任務費 ',
             upperCap: 1000.0,
-            onChanged: (range) =>
-                _query = _query.copyWith(priceRange: Optional(range)),
+            onChanged: (range) => _query = _query.copyWith(priceRange: Optional(range)),
           ),
           const Divider(
             thickness: 1.1,
@@ -171,8 +166,7 @@ class _SearchScreenState extends State<SearchScreen> {
               onPressed: () async {
                 Navigator.of(context).push(MaterialPageRoute(
                   builder: (context) {
-                    _query = _query.copyWith(
-                        keyword: Optional(_keywordContoller.text));
+                    _query = _query.copyWith(keyword: Optional(_keywordContoller.text));
                     return SearchResultScreen(
                       query: _query,
                       onQueryChanged: (option, ordering) {

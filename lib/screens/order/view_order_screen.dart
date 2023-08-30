@@ -21,15 +21,13 @@ import '../../../models/user.dart';
 
 GetIt _getIt = GetIt.instance;
 
-LatLng _cameraLatLnt = const LatLng(22.3027, 114.1772);
-
 User user = _getIt.get<User>();
 
 class ViewOrderScreen extends StatefulWidget {
   final Order order;
   final String floatingButtonLabel;
   final Function()? floatingButtonAction;
-  final TextButton? secondaryButton;
+  final ButtonStyleButton? secondaryButton;
   const ViewOrderScreen({
     super.key,
     required this.order,
@@ -105,6 +103,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
       ),
       body: SingleChildScrollView(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
               height: 180,
@@ -150,6 +149,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
               height: 5,
               color: AppColor.secondary,
             ),
+            const SizedBox(
+              height: 5,
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -157,34 +159,75 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                   padding: const EdgeInsets.fromLTRB(12, 12, 6, 0),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      const Text(
-                        '任務費',
-                      ),
-                      const SizedBox(
-                        width: 5,
-                      ),
-                      UnderlineText(
-                        text: '\$${widget.order.price.toStringAsFixed(2)}',
-                        style: const TextStyle(
-                          fontSize: 23,
-                          color: AppColor.primary,
-                        ),
-                        color: AppColor.secondary,
-                      ),
-                      const SizedBox(
-                        width: 5,
-                      ),
-                      widget.order.price > 1000
-                          ? Text(
-                              priceEstimate(widget.order.price),
+                    children: widget.order.price.length > 1 && widget.order.price[1]['price'] < widget.order.finalPrice
+                        ? [
+                            const Text(
+                              '任務費',
+                            ),
+                            const SizedBox(
+                              width: 5,
+                            ),
+                            Text(
+                              '\$${widget.order.price[1]["price"].toStringAsFixed(2)}',
                               style: TextStyle(
                                 color: AppColor.paragraph,
                                 fontSize: 12,
+                                decoration: TextDecoration.lineThrough,
                               ),
-                            )
-                          : Container(),
-                    ],
+                            ),
+                            const SizedBox(
+                              width: 5,
+                            ),
+                            UnderlineText(
+                              text: '\$${widget.order.finalPrice.toStringAsFixed(2)}',
+                              style: const TextStyle(
+                                fontSize: 20,
+                                color: AppColor.primary,
+                              ),
+                              color: AppColor.secondary,
+                            ),
+                            const SizedBox(
+                              width: 5,
+                            ),
+                            widget.order.finalPrice > 1000
+                                ? Text(
+                                    priceEstimate(widget.order.finalPrice),
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 12,
+                                    ),
+                                  )
+                                : Container(),
+                          ]
+                        : [
+                            Text(
+                              '任務費',
+                              style: TextStyle(color: AppColor.paragraph, fontSize: 16),
+                            ),
+                            const SizedBox(
+                              width: 5,
+                            ),
+                            UnderlineText(
+                              text: '\$${widget.order.finalPrice.toStringAsFixed(2)}',
+                              style: const TextStyle(
+                                fontSize: 23,
+                                color: AppColor.primary,
+                              ),
+                              color: AppColor.secondary,
+                            ),
+                            const SizedBox(
+                              width: 5,
+                            ),
+                            widget.order.finalPrice > 1000
+                                ? Text(
+                                    priceEstimate(widget.order.finalPrice),
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 12,
+                                    ),
+                                  )
+                                : Container(),
+                          ],
                   ),
                 ),
                 Padding(
@@ -193,28 +236,34 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          const Icon(Icons.location_on, color: Colors.grey),
-                          Text(
-                            widget.order.address != null
-                                ? widget.order.address!.fullAddress.zhHk!.substring(0, 7)
-                                : '任何位置',
-                            style: const TextStyle(
-                              fontSize: 17,
-                              color: AppColor.primary,
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.26,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            const Icon(Icons.location_on, color: Colors.grey),
+                            Text(
+                              widget.order.address != null
+                                  ? widget.order.address!.fullAddress.zhHk!.length > 5
+                                      ? widget.order.address!.fullAddress.zhHk!.substring(0, 5)
+                                      : widget.order.address!.fullAddress.zhHk!
+                                  : '任何位置',
+                              style: const TextStyle(
+                                fontSize: 15,
+                                color: AppColor.primary,
+                              ),
+                              maxLines: 2,
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                       const SizedBox(
-                        height: 8,
+                        height: 5,
                       ),
                       Text(
                         DateFormat('yyyy-MM-dd').format(widget.order.createTime),
-                        style: TextStyle(color: AppColor.paragraph),
+                        style: TextStyle(color: AppColor.paragraph, fontSize: 15),
                       ),
                     ],
                   ),
@@ -222,7 +271,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
               ],
             ),
             const SizedBox(
-              height: 10,
+              height: 8,
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
@@ -298,7 +347,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     children: [
                       Text(
                         '内容',
-                        style: TextStyle(color: AppColor.paragraph),
+                        style: TextStyle(color: AppColor.paragraph, fontSize: 16),
                       ),
                       const SizedBox(
                         height: 5,
@@ -370,6 +419,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                                   ),
                                               ],
                                               options: CarouselOptions(
+                                                scrollPhysics: numberOfImg > 1
+                                                    ? const AlwaysScrollableScrollPhysics()
+                                                    : const NeverScrollableScrollPhysics(),
                                                 height: MediaQuery.of(context).size.height * 0.5,
                                                 initialPage: img.key,
                                                 viewportFraction: 1,
@@ -418,26 +470,55 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
               child: widget.order.address?.fullAddress.get(SupportedLocale.zhHk) != null
-                  ? Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Text(
-                          '起點',
-                          style: TextStyle(color: AppColor.paragraph),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          widget.order.address!.fullAddress.get(SupportedLocale.zhHk),
-                          style: const TextStyle(color: AppColor.primary),
-                        ),
-                        const Text(
-                          '區',
-                          style: TextStyle(color: AppColor.primary),
-                        ),
-                      ],
+                  ? SizedBox(
+                      width: MediaQuery.of(context).size.width * 0.9,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Text(
+                            '起點',
+                            style: TextStyle(color: AppColor.paragraph, fontSize: 16),
+                          ),
+                          const SizedBox(
+                            height: 5,
+                          ),
+                          Text(
+                            widget.order.address!.fullAddress.get(SupportedLocale.zhHk),
+                            style: const TextStyle(color: AppColor.primary),
+                            maxLines: 2,
+                          ),
+                        ],
+                      ),
                     )
                   : Container(),
             ),
+            widget.order.address?.radius != 0 && widget.order.address != null
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                    child: Row(
+                      children: [
+                        ColorFiltered(
+                          colorFilter: const ColorFilter.mode(
+                            AppColor.secondary,
+                            BlendMode.srcIn,
+                          ),
+                          child: Image.asset(
+                            'assets/images/circle-dot.png',
+                            height: 12,
+                          ),
+                        ),
+                        const SizedBox(
+                          width: 5,
+                        ),
+                        Text(
+                          '此任務要在地圖藍色圈內才可以申請',
+                          style: TextStyle(color: AppColor.paragraph),
+                        ),
+                      ],
+                    ),
+                  )
+                : Container(),
             if (widget.order.address?.latitude != null && widget.order.address?.longitude != null) ...[
               Padding(
                 padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
@@ -459,9 +540,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         () => EagerGestureRecognizer(),
                       ),
                     },
-                    onCameraMove: (position) {
-                      _cameraLatLnt = position.target;
-                    },
                   ),
                 ),
               ),
@@ -478,7 +556,12 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 ),
               )
             ],
-            widget.secondaryButton ?? Container(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                widget.secondaryButton ?? Container(),
+              ],
+            ),
             const SizedBox(
               height: 100,
             )

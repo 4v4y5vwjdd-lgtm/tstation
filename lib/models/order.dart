@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-import '../../../enums/order_status.dart';
 import '../../../models/translation.dart';
 import '../../../utils/toast.dart' as toast;
 import '../services/api.dart';
@@ -17,11 +16,13 @@ class Order {
     required this.ownerUsername,
     required this.title,
     required this.price,
+    required this.finalPrice,
     required this.categories,
     this.address,
     this.details,
     this.statusId,
     this.thumbUrl,
+    required this.imageNames,
     required this.imageUrls,
     required this.createTime,
     this.nextPageUrl,
@@ -31,12 +32,14 @@ class Order {
   final int ownerId;
   final String ownerUsername;
   final String title;
-  final num price;
+  final List<dynamic> price;
+  final num finalPrice;
   final List<Category> categories;
   final OrderAddress? address;
   final String? details;
   final int? statusId;
   final Uri? thumbUrl;
+  final List<String>? imageNames;
   final List<Uri?> imageUrls;
   final DateTime createTime;
   final String? nextPageUrl;
@@ -47,7 +50,8 @@ class Order {
       ownerId: json['user']['id'],
       ownerUsername: json['user']['username'],
       title: json['title'],
-      price: json['price'],
+      price: json['price_history'],
+      finalPrice: json['price_history'][0]['price'],
       categories: [
         ...[
           for (Map<String, dynamic> category in json['main_categories'])
@@ -64,47 +68,15 @@ class Order {
             )
         ]
       ],
-      address: json['address'] == null
-          ? null
-          : OrderAddress.fromJson(json['address']),
+      address: json['address'] == null ? null : OrderAddress.fromJson(json['address']),
       statusId: json['deal_status_id'],
       details: json['details'],
-      thumbUrl:
-          json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
-      imageUrls: json['images'] == null
-          ? []
-          : (json['images'] as List)
-              .map((img) => Uri.tryParse(img['url']))
-              .toList(),
+      thumbUrl: json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
+      imageNames: json['images'] == null ? [] : (json['images'] as List).map((img) => img['name'].toString()).toList(),
+      imageUrls: json['images'] == null ? [] : (json['images'] as List).map((img) => Uri.tryParse(img['url'])).toList(),
       createTime: DateTime.parse(json['created_at']),
       nextPageUrl: nextPageUrl,
     );
-  }
-
-  static Future<List<Order>> getDealHistory({
-    OrderStatus? status,
-    required int page,
-    required bool all,
-  }) async {
-    List<Order> deals = [];
-    var res = await Api().post(
-      path: '/api/order/record',
-      payload: {
-        'status': status?.id,
-        'page': page,
-        'all': all,
-      },
-      headers: Api().defaultHeaders,
-    );
-    if (res.success) {
-      for (var order in res.data!['deals']['data']) {
-        deals.add(Order.fromJson(order, res.data!['deals']['next_page_url']));
-      }
-      return deals;
-    } else {
-      toast.alert('無法取得記錄');
-      return [];
-    }
   }
 
   static Future<Map<String, dynamic>> getStatusCount() async {
@@ -122,17 +94,25 @@ class Order {
 
   static Future<void> publishDeal({
     required int id,
-    required bool undo,
   }) async {
     var res = await Api().get(
-      path: '/api/order/publish/$id/${undo ? 1 : 0}',
+      path: '/api/order/publish/$id',
     );
     if (res.success) {
-      if (undo) {
-        toast.success('已取消刊登');
-      } else {
-        toast.success('已成功刊登');
-      }
+      toast.success('已成功刊登');
+    } else {
+      toast.alert('無法更新狀態');
+    }
+  }
+
+  static Future<void> unpublishDeal({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/unpublish/$id',
+    );
+    if (res.success) {
+      toast.success('已取消刊登');
     } else {
       toast.alert('無法更新狀態');
     }
