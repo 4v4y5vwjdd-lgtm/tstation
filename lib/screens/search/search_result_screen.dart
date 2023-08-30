@@ -1,20 +1,19 @@
-import 'package:deal/screens/home/widgets/deal_item.dart';
-import 'package:deal/screens/order/view_order_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
-import 'package:deal/enums/sorting_order.dart';
-import 'package:deal/services/location.dart';
-
 import '../../config/definition.dart';
+import '../../enums/sorting_order.dart';
 import '../../models/optional.dart';
 import '../../models/order.dart';
 import '../../models/search_query.dart';
 import '../../services/api.dart';
+import '../../services/location.dart';
 import '../../utils/toast.dart' as toast;
+import '../home/widgets/deal_item.dart';
+import '../order/view_order_screen.dart';
 
 import 'enums/sporting_option.dart';
 import 'widgets/sorting_button_group.dart';
@@ -27,7 +26,8 @@ class SearchResultScreen extends StatefulWidget {
   });
 
   final SearchQuery query;
-  final void Function(SortingOption option, SortingOrder ordering)? onQueryChanged;
+  final void Function(SortingOption option, SortingOrder ordering)?
+      onQueryChanged;
 
   @override
   State<SearchResultScreen> createState() => _SearchResultScreenState();
@@ -58,9 +58,13 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
 
       var res = await Api().get(path: '/api/order', queries: query.toQuery());
 
-      orders = [for (var order in res.data!['deals']) Order.fromJson(order, null)];
+      orders = [
+        for (var order in res.data!['deals']) Order.fromJson(order, null)
+      ];
     } catch (e, s) {
-      GetIt.instance.get<Logger>().e('Failed to search.', error: e, stackTrace: s);
+      GetIt.instance
+          .get<Logger>()
+          .e('Failed to search.', error: e, stackTrace: s);
       toast.warn('未能搜尋');
     } finally {
       if (context.mounted) {
@@ -130,9 +134,10 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                           widget.onQueryChanged?.call(option, ordering);
 
                           setState(() {
-                            _orders.clear(); // Rebuild ListView for text underline
-                            for (SortingOption key in _query.sortingOptions!.keys) {
-                              _query.sortingOptions![key] = option == key ? ordering : SortingOrder.none;
+                            for (SortingOption key
+                                in _query.sortingOptions!.keys) {
+                              _query.sortingOptions![key] =
+                                  option == key ? ordering : SortingOrder.none;
                             }
                           });
 
