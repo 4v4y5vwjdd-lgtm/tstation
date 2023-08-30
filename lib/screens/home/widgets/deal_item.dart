@@ -5,7 +5,6 @@ import 'package:get_time_ago/get_time_ago.dart';
 
 import 'package:deal/config/definition.dart';
 import 'package:deal/enums/supported_locale.dart';
-import 'package:deal/screens/order/view_order_screen.dart';
 import 'package:deal/styles/text.dart';
 import 'package:deal/utils/price_estimate.dart';
 
@@ -16,8 +15,14 @@ GetIt _getIt = GetIt.instance;
 
 class DealItem extends StatefulWidget {
   final Order order;
-
-  const DealItem({super.key, required this.order});
+  final bool isLast;
+  final Function()? onTap;
+  const DealItem({
+    super.key,
+    required this.order,
+    required this.isLast,
+    this.onTap,
+  });
 
   @override
   State<DealItem> createState() => _ListItemState();
@@ -29,45 +34,36 @@ class _ListItemState extends State<DealItem> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => ViewOrderScreen(order: widget.order),
-          ),
-        );
-      },
+      onTap: widget.onTap,
       child: Container(
         // Render for GestureDetector
         color: Colors.transparent,
         child: Column(
           children: [
-            SizedBox(
-              height: 25,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                        child: SizedBox(
-                          child: Row(
-                            children: [
-                              Text(
-                                GetTimeAgo.parse(widget.order.createTime),
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                ),
-                                textAlign: TextAlign.end,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                      child: SizedBox(
+                        child: Row(
+                          children: [
+                            Text(
+                              GetTimeAgo.parse(widget.order.createTime),
+                              style: const TextStyle(
+                                fontSize: 10,
                               ),
-                            ],
-                          ),
+                              textAlign: TextAlign.end,
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                  ],
+                ),
+              ],
             ),
             Row(
               children: [
@@ -81,7 +77,7 @@ class _ListItemState extends State<DealItem> {
                           widget.order.title,
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
-                            fontSize: 23,
+                            fontSize: 20,
                           ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -106,18 +102,21 @@ class _ListItemState extends State<DealItem> {
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               // Image
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(5),
-                                child: SizedBox(
-                                  height: 70,
-                                  width: 70,
-                                  child: widget.order.thumbUrl != null
-                                      ? Image.network(
-                                          widget.order.thumbUrl.toString(),
-                                          fit: BoxFit.cover,
-                                        )
-                                      : Image.asset(
-                                          'assets/images/icon_200.png'),
+                              Container(
+                                height: 100,
+                                width: 100,
+                                decoration: BoxDecoration(
+                                  image: DecorationImage(
+                                    image: NetworkImage(
+                                      widget.order.thumbUrl.toString(),
+                                    ),
+                                    fit: BoxFit.cover,
+                                  ),
+                                  borderRadius: BorderRadius.circular(5),
+                                  border: Border.all(
+                                    color: AppColor.paragraph.withOpacity(0.2),
+                                    width: 1,
+                                  ),
                                 ),
                               ),
                             ],
@@ -171,7 +170,7 @@ class _ListItemState extends State<DealItem> {
             Row(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
                   child: IntrinsicHeight(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -208,95 +207,87 @@ class _ListItemState extends State<DealItem> {
                         const SizedBox(
                           width: 8,
                         ),
-                        Container(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Hashtags
-                              Container(
-                                width: MediaQuery.of(context).size.width * 0.6,
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    // Location
-                                    Column(
-                                      children: [
-                                        Row(
-                                          children: [
-                                            // No circle dot icon in flutter default library
-                                            if (widget.order.address?.radius !=
-                                                    0 &&
-                                                widget.order.address !=
-                                                    null) ...[
-                                              ColorFiltered(
-                                                colorFilter:
-                                                    const ColorFilter.mode(
-                                                  AppColor.secondary,
-                                                  BlendMode.srcIn,
-                                                ),
-                                                child: Image.asset(
-                                                  'assets/images/circle-dot.png',
-                                                  height: 12,
-                                                ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Hashtags
+                            SizedBox(
+                              width: MediaQuery.of(context).size.width * 0.6,
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  // Location
+                                  Column(
+                                    children: [
+                                      Row(
+                                        children: [
+                                          // No circle dot icon in flutter default library
+                                          if (widget.order.address?.radius !=
+                                                  0 &&
+                                              widget.order.address != null) ...[
+                                            ColorFiltered(
+                                              colorFilter:
+                                                  const ColorFilter.mode(
+                                                AppColor.secondary,
+                                                BlendMode.srcIn,
                                               ),
-                                            ] else ...[
-                                              const Icon(
-                                                Icons.location_pin,
-                                                color: AppColor.secondary,
-                                                size: 14,
+                                              child: Image.asset(
+                                                'assets/images/circle-dot.png',
+                                                height: 12,
                                               ),
-                                            ],
-
-                                            const SizedBox(
-                                              width: 2,
                                             ),
-                                            Padding(
-                                              padding: const EdgeInsets.only(
-                                                  bottom: 2),
-                                              child: SizedBox(
-                                                width: MediaQuery.of(context)
-                                                        .size
-                                                        .width *
-                                                    0.25,
-                                                child: Text(
-                                                  widget.order.address == null
-                                                      ? '任何位置'
-                                                      : widget.order.address!
-                                                          .fullAddress
-                                                          .get(SupportedLocale
-                                                              .zhHk),
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: const TextStyle(
-                                                    fontSize: 12,
-                                                    color: AppColor.primary,
-                                                  ),
+                                          ] else ...[
+                                            const Icon(
+                                              Icons.location_pin,
+                                              color: AppColor.secondary,
+                                              size: 14,
+                                            ),
+                                          ],
+
+                                          const SizedBox(
+                                            width: 2,
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                                bottom: 2),
+                                            child: SizedBox(
+                                              width: MediaQuery.of(context)
+                                                      .size
+                                                      .width *
+                                                  0.25,
+                                              child: Text(
+                                                widget.order.address == null
+                                                    ? '任何位置'
+                                                    : widget.order.address!
+                                                        .fullAddress
+                                                        .get(SupportedLocale
+                                                            .zhHk),
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  fontSize: 12,
+                                                  color: AppColor.primary,
                                                 ),
                                               ),
-                                            )
-                                          ],
-                                        ),
-                                      ],
+                                            ),
+                                          )
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                  // Price
+                                  UnderlineText(
+                                    text: priceEstimate(widget.order.price),
+                                    style: const TextStyle(
+                                      fontSize: 23,
+                                      color: AppColor.primary,
                                     ),
-                                    // Price
-                                    Column(
-                                      children: [
-                                        UnderlineText(
-                                          text:
-                                              priceEstimate(widget.order.price),
-                                          style: const TextStyle(
-                                            fontSize: 23,
-                                            color: AppColor.primary,
-                                          ),
-                                        ),
-                                      ],
-                                    )
-                                  ],
-                                ),
-                              )
-                            ],
-                          ),
+                                    color: AppColor.secondary,
+                                  )
+                                ],
+                              ),
+                            )
+                          ],
                         ),
                       ],
                     ),
@@ -304,9 +295,14 @@ class _ListItemState extends State<DealItem> {
                 ),
               ],
             ),
-            const Divider(
-              thickness: 1.1,
+            const SizedBox(
+              height: 20,
             ),
+            if (!widget.isLast) ...[
+              const Divider(
+                thickness: 1.1,
+              ),
+            ]
           ],
         ),
       ),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 import 'package:deal/enums/sorting_order.dart';
 import 'package:deal/screens/order/widgets/titled_form_field.dart';
 
@@ -56,10 +55,13 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(12.0),
+      padding: const EdgeInsets.all(15.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const Text(
+            '排序',
+          ),
           SortingToggleButton(
             values: _query.sortingOptions!,
             onChanged: (option, ordering) {
@@ -68,26 +70,16 @@ class _SearchScreenState extends State<SearchScreen> {
               });
             },
           ),
-          const Divider(),
-          // SizedBox(
-          //   height: 60.0,
-          //   // width: MediaQuery.of(context).size.width,
-          //   child: PresetProvinceDropdown(
-          //     max: 3,
-          //     exitOnMax: false,
-          //     showCount: true,
-          //     forgetOnExit: false,
-          //     onChanged: (address) {
-          //       setState(() {
-          //         _addressFilter = address;
-          //       });
-          //     },
-          //   ),
-          // ),
+          const Divider(
+            thickness: 1.1,
+            height: 28,
+          ),
           TitledTextFormField.nopad(
-            title: const Text('區域：'),
+            title: const Text(
+              '區域',
+            ),
             field: SizedBox(
-              height: 50.0,
+              height: 40.0,
               width: MediaQuery.of(context).size.width,
               child: PlaceSearchBox(
                 minListHeight: 250.0,
@@ -100,7 +92,10 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
             ),
           ),
-          const Divider(),
+          const Divider(
+            thickness: 1.1,
+            height: 28,
+          ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -124,7 +119,10 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
             ],
           ),
-          const Divider(),
+          const Divider(
+            thickness: 1.1,
+            height: 28,
+          ),
           TitledTextFormField.nopad(
             title: const Text('分類'),
             field: CategoryFormField(
@@ -134,7 +132,10 @@ class _SearchScreenState extends State<SearchScreen> {
                   _query = _query.copyWith(categories: Optional(categories)),
             ),
           ),
-          const Divider(),
+          const Divider(
+            thickness: 1.1,
+            height: 28,
+          ),
           TitledRangeSlider(
             const RangeValues(0.0, 1000.0),
             title: '任務費 ',
@@ -142,28 +143,30 @@ class _SearchScreenState extends State<SearchScreen> {
             onChanged: (range) =>
                 _query = _query.copyWith(priceRange: Optional(range)),
           ),
-          const Divider(),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8.0),
-            child: Text('關鍵字'),
+          const Divider(
+            thickness: 1.1,
+            height: 28,
           ),
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: TextFormField(
-              controller: _keywordContoller,
-              decoration: const OlDealInputDecoration(
-                isDense: true,
-                contentPadding: EdgeInsets.symmetric(
-                  vertical: 13.0,
-                  horizontal: 10.0,
-                ),
+          const Text('關鍵字'),
+          const SizedBox(
+            height: 8,
+          ),
+          TextFormField(
+            controller: _keywordContoller,
+            decoration: const OlDealInputDecoration(
+              isDense: true,
+              contentPadding: EdgeInsets.symmetric(
+                vertical: 10.0,
+                horizontal: 10.0,
               ),
             ),
           ),
-          Container(
-            height: 50.0,
+          const SizedBox(
+            height: 20,
+          ),
+          SizedBox(
+            height: 40.0,
             width: double.infinity,
-            padding: const EdgeInsets.all(8.0),
             child: ElevatedButton(
               onPressed: () async {
                 Navigator.of(context).push(MaterialPageRoute(

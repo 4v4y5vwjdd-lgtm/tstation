@@ -68,12 +68,10 @@ class PlaceSearchBox extends StatelessWidget {
               focusNode: focusNode,
               decoration: InputDecoration(
                 isDense: true,
-                filled: true,
                 contentPadding: const EdgeInsets.symmetric(
                   vertical: 6.0,
-                  horizontal: 10.0,
+                  horizontal: 15.0,
                 ),
-                fillColor: Colors.white,
                 border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(5.0)),
                 suffixIcon: IconButton(
@@ -83,6 +81,9 @@ class PlaceSearchBox extends StatelessWidget {
                       onCleared?.call();
                     }),
                 hintText: '搜尋地點',
+                hintStyle: const TextStyle(
+                  fontSize: 15,
+                ),
               ),
               onFieldSubmitted: (String value) {
                 onFieldSubmitted();

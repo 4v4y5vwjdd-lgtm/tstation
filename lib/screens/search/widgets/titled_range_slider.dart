@@ -49,14 +49,11 @@ class _TitledRangeSliderState extends State<TitledRangeSlider> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (widget.textDisplay)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10.0),
-            child: Text.rich(
-              TextSpan(children: [
-                if (widget.title != null) TextSpan(text: widget.title),
-                TextSpan(text: _rangeText())
-              ]),
-            ),
+          Text.rich(
+            TextSpan(children: [
+              if (widget.title != null) TextSpan(text: widget.title),
+              TextSpan(text: _rangeText())
+            ]),
           ),
         RangeSlider(
           values: _priceRange,

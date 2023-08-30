@@ -52,7 +52,10 @@ class User {
 
   Future<void> fetchUserData() async {
     try {
-      var res = await Api().get(path: '/api/user');
+      var res = await Api().get(
+        path: '/api/user',
+        headers: Api().defaultHeaders,
+      );
       if (res.details.status == 401) return; // unauthenticated
 
       Map<String, dynamic> userData = res.data!['user'];

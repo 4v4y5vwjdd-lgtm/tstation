@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:deal/styles/text.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -20,14 +21,22 @@ import '../../../models/user.dart';
 
 GetIt _getIt = GetIt.instance;
 
-bool _ignoreCameraMove = false;
 LatLng _cameraLatLnt = const LatLng(22.3027, 114.1772);
 
 User user = _getIt.get<User>();
 
 class ViewOrderScreen extends StatefulWidget {
   final Order order;
-  const ViewOrderScreen({super.key, required this.order});
+  final String floatingButtonLabel;
+  final Function()? floatingButtonAction;
+  final TextButton? secondaryButton;
+  const ViewOrderScreen({
+    super.key,
+    required this.order,
+    required this.floatingButtonLabel,
+    this.floatingButtonAction,
+    this.secondaryButton,
+  });
 
   @override
   State<ViewOrderScreen> createState() => _ViewOrderScreenState();
@@ -41,7 +50,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   @override
   void initState() {
     numberOfImg = widget.order.imageUrls.length;
-    _generateMarkers();
+    if (widget.order.address?.latitude != null && widget.order.address?.longitude != null) {
+      _generateMarkers();
+    }
     super.initState();
   }
 
@@ -83,13 +94,12 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           child: FloatingActionButton.extended(
             elevation: 0,
             backgroundColor: AppColor.primary.withOpacity(0.7),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-            label: const Text(
-              '提出申請',
-              style: TextStyle(color: Colors.white),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+            label: Text(
+              widget.floatingButtonLabel,
+              style: const TextStyle(color: Colors.white),
             ),
-            onPressed: () {},
+            onPressed: widget.floatingButtonAction,
           ),
         ),
       ),
@@ -106,7 +116,10 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             widget.order.thumbUrl.toString(),
                             fit: BoxFit.cover,
                           )
-                        : Container(),
+                        : Image.asset(
+                            'assets/images/default_background.png',
+                            fit: BoxFit.cover,
+                          ),
                   ),
                   Positioned(
                     bottom: 0,
@@ -141,61 +154,111 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                  padding: const EdgeInsets.fromLTRB(12, 12, 6, 0),
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      const Text('任務費'),
+                      const Text(
+                        '任務費',
+                      ),
                       const SizedBox(
                         width: 5,
                       ),
-                      Text(
-                        priceEstimate(widget.order.price),
+                      UnderlineText(
+                        text: '\$${widget.order.price.toStringAsFixed(2)}',
                         style: const TextStyle(
                           fontSize: 23,
                           color: AppColor.primary,
-                          decoration: TextDecoration.underline,
-                          decorationColor: AppColor.secondary,
                         ),
+                        color: AppColor.secondary,
                       ),
+                      const SizedBox(
+                        width: 5,
+                      ),
+                      widget.order.price > 1000
+                          ? Text(
+                              priceEstimate(widget.order.price),
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 12,
+                              ),
+                            )
+                          : Container(),
                     ],
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-                  child: Row(
+                  padding: const EdgeInsets.fromLTRB(0, 10, 10, 0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      if (widget.order.address != '') ...[
-                        const Icon(Icons.location_on, color: Colors.grey),
-                        const Text(
-                          '荃灣',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: AppColor.primary,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          const Icon(Icons.location_on, color: Colors.grey),
+                          Text(
+                            widget.order.address != null
+                                ? widget.order.address!.fullAddress.zhHk!.substring(0, 7)
+                                : '任何位置',
+                            style: const TextStyle(
+                              fontSize: 17,
+                              color: AppColor.primary,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
+                      const SizedBox(
+                        height: 8,
+                      ),
+                      Text(
+                        DateFormat('yyyy-MM-dd').format(widget.order.createTime),
+                        style: TextStyle(color: AppColor.paragraph),
+                      ),
                     ],
                   ),
                 )
               ],
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Text(
-                    DateFormat('yyyy-MM-dd').format(widget.order.createTime),
-                    style: TextStyle(color: AppColor.paragraph),
-                  ),
-                ],
-              ),
+            const SizedBox(
+              height: 10,
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  SizedBox(
+                    width: MediaQuery.of(context).size.width * 0.6,
+                    child: Wrap(
+                      runSpacing: 6,
+                      spacing: 6,
+                      children: List.generate(
+                        widget.order.categories.length,
+                        (index) {
+                          return Container(
+                            decoration: BoxDecoration(
+                              color: AppColor.secondary,
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 4,
+                              horizontal: 8,
+                            ),
+                            child: Text(
+                              widget.order.categories[index].name.get(SupportedLocale.zhHk),
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 12,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
                   Container(
                     decoration: BoxDecoration(
                       color: AppColor.primary,
@@ -210,7 +273,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         const Icon(
                           Icons.person_sharp,
                           color: Colors.white,
-                          size: 20,
+                          size: 18,
                         ),
                         Text(
                           widget.order.ownerUsername,
@@ -226,174 +289,165 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+              padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  Text(
-                    '内容',
-                    style: TextStyle(color: AppColor.paragraph),
-                  ),
-                  const SizedBox(width: 8),
-                  if (widget.order.details != '') ...[
-                    Expanded(
-                      child: Text(
-                        widget.order.details ?? '',
-                        style: const TextStyle(color: AppColor.primary),
-                        softWrap: true,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '内容',
+                        style: TextStyle(color: AppColor.paragraph),
                       ),
-                    ),
-                  ] else ...[
-                    const Text(
-                      '沒有提供',
-                      style: TextStyle(color: AppColor.primary),
-                    ),
-                  ]
-                ],
-              ),
-            ),
-            const SizedBox(
-              height: 10,
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  for (var img in widget.order.imageUrls.asMap().entries) ...[
-                    GestureDetector(
-                      onTap: () {
-                        showDialog(
-                          barrierColor: Colors.black.withOpacity(0.45),
-                          context: context,
-                          builder: (context) {
-                            return Dialog(
-                              alignment: Alignment.center,
-                              backgroundColor: Colors.transparent,
-                              shadowColor: Colors.transparent,
-                              insetPadding:
-                                  const EdgeInsets.symmetric(horizontal: 4.0),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  IconButton(
-                                    splashColor: Colors.transparent,
-                                    onPressed: numberOfImg > 1
-                                        ? () {
-                                            _carouselController.previousPage();
-                                          }
-                                        : null,
-                                    icon: Icon(
-                                      Icons.arrow_back_ios,
-                                      color: numberOfImg > 1
-                                          ? Colors.white
-                                          : Colors.transparent,
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: MediaQuery.of(context).size.width *
-                                        0.72,
-                                    height: MediaQuery.of(context).size.height *
-                                        0.5,
-                                    child: Center(
-                                      child: CarouselSlider(
-                                        carouselController: _carouselController,
-                                        items: [
-                                          for (var img
-                                              in widget.order.imageUrls)
-                                            Image.network(
-                                              img.toString(),
-                                              fit: BoxFit.fitHeight,
-                                            ),
-                                        ],
-                                        options: CarouselOptions(
-                                          height: MediaQuery.of(context)
-                                                  .size
-                                                  .height *
-                                              0.5,
-                                          initialPage: img.key,
-                                          viewportFraction: 1,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  IconButton(
-                                    splashColor: Colors.transparent,
-                                    onPressed: numberOfImg > 1
-                                        ? () {
-                                            _carouselController.nextPage();
-                                          }
-                                        : null,
-                                    icon: Icon(
-                                      Icons.arrow_forward_ios,
-                                      color: numberOfImg > 1
-                                          ? Colors.white
-                                          : Colors.transparent,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        );
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 8.0),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(5),
-                          child: SizedBox(
-                            height: 100,
-                            width: 100,
-                            child: Image.network(
-                              img.value.toString(),
-                              fit: BoxFit.cover,
-                            ),
+                      const SizedBox(
+                        height: 5,
+                      ),
+                      if (widget.order.details != null) ...[
+                        SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.9,
+                          child: Text(
+                            widget.order.details ?? '',
+                            style: const TextStyle(color: AppColor.primary),
+                            softWrap: true,
                           ),
                         ),
-                      ),
+                      ] else ...[
+                        const Text(
+                          '沒有提供',
+                          style: TextStyle(color: AppColor.primary),
+                        ),
+                      ]
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            widget.order.imageUrls.isNotEmpty
+                ? Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        for (var img in widget.order.imageUrls.asMap().entries) ...[
+                          GestureDetector(
+                            onTap: () {
+                              showDialog(
+                                barrierColor: Colors.black.withOpacity(0.45),
+                                context: context,
+                                builder: (context) {
+                                  return Dialog(
+                                    alignment: Alignment.center,
+                                    backgroundColor: Colors.transparent,
+                                    shadowColor: Colors.transparent,
+                                    insetPadding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        IconButton(
+                                          splashColor: Colors.transparent,
+                                          onPressed: numberOfImg > 1
+                                              ? () {
+                                                  _carouselController.previousPage();
+                                                }
+                                              : null,
+                                          icon: Icon(
+                                            Icons.arrow_back_ios,
+                                            color: numberOfImg > 1 ? Colors.white : Colors.transparent,
+                                          ),
+                                        ),
+                                        SizedBox(
+                                          width: MediaQuery.of(context).size.width * 0.72,
+                                          height: MediaQuery.of(context).size.height * 0.5,
+                                          child: Center(
+                                            child: CarouselSlider(
+                                              carouselController: _carouselController,
+                                              items: [
+                                                for (var img in widget.order.imageUrls)
+                                                  Image.network(
+                                                    img.toString(),
+                                                    fit: BoxFit.fitHeight,
+                                                  ),
+                                              ],
+                                              options: CarouselOptions(
+                                                height: MediaQuery.of(context).size.height * 0.5,
+                                                initialPage: img.key,
+                                                viewportFraction: 1,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        IconButton(
+                                          splashColor: Colors.transparent,
+                                          onPressed: numberOfImg > 1
+                                              ? () {
+                                                  _carouselController.nextPage();
+                                                }
+                                              : null,
+                                          icon: Icon(
+                                            Icons.arrow_forward_ios,
+                                            color: numberOfImg > 1 ? Colors.white : Colors.transparent,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.only(right: 8.0),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(5),
+                                child: SizedBox(
+                                  height: 100,
+                                  width: 100,
+                                  child: Image.network(
+                                    img.value.toString(),
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ]
+                      ],
                     ),
-                  ]
-                ],
-              ),
-            ),
-            const SizedBox(
-              height: 10,
-            ),
+                  )
+                : Container(),
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Text(
-                    '起點',
-                    style: TextStyle(color: AppColor.paragraph),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    widget.order.address?.fullAddress
-                            .get(SupportedLocale.zhHk) ??
-                        '',
-                    style: const TextStyle(color: AppColor.primary),
-                  ),
-                  const Text(
-                    '區',
-                    style: TextStyle(color: AppColor.primary),
-                  ),
-                ],
-              ),
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+              child: widget.order.address?.fullAddress.get(SupportedLocale.zhHk) != null
+                  ? Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Text(
+                          '起點',
+                          style: TextStyle(color: AppColor.paragraph),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          widget.order.address!.fullAddress.get(SupportedLocale.zhHk),
+                          style: const TextStyle(color: AppColor.primary),
+                        ),
+                        const Text(
+                          '區',
+                          style: TextStyle(color: AppColor.primary),
+                        ),
+                      ],
+                    )
+                  : Container(),
             ),
-            if (widget.order.address?.latitude != null &&
-                widget.order.address?.longitude != null) ...[
+            if (widget.order.address?.latitude != null && widget.order.address?.longitude != null) ...[
               Padding(
-                padding: const EdgeInsets.all(10.0),
+                padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
                 child: SizedBox(
                   height: 300,
                   width: MediaQuery.of(context).size.width,
                   child: GoogleMap(
                     compassEnabled: true,
                     initialCameraPosition: CameraPosition(
-                      target: LatLng(widget.order.address!.latitude!,
-                          widget.order.address!.longitude!),
+                      target: LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
                       zoom: 15.0,
                     ),
                     myLocationEnabled: false,
@@ -424,6 +478,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 ),
               )
             ],
+            widget.secondaryButton ?? Container(),
             const SizedBox(
               height: 100,
             )
@@ -437,15 +492,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
     List<Map<String, dynamic>> data = [
       {
         'id': '1',
-        'position': LatLng(
-            widget.order.address!.latitude!, widget.order.address!.longitude!),
+        'position': LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
         'assetPath': 'assets/images/dealicon.png',
       }
     ];
 
     for (int i = 0; i < data.length; i++) {
-      Uint8List markerIconBytes = await getBytesFromAsset(
-          data[i]['assetPath'], 80); // Adjust image size
+      Uint8List markerIconBytes = await getBytesFromAsset(data[i]['assetPath'], 80); // Adjust image size
       BitmapDescriptor markerIcon = BitmapDescriptor.fromBytes(markerIconBytes);
 
       _markers[i.toString()] = Marker(
@@ -459,11 +512,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
 
   Future<Uint8List> getBytesFromAsset(String path, int width) async {
     ByteData data = await rootBundle.load(path);
-    ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List(),
-        targetWidth: width);
+    ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List(), targetWidth: width);
     ui.FrameInfo fi = await codec.getNextFrame();
-    return (await fi.image.toByteData(format: ui.ImageByteFormat.png))!
-        .buffer
-        .asUint8List();
+    return (await fi.image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
   }
 }

@@ -134,6 +134,7 @@ class SearchResultTile extends StatelessWidget {
                                 color: AppColor.primary,
                                 fontSize: 20,
                               ),
+                              color: AppColor.secondary,
                             ),
                           ),
                         ],

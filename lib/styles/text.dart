@@ -21,11 +21,13 @@ class HintText = Text with HintTextMixin;
 class UnderlineText extends StatefulWidget {
   final String text;
   final TextStyle style;
+  final Color color;
 
   const UnderlineText({
     super.key,
     required this.text,
     required this.style,
+    required this.color,
   });
 
   @override
@@ -73,7 +75,7 @@ class _UnderlineTextState extends State<UnderlineText> {
           child: Container(
             width: _getTextSize(_textKey)['width']!,
             height: MediaQuery.of(context).size.width * 0.004,
-            color: AppColor.secondary,
+            color: widget.color,
           ),
         ),
       ],

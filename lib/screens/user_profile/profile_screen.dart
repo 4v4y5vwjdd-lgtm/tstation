@@ -119,6 +119,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             fontSize: 18,
                             color: AppColor.primary,
                           ),
+                          color: AppColor.secondary,
                         ),
                         const SizedBox(
                           height: 5,
@@ -339,6 +340,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 fontSize: 19,
                                 fontWeight: FontWeight.w500,
                               ),
+                              color: AppColor.secondary,
                             ),
                           ),
                           Padding(
@@ -555,6 +557,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               fontSize: 19,
                               fontWeight: FontWeight.w500,
                             ),
+                            color: AppColor.secondary,
                           ),
                           TextButton(
                             onPressed: () {

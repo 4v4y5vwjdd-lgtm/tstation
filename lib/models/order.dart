@@ -113,7 +113,6 @@ class Order {
       headers: Api().defaultHeaders,
     );
     if (res.success) {
-      print('count: ${res.data!['counts']}');
       return res.data!['counts'];
     } else {
       toast.alert('無法取得記錄');
@@ -123,11 +122,18 @@ class Order {
 
   static Future<void> publishDeal({
     required int id,
+    required bool undo,
   }) async {
     var res = await Api().get(
-      path: '/api/order/publish/$id',
+      path: '/api/order/publish/$id/${undo ? 1 : 0}',
     );
-    if (!res.success) {
+    if (res.success) {
+      if (undo) {
+        toast.success('已取消刊登');
+      } else {
+        toast.success('已成功刊登');
+      }
+    } else {
       toast.alert('無法更新狀態');
     }
   }

@@ -1,3 +1,4 @@
+import 'package:deal/screens/order/view_order_screen.dart';
 import 'package:deal/styles/scroll_behavior.dart';
 import 'package:flutter/material.dart';
 
@@ -81,8 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     // Controller for fetching on scroll
     _scrollController.addListener(() async {
-      if (_scrollController.position.maxScrollExtent ==
-          _scrollController.offset) {
+      if (_scrollController.position.maxScrollExtent == _scrollController.offset) {
         _fetchHistory();
       }
     });
@@ -192,8 +192,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             onPressed: () {},
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.white,
-                              fixedSize: Size(
-                                  MediaQuery.of(context).size.width * 0.3, 30),
+                              fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -215,8 +214,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             onPressed: () {},
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.white,
-                              fixedSize: Size(
-                                  MediaQuery.of(context).size.width * 0.3, 30),
+                              fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -236,8 +234,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             onPressed: () {},
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.white,
-                              fixedSize: Size(
-                                  MediaQuery.of(context).size.width * 0.3, 30),
+                              fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -273,8 +270,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               Icons.watch_later_outlined,
                               color: Colors.yellow,
                             ),
-                            Text('最新',
-                                style: TextStyle(color: AppColor.primary)),
+                            Text('最新', style: TextStyle(color: AppColor.primary)),
                           ],
                         )
                       ],
@@ -313,27 +309,30 @@ class _HomeScreenState extends State<HomeScreen> {
                       itemCount: _deals.length + 1,
                       itemBuilder: (context, index) {
                         if (index < _deals.length) {
-                          List<String> catname = [];
-                          for (var i = 0;
-                              i < _deals[index].categories.length;
-                              i++) {
-                            catname.add(_deals[index]
-                                .categories[i]
-                                .name
-                                .zhCn
-                                .toString());
-                          }
-                          return DealItem(order: _deals[index]);
+                          return DealItem(
+                            order: _deals[index],
+                            isLast: index == _deals.length - 1,
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => ViewOrderScreen(
+                                    order: _deals[index],
+                                    floatingButtonLabel: '提出申請',
+                                  ),
+                                ),
+                              );
+                            },
+                          );
                         } else {
                           return Center(
-                            child: Padding(
-                              padding: _hasMore
-                                  ? const EdgeInsets.all(32.0)
-                                  : EdgeInsets.zero,
-                              child: _hasMore
-                                  ? const CircularProgressIndicator()
-                                  : null,
-                            ),
+                            child: _hasMore
+                                ? const Padding(
+                                    padding: EdgeInsets.all(8.0),
+                                    child: Center(
+                                      child: CircularProgressIndicator(),
+                                    ),
+                                  )
+                                : Container(),
                           );
                         }
                       },
