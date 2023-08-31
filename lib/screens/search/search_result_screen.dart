@@ -180,7 +180,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                             if (_response == null) return;
                             setState(() {
                               _scrollController.jumpTo(
-                                  _scrollController.position.maxScrollExtent);
+                                  _scrollController.position.minScrollExtent);
                               _orders = _response!.data;
                             });
                           });
