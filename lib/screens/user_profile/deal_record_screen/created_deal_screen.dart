@@ -83,9 +83,9 @@ class _CreatedDealScreenState extends State<CreatedDealScreen>
           _deals[status]!.addAll([...record]);
           _isFetching = false;
           _page++;
-          if (record.first.nextPageUrl == null) {
-            _hasMore[status] = false;
-          }
+          // if (record.first.nextPageUrl == null) {
+          //   _hasMore[status] = false;
+          // }
         });
       } else {
         setState(() {
