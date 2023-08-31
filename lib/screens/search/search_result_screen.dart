@@ -96,7 +96,10 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
         }));
 
     _scrollController.addListener(() {
-      if (_response != null && !_response!.hasNextPage()) return;
+      if (_response == null ||
+          (_response != null && !_response!.hasNextPage())) {
+        return;
+      }
 
       if (_scrollController.position.maxScrollExtent ==
           _scrollController.offset) {
