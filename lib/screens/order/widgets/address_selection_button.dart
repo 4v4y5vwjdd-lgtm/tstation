@@ -73,7 +73,10 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                     _locationController.text = '任何地方';
                     widget.onChanged?.call(_getOrder());
 
-                    setState(() => _showCityDropDown = false);
+                    setState(() {
+                      _locationController.text = '';
+                      _showCityDropDown = false;
+                    });
                   },
                   child: const Text(
                     '任何地方',
@@ -91,7 +94,10 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                         BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
-                    setState(() => _showCityDropDown = true);
+                    setState(() {
+                      _locationController.text = '';
+                      _showCityDropDown = true;
+                    });
                   },
                   child: const Text(
                     '分區',
@@ -109,6 +115,11 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                         BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
+                    setState(() {
+                      _locationController.text = '';
+                      _showCityDropDown = false;
+                    });
+
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (context) {
@@ -119,8 +130,6 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                                 _selectedAddress = order.address;
                                 _locationController.text = order.address!.name;
                                 widget.onChanged?.call(_getOrder());
-
-                                setState(() => _showCityDropDown = false);
                               });
                             },
                           );
@@ -196,7 +205,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
             enabled: true,
             controller: _locationController,
             autovalidateMode: AutovalidateMode.onUserInteraction,
-            validator: (value) => value == '' ? '必填' : null,
+            validator: (value) => value == '' ? '必選' : null,
           ),
           spacing: 0.0,
           padding: const EdgeInsets.symmetric(vertical: 8.0),
