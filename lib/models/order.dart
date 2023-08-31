@@ -51,7 +51,9 @@ class Order {
       ownerUsername: json['user']['username'],
       title: json['title'],
       price: json['price'],
-      priceHistory: (json['price_history'] as List).cast<Map<String, num>>(),
+      priceHistory: (json['price_history'] as List)
+          .map((e) => Map<String, num>.from(e))
+          .toList(),
       categories: [
         ...[
           for (Map<String, dynamic> category in json['main_categories'])
