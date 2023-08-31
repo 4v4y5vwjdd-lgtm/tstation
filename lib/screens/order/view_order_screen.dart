@@ -162,7 +162,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: widget.order.priceHistory.length > 1 &&
-                            widget.order.priceHistory[1]['price'] <
+                            widget.order.priceHistory[1]['price']! <
                                 widget.order.price
                         ? [
                             const Text(
@@ -172,7 +172,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               width: 5,
                             ),
                             Text(
-                              '\$${widget.order.priceHistory[1]["price"].toStringAsFixed(2)}',
+                              '\$${widget.order.priceHistory[1]["price"]?.toStringAsFixed(2)}',
                               style: TextStyle(
                                 color: AppColor.paragraph,
                                 fontSize: 12,

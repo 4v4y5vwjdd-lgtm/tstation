@@ -32,8 +32,8 @@ class Order {
   final int ownerId;
   final String ownerUsername;
   final String title;
-  final double price;
-  final List<dynamic> priceHistory;
+  final num price;
+  final List<Map<String, num>> priceHistory;
   final List<Category> categories;
   final OrderAddress? address;
   final String? details;
@@ -51,7 +51,7 @@ class Order {
       ownerUsername: json['user']['username'],
       title: json['title'],
       price: json['price'],
-      priceHistory: json['price_history'],
+      priceHistory: (json['price_history'] as List).cast<Map<String, num>>(),
       categories: [
         ...[
           for (Map<String, dynamic> category in json['main_categories'])
