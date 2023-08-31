@@ -77,7 +77,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen>
     _isFetching = true;
     try {
       List<Order> record = [];
-      record = await Order.search();
+
       if (record.isNotEmpty) {
         setState(() {
           _deals[status]!.addAll([...record]);
