@@ -118,6 +118,19 @@ class Order {
     }
   }
 
+  static Future<void> waitingDeal({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/waiting/$id',
+    );
+    if (res.success) {
+      toast.success('已更新狀態');
+    } else {
+      toast.alert('無法更新狀態');
+    }
+  }
+
   @override
   String toString() {
     return '$runtimeType (id: $id, title: $title, price: $price, '

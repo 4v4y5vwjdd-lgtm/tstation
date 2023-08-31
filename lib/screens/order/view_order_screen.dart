@@ -25,7 +25,7 @@ User user = _getIt.get<User>();
 
 class ViewOrderScreen extends StatefulWidget {
   final Order order;
-  final String floatingButtonLabel;
+  final String? floatingButtonLabel;
   final Function()? floatingButtonAction;
   final Color? floatingButtonColor;
   final Color? floatingLabelColor;
@@ -33,7 +33,7 @@ class ViewOrderScreen extends StatefulWidget {
   const ViewOrderScreen({
     super.key,
     required this.order,
-    required this.floatingButtonLabel,
+    this.floatingButtonLabel,
     this.floatingButtonAction,
     this.floatingButtonColor,
     this.floatingLabelColor,
@@ -79,22 +79,27 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         centerTitle: true,
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: SizedBox(
-        width: 300,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
-          child: FloatingActionButton.extended(
-            elevation: 0,
-            backgroundColor: widget.floatingButtonColor ?? AppColor.primary.withOpacity(0.7),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-            label: Text(
-              widget.floatingButtonLabel,
-              style: TextStyle(color: widget.floatingLabelColor ?? Colors.white),
-            ),
-            onPressed: widget.floatingButtonAction,
-          ),
-        ),
-      ),
+      floatingActionButton: widget.floatingButtonColor != null ||
+              widget.floatingButtonLabel != null ||
+              widget.floatingLabelColor != null ||
+              widget.floatingButtonAction != null
+          ? SizedBox(
+              width: 300,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
+                child: FloatingActionButton.extended(
+                  elevation: 0,
+                  backgroundColor: widget.floatingButtonColor ?? AppColor.primary.withOpacity(0.7),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                  label: Text(
+                    widget.floatingButtonLabel ?? '',
+                    style: TextStyle(color: widget.floatingLabelColor ?? Colors.white),
+                  ),
+                  onPressed: widget.floatingButtonAction,
+                ),
+              ),
+            )
+          : null,
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

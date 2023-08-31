@@ -4,6 +4,7 @@
 import 'package:deal/screens/order/order_screen.dart';
 import 'package:deal/screens/order/view_order_screen.dart';
 import 'package:deal/screens/user_profile/deal_record_screen/accept_application_screen.dart';
+import 'package:deal/screens/user_profile/deal_record_screen/view_completing_deal_screen.dart';
 import 'package:deal/styles/text.dart';
 import 'package:flutter/material.dart';
 
@@ -46,11 +47,13 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
   final Map<OrderStatus, List<Order>> _deals = {
     OrderStatus.dealerPost: [],
     OrderStatus.dealerApply: [],
+    OrderStatus.dealerWaiting: [],
   };
 
   final Map<OrderStatus, bool> _hasMore = {
     OrderStatus.dealerPost: true,
     OrderStatus.dealerApply: true,
+    OrderStatus.dealerWaiting: true,
   };
   int _page = 1; // API pagination
   bool _isLoading = true; // Init & refresh loading
@@ -68,6 +71,8 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
         return OrderStatus.dealerPost;
       case 1:
         return OrderStatus.dealerApply;
+      case 2:
+        return OrderStatus.dealerWaiting;
       default:
         return OrderStatus.dealerPost;
     }
@@ -383,7 +388,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      for (int i = 0; i < 2; i++) {
+      for (int i = 0; i < 3; i++) {
         _page = 1;
         _deals[getStatusFromIndex(i)]?.clear();
         await _fetchHistory(getStatusFromIndex(i));
@@ -727,7 +732,60 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                               )
                             : const NoRecord()
                         : Container(),
-                    const NoRecord(),
+                    !_isLoading
+                        ? _deals[OrderStatus.dealerWaiting]!.isNotEmpty
+                            ? RefreshIndicator(
+                                onRefresh: refresh,
+                                child: SizedBox(
+                                  height: MediaQuery.of(context).size.height * 0.9 - 40,
+                                  width: MediaQuery.of(context).size.width,
+                                  child: ListView.builder(
+                                    physics: const AlwaysScrollableScrollPhysics(),
+                                    controller: _scrollController[2],
+                                    itemCount: _deals[OrderStatus.dealerWaiting]!.length + 1,
+                                    itemBuilder: (context, index) {
+                                      if (index < _deals[OrderStatus.dealerWaiting]!.length) {
+                                        return Column(
+                                          children: [
+                                            DealRecord(
+                                              deal: _deals[OrderStatus.dealerWaiting]![index],
+                                              onTap: () {
+                                                Order order = _deals[OrderStatus.dealerWaiting]![index];
+                                                Navigator.of(context).push(
+                                                  MaterialPageRoute(
+                                                    builder: (context) {
+                                                      return ViewCompletingDealScreen(order: order);
+                                                    },
+                                                  ),
+                                                );
+                                              },
+                                            ),
+                                            index != _deals[OrderStatus.dealerWaiting]!.length - 1 ||
+                                                    _deals[OrderStatus.dealerWaiting]!.length < 4
+                                                ? const Divider(
+                                                    thickness: 1.1,
+                                                    height: 0,
+                                                    indent: 0,
+                                                  )
+                                                : Container(),
+                                          ],
+                                        );
+                                      } else {
+                                        return _hasMore[OrderStatus.dealerWaiting] == true
+                                            ? const Padding(
+                                                padding: EdgeInsets.all(8.0),
+                                                child: Center(
+                                                  child: CircularProgressIndicator(),
+                                                ),
+                                              )
+                                            : Container();
+                                      }
+                                    },
+                                  ),
+                                ),
+                              )
+                            : const NoRecord()
+                        : Container(),
                     const NoRecord(),
                     const NoRecord(),
                   ],

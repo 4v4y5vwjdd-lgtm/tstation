@@ -58,7 +58,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
 
       var res = await Api().get(path: '/api/order', queries: query.toQuery());
 
-      orders = [for (var order in res.data!['deals']) Order.fromJson(order, null)];
+      orders = [for (var order in res.data!['deals']['data']) Order.fromJson(order, null)];
     } catch (e, s) {
       GetIt.instance.get<Logger>().e('Failed to search.', error: e, stackTrace: s);
       toast.warn('未能搜尋');

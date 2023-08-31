@@ -1,4 +1,5 @@
 import 'package:deal/screens/order/view_order_screen.dart';
+import 'package:deal/services/api.dart';
 import 'package:deal/styles/scroll_behavior.dart';
 import 'package:flutter/material.dart';
 
@@ -47,33 +48,31 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _fetchHistory() async {
     if (_isFetching) return;
     _isFetching = true;
-    try {
-      List<Order> record = [];
-      // List<Order> record = await Order.getDealHistory(all: true, page: _page);
-
-      if (record.isNotEmpty) {
-        setState(() {
-          _deals.addAll(record);
-          _isFetching = false;
-          _page++;
-          if (record.first.nextPageUrl == null) {
-            _hasMore = false;
-          }
-        });
-      } else {
-        setState(() {
-          _hasMore = false;
-        });
-      }
-    } catch (e) {
+    try {} catch (e) {
       toast.warn('無法取得記錄');
+    }
+    var res = await Api().get(path: '/api/order', queries: {'page': _page.toString()});
+
+    List<Order> record = [for (var order in res.data!['deals']['data']) Order.fromJson(order, null)];
+    if (record.isNotEmpty) {
+      setState(() {
+        _deals.addAll(record);
+        _isFetching = false;
+        _page++;
+        if (record.first.nextPageUrl == null) {
+          _hasMore = false;
+        }
+      });
+    } else {
+      setState(() {
+        _hasMore = false;
+      });
     }
   }
 
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await _user.fetchUserData();
       await _fetchHistory();
       _isLoading = false;
       if (mounted) {
@@ -84,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
     // Controller for fetching on scroll
     _scrollController.addListener(() async {
       if (_scrollController.position.maxScrollExtent == _scrollController.offset) {
-        _fetchHistory();
+        await _fetchHistory();
       }
     });
     super.initState();
