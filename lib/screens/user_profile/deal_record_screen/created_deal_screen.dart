@@ -15,9 +15,13 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:deal/config/definition.dart';
 import 'package:deal/enums/order_status.dart';
 import 'package:deal/models/user.dart';
+// import 'package:flutter/gestures.dart';
+import 'package:deal/screens/order/view_order_screen.dart';
+import 'package:deal/screens/user_profile/info_edit/deal_edit_screen.dart';
 import 'package:deal/screens/user_profile/widgets/deal_record.dart';
 import 'package:deal/screens/user_profile/widgets/no_record.dart';
 import 'package:deal/styles/scroll_behavior.dart';
+import 'package:deal/styles/text.dart';
 
 import '../../../models/order.dart';
 import '../../../utils/toast.dart' as toast;
@@ -83,7 +87,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
     _isFetching = true;
     try {
       List<Order> record = [];
-      record = await User.fetchUserDealHistory(status: status, page: _page);
+
       if (record.isNotEmpty) {
         setState(() {
           _deals[status]!.addAll([...record]);
@@ -771,6 +775,60 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                           ],
                                         );
                                       } else {
+                                        return _hasMore[OrderStatus.dealerApply] == true
+                                            ? const Padding(
+                                                padding: EdgeInsets.all(8.0),
+                                                child: Center(
+                                                  child: CircularProgressIndicator(),
+                                                ),
+                                              )
+                                            : Container();
+                                      }
+                                    },
+                                  ),
+                                ),
+                              )
+                            : const NoRecord()
+                        : Container(),
+                    !_isLoading
+                        ? _deals[OrderStatus.dealerWaiting]!.isNotEmpty
+                            ? RefreshIndicator(
+                                onRefresh: refresh,
+                                child: SizedBox(
+                                  height: MediaQuery.of(context).size.height * 0.9 - 40,
+                                  width: MediaQuery.of(context).size.width,
+                                  child: ListView.builder(
+                                    physics: const AlwaysScrollableScrollPhysics(),
+                                    controller: _scrollController[2],
+                                    itemCount: _deals[OrderStatus.dealerWaiting]!.length + 1,
+                                    itemBuilder: (context, index) {
+                                      if (index < _deals[OrderStatus.dealerWaiting]!.length) {
+                                        return Column(
+                                          children: [
+                                            DealRecord(
+                                              deal: _deals[OrderStatus.dealerWaiting]![index],
+                                              onTap: () {
+                                                Order order = _deals[OrderStatus.dealerWaiting]![index];
+                                                Navigator.of(context).push(
+                                                  MaterialPageRoute(
+                                                    builder: (context) {
+                                                      return ViewCompletingDealScreen(order: order);
+                                                    },
+                                                  ),
+                                                );
+                                              },
+                                            ),
+                                            index != _deals[OrderStatus.dealerWaiting]!.length - 1 ||
+                                                    _deals[OrderStatus.dealerWaiting]!.length < 4
+                                                ? const Divider(
+                                                    thickness: 1.1,
+                                                    height: 0,
+                                                    indent: 0,
+                                                  )
+                                                : Container(),
+                                          ],
+                                        );
+                                      } else {
                                         return _hasMore[OrderStatus.dealerWaiting] == true
                                             ? const Padding(
                                                 padding: EdgeInsets.all(8.0),
@@ -786,7 +844,6 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                               )
                             : const NoRecord()
                         : Container(),
-                    const NoRecord(),
                     const NoRecord(),
                   ],
                 ),

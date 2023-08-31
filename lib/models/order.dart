@@ -6,6 +6,7 @@ import '../services/api.dart';
 
 import 'category.dart';
 import 'order_address.dart';
+import 'paginated_data.dart';
 
 /// A dataclass representing table "deals"/deal JSON response.
 @immutable
@@ -15,8 +16,8 @@ class Order {
     required this.ownerId,
     required this.ownerUsername,
     required this.title,
+    required this.priceHistory,
     required this.price,
-    required this.finalPrice,
     required this.categories,
     this.address,
     this.details,
@@ -25,15 +26,14 @@ class Order {
     required this.imageNames,
     required this.imageUrls,
     required this.createTime,
-    this.nextPageUrl,
   });
 
   final int id;
   final int ownerId;
   final String ownerUsername;
   final String title;
-  final List<dynamic> price;
-  final num finalPrice;
+  final num price;
+  final List<Map<String, num>> priceHistory;
   final List<Category> categories;
   final OrderAddress? address;
   final String? details;
@@ -42,16 +42,17 @@ class Order {
   final List<String>? imageNames;
   final List<Uri?> imageUrls;
   final DateTime createTime;
-  final String? nextPageUrl;
 
-  static Order fromJson(Map<String, dynamic> json, String? nextPageUrl) {
+  static Order fromJson(Map<String, dynamic> json) {
     return Order(
       id: json['id'],
       ownerId: json['user']['id'],
       ownerUsername: json['user']['username'],
       title: json['title'],
-      price: json['price_history'],
-      finalPrice: json['price_history'][0]['price'],
+      price: json['price'],
+      priceHistory: (json['price_history'] as List)
+          .map((e) => Map<String, num>.from(e))
+          .toList(),
       categories: [
         ...[
           for (Map<String, dynamic> category in json['main_categories'])
@@ -68,14 +69,34 @@ class Order {
             )
         ]
       ],
-      address: json['address'] == null ? null : OrderAddress.fromJson(json['address']),
+      address: json['address'] == null
+          ? null
+          : OrderAddress.fromJson(json['address']),
       statusId: json['deal_status_id'],
       details: json['details'],
-      thumbUrl: json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
-      imageNames: json['images'] == null ? [] : (json['images'] as List).map((img) => img['name'].toString()).toList(),
-      imageUrls: json['images'] == null ? [] : (json['images'] as List).map((img) => Uri.tryParse(img['url'])).toList(),
+      thumbUrl:
+          json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
+      imageNames: json['images'] == null
+          ? []
+          : (json['images'] as List)
+              .map((img) => img['name'].toString())
+              .toList(),
+      imageUrls: json['images'] == null
+          ? []
+          : (json['images'] as List)
+              .map((img) => Uri.tryParse(img['url']))
+              .toList(),
       createTime: DateTime.parse(json['created_at']),
-      nextPageUrl: nextPageUrl,
+    );
+  }
+
+  static Future<PaginatedData<List<Order>>> search(
+      {Map<String, String?>? query}) async {
+    var res = await Api().get(path: '/api/order', queries: query);
+
+    return PaginatedData.fromDealResponse(
+      res.data!['deals'],
+      [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
     );
   }
 
@@ -133,7 +154,7 @@ class Order {
 
   @override
   String toString() {
-    return '$runtimeType (id: $id, title: $title, price: $price, '
+    return '$runtimeType (id: $id, title: $title, price: $priceHistory, '
         'categories: ${categories.toString()}), '
         'thumbUrl: ${thumbUrl.toString()},  imageUrls: ${imageUrls.toString()}, '
         'details: $details, createTime: $createTime';

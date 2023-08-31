@@ -87,6 +87,7 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
                           focusNode: _searchFocusNode,
                           minListHeight: 50.0,
                           maxListHeight: 150.0,
+                          backgroundColor: Colors.white.withAlpha(224),
                           onSelected: (address) {
                             _mapKey.currentState?.moveCamera(false,
                                 address.latitude, address.longitude, 16.0);

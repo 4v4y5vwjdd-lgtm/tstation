@@ -1,13 +1,12 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
-import 'package:carousel_slider/carousel_slider.dart';
-import 'package:deal/styles/text.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:carousel_slider/carousel_slider.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
@@ -15,6 +14,7 @@ import 'package:intl/intl.dart';
 import 'package:deal/config/definition.dart';
 import 'package:deal/enums/supported_locale.dart';
 import 'package:deal/models/order.dart';
+import 'package:deal/styles/text.dart';
 import 'package:deal/utils/price_estimate.dart';
 
 import '../../../models/user.dart';
@@ -158,7 +158,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                   padding: const EdgeInsets.fromLTRB(12, 12, 6, 0),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
-                    children: widget.order.price.length > 1 && widget.order.price[1]['price'] < widget.order.finalPrice
+                    children: widget.order.priceHistory.length > 1 &&
+                            widget.order.priceHistory[1]['price']! < widget.order.price
                         ? [
                             const Text(
                               '任務費',
@@ -167,7 +168,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               width: 5,
                             ),
                             Text(
-                              '\$${widget.order.price[1]["price"].toStringAsFixed(2)}',
+                              '\$${widget.order.priceHistory[1]["price"]?.toStringAsFixed(2)}',
                               style: TextStyle(
                                 color: AppColor.paragraph,
                                 fontSize: 12,
@@ -178,7 +179,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               width: 5,
                             ),
                             UnderlineText(
-                              text: '\$${widget.order.finalPrice.toStringAsFixed(2)}',
+                              text: '\$${widget.order.price.toStringAsFixed(2)}',
                               style: const TextStyle(
                                 fontSize: 20,
                                 color: AppColor.primary,
@@ -188,9 +189,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             const SizedBox(
                               width: 5,
                             ),
-                            widget.order.finalPrice > 1000
+                            widget.order.price > 1000
                                 ? Text(
-                                    priceEstimate(widget.order.finalPrice),
+                                    priceEstimate(widget.order.price),
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 12,
@@ -207,7 +208,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               width: 5,
                             ),
                             UnderlineText(
-                              text: '\$${widget.order.finalPrice.toStringAsFixed(2)}',
+                              text: '\$${widget.order.price.toStringAsFixed(2)}',
                               style: const TextStyle(
                                 fontSize: 23,
                                 color: AppColor.primary,
@@ -217,9 +218,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             const SizedBox(
                               width: 5,
                             ),
-                            widget.order.finalPrice > 1000
+                            widget.order.price > 1000
                                 ? Text(
-                                    priceEstimate(widget.order.finalPrice),
+                                    priceEstimate(widget.order.price),
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 12,

@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
-import 'package:deal/screens/order/map_address_select_screen.dart';
-
 import '../../../../services/google_map_api.dart';
 import '../../../../widgets/preset_address/preset_province_dropdown.dart';
 import '../../../config/definition.dart';
 import '../../../models/address.dart';
+import '../../../models/optional.dart';
 import '../../../utils/toast.dart' as toast;
 import '../../../widgets/toggle_formfield.dart';
+import '../map_address_select_screen.dart';
 import '../models/new_order.dart';
 
 import 'titled_form_field.dart';
@@ -65,14 +65,17 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(
+                        BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
-                    _selectedAddress = null;
-                    _locationController.text = '任何地方';
-                    widget.onChanged?.call(_getOrder());
+                    setState(() {
+                      _selectedAddress = null;
+                      _locationController.text = '任何地方';
+                      widget.onChanged?.call(_getOrder());
 
-                    setState(() => _showCityDropDown = false);
+                      _showCityDropDown = false;
+                    });
                   },
                   child: const Text(
                     '任何地方',
@@ -86,10 +89,14 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(
+                        BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
-                    setState(() => _showCityDropDown = true);
+                    setState(() {
+                      _locationController.text = '';
+                      _showCityDropDown = true;
+                    });
                   },
                   child: const Text(
                     '分區',
@@ -103,9 +110,15 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton.icon(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(
+                        BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
+                    setState(() {
+                      _locationController.text = '';
+                      _showCityDropDown = false;
+                    });
+
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (context) {
@@ -116,8 +129,6 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                                 _selectedAddress = order.address;
                                 _locationController.text = order.address!.name;
                                 widget.onChanged?.call(_getOrder());
-
-                                setState(() => _showCityDropDown = false);
                               });
                             },
                           );
@@ -172,7 +183,12 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                   }
 
                   setState(() {
-                    _selectedAddress = address.first;
+                    _selectedAddress = address.first.copyWith(
+                      countryId: const Optional(null),
+                      provinceId: const Optional(null),
+                      regionId: const Optional(null),
+                    );
+
                     _locationController.text = _selectedAddress!.name;
                     widget.onChanged?.call(_getOrder());
                   });
@@ -196,7 +212,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
             enabled: true,
             controller: _locationController,
             autovalidateMode: AutovalidateMode.onUserInteraction,
-            validator: (value) => value == '' ? '必填' : null,
+            validator: (value) => value == '' ? '必選' : null,
           ),
           spacing: 0.0,
           padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -216,7 +232,8 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
               ),
               initialValue: (_selectedAddress as MapAddress).radius != 0,
               onChanged: (value) {
-                _selectedAddress = (_selectedAddress as MapAddress).copyWith(radius: value! ? 800 : 0);
+                _selectedAddress = (_selectedAddress as MapAddress)
+                    .copyWith(radius: value! ? 800 : 0);
                 widget.onChanged?.call(_getOrder());
               },
             ),

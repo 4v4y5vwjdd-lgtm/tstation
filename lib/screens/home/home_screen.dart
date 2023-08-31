@@ -3,18 +3,15 @@ import 'package:deal/services/api.dart';
 import 'package:deal/styles/scroll_behavior.dart';
 import 'package:flutter/material.dart';
 
-import 'package:get_it/get_it.dart';
-
-import 'package:deal/models/order.dart';
-import 'package:deal/screens/home/widgets/deal_item.dart';
-
-import '../../../models/user.dart';
+import '../../../utils/toast.dart' as toast;
 import '../../config/definition.dart';
+import '../../models/order.dart';
+import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../widgets/icon_text_button.dart';
-import '../../../utils/toast.dart' as toast;
+import '../order/view_order_screen.dart';
 
-GetIt _getIt = GetIt.instance;
+import 'widgets/deal_item.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -24,7 +21,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final User _user = _getIt.get<User>();
   final List<Order> _deals = [];
   bool _isLoading = true; // Init & refresh loading
 

@@ -1,20 +1,19 @@
-import 'package:deal/screens/home/widgets/deal_item.dart';
-import 'package:deal/screens/order/view_order_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
-import 'package:deal/enums/sorting_order.dart';
-import 'package:deal/services/location.dart';
-
 import '../../config/definition.dart';
+import '../../enums/sorting_order.dart';
 import '../../models/optional.dart';
 import '../../models/order.dart';
+import '../../models/paginated_data.dart';
 import '../../models/search_query.dart';
-import '../../services/api.dart';
+import '../../services/location.dart';
 import '../../utils/toast.dart' as toast;
+import '../home/widgets/deal_item.dart';
+import '../order/view_order_screen.dart';
 
 import 'enums/sporting_option.dart';
 import 'widgets/sorting_button_group.dart';
@@ -34,7 +33,11 @@ class SearchResultScreen extends StatefulWidget {
 }
 
 class _SearchResultScreenState extends State<SearchResultScreen> {
+  final _scrollController = ScrollController();
+
+  int _page = 1;
   List<Order> _orders = [];
+  PaginatedData<List<Order>>? _response;
   late SearchQuery _query;
 
   int _filterCount() {
@@ -47,33 +50,62 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
     return count;
   }
 
-  Future<List<Order>> _search(SearchQuery query) async {
+  Future<PaginatedData<List<Order>>?> _search({int? page}) async {
     context.loaderOverlay.show();
-    List<Order> orders = [];
+    PaginatedData<List<Order>>? response;
 
     try {
-      if (query.sortingOptions![SortingOption.distance] != SortingOrder.none) {
-        query = query.copyWith(position: Optional(await getCurrentPosition()));
+      if (_query.sortingOptions![SortingOption.distance] != SortingOrder.none) {
+        _query = _query.copyWith(position: Optional(await getCurrentPosition()));
       }
 
-      var res = await Api().get(path: '/api/order', queries: query.toQuery());
-
-      orders = [for (var order in res.data!['deals']['data']) Order.fromJson(order, null)];
+      response =
+          await Order.search(query: _query.toQuery()..addAll({'limit': '5', 'page': (page ?? _page).toString()}));
     } catch (e, s) {
       GetIt.instance.get<Logger>().e('Failed to search.', error: e, stackTrace: s);
       toast.warn('未能搜尋');
     } finally {
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
+      if (mounted) context.loaderOverlay.hide();
     }
-    return orders;
+
+    return response;
+  }
+
+  Future<PaginatedData<List<Order>>?> _searchNextPage() {
+    _page++;
+    return _search();
+  }
+
+  Future<PaginatedData<List<Order>>?> _searchFirstPage() {
+    _page = 1;
+    return _search();
   }
 
   @override
   void initState() {
     _query = widget.query;
-    _search(_query).then((orders) => setState(() => _orders = orders));
+    _searchFirstPage().then((response) => setState(() {
+          _response = response;
+
+          if (_response != null) _orders = response!.data;
+        }));
+
+    _scrollController.addListener(() {
+      if (_response == null || (_response != null && !_response!.hasNextPage())) {
+        return;
+      }
+
+      if (_scrollController.position.maxScrollExtent == _scrollController.offset) {
+        _searchNextPage().then((response) {
+          if (!mounted) return;
+          setState(() {
+            _response = response;
+
+            if (_response != null) _orders.addAll(_response!.data);
+          });
+        });
+      }
+    });
     super.initState();
   }
 
@@ -128,16 +160,19 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                         values: _query.sortingOptions!,
                         onChanged: (option, ordering) {
                           widget.onQueryChanged?.call(option, ordering);
+                          for (SortingOption key in _query.sortingOptions!.keys) {
+                            _query.sortingOptions![key] = option == key ? ordering : SortingOrder.none;
+                          }
 
-                          setState(() {
-                            _orders.clear(); // Rebuild ListView for text underline
-                            for (SortingOption key in _query.sortingOptions!.keys) {
-                              _query.sortingOptions![key] = option == key ? ordering : SortingOrder.none;
-                            }
-                          });
+                          _searchFirstPage().then((response) {
+                            _response = response;
 
-                          _search(_query).then((orders) {
-                            setState(() => _orders = orders);
+                            if (!mounted) return;
+                            if (_response == null) return;
+                            setState(() {
+                              _scrollController.jumpTo(_scrollController.position.minScrollExtent);
+                              _orders = _response!.data;
+                            });
                           });
                         },
                       ),
@@ -152,8 +187,10 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                 ),
                 Expanded(
                   child: Scrollbar(
+                    controller: _scrollController,
                     interactive: true,
                     child: ListView.builder(
+                      controller: _scrollController,
                       itemCount: _orders.length,
                       itemBuilder: (context, index) {
                         return DealItem(
