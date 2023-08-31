@@ -1,32 +1,36 @@
 import 'dart:io';
 
+import 'package:deal/models/address.dart';
+import 'package:deal/models/order.dart';
+import 'package:deal/screens/order/models/new_order.dart';
+import 'package:deal/screens/order/widgets/form_fields/photo_form_field.dart';
+import 'package:deal/screens/order/widgets/titled_form_field.dart';
+import 'package:deal/services/api.dart';
+import 'package:deal/styles/input_decorations.dart';
+import 'package:deal/styles/text.dart';
+import 'package:deal/utils/validation.dart';
+import 'package:deal/widgets/category/components/category_form_field.dart';
+import 'package:deal/widgets/category/components/category_option.dart';
 import 'package:flutter/material.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
 
 import 'package:deal/screens/order/widgets/address_selection_button.dart';
 
-import '../../models/address.dart';
-import '../../services/api.dart';
-import '../../styles/input_decorations.dart';
-import '../../styles/text.dart';
-import '../../utils/toast.dart' as toast;
-import '../../utils/validation.dart';
-import '../../widgets/category/components/category_form_field.dart';
-import '../../widgets/category/components/category_option.dart';
+import '../../../utils/toast.dart' as toast;
 
-import 'models/new_order.dart';
-import 'widgets/form_fields/photo_form_field.dart';
-import 'widgets/titled_form_field.dart';
-
-class CreateOrderScreen extends StatefulWidget {
-  const CreateOrderScreen({super.key});
+class OrderScreen extends StatefulWidget {
+  final Order? order;
+  const OrderScreen({
+    super.key,
+    this.order,
+  });
 
   @override
-  State<CreateOrderScreen> createState() => _CreateOrderScreenState();
+  State<OrderScreen> createState() => _OrderScreenState();
 }
 
-class _CreateOrderScreenState extends State<CreateOrderScreen> {
+class _OrderScreenState extends State<OrderScreen> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _priceController = TextEditingController();
@@ -44,6 +48,14 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
       images: _selectedImages,
       address: _selectedAddress,
     );
+  }
+
+  @override
+  void initState() {
+    _titleController.text = widget.order?.title ?? '';
+    _priceController.text = widget.order?.finalPrice.toString() ?? '';
+    _contentController.text = widget.order?.details ?? '';
+    super.initState();
   }
 
   @override
@@ -65,8 +77,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: const Text('建立任務',
-            style: TextStyle(fontSize: 18.0, color: Colors.white)),
+        title: const Text('建立任務', style: TextStyle(fontSize: 18.0, color: Colors.white)),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 18.0),
@@ -120,11 +131,12 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                     return null;
                   },
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 6.0),
+                padding: const EdgeInsets.only(bottom: 6),
               ),
               TitledTextFormField(
                 title: const Text('類別'),
                 field: CategoryFormField(
+                  initialValues: widget.order?.categories,
                   capacity: 5,
                   boxHeight: 38,
                   onChanged: (categories) => _selectedCategories = categories,
@@ -154,11 +166,17 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
               TitledTextFormField(
                 title: const Text('圖片'),
                 field: PhotoFormField(
+                  initialValues: widget.order?.imageUrls != null
+                      ? {
+                          'imageUrls': widget.order?.imageUrls,
+                          'imageNames': widget.order?.imageNames,
+                        }
+                      : null,
                   boxWidth: 120,
                   boxHeight: 120,
                   onChanged: (images) => _selectedImages = images,
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 6.0),
+                padding: EdgeInsets.zero,
               ),
               const SizedBox(
                 height: 5,
@@ -175,18 +193,17 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                 child: ElevatedButton(
                   onPressed: () {
                     if (!_formKey.currentState!.validate()) return;
+                    if (widget.order != null) {
+                      return;
+                    }
 
                     Api()
-                        .post(
-                            path: '/api/order',
-                            payload: _getOrder().toJson()
-                              ..removeWhere((k, v) => v == null))
+                        .post(path: '/api/order', payload: _getOrder().toJson()..removeWhere((k, v) => v == null))
                         .then((res) {
                       context.loaderOverlay.hide();
 
                       if (res.success) {
-                        Navigator.of(context)
-                            .popUntil((route) => route.isFirst);
+                        Navigator.of(context).popUntil((route) => route.isFirst);
                       } else {
                         toast.warn(res.message);
                       }

@@ -83,7 +83,7 @@ class User {
     var res = await Api().get(
       path: '/api/user/orders',
       queries: {
-        'status': status.id.toString(),
+        'status_id': status.id.toString(),
         'page': page.toString(),
       },
       headers: Api().defaultHeaders,

@@ -54,7 +54,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Padding(
-          padding: EdgeInsets.symmetric(vertical: 8.0),
+          padding: EdgeInsets.only(top: 8.0),
           child: Text('選擇任務地區或搜尋地點'),
         ),
         Row(
@@ -76,7 +76,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                   },
                   child: const Text(
                     '任何地方',
-                    style: TextStyle(fontSize: 12.0),
+                    style: TextStyle(fontSize: 14.0),
                   ),
                 ),
               ),
@@ -93,7 +93,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                   },
                   child: const Text(
                     '分區',
-                    style: TextStyle(fontSize: 12.0),
+                    style: TextStyle(fontSize: 14.0),
                   ),
                 ),
               ),
@@ -125,10 +125,13 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                       ),
                     );
                   },
-                  icon: const Icon(Icons.search),
+                  icon: const Icon(
+                    Icons.search,
+                    size: 18,
+                  ),
                   label: const Text(
                     '地圖搜尋',
-                    style: TextStyle(fontSize: 12.0),
+                    style: TextStyle(fontSize: 14.0),
                   ),
                 ),
               ),

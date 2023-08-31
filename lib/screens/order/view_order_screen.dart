@@ -27,12 +27,16 @@ class ViewOrderScreen extends StatefulWidget {
   final Order order;
   final String floatingButtonLabel;
   final Function()? floatingButtonAction;
+  final Color? floatingButtonColor;
+  final Color? floatingLabelColor;
   final ButtonStyleButton? secondaryButton;
   const ViewOrderScreen({
     super.key,
     required this.order,
     required this.floatingButtonLabel,
     this.floatingButtonAction,
+    this.floatingButtonColor,
+    this.floatingLabelColor,
     this.secondaryButton,
   });
 
@@ -67,22 +71,12 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Align(
-              alignment: Alignment.center,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 50),
-                child: Image.asset(
-                  'assets/images/icon_100.png',
-                  width: 40,
-                  height: 40,
-                ),
-              ),
-            )
-          ],
+        title: Image.asset(
+          'assets/images/icon_100.png',
+          width: 40,
+          height: 40,
         ),
+        centerTitle: true,
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       floatingActionButton: SizedBox(
@@ -91,11 +85,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
           child: FloatingActionButton.extended(
             elevation: 0,
-            backgroundColor: AppColor.primary.withOpacity(0.7),
+            backgroundColor: widget.floatingButtonColor ?? AppColor.primary.withOpacity(0.7),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
             label: Text(
               widget.floatingButtonLabel,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: widget.floatingLabelColor ?? Colors.white),
             ),
             onPressed: widget.floatingButtonAction,
           ),

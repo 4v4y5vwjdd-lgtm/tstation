@@ -1,6 +1,9 @@
 // import 'package:flutter/gestures.dart';
+// ignore_for_file: dead_code
+
+import 'package:deal/screens/order/order_screen.dart';
 import 'package:deal/screens/order/view_order_screen.dart';
-import 'package:deal/screens/user_profile/info_edit/deal_edit_screen.dart';
+import 'package:deal/screens/user_profile/deal_record_screen/accept_application_screen.dart';
 import 'package:deal/styles/text.dart';
 import 'package:flutter/material.dart';
 
@@ -113,18 +116,19 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
     num price = originalPrice;
     final GlobalKey formKey = GlobalKey<FormState>();
     _priceController.clear();
-    // Control modal height when keyboard pops up
-    double height = MediaQuery.of(context).size.height * 0.35;
     showModalBottomSheet(
       isScrollControlled: true,
       context: context,
       builder: (context) => StatefulBuilder(builder: (context, setState) {
-        return SizedBox(
-          height: height,
-          child: Padding(
-            padding: const EdgeInsets.all(12.0),
+        return Padding(
+          padding: MediaQuery.of(context).viewInsets,
+          child: SizedBox(
+            height: MediaQuery.of(context).size.width * 0.7,
             child: Column(
               children: [
+                const SizedBox(
+                  height: 15,
+                ),
                 const Text(
                   '任務費加碼',
                   style: TextStyle(
@@ -163,11 +167,6 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                   child: Form(
                     key: formKey,
                     child: TextFormField(
-                      onTap: () {
-                        setState(() {
-                          height = MediaQuery.of(context).size.height * 0.74;
-                        });
-                      },
                       validator: (value) {
                         if (value == null || value == '0' || value.isEmpty) {
                           return '加碼金額不得為空或為零';
@@ -253,6 +252,130 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
           ),
         );
       }),
+    );
+  }
+
+  void viewApplicationDialog(Order order) {
+    showDialog(
+      context: context,
+      builder: (context) => SizedBox(
+        height: 300,
+        child: AlertDialog(
+          actions: [
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                minimumSize: Size(MediaQuery.of(context).size.width * 0.9, 35),
+                backgroundColor: Colors.transparent,
+                foregroundColor: AppColor.paragraph,
+              ),
+              onPressed: () {
+                FocusManager.instance.primaryFocus?.unfocus();
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                '關閉',
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ],
+          title: const Column(
+            children: [
+              SizedBox(
+                height: 15,
+              ),
+              Text(
+                '總共3個申請',
+                style: TextStyle(
+                  color: AppColor.primary,
+                  fontSize: 18,
+                ),
+              ),
+              Divider(
+                thickness: 1.2,
+                color: AppColor.secondary,
+              ),
+              SizedBox(
+                height: 5,
+              ),
+            ],
+          ),
+          titlePadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          actionsPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+          content: Container(
+            constraints: const BoxConstraints(maxHeight: 300),
+            child: ScrollConfiguration(
+              behavior: DisableScrollGlow(),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (int i = 0; i < 3; i++)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            '1分鐘',
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 13,
+                            ),
+                          ),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.person,
+                                size: 18,
+                                color: AppColor.paragraph,
+                              ),
+                              Text(
+                                'User1234',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ),
+                          ElevatedButton(
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => AcceptApplicationScreen(
+                                    order: order,
+                                  ),
+                                ),
+                              );
+                            },
+                            style: ElevatedButton.styleFrom(
+                              elevation: 0,
+                              backgroundColor: AppColor.secondary,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(5),
+                              ),
+                              padding: EdgeInsets.zero,
+                              fixedSize: const Size(75, 5),
+                            ),
+                            child: Text(
+                              '接受申請',
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 13,
+                              ),
+                            ),
+                          )
+                        ],
+                      )
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -464,7 +587,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                         onPressed: () {
                                                           Navigator.of(context).push(
                                                             MaterialPageRoute(
-                                                              builder: (context) => DealEditScreen(
+                                                              builder: (context) => OrderScreen(
                                                                 order: _deals[OrderStatus.dealerPost]![index],
                                                               ),
                                                             ),
@@ -528,25 +651,34 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                             DealRecord(
                                               deal: _deals[OrderStatus.dealerApply]![index],
                                               onTap: () {
+                                                Order order = _deals[OrderStatus.dealerApply]![index];
+                                                bool applied = true;
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
                                                     builder: (context) {
                                                       return ViewOrderScreen(
                                                         order: _deals[OrderStatus.dealerApply]![index],
-                                                        floatingButtonLabel: '任務費加碼',
-                                                        floatingButtonAction: () async {
-                                                          /// Apply page bottom modal
-                                                          showPriceUpdateModal(
-                                                            _deals[OrderStatus.dealerApply]![index].finalPrice,
-                                                          );
-                                                        },
+                                                        floatingButtonLabel: applied ? '查看3個申請' : '任務費加碼',
+                                                        floatingButtonAction: applied
+                                                            ? () {
+                                                                viewApplicationDialog(order);
+                                                              }
+                                                            : () {
+                                                                /// Apply page bottom modal
+                                                                showPriceUpdateModal(
+                                                                  order.finalPrice,
+                                                                );
+                                                              },
+                                                        floatingLabelColor: applied ? AppColor.paragraph : Colors.white,
+                                                        floatingButtonColor: applied
+                                                            ? AppColor.secondary.withOpacity(0.7)
+                                                            : AppColor.primary.withOpacity(0.7),
                                                         secondaryButton: TextButton(
                                                           style: TextButton.styleFrom(
                                                             splashFactory: NoSplash.splashFactory,
                                                           ),
                                                           onPressed: () {
-                                                            Order.unpublishDeal(
-                                                                id: _deals[OrderStatus.dealerApply]![index].id);
+                                                            Order.unpublishDeal(id: order.id);
                                                             Navigator.of(context).pushReplacement(
                                                               MaterialPageRoute(
                                                                 builder: (context) =>
@@ -555,7 +687,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                             );
                                                           },
                                                           child: UnderlineText(
-                                                            text: '取消刊登',
+                                                            text: applied ? '關閉任務' : '取消刊登',
                                                             style: TextStyle(
                                                               color: AppColor.paragraph,
                                                               fontSize: 14,
