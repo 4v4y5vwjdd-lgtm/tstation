@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
-import 'package:deal/screens/order/map_address_select_screen.dart';
-
 import '../../../../services/google_map_api.dart';
 import '../../../../widgets/preset_address/preset_province_dropdown.dart';
 import '../../../config/definition.dart';
 import '../../../models/address.dart';
+import '../../../models/optional.dart';
 import '../../../utils/toast.dart' as toast;
 import '../../../widgets/toggle_formfield.dart';
+import '../map_address_select_screen.dart';
 import '../models/new_order.dart';
 
 import 'titled_form_field.dart';
@@ -69,12 +69,11 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                         BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
-                    _selectedAddress = null;
-                    _locationController.text = '任何地方';
-                    widget.onChanged?.call(_getOrder());
-
                     setState(() {
-                      _locationController.text = '';
+                      _selectedAddress = null;
+                      _locationController.text = '任何地方';
+                      widget.onChanged?.call(_getOrder());
+
                       _showCityDropDown = false;
                     });
                   },
@@ -181,7 +180,12 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                   }
 
                   setState(() {
-                    _selectedAddress = address.first;
+                    _selectedAddress = address.first.copyWith(
+                      countryId: const Optional(null),
+                      provinceId: const Optional(null),
+                      regionId: const Optional(null),
+                    );
+
                     _locationController.text = _selectedAddress!.name;
                     widget.onChanged?.call(_getOrder());
                   });
