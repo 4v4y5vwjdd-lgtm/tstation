@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:deal/utils/fileio.dart';
 import 'package:flutter/material.dart';
 
 import 'package:permission_handler/permission_handler.dart';
@@ -16,6 +17,7 @@ class PhotoFormField extends StatefulWidget {
     super.key,
     this.boxWidth,
     this.boxHeight,
+    this.initialValues,
     this.onChanged,
     this.capacity = 3,
     this.validator,
@@ -24,6 +26,7 @@ class PhotoFormField extends StatefulWidget {
 
   final double? boxWidth;
   final double? boxHeight;
+  final Map<String, dynamic>? initialValues;
   final void Function(List<File> images)? onChanged;
   final int capacity;
   final String? Function(List<File>? images)? validator;
@@ -58,6 +61,24 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
         );
       },
     );
+  }
+
+  @override
+  void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (widget.initialValues != null) {
+        for (int i = 0; i < widget.initialValues!['imageUrls'].length; i++) {
+          _selectedImages.add(
+            await networkImageToTempFile(
+              widget.initialValues!['imageUrls'][i].toString(),
+              widget.initialValues!['imageNames'][i],
+            ),
+          );
+        }
+      }
+      setState(() {});
+    });
+    super.initState();
   }
 
   @override
@@ -98,15 +119,13 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
                         color: Colors.grey,
                         width: 1.0,
                       ),
-                      borderRadius:
-                          const BorderRadius.all(Radius.circular(8.0)),
+                      borderRadius: const BorderRadius.all(Radius.circular(8.0)),
                     ),
                     child: IconButton(
                       icon: const Icon(Icons.add),
                       onPressed: () async {
                         final perms = {
-                          'storage':
-                              await requestStoragePerm(openSetting: false),
+                          'storage': await requestStoragePerm(openSetting: false),
                           'camera': await requestCameraPerm(openSetting: false)
                         };
                         const denieds = [

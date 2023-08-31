@@ -34,7 +34,7 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
   final TextEditingController _locationController = TextEditingController();
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
-  Address? _selectedAddress;
+  MapAddress? _selectedAddress;
 
   NewOrder _getOrder() {
     return widget.order.copyWith(
@@ -83,27 +83,21 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
                     child: OrderMap(
                       key: _mapKey,
                       searchBox: PlaceSearchBox(
-                        textEditingController: _searchController,
-                        focusNode: _searchFocusNode,
-                        minListHeight: 50.0,
-                        maxListHeight: 150.0,
-                        onSelected: (address) {
-                          _mapKey.currentState?.moveCamera(
-                              false, address.latitude, address.longitude, 16.0);
-
-                          setState(() {
+                          textEditingController: _searchController,
+                          focusNode: _searchFocusNode,
+                          minListHeight: 50.0,
+                          maxListHeight: 150.0,
+                          backgroundColor: Colors.white.withAlpha(224),
+                          onSelected: (address) {
+                            _mapKey.currentState?.moveCamera(false,
+                                address.latitude, address.longitude, 16.0);
                             _selectedAddress = address;
                             _locationController.text = address.name;
-                          });
-                        },
-                      ),
+                          }),
                       onAddressChanged: (address) {
                         _msgLog.d(address.toString());
-
-                        setState(() {
-                          _selectedAddress = address;
-                          _locationController.text = address.name;
-                        });
+                        _selectedAddress = address;
+                        _locationController.text = address.name;
                       },
                     ),
                   ),

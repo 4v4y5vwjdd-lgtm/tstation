@@ -21,9 +21,15 @@ class SortingOptionButton extends StatelessWidget {
       case SortingOrder.none:
         return null;
       case SortingOrder.ascending:
-        return const Icon(Icons.arrow_upward);
+        return const Icon(
+          Icons.arrow_upward,
+          size: 15,
+        );
       case SortingOrder.descending:
-        return const Icon(Icons.arrow_downward);
+        return const Icon(
+          Icons.arrow_downward,
+          size: 15,
+        );
     }
   }
 
@@ -35,8 +41,7 @@ class SortingOptionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return OutlinedButton(
       onPressed: () {
-        onPressed?.call(
-            SortingOrder.values[(SortingOrder.values.indexOf(value) + 1) % 3]);
+        onPressed?.call(SortingOrder.values[(SortingOrder.values.indexOf(value) + 1) % 3]);
       },
       style: ButtonStyle(
           side: const MaterialStatePropertyAll(
@@ -46,9 +51,7 @@ class SortingOptionButton extends StatelessWidget {
               style: BorderStyle.solid,
             ),
           ),
-          backgroundColor: _isOrdringNone()
-              ? null
-              : const MaterialStatePropertyAll(AppColor.primary),
+          backgroundColor: _isOrdringNone() ? null : const MaterialStatePropertyAll(AppColor.primary),
           foregroundColor: _isOrdringNone()
               ? const MaterialStatePropertyAll(AppColor.primary)
               : const MaterialStatePropertyAll(Colors.white)),

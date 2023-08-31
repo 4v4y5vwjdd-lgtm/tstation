@@ -154,6 +154,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                   width: MediaQuery.of(context).size.width,
                   child: ElevatedButton(
                     onPressed: () async {
+                      FocusManager.instance.primaryFocus?.unfocus();
                       if (!(_formKey.currentState as FormState).validate()) {
                         toast.warn('請輸入資料');
                         return;

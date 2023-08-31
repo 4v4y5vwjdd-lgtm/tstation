@@ -4,9 +4,8 @@ import 'package:flutter/material.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
 
-import 'package:deal/screens/order/address_selection_button.dart';
+import 'package:deal/screens/order/widgets/address_selection_button.dart';
 
-import '../../config/definition.dart';
 import '../../models/address.dart';
 import '../../services/api.dart';
 import '../../styles/input_decorations.dart';
@@ -15,9 +14,8 @@ import '../../utils/toast.dart' as toast;
 import '../../utils/validation.dart';
 import '../../widgets/category/components/category_form_field.dart';
 import '../../widgets/category/components/category_option.dart';
-import '../../widgets/toggle_formfield.dart';
+import '../user_profile/deal_record_screen/created_deal_screen.dart';
 
-import 'map_address_select_screen.dart';
 import 'models/new_order.dart';
 import 'widgets/form_fields/photo_form_field.dart';
 import 'widgets/titled_form_field.dart';
@@ -37,7 +35,6 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
   List<CategoryOption> _selectedCategories = [];
   List<File> _selectedImages = [];
   Address? _selectedAddress;
-  int? _radius;
 
   NewOrder _getOrder() {
     return NewOrder(
@@ -48,90 +45,6 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
       images: _selectedImages,
       address: _selectedAddress,
     );
-  }
-
-  Widget _selectLocationWidgets() {
-    if (_selectedAddress != null) {
-      return TitledTextFormField.nopad(
-        title: const Text('任務地點'),
-        field: Column(
-          children: [
-            Row(
-              children: [
-                IconButton(
-                  onPressed: () {
-                    setState(() {
-                      _selectedAddress = _radius = null;
-                    });
-                  },
-                  icon: const Icon(
-                    Icons.close,
-                    color: Colors.grey,
-                  ),
-                ),
-                Expanded(
-                  child: TextFormField(
-                    style: const TextStyle(color: AppColor.primary),
-                    decoration: const InputDecoration(
-                      isDense: true,
-                      border: InputBorder.none,
-                      errorBorder: UnderlineInputBorder(),
-                    ),
-                    readOnly: true,
-                    enabled: true,
-                    initialValue: _selectedAddress!.name,
-                  ),
-                ),
-              ],
-            ),
-            if (_selectedAddress.runtimeType == MapAddress)
-              ToggleFormField(
-                title: const Text.rich(
-                  TextSpan(children: [
-                    TextSpan(text: '指定範圍'),
-                    TextSpan(
-                      text: '\n用戶要在你選的地點800米範圍內才可申請',
-                      style: TextStyle(color: AppColor.hint, fontSize: 11),
-                    ),
-                  ]),
-                ),
-                initialValue: _radius != 0,
-                onChanged: (value) {
-                  _radius = value! ? 800 : 0;
-                },
-              ),
-          ],
-        ),
-        spacing: 0.0,
-      );
-    } else {
-      return TitledTextFormField.nopad(
-        title: const Text('任務起點'),
-        field: OutlinedButton(
-          style: const ButtonStyle(
-            side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
-          ),
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) {
-                  return MapAddressSelectScreen(
-                    order: _getOrder(),
-                    onClosed: (order) {
-                      setState(() {
-                        _selectedAddress = order.address;
-                      });
-                    },
-                  );
-                },
-              ),
-            );
-          },
-          child: const Text('選擇地點'),
-        ),
-        spacing: 0.0,
-      );
-    }
   }
 
   @override
@@ -251,7 +164,6 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
               const SizedBox(
                 height: 5,
               ),
-              // _selectLocationWidgets(),
               AddressSelectionButton(
                 order: _getOrder(),
                 onChanged: (order) {
@@ -263,7 +175,6 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () {
-                    print(_getOrder());
                     if (!_formKey.currentState!.validate()) return;
 
                     Api()
@@ -277,6 +188,13 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                       if (res.success) {
                         Navigator.of(context)
                             .popUntil((route) => route.isFirst);
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const CreatedDealScreen(
+                              tabindex: 0,
+                            ),
+                          ),
+                        );
                       } else {
                         toast.warn(res.message);
                       }

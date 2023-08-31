@@ -50,11 +50,12 @@ class CategorySelectionDisplay extends StatelessWidget {
                 backgroundColor: Colors.transparent,
                 shadowColor: Colors.transparent.withOpacity(0.1),
                 shape: const CircleBorder(),
+                splashFactory: NoSplash.splashFactory,
               ),
               child: const Icon(
                 Icons.close,
                 color: Colors.grey,
-                size: 16.0,
+                size: 14.0,
               ),
             ),
           ),

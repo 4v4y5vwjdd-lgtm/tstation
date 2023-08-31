@@ -21,17 +21,15 @@ class SortingToggleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         for (var option in values.keys)
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(6.0),
-              child: SortingOptionButton(
-                text: option.text(),
-                value: values[option]!,
-                onPressed: (ordering) => onChanged?.call(option, ordering),
-              ),
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.2,
+            child: SortingOptionButton(
+              text: option.text(),
+              value: values[option]!,
+              onPressed: (ordering) => onChanged?.call(option, ordering),
             ),
           ),
       ],

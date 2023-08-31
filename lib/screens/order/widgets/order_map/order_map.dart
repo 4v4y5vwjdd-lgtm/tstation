@@ -23,7 +23,7 @@ class OrderMap extends StatefulWidget {
     this.searchBox,
   });
 
-  final void Function(Address address)? onAddressChanged;
+  final void Function(MapAddress address)? onAddressChanged;
 
   final PlaceSearchBox? searchBox;
 

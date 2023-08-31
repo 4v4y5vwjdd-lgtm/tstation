@@ -48,18 +48,17 @@ class _PresetProvinceDropdownState extends State<PresetProvinceDropdown> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Api().get(path: '/api/location/provinces').then((res) {
+      Api().get(
+          path: '/api/location/regions',
+          queries: {'province_id': '1'}).then((res) {
         if (!res.success || res.data == null) {
           return;
         }
 
         try {
           setState(() {
-            _regions = ((res.data!['province'] as List)
-                    .where((e) => e['name']['en'] == 'Hong Kong')
-                    .toList()
-                    .firstOrNull?['regions'] as List)
-                .cast<Map<String, dynamic>>();
+            _regions =
+                (res.data!['regions'] as List).cast<Map<String, dynamic>>();
           });
         } on (NoSuchMethodError, TypeError) {
           _logger.e('Province query result dose not contains Hong Kong.');

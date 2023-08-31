@@ -1,18 +1,14 @@
-import 'package:deal/styles/scroll_behavior.dart';
 import 'package:flutter/material.dart';
 
-import 'package:get_it/get_it.dart';
-
-import 'package:deal/models/order.dart';
-import 'package:deal/screens/home/widgets/list_item5.dart';
-
-import '../../../models/user.dart';
+import '../../../utils/toast.dart' as toast;
 import '../../config/definition.dart';
+import '../../models/order.dart';
+import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../widgets/icon_text_button.dart';
-import '../../../utils/toast.dart' as toast;
+import '../order/view_order_screen.dart';
 
-GetIt _getIt = GetIt.instance;
+import 'widgets/deal_item.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -22,7 +18,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final User _user = _getIt.get<User>();
   final List<Order> _deals = [];
   bool _isLoading = true; // Init & refresh loading
 
@@ -47,7 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_isFetching) return;
     _isFetching = true;
     try {
-      List<Order> record = await Order.getDealHistory(all: true, page: _page);
+      List<Order> record = await Order.search();
 
       if (record.isNotEmpty) {
         setState(() {
@@ -71,10 +66,11 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await _user.fetchUserData();
       await _fetchHistory();
       _isLoading = false;
-      setState(() {});
+      if (mounted) {
+        setState(() {});
+      }
     });
 
     // Controller for fetching on scroll
@@ -311,33 +307,40 @@ class _HomeScreenState extends State<HomeScreen> {
                       itemCount: _deals.length + 1,
                       itemBuilder: (context, index) {
                         if (index < _deals.length) {
-                          List<String> catname = [];
-                          for (var i = 0;
-                              i < _deals[index].categories.length;
-                              i++) {
-                            catname.add(_deals[index]
-                                .categories[i]
-                                .name
-                                .zhCn
-                                .toString());
-                          }
-                          return ListItem5(order: _deals[index]);
+                          return DealItem(
+                            order: _deals[index],
+                            isLast: index == _deals.length - 1,
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => ViewOrderScreen(
+                                    order: _deals[index],
+                                    floatingButtonLabel: '提出申請',
+                                  ),
+                                ),
+                              );
+                            },
+                          );
                         } else {
                           return Center(
-                            child: Padding(
-                              padding: _hasMore
-                                  ? const EdgeInsets.all(32.0)
-                                  : EdgeInsets.zero,
-                              child: _hasMore
-                                  ? const CircularProgressIndicator()
-                                  : null,
-                            ),
+                            child: _hasMore
+                                ? const Padding(
+                                    padding: EdgeInsets.all(8.0),
+                                    child: Center(
+                                      child: CircularProgressIndicator(),
+                                    ),
+                                  )
+                                : Container(),
                           );
                         }
                       },
                     )
-                  : const Center(
-                      child: CircularProgressIndicator(),
+                  : Padding(
+                      padding: EdgeInsets.only(
+                          top: MediaQuery.of(context).size.width * 0.45),
+                      child: const Center(
+                        child: CircularProgressIndicator(),
+                      ),
                     ),
             ],
           ),

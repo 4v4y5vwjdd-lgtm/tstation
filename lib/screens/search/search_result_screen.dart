@@ -4,18 +4,18 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
-import 'package:deal/enums/sorting_order.dart';
-import 'package:deal/services/location.dart';
-
 import '../../config/definition.dart';
+import '../../enums/sorting_order.dart';
 import '../../models/optional.dart';
 import '../../models/order.dart';
 import '../../models/search_query.dart';
 import '../../services/api.dart';
+import '../../services/location.dart';
 import '../../utils/toast.dart' as toast;
+import '../home/widgets/deal_item.dart';
+import '../order/view_order_screen.dart';
 
 import 'enums/sporting_option.dart';
-import 'widgets/search_result_tile.dart';
 import 'widgets/sorting_button_group.dart';
 
 class SearchResultScreen extends StatefulWidget {
@@ -34,6 +34,8 @@ class SearchResultScreen extends StatefulWidget {
 }
 
 class _SearchResultScreenState extends State<SearchResultScreen> {
+  final _scrollController = ScrollController();
+
   List<Order> _orders = [];
   late SearchQuery _query;
 
@@ -56,18 +58,15 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
         query = query.copyWith(position: Optional(await getCurrentPosition()));
       }
 
-      var res = await Api().get(path: '/api/order', queries: query.toQuery());
-
-      orders = [
-        for (var order in res.data!['deals']) Order.fromJson(order, null)
-      ];
+      orders =
+          await Order.search(query: query.toQuery()..addAll({'limit': '300'}));
     } catch (e, s) {
       GetIt.instance
           .get<Logger>()
           .e('Failed to search.', error: e, stackTrace: s);
       toast.warn('未能搜尋');
     } finally {
-      context.loaderOverlay.hide();
+      if (mounted) context.loaderOverlay.hide();
     }
     return orders;
   }
@@ -99,29 +98,33 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
             )
           : Column(
               children: [
+                const SizedBox(
+                  height: 10,
+                ),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6.0),
-                        child: OutlinedButton(
-                          style: const ButtonStyle(
-                            side: MaterialStatePropertyAll(
-                              BorderSide(
-                                color: AppColor.primary,
-                                width: 1.0,
-                                style: BorderStyle.solid,
-                              ),
+                    const SizedBox(
+                      width: 3,
+                    ),
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width * 0.2,
+                      child: OutlinedButton(
+                        style: const ButtonStyle(
+                          side: MaterialStatePropertyAll(
+                            BorderSide(
+                              color: AppColor.primary,
+                              width: 1.0,
+                              style: BorderStyle.solid,
                             ),
                           ),
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: Text('篩選 ${_filterCount()}'),
                         ),
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: Text('篩選 ${_filterCount()}'),
                       ),
                     ),
-                    Expanded(
-                      flex: 3,
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width * 0.65,
                       child: SortingToggleButton(
                         values: _query.sortingOptions!,
                         onChanged: (option, ordering) {
@@ -141,21 +144,35 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                         },
                       ),
                     ),
+                    const SizedBox(
+                      width: 3,
+                    ),
                   ],
                 ),
+                const Divider(
+                  thickness: 1.1,
+                ),
                 Expanded(
-                  // padding: const EdgeInsets.all(8.0),
                   child: Scrollbar(
+                    controller: _scrollController,
                     interactive: true,
                     child: ListView.builder(
+                      controller: _scrollController,
                       itemCount: _orders.length,
                       itemBuilder: (context, index) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            SearchResultTile(order: _orders[index]),
-                            const Divider(height: 4.0),
-                          ],
+                        return DealItem(
+                          order: _orders[index],
+                          isLast: index == _orders.length - 1,
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => ViewOrderScreen(
+                                  order: _orders[index],
+                                  floatingButtonLabel: '提出申請',
+                                ),
+                              ),
+                            );
+                          },
                         );
                       },
                     ),
