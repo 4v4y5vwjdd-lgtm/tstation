@@ -33,6 +33,7 @@ class AddressSelectionButton extends StatefulWidget {
 
 class _AddressSelectionButtonState extends State<AddressSelectionButton> {
   final TextEditingController _locationController = TextEditingController();
+  bool _showCityDropDown = false;
   Address? _selectedAddress;
 
   NewOrder _getOrder() {
@@ -53,7 +54,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Padding(
-          padding: EdgeInsets.all(8.0),
+          padding: EdgeInsets.symmetric(vertical: 8.0),
           child: Text('選擇任務地區或搜尋地點'),
         ),
         Row(
@@ -61,7 +62,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
           children: [
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton(
                   style: const ButtonStyle(
                     side: MaterialStatePropertyAll(
@@ -71,9 +72,29 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                     _selectedAddress = null;
                     _locationController.text = '任何地方';
                     widget.onChanged?.call(_getOrder());
+
+                    setState(() => _showCityDropDown = false);
                   },
                   child: const Text(
                     '任何地方',
+                    style: TextStyle(fontSize: 12.0),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(2.0),
+                child: OutlinedButton(
+                  style: const ButtonStyle(
+                    side: MaterialStatePropertyAll(
+                        BorderSide(color: AppColor.primary)),
+                  ),
+                  onPressed: () {
+                    setState(() => _showCityDropDown = true);
+                  },
+                  child: const Text(
+                    '分區',
                     style: TextStyle(fontSize: 12.0),
                   ),
                 ),
@@ -98,6 +119,8 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                                 _selectedAddress = order.address;
                                 _locationController.text = order.address!.name;
                                 widget.onChanged?.call(_getOrder());
+
+                                setState(() => _showCityDropDown = false);
                               });
                             },
                           );
@@ -133,31 +156,32 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
             // ),
           ],
         ),
-        // SizedBox(
-        //   height: 60.0,
-        //   child: PresetProvinceDropdown(
-        //     max: 1,
-        //     exitOnMax: true,
-        //     showCount: false,
-        //     forgetOnExit: true,
-        //     onChanged: (address) {
-        //       textSearch(address.first.name).then((addresses) {
-        //         if (addresses.isEmpty) {
-        //           toast.warn('Address not found.');
-        //           return;
-        //         }
+        if (_showCityDropDown)
+          SizedBox(
+            height: 60.0,
+            child: PresetProvinceDropdown(
+              max: 1,
+              exitOnMax: true,
+              showCount: false,
+              forgetOnExit: true,
+              onChanged: (address) {
+                textSearch(address.first.name).then((addresses) {
+                  if (addresses.isEmpty) {
+                    toast.warn('Address not found.');
+                    return;
+                  }
 
-        //         setState(() {
-        //           _selectedAddress = address.first;
-        //           _locationController.text = _selectedAddress!.name;
-        //           widget.onChanged?.call(_getOrder());
-        //         });
-        //       }).onError((error, stackTrace) {
-        //         toast.warn('Address not found.');
-        //       });
-        //     },
-        //   ),
-        // ),
+                  setState(() {
+                    _selectedAddress = address.first;
+                    _locationController.text = _selectedAddress!.name;
+                    widget.onChanged?.call(_getOrder());
+                  });
+                }).onError((error, stackTrace) {
+                  toast.warn('Address not found.');
+                });
+              },
+            ),
+          ),
         TitledTextFormField(
           title: const Text('已選地點'),
           field: TextFormField(

@@ -14,6 +14,7 @@ import '../../utils/toast.dart' as toast;
 import '../../utils/validation.dart';
 import '../../widgets/category/components/category_form_field.dart';
 import '../../widgets/category/components/category_option.dart';
+import '../user_profile/deal_record_screen/created_deal_screen.dart';
 
 import 'models/new_order.dart';
 import 'widgets/form_fields/photo_form_field.dart';
@@ -187,6 +188,13 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                       if (res.success) {
                         Navigator.of(context)
                             .popUntil((route) => route.isFirst);
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const CreatedDealScreen(
+                              tabindex: 0,
+                            ),
+                          ),
+                        );
                       } else {
                         toast.warn(res.message);
                       }

@@ -1,19 +1,14 @@
-import 'package:deal/screens/order/view_order_screen.dart';
-import 'package:deal/styles/scroll_behavior.dart';
 import 'package:flutter/material.dart';
 
-import 'package:get_it/get_it.dart';
-
-import 'package:deal/models/order.dart';
-import 'package:deal/screens/home/widgets/deal_item.dart';
-
-import '../../../models/user.dart';
+import '../../../utils/toast.dart' as toast;
 import '../../config/definition.dart';
+import '../../models/order.dart';
+import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../widgets/icon_text_button.dart';
-import '../../../utils/toast.dart' as toast;
+import '../order/view_order_screen.dart';
 
-GetIt _getIt = GetIt.instance;
+import 'widgets/deal_item.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -23,7 +18,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final User _user = _getIt.get<User>();
   final List<Order> _deals = [];
   bool _isLoading = true; // Init & refresh loading
 
@@ -48,7 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_isFetching) return;
     _isFetching = true;
     try {
-      List<Order> record = await Order.getDealHistory(all: true, page: _page);
+      List<Order> record = await Order.search();
 
       if (record.isNotEmpty) {
         setState(() {
@@ -72,7 +66,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await _user.fetchUserData();
       await _fetchHistory();
       _isLoading = false;
       if (mounted) {
@@ -82,7 +75,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
     // Controller for fetching on scroll
     _scrollController.addListener(() async {
-      if (_scrollController.position.maxScrollExtent == _scrollController.offset) {
+      if (_scrollController.position.maxScrollExtent ==
+          _scrollController.offset) {
         _fetchHistory();
       }
     });
@@ -192,7 +186,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             onPressed: () {},
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.white,
-                              fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
+                              fixedSize: Size(
+                                  MediaQuery.of(context).size.width * 0.3, 30),
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -214,7 +209,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             onPressed: () {},
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.white,
-                              fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
+                              fixedSize: Size(
+                                  MediaQuery.of(context).size.width * 0.3, 30),
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -234,7 +230,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             onPressed: () {},
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.white,
-                              fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
+                              fixedSize: Size(
+                                  MediaQuery.of(context).size.width * 0.3, 30),
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -270,7 +267,8 @@ class _HomeScreenState extends State<HomeScreen> {
                               Icons.watch_later_outlined,
                               color: Colors.yellow,
                             ),
-                            Text('最新', style: TextStyle(color: AppColor.primary)),
+                            Text('最新',
+                                style: TextStyle(color: AppColor.primary)),
                           ],
                         )
                       ],
@@ -337,8 +335,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         }
                       },
                     )
-                  : const Center(
-                      child: CircularProgressIndicator(),
+                  : Padding(
+                      padding: EdgeInsets.only(
+                          top: MediaQuery.of(context).size.width * 0.45),
+                      child: const Center(
+                        child: CircularProgressIndicator(),
+                      ),
                     ),
             ],
           ),

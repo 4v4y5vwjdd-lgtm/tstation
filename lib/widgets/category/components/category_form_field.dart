@@ -22,7 +22,7 @@ class CategoryFormField extends StatefulWidget {
   final double? boxWidth;
   final double? boxHeight;
   final void Function(List<CategoryOption> categories)? onChanged;
-  final List<MainCategory>? initialValues;
+  final List<Category>? initialValues;
   final int capacity;
   final String? Function(List<CategoryOption>? categories)? validator;
   final void Function(List<CategoryOption>?)? onSaved;
@@ -32,7 +32,7 @@ class CategoryFormField extends StatefulWidget {
 }
 
 class _CategoryFormFieldState extends State<CategoryFormField> {
-  late final Map<String, dynamic> categoris;
+  late final Map<String, dynamic> categories;
   List<CategorySelectionDisplay> _categoryBoxes = [];
 
   void _onSelectCategory(FormFieldState<List<CategoryOption>> state) {
@@ -43,7 +43,8 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
         onChanged: (selectedOptions) {
           setState(() {
             _categoryBoxes = selectedOptions
-                .map((e) => CategorySelectionDisplay(
+                .map(
+                  (e) => CategorySelectionDisplay(
                     width: widget.boxWidth,
                     height: widget.boxHeight,
                     option: e,
@@ -55,11 +56,14 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
                       });
                     },
                     child: Container(
-                        alignment: Alignment.center,
-                        padding: const EdgeInsets.symmetric(horizontal: 13.0),
-                        child: Text(
-                          e.name.get(SupportedLocale.zhHk),
-                        ))))
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 18.0),
+                      child: Text(
+                        e.name.get(SupportedLocale.zhHk),
+                      ),
+                    ),
+                  ),
+                )
                 .toList();
 
             state.didChange(_getCategories());
@@ -72,6 +76,37 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
 
   List<CategoryOption> _getCategories() {
     return _categoryBoxes.map((e) => e.option).toList();
+  }
+
+  @override
+  void initState() {
+    if (widget.initialValues != null) {
+      for (var category in widget.initialValues!) {
+        _categoryBoxes.add(
+          CategorySelectionDisplay(
+            width: widget.boxWidth,
+            height: widget.boxHeight,
+            onDeleted: (box) {
+              setState(() {
+                _categoryBoxes.remove(box);
+                widget.onChanged?.call(_getCategories());
+              });
+            },
+            option: category is MainCategory
+                ? CategoryOption.fromCategory(category)
+                : CategoryOption.fromSubcategory(category as SubCategory),
+            child: Container(
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 18.0),
+              child: Text(
+                category.name.get(SupportedLocale.zhHk),
+              ),
+            ),
+          ),
+        );
+      }
+    }
+    super.initState();
   }
 
   @override
@@ -104,8 +139,7 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
                           color: Colors.grey,
                           width: 1.0,
                         ),
-                        borderRadius:
-                            const BorderRadius.all(Radius.circular(8.0)),
+                        borderRadius: const BorderRadius.all(Radius.circular(8.0)),
                       ),
                       child: IconButton(
                         icon: const Icon(Icons.add, size: 14.0),
@@ -118,8 +152,7 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
             if (state.hasError)
               Text(
                 state.errorText!,
-                style:
-                    TextStyle(color: Colors.redAccent.shade700, fontSize: 13),
+                style: TextStyle(color: Colors.redAccent.shade700, fontSize: 13),
               )
           ],
         );

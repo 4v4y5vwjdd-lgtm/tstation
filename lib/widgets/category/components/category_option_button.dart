@@ -53,7 +53,7 @@ class _CategoryOptionButtonState extends State<CategoryOptionButton> {
                 ? MaterialStateProperty.all<Color>(_typeColor())
                 : null),
         onPressed: () {
-          if (widget.canSelect?.call(_isSelected) ?? true) {
+          if (widget.canSelect.call(_isSelected)) {
             setState(() {
               _isSelected = !_isSelected;
             });

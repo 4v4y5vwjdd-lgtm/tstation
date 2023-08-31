@@ -35,6 +35,7 @@ class _DealRecordState extends State<DealRecord> {
         height: 180,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),

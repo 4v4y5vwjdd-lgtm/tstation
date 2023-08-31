@@ -50,7 +50,7 @@ class _PresetProvinceDropdownState extends State<PresetProvinceDropdown> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Api().get(
           path: '/api/location/regions',
-          queries: {'country_id': '1'}).then((res) {
+          queries: {'province_id': '1'}).then((res) {
         if (!res.success || res.data == null) {
           return;
         }
