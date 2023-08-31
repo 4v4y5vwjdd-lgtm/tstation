@@ -8,8 +8,8 @@ import '../../config/definition.dart';
 import '../../enums/sorting_order.dart';
 import '../../models/optional.dart';
 import '../../models/order.dart';
+import '../../models/paginated_data.dart';
 import '../../models/search_query.dart';
-import '../../services/api.dart';
 import '../../services/location.dart';
 import '../../utils/toast.dart' as toast;
 import '../home/widgets/deal_item.dart';
@@ -36,7 +36,9 @@ class SearchResultScreen extends StatefulWidget {
 class _SearchResultScreenState extends State<SearchResultScreen> {
   final _scrollController = ScrollController();
 
+  int _page = 1;
   List<Order> _orders = [];
+  PaginatedData<List<Order>>? _response;
   late SearchQuery _query;
 
   int _filterCount() {
@@ -49,17 +51,19 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
     return count;
   }
 
-  Future<List<Order>> _search(SearchQuery query) async {
+  Future<PaginatedData<List<Order>>?> _search({int? page}) async {
     context.loaderOverlay.show();
-    List<Order> orders = [];
+    PaginatedData<List<Order>>? response;
 
     try {
-      if (query.sortingOptions![SortingOption.distance] != SortingOrder.none) {
-        query = query.copyWith(position: Optional(await getCurrentPosition()));
+      if (_query.sortingOptions![SortingOption.distance] != SortingOrder.none) {
+        _query =
+            _query.copyWith(position: Optional(await getCurrentPosition()));
       }
 
-      orders =
-          await Order.search(query: query.toQuery()..addAll({'limit': '300'}));
+      response = await Order.search(
+          query: _query.toQuery()
+            ..addAll({'limit': '5', 'page': (page ?? _page).toString()}));
     } catch (e, s) {
       GetIt.instance
           .get<Logger>()
@@ -68,13 +72,44 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
     } finally {
       if (mounted) context.loaderOverlay.hide();
     }
-    return orders;
+
+    return response;
+  }
+
+  Future<PaginatedData<List<Order>>?> _searchNextPage() {
+    _page++;
+    return _search();
+  }
+
+  Future<PaginatedData<List<Order>>?> _searchFirstPage() {
+    _page = 1;
+    return _search();
   }
 
   @override
   void initState() {
     _query = widget.query;
-    _search(_query).then((orders) => setState(() => _orders = orders));
+    _searchFirstPage().then((response) => setState(() {
+          _response = response;
+
+          if (_response != null) _orders = response!.data;
+        }));
+
+    _scrollController.addListener(() {
+      if (_response != null && !_response!.hasNextPage()) return;
+
+      if (_scrollController.position.maxScrollExtent ==
+          _scrollController.offset) {
+        _searchNextPage().then((response) {
+          if (!mounted) return;
+          setState(() {
+            _response = response;
+
+            if (_response != null) _orders.addAll(_response!.data);
+          });
+        });
+      }
+    });
     super.initState();
   }
 
@@ -129,17 +164,22 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                         values: _query.sortingOptions!,
                         onChanged: (option, ordering) {
                           widget.onQueryChanged?.call(option, ordering);
+                          for (SortingOption key
+                              in _query.sortingOptions!.keys) {
+                            _query.sortingOptions![key] =
+                                option == key ? ordering : SortingOrder.none;
+                          }
 
-                          setState(() {
-                            for (SortingOption key
-                                in _query.sortingOptions!.keys) {
-                              _query.sortingOptions![key] =
-                                  option == key ? ordering : SortingOrder.none;
-                            }
-                          });
+                          _searchFirstPage().then((response) {
+                            _response = response;
 
-                          _search(_query).then((orders) {
-                            setState(() => _orders = orders);
+                            if (!mounted) return;
+                            if (_response == null) return;
+                            setState(() {
+                              _scrollController.jumpTo(
+                                  _scrollController.position.maxScrollExtent);
+                              _orders = _response!.data;
+                            });
                           });
                         },
                       ),

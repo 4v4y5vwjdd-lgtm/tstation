@@ -177,6 +177,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                   onPressed: () {
                     if (!_formKey.currentState!.validate()) return;
 
+                    context.loaderOverlay.show();
                     Api()
                         .post(
                             path: '/api/order',

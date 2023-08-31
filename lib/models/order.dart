@@ -6,6 +6,7 @@ import '../services/api.dart';
 
 import 'category.dart';
 import 'order_address.dart';
+import 'paginated_data.dart';
 
 /// A dataclass representing table "deals"/deal JSON response.
 @immutable
@@ -92,11 +93,17 @@ class Order {
     );
   }
 
-  static Future<List<Order>> search({Map<String, String?>? query}) async {
+  static Future<PaginatedData<List<Order>>> search(
+      {Map<String, String?>? query}) async {
     var res = await Api().get(path: '/api/order', queries: query);
-    return [
-      for (var order in res.data!['deals']['data']) Order.fromJson(order, null)
-    ];
+
+    return PaginatedData.fromDealResponse(
+      res.data!['deals'],
+      [
+        for (var order in res.data!['deals']['data'])
+          Order.fromJson(order, null)
+      ],
+    );
   }
 
   static Future<Map<String, dynamic>> getStatusCount() async {

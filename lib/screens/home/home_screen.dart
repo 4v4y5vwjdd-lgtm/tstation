@@ -42,7 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_isFetching) return;
     _isFetching = true;
     try {
-      List<Order> record = await Order.search();
+      List<Order> record = [];
 
       if (record.isNotEmpty) {
         setState(() {
