@@ -13,6 +13,8 @@ class PlaceSearchBox extends StatelessWidget {
     this.maxListHeight,
     this.textEditingController,
     this.focusNode,
+    this.backgroundColor,
+    this.decoration,
     this.onSelected,
     this.onCleared,
   });
@@ -22,12 +24,13 @@ class PlaceSearchBox extends StatelessWidget {
 
   /// The max height of the autocomplete suggestion list.
   final double? maxListHeight;
-  final Function(MapAddress address)? onSelected;
-  final VoidCallback? onCleared;
-
   final TextEditingController? textEditingController;
   final FocusNode? focusNode;
+  final Color? backgroundColor;
+  final InputDecoration? decoration;
+  final Function(MapAddress address)? onSelected;
 
+  final VoidCallback? onCleared;
   String _getDisplayString(MapAddress address) {
     return '${address.name}, ${address.formattedAddress}';
   }
@@ -61,30 +64,32 @@ class PlaceSearchBox extends StatelessWidget {
           FocusNode focusNode,
           VoidCallback onFieldSubmitted,
         ) {
-          return SizedBox(
+          return Container(
+            color: backgroundColor ?? Colors.white,
             height: 35.0,
             child: TextFormField(
               controller: textEditingController,
               focusNode: focusNode,
-              decoration: InputDecoration(
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(
-                  vertical: 6.0,
-                  horizontal: 15.0,
-                ),
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(5.0)),
-                suffixIcon: IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () {
-                      textEditingController.clear();
-                      onCleared?.call();
-                    }),
-                hintText: '搜尋地點',
-                hintStyle: const TextStyle(
-                  fontSize: 15,
-                ),
-              ),
+              decoration: decoration ??
+                  InputDecoration(
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 6.0,
+                      horizontal: 15.0,
+                    ),
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(5.0)),
+                    suffixIcon: IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () {
+                          textEditingController.clear();
+                          onCleared?.call();
+                        }),
+                    hintText: '搜尋地點',
+                    hintStyle: const TextStyle(
+                      fontSize: 15,
+                    ),
+                  ),
               onFieldSubmitted: (String value) {
                 onFieldSubmitted();
               },
