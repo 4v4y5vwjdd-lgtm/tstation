@@ -26,7 +26,6 @@ class Order {
     required this.imageNames,
     required this.imageUrls,
     required this.createTime,
-    this.nextPageUrl,
   });
 
   final int id;
@@ -43,9 +42,8 @@ class Order {
   final List<String>? imageNames;
   final List<Uri?> imageUrls;
   final DateTime createTime;
-  final String? nextPageUrl;
 
-  static Order fromJson(Map<String, dynamic> json, String? nextPageUrl) {
+  static Order fromJson(Map<String, dynamic> json) {
     return Order(
       id: json['id'],
       ownerId: json['user']['id'],
@@ -89,7 +87,6 @@ class Order {
               .map((img) => Uri.tryParse(img['url']))
               .toList(),
       createTime: DateTime.parse(json['created_at']),
-      nextPageUrl: nextPageUrl,
     );
   }
 
@@ -99,10 +96,7 @@ class Order {
 
     return PaginatedData.fromDealResponse(
       res.data!['deals'],
-      [
-        for (var order in res.data!['deals']['data'])
-          Order.fromJson(order, null)
-      ],
+      [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
     );
   }
 

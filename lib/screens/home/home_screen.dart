@@ -49,9 +49,9 @@ class _HomeScreenState extends State<HomeScreen> {
           _deals.addAll(record);
           _isFetching = false;
           _page++;
-          if (record.first.nextPageUrl == null) {
-            _hasMore = false;
-          }
+          // if (record.first.nextPageUrl == null) {
+          //   _hasMore = false;
+          // }
         });
       } else {
         setState(() {

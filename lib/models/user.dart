@@ -1,11 +1,12 @@
-import 'package:deal/enums/order_status.dart';
-import 'package:deal/models/order.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
+import 'package:deal/enums/order_status.dart';
+import 'package:deal/models/order.dart';
+
+import '../../../utils/toast.dart' as toast;
 import '../services/api.dart';
 import '../services/local_storage.dart';
-import '../../../utils/toast.dart' as toast;
 
 import 'user_title.dart';
 
@@ -19,7 +20,8 @@ class User {
 
   /// Create user with the access token read from local storage/shared preference.
   static Future<User> fromLocal({required LocalStorage lstorage}) async {
-    return User(token: await lstorage.read(key: 'userToken'), lstorage: lstorage);
+    return User(
+        token: await lstorage.read(key: 'userToken'), lstorage: lstorage);
   }
 
   String? get token => _token;
@@ -71,7 +73,8 @@ class User {
       avatarFileName = userData['photo'];
       avatar = userData['photo_url'];
     } catch (e, s) {
-      _logger.e('Unexpected error occurs during user data fetching', error: e, stackTrace: s);
+      _logger.e('Unexpected error occurs during user data fetching',
+          error: e, stackTrace: s);
     }
   }
 
@@ -90,7 +93,7 @@ class User {
     );
     if (res.success) {
       for (var order in res.data!['deals']['data']) {
-        deals.add(Order.fromJson(order, res.data!['deals']['next_page_url']));
+        deals.add(Order.fromJson(order));
       }
       return deals;
     } else {
