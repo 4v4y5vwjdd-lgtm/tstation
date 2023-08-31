@@ -49,8 +49,16 @@ class _UnderlineTextState extends State<UnderlineText> {
   void initState() {
     // Calculate height and width after the widget is fully rendered
     WidgetsBinding.instance.addPostFrameCallback((_) {
+<<<<<<< Updated upstream
       _getTextSize(_textKey);
       setState(() {});
+=======
+      if (mounted) {
+        setState(() {
+          _getTextSize(_textKey);
+        });
+      }
+>>>>>>> Stashed changes
     });
     super.initState();
   }

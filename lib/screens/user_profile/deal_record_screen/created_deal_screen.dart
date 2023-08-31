@@ -1,7 +1,3 @@
-// import 'package:flutter/gestures.dart';
-import 'package:deal/screens/order/view_order_screen.dart';
-import 'package:deal/screens/user_profile/info_edit/deal_edit_screen.dart';
-import 'package:deal/styles/text.dart';
 import 'package:flutter/material.dart';
 
 import 'package:expandable_page_view/expandable_page_view.dart';
@@ -11,9 +7,13 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:deal/config/definition.dart';
 import 'package:deal/enums/order_status.dart';
 import 'package:deal/models/user.dart';
+// import 'package:flutter/gestures.dart';
+import 'package:deal/screens/order/view_order_screen.dart';
+import 'package:deal/screens/user_profile/info_edit/deal_edit_screen.dart';
 import 'package:deal/screens/user_profile/widgets/deal_record.dart';
 import 'package:deal/screens/user_profile/widgets/no_record.dart';
 import 'package:deal/styles/scroll_behavior.dart';
+import 'package:deal/styles/text.dart';
 
 import '../../../models/order.dart';
 import '../../../utils/toast.dart' as toast;
@@ -28,7 +28,8 @@ class CreatedDealScreen extends StatefulWidget {
   State<CreatedDealScreen> createState() => _CreatedDealScreenState();
 }
 
-class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTickerProviderStateMixin {
+class _CreatedDealScreenState extends State<CreatedDealScreen>
+    with SingleTickerProviderStateMixin {
   late final TabController _tabController = TabController(
     length: 5,
     vsync: this,
@@ -52,7 +53,8 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
   int _page = 1; // API pagination
   bool _isLoading = true; // Init & refresh loading
   bool _isFetching = false; // Scroll fetching loading
-  final _scrollController = List<ScrollController>.filled(5, ScrollController());
+  final _scrollController =
+      List<ScrollController>.filled(5, ScrollController());
   late int _currentPage = widget.tabindex;
   late OrderStatus currentPageStatus = getStatusFromIndex(_currentPage);
 
@@ -75,7 +77,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
     _isFetching = true;
     try {
       List<Order> record = [];
-      record = await User.fetchUserDealHistory(status: status, page: _page);
+      record = await Order.search();
       if (record.isNotEmpty) {
         setState(() {
           _deals[status]!.addAll([...record]);
@@ -177,7 +179,8 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                       controller: _priceController,
                       onChanged: (value) {
                         setState(() {
-                          price = originalPrice + (double.tryParse(value) ?? 0.0);
+                          price =
+                              originalPrice + (double.tryParse(value) ?? 0.0);
                         });
                       },
                       keyboardType: TextInputType.number,
@@ -207,7 +210,8 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                   children: [
                     OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        minimumSize: Size(MediaQuery.of(context).size.width * 0.42, 35),
+                        minimumSize:
+                            Size(MediaQuery.of(context).size.width * 0.42, 35),
                         backgroundColor: Colors.transparent,
                         foregroundColor: AppColor.paragraph,
                       ),
@@ -228,7 +232,8 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                     ),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        minimumSize: Size(MediaQuery.of(context).size.width * 0.42, 35),
+                        minimumSize:
+                            Size(MediaQuery.of(context).size.width * 0.42, 35),
                         elevation: 0,
                         backgroundColor: AppColor.primary,
                       ),
@@ -430,42 +435,68 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                             ? RefreshIndicator(
                                 onRefresh: refresh,
                                 child: SizedBox(
-                                  height: MediaQuery.of(context).size.height * 0.9 - 40,
+                                  height:
+                                      MediaQuery.of(context).size.height * 0.9 -
+                                          40,
                                   width: MediaQuery.of(context).size.width,
                                   child: ListView.builder(
-                                    physics: const AlwaysScrollableScrollPhysics(),
+                                    physics:
+                                        const AlwaysScrollableScrollPhysics(),
                                     controller: _scrollController[0],
-                                    itemCount: _deals[OrderStatus.dealerPost]!.length + 1,
+                                    itemCount:
+                                        _deals[OrderStatus.dealerPost]!.length +
+                                            1,
                                     itemBuilder: (context, index) {
-                                      if (index < _deals[OrderStatus.dealerPost]!.length) {
+                                      if (index <
+                                          _deals[OrderStatus.dealerPost]!
+                                              .length) {
                                         return Column(
                                           children: [
                                             DealRecord(
-                                              deal: _deals[OrderStatus.dealerPost]![index],
+                                              deal: _deals[OrderStatus
+                                                  .dealerPost]![index],
                                               onTap: () {
                                                 Navigator.of(context).push(
-                                                  MaterialPageRoute(builder: (context) {
+                                                  MaterialPageRoute(
+                                                      builder: (context) {
                                                     return ViewOrderScreen(
-                                                      order: _deals[OrderStatus.dealerPost]![index],
-                                                      floatingButtonLabel: '確定刊登',
-                                                      floatingButtonAction: () async {
+                                                      order: _deals[OrderStatus
+                                                          .dealerPost]![index],
+                                                      floatingButtonLabel:
+                                                          '確定刊登',
+                                                      floatingButtonAction:
+                                                          () async {
                                                         Order.publishDeal(
-                                                            id: _deals[OrderStatus.dealerPost]![index].id);
-                                                        Navigator.of(context).pushReplacement(
+                                                            id: _deals[OrderStatus
+                                                                        .dealerPost]![
+                                                                    index]
+                                                                .id);
+                                                        Navigator.of(context)
+                                                            .pushReplacement(
                                                           MaterialPageRoute(
-                                                            builder: (context) => const CreatedDealScreen(tabindex: 1),
+                                                            builder: (context) =>
+                                                                const CreatedDealScreen(
+                                                                    tabindex:
+                                                                        1),
                                                           ),
                                                         );
                                                       },
-                                                      secondaryButton: TextButton(
-                                                        style: TextButton.styleFrom(
-                                                          splashFactory: NoSplash.splashFactory,
+                                                      secondaryButton:
+                                                          TextButton(
+                                                        style: TextButton
+                                                            .styleFrom(
+                                                          splashFactory: NoSplash
+                                                              .splashFactory,
                                                         ),
                                                         onPressed: () {
-                                                          Navigator.of(context).push(
+                                                          Navigator.of(context)
+                                                              .push(
                                                             MaterialPageRoute(
-                                                              builder: (context) => DealEditScreen(
-                                                                order: _deals[OrderStatus.dealerPost]![index],
+                                                              builder: (context) =>
+                                                                  DealEditScreen(
+                                                                order: _deals[
+                                                                    OrderStatus
+                                                                        .dealerPost]![index],
                                                               ),
                                                             ),
                                                           );
@@ -473,10 +504,12 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                         child: UnderlineText(
                                                           text: '更改資料',
                                                           style: TextStyle(
-                                                            color: AppColor.paragraph,
+                                                            color: AppColor
+                                                                .paragraph,
                                                             fontSize: 14,
                                                           ),
-                                                          color: AppColor.primary,
+                                                          color:
+                                                              AppColor.primary,
                                                         ),
                                                       ),
                                                     );
@@ -484,8 +517,15 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                 );
                                               },
                                             ),
-                                            index != _deals[OrderStatus.dealerPost]!.length - 1 ||
-                                                    _deals[OrderStatus.dealerPost]!.length < 4
+                                            index !=
+                                                        _deals[OrderStatus
+                                                                    .dealerPost]!
+                                                                .length -
+                                                            1 ||
+                                                    _deals[OrderStatus
+                                                                .dealerPost]!
+                                                            .length <
+                                                        4
                                                 ? const Divider(
                                                     thickness: 1.1,
                                                     height: 0,
@@ -495,11 +535,14 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                           ],
                                         );
                                       } else {
-                                        return _hasMore[OrderStatus.dealerPost] == true
+                                        return _hasMore[
+                                                    OrderStatus.dealerPost] ==
+                                                true
                                             ? const Padding(
                                                 padding: EdgeInsets.all(8.0),
                                                 child: Center(
-                                                  child: CircularProgressIndicator(),
+                                                  child:
+                                                      CircularProgressIndicator(),
                                                 ),
                                               )
                                             : Container();
@@ -515,52 +558,79 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                             ? RefreshIndicator(
                                 onRefresh: refresh,
                                 child: SizedBox(
-                                  height: MediaQuery.of(context).size.height * 0.9 - 40,
+                                  height:
+                                      MediaQuery.of(context).size.height * 0.9 -
+                                          40,
                                   width: MediaQuery.of(context).size.width,
                                   child: ListView.builder(
-                                    physics: const AlwaysScrollableScrollPhysics(),
+                                    physics:
+                                        const AlwaysScrollableScrollPhysics(),
                                     controller: _scrollController[1],
-                                    itemCount: _deals[OrderStatus.dealerApply]!.length + 1,
+                                    itemCount: _deals[OrderStatus.dealerApply]!
+                                            .length +
+                                        1,
                                     itemBuilder: (context, index) {
-                                      if (index < _deals[OrderStatus.dealerApply]!.length) {
+                                      if (index <
+                                          _deals[OrderStatus.dealerApply]!
+                                              .length) {
                                         return Column(
                                           children: [
                                             DealRecord(
-                                              deal: _deals[OrderStatus.dealerApply]![index],
+                                              deal: _deals[OrderStatus
+                                                  .dealerApply]![index],
                                               onTap: () {
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
                                                     builder: (context) {
                                                       return ViewOrderScreen(
-                                                        order: _deals[OrderStatus.dealerApply]![index],
-                                                        floatingButtonLabel: '任務費加碼',
-                                                        floatingButtonAction: () async {
+                                                        order: _deals[OrderStatus
+                                                                .dealerApply]![
+                                                            index],
+                                                        floatingButtonLabel:
+                                                            '任務費加碼',
+                                                        floatingButtonAction:
+                                                            () async {
                                                           /// Apply page bottom modal
                                                           showPriceUpdateModal(
-                                                            _deals[OrderStatus.dealerApply]![index].finalPrice,
+                                                            _deals[OrderStatus
+                                                                        .dealerApply]![
+                                                                    index]
+                                                                .price,
                                                           );
                                                         },
-                                                        secondaryButton: TextButton(
-                                                          style: TextButton.styleFrom(
-                                                            splashFactory: NoSplash.splashFactory,
+                                                        secondaryButton:
+                                                            TextButton(
+                                                          style: TextButton
+                                                              .styleFrom(
+                                                            splashFactory: NoSplash
+                                                                .splashFactory,
                                                           ),
                                                           onPressed: () {
                                                             Order.unpublishDeal(
-                                                                id: _deals[OrderStatus.dealerApply]![index].id);
-                                                            Navigator.of(context).pushReplacement(
+                                                                id: _deals[OrderStatus
+                                                                            .dealerApply]![
+                                                                        index]
+                                                                    .id);
+                                                            Navigator.of(
+                                                                    context)
+                                                                .pushReplacement(
                                                               MaterialPageRoute(
                                                                 builder: (context) =>
-                                                                    const CreatedDealScreen(tabindex: 0),
+                                                                    const CreatedDealScreen(
+                                                                        tabindex:
+                                                                            0),
                                                               ),
                                                             );
                                                           },
                                                           child: UnderlineText(
                                                             text: '取消刊登',
                                                             style: TextStyle(
-                                                              color: AppColor.paragraph,
+                                                              color: AppColor
+                                                                  .paragraph,
                                                               fontSize: 14,
                                                             ),
-                                                            color: AppColor.primary,
+                                                            color: AppColor
+                                                                .primary,
                                                           ),
                                                         ),
                                                       );
@@ -569,8 +639,15 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                 );
                                               },
                                             ),
-                                            index != _deals[OrderStatus.dealerApply]!.length - 1 ||
-                                                    _deals[OrderStatus.dealerApply]!.length < 4
+                                            index !=
+                                                        _deals[OrderStatus
+                                                                    .dealerApply]!
+                                                                .length -
+                                                            1 ||
+                                                    _deals[OrderStatus
+                                                                .dealerApply]!
+                                                            .length <
+                                                        4
                                                 ? const Divider(
                                                     thickness: 1.1,
                                                     height: 0,
@@ -580,11 +657,14 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                           ],
                                         );
                                       } else {
-                                        return _hasMore[OrderStatus.dealerApply] == true
+                                        return _hasMore[
+                                                    OrderStatus.dealerApply] ==
+                                                true
                                             ? const Padding(
                                                 padding: EdgeInsets.all(8.0),
                                                 child: Center(
-                                                  child: CircularProgressIndicator(),
+                                                  child:
+                                                      CircularProgressIndicator(),
                                                 ),
                                               )
                                             : Container();

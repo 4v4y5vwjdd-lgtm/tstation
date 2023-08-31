@@ -15,8 +15,8 @@ class Order {
     required this.ownerId,
     required this.ownerUsername,
     required this.title,
+    required this.priceHistory,
     required this.price,
-    required this.finalPrice,
     required this.categories,
     this.address,
     this.details,
@@ -32,8 +32,8 @@ class Order {
   final int ownerId;
   final String ownerUsername;
   final String title;
-  final List<dynamic> price;
-  final num finalPrice;
+  final double price;
+  final List<dynamic> priceHistory;
   final List<Category> categories;
   final OrderAddress? address;
   final String? details;
@@ -50,8 +50,8 @@ class Order {
       ownerId: json['user']['id'],
       ownerUsername: json['user']['username'],
       title: json['title'],
-      price: json['price_history'],
-      finalPrice: json['price_history'][0]['price'],
+      price: json['price'],
+      priceHistory: json['price_history'],
       categories: [
         ...[
           for (Map<String, dynamic> category in json['main_categories'])
@@ -68,15 +68,33 @@ class Order {
             )
         ]
       ],
-      address: json['address'] == null ? null : OrderAddress.fromJson(json['address']),
+      address: json['address'] == null
+          ? null
+          : OrderAddress.fromJson(json['address']),
       statusId: json['deal_status_id'],
       details: json['details'],
-      thumbUrl: json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
-      imageNames: json['images'] == null ? [] : (json['images'] as List).map((img) => img['name'].toString()).toList(),
-      imageUrls: json['images'] == null ? [] : (json['images'] as List).map((img) => Uri.tryParse(img['url'])).toList(),
+      thumbUrl:
+          json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
+      imageNames: json['images'] == null
+          ? []
+          : (json['images'] as List)
+              .map((img) => img['name'].toString())
+              .toList(),
+      imageUrls: json['images'] == null
+          ? []
+          : (json['images'] as List)
+              .map((img) => Uri.tryParse(img['url']))
+              .toList(),
       createTime: DateTime.parse(json['created_at']),
       nextPageUrl: nextPageUrl,
     );
+  }
+
+  static Future<List<Order>> search({Map<String, String?>? query}) async {
+    var res = await Api().get(path: '/api/order', queries: query);
+    return [
+      for (var order in res.data!['deals']['data']) Order.fromJson(order, null)
+    ];
   }
 
   static Future<Map<String, dynamic>> getStatusCount() async {
@@ -120,7 +138,7 @@ class Order {
 
   @override
   String toString() {
-    return '$runtimeType (id: $id, title: $title, price: $price, '
+    return '$runtimeType (id: $id, title: $title, price: $priceHistory, '
         'categories: ${categories.toString()}), '
         'thumbUrl: ${thumbUrl.toString()},  imageUrls: ${imageUrls.toString()}, '
         'details: $details, createTime: $createTime';

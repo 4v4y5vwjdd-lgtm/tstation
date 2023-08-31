@@ -161,14 +161,18 @@ class _DealRecordState extends State<DealRecord> {
                                 child: Column(
                                   children: [
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
                                         // No circle dot icon in flutter default library
-                                        widget.deal.address?.radius != 0 && widget.deal.address != null
+                                        widget.deal.address?.radius != 0 &&
+                                                widget.deal.address != null
                                             ? Padding(
-                                                padding: const EdgeInsets.only(top: 3.0),
+                                                padding: const EdgeInsets.only(
+                                                    top: 3.0),
                                                 child: ColorFiltered(
-                                                  colorFilter: const ColorFilter.mode(
+                                                  colorFilter:
+                                                      const ColorFilter.mode(
                                                     AppColor.secondary,
                                                     BlendMode.srcIn,
                                                   ),
@@ -179,7 +183,8 @@ class _DealRecordState extends State<DealRecord> {
                                                 ),
                                               )
                                             : const Padding(
-                                                padding: EdgeInsets.only(top: 3.5),
+                                                padding:
+                                                    EdgeInsets.only(top: 3.5),
                                                 child: Icon(
                                                   Icons.location_pin,
                                                   color: AppColor.secondary,
@@ -191,7 +196,8 @@ class _DealRecordState extends State<DealRecord> {
                                         ),
                                         Expanded(
                                           child: Text(
-                                            widget.deal.address?.fullAddress.get(
+                                            widget.deal.address?.fullAddress
+                                                    .get(
                                                   SupportedLocale.zhHk,
                                                 ) ??
                                                 '任何位置',
@@ -213,7 +219,7 @@ class _DealRecordState extends State<DealRecord> {
                               Column(
                                 children: [
                                   Text(
-                                    priceEstimate(widget.deal.finalPrice),
+                                    priceEstimate(widget.deal.price),
                                     style: TextStyle(
                                       fontSize: 15,
                                       color: AppColor.paragraph,

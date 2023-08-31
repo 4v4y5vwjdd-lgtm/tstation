@@ -34,6 +34,8 @@ class SearchResultScreen extends StatefulWidget {
 }
 
 class _SearchResultScreenState extends State<SearchResultScreen> {
+  final _scrollController = ScrollController();
+
   List<Order> _orders = [];
   late SearchQuery _query;
 
@@ -56,20 +58,15 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
         query = query.copyWith(position: Optional(await getCurrentPosition()));
       }
 
-      var res = await Api().get(path: '/api/order', queries: query.toQuery());
-
-      orders = [
-        for (var order in res.data!['deals']) Order.fromJson(order, null)
-      ];
+      orders =
+          await Order.search(query: query.toQuery()..addAll({'limit': '300'}));
     } catch (e, s) {
       GetIt.instance
           .get<Logger>()
           .e('Failed to search.', error: e, stackTrace: s);
       toast.warn('未能搜尋');
     } finally {
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
+      if (mounted) context.loaderOverlay.hide();
     }
     return orders;
   }
@@ -157,8 +154,10 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                 ),
                 Expanded(
                   child: Scrollbar(
+                    controller: _scrollController,
                     interactive: true,
                     child: ListView.builder(
+                      controller: _scrollController,
                       itemCount: _orders.length,
                       itemBuilder: (context, index) {
                         return DealItem(

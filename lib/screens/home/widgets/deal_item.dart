@@ -1,22 +1,14 @@
 import 'package:flutter/material.dart';
 
-import 'package:get_it/get_it.dart';
 import 'package:get_time_ago/get_time_ago.dart';
 
-import 'package:deal/config/definition.dart';
-import 'package:deal/enums/supported_locale.dart';
-import 'package:deal/styles/text.dart';
-import 'package:deal/utils/price_estimate.dart';
-
+import '../../../config/definition.dart';
+import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
-import '../../../models/user.dart';
+import '../../../styles/text.dart';
+import '../../../utils/price_estimate.dart';
 
-GetIt _getIt = GetIt.instance;
-
-class DealItem extends StatefulWidget {
-  final Order order;
-  final bool isLast;
-  final Function()? onTap;
+class DealItem extends StatelessWidget {
   const DealItem({
     super.key,
     required this.order,
@@ -24,17 +16,14 @@ class DealItem extends StatefulWidget {
     this.onTap,
   });
 
-  @override
-  State<DealItem> createState() => _ListItemState();
-}
-
-class _ListItemState extends State<DealItem> {
-  User user = _getIt.get<User>();
+  final Order order;
+  final bool isLast;
+  final void Function()? onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: widget.onTap,
+      onTap: onTap,
       child: Container(
         // Render for GestureDetector
         color: Colors.transparent,
@@ -51,7 +40,7 @@ class _ListItemState extends State<DealItem> {
                         child: Row(
                           children: [
                             Text(
-                              GetTimeAgo.parse(widget.order.createTime),
+                              GetTimeAgo.parse(order.createTime),
                               style: const TextStyle(
                                 fontSize: 10,
                               ),
@@ -74,7 +63,7 @@ class _ListItemState extends State<DealItem> {
                       child: SizedBox(
                         width: MediaQuery.of(context).size.width * 0.9,
                         child: Text(
-                          widget.order.title,
+                          order.title,
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 20,
@@ -108,7 +97,7 @@ class _ListItemState extends State<DealItem> {
                                 decoration: BoxDecoration(
                                   image: DecorationImage(
                                     image: NetworkImage(
-                                      widget.order.thumbUrl.toString(),
+                                      order.thumbUrl.toString(),
                                     ),
                                     fit: BoxFit.cover,
                                   ),
@@ -134,7 +123,8 @@ class _ListItemState extends State<DealItem> {
                                 width: MediaQuery.of(context).size.width * 0.62,
                                 child: Wrap(
                                   runSpacing: 8,
-                                  children: List.generate(widget.order.categories.length, (index) {
+                                  children: List.generate(
+                                      order.categories.length, (index) {
                                     return Container(
                                       decoration: BoxDecoration(
                                         color: AppColor.secondary,
@@ -146,7 +136,8 @@ class _ListItemState extends State<DealItem> {
                                       ),
                                       margin: const EdgeInsets.only(right: 8),
                                       child: Text(
-                                        widget.order.categories[index].name.get(SupportedLocale.zhHk),
+                                        order.categories[index].name
+                                            .get(SupportedLocale.zhHk),
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 12,
@@ -191,7 +182,7 @@ class _ListItemState extends State<DealItem> {
                                     size: 20,
                                   ),
                                   Text(
-                                    widget.order.ownerUsername,
+                                    order.ownerUsername,
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: AppColor.paragraph,
@@ -212,7 +203,8 @@ class _ListItemState extends State<DealItem> {
                             SizedBox(
                               width: MediaQuery.of(context).size.width * 0.6,
                               child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   // Location
                                   Column(
@@ -220,9 +212,11 @@ class _ListItemState extends State<DealItem> {
                                       Row(
                                         children: [
                                           // No circle dot icon in flutter default library
-                                          if (widget.order.address?.radius != 0 && widget.order.address != null) ...[
+                                          if (order.address?.radius != 0 &&
+                                              order.address != null) ...[
                                             ColorFiltered(
-                                              colorFilter: const ColorFilter.mode(
+                                              colorFilter:
+                                                  const ColorFilter.mode(
                                                 AppColor.secondary,
                                                 BlendMode.srcIn,
                                               ),
@@ -243,13 +237,19 @@ class _ListItemState extends State<DealItem> {
                                             width: 2,
                                           ),
                                           Padding(
-                                            padding: const EdgeInsets.only(bottom: 2),
+                                            padding: const EdgeInsets.only(
+                                                bottom: 2),
                                             child: SizedBox(
-                                              width: MediaQuery.of(context).size.width * 0.25,
+                                              width: MediaQuery.of(context)
+                                                      .size
+                                                      .width *
+                                                  0.25,
                                               child: Text(
-                                                widget.order.address == null
+                                                order.address == null
                                                     ? '任何位置'
-                                                    : widget.order.address!.fullAddress.get(SupportedLocale.zhHk),
+                                                    : order.address!.fullAddress
+                                                        .get(SupportedLocale
+                                                            .zhHk),
                                                 overflow: TextOverflow.ellipsis,
                                                 style: const TextStyle(
                                                   fontSize: 12,
@@ -264,7 +264,7 @@ class _ListItemState extends State<DealItem> {
                                   ),
                                   // Price
                                   UnderlineText(
-                                    text: priceEstimate(widget.order.finalPrice),
+                                    text: priceEstimate(order.price),
                                     style: const TextStyle(
                                       fontSize: 23,
                                       color: AppColor.primary,
@@ -285,7 +285,7 @@ class _ListItemState extends State<DealItem> {
             const SizedBox(
               height: 20,
             ),
-            if (!widget.isLast) ...[
+            if (!isLast) ...[
               const Divider(
                 thickness: 1.1,
               ),
