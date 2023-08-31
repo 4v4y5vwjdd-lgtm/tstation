@@ -47,23 +47,23 @@ class _HomeScreenState extends State<HomeScreen> {
     try {} catch (e) {
       toast.warn('無法取得記錄');
     }
-    var res = await Api().get(path: '/api/order', queries: {'page': _page.toString()});
+    // var res = await Api().get(path: '/api/order', queries: {'page': _page.toString()});
 
-    List<Order> record = [for (var order in res.data!['deals']['data']) Order.fromJson(order, null)];
-    if (record.isNotEmpty) {
-      setState(() {
-        _deals.addAll(record);
-        _isFetching = false;
-        _page++;
-        if (record.first.nextPageUrl == null) {
-          _hasMore = false;
-        }
-      });
-    } else {
-      setState(() {
-        _hasMore = false;
-      });
-    }
+    // List<Order> record = [for (var order in res.data!['deals']['data']) Order.fromJson(order, null)];
+    // if (record.isNotEmpty) {
+    //   setState(() {
+    //     _deals.addAll(record);
+    //     _isFetching = false;
+    //     _page++;
+    //     if (record.first.nextPageUrl == null) {
+    //       _hasMore = false;
+    //     }
+    //   });
+    // } else {
+    //   setState(() {
+    //     _hasMore = false;
+    //   });
+    // }
   }
 
   @override

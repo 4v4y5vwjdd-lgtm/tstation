@@ -211,7 +211,7 @@ class _DealRecordState extends State<DealRecord> {
                             Column(
                               children: [
                                 Text(
-                                  priceEstimate(widget.deal.finalPrice),
+                                  priceEstimate(widget.deal.price),
                                   style: TextStyle(
                                     fontSize: 15,
                                     color: AppColor.paragraph,

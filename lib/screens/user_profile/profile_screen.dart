@@ -55,8 +55,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await _user.fetchUserData();
-      _counts = await Order.getStatusCount();
+      if (_user.isLoggedIn) {
+        await _user.fetchUserData();
+        _counts = await Order.getStatusCount();
+      }
       if (mounted) {
         setState(() {});
       }

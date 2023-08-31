@@ -1,6 +1,7 @@
 // import 'package:flutter/gestures.dart';
 // ignore_for_file: dead_code
 
+import 'package:deal/models/paginated_data.dart';
 import 'package:deal/screens/order/order_screen.dart';
 import 'package:deal/screens/order/view_order_screen.dart';
 import 'package:deal/screens/user_profile/deal_record_screen/accept_application_screen.dart';
@@ -15,13 +16,9 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:deal/config/definition.dart';
 import 'package:deal/enums/order_status.dart';
 import 'package:deal/models/user.dart';
-// import 'package:flutter/gestures.dart';
-import 'package:deal/screens/order/view_order_screen.dart';
-import 'package:deal/screens/user_profile/info_edit/deal_edit_screen.dart';
 import 'package:deal/screens/user_profile/widgets/deal_record.dart';
 import 'package:deal/screens/user_profile/widgets/no_record.dart';
 import 'package:deal/styles/scroll_behavior.dart';
-import 'package:deal/styles/text.dart';
 
 import '../../../models/order.dart';
 import '../../../utils/toast.dart' as toast;
@@ -85,24 +82,23 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
   Future<void> _fetchHistory(OrderStatus status) async {
     if (_isFetching) return;
     _isFetching = true;
-    try {
-      List<Order> record = [];
-
-      if (record.isNotEmpty) {
-        setState(() {
-          _deals[status]!.addAll([...record]);
-          _isFetching = false;
-          _page++;
-          if (record.first.nextPageUrl == null) {
-            _hasMore[status] = false;
-          }
-        });
-      } else {
-        setState(() {
+    PaginatedData<List<Order>>? record = await User.fetchUserDealHistory(status: status, page: _page);
+    if (record!.data.isNotEmpty) {
+      setState(() {
+        _deals[status]!.addAll([...record.data]);
+        _isFetching = false;
+        _page++;
+        if (!record.hasNextPage()) {
           _hasMore[status] = false;
-        });
-      }
-    } catch (e) {
+        }
+      });
+    } else {
+      setState(() {
+        _hasMore[status] = false;
+      });
+    }
+    try {} catch (e) {
+      print(e.toString());
       toast.warn('無法取得記錄');
     }
   }
@@ -675,7 +671,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                             : () {
                                                                 /// Apply page bottom modal
                                                                 showPriceUpdateModal(
-                                                                  order.finalPrice,
+                                                                  order.price,
                                                                 );
                                                               },
                                                         floatingLabelColor: applied ? AppColor.paragraph : Colors.white,

@@ -1,5 +1,3 @@
-import '../services/api.dart';
-
 class PaginatedData<T> {
   final T data;
   final Uri firstPageUrl;
@@ -25,8 +23,7 @@ class PaginatedData<T> {
     required this.lastPage,
   });
 
-  static PaginatedData<T> fromDealResponse<T>(
-      Map<String, dynamic> pagination, T data) {
+  static PaginatedData<T> fromDealResponse<T>(Map<String, dynamic> pagination, T data) {
     return PaginatedData(
         data: data,
         firstPageUrl: Uri.parse(pagination['first_page_url']),

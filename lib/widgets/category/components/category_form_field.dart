@@ -1,4 +1,3 @@
-import 'package:deal/config/definition.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../enums/supported_locale.dart';
