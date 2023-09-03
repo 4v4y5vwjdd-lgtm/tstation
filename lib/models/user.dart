@@ -1,6 +1,10 @@
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
+import 'package:deal/enums/order_status.dart';
+import 'package:deal/models/order.dart';
+
+import '../../../utils/toast.dart' as toast;
 import '../services/api.dart';
 import '../services/local_storage.dart';
 
@@ -31,7 +35,7 @@ class User {
   String? email;
   String? description;
   String avatar = '';
-  String? avatarFileName;
+  String avatarFileName = '';
 
   String? _token;
   late bool _loggedIn;
@@ -52,7 +56,10 @@ class User {
 
   Future<void> fetchUserData() async {
     try {
-      var res = await Api().get(path: '/api/user');
+      var res = await Api().get(
+        path: '/api/user',
+        headers: Api().defaultHeaders,
+      );
       if (res.details.status == 401) return; // unauthenticated
 
       Map<String, dynamic> userData = res.data!['user'];
@@ -68,6 +75,30 @@ class User {
     } catch (e, s) {
       _logger.e('Unexpected error occurs during user data fetching',
           error: e, stackTrace: s);
+    }
+  }
+
+  static Future<List<Order>> fetchUserDealHistory({
+    required OrderStatus status,
+    required int page,
+  }) async {
+    List<Order> deals = [];
+    var res = await Api().get(
+      path: '/api/user/orders',
+      queries: {
+        'status': status.id.toString(),
+        'page': page.toString(),
+      },
+      headers: Api().defaultHeaders,
+    );
+    if (res.success) {
+      for (var order in res.data!['deals']['data']) {
+        deals.add(Order.fromJson(order));
+      }
+      return deals;
+    } else {
+      toast.alert('無法取得記錄');
+      return [];
     }
   }
 

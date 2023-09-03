@@ -27,7 +27,7 @@ Future<void> main() async {
 
   _getIt.registerSingleton<Logger>(Logger(
     printer:
-        PrettyPrinter(methodCount: 3, errorMethodCount: 5, lineLength: 100),
+        PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
   ));
   _getIt.registerSingleton<Logger>(
     Logger(printer: PrettyPrinter(methodCount: 0, errorMethodCount: 0)),
