@@ -28,9 +28,7 @@ class _CategoryOptionButtonState extends State<CategoryOptionButton> {
   late bool _isSelected;
 
   Color _typeColor() {
-    return widget.option.type == CategoryType.mainCategory
-        ? AppColor.secondary
-        : AppColor.primary;
+    return widget.option.type == CategoryType.mainCategory ? AppColor.secondary : AppColor.primary;
   }
 
   @override
@@ -46,12 +44,9 @@ class _CategoryOptionButtonState extends State<CategoryOptionButton> {
       child: OutlinedButton(
         style: ButtonStyle(
             side: MaterialStateProperty.all(
-              BorderSide(
-                  color: _typeColor(), width: 1.0, style: BorderStyle.solid),
+              BorderSide(color: _typeColor(), width: 1.0, style: BorderStyle.solid),
             ),
-            backgroundColor: _isSelected
-                ? MaterialStateProperty.all<Color>(_typeColor())
-                : null),
+            backgroundColor: _isSelected ? MaterialStateProperty.all<Color>(_typeColor()) : null),
         onPressed: () {
           if (widget.canSelect.call(_isSelected)) {
             setState(() {
@@ -62,10 +57,7 @@ class _CategoryOptionButtonState extends State<CategoryOptionButton> {
         },
         child: Text(
           widget.option.name.get(SupportedLocale.zhHk),
-          style: TextStyle(
-              color: _isSelected && _typeColor() == AppColor.primary
-                  ? Colors.white
-                  : null),
+          style: TextStyle(color: _isSelected && _typeColor() == AppColor.primary ? Colors.white : null),
         ),
       ),
     );

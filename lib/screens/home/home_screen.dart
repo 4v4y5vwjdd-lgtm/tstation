@@ -1,11 +1,11 @@
+import 'package:deal/screens/order/view_order_screen.dart';
+import 'package:deal/services/api.dart';
+import 'package:deal/styles/scroll_behavior.dart';
 import 'package:flutter/material.dart';
-
-import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../utils/toast.dart' as toast;
 import '../../config/definition.dart';
 import '../../models/order.dart';
-import '../../models/paginated_data.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../widgets/icon_text_button.dart';
@@ -21,57 +21,65 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  final List<Order> _deals = [];
   bool _isLoading = true; // Init & refresh loading
 
   final _scrollController = ScrollController();
-  int _page = 0;
+  int _page = 1;
+  bool _hasMore = true;
+  bool _isFetching = false; // Scroll fetching loading
 
-  List<Order> _orders = [];
-  PaginatedData<List<Order>>? _response;
+  Future<void> refresh() async {
+    setState(() {
+      _isLoading = true;
+      _isFetching = false;
+      _hasMore = true;
+      _page = 1;
+      _deals.clear();
+    });
+    await _fetchHistory();
+    _isLoading = false;
+  }
 
-  Future<PaginatedData<List<Order>>?> _searchNextPage() async {
-    _page++;
-    PaginatedData<List<Order>>? response;
-
-    try {
-      context.loaderOverlay.show();
-      response =
-          await Order.search(query: {'limit': '20', 'page': _page.toString()});
-    } catch (e, s) {
-      toast.warn('未能搜尋');
-    } finally {
-      if (mounted) context.loaderOverlay.hide();
+  Future<void> _fetchHistory() async {
+    if (_isFetching) return;
+    _isFetching = true;
+    try {} catch (e) {
+      toast.warn('無法取得記錄');
     }
-    return response;
+    // var res = await Api().get(path: '/api/order', queries: {'page': _page.toString()});
+
+    // List<Order> record = [for (var order in res.data!['deals']['data']) Order.fromJson(order, null)];
+    // if (record.isNotEmpty) {
+    //   setState(() {
+    //     _deals.addAll(record);
+    //     _isFetching = false;
+    //     _page++;
+    //     if (record.first.nextPageUrl == null) {
+    //       _hasMore = false;
+    //     }
+    //   });
+    // } else {
+    //   setState(() {
+    //     _hasMore = false;
+    //   });
+    // }
   }
 
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      _searchNextPage().then((response) => setState(() {
-            _response = response;
-
-            if (_response != null) _orders = response!.data;
-          }));
+      await _fetchHistory();
+      _isLoading = false;
+      if (mounted) {
+        setState(() {});
+      }
     });
 
     // Controller for fetching on scroll
-    _scrollController.addListener(() {
-      if (_response == null ||
-          (_response != null && !_response!.hasNextPage())) {
-        return;
-      }
-
-      if (_scrollController.position.maxScrollExtent ==
-          _scrollController.offset) {
-        _searchNextPage().then((response) {
-          if (!mounted) return;
-          setState(() {
-            _response = response;
-
-            if (_response != null) _orders.addAll(_response!.data);
-          });
-        });
+    _scrollController.addListener(() async {
+      if (_scrollController.position.maxScrollExtent == _scrollController.offset) {
+        await _fetchHistory();
       }
     });
     super.initState();
@@ -79,245 +87,260 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ScrollConfiguration(
-      behavior: DisableScrollGlow(),
-      child: SingleChildScrollView(
-        controller: _scrollController,
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 0, 0, 0),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Row(
+    return RefreshIndicator(
+      onRefresh: refresh,
+      child: ScrollConfiguration(
+        behavior: DisableScrollGlow(),
+        child: SingleChildScrollView(
+          controller: _scrollController,
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 0, 0, 0),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Row(
+                          children: [
+                            Column(
+                              children: [
+                                Text(
+                                  '附近',
+                                  style: TextStyle(color: AppColor.paragraph),
+                                ),
+                                Text(
+                                  'ORDER',
+                                  style: TextStyle(color: AppColor.paragraph),
+                                ),
+                              ],
+                            ),
+                            const Icon(
+                              Icons.arrow_forward_ios,
+                              color: Colors.yellow,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(0, 5, 0, 0),
+                      child: Column(
                         children: [
-                          Column(
-                            children: [
-                              Text(
-                                '附近',
-                                style: TextStyle(color: AppColor.paragraph),
-                              ),
-                              Text(
-                                'ORDER',
-                                style: TextStyle(color: AppColor.paragraph),
-                              ),
-                            ],
-                          ),
-                          const Icon(
-                            Icons.arrow_forward_ios,
-                            color: Colors.yellow,
+                          IntrinsicHeight(
+                            // VerticalDivider needs a IntrinsicHeight to properly display the divider bar
+                            // see: https://stackoverflow.com/a/49388387
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                IconTextButton(
+                                    onPress: () {
+                                      // print(_deals[0].address == null);
+                                    },
+                                    image: Image.asset(
+                                      'assets/images/btn/nearmap.png',
+                                    ),
+                                    text: const Text('地圖顯示')),
+                                const VerticalDivider(
+                                  thickness: 1.5,
+                                  color: AppColor.secondary,
+                                ),
+                                IconTextButton(
+                                    onPress: () {
+                                      // print(_deals[0].id);
+                                    },
+                                    image: Image.asset(
+                                      'assets/images/btn/nearinfo.png',
+                                    ),
+                                    text: const Text('資料顯示')),
+                              ],
+                            ),
                           ),
                         ],
                       ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(0, 5, 0, 0),
-                    child: Column(
-                      children: [
-                        IntrinsicHeight(
-                          // VerticalDivider needs a IntrinsicHeight to properly display the divider bar
-                          // see: https://stackoverflow.com/a/49388387
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              IconTextButton(
-                                  onPress: () {
-                                    // print(_deals[0].address == null);
-                                  },
-                                  image: Image.asset(
-                                    'assets/images/btn/nearmap.png',
-                                  ),
-                                  text: const Text('地圖顯示')),
-                              const VerticalDivider(
-                                thickness: 1.5,
-                                color: AppColor.secondary,
-                              ),
-                              IconTextButton(
-                                  onPress: () {
-                                    // print(_deals[0].id);
-                                  },
-                                  image: Image.asset(
-                                    'assets/images/btn/nearinfo.png',
-                                  ),
-                                  text: const Text('資料顯示')),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Container(
-              color: AppColor.primary,
-              child: Column(
-                children: [
-                  const Align(
-                    alignment: Alignment.centerLeft,
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(10, 5, 0, 0),
-                      child: WhiteText(
-                        '快速搜尋',
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 5.0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        ElevatedButton(
-                          onPressed: () {},
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            fixedSize: Size(
-                                MediaQuery.of(context).size.width * 0.3, 30),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                'assets/images/btn/search.png',
-                                height: 25,
-                              ),
-                              const Text(
-                                '搜尋',
-                                style: TextStyle(
-                                  color: AppColor.primary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        ElevatedButton(
-                          onPressed: () {},
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            fixedSize: Size(
-                                MediaQuery.of(context).size.width * 0.3, 30),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                'assets/images/btn/cat.png',
-                                height: 25,
-                              ),
-                              const Text(
-                                '類別',
-                                style: TextStyle(color: AppColor.primary),
-                              ),
-                            ],
-                          ),
-                        ),
-                        ElevatedButton(
-                          onPressed: () {},
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            fixedSize: Size(
-                                MediaQuery.of(context).size.width * 0.3, 30),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                'assets/images/btn/area.png',
-                                height: 25,
-                              ),
-                              const Text(
-                                '區域',
-                                style: TextStyle(color: AppColor.primary),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
                     ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 5),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(8, 0, 0, 0),
-                  child: Column(
+              const SizedBox(height: 10),
+              Container(
+                color: AppColor.primary,
+                child: Column(
+                  children: [
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(10, 5, 0, 0),
+                        child: WhiteText(
+                          '快速搜尋',
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 5.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          ElevatedButton(
+                            onPressed: () {},
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/images/btn/search.png',
+                                  height: 25,
+                                ),
+                                const Text(
+                                  '搜尋',
+                                  style: TextStyle(
+                                    color: AppColor.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          ElevatedButton(
+                            onPressed: () {},
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/images/btn/cat.png',
+                                  height: 25,
+                                ),
+                                const Text(
+                                  '類別',
+                                  style: TextStyle(color: AppColor.primary),
+                                ),
+                              ],
+                            ),
+                          ),
+                          ElevatedButton(
+                            onPressed: () {},
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/images/btn/area.png',
+                                  height: 25,
+                                ),
+                                const Text(
+                                  '區域',
+                                  style: TextStyle(color: AppColor.primary),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 5),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(8, 0, 0, 0),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.watch_later_outlined,
+                              color: Colors.yellow,
+                            ),
+                            Text('最新', style: TextStyle(color: AppColor.primary)),
+                          ],
+                        )
+                      ],
+                    ),
+                  ),
+                  Column(
                     children: [
                       Row(
                         children: [
-                          Icon(
-                            Icons.watch_later_outlined,
-                            color: Colors.yellow,
+                          TextButton(
+                            onPressed: () {},
+                            child: Row(
+                              children: [
+                                const GreyText('更多'),
+                                Icon(
+                                  Icons.arrow_forward_ios,
+                                  color: AppColor.paragraph,
+                                  size: 12,
+                                ),
+                              ],
+                            ),
                           ),
-                          Text('最新', style: TextStyle(color: AppColor.primary)),
                         ],
-                      )
+                      ),
                     ],
-                  ),
-                ),
-                Column(
-                  children: [
-                    Row(
-                      children: [
-                        TextButton(
-                          onPressed: () {},
-                          child: Row(
-                            children: [
-                              const GreyText('更多'),
-                              Icon(
-                                Icons.arrow_forward_ios,
-                                color: AppColor.paragraph,
-                                size: 12,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                )
-              ],
-            ),
-            const Divider(
-              thickness: 1.2,
-            ),
-            Scrollbar(
-              controller: _scrollController,
-              interactive: true,
-              child: ListView.builder(
-                controller: _scrollController,
-                shrinkWrap: true,
-                primary: false,
-                itemCount: _orders.length,
-                itemBuilder: (context, index) {
-                  return DealItem(
-                    order: _orders[index],
-                    isLast: index == _orders.length - 1,
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => ViewOrderScreen(
-                            order: _orders[index],
-                            floatingButtonLabel: '提出申請',
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                },
+                  )
+                ],
               ),
-            )
-          ],
+              const Divider(
+                thickness: 1.2,
+              ),
+              !_isLoading
+                  ? ListView.builder(
+                      shrinkWrap: true,
+                      primary: false,
+                      itemCount: _deals.length + 1,
+                      itemBuilder: (context, index) {
+                        if (index < _deals.length) {
+                          return DealItem(
+                            order: _deals[index],
+                            isLast: index == _deals.length - 1,
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => ViewOrderScreen(
+                                    order: _deals[index],
+                                    floatingButtonLabel: '提出申請',
+                                  ),
+                                ),
+                              );
+                            },
+                          );
+                        } else {
+                          return Center(
+                            child: _hasMore
+                                ? const Padding(
+                                    padding: EdgeInsets.all(8.0),
+                                    child: Center(
+                                      child: CircularProgressIndicator(),
+                                    ),
+                                  )
+                                : Container(),
+                          );
+                        }
+                      },
+                    )
+                  : Padding(
+                      padding: EdgeInsets.only(top: MediaQuery.of(context).size.width * 0.45),
+                      child: const Center(
+                        child: CircularProgressIndicator(),
+                      ),
+                    ),
+            ],
+          ),
         ),
       ),
     );

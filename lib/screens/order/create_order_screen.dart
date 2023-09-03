@@ -66,8 +66,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: const Text('建立任務',
-            style: TextStyle(fontSize: 18.0, color: Colors.white)),
+        title: const Text('建立任務', style: TextStyle(fontSize: 18.0, color: Colors.white)),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 18.0),
@@ -179,16 +178,12 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
 
                     context.loaderOverlay.show();
                     Api()
-                        .post(
-                            path: '/api/order',
-                            payload: _getOrder().toJson()
-                              ..removeWhere((k, v) => v == null))
+                        .post(path: '/api/order', payload: _getOrder().toJson()..removeWhere((k, v) => v == null))
                         .then((res) {
                       context.loaderOverlay.hide();
 
                       if (res.success) {
-                        Navigator.of(context)
-                            .popUntil((route) => route.isFirst);
+                        Navigator.of(context).popUntil((route) => route.isFirst);
                         Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (context) => const CreatedDealScreen(

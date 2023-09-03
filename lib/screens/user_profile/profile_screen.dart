@@ -15,7 +15,7 @@ import 'package:deal/screens/user_profile/deal_record_screen/created_deal_screen
 import '../../../models/user.dart';
 import '../../config/definition.dart';
 import '../../widgets/icon_text_button.dart';
-import '../order/create_order_screen.dart';
+import '../order/order_screen.dart';
 
 import 'info_edit/info_edit_screen.dart';
 
@@ -55,8 +55,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await _user.fetchUserData();
-      _counts = await Order.getStatusCount();
+      if (_user.isLoggedIn) {
+        await _user.fetchUserData();
+        _counts = await Order.getStatusCount();
+      }
       if (mounted) {
         setState(() {});
       }
@@ -214,7 +216,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         Navigator.of(context)
                             .push(
                           MaterialPageRoute(
-                            builder: (context) => const CreateOrderScreen(),
+                            builder: (context) => const OrderScreen(),
                           ),
                         )
                             .then((value) {

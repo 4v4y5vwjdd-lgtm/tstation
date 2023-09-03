@@ -19,18 +19,18 @@ import 'package:deal/screens/order/widgets/address_selection_button.dart';
 
 import '../../../utils/toast.dart' as toast;
 
-class DealEditScreen extends StatefulWidget {
+class OrderScreen extends StatefulWidget {
   final Order? order;
-  const DealEditScreen({
+  const OrderScreen({
     super.key,
     this.order,
   });
 
   @override
-  State<DealEditScreen> createState() => _DealEditScreenState();
+  State<OrderScreen> createState() => _OrderScreenState();
 }
 
-class _DealEditScreenState extends State<DealEditScreen> {
+class _OrderScreenState extends State<OrderScreen> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _priceController = TextEditingController();
@@ -177,7 +177,7 @@ class _DealEditScreenState extends State<DealEditScreen> {
                   boxHeight: 120,
                   onChanged: (images) => _selectedImages = images,
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 6.0),
+                padding: EdgeInsets.zero,
               ),
               const SizedBox(
                 height: 5,
@@ -194,6 +194,9 @@ class _DealEditScreenState extends State<DealEditScreen> {
                 child: ElevatedButton(
                   onPressed: () {
                     if (!_formKey.currentState!.validate()) return;
+                    if (widget.order != null) {
+                      return;
+                    }
 
                     Api()
                         .post(
