@@ -37,10 +37,12 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
   final List<PresetAddress> _selectedOptions = [];
 
   Future<List<PresetAddress>> _fetchCity() {
-    return Api().get(path: '/api/location/city/${widget.regionId}').then(
+    return Api().get(
+        path: '/api/location/cities',
+        queries: {'region_id': widget.regionId.toString()}).then(
       (res) {
         List<PresetAddress> options = [];
-        for (Map<String, dynamic> city in res.data?['city']) {
+        for (Map<String, dynamic> city in res.data?['cities']) {
           options.add(
             PresetAddress(
                 name: Translation.fromFieldName('name', city)
