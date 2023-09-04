@@ -125,6 +125,8 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                           return MapAddressSelectScreen(
                             order: _getOrder(),
                             onClosed: (order) {
+                              if (order.address == null) return;
+
                               setState(() {
                                 _selectedAddress = order.address;
                                 _locationController.text = order.address!.name;
