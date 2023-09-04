@@ -9,17 +9,27 @@ import 'package:flutter/services.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:images_picker/images_picker.dart';
 import 'package:intl/intl.dart';
 
 import 'package:deal/config/definition.dart';
 import 'package:deal/enums/supported_locale.dart';
 import 'package:deal/models/order.dart';
+import 'package:deal/screens/order/fullmap_screen.dart';
 import 'package:deal/styles/text.dart';
 import 'package:deal/utils/price_estimate.dart';
 
+import '../../../../services/location.dart';
+import '../../../../utils/toast.dart' as toast;
 import '../../../models/user.dart';
+import '../../models/address.dart';
+
+import 'widgets/view_order_map/view_order_map.dart';
 
 GetIt _getIt = GetIt.instance;
+
+bool _ignoreCameraMove = false;
+LatLng _cameraLatLnt = const LatLng(22.3027, 114.1772);
 
 User user = _getIt.get<User>();
 
@@ -42,6 +52,15 @@ class ViewOrderScreen extends StatefulWidget {
 
 class _ViewOrderScreenState extends State<ViewOrderScreen> {
   final Map<String, Marker> _markers = {};
+  late GoogleMapController _mapController;
+
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final GlobalKey<OrderMapState> _mapKey = GlobalKey<OrderMapState>();
+  final TextEditingController _locationController = TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
+  Address? _selectedAddress;
+  int _currentPage = 0;
   final CarouselController _carouselController = CarouselController();
   late final int numberOfImg;
 
@@ -108,7 +127,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              height: 180,
+              height: 200,
               child: Stack(
                 children: [
                   Positioned.fill(
@@ -564,22 +583,15 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 child: SizedBox(
                   height: 300,
                   width: MediaQuery.of(context).size.width,
-                  child: GoogleMap(
-                    compassEnabled: true,
-                    initialCameraPosition: CameraPosition(
-                      target: LatLng(widget.order.address!.latitude!,
-                          widget.order.address!.longitude!),
-                      zoom: 15.0,
-                    ),
-                    myLocationEnabled: false,
-                    myLocationButtonEnabled: false,
-                    scrollGesturesEnabled: true,
-                    markers: _markers.values.toSet(),
-                    gestureRecognizers: {
-                      Factory<OneSequenceGestureRecognizer>(
-                        () => EagerGestureRecognizer(),
-                      ),
+                  child: ViewOrderMap(
+                    key: _mapKey,
+                    onAddressChanged: (address) {
+                      setState(() {
+                        _selectedAddress = address;
+                        _locationController.text = address.name;
+                      });
                     },
+                    order: widget.order,
                   ),
                 ),
               ),
