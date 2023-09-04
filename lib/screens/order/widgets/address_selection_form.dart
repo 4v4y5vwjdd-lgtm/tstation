@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:get_it/get_it.dart';
-import 'package:logger/logger.dart';
-
 import '../../../../services/google_map_api.dart';
 import '../../../../widgets/preset_address/preset_province_dropdown.dart';
 import '../../../config/definition.dart';
@@ -15,23 +12,23 @@ import '../models/new_order.dart';
 
 import 'titled_form_field.dart';
 
-final _msgLog = GetIt.instance.get<Logger>(instanceName: 'msgLogger');
-
-class AddressSelectionButton extends StatefulWidget {
-  const AddressSelectionButton({
+class AddressSelectionForm extends StatefulWidget {
+  const AddressSelectionForm({
     super.key,
     required this.order,
+    this.initialValue,
     this.onChanged,
   });
 
   final NewOrder order;
+  final Optional<Address>? initialValue;
   final void Function(NewOrder order)? onChanged;
 
   @override
-  State<AddressSelectionButton> createState() => _AddressSelectionButtonState();
+  State<AddressSelectionForm> createState() => _AddressSelectionFormState();
 }
 
-class _AddressSelectionButtonState extends State<AddressSelectionButton> {
+class _AddressSelectionFormState extends State<AddressSelectionForm> {
   final TextEditingController _locationController = TextEditingController();
   bool _showCityDropDown = false;
   Address? _selectedAddress;
@@ -40,6 +37,20 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
     return widget.order.copyWith(
       address: _selectedAddress,
     );
+  }
+
+  @override
+  void initState() {
+    _selectedAddress = widget.initialValue?.value;
+
+    if (widget.initialValue != null) {
+      if (_selectedAddress == null) {
+        _locationController.text = '任何地方';
+      } else {
+        _locationController.text = _selectedAddress!.name;
+      }
+    }
+    super.initState();
   }
 
   @override

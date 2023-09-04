@@ -16,7 +16,7 @@ import '../../widgets/category/components/category_option.dart';
 import '../user_profile/deal_record_screen/created_deal_screen.dart';
 
 import 'models/new_order.dart';
-import 'widgets/address_selection_button.dart';
+import 'widgets/address_selection_form.dart';
 import 'widgets/form_fields/photo_form_field.dart';
 import 'widgets/titled_form_field.dart';
 
@@ -183,7 +183,7 @@ class _OrderScreenState extends State<OrderScreen> {
               const SizedBox(
                 height: 5,
               ),
-              AddressSelectionButton(
+              AddressSelectionForm(
                 order: _getOrder(),
                 onChanged: (order) {
                   _selectedAddress = order.address;
