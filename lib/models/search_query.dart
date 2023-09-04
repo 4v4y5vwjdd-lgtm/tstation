@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:geolocator/geolocator.dart';
 
-import 'package:deal/enums/sorting_order.dart';
+import '../enums/sorting_order.dart';
 
 import '../screens/search/enums/sporting_option.dart';
 import '../widgets/category/components/category_option.dart';

@@ -1,4 +1,4 @@
-import 'package:deal/models/order.dart';
+import '../../../models/order.dart';
 import 'package:flutter/material.dart';
 
 class ReviewScreen extends StatefulWidget {

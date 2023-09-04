@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'package:intl_phone_field/intl_phone_field.dart';
 
-import 'package:deal/screens/authentication/widgets/otp_text_form_field.dart';
-import 'package:deal/services/api.dart';
-import 'package:deal/utils/toast.dart' as toast;
+import '../../authentication/widgets/otp_text_form_field.dart';
+import '../../../services/api.dart';
+import '../../../utils/toast.dart' as toast;
 
 import '../../../config/definition.dart';
 

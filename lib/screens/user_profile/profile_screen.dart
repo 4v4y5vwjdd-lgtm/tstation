@@ -1,16 +1,16 @@
-import 'package:deal/enums/order_status.dart';
-import 'package:deal/styles/text.dart';
-import 'package:deal/utils/fileio.dart';
+import '../../enums/order_status.dart';
+import '../../styles/text.dart';
+import '../../utils/fileio.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 
-import 'package:deal/enums/supported_locale.dart';
-import 'package:deal/models/order.dart';
-import 'package:deal/screens/user_profile/deal_record_screen/accepted_deal_screen.dart';
-import 'package:deal/screens/user_profile/deal_record_screen/created_deal_screen.dart';
+import '../../enums/supported_locale.dart';
+import '../../models/order.dart';
+import 'deal_record_screen/accepted_deal_screen.dart';
+import 'deal_record_screen/created_deal_screen.dart';
 
 import '../../../models/user.dart';
 import '../../config/definition.dart';

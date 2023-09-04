@@ -1,10 +1,10 @@
-import 'package:deal/config/definition.dart';
-import 'package:deal/models/order.dart';
-import 'package:deal/screens/order/view_order_screen.dart';
-import 'package:deal/screens/user_profile/deal_record_screen/review_screen.dart';
-import 'package:deal/screens/user_profile/widgets/deal_record.dart';
-import 'package:deal/styles/scroll_behavior.dart';
-import 'package:deal/styles/text.dart';
+import '../../../config/definition.dart';
+import '../../../models/order.dart';
+import '../../order/view_order_screen.dart';
+import 'review_screen.dart';
+import '../widgets/deal_record.dart';
+import '../../../styles/scroll_behavior.dart';
+import '../../../styles/text.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart' as broswer;
 

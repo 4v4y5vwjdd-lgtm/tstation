@@ -2,25 +2,19 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:logger/logger.dart';
 
-import 'package:deal/config/definition.dart';
-import 'package:deal/models/order.dart';
-import 'package:deal/screens/order/fullmap_screen.dart';
-
+import '../../../../config/definition.dart';
 import '../../../../models/address.dart';
+import '../../../../models/order.dart';
 import '../../../../services/google_map_api.dart';
 import '../../../../services/location.dart';
 import '../../../../utils/toast.dart' as toast;
 import '../../../../widgets/place_search_box.dart';
-
-var logger = GetIt.instance.get<Logger>();
+import '../../fullmap_screen.dart';
 
 class ViewOrderMap extends StatefulWidget {
   const ViewOrderMap(
@@ -36,7 +30,7 @@ class ViewOrderMap extends StatefulWidget {
 }
 
 class OrderMapState extends State<ViewOrderMap> {
-  final Map<String, Marker> _markers = {};
+  Map<String, Marker> _markers = {};
   late GoogleMapController _mapController;
 
   /// Whether the camera movement should be ignore (i.e. don't invoke `rGeocoding`)
@@ -97,7 +91,6 @@ class OrderMapState extends State<ViewOrderMap> {
 
   @override
   void initState() {
-    _generateMarkers();
     _ignoreCameraMove =
         false; // ignore the GoogleMap.initialCameraPosition movement
 
@@ -107,6 +100,12 @@ class OrderMapState extends State<ViewOrderMap> {
       Timer(const Duration(milliseconds: 500), () {
         moveCamera(false, widget.order.address!.latitude!,
             widget.order.address!.longitude!, 15.0);
+      });
+
+      _generateMarkers().then((markers) {
+        setState(() {
+          _markers = markers;
+        });
       });
     });
 
@@ -149,7 +148,7 @@ class OrderMapState extends State<ViewOrderMap> {
             markers: _markers.values.toSet(),
             circles: {
               Circle(
-                circleId: CircleId("1"),
+                circleId: const CircleId('1'),
                 center: LatLng(widget.order.address!.latitude!,
                     widget.order.address!.longitude!),
                 radius: widget.order.address!.radius!.toDouble(),
@@ -214,7 +213,8 @@ class OrderMapState extends State<ViewOrderMap> {
     );
   }
 
-  _generateMarkers() async {
+  Future<Map<String, Marker>> _generateMarkers() async {
+    Map<String, Marker> markers = {};
     final currentposition = await getCurrentPosition();
     List<Map<String, dynamic>> data = [
       {
@@ -229,23 +229,20 @@ class OrderMapState extends State<ViewOrderMap> {
         'position':
             LatLng(currentposition!.latitude, currentposition.longitude),
         'assetPath': 'assets/images/myicon.png',
-        'infoWindow': InfoWindow(title: 'Your location')
+        'infoWindow': const InfoWindow(title: 'Your location')
       },
     ];
 
     for (int i = 0; i < data.length; i++) {
-      Uint8List markerIconBytes =
-          await getBytesFromAsset(data[i]['assetPath'], 80);
-      BitmapDescriptor markerIcon = BitmapDescriptor.fromBytes(markerIconBytes);
-
-      _markers[i.toString()] = Marker(
+      markers[i.toString()] = Marker(
         markerId: MarkerId(i.toString()),
         position: data[i]['position'],
         infoWindow: data[i]['infoWindow'],
-        icon: markerIcon,
+        icon: BitmapDescriptor.fromBytes(
+            await getBytesFromAsset(data[i]['assetPath'], 80)),
       );
-      setState(() {});
     }
+    return markers;
   }
 
   Future<Uint8List> getBytesFromAsset(String path, int width) async {
