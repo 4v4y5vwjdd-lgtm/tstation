@@ -267,7 +267,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                           .adaptive();
                                     }
                                     if (snapshot.hasError) {
-                                      return Text('Error: ${snapshot.error}');
+                                      return Text(
+                                        '未能顯示',
+                                        style: const TextStyle(
+                                            color: AppColor.primary),
+                                      );
                                     } else {
                                       return Text(
                                         snapshot.data!.name

@@ -263,7 +263,11 @@ class DealItem extends StatelessWidget {
                                                     }
                                                     if (snapshot.hasError) {
                                                       return Text(
-                                                          'Error: ${snapshot.error}');
+                                                        '未能顯示',
+                                                        style: const TextStyle(
+                                                            color: AppColor
+                                                                .primary),
+                                                      );
                                                     } else {
                                                       return Text(
                                                         snapshot.data!.name.get(
