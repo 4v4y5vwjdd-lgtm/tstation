@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:deal/enums/sorting_order.dart';
-import 'package:deal/screens/order/widgets/titled_form_field.dart';
+import '../../enums/sorting_order.dart';
+import '../order/widgets/titled_form_field.dart';
 
 import '../../../widgets/category/components/category_form_field.dart';
 import '../../config/definition.dart';

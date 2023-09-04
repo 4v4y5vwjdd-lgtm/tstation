@@ -1,4 +1,4 @@
-import 'package:deal/config/definition.dart';
+import '../config/definition.dart';
 import 'package:flutter/material.dart';
 import 'package:badges/badges.dart' as badges;
 

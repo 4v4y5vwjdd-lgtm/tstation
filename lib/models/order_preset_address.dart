@@ -1,9 +1,9 @@
-import 'package:deal/enums/preset_address_type.dart';
+import '../enums/preset_address_type.dart';
 
-import '../../../models/translation.dart';
+import 'translation.dart';
 
-class PresetAddressOption {
-  PresetAddressOption(
+class OrderPresetAddress {
+  OrderPresetAddress(
       {required this.type, required this.id, required this.name});
 
   final PresetAddressType type;
@@ -15,7 +15,7 @@ class PresetAddressOption {
     if (other.runtimeType != runtimeType) {
       return false;
     }
-    return other is PresetAddressOption && other.id == id && other.type == type;
+    return other is OrderPresetAddress && other.id == id && other.type == type;
   }
 
   @override

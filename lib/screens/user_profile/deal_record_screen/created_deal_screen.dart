@@ -1,22 +1,27 @@
+// import 'package:flutter/gestures.dart';
+// ignore_for_file: dead_code
+
 import 'package:flutter/material.dart';
 
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
-import 'package:deal/config/definition.dart';
-import 'package:deal/enums/order_status.dart';
-import 'package:deal/models/user.dart';
-// import 'package:flutter/gestures.dart';
-import 'package:deal/screens/order/view_order_screen.dart';
-import 'package:deal/screens/user_profile/info_edit/deal_edit_screen.dart';
-import 'package:deal/screens/user_profile/widgets/deal_record.dart';
-import 'package:deal/screens/user_profile/widgets/no_record.dart';
-import 'package:deal/styles/scroll_behavior.dart';
-import 'package:deal/styles/text.dart';
-
+import '../../../config/definition.dart';
+import '../../../enums/order_status.dart';
 import '../../../models/order.dart';
+import '../../../models/paginated_data.dart';
+import '../../../models/user.dart';
+import '../../../styles/scroll_behavior.dart';
+import '../../../styles/text.dart';
 import '../../../utils/toast.dart' as toast;
+import '../../order/order_screen.dart';
+import '../../order/view_order_screen.dart';
+import '../widgets/deal_record.dart';
+import '../widgets/no_record.dart';
+
+import 'accept_application_screen.dart';
+import 'view_completing_deal_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -44,11 +49,13 @@ class _CreatedDealScreenState extends State<CreatedDealScreen>
   final Map<OrderStatus, List<Order>> _deals = {
     OrderStatus.dealerPost: [],
     OrderStatus.dealerApply: [],
+    OrderStatus.dealerWaiting: [],
   };
 
   final Map<OrderStatus, bool> _hasMore = {
     OrderStatus.dealerPost: true,
     OrderStatus.dealerApply: true,
+    OrderStatus.dealerWaiting: true,
   };
   int _page = 1; // API pagination
   bool _isLoading = true; // Init & refresh loading
@@ -67,6 +74,8 @@ class _CreatedDealScreenState extends State<CreatedDealScreen>
         return OrderStatus.dealerPost;
       case 1:
         return OrderStatus.dealerApply;
+      case 2:
+        return OrderStatus.dealerWaiting;
       default:
         return OrderStatus.dealerPost;
     }
@@ -75,24 +84,24 @@ class _CreatedDealScreenState extends State<CreatedDealScreen>
   Future<void> _fetchHistory(OrderStatus status) async {
     if (_isFetching) return;
     _isFetching = true;
-    try {
-      List<Order> record = [];
-
-      if (record.isNotEmpty) {
-        setState(() {
-          _deals[status]!.addAll([...record]);
-          _isFetching = false;
-          _page++;
-          // if (record.first.nextPageUrl == null) {
-          //   _hasMore[status] = false;
-          // }
-        });
-      } else {
-        setState(() {
+    PaginatedData<List<Order>>? record =
+        await User.fetchUserDealHistory(status: status, page: _page);
+    if (record!.data.isNotEmpty) {
+      setState(() {
+        _deals[status]!.addAll([...record.data]);
+        _isFetching = false;
+        _page++;
+        if (!record.hasNextPage()) {
           _hasMore[status] = false;
-        });
-      }
-    } catch (e) {
+        }
+      });
+    } else {
+      setState(() {
+        _hasMore[status] = false;
+      });
+    }
+    try {} catch (e) {
+      print(e.toString());
       toast.warn('無法取得記錄');
     }
   }
@@ -115,18 +124,19 @@ class _CreatedDealScreenState extends State<CreatedDealScreen>
     num price = originalPrice;
     final GlobalKey formKey = GlobalKey<FormState>();
     _priceController.clear();
-    // Control modal height when keyboard pops up
-    double height = MediaQuery.of(context).size.height * 0.35;
     showModalBottomSheet(
       isScrollControlled: true,
       context: context,
       builder: (context) => StatefulBuilder(builder: (context, setState) {
-        return SizedBox(
-          height: height,
-          child: Padding(
-            padding: const EdgeInsets.all(12.0),
+        return Padding(
+          padding: MediaQuery.of(context).viewInsets,
+          child: SizedBox(
+            height: MediaQuery.of(context).size.width * 0.7,
             child: Column(
               children: [
+                const SizedBox(
+                  height: 15,
+                ),
                 const Text(
                   '任務費加碼',
                   style: TextStyle(
@@ -165,11 +175,6 @@ class _CreatedDealScreenState extends State<CreatedDealScreen>
                   child: Form(
                     key: formKey,
                     child: TextFormField(
-                      onTap: () {
-                        setState(() {
-                          height = MediaQuery.of(context).size.height * 0.74;
-                        });
-                      },
                       validator: (value) {
                         if (value == null || value == '0' || value.isEmpty) {
                           return '加碼金額不得為空或為零';
@@ -261,11 +266,136 @@ class _CreatedDealScreenState extends State<CreatedDealScreen>
     );
   }
 
+  void viewApplicationDialog(Order order) {
+    showDialog(
+      context: context,
+      builder: (context) => SizedBox(
+        height: 300,
+        child: AlertDialog(
+          actions: [
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                minimumSize: Size(MediaQuery.of(context).size.width * 0.9, 35),
+                backgroundColor: Colors.transparent,
+                foregroundColor: AppColor.paragraph,
+              ),
+              onPressed: () {
+                FocusManager.instance.primaryFocus?.unfocus();
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                '關閉',
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ],
+          title: const Column(
+            children: [
+              SizedBox(
+                height: 15,
+              ),
+              Text(
+                '總共3個申請',
+                style: TextStyle(
+                  color: AppColor.primary,
+                  fontSize: 18,
+                ),
+              ),
+              Divider(
+                thickness: 1.2,
+                color: AppColor.secondary,
+              ),
+              SizedBox(
+                height: 5,
+              ),
+            ],
+          ),
+          titlePadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          actionsPadding:
+              const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+          content: Container(
+            constraints: const BoxConstraints(maxHeight: 300),
+            child: ScrollConfiguration(
+              behavior: DisableScrollGlow(),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (int i = 0; i < 3; i++)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            '1分鐘',
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 13,
+                            ),
+                          ),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.person,
+                                size: 18,
+                                color: AppColor.paragraph,
+                              ),
+                              Text(
+                                'User1234',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ),
+                          ElevatedButton(
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => AcceptApplicationScreen(
+                                    order: order,
+                                  ),
+                                ),
+                              );
+                            },
+                            style: ElevatedButton.styleFrom(
+                              elevation: 0,
+                              backgroundColor: AppColor.secondary,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(5),
+                              ),
+                              padding: EdgeInsets.zero,
+                              fixedSize: const Size(75, 5),
+                            ),
+                            child: Text(
+                              '接受申請',
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 13,
+                              ),
+                            ),
+                          )
+                        ],
+                      )
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      for (int i = 0; i < 2; i++) {
+      for (int i = 0; i < 3; i++) {
         _page = 1;
         _deals[getStatusFromIndex(i)]?.clear();
         await _fetchHistory(getStatusFromIndex(i));
@@ -492,8 +622,9 @@ class _CreatedDealScreenState extends State<CreatedDealScreen>
                                                           Navigator.of(context)
                                                               .push(
                                                             MaterialPageRoute(
-                                                              builder: (context) =>
-                                                                  DealEditScreen(
+                                                              builder:
+                                                                  (context) =>
+                                                                      OrderScreen(
                                                                 order: _deals[
                                                                     OrderStatus
                                                                         .dealerPost]![index],
@@ -579,6 +710,9 @@ class _CreatedDealScreenState extends State<CreatedDealScreen>
                                               deal: _deals[OrderStatus
                                                   .dealerApply]![index],
                                               onTap: () {
+                                                Order order = _deals[OrderStatus
+                                                    .dealerApply]![index];
+                                                bool applied = true;
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
                                                     builder: (context) {
@@ -587,17 +721,37 @@ class _CreatedDealScreenState extends State<CreatedDealScreen>
                                                                 .dealerApply]![
                                                             index],
                                                         floatingButtonLabel:
-                                                            '任務費加碼',
+                                                            applied
+                                                                ? '查看3個申請'
+                                                                : '任務費加碼',
                                                         floatingButtonAction:
-                                                            () async {
-                                                          /// Apply page bottom modal
-                                                          showPriceUpdateModal(
-                                                            _deals[OrderStatus
-                                                                        .dealerApply]![
-                                                                    index]
-                                                                .price,
-                                                          );
-                                                        },
+                                                            applied
+                                                                ? () {
+                                                                    viewApplicationDialog(
+                                                                        order);
+                                                                  }
+                                                                : () {
+                                                                    /// Apply page bottom modal
+                                                                    showPriceUpdateModal(
+                                                                      order
+                                                                          .price,
+                                                                    );
+                                                                  },
+                                                        floatingLabelColor:
+                                                            applied
+                                                                ? AppColor
+                                                                    .paragraph
+                                                                : Colors.white,
+                                                        floatingButtonColor:
+                                                            applied
+                                                                ? AppColor
+                                                                    .secondary
+                                                                    .withOpacity(
+                                                                        0.7)
+                                                                : AppColor
+                                                                    .primary
+                                                                    .withOpacity(
+                                                                        0.7),
                                                         secondaryButton:
                                                             TextButton(
                                                           style: TextButton
@@ -607,10 +761,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen>
                                                           ),
                                                           onPressed: () {
                                                             Order.unpublishDeal(
-                                                                id: _deals[OrderStatus
-                                                                            .dealerApply]![
-                                                                        index]
-                                                                    .id);
+                                                                id: order.id);
                                                             Navigator.of(
                                                                     context)
                                                                 .pushReplacement(
@@ -623,7 +774,9 @@ class _CreatedDealScreenState extends State<CreatedDealScreen>
                                                             );
                                                           },
                                                           child: UnderlineText(
-                                                            text: '取消刊登',
+                                                            text: applied
+                                                                ? '關閉任務'
+                                                                : '取消刊登',
                                                             style: TextStyle(
                                                               color: AppColor
                                                                   .paragraph,
@@ -675,8 +828,156 @@ class _CreatedDealScreenState extends State<CreatedDealScreen>
                               )
                             : const NoRecord()
                         : Container(),
-                    const NoRecord(),
-                    const NoRecord(),
+                    !_isLoading
+                        ? _deals[OrderStatus.dealerWaiting]!.isNotEmpty
+                            ? RefreshIndicator(
+                                onRefresh: refresh,
+                                child: SizedBox(
+                                  height:
+                                      MediaQuery.of(context).size.height * 0.9 -
+                                          40,
+                                  width: MediaQuery.of(context).size.width,
+                                  child: ListView.builder(
+                                    physics:
+                                        const AlwaysScrollableScrollPhysics(),
+                                    controller: _scrollController[2],
+                                    itemCount:
+                                        _deals[OrderStatus.dealerWaiting]!
+                                                .length +
+                                            1,
+                                    itemBuilder: (context, index) {
+                                      if (index <
+                                          _deals[OrderStatus.dealerWaiting]!
+                                              .length) {
+                                        return Column(
+                                          children: [
+                                            DealRecord(
+                                              deal: _deals[OrderStatus
+                                                  .dealerWaiting]![index],
+                                              onTap: () {
+                                                Order order = _deals[OrderStatus
+                                                    .dealerWaiting]![index];
+                                                Navigator.of(context).push(
+                                                  MaterialPageRoute(
+                                                    builder: (context) {
+                                                      return ViewCompletingDealScreen(
+                                                          order: order);
+                                                    },
+                                                  ),
+                                                );
+                                              },
+                                            ),
+                                            index !=
+                                                        _deals[OrderStatus
+                                                                    .dealerWaiting]!
+                                                                .length -
+                                                            1 ||
+                                                    _deals[OrderStatus
+                                                                .dealerWaiting]!
+                                                            .length <
+                                                        4
+                                                ? const Divider(
+                                                    thickness: 1.1,
+                                                    height: 0,
+                                                    indent: 0,
+                                                  )
+                                                : Container(),
+                                          ],
+                                        );
+                                      } else {
+                                        return _hasMore[
+                                                    OrderStatus.dealerApply] ==
+                                                true
+                                            ? const Padding(
+                                                padding: EdgeInsets.all(8.0),
+                                                child: Center(
+                                                  child:
+                                                      CircularProgressIndicator(),
+                                                ),
+                                              )
+                                            : Container();
+                                      }
+                                    },
+                                  ),
+                                ),
+                              )
+                            : const NoRecord()
+                        : Container(),
+                    !_isLoading
+                        ? _deals[OrderStatus.dealerWaiting]!.isNotEmpty
+                            ? RefreshIndicator(
+                                onRefresh: refresh,
+                                child: SizedBox(
+                                  height:
+                                      MediaQuery.of(context).size.height * 0.9 -
+                                          40,
+                                  width: MediaQuery.of(context).size.width,
+                                  child: ListView.builder(
+                                    physics:
+                                        const AlwaysScrollableScrollPhysics(),
+                                    controller: _scrollController[2],
+                                    itemCount:
+                                        _deals[OrderStatus.dealerWaiting]!
+                                                .length +
+                                            1,
+                                    itemBuilder: (context, index) {
+                                      if (index <
+                                          _deals[OrderStatus.dealerWaiting]!
+                                              .length) {
+                                        return Column(
+                                          children: [
+                                            DealRecord(
+                                              deal: _deals[OrderStatus
+                                                  .dealerWaiting]![index],
+                                              onTap: () {
+                                                Order order = _deals[OrderStatus
+                                                    .dealerWaiting]![index];
+                                                Navigator.of(context).push(
+                                                  MaterialPageRoute(
+                                                    builder: (context) {
+                                                      return ViewCompletingDealScreen(
+                                                          order: order);
+                                                    },
+                                                  ),
+                                                );
+                                              },
+                                            ),
+                                            index !=
+                                                        _deals[OrderStatus
+                                                                    .dealerWaiting]!
+                                                                .length -
+                                                            1 ||
+                                                    _deals[OrderStatus
+                                                                .dealerWaiting]!
+                                                            .length <
+                                                        4
+                                                ? const Divider(
+                                                    thickness: 1.1,
+                                                    height: 0,
+                                                    indent: 0,
+                                                  )
+                                                : Container(),
+                                          ],
+                                        );
+                                      } else {
+                                        return _hasMore[OrderStatus
+                                                    .dealerWaiting] ==
+                                                true
+                                            ? const Padding(
+                                                padding: EdgeInsets.all(8.0),
+                                                child: Center(
+                                                  child:
+                                                      CircularProgressIndicator(),
+                                                ),
+                                              )
+                                            : Container();
+                                      }
+                                    },
+                                  ),
+                                ),
+                              )
+                            : const NoRecord()
+                        : Container(),
                     const NoRecord(),
                   ],
                 ),

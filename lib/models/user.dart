@@ -1,13 +1,13 @@
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
-import 'package:deal/enums/order_status.dart';
-import 'package:deal/models/order.dart';
-
 import '../../../utils/toast.dart' as toast;
+import '../enums/order_status.dart';
 import '../services/api.dart';
 import '../services/local_storage.dart';
 
+import 'order.dart';
+import 'paginated_data.dart';
 import 'user_title.dart';
 
 final Logger _logger = GetIt.instance.get<Logger>();
@@ -78,27 +78,26 @@ class User {
     }
   }
 
-  static Future<List<Order>> fetchUserDealHistory({
+  static Future<PaginatedData<List<Order>>?> fetchUserDealHistory({
     required OrderStatus status,
     required int page,
   }) async {
-    List<Order> deals = [];
     var res = await Api().get(
       path: '/api/user/orders',
       queries: {
-        'status': status.id.toString(),
+        'status_id': status.id.toString(),
         'page': page.toString(),
       },
       headers: Api().defaultHeaders,
     );
     if (res.success) {
-      for (var order in res.data!['deals']['data']) {
-        deals.add(Order.fromJson(order));
-      }
-      return deals;
+      return PaginatedData.fromDealResponse(
+        res.data!['deals'],
+        [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
+      );
     } else {
-      toast.alert('無法取得記錄');
-      return [];
+      toast.alert('無法取得用戶資料');
+      return null;
     }
   }
 

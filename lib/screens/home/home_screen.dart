@@ -21,11 +21,9 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  bool _isLoading = true; // Init & refresh loading
-
   final _scrollController = ScrollController();
-  int _page = 0;
 
+  int _page = 0;
   List<Order> _orders = [];
   PaginatedData<List<Order>>? _response;
 
@@ -37,7 +35,7 @@ class _HomeScreenState extends State<HomeScreen> {
       context.loaderOverlay.show();
       response =
           await Order.search(query: {'limit': '5', 'page': _page.toString()});
-    } catch (e, s) {
+    } catch (eclea) {
       toast.warn('沒有結果');
     } finally {
       if (mounted) context.loaderOverlay.hide();

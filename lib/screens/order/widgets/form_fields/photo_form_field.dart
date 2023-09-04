@@ -1,11 +1,11 @@
 import 'dart:io';
 
-import 'package:deal/utils/fileio.dart';
+import '../../../../utils/fileio.dart';
 import 'package:flutter/material.dart';
 
 import 'package:permission_handler/permission_handler.dart';
 
-import 'package:deal/utils/permission.dart';
+import '../../../../utils/permission.dart';
 
 import '../../../../utils/toast.dart' as toast;
 import '../../../../widgets/image_source_dialog.dart';

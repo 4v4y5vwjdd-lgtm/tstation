@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import 'package:deal/config/definition.dart';
-import 'package:deal/services/api.dart';
-import 'package:deal/utils/toast.dart' as toast;
+import '../../../config/definition.dart';
+import '../../../services/api.dart';
+import '../../../utils/toast.dart' as toast;
 
 class PwdChangeScreen extends StatefulWidget {
   const PwdChangeScreen({super.key});
