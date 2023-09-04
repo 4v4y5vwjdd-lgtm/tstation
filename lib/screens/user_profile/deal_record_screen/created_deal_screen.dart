@@ -498,8 +498,8 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                         child: Text(
                           '待刊登',
                           style: TextStyle(
-                            color: AppColor.paragraph,
                             fontSize: 14,
+                            color: AppColor.paragraph,
                           ),
                         ),
                       ),
@@ -507,8 +507,8 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                         child: Text(
                           '待申請',
                           style: TextStyle(
-                            color: AppColor.paragraph,
                             fontSize: 14,
+                            color: AppColor.paragraph,
                           ),
                         ),
                       ),
@@ -576,7 +576,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                         return Column(
                                           children: [
                                             DealRecord(
-                                              deal: _deals[OrderStatus.dealerPost]![index],
+                                              order: _deals[OrderStatus.dealerPost]![index],
                                               onTap: () {
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(builder: (context) {
@@ -661,10 +661,10 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                         return Column(
                                           children: [
                                             DealRecord(
-                                              deal: _deals[OrderStatus.dealerApply]![index],
+                                              order: _deals[OrderStatus.dealerApply]![index],
                                               onTap: () {
                                                 Order order = _deals[OrderStatus.dealerApply]![index];
-                                                bool applied = true;
+                                                bool applied = false;
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
                                                     builder: (context) {
@@ -676,7 +676,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                                 viewApplicationDialog(order);
                                                               }
                                                             : () {
-                                                                /// Apply page bottom modal
+                                                                // Apply page bottom modal
                                                                 showPriceUpdateModal(
                                                                   order.price,
                                                                 );
@@ -755,7 +755,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                         return Column(
                                           children: [
                                             DealRecord(
-                                              deal: _deals[OrderStatus.dealerWaiting]![index],
+                                              order: _deals[OrderStatus.dealerWaiting]![index],
                                               onTap: () {
                                                 Order order = _deals[OrderStatus.dealerWaiting]![index];
                                                 Navigator.of(context).push(
@@ -809,61 +809,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                         return Column(
                                           children: [
                                             DealRecord(
-                                              deal: _deals[OrderStatus.dealerWaiting]![index],
-                                              onTap: () {
-                                                Order order = _deals[OrderStatus.dealerWaiting]![index];
-                                                Navigator.of(context).push(
-                                                  MaterialPageRoute(
-                                                    builder: (context) {
-                                                      return OngoingDealScreen(order: order);
-                                                    },
-                                                  ),
-                                                );
-                                              },
-                                            ),
-                                            index != _deals[OrderStatus.dealerWaiting]!.length - 1 ||
-                                                    _deals[OrderStatus.dealerWaiting]!.length < 4
-                                                ? const Divider(
-                                                    thickness: 1.1,
-                                                    height: 0,
-                                                    indent: 0,
-                                                  )
-                                                : Container(),
-                                          ],
-                                        );
-                                      } else {
-                                        return _hasMore[OrderStatus.dealerWaiting] == true
-                                            ? const Padding(
-                                                padding: EdgeInsets.all(8.0),
-                                                child: Center(
-                                                  child: CircularProgressIndicator(),
-                                                ),
-                                              )
-                                            : Container();
-                                      }
-                                    },
-                                  ),
-                                ),
-                              )
-                            : const NoRecord()
-                        : Container(),
-                    !_isLoading
-                        ? _deals[OrderStatus.dealerWaiting]!.isNotEmpty
-                            ? RefreshIndicator(
-                                onRefresh: refresh,
-                                child: SizedBox(
-                                  height: MediaQuery.of(context).size.height * 0.9 - 40,
-                                  width: MediaQuery.of(context).size.width,
-                                  child: ListView.builder(
-                                    physics: const AlwaysScrollableScrollPhysics(),
-                                    controller: _scrollController[2],
-                                    itemCount: _deals[OrderStatus.dealerWaiting]!.length + 1,
-                                    itemBuilder: (context, index) {
-                                      if (index < _deals[OrderStatus.dealerWaiting]!.length) {
-                                        return Column(
-                                          children: [
-                                            DealRecord(
-                                              deal: _deals[OrderStatus.dealerWaiting]![index],
+                                              order: _deals[OrderStatus.dealerWaiting]![index],
                                               onTap: () {
                                                 Order order = _deals[OrderStatus.dealerWaiting]![index];
                                                 Navigator.of(context).push(
@@ -917,7 +863,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                         return Column(
                                           children: [
                                             DealRecord(
-                                              deal: _deals[OrderStatus.dealerWaiting]![index],
+                                              order: _deals[OrderStatus.dealerWaiting]![index],
                                               onTap: () {
                                                 Order order = _deals[OrderStatus.dealerWaiting]![index];
                                                 Navigator.of(context).push(

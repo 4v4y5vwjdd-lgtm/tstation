@@ -125,7 +125,7 @@ class Order {
     }
   }
 
-  static Future<void> waitingDeal({
+  static Future<void> ongoingDeal({
     required int id,
   }) async {
     var res = await Api().get(

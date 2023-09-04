@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 import '../../enums/supported_locale.dart';
 import '../../models/order.dart';
 import 'deal_record_screen/accepted_deal_screen.dart';
+import 'deal_record_screen/all_record_screen.dart';
 import 'deal_record_screen/created_deal_screen.dart';
 
 import '../../../models/user.dart';
@@ -334,9 +335,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   Navigator.of(context)
                                       .push(
                                     MaterialPageRoute(
-                                      builder: (context) => const CreatedDealScreen(
-                                        tabindex: 0,
-                                      ),
+                                      builder: (context) => const AllRecordScreen(),
                                     ),
                                   )
                                       .then((value) {

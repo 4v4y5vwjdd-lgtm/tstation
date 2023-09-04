@@ -24,6 +24,9 @@ class _HorizontalIconTextButtonState extends State<HorizontalIconTextButton> {
   Widget build(BuildContext context) {
     return TextButton(
       onPressed: widget.onTap,
+      style: TextButton.styleFrom(
+        splashFactory: NoSplash.splashFactory,
+      ),
       child: SizedBox(
         height: 30,
         child: Row(

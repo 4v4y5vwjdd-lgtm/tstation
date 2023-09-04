@@ -38,8 +38,7 @@ class _UnderlineTextState extends State<UnderlineText> {
   final _textKey = GlobalKey();
 
   Map<String, double> _getTextSize(GlobalKey key) {
-    final RenderBox? renderBox =
-        key.currentContext?.findRenderObject() as RenderBox?;
+    final RenderBox? renderBox = key.currentContext?.findRenderObject() as RenderBox?;
     return {
       'width': renderBox?.size.width ?? 0.0,
       'height': renderBox?.size.height ?? 0.0,

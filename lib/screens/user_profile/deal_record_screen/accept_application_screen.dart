@@ -82,7 +82,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: DealRecord(
-                          deal: widget.order,
+                          order: widget.order,
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
@@ -352,7 +352,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                       });
                       return;
                     }
-                    Order.waitingDeal(id: widget.order.id);
+                    Order.ongoingDeal(id: widget.order.id);
                     Navigator.of(context).pushReplacement(
                       MaterialPageRoute(
                         builder: (context) => const CreatedDealScreen(tabindex: 2),

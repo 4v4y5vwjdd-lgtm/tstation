@@ -6,8 +6,6 @@ class PaginatedData<T> {
   final Uri? nextPageUrl;
   final int? from;
   final int? to;
-  final int? from;
-  final int? to;
   final int total;
   final int currentPage;
   final int lastPage;

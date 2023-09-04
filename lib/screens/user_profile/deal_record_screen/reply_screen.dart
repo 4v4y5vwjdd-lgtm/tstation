@@ -18,6 +18,7 @@ class ReplyScreen extends StatefulWidget {
 class _ReplyScreenState extends State<ReplyScreen> {
   final TextEditingController _controller = TextEditingController();
   bool _textException = false;
+  bool agree = true;
 
   @override
   Widget build(BuildContext context) {
@@ -95,48 +96,55 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                   '交易編號: 3',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '創建時間: 2023-08-31 10:40:59',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '付款編號: 2',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '付款方式: 支付寶',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '付款時間: 2023-08-31 13:15:34',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '取消合作: 2023-09-04 13:10:07',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '提出取消: 做者',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 const Text(
                                   '系統已為你把任務轉為<待申請>',
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: 12,
                                     color: AppColor.primary,
                                   ),
                                 ),
@@ -187,7 +195,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: DealRecord(
-                          deal: widget.order,
+                          order: widget.order,
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
@@ -251,29 +259,128 @@ class _ReplyScreenState extends State<ReplyScreen> {
                           children: [
                             Row(
                               children: [
-                                const UnderlineText(
-                                  text: '提出-[做者]',
+                                const Text(
+                                  '提出-[做者]',
                                   style: TextStyle(
                                     color: AppColor.primary,
-                                    height: 1.2,
+                                    fontSize: 14,
                                   ),
-                                  color: AppColor.secondary,
                                 ),
                                 TextButton(
                                   onPressed: () {},
-                                  child: const Text(
-                                    'User1234: ',
+                                  child: const UnderlineText(
+                                    text: 'User1234',
                                     style: TextStyle(
-                                      color: AppColor.primary,
+                                      color: AppColor.primary, fontSize: 14,
+                                      fontWeight: FontWeight.w400,
                                       // color: widget.isSelected ? Colors.white : AppColor.primary,
-                                      fontSize: 13,
+                                    ),
+                                    color: AppColor.primary,
+                                  ),
+                                )
+                              ],
+                            ),
+                            Row(
+                              children: [
+                                const Text(
+                                  '原因: ',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: AppColor.primary,
+                                  ),
+                                ),
+                                Text(
+                                  '#申請錯',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: AppColor.paragraph,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(
+                              height: 10,
+                            ),
+                            const Text(
+                              '詳細説明: ',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.primary,
+                              ),
+                            ),
+                            Text(
+                              '沒有詳細回應',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.paragraph,
+                              ),
+                            ),
+                            const SizedBox(
+                              height: 10,
+                            ),
+                            const Text(
+                              '做出回應: ',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.primary,
+                              ),
+                            ),
+                            const SizedBox(
+                              height: 10,
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                Container(
+                                  width: MediaQuery.of(context).size.width * 0.3,
+                                  height: 35,
+                                  decoration: BoxDecoration(
+                                    color: agree ? AppColor.primary : Colors.white,
+                                    border: Border.all(color: AppColor.primary),
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
+                                  child: TextButton(
+                                    onPressed: () {
+                                      setState(() {
+                                        agree = true;
+                                      });
+                                    },
+                                    child: Text(
+                                      '同意',
+                                      style: TextStyle(
+                                        color: agree ? Colors.white : AppColor.primary,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Container(
+                                  width: MediaQuery.of(context).size.width * 0.3,
+                                  height: 35,
+                                  decoration: BoxDecoration(
+                                    color: !agree ? AppColor.primary : Colors.white,
+                                    border: Border.all(color: AppColor.primary),
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
+                                  child: TextButton(
+                                    onPressed: () {
+                                      setState(() {
+                                        agree = false;
+                                      });
+                                    },
+                                    child: Text(
+                                      '不同意',
+                                      style: TextStyle(
+                                        color: !agree ? Colors.white : AppColor.primary,
+                                        fontSize: 13,
+                                      ),
                                     ),
                                   ),
                                 )
                               ],
                             ),
-                            const Row(
-                              children: [Text('申請錯')],
+                            const SizedBox(
+                              height: 10,
                             ),
                             Stack(
                               children: [
@@ -286,14 +393,11 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                   /// Custom validator for removing the message's default leading padding
                                   /// See: https://stackoverflow.com/questions/71654017/flutter-is-it-possible-to-change-textformfield-errortext-padding
                                   child: TextFormField(
+                                    autovalidateMode: AutovalidateMode.always,
                                     validator: (value) {
-                                      setState(() {
-                                        _textException = false;
-                                      });
+                                      _textException = false;
                                       if (value!.length > 800) {
-                                        setState(() {
-                                          _textException = true;
-                                        });
+                                        _textException = true;
                                         return null;
                                       }
                                       return null;
@@ -308,7 +412,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                         horizontal: 10,
                                         vertical: 12,
                                       ),
-                                      hintText: '詳細説明...',
+                                      hintText: '詳細回應...',
                                       hintStyle: TextStyle(
                                         color: AppColor.paragraph.withOpacity(0.9),
                                         fontSize: 14,
@@ -353,7 +457,13 @@ class _ReplyScreenState extends State<ReplyScreen> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      setState(() {});
+                      if (_textException) {
+                        return;
+                      }
+                      Navigator.of(context).pop();
+                    },
                     style: ElevatedButton.styleFrom(
                       elevation: 0,
                       fixedSize: Size(MediaQuery.of(context).size.width, 20),

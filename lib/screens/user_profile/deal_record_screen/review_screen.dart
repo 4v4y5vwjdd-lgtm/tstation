@@ -17,8 +17,27 @@ class ReviewScreen extends StatefulWidget {
 }
 
 class _ReviewScreenState extends State<ReviewScreen> {
-  bool _reviewTextExeption = false;
-  final TextEditingController _reviewTextController = TextEditingController();
+  bool _textExeption = false;
+  final TextEditingController _controller = TextEditingController();
+  bool _good = true;
+  bool _mid = false;
+  bool _bad = false;
+  final GlobalKey<FormState> _formKey = GlobalKey();
+  bool validate = true;
+  List<double?> ratings = List<double?>.filled(4, null);
+
+  void validateRating() {
+    if (ratings.where((element) => element == null).toList().isNotEmpty) {
+      setState(() {
+        validate = false;
+      });
+      return;
+    }
+    setState(() {
+      validate = true;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -95,42 +114,49 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   '交易編號: 3',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '創建時間: 2023-08-31 10:40:59',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '付款編號: 2',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '付款方式: 支付寶',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '付款時間: 2023-08-31 13:15:34',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '做者完成: 2023-08-31 17:44:44',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '確認時間: 2023-08-31 17:44:44',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                               ],
@@ -180,7 +206,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: DealRecord(
-                          deal: widget.order,
+                          order: widget.order,
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
@@ -240,7 +266,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                       Padding(
                         padding: const EdgeInsets.all(10),
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -248,27 +274,101 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                 HorizontalIconTextButton(
                                   image: 'assets/images/btn/king.png',
                                   text: '好評',
-                                  isSelected: true,
-                                  onTap: () {},
+                                  isSelected: _good,
+                                  onTap: () {
+                                    setState(() {
+                                      _good = true;
+                                      _mid = false;
+                                      _bad = false;
+                                    });
+                                  },
                                 ),
                                 HorizontalIconTextButton(
                                   image: 'assets/images/btn/pro.png',
                                   text: '中評',
-                                  isSelected: false,
-                                  onTap: () {},
+                                  isSelected: _mid,
+                                  onTap: () {
+                                    setState(() {
+                                      _good = false;
+                                      _mid = true;
+                                      _bad = false;
+                                    });
+                                  },
                                 ),
                                 HorizontalIconTextButton(
                                   image: 'assets/images/btn/new.png',
                                   text: '差評',
-                                  isSelected: false,
-                                  onTap: () {},
+                                  isSelected: _bad,
+                                  onTap: () {
+                                    setState(() {
+                                      _good = false;
+                                      _mid = false;
+                                      _bad = true;
+                                    });
+                                  },
                                 ),
                               ],
                             ),
-                            const TextRatingBar(text: '完成效率: '),
-                            const TextRatingBar(text: '態度友善: '),
-                            const TextRatingBar(text: '認真處理: '),
-                            const TextRatingBar(text: '能力勝任: '),
+                            Form(
+                              key: _formKey,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: validate ? Colors.transparent : const Color.fromARGB(255, 212, 58, 47),
+                                  ),
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                                child: Column(
+                                  children: [
+                                    TextRatingBar(
+                                      text: '完成效率: ',
+                                      onChanged: (value) {
+                                        setState(() {
+                                          ratings[0] = value;
+                                        });
+                                      },
+                                    ),
+                                    TextRatingBar(
+                                      text: '態度友善: ',
+                                      onChanged: (value) {
+                                        setState(() {
+                                          ratings[1] = value;
+                                        });
+                                      },
+                                    ),
+                                    TextRatingBar(
+                                      text: '認真處理: ',
+                                      onChanged: (value) {
+                                        setState(() {
+                                          ratings[2] = value;
+                                        });
+                                      },
+                                    ),
+                                    TextRatingBar(
+                                      text: '能力勝任: ',
+                                      onChanged: (value) {
+                                        setState(() {
+                                          ratings[3] = value;
+                                        });
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            !validate
+                                ? const Padding(
+                                    padding: EdgeInsets.only(top: 10),
+                                    child: Text(
+                                      '請選擇評分',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w500,
+                                        color: Color.fromARGB(255, 212, 58, 47),
+                                      ),
+                                    ),
+                                  )
+                                : Container(),
                             const SizedBox(
                               height: 10,
                             ),
@@ -277,26 +377,23 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                 Container(
                                   width: MediaQuery.of(context).size.width,
                                   padding: EdgeInsets.only(
-                                    bottom: _reviewTextExeption ? 25 : 10,
+                                    bottom: _textExeption ? 25 : 10,
                                   ),
 
                                   /// Custom validator for removing the message's default leading padding
                                   /// See: https://stackoverflow.com/questions/71654017/flutter-is-it-possible-to-change-textformfield-errortext-padding
                                   child: TextFormField(
+                                    autovalidateMode: AutovalidateMode.always,
                                     validator: (value) {
-                                      setState(() {
-                                        _reviewTextExeption = false;
-                                      });
+                                      _textExeption = false;
                                       if (value!.length > 800) {
-                                        setState(() {
-                                          _reviewTextExeption = true;
-                                        });
+                                        _textExeption = true;
                                         return null;
                                       }
                                       return null;
                                     },
                                     textCapitalization: TextCapitalization.sentences,
-                                    controller: _reviewTextController,
+                                    controller: _controller,
                                     maxLines: 5,
                                     minLines: 5,
                                     keyboardType: TextInputType.multiline,
@@ -312,24 +409,21 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                       ),
                                       enabledBorder: OutlineInputBorder(
                                         borderSide: BorderSide(
-                                          color: _reviewTextExeption
-                                              ? const Color.fromARGB(255, 212, 58, 47)
-                                              : Colors.grey,
+                                          color: _textExeption ? const Color.fromARGB(255, 212, 58, 47) : Colors.grey,
                                         ),
                                       ),
                                       focusedBorder: OutlineInputBorder(
                                         borderSide: BorderSide(
                                           width: 1.8,
-                                          color: _reviewTextExeption
-                                              ? const Color.fromARGB(255, 212, 58, 47)
-                                              : AppColor.theme,
+                                          color:
+                                              _textExeption ? const Color.fromARGB(255, 212, 58, 47) : AppColor.theme,
                                         ),
                                       ),
                                     ),
                                     style: const TextStyle(fontSize: 16),
                                   ),
                                 ),
-                                _reviewTextExeption
+                                _textExeption
                                     ? const Positioned(
                                         bottom: 0,
                                         child: Text(
@@ -353,15 +447,21 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(0, 8, 0, 16),
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      validateRating();
+                      if (!validate || _textExeption) {
+                        return;
+                      }
+                      Navigator.of(context).pop();
+                    },
                     style: ElevatedButton.styleFrom(
                       elevation: 0,
                       fixedSize: Size(MediaQuery.of(context).size.width, 20),
-                      backgroundColor: AppColor.secondary,
+                      backgroundColor: AppColor.primary,
                     ),
-                    child: Text(
+                    child: const Text(
                       '遞交',
-                      style: TextStyle(color: AppColor.paragraph),
+                      style: TextStyle(color: Colors.white),
                     ),
                   ),
                 ),

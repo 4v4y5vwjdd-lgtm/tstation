@@ -15,8 +15,11 @@ class CancelDealScreen extends StatefulWidget {
 }
 
 class _CancelDealScreenState extends State<CancelDealScreen> {
-  final TextEditingController _cancelDetailController = TextEditingController();
-  bool _cancelTextException = false;
+  final TextEditingController _controller = TextEditingController();
+  bool _textException = false;
+  final GlobalKey<FormFieldState> _fieldKey = GlobalKey();
+  final GlobalKey<FormState> _formKey = GlobalKey();
+  bool validate = true;
   final List<String> buttonText = [
     '聯繫不上',
     '時間不合',
@@ -101,12 +104,14 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                   '交易編號: 3',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '創建時間: 2023-08-31 10:40:59',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 const SizedBox(
@@ -115,7 +120,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                 const Text(
                                   '遞交取消合作後系統會為你把任務轉為<待申請>',
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: 12,
                                     color: AppColor.primary,
                                   ),
                                 ),
@@ -166,7 +171,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: DealRecord(
-                          deal: widget.order,
+                          order: widget.order,
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
@@ -228,36 +233,65 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            SizedBox(
-                              height: 100,
-                              child: GridView.count(
-                                primary: false,
-                                crossAxisCount: 3,
-                                mainAxisSpacing: 10,
-                                crossAxisSpacing: 10,
-                                childAspectRatio: (MediaQuery.of(context).size.width * 0.3) / 40,
-                                padding: EdgeInsets.zero,
-                                children: buttonText.map((text) {
-                                  return Container(
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      // color: widget.isSelected ? AppColor.primary : Colors.white,
-                                      border: Border.all(color: AppColor.primary),
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    child: TextButton(
-                                      onPressed: () {},
-                                      child: Text(
-                                        text,
-                                        style: const TextStyle(
-                                          color: AppColor.primary,
-                                          // color: widget.isSelected ? Colors.white : AppColor.primary,
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                }).toList(),
+                            Form(
+                              key: _formKey,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: validate ? Colors.transparent : const Color.fromARGB(255, 212, 58, 47),
+                                  ),
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                                height: 100,
+                                child: FormField(
+                                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                                  key: _fieldKey,
+                                  validator: (value) {
+                                    if (value == false) {
+                                      setState(() {
+                                        validate = false;
+                                      });
+                                      return null;
+                                    }
+                                    return null;
+                                  },
+                                  builder: (FormFieldState<bool> field) {
+                                    return GridView.count(
+                                      primary: false,
+                                      crossAxisCount: 3,
+                                      mainAxisSpacing: 10,
+                                      crossAxisSpacing: 10,
+                                      childAspectRatio: (MediaQuery.of(context).size.width * 0.3) / 40,
+                                      padding: EdgeInsets.zero,
+                                      children: buttonText.map((text) {
+                                        return Container(
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            // color: widget.isSelected ? AppColor.primary : Colors.white,
+                                            border: Border.all(color: AppColor.primary),
+                                            borderRadius: BorderRadius.circular(5),
+                                          ),
+                                          child: TextButton(
+                                            onPressed: () {
+                                              setState(() {
+                                                validate = true;
+                                                field.didChange(true);
+                                              });
+                                            },
+                                            child: Text(
+                                              text,
+                                              style: const TextStyle(
+                                                color: AppColor.primary,
+                                                // color: widget.isSelected ? Colors.white : AppColor.primary,
+                                                fontSize: 13,
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      }).toList(),
+                                    );
+                                  },
+                                ),
                               ),
                             ),
                             Stack(
@@ -265,26 +299,22 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                 Container(
                                   width: MediaQuery.of(context).size.width,
                                   padding: EdgeInsets.only(
-                                    bottom: _cancelTextException ? 25 : 10,
+                                    bottom: _textException ? 25 : 10,
                                   ),
 
                                   /// Custom validator for removing the message's default leading padding
                                   /// See: https://stackoverflow.com/questions/71654017/flutter-is-it-possible-to-change-textformfield-errortext-padding
                                   child: TextFormField(
                                     validator: (value) {
-                                      setState(() {
-                                        _cancelTextException = false;
-                                      });
+                                      _textException = false;
                                       if (value!.length > 800) {
-                                        setState(() {
-                                          _cancelTextException = true;
-                                        });
+                                        _textException = true;
                                         return null;
                                       }
                                       return null;
                                     },
                                     textCapitalization: TextCapitalization.sentences,
-                                    controller: _cancelDetailController,
+                                    controller: _controller,
                                     maxLines: 5,
                                     minLines: 5,
                                     keyboardType: TextInputType.multiline,
@@ -300,24 +330,21 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                       ),
                                       enabledBorder: OutlineInputBorder(
                                         borderSide: BorderSide(
-                                          color: _cancelTextException
-                                              ? const Color.fromARGB(255, 212, 58, 47)
-                                              : Colors.grey,
+                                          color: _textException ? const Color.fromARGB(255, 212, 58, 47) : Colors.grey,
                                         ),
                                       ),
                                       focusedBorder: OutlineInputBorder(
                                         borderSide: BorderSide(
                                           width: 1.8,
-                                          color: _cancelTextException
-                                              ? const Color.fromARGB(255, 212, 58, 47)
-                                              : AppColor.theme,
+                                          color:
+                                              _textException ? const Color.fromARGB(255, 212, 58, 47) : AppColor.theme,
                                         ),
                                       ),
                                     ),
                                     style: const TextStyle(fontSize: 16),
                                   ),
                                 ),
-                                _cancelTextException
+                                _textException
                                     ? const Positioned(
                                         bottom: 0,
                                         child: Text(
@@ -356,7 +383,13 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      setState(() {});
+                      if (!validate || _textException) {
+                        return;
+                      }
+                      Navigator.of(context).pop();
+                    },
                     style: ElevatedButton.styleFrom(
                       elevation: 0,
                       fixedSize: Size(MediaQuery.of(context).size.width, 20),

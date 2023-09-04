@@ -94,36 +94,42 @@ class _OngoingDealScreenState extends State<OngoingDealScreen> {
                                   '交易編號: 3',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '創建時間: 2023-08-31 10:40:59',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '付款編號: 2',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '付款方式: 支付寶',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '付款時間: 2023-08-31 13:15:34',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '完成時間: 待完成...',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 const SizedBox(
@@ -132,7 +138,7 @@ class _OngoingDealScreenState extends State<OngoingDealScreen> {
                                 const Text(
                                   '如做DEAL者完成任務請按<確定完成>',
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: 12,
                                     color: AppColor.primary,
                                   ),
                                 ),
@@ -183,7 +189,7 @@ class _OngoingDealScreenState extends State<OngoingDealScreen> {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: DealRecord(
-                          deal: widget.order,
+                          order: widget.order,
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
@@ -253,12 +259,14 @@ class _OngoingDealScreenState extends State<OngoingDealScreen> {
                                       '用戶名稱: ',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
+                                        fontSize: 14,
                                       ),
                                     ),
                                     const Text(
                                       'User1234',
                                       style: TextStyle(
                                         color: AppColor.primary,
+                                        fontSize: 14,
                                       ),
                                     ),
                                   ],
@@ -267,6 +275,7 @@ class _OngoingDealScreenState extends State<OngoingDealScreen> {
                                   '姓氏稱謂: test 先生',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Row(
@@ -276,11 +285,15 @@ class _OngoingDealScreenState extends State<OngoingDealScreen> {
                                       '手機號碼: ',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
+                                        fontSize: 14,
                                       ),
                                     ),
                                     UnderlineText(
                                       text: '55421867',
-                                      style: TextStyle(color: AppColor.paragraph),
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                      ),
                                       color: AppColor.paragraph,
                                     ),
                                     const SizedBox(

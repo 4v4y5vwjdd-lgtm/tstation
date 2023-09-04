@@ -123,8 +123,7 @@ class DealItem extends StatelessWidget {
                                 width: MediaQuery.of(context).size.width * 0.62,
                                 child: Wrap(
                                   runSpacing: 8,
-                                  children: List.generate(
-                                      order.categories.length, (index) {
+                                  children: List.generate(order.categories.length, (index) {
                                     return Container(
                                       decoration: BoxDecoration(
                                         color: AppColor.secondary,
@@ -136,11 +135,10 @@ class DealItem extends StatelessWidget {
                                       ),
                                       margin: const EdgeInsets.only(right: 8),
                                       child: Text(
-                                        order.categories[index].name
-                                            .get(SupportedLocale.zhHk),
+                                        order.categories[index].name.get(SupportedLocale.zhHk),
                                         style: TextStyle(
-                                          color: AppColor.paragraph,
                                           fontSize: 12,
+                                          color: AppColor.paragraph,
                                         ),
                                       ),
                                     );
@@ -203,8 +201,7 @@ class DealItem extends StatelessWidget {
                             SizedBox(
                               width: MediaQuery.of(context).size.width * 0.6,
                               child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   // Location
                                   Column(
@@ -212,11 +209,9 @@ class DealItem extends StatelessWidget {
                                       Row(
                                         children: [
                                           // No circle dot icon in flutter default library
-                                          if (order.address?.radius != 0 &&
-                                              order.address != null) ...[
+                                          if (order.address?.radius != 0 && order.address != null) ...[
                                             ColorFiltered(
-                                              colorFilter:
-                                                  const ColorFilter.mode(
+                                              colorFilter: const ColorFilter.mode(
                                                 AppColor.secondary,
                                                 BlendMode.srcIn,
                                               ),
@@ -237,19 +232,13 @@ class DealItem extends StatelessWidget {
                                             width: 2,
                                           ),
                                           Padding(
-                                            padding: const EdgeInsets.only(
-                                                bottom: 2),
+                                            padding: const EdgeInsets.only(bottom: 2),
                                             child: SizedBox(
-                                              width: MediaQuery.of(context)
-                                                      .size
-                                                      .width *
-                                                  0.25,
+                                              width: MediaQuery.of(context).size.width * 0.25,
                                               child: Text(
                                                 order.address == null
                                                     ? '任何位置'
-                                                    : order.address!.fullAddress
-                                                        .get(SupportedLocale
-                                                            .zhHk),
+                                                    : order.address!.fullAddress.get(SupportedLocale.zhHk),
                                                 overflow: TextOverflow.ellipsis,
                                                 style: const TextStyle(
                                                   fontSize: 12,
