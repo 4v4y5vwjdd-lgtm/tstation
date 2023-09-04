@@ -1,21 +1,21 @@
-import 'package:deal/enums/order_status.dart';
-import 'package:deal/styles/text.dart';
-import 'package:deal/utils/fileio.dart';
+import '../../enums/order_status.dart';
+import '../../styles/text.dart';
+import '../../utils/fileio.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 
-import 'package:deal/enums/supported_locale.dart';
-import 'package:deal/models/order.dart';
-import 'package:deal/screens/user_profile/deal_record_screen/accepted_deal_screen.dart';
-import 'package:deal/screens/user_profile/deal_record_screen/created_deal_screen.dart';
+import '../../enums/supported_locale.dart';
+import '../../models/order.dart';
+import 'deal_record_screen/accepted_deal_screen.dart';
+import 'deal_record_screen/created_deal_screen.dart';
 
 import '../../../models/user.dart';
 import '../../config/definition.dart';
 import '../../widgets/icon_text_button.dart';
-import '../order/create_order_screen.dart';
+import '../order/order_screen.dart';
 
 import 'info_edit/info_edit_screen.dart';
 
@@ -55,8 +55,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await _user.fetchUserData();
-      _counts = await Order.getStatusCount();
+      if (_user.isLoggedIn) {
+        await _user.fetchUserData();
+        _counts = await Order.getStatusCount();
+      }
       if (mounted) {
         setState(() {});
       }
@@ -214,7 +216,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         Navigator.of(context)
                             .push(
                           MaterialPageRoute(
-                            builder: (context) => const CreateOrderScreen(),
+                            builder: (context) => const OrderScreen(),
                           ),
                         )
                             .then((value) {

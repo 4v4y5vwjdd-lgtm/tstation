@@ -26,8 +26,7 @@ class SearchResultScreen extends StatefulWidget {
   });
 
   final SearchQuery query;
-  final void Function(SortingOption option, SortingOrder ordering)?
-      onQueryChanged;
+  final void Function(SortingOption option, SortingOrder ordering)? onQueryChanged;
 
   @override
   State<SearchResultScreen> createState() => _SearchResultScreenState();
@@ -57,17 +56,13 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
 
     try {
       if (_query.sortingOptions![SortingOption.distance] != SortingOrder.none) {
-        _query =
-            _query.copyWith(position: Optional(await getCurrentPosition()));
+        _query = _query.copyWith(position: Optional(await getCurrentPosition()));
       }
 
-      response = await Order.search(
-          query: _query.toQuery()
-            ..addAll({'limit': '5', 'page': (page ?? _page).toString()}));
+      response =
+          await Order.search(query: _query.toQuery()..addAll({'limit': '5', 'page': (page ?? _page).toString()}));
     } catch (e, s) {
-      GetIt.instance
-          .get<Logger>()
-          .e('Failed to search.', error: e, stackTrace: s);
+      GetIt.instance.get<Logger>().e('Failed to search.', error: e, stackTrace: s);
       toast.warn('未能搜尋');
     } finally {
       if (mounted) context.loaderOverlay.hide();
@@ -96,13 +91,11 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
         }));
 
     _scrollController.addListener(() {
-      if (_response == null ||
-          (_response != null && !_response!.hasNextPage())) {
+      if (_response == null || (_response != null && !_response!.hasNextPage())) {
         return;
       }
 
-      if (_scrollController.position.maxScrollExtent ==
-          _scrollController.offset) {
+      if (_scrollController.position.maxScrollExtent == _scrollController.offset) {
         _searchNextPage().then((response) {
           if (!mounted) return;
           setState(() {
@@ -167,10 +160,8 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                         values: _query.sortingOptions!,
                         onChanged: (option, ordering) {
                           widget.onQueryChanged?.call(option, ordering);
-                          for (SortingOption key
-                              in _query.sortingOptions!.keys) {
-                            _query.sortingOptions![key] =
-                                option == key ? ordering : SortingOrder.none;
+                          for (SortingOption key in _query.sortingOptions!.keys) {
+                            _query.sortingOptions![key] = option == key ? ordering : SortingOrder.none;
                           }
 
                           _searchFirstPage().then((response) {
@@ -179,8 +170,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                             if (!mounted) return;
                             if (_response == null) return;
                             setState(() {
-                              _scrollController.jumpTo(
-                                  _scrollController.position.minScrollExtent);
+                              _scrollController.jumpTo(_scrollController.position.minScrollExtent);
                               _orders = _response!.data;
                             });
                           });

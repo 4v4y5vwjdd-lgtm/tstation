@@ -10,8 +10,8 @@ import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:logger/logger.dart';
 
-import 'package:deal/config/definition.dart';
-import 'package:deal/models/order.dart';
+import '../../config/definition.dart';
+import '../../models/order.dart';
 
 import '../../../../models/address.dart';
 import '../../../../services/google_map_api.dart';
@@ -139,7 +139,7 @@ class OrderFullMapState extends State<FullMapScreen> {
             markers: _markers.values.toSet(),
             circles: {
               Circle(
-                circleId: CircleId("1"),
+                circleId: const CircleId('1'),
                 center: LatLng(widget.order.address!.latitude!,
                     widget.order.address!.longitude!),
                 radius: widget.order.address!.radius!.toDouble(),
@@ -218,7 +218,7 @@ class OrderFullMapState extends State<FullMapScreen> {
         'position':
             LatLng(currentposition!.latitude, currentposition.longitude),
         'assetPath': 'assets/images/myicon.png',
-        'infoWindow': InfoWindow(title: 'Your location')
+        'infoWindow': const InfoWindow(title: 'Your location')
       },
     ];
 

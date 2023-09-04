@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:deal/config/definition.dart' as def;
+import '../config/definition.dart' as def;
 
 class CheckboxFormField extends FormField<bool> {
   CheckboxFormField({

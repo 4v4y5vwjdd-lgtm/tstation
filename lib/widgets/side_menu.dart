@@ -1,9 +1,9 @@
-import 'package:deal/widgets/navigation.dart';
+import 'navigation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 
-import 'package:deal/models/user.dart';
+import '../models/user.dart';
 
 GetIt _getIt = GetIt.instance;
 

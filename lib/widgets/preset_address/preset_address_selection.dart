@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import 'package:deal/config/definition.dart';
-import 'package:deal/models/address.dart';
-import 'package:deal/services/api.dart';
+import '../../config/definition.dart';
+import '../../models/address.dart';
+import '../../services/api.dart';
 
 class PresetAddressSelection extends StatefulWidget {
   const PresetAddressSelection({super.key, this.onSelected});

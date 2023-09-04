@@ -50,9 +50,7 @@ class Order {
       ownerUsername: json['user']['username'],
       title: json['title'],
       price: json['price'],
-      priceHistory: (json['price_history'] as List)
-          .map((e) => Map<String, num>.from(e))
-          .toList(),
+      priceHistory: (json['price_history'] as List).map((e) => Map<String, num>.from(e)).toList(),
       categories: [
         ...[
           for (Map<String, dynamic> category in json['main_categories'])
@@ -69,29 +67,17 @@ class Order {
             )
         ]
       ],
-      address: json['address'] == null
-          ? null
-          : OrderAddress.fromJson(json['address']),
+      address: json['address'] == null ? null : OrderAddress.fromJson(json['address']),
       statusId: json['deal_status_id'],
       details: json['details'],
-      thumbUrl:
-          json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
-      imageNames: json['images'] == null
-          ? []
-          : (json['images'] as List)
-              .map((img) => img['name'].toString())
-              .toList(),
-      imageUrls: json['images'] == null
-          ? []
-          : (json['images'] as List)
-              .map((img) => Uri.tryParse(img['url']))
-              .toList(),
+      thumbUrl: json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
+      imageNames: json['images'] == null ? [] : (json['images'] as List).map((img) => img['name'].toString()).toList(),
+      imageUrls: json['images'] == null ? [] : (json['images'] as List).map((img) => Uri.tryParse(img['url'])).toList(),
       createTime: DateTime.parse(json['created_at']),
     );
   }
 
-  static Future<PaginatedData<List<Order>>> search(
-      {Map<String, String?>? query}) async {
+  static Future<PaginatedData<List<Order>>> search({Map<String, String?>? query}) async {
     var res = await Api().get(path: '/api/order', queries: query);
 
     return PaginatedData.fromDealResponse(
@@ -134,6 +120,19 @@ class Order {
     );
     if (res.success) {
       toast.success('已取消刊登');
+    } else {
+      toast.alert('無法更新狀態');
+    }
+  }
+
+  static Future<void> waitingDeal({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/waiting/$id',
+    );
+    if (res.success) {
+      toast.success('已更新狀態');
     } else {
       toast.alert('無法更新狀態');
     }

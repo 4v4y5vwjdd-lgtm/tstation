@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:deal/enums/sorting_order.dart';
+import '../enums/sorting_order.dart';
 
 import '../config/definition.dart';
 

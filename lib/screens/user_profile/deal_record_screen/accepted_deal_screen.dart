@@ -1,8 +1,8 @@
 // ignore_for_file: prefer_const_constructors, prefer_const_literals_to_create_immutables
 
-import 'package:deal/config/definition.dart';
-import 'package:deal/models/user.dart';
-import 'package:deal/styles/scroll_behavior.dart';
+import '../../../config/definition.dart';
+import '../../../models/user.dart';
+import '../../../styles/scroll_behavior.dart';
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';

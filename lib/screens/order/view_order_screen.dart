@@ -1,48 +1,36 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:images_picker/images_picker.dart';
 import 'package:intl/intl.dart';
 
-import 'package:deal/config/definition.dart';
-import 'package:deal/enums/supported_locale.dart';
-import 'package:deal/models/order.dart';
-import 'package:deal/screens/order/fullmap_screen.dart';
-import 'package:deal/styles/text.dart';
-import 'package:deal/utils/price_estimate.dart';
-
-import '../../../../services/location.dart';
-import '../../../../utils/toast.dart' as toast;
-import '../../../models/user.dart';
+import '../../config/definition.dart';
+import '../../enums/supported_locale.dart';
 import '../../models/address.dart';
+import '../../models/order.dart';
+import '../../styles/text.dart';
+import '../../utils/price_estimate.dart';
 
 import 'widgets/view_order_map/view_order_map.dart';
 
-GetIt _getIt = GetIt.instance;
-
-bool _ignoreCameraMove = false;
-LatLng _cameraLatLnt = const LatLng(22.3027, 114.1772);
-
-User user = _getIt.get<User>();
-
 class ViewOrderScreen extends StatefulWidget {
   final Order order;
-  final String floatingButtonLabel;
+  final String? floatingButtonLabel;
   final Function()? floatingButtonAction;
+  final Color? floatingButtonColor;
+  final Color? floatingLabelColor;
   final ButtonStyleButton? secondaryButton;
   const ViewOrderScreen({
     super.key,
     required this.order,
-    required this.floatingButtonLabel,
+    this.floatingButtonLabel,
     this.floatingButtonAction,
+    this.floatingButtonColor,
+    this.floatingLabelColor,
     this.secondaryButton,
   });
 
@@ -52,15 +40,10 @@ class ViewOrderScreen extends StatefulWidget {
 
 class _ViewOrderScreenState extends State<ViewOrderScreen> {
   final Map<String, Marker> _markers = {};
-  late GoogleMapController _mapController;
 
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final GlobalKey<OrderMapState> _mapKey = GlobalKey<OrderMapState>();
   final TextEditingController _locationController = TextEditingController();
-  final TextEditingController _searchController = TextEditingController();
-  final FocusNode _searchFocusNode = FocusNode();
   Address? _selectedAddress;
-  int _currentPage = 0;
   final CarouselController _carouselController = CarouselController();
   late final int numberOfImg;
 
@@ -87,41 +70,38 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Align(
-              alignment: Alignment.center,
+        title: Image.asset(
+          'assets/images/icon_100.png',
+          width: 40,
+          height: 40,
+        ),
+        centerTitle: true,
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: widget.floatingButtonColor != null ||
+              widget.floatingButtonLabel != null ||
+              widget.floatingLabelColor != null ||
+              widget.floatingButtonAction != null
+          ? SizedBox(
+              width: 300,
               child: Padding(
-                padding: const EdgeInsets.only(right: 50),
-                child: Image.asset(
-                  'assets/images/icon_100.png',
-                  width: 40,
-                  height: 40,
+                padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
+                child: FloatingActionButton.extended(
+                  elevation: 0,
+                  backgroundColor: widget.floatingButtonColor ??
+                      AppColor.primary.withOpacity(0.7),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(5)),
+                  label: Text(
+                    widget.floatingButtonLabel ?? '',
+                    style: TextStyle(
+                        color: widget.floatingLabelColor ?? Colors.white),
+                  ),
+                  onPressed: widget.floatingButtonAction,
                 ),
               ),
             )
-          ],
-        ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: SizedBox(
-        width: 300,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
-          child: FloatingActionButton.extended(
-            elevation: 0,
-            backgroundColor: AppColor.primary.withOpacity(0.7),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-            label: Text(
-              widget.floatingButtonLabel,
-              style: const TextStyle(color: Colors.white),
-            ),
-            onPressed: widget.floatingButtonAction,
-          ),
-        ),
-      ),
+          : null,
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

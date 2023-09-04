@@ -1,8 +1,9 @@
+import 'paginated_data.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
-import 'package:deal/enums/order_status.dart';
-import 'package:deal/models/order.dart';
+import '../enums/order_status.dart';
+import 'order.dart';
 
 import '../../../utils/toast.dart' as toast;
 import '../services/api.dart';
@@ -20,8 +21,7 @@ class User {
 
   /// Create user with the access token read from local storage/shared preference.
   static Future<User> fromLocal({required LocalStorage lstorage}) async {
-    return User(
-        token: await lstorage.read(key: 'userToken'), lstorage: lstorage);
+    return User(token: await lstorage.read(key: 'userToken'), lstorage: lstorage);
   }
 
   String? get token => _token;
@@ -73,12 +73,11 @@ class User {
       avatarFileName = userData['photo'];
       avatar = userData['photo_url'];
     } catch (e, s) {
-      _logger.e('Unexpected error occurs during user data fetching',
-          error: e, stackTrace: s);
+      _logger.e('Unexpected error occurs during user data fetching', error: e, stackTrace: s);
     }
   }
 
-  static Future<List<Order>> fetchUserDealHistory({
+  static Future<PaginatedData<List<Order>>?> fetchUserDealHistory({
     required OrderStatus status,
     required int page,
   }) async {
@@ -86,7 +85,7 @@ class User {
     var res = await Api().get(
       path: '/api/user/orders',
       queries: {
-        'status': status.id.toString(),
+        'status_id': status.id.toString(),
         'page': page.toString(),
       },
       headers: Api().defaultHeaders,
@@ -95,10 +94,13 @@ class User {
       for (var order in res.data!['deals']['data']) {
         deals.add(Order.fromJson(order));
       }
-      return deals;
+      return PaginatedData.fromDealResponse(
+        res.data!['deals'],
+        deals,
+      );
     } else {
-      toast.alert('無法取得記錄');
-      return [];
+      toast.alert('無法取得用戶資料');
+      return null;
     }
   }
 
