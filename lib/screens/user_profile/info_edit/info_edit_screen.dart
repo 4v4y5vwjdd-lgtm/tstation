@@ -10,9 +10,9 @@ import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-import 'package:deal/styles/scroll_behavior.dart';
-import 'package:deal/utils/permission.dart';
-import 'package:deal/widgets/image_source_dialog.dart';
+import '../../../styles/scroll_behavior.dart';
+import '../../../utils/permission.dart';
+import '../../../widgets/image_source_dialog.dart';
 
 import '../../../config/definition.dart';
 import '../../../models/user.dart';

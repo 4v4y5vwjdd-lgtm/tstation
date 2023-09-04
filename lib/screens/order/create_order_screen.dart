@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
 
-import 'package:deal/screens/order/widgets/address_selection_button.dart';
+import 'widgets/address_selection_button.dart';
 
 import '../../models/address.dart';
 import '../../services/api.dart';

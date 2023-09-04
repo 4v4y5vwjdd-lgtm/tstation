@@ -1,21 +1,21 @@
 import 'dart:io';
 
-import 'package:deal/models/address.dart';
-import 'package:deal/models/order.dart';
-import 'package:deal/screens/order/models/new_order.dart';
-import 'package:deal/screens/order/widgets/form_fields/photo_form_field.dart';
-import 'package:deal/screens/order/widgets/titled_form_field.dart';
-import 'package:deal/services/api.dart';
-import 'package:deal/styles/input_decorations.dart';
-import 'package:deal/styles/text.dart';
-import 'package:deal/utils/validation.dart';
-import 'package:deal/widgets/category/components/category_form_field.dart';
-import 'package:deal/widgets/category/components/category_option.dart';
+import '../../models/address.dart';
+import '../../models/order.dart';
+import 'models/new_order.dart';
+import 'widgets/form_fields/photo_form_field.dart';
+import 'widgets/titled_form_field.dart';
+import '../../services/api.dart';
+import '../../styles/input_decorations.dart';
+import '../../styles/text.dart';
+import '../../utils/validation.dart';
+import '../../widgets/category/components/category_form_field.dart';
+import '../../widgets/category/components/category_option.dart';
 import 'package:flutter/material.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
 
-import 'package:deal/screens/order/widgets/address_selection_button.dart';
+import 'widgets/address_selection_button.dart';
 
 import '../../../utils/toast.dart' as toast;
 

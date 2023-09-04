@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
-import 'package:deal/models/address.dart';
-import 'package:deal/services/api.dart';
-import 'package:deal/widgets/preset_address/preset_city_selection_screen.dart';
+import '../../models/address.dart';
+import '../../services/api.dart';
+import 'preset_city_selection_screen.dart';
 
 Logger _logger = GetIt.instance.get<Logger>();
 

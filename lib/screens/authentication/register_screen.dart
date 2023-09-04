@@ -4,7 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
-import 'package:deal/screens/authentication/register_pwd_screen.dart';
+import 'register_pwd_screen.dart';
 
 import '../../config/definition.dart';
 import '../../models/user.dart';

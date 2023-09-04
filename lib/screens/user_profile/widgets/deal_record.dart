@@ -1,7 +1,7 @@
-import 'package:deal/config/definition.dart';
-import 'package:deal/enums/supported_locale.dart';
-import 'package:deal/models/order.dart';
-import 'package:deal/utils/price_estimate.dart';
+import '../../../config/definition.dart';
+import '../../../enums/supported_locale.dart';
+import '../../../models/order.dart';
+import '../../../utils/price_estimate.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:get_time_ago/get_time_ago.dart';

@@ -1,5 +1,5 @@
-import 'package:deal/styles/text.dart';
-import 'package:deal/utils/price_estimate.dart';
+import '../../../styles/text.dart';
+import '../../../utils/price_estimate.dart';
 import 'package:flutter/material.dart';
 import 'package:get_time_ago/get_time_ago.dart';
 
