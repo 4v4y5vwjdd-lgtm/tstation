@@ -5,6 +5,7 @@ import 'package:get_time_ago/get_time_ago.dart';
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
+import '../../../models/order_preset_address.dart';
 import '../../../styles/text.dart';
 import '../../../utils/price_estimate.dart';
 
@@ -244,18 +245,36 @@ class DealItem extends StatelessWidget {
                                                       .size
                                                       .width *
                                                   0.25,
-                                              child: Text(
-                                                order.address == null
-                                                    ? '任何位置'
-                                                    : order.address!.fullAddress
-                                                        .get(SupportedLocale
-                                                            .zhHk),
-                                                overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(
-                                                  fontSize: 12,
-                                                  color: AppColor.primary,
-                                                ),
-                                              ),
+                                              child: FutureBuilder(
+                                                  future: order.address
+                                                      ?.getApproximateAddress(),
+                                                  builder: (context, snapshot) {
+                                                    if (order.address == null) {
+                                                      return const Text('任何地址',
+                                                          style: TextStyle(
+                                                              color: AppColor
+                                                                  .primary));
+                                                    }
+                                                    if (snapshot
+                                                            .connectionState !=
+                                                        ConnectionState.done) {
+                                                      return const CircularProgressIndicator
+                                                          .adaptive();
+                                                    }
+                                                    if (snapshot.hasError) {
+                                                      return Text(
+                                                          'Error: ${snapshot.error}');
+                                                    } else {
+                                                      return Text(
+                                                        snapshot.data!.name.get(
+                                                            SupportedLocale
+                                                                .zhHk),
+                                                        style: const TextStyle(
+                                                            color: AppColor
+                                                                .primary),
+                                                      );
+                                                    }
+                                                  }),
                                             ),
                                           )
                                         ],

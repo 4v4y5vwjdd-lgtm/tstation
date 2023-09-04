@@ -34,7 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       context.loaderOverlay.show();
       response =
-          await Order.search(query: {'limit': '5', 'page': _page.toString()});
+          await Order.search(query: {'limit': '30', 'page': _page.toString()});
     } catch (eclea) {
       toast.warn('沒有結果');
     } finally {
@@ -297,6 +297,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 primary: false,
                 itemCount: _orders.length,
                 itemBuilder: (context, index) {
+                  _orders.sort((a, b) => b.createTime.compareTo(a.createTime));
                   return DealItem(
                     order: _orders[index],
                     isLast: index == _orders.length - 1,
