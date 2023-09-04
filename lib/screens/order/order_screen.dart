@@ -1,23 +1,24 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
+
+import 'package:loader_overlay/loader_overlay.dart';
+
+import '../../../utils/toast.dart' as toast;
 import '../../models/address.dart';
 import '../../models/order.dart';
-import 'models/new_order.dart';
-import 'widgets/form_fields/photo_form_field.dart';
-import 'widgets/titled_form_field.dart';
 import '../../services/api.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/validation.dart';
 import '../../widgets/category/components/category_form_field.dart';
 import '../../widgets/category/components/category_option.dart';
-import 'package:flutter/material.dart';
+import '../user_profile/deal_record_screen/created_deal_screen.dart';
 
-import 'package:loader_overlay/loader_overlay.dart';
-
+import 'models/new_order.dart';
 import 'widgets/address_selection_button.dart';
-
-import '../../../utils/toast.dart' as toast;
+import 'widgets/form_fields/photo_form_field.dart';
+import 'widgets/titled_form_field.dart';
 
 class OrderScreen extends StatefulWidget {
   final Order? order;
@@ -209,6 +210,13 @@ class _OrderScreenState extends State<OrderScreen> {
                       if (res.success) {
                         Navigator.of(context)
                             .popUntil((route) => route.isFirst);
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const CreatedDealScreen(
+                              tabindex: 0,
+                            ),
+                          ),
+                        );
                       } else {
                         toast.warn(res.message);
                       }
