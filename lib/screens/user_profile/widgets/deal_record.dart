@@ -97,7 +97,7 @@ class _DealRecordState extends State<DealRecord> {
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
                             Text(
-                              GetTimeAgo.parse(widget.deal.createTime),
+                              GetTimeAgo.parse(widget.deal.createTime, pattern: 'dd-MM-yyyy'),
                               style: const TextStyle(
                                 fontSize: 10,
                               ),

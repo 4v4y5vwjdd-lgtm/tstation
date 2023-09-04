@@ -1,7 +1,8 @@
 enum OrderStatus {
   dealerPost(11, 'dealer_post'),
   dealerApply(12, 'dealer_apply'),
-  dealerWaiting(13, 'dealer_waiting');
+  dealerWaiting(13, 'dealer_waiting'),
+  dealerRate(14, 'dealer_rate');
 
   static OrderStatus fromId(int id) {
     switch (id) {
@@ -11,6 +12,8 @@ enum OrderStatus {
         return dealerApply;
       case 13:
         return dealerWaiting;
+      case 14:
+        return dealerRate;
       default:
         return dealerPost;
     }

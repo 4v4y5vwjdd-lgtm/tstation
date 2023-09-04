@@ -70,13 +70,14 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           '任務資料',
                           style: TextStyle(
                             fontSize: 18,
+                            color: AppColor.primary,
                           ),
                         ),
                       ),
                       Container(
                         width: MediaQuery.of(context).size.width * 0.9,
                         height: 1.2,
-                        color: AppColor.primary,
+                        color: AppColor.secondary,
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 5),
@@ -121,13 +122,14 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           '你選的做Deal者',
                           style: TextStyle(
                             fontSize: 18,
+                            color: AppColor.primary,
                           ),
                         ),
                       ),
                       Container(
                         width: MediaQuery.of(context).size.width * 0.9,
                         height: 1.2,
-                        color: AppColor.primary,
+                        color: AppColor.secondary,
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 10),
@@ -204,13 +206,14 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           '請選擇任務費付款方式：',
                           style: TextStyle(
                             fontSize: 18,
+                            color: AppColor.primary,
                           ),
                         ),
                       ),
                       Container(
                         width: MediaQuery.of(context).size.width * 0.9,
                         height: 1.2,
-                        color: AppColor.primary,
+                        color: AppColor.secondary,
                       ),
                       Padding(
                         padding: const EdgeInsets.only(top: 15.0),
@@ -242,13 +245,15 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                 errorBorder: InputBorder.none,
                                 error: !validate
                                     ? Padding(
-                                        padding: const EdgeInsets.fromLTRB(10, 0, 0, 10),
-                                        child: Text(
-                                          field.errorText ?? '',
-                                          style: const TextStyle(
-                                            color: Colors.red,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: 14,
+                                        padding: const EdgeInsets.only(bottom: 10),
+                                        child: Center(
+                                          child: Text(
+                                            field.errorText ?? '',
+                                            style: const TextStyle(
+                                              color: Colors.red,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: 14,
+                                            ),
                                           ),
                                         ),
                                       )
