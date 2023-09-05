@@ -1,17 +1,20 @@
+import 'package:flutter/material.dart';
+
 import '../../../config/definition.dart';
 import '../../../models/order.dart';
-import '../../order/view_order_screen.dart';
-import 'created_deal_screen.dart';
-import '../widgets/deal_record.dart';
 import '../../../styles/scroll_behavior.dart';
-import 'package:flutter/material.dart';
+import '../../order/view_order_screen.dart';
+import '../widgets/deal_record.dart';
+
+import 'created_deal_screen.dart';
 
 class AcceptApplicationScreen extends StatefulWidget {
   final Order order;
   const AcceptApplicationScreen({super.key, required this.order});
 
   @override
-  State<AcceptApplicationScreen> createState() => _AcceptApplicationScreenState();
+  State<AcceptApplicationScreen> createState() =>
+      _AcceptApplicationScreenState();
 }
 
 class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
@@ -85,7 +88,8 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) => ViewOrderScreen(order: widget.order),
+                                builder: (context) =>
+                                    ViewOrderScreen(order: widget.order),
                               ),
                             );
                           },
@@ -138,7 +142,8 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                               width: MediaQuery.of(context).size.width * 0.28,
                               child: const CircleAvatar(
                                 radius: 50.0,
-                                backgroundImage: AssetImage('assets/images/default_avatar.png'),
+                                backgroundImage: AssetImage(
+                                    'assets/images/default_avatar.png'),
                               ),
                             ),
                             const Column(
@@ -242,7 +247,8 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                 errorBorder: InputBorder.none,
                                 error: !validate
                                     ? Padding(
-                                        padding: const EdgeInsets.fromLTRB(10, 0, 0, 10),
+                                        padding: const EdgeInsets.fromLTRB(
+                                            10, 0, 0, 10),
                                         child: Text(
                                           field.errorText ?? '',
                                           style: const TextStyle(
@@ -255,7 +261,8 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                     : null,
                               ),
                               child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceEvenly,
                                 children: [
                                   TextButton(
                                     onPressed: () {
@@ -267,7 +274,8 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                       });
                                     },
                                     style: TextButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(vertical: 15),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 15),
                                       splashFactory: NoSplash.splashFactory,
                                       foregroundColor: Colors.white,
                                     ),
@@ -282,7 +290,8 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                               ? Colors.red
                                               : _aliPay
                                                   ? AppColor.primary
-                                                  : AppColor.paragraph.withOpacity(0.2),
+                                                  : AppColor.paragraph
+                                                      .withOpacity(0.2),
                                           width: 1,
                                         ),
                                       ),
@@ -302,7 +311,8 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                       });
                                     },
                                     style: TextButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(vertical: 15),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 15),
                                       splashFactory: NoSplash.splashFactory,
                                       foregroundColor: Colors.white,
                                     ),
@@ -317,7 +327,8 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                               ? Colors.red
                                               : _wechatPay
                                                   ? AppColor.primary
-                                                  : AppColor.paragraph.withOpacity(0.2),
+                                                  : AppColor.paragraph
+                                                      .withOpacity(0.2),
                                           width: 1,
                                         ),
                                       ),
@@ -350,7 +361,8 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                     Order.waitingDeal(id: widget.order.id);
                     Navigator.of(context).pushReplacement(
                       MaterialPageRoute(
-                        builder: (context) => const CreatedDealScreen(tabindex: 2),
+                        builder: (context) =>
+                            const CreatedDealScreen(tabindex: 2),
                       ),
                     );
                   },

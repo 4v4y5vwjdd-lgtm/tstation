@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:get_time_ago/get_time_ago.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 
@@ -153,133 +154,151 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             const SizedBox(
               height: 5,
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 6, 0),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: widget.order.priceHistory.length > 1 &&
-                            widget.order.priceHistory[1]['price']! <
-                                widget.order.price
-                        ? [
-                            const Text(
-                              '任務費',
-                            ),
-                            const SizedBox(
-                              width: 5,
-                            ),
-                            Text(
-                              '\$${widget.order.priceHistory[1]["price"]?.toStringAsFixed(2)}',
-                              style: TextStyle(
-                                color: AppColor.paragraph,
-                                fontSize: 12,
-                                decoration: TextDecoration.lineThrough,
+            Container(
+              width: MediaQuery.of(context).size.width,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 6, 0),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: widget.order.priceHistory.length > 1 &&
+                              widget.order.priceHistory[1]['price']! <
+                                  widget.order.price
+                          ? [
+                              const Text(
+                                '任務費',
                               ),
-                            ),
-                            const SizedBox(
-                              width: 5,
-                            ),
-                            UnderlineText(
-                              text:
-                                  '\$${widget.order.price.toStringAsFixed(2)}',
-                              style: const TextStyle(
-                                fontSize: 20,
-                                color: AppColor.primary,
+                              const SizedBox(
+                                width: 5,
                               ),
-                              color: AppColor.secondary,
-                            ),
-                            const SizedBox(
-                              width: 5,
-                            ),
-                            widget.order.price > 1000
-                                ? Text(
-                                    priceEstimate(widget.order.price),
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 12,
-                                    ),
-                                  )
-                                : Container(),
-                          ]
-                        : [
-                            Text(
-                              '任務費',
-                              style: TextStyle(
-                                  color: AppColor.paragraph, fontSize: 16),
-                            ),
-                            const SizedBox(
-                              width: 5,
-                            ),
-                            UnderlineText(
-                              text:
-                                  '\$${widget.order.price.toStringAsFixed(2)}',
-                              style: const TextStyle(
-                                fontSize: 23,
-                                color: AppColor.primary,
+                              Text(
+                                '\$${widget.order.priceHistory[1]["price"]?.toStringAsFixed(2)}',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 12,
+                                  decoration: TextDecoration.lineThrough,
+                                ),
                               ),
-                              color: AppColor.secondary,
-                            ),
-                            const SizedBox(
-                              width: 5,
-                            ),
-                            widget.order.price > 1000
-                                ? Text(
-                                    priceEstimate(widget.order.price),
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 12,
-                                    ),
-                                  )
-                                : Container(),
-                          ],
+                              const SizedBox(
+                                width: 5,
+                              ),
+                              UnderlineText(
+                                text:
+                                    '\$${widget.order.price.toStringAsFixed(2)}',
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  color: AppColor.primary,
+                                ),
+                                color: AppColor.secondary,
+                              ),
+                              const SizedBox(
+                                width: 5,
+                              ),
+                              widget.order.price > 1000
+                                  ? Text(
+                                      priceEstimate(widget.order.price),
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 12,
+                                      ),
+                                    )
+                                  : Container(),
+                            ]
+                          : [
+                              Text(
+                                '任務費',
+                                style: TextStyle(
+                                    color: AppColor.paragraph, fontSize: 16),
+                              ),
+                              const SizedBox(
+                                width: 5,
+                              ),
+                              UnderlineText(
+                                text:
+                                    '\$${widget.order.price.toStringAsFixed(2)}',
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  color: AppColor.primary,
+                                ),
+                                color: AppColor.secondary,
+                              ),
+                              const SizedBox(
+                                width: 5,
+                              ),
+                              widget.order.price > 1000
+                                  ? Text(
+                                      priceEstimate(widget.order.price),
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 12,
+                                      ),
+                                    )
+                                  : Container(),
+                            ],
+                    ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(0, 10, 10, 0),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.26,
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            const Icon(Icons.location_on, color: Colors.grey),
-                            Text(
-                              widget.order.address != null
-                                  ? widget.order.address!.fullAddress.zhHk!
-                                              .length >
-                                          5
-                                      ? widget.order.address!.fullAddress.zhHk!
-                                          .substring(0, 5)
-                                      : widget.order.address!.fullAddress.zhHk!
-                                  : '任何位置',
-                              style: const TextStyle(
-                                fontSize: 15,
-                                color: AppColor.primary,
-                              ),
-                              maxLines: 2,
-                            ),
-                          ],
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 10, 10, 0),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.26,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              const Icon(Icons.location_on, color: Colors.grey),
+                              FutureBuilder(
+                                  future: widget.order.address
+                                      ?.getApproximateAddress(),
+                                  builder: (context, snapshot) {
+                                    if (widget.order.address == null) {
+                                      return Text('任何地址',
+                                          style: TextStyle(
+                                              color: AppColor.primary));
+                                    }
+                                    if (snapshot.connectionState !=
+                                        ConnectionState.done) {
+                                      return const CircularProgressIndicator
+                                          .adaptive();
+                                    }
+                                    if (snapshot.hasError) {
+                                      return Text(
+                                        '未能顯示',
+                                        style: const TextStyle(
+                                            color: AppColor.primary),
+                                      );
+                                    } else {
+                                      return Text(
+                                        snapshot.data!.name
+                                            .get(SupportedLocale.zhHk),
+                                        style:
+                                            TextStyle(color: AppColor.primary),
+                                      );
+                                    }
+                                  }),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(
-                        height: 5,
-                      ),
-                      Text(
-                        DateFormat('yyyy-MM-dd')
-                            .format(widget.order.createTime),
-                        style:
-                            TextStyle(color: AppColor.paragraph, fontSize: 15),
-                      ),
-                    ],
-                  ),
-                )
-              ],
+                        const SizedBox(
+                          height: 5,
+                        ),
+                        Text(
+                          GetTimeAgo.parse(widget.order.createTime),
+                          style: const TextStyle(
+                            fontSize: 10,
+                          ),
+                          textAlign: TextAlign.end,
+                        ),
+                      ],
+                    ),
+                  )
+                ],
+              ),
             ),
             const SizedBox(
               height: 8,
