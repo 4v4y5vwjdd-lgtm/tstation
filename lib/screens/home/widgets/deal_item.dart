@@ -5,21 +5,19 @@ import 'package:get_time_ago/get_time_ago.dart';
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
-import '../../../models/order_preset_address.dart';
 import '../../../styles/text.dart';
 import '../../../utils/price_estimate.dart';
 
 class DealItem extends StatelessWidget {
+  final Order order;
+  final bool isLast;
+  final void Function()? onTap;
   const DealItem({
     super.key,
     required this.order,
     required this.isLast,
     this.onTap,
   });
-
-  final Order order;
-  final bool isLast;
-  final void Function()? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +58,7 @@ class DealItem extends StatelessWidget {
                 Column(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+                      padding: const EdgeInsets.fromLTRB(17, 0, 12, 0),
                       child: SizedBox(
                         width: MediaQuery.of(context).size.width * 0.9,
                         child: Text(
@@ -237,27 +235,28 @@ class DealItem extends StatelessWidget {
                                             child: SizedBox(
                                               width: MediaQuery.of(context).size.width * 0.25,
                                               child: FutureBuilder(
-                                                  future: order.address?.getApproximateAddress(),
-                                                  builder: (context, snapshot) {
-                                                    if (order.address == null) {
-                                                      return const Text('任何地址',
-                                                          style: TextStyle(color: AppColor.primary));
-                                                    }
-                                                    if (snapshot.connectionState != ConnectionState.done) {
-                                                      return const CircularProgressIndicator.adaptive();
-                                                    }
-                                                    if (snapshot.hasError) {
-                                                      return Text(
-                                                        '未能顯示',
-                                                        style: const TextStyle(color: AppColor.primary),
-                                                      );
-                                                    } else {
-                                                      return Text(
-                                                        snapshot.data!.name.get(SupportedLocale.zhHk),
-                                                        style: const TextStyle(color: AppColor.primary),
-                                                      );
-                                                    }
-                                                  }),
+                                                future: order.address?.getApproximateAddress(),
+                                                builder: (context, snapshot) {
+                                                  if (order.address == null) {
+                                                    return const Text('任何地址',
+                                                        style: TextStyle(color: AppColor.primary));
+                                                  }
+                                                  if (snapshot.connectionState != ConnectionState.done) {
+                                                    return const CircularProgressIndicator.adaptive();
+                                                  }
+                                                  if (snapshot.hasError) {
+                                                    return const Text(
+                                                      '未能顯示',
+                                                      style: TextStyle(color: AppColor.primary),
+                                                    );
+                                                  } else {
+                                                    return Text(
+                                                      snapshot.data!.name.get(SupportedLocale.zhHk),
+                                                      style: const TextStyle(color: AppColor.primary),
+                                                    );
+                                                  }
+                                                },
+                                              ),
                                             ),
                                           )
                                         ],
@@ -290,6 +289,7 @@ class DealItem extends StatelessWidget {
             if (!isLast) ...[
               const Divider(
                 thickness: 1.1,
+                height: 0,
               ),
             ]
           ],

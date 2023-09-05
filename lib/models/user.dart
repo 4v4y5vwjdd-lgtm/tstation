@@ -26,6 +26,7 @@ class User {
   String? get token => _token;
   bool get isLoggedIn => _loggedIn;
 
+  int? id;
   String username = '';
   String? lastname;
   String? firstname;
@@ -62,6 +63,7 @@ class User {
       if (res.details.status == 401) return; // unauthenticated
 
       Map<String, dynamic> userData = res.data!['user'];
+      id = userData['id'];
       username = userData['username'];
       lastname = userData['lastname'];
       firstname = userData['firstname'];

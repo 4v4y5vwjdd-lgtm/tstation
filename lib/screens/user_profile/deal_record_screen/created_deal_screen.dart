@@ -103,7 +103,6 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
         });
       }
     } catch (e) {
-      print(e.toString());
       toast.warn('無法取得記錄');
     }
   }
@@ -122,7 +121,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
     if (context.mounted) context.loaderOverlay.hide();
   }
 
-  void showPriceUpdateModal(num originalPrice) {
+  void showPriceUpdateModal(Order order, num originalPrice) async {
     num price = originalPrice;
     final GlobalKey formKey = GlobalKey<FormState>();
     _priceController.clear();
@@ -241,11 +240,21 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                         elevation: 0,
                         backgroundColor: AppColor.primary,
                       ),
-                      onPressed: () {
+                      onPressed: () async {
                         if (!(formKey.currentState as FormState).validate()) {
                           return;
                         }
-                        Navigator.of(context).pop();
+                        context.loaderOverlay.show();
+                        await Order.priceUpdate(id: order.id, price: price as double);
+                        if (context.mounted) {
+                          context.loaderOverlay.hide();
+                          Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(
+                              builder: (context) => const CreatedDealScreen(tabindex: 1),
+                            ),
+                            (route) => false,
+                          );
+                        }
                       },
                       child: const Text(
                         '確認提交',
@@ -668,7 +677,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                   MaterialPageRoute(
                                                     builder: (context) {
                                                       return ViewOrderScreen(
-                                                        order: _deals[OrderStatus.dealerApply]![index],
+                                                        order: order,
                                                         floatingButtonLabel: applied ? '查看3個申請' : '任務費加碼',
                                                         floatingButtonAction: applied
                                                             ? () {
@@ -677,6 +686,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                             : () {
                                                                 // Apply page bottom modal
                                                                 showPriceUpdateModal(
+                                                                  order,
                                                                   order.price,
                                                                 );
                                                               },
@@ -684,26 +694,37 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                         floatingButtonColor: applied
                                                             ? AppColor.secondary.withOpacity(0.7)
                                                             : AppColor.primary.withOpacity(0.7),
-                                                        secondaryButton: TextButton(
-                                                          style: TextButton.styleFrom(
-                                                            splashFactory: NoSplash.splashFactory,
-                                                          ),
-                                                          onPressed: () {
-                                                            Order.unpublishDeal(id: order.id);
-                                                            Navigator.of(context).pushReplacement(
-                                                              MaterialPageRoute(
-                                                                builder: (context) =>
-                                                                    const CreatedDealScreen(tabindex: 0),
-                                                              ),
-                                                            );
-                                                          },
-                                                          child: UnderlineText(
-                                                            text: applied ? '關閉任務' : '取消刊登',
-                                                            style: TextStyle(
-                                                              color: AppColor.paragraph,
-                                                              fontSize: 14,
+                                                        secondaryButton: Container(
+                                                          margin: const EdgeInsets.only(top: 15),
+                                                          padding: EdgeInsets.zero,
+                                                          width: 120,
+                                                          height: 45,
+                                                          decoration: BoxDecoration(
+                                                            border: Border.all(
+                                                              color: AppColor.error,
                                                             ),
-                                                            color: AppColor.primary,
+                                                            borderRadius: BorderRadius.circular(5),
+                                                          ),
+                                                          child: TextButton(
+                                                            style: TextButton.styleFrom(
+                                                              foregroundColor: AppColor.error,
+                                                            ),
+                                                            onPressed: () {
+                                                              Order.unpublishDeal(id: order.id);
+                                                              Navigator.of(context).pushReplacement(
+                                                                MaterialPageRoute(
+                                                                  builder: (context) =>
+                                                                      const CreatedDealScreen(tabindex: 0),
+                                                                ),
+                                                              );
+                                                            },
+                                                            child: Text(
+                                                              applied ? '關閉任務' : '取消刊登',
+                                                              style: const TextStyle(
+                                                                color: AppColor.error,
+                                                                fontSize: 14,
+                                                              ),
+                                                            ),
                                                           ),
                                                         ),
                                                       );

@@ -73,7 +73,7 @@ class Order {
       ],
       address: json['address'] == null ? null : OrderAddress.fromJson(json['address']),
       statusId: json['deal_status_id'],
-      statusName: OrderStatus.getName(json['status'], SupportedLocale.zhHk),
+      statusName: json['status'] == null ? null : OrderStatus.getName(json['status'], SupportedLocale.zhHk),
       details: json['details'],
       thumbUrl: json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
       imageNames: json['images'] == null ? [] : (json['images'] as List).map((img) => img['name'].toString()).toList(),
@@ -125,6 +125,25 @@ class Order {
     );
     if (res.success) {
       toast.success('已取消刊登');
+    } else {
+      toast.alert('無法更新狀態');
+    }
+  }
+
+  static Future<void> priceUpdate({
+    required int id,
+    required double price,
+  }) async {
+    var res = await Api().post(
+      path: '/api/order/price-update',
+      payload: {
+        'id': id,
+        'price': price,
+      },
+      headers: Api().defaultHeaders,
+    );
+    if (res.success) {
+      toast.success('已更新任務費');
     } else {
       toast.alert('無法更新狀態');
     }

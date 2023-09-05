@@ -436,6 +436,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 fontSize: 12,
                               ),
                             ),
+                            badgeContent: badgeContent(OrderStatus.dealerWaiting.fieldName),
                           ),
                         ),
                         SizedBox(
