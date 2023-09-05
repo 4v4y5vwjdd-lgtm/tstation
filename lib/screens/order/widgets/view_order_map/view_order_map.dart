@@ -101,12 +101,6 @@ class OrderMapState extends State<ViewOrderMap> {
         moveCamera(false, widget.order.address!.latitude!,
             widget.order.address!.longitude!, 15.0);
       });
-
-      _generateMarkers().then((markers) {
-        setState(() {
-          _markers = markers;
-        });
-      });
     });
 
     super.initState();
@@ -135,6 +129,11 @@ class OrderMapState extends State<ViewOrderMap> {
           GoogleMap(
             onMapCreated: (GoogleMapController controller) {
               _mapController = controller;
+              _generateMarkers().then((markers) {
+                setState(() {
+                  _markers = markers;
+                });
+              });
             },
             compassEnabled: true,
             initialCameraPosition: CameraPosition(
@@ -144,6 +143,7 @@ class OrderMapState extends State<ViewOrderMap> {
             ),
             myLocationEnabled: false,
             myLocationButtonEnabled: false,
+            zoomControlsEnabled: true,
             scrollGesturesEnabled: true,
             markers: _markers.values.toSet(),
             circles: {

@@ -40,8 +40,6 @@ class ViewOrderScreen extends StatefulWidget {
 }
 
 class _ViewOrderScreenState extends State<ViewOrderScreen> {
-  final Map<String, Marker> _markers = {};
-
   final GlobalKey<OrderMapState> _mapKey = GlobalKey<OrderMapState>();
   final TextEditingController _locationController = TextEditingController();
   Address? _selectedAddress;
@@ -51,10 +49,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   @override
   void initState() {
     numberOfImg = widget.order.imageUrls.length;
-    if (widget.order.address?.latitude != null &&
-        widget.order.address?.longitude != null) {
-      _generateMarkers();
-    }
     super.initState();
   }
 
@@ -154,13 +148,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             const SizedBox(
               height: 5,
             ),
-            Container(
+            SizedBox(
               width: MediaQuery.of(context).size.width,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 12, 6, 0),
+                    padding: const EdgeInsets.fromLTRB(10, 12, 6, 0),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: widget.order.priceHistory.length > 1 &&
@@ -188,7 +182,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 text:
                                     '\$${widget.order.price.toStringAsFixed(2)}',
                                 style: const TextStyle(
-                                  fontSize: 20,
+                                  fontSize: 21,
                                   color: AppColor.primary,
                                 ),
                                 color: AppColor.secondary,
@@ -219,7 +213,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 text:
                                     '\$${widget.order.price.toStringAsFixed(2)}',
                                 style: const TextStyle(
-                                  fontSize: 20,
+                                  fontSize: 21,
                                   color: AppColor.primary,
                                 ),
                                 color: AppColor.secondary,
@@ -288,9 +282,10 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           height: 5,
                         ),
                         Text(
-                          GetTimeAgo.parse(widget.order.createTime),
+                          GetTimeAgo.parse(widget.order.createTime,
+                              pattern: 'dd-MM-yyyy'),
                           style: const TextStyle(
-                            fontSize: 10,
+                            fontSize: 15,
                           ),
                           textAlign: TextAlign.end,
                         ),
@@ -620,39 +615,5 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         ),
       ),
     );
-  }
-
-  Future<void> _generateMarkers() async {
-    List<Map<String, dynamic>> data = [
-      {
-        'id': '1',
-        'position': LatLng(
-            widget.order.address!.latitude!, widget.order.address!.longitude!),
-        'assetPath': 'assets/images/dealicon.png',
-      }
-    ];
-
-    for (int i = 0; i < data.length; i++) {
-      Uint8List markerIconBytes = await getBytesFromAsset(
-          data[i]['assetPath'], 80); // Adjust image size
-      BitmapDescriptor markerIcon = BitmapDescriptor.fromBytes(markerIconBytes);
-
-      _markers[i.toString()] = Marker(
-        markerId: MarkerId(i.toString()),
-        position: data[i]['position'],
-        icon: markerIcon,
-      );
-      setState(() {});
-    }
-  }
-
-  Future<Uint8List> getBytesFromAsset(String path, int width) async {
-    ByteData data = await rootBundle.load(path);
-    ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List(),
-        targetWidth: width);
-    ui.FrameInfo fi = await codec.getNextFrame();
-    return (await fi.image.toByteData(format: ui.ImageByteFormat.png))!
-        .buffer
-        .asUint8List();
   }
 }
