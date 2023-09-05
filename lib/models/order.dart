@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import '../../../models/translation.dart';
 import '../../../utils/toast.dart' as toast;
+import '../enums/order_status.dart';
+import '../enums/supported_locale.dart';
 import '../services/api.dart';
 
 import 'category.dart';
@@ -22,6 +24,7 @@ class Order {
     this.address,
     this.details,
     this.statusId,
+    this.statusName,
     this.thumbUrl,
     required this.imageNames,
     required this.imageUrls,
@@ -38,6 +41,7 @@ class Order {
   final OrderAddress? address;
   final String? details;
   final int? statusId;
+  final String? statusName;
   final Uri? thumbUrl;
   final List<String>? imageNames;
   final List<Uri?> imageUrls;
@@ -69,6 +73,7 @@ class Order {
       ],
       address: json['address'] == null ? null : OrderAddress.fromJson(json['address']),
       statusId: json['deal_status_id'],
+      statusName: OrderStatus.getName(json['status'], SupportedLocale.zhHk),
       details: json['details'],
       thumbUrl: json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
       imageNames: json['images'] == null ? [] : (json['images'] as List).map((img) => img['name'].toString()).toList(),

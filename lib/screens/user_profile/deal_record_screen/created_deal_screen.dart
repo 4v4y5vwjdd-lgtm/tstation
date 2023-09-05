@@ -93,7 +93,6 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
           if (!record.hasNextPage()) {
             _hasMore[status] = false;
           }
-          print('has more ${record.nextPageUrl}');
           _deals[status]!.addAll([...record.data]);
           _isFetching = false;
           _page++;

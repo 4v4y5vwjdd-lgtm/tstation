@@ -1,5 +1,6 @@
 import '../../../config/definition.dart';
 import '../../../models/order.dart';
+import '../../../styles/text.dart';
 import '../../../utils/price_estimate.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -11,10 +12,12 @@ GetIt _getIt = GetIt.instance;
 
 class DealRecord extends StatefulWidget {
   final Order order;
+  final String? displayStatus;
   final Function()? onTap;
   const DealRecord({
     super.key,
     required this.order,
+    this.displayStatus,
     this.onTap,
   });
 
@@ -108,6 +111,7 @@ class _DealRecordState extends State<DealRecord> {
                         width: MediaQuery.of(context).size.width * 0.58,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.end,
+                          crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Text(
                               GetTimeAgo.parse(widget.order.createTime, pattern: 'dd-MM-yyyy'),
@@ -116,6 +120,18 @@ class _DealRecordState extends State<DealRecord> {
                               ),
                               textAlign: TextAlign.end,
                             ),
+                            widget.displayStatus != null
+                                ? Padding(
+                                    padding: const EdgeInsets.only(left: 5),
+                                    child: UnderlineText(
+                                        text: widget.displayStatus!,
+                                        style: const TextStyle(
+                                          color: AppColor.primary,
+                                          fontSize: 13,
+                                        ),
+                                        color: AppColor.secondary),
+                                  )
+                                : Container(),
                           ],
                         ),
                       ),
