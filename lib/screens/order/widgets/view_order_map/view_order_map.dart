@@ -163,26 +163,6 @@ class OrderMapState extends State<ViewOrderMap> {
             onCameraIdle: _onCameraIdle,
           ),
           Positioned.fill(
-            top: 150.0,
-            right: 10.0,
-            child: Align(
-              alignment: Alignment.topRight,
-              child: Container(
-                height: 40.0,
-                width: 40.0,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.8),
-                  borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-                ),
-                child: IconButton(
-                    icon: const Icon(Icons.location_on),
-                    onPressed: () async {
-                      await moveCurrentPosition(updateLocation: false);
-                    }),
-              ),
-            ),
-          ),
-          Positioned.fill(
             top: 20.0,
             right: 10.0,
             child: Align(

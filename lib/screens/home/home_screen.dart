@@ -33,10 +33,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
     try {
       context.loaderOverlay.show();
-      response =
-          await Order.search(query: {'limit': '20', 'page': _page.toString()});
+      response = await Order.search(query: {
+        'limit': '30',
+        'page': _page.toString(),
+        'sort_time': 'DESC',
+      });
     } catch (e) {
-      toast.warn('未能搜尋');
+      toast.warn('沒有結果');
     } finally {
       if (mounted) context.loaderOverlay.hide();
     }
@@ -126,7 +129,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             children: [
                               IconTextButton(
                                   onPress: () {
-                                    // print(_deals[0].address == null);
+                                    print(_orders[2].address);
                                   },
                                   image: Image.asset(
                                     'assets/images/btn/nearmap.png',
@@ -293,7 +296,6 @@ class _HomeScreenState extends State<HomeScreen> {
               controller: _scrollController,
               interactive: true,
               child: ListView.builder(
-                controller: _scrollController,
                 shrinkWrap: true,
                 primary: false,
                 itemCount: _orders.length,

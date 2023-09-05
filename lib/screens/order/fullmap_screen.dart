@@ -10,14 +10,13 @@ import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:logger/logger.dart';
 
-import '../../config/definition.dart';
-import '../../models/order.dart';
-
 import '../../../../models/address.dart';
 import '../../../../services/google_map_api.dart';
 import '../../../../services/location.dart';
 import '../../../../utils/toast.dart' as toast;
 import '../../../../widgets/place_search_box.dart';
+import '../../config/definition.dart';
+import '../../models/order.dart';
 
 var logger = GetIt.instance.get<Logger>();
 
@@ -171,10 +170,36 @@ class OrderFullMapState extends State<FullMapScreen> {
                   borderRadius: const BorderRadius.all(Radius.circular(8.0)),
                 ),
                 child: IconButton(
-                    icon: const Icon(Icons.location_on),
+                    icon: const Icon(Icons.person),
                     onPressed: () async {
                       await moveCurrentPosition(updateLocation: false);
                     }),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            top: 700.0,
+            right: 10.0,
+            child: Align(
+              alignment: Alignment.topRight,
+              child: Container(
+                height: 40.0,
+                width: 40.0,
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.8),
+                  borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                ),
+                child: IconButton(
+                  icon: const Icon(Icons.location_on),
+                  onPressed: () {
+                    _mapController.animateCamera(
+                      CameraUpdate.newLatLng(
+                        LatLng(widget.order.address!.latitude!,
+                            widget.order.address!.longitude!),
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
           ),

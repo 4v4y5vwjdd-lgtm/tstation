@@ -1,10 +1,12 @@
+import 'package:flutter/material.dart';
+
 import '../../../config/definition.dart';
 import '../../../models/order.dart';
-import '../../order/view_order_screen.dart';
-import 'created_deal_screen.dart';
-import '../widgets/deal_record.dart';
 import '../../../styles/scroll_behavior.dart';
-import 'package:flutter/material.dart';
+import '../../order/view_order_screen.dart';
+import '../widgets/deal_record.dart';
+
+import 'created_deal_screen.dart';
 
 class AcceptApplicationScreen extends StatefulWidget {
   final Order order;
