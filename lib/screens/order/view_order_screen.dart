@@ -154,7 +154,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 12, 6, 0),
+                    padding: const EdgeInsets.fromLTRB(10, 12, 6, 0),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: widget.order.priceHistory.length > 1 &&
