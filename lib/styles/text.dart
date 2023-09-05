@@ -18,7 +18,7 @@ class WhiteText = Text with WhiteTextMixin;
 class GreyText = Text with GreyTextMixin;
 class HintText = Text with HintTextMixin;
 
-class UnderlineText extends StatefulWidget {
+class UnderlineText extends StatelessWidget {
   final String text;
   final TextStyle style;
   final Color color;
@@ -31,56 +31,24 @@ class UnderlineText extends StatefulWidget {
   });
 
   @override
-  State<UnderlineText> createState() => _UnderlineTextState();
-}
-
-class _UnderlineTextState extends State<UnderlineText> {
-  final _textKey = GlobalKey();
-
-  Map<String, double> _getTextSize(GlobalKey key) {
-    final RenderBox? renderBox =
-        key.currentContext?.findRenderObject() as RenderBox?;
-    return {
-      'width': renderBox?.size.width ?? 0.0,
-      'height': renderBox?.size.height ?? 0.0,
-    };
-  }
-
-  @override
-  void initState() {
-    // Calculate height and width after the widget is fully rendered
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        setState(() {
-          _getTextSize(_textKey);
-        });
-      }
-    });
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Text(
-          widget.text,
-          key: _textKey,
-          style: widget.style,
+    return Stack(children: [
+      Text(
+        text,
+        style: style.merge(
+          const TextStyle(fontSize: 21),
         ),
-        // Underline
-        Transform.translate(
-          offset: Offset(
-            0,
-            _getTextSize(_textKey)['height']! + 0.5,
-          ),
-          child: Container(
-            width: _getTextSize(_textKey)['width']!,
-            height: MediaQuery.of(context).size.width * 0.004,
-            color: widget.color,
-          ),
+      ),
+      Positioned(
+        top: MediaQuery.of(context).size.height * 0.03,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        child: Divider(
+          color: color,
+          thickness: 1,
         ),
-      ],
-    );
+      ),
+    ]);
   }
 }
