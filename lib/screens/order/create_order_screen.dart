@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
 
-import 'widgets/address_selection_button.dart';
-
 import '../../models/address.dart';
 import '../../services/api.dart';
 import '../../styles/input_decorations.dart';
@@ -17,6 +15,7 @@ import '../../widgets/category/components/category_option.dart';
 import '../user_profile/deal_record_screen/created_deal_screen.dart';
 
 import 'models/new_order.dart';
+import 'widgets/address_selection_button.dart';
 import 'widgets/form_fields/photo_form_field.dart';
 import 'widgets/titled_form_field.dart';
 
@@ -66,7 +65,8 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: const Text('建立任務', style: TextStyle(fontSize: 18.0, color: Colors.white)),
+        title: const Text('建立任務',
+            style: TextStyle(fontSize: 18.0, color: Colors.white)),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 18.0),
@@ -178,12 +178,16 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
 
                     context.loaderOverlay.show();
                     Api()
-                        .post(path: '/api/order', payload: _getOrder().toJson()..removeWhere((k, v) => v == null))
+                        .post(
+                            path: '/api/order',
+                            payload: _getOrder().toJson()
+                              ..removeWhere((k, v) => v == null))
                         .then((res) {
                       context.loaderOverlay.hide();
 
                       if (res.success) {
-                        Navigator.of(context).popUntil((route) => route.isFirst);
+                        Navigator.of(context)
+                            .popUntil((route) => route.isFirst);
                         Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (context) => const CreatedDealScreen(
