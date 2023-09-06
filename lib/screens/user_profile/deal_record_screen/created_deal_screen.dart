@@ -8,7 +8,6 @@ import 'accept_application_screen.dart';
 import 'reply_screen.dart';
 import 'review_screen.dart';
 import 'ongoing_deal_screen.dart';
-import '../../../styles/text.dart';
 import 'package:flutter/material.dart';
 
 import 'package:expandable_page_view/expandable_page_view.dart';
@@ -47,11 +46,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
 
   User user = _getIt.get<User>();
 
-  final Map<OrderStatus, List<Order>> _deals = {
-    OrderStatus.dealerPost: [],
-    OrderStatus.dealerApply: [],
-    OrderStatus.dealerWaiting: [],
-  };
+  late Map<OrderStatus, List<Order>> _deals;
 
   final Map<OrderStatus, bool> _hasMore = {
     OrderStatus.dealerPost: true,
@@ -86,23 +81,22 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
     if (_isFetching) return;
     _isFetching = true;
 
-    try {
-      PaginatedData<List<Order>>? record = await User.fetchUserDealHistory(status: status, page: _page);
-      if (record!.data.isNotEmpty) {
-        setState(() {
-          if (!record.hasNextPage()) {
-            _hasMore[status] = false;
-          }
-          _deals[status]!.addAll([...record.data]);
-          _isFetching = false;
-          _page++;
-        });
-      } else {
-        setState(() {
+    PaginatedData<List<Order>>? record = await User.fetchUserDealHistory(status: status, page: _page);
+    if (record!.data.isNotEmpty) {
+      setState(() {
+        if (!record.hasNextPage()) {
           _hasMore[status] = false;
-        });
-      }
-    } catch (e) {
+        }
+        _deals[status]!.addAll([...record.data]);
+        _isFetching = false;
+        _page++;
+      });
+    } else {
+      setState(() {
+        _hasMore[status] = false;
+      });
+    }
+    try {} catch (e) {
       toast.warn('無法取得記錄');
     }
   }
@@ -126,6 +120,12 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
     final GlobalKey formKey = GlobalKey<FormState>();
     _priceController.clear();
     showModalBottomSheet(
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(8),
+          topRight: Radius.circular(8),
+        ),
+      ),
       isScrollControlled: true,
       context: context,
       builder: (context) => StatefulBuilder(builder: (context, setState) {
@@ -402,9 +402,13 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
+      _deals = {
+        OrderStatus.dealerPost: [],
+        OrderStatus.dealerApply: [],
+        OrderStatus.dealerWaiting: [],
+      };
       for (int i = 0; i < 3; i++) {
         _page = 1;
-        _deals[getStatusFromIndex(i)]?.clear();
         await _fetchHistory(getStatusFromIndex(i));
       }
       if (context.mounted) context.loaderOverlay.hide();
@@ -590,38 +594,39 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                   MaterialPageRoute(builder: (context) {
                                                     return ViewOrderScreen(
                                                       order: _deals[OrderStatus.dealerPost]![index],
-                                                      floatingButtonLabel: '確定刊登',
-                                                      floatingButtonAction: () async {
-                                                        Order.publishDeal(
-                                                            id: _deals[OrderStatus.dealerPost]![index].id);
-                                                        Navigator.of(context).pushReplacement(
+                                                      floatingButtonText: Text(
+                                                        '更改資料',
+                                                        style: TextStyle(
+                                                          color: AppColor.paragraph,
+                                                        ),
+                                                      ),
+                                                      floatingButtonColor: AppColor.secondary.withOpacity(0.7),
+                                                      floatingButtonAction: () {
+                                                        Navigator.of(context).push(
                                                           MaterialPageRoute(
-                                                            builder: (context) => const CreatedDealScreen(tabindex: 1),
+                                                            builder: (context) => OrderScreen(
+                                                              order: _deals[OrderStatus.dealerPost]![index],
+                                                            ),
                                                           ),
                                                         );
                                                       },
-                                                      secondaryButton: TextButton(
-                                                        style: TextButton.styleFrom(
-                                                          splashFactory: NoSplash.splashFactory,
-                                                        ),
-                                                        onPressed: () {
-                                                          Navigator.of(context).push(
+                                                      secondaryButtonText: const Text(
+                                                        '確定刊登',
+                                                        style: TextStyle(color: Colors.white),
+                                                      ),
+                                                      secondaryButtonColor: AppColor.primary.withOpacity(0.7),
+                                                      secondaryButtonAction: () async {
+                                                        await Order.publishDeal(
+                                                            id: _deals[OrderStatus.dealerPost]![index].id);
+                                                        if (context.mounted) {
+                                                          Navigator.of(context).pushReplacement(
                                                             MaterialPageRoute(
-                                                              builder: (context) => OrderScreen(
-                                                                order: _deals[OrderStatus.dealerPost]![index],
-                                                              ),
+                                                              builder: (context) =>
+                                                                  const CreatedDealScreen(tabindex: 1),
                                                             ),
                                                           );
-                                                        },
-                                                        child: UnderlineText(
-                                                          text: '更改資料',
-                                                          style: TextStyle(
-                                                            color: AppColor.paragraph,
-                                                            fontSize: 14,
-                                                          ),
-                                                          color: AppColor.primary,
-                                                        ),
-                                                      ),
+                                                        }
+                                                      },
                                                     );
                                                   }),
                                                 );
@@ -672,14 +677,40 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                               order: _deals[OrderStatus.dealerApply]![index],
                                               onTap: () {
                                                 Order order = _deals[OrderStatus.dealerApply]![index];
-                                                bool applied = false;
+                                                bool applied = order.applicantsId != null;
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
                                                     builder: (context) {
                                                       return ViewOrderScreen(
                                                         order: order,
-                                                        floatingButtonLabel: applied ? '查看3個申請' : '任務費加碼',
-                                                        floatingButtonAction: applied
+                                                        floatingButtonText: Text(
+                                                          applied ? '關閉任務' : '取消刊登',
+                                                          style: const TextStyle(
+                                                            color: Colors.white,
+                                                          ),
+                                                        ),
+                                                        floatingButtonColor: AppColor.error.withOpacity(0.9),
+                                                        floatingButtonAction: () async {
+                                                          await Order.unpublishDeal(id: order.id);
+                                                          if (context.mounted) {
+                                                            Navigator.of(context).pushReplacement(
+                                                              MaterialPageRoute(
+                                                                builder: (context) =>
+                                                                    const CreatedDealScreen(tabindex: 0),
+                                                              ),
+                                                            );
+                                                          }
+                                                        },
+                                                        secondaryButtonText: applied
+                                                            ? Text(
+                                                                '查看${order.applicantsId!.length}個申請',
+                                                                style: TextStyle(color: AppColor.paragraph),
+                                                              )
+                                                            : const Text(
+                                                                '任務費加碼',
+                                                                style: TextStyle(color: Colors.white),
+                                                              ),
+                                                        secondaryButtonAction: applied
                                                             ? () {
                                                                 viewApplicationDialog(order);
                                                               }
@@ -690,43 +721,9 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                                   order.price,
                                                                 );
                                                               },
-                                                        floatingLabelColor: applied ? AppColor.paragraph : Colors.white,
-                                                        floatingButtonColor: applied
+                                                        secondaryButtonColor: applied
                                                             ? AppColor.secondary.withOpacity(0.7)
                                                             : AppColor.primary.withOpacity(0.7),
-                                                        secondaryButton: Container(
-                                                          margin: const EdgeInsets.only(top: 15),
-                                                          padding: EdgeInsets.zero,
-                                                          width: 120,
-                                                          height: 45,
-                                                          decoration: BoxDecoration(
-                                                            border: Border.all(
-                                                              color: AppColor.error,
-                                                            ),
-                                                            borderRadius: BorderRadius.circular(5),
-                                                          ),
-                                                          child: TextButton(
-                                                            style: TextButton.styleFrom(
-                                                              foregroundColor: AppColor.error,
-                                                            ),
-                                                            onPressed: () {
-                                                              Order.unpublishDeal(id: order.id);
-                                                              Navigator.of(context).pushReplacement(
-                                                                MaterialPageRoute(
-                                                                  builder: (context) =>
-                                                                      const CreatedDealScreen(tabindex: 0),
-                                                                ),
-                                                              );
-                                                            },
-                                                            child: Text(
-                                                              applied ? '關閉任務' : '取消刊登',
-                                                              style: const TextStyle(
-                                                                color: AppColor.error,
-                                                                fontSize: 14,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
                                                       );
                                                     },
                                                   ),

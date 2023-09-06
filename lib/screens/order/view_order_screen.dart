@@ -14,19 +14,21 @@ import 'widgets/view_order_map/view_order_map.dart';
 
 class ViewOrderScreen extends StatefulWidget {
   final Order order;
-  final String? floatingButtonLabel;
+  final Text? floatingButtonText;
   final Function()? floatingButtonAction;
   final Color? floatingButtonColor;
-  final Color? floatingLabelColor;
-  final Widget? secondaryButton;
+  final Text? secondaryButtonText;
+  final Function()? secondaryButtonAction;
+  final Color? secondaryButtonColor;
   const ViewOrderScreen({
     super.key,
     required this.order,
-    this.floatingButtonLabel,
+    this.floatingButtonText,
     this.floatingButtonAction,
     this.floatingButtonColor,
-    this.floatingLabelColor,
-    this.secondaryButton,
+    this.secondaryButtonText,
+    this.secondaryButtonAction,
+    this.secondaryButtonColor,
   });
 
   @override
@@ -36,13 +38,25 @@ class ViewOrderScreen extends StatefulWidget {
 class _ViewOrderScreenState extends State<ViewOrderScreen> {
   final GlobalKey<OrderMapState> _mapKey = GlobalKey<OrderMapState>();
   final TextEditingController _locationController = TextEditingController();
-  // Address? _selectedAddress;
   final CarouselController _carouselController = CarouselController();
   late final int numberOfImg;
   late final priceHistoryLength = widget.order.priceHistory.length;
+  late final bool hasSecondaryButton =
+      widget.secondaryButtonColor != null || widget.secondaryButtonText != null || widget.secondaryButtonAction != null;
+  late final hasMainFloatingButton =
+      widget.floatingButtonColor != null || widget.floatingButtonText != null || widget.floatingButtonAction != null;
+  String presetAddress = '';
 
   @override
   void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (widget.order.address == null) {
+        presetAddress = '任何位置';
+      } else {
+        presetAddress = (await widget.order.address!.getApproximateAddress()).name.zhHk!;
+      }
+      setState(() {});
+    });
     numberOfImg = widget.order.imageUrls.length;
     super.initState();
   }
@@ -67,28 +81,49 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         ),
         centerTitle: true,
       ),
+      resizeToAvoidBottomInset: false,
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: widget.floatingButtonColor != null ||
-              widget.floatingButtonLabel != null ||
-              widget.floatingLabelColor != null ||
-              widget.floatingButtonAction != null
-          ? SizedBox(
-              width: 300,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
-                child: FloatingActionButton.extended(
-                  elevation: 0,
-                  backgroundColor: widget.floatingButtonColor ?? AppColor.primary.withOpacity(0.7),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                  label: Text(
-                    widget.floatingButtonLabel ?? '',
-                    style: TextStyle(color: widget.floatingLabelColor ?? Colors.white),
-                  ),
-                  onPressed: widget.floatingButtonAction,
-                ),
-              ),
-            )
-          : null,
+      floatingActionButton: Align(
+        alignment: Alignment.bottomCenter,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisAlignment:
+              hasMainFloatingButton && hasSecondaryButton ? MainAxisAlignment.spaceEvenly : MainAxisAlignment.center,
+          children: [
+            hasMainFloatingButton
+                ? SizedBox(
+                    width: hasSecondaryButton ? 150 : 300,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
+                      child: FloatingActionButton.extended(
+                        heroTag: null,
+                        elevation: 0,
+                        backgroundColor: widget.floatingButtonColor ?? AppColor.primary.withOpacity(0.7),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                        label: widget.floatingButtonText ?? Container(),
+                        onPressed: widget.floatingButtonAction,
+                      ),
+                    ),
+                  )
+                : Container(),
+            hasSecondaryButton
+                ? SizedBox(
+                    width: hasMainFloatingButton ? 150 : 300,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
+                      child: FloatingActionButton.extended(
+                        elevation: 0,
+                        backgroundColor: widget.secondaryButtonColor ?? AppColor.primary.withOpacity(0.7),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                        label: widget.secondaryButtonText ?? Container(),
+                        onPressed: widget.secondaryButtonAction,
+                      ),
+                    ),
+                  )
+                : Container(),
+          ],
+        ),
+      ),
       body: ScrollConfiguration(
         behavior: DisableScrollGlow(),
         child: SingleChildScrollView(
@@ -127,8 +162,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             color: Colors.white,
                             fontSize: 20,
                           ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     )
@@ -240,32 +273,12 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
                                 const Icon(Icons.location_on, color: Colors.grey),
-                                FutureBuilder(
-                                    future: widget.order.address?.getApproximateAddress(),
-                                    builder: (context, snapshot) {
-                                      if (widget.order.address == null) {
-                                        return const Text(
-                                          '任何地址',
-                                          style: TextStyle(
-                                            color: AppColor.primary,
-                                          ),
-                                        );
-                                      }
-                                      if (snapshot.connectionState != ConnectionState.done) {
-                                        return const CircularProgressIndicator.adaptive();
-                                      }
-                                      if (snapshot.hasError) {
-                                        return const Text(
-                                          '未能顯示',
-                                          style: TextStyle(color: AppColor.primary),
-                                        );
-                                      } else {
-                                        return Text(
-                                          snapshot.data!.name.get(SupportedLocale.zhHk),
-                                          style: TextStyle(color: AppColor.primary),
-                                        );
-                                      }
-                                    }),
+                                Text(
+                                  presetAddress,
+                                  style: const TextStyle(
+                                    color: AppColor.primary,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -550,7 +563,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                       key: _mapKey,
                       onAddressChanged: (address) {
                         setState(() {
-                          // _selectedAddress = address;
                           _locationController.text = address.name;
                         });
                       },
@@ -571,48 +583,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                   ),
                 )
               ],
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  widget.secondaryButton ?? Container(),
-                ],
-              ),
               const SizedBox(
                 height: 100,
-              )
+              ),
             ],
           ),
         ),
       ),
     );
   }
-
-  // Future<void> _generateMarkers() async {
-  //   List<Map<String, dynamic>> data = [
-  //     {
-  //       'id': '1',
-  //       'position': LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
-  //       'assetPath': 'assets/images/dealicon.png',
-  //     }
-  //   ];
-
-  //   for (int i = 0; i < data.length; i++) {
-  //     Uint8List markerIconBytes = await getBytesFromAsset(data[i]['assetPath'], 80); // Adjust image size
-  //     BitmapDescriptor markerIcon = BitmapDescriptor.fromBytes(markerIconBytes);
-
-  //     _markers[i.toString()] = Marker(
-  //       markerId: MarkerId(i.toString()),
-  //       position: data[i]['position'],
-  //       icon: markerIcon,
-  //     );
-  //     setState(() {});
-  //   }
-  // }
-
-  // Future<Uint8List> getBytesFromAsset(String path, int width) async {
-  //   ByteData data = await rootBundle.load(path);
-  //   ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List(), targetWidth: width);
-  //   ui.FrameInfo fi = await codec.getNextFrame();
-  //   return (await fi.image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
-  // }
 }

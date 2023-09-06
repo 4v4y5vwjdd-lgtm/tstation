@@ -354,12 +354,13 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                       });
                       return;
                     }
-                    Order.ongoingDeal(id: widget.order.id);
-                    Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(
-                        builder: (context) => const CreatedDealScreen(tabindex: 2),
-                      ),
-                    );
+                    await Order.ongoingDeal(id: widget.order.id).then((value) {
+                      Navigator.of(context).pushReplacement(
+                        MaterialPageRoute(
+                          builder: (context) => const CreatedDealScreen(tabindex: 2),
+                        ),
+                      );
+                    });
                   },
                   style: ElevatedButton.styleFrom(
                     elevation: 0,

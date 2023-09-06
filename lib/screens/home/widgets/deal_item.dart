@@ -267,6 +267,7 @@ class DealItem extends StatelessWidget {
                                   UnderlineText(
                                     text: priceEstimate(order.price),
                                     style: const TextStyle(
+                                      fontSize: 20,
                                       color: AppColor.primary,
                                     ),
                                     color: AppColor.secondary,

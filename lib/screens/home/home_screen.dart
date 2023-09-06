@@ -12,6 +12,7 @@ import '../../models/user.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../widgets/icon_text_button.dart';
+import '../../widgets/navigation.dart';
 import '../order/view_order_screen.dart';
 
 import 'widgets/deal_item.dart';
@@ -322,7 +323,12 @@ class _HomeScreenState extends State<HomeScreen> {
                               MaterialPageRoute(
                                 builder: (context) => ViewOrderScreen(
                                   order: _orders[index],
-                                  floatingButtonLabel: !isOwner ? '提出申請' : null,
+                                  floatingButtonText: !isOwner
+                                      ? const Text(
+                                          '提出申請',
+                                          style: TextStyle(color: Colors.white),
+                                        )
+                                      : null,
                                 ),
                               ),
                             );
@@ -337,7 +343,24 @@ class _HomeScreenState extends State<HomeScreen> {
                             MaterialPageRoute(
                               builder: (context) => ViewOrderScreen(
                                 order: _orders[index],
-                                floatingButtonLabel: !isOwner ? '提出申請' : null,
+                                floatingButtonText: !isOwner
+                                    ? const Text(
+                                        '提出申請',
+                                        style: TextStyle(color: Colors.white),
+                                      )
+                                    : null,
+                                floatingButtonAction: !isOwner
+                                    ? () async {
+                                        await Order.applyDeal(id: _orders[index].id).then((value) {
+                                          Navigator.of(context).pushAndRemoveUntil(
+                                            MaterialPageRoute(
+                                              builder: (context) => DealAppLayout(index: 0),
+                                            ),
+                                            (route) => false,
+                                          );
+                                        });
+                                      }
+                                    : null,
                               ),
                             ),
                           );

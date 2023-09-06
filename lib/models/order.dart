@@ -22,6 +22,7 @@ class Order {
     required this.price,
     required this.categories,
     this.address,
+    this.applicantsId,
     this.details,
     this.statusId,
     this.statusName,
@@ -39,6 +40,7 @@ class Order {
   final List<Map<String, num>> priceHistory;
   final List<Category> categories;
   final OrderAddress? address;
+  final List<Map<String, num>>? applicantsId;
   final String? details;
   final int? statusId;
   final String? statusName;
@@ -72,6 +74,9 @@ class Order {
         ]
       ],
       address: json['address'] == null ? null : OrderAddress.fromJson(json['address']),
+      applicantsId: json['deal_applicants'] == null
+          ? null
+          : (json['deal_applicants'] as List).map((e) => Map<String, num>.from(e)).toList(),
       statusId: json['deal_status_id'],
       statusName: json['status'] == null ? null : OrderStatus.getName(json['status'], SupportedLocale.zhHk),
       details: json['details'],
@@ -146,6 +151,23 @@ class Order {
       toast.success('已更新任務費');
     } else {
       toast.alert('無法更新狀態');
+    }
+  }
+
+  static Future<void> applyDeal({
+    required int id,
+  }) async {
+    var res = await Api().post(
+      path: '/api/order/apply',
+      payload: {
+        'id': id,
+      },
+      headers: Api().defaultHeaders,
+    );
+    if (res.success) {
+      toast.success('已提出申請');
+    } else {
+      toast.alert('無法提出申請');
     }
   }
 

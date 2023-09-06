@@ -1,6 +1,5 @@
 import '../../../config/definition.dart';
 import '../../../models/order.dart';
-import '../../../styles/text.dart';
 import '../../../utils/price_estimate.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -54,7 +53,7 @@ class _DealRecordState extends State<DealRecord> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SizedBox(
-              height: 150,
+              height: widget.order.applicantsId != null ? 160 : 150,
               child: Row(
                 children: [
                   Column(
@@ -77,8 +76,8 @@ class _DealRecordState extends State<DealRecord> {
                           ),
                         ),
                       ),
-                      const SizedBox(
-                        height: 8,
+                      SizedBox(
+                        height: widget.order.applicantsId != null ? 13 : 8,
                       ),
                       // Username
                       Row(
@@ -111,25 +110,28 @@ class _DealRecordState extends State<DealRecord> {
                         width: MediaQuery.of(context).size.width * 0.58,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.end,
-                          crossAxisAlignment: CrossAxisAlignment.end,
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
                           children: [
                             Text(
                               GetTimeAgo.parse(widget.order.createTime, pattern: 'dd-MM-yyyy'),
                               style: const TextStyle(
                                 fontSize: 10,
                               ),
-                              textAlign: TextAlign.end,
                             ),
                             widget.displayStatus != null
                                 ? Padding(
                                     padding: const EdgeInsets.only(left: 5),
-                                    child: UnderlineText(
-                                        text: widget.displayStatus!,
-                                        style: const TextStyle(
-                                          color: AppColor.primary,
-                                          fontSize: 13,
-                                        ),
-                                        color: AppColor.secondary),
+                                    child: Text(
+                                      widget.displayStatus!.replaceAll(RegExp(r'\.'), ''),
+                                      style: const TextStyle(
+                                        color: AppColor.primary,
+                                        fontSize: 13,
+                                        decoration: TextDecoration.underline,
+                                        decorationColor: AppColor.secondary,
+                                        decorationThickness: 2,
+                                      ),
+                                    ),
                                   )
                                 : Container(),
                           ],
@@ -247,7 +249,34 @@ class _DealRecordState extends State<DealRecord> {
                             )
                           ],
                         ),
-                      )
+                      ),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.58,
+                        child: widget.order.applicantsId != null
+                            ? Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Container(
+                                    width: 60,
+                                    height: 25,
+                                    margin: const EdgeInsets.only(top: 5),
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: AppColor.secondary,
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    child: Text(
+                                      '${widget.order.applicantsId!.length.toString()}個申請',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: AppColor.paragraph,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : Container(),
+                      ),
                     ],
                   ),
                 ],

@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../../../../config/definition.dart';
+
 class PhotoSelectionDisplay extends StatelessWidget {
   const PhotoSelectionDisplay({
     super.key,
@@ -47,9 +49,9 @@ class PhotoSelectionDisplay extends StatelessWidget {
                 shadowColor: Colors.transparent.withOpacity(0.1),
                 shape: const CircleBorder(),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.cancel_outlined,
-                color: Colors.grey,
+                color: AppColor.paragraph,
               ),
             ),
           ),
