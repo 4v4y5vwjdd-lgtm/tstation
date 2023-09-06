@@ -34,7 +34,7 @@ class FullMapScreen extends StatefulWidget {
 }
 
 class OrderFullMapState extends State<FullMapScreen> {
-  final Map<String, Marker> _markers = {};
+  Map<String, Marker> _markers = {};
   late GoogleMapController _mapController;
 
   /// Whether the camera movement should be ignore (i.e. don't invoke `rGeocoding`)
@@ -95,7 +95,6 @@ class OrderFullMapState extends State<FullMapScreen> {
 
   @override
   void initState() {
-    _generateMarkers();
     _ignoreCameraMove =
         false; // ignore the GoogleMap.initialCameraPosition movement
 
@@ -125,6 +124,11 @@ class OrderFullMapState extends State<FullMapScreen> {
           GoogleMap(
             onMapCreated: (GoogleMapController controller) {
               _mapController = controller;
+              _generateMarkers().then((markers) {
+                setState(() {
+                  _markers = markers;
+                });
+              });
             },
             compassEnabled: true,
             initialCameraPosition: CameraPosition(
@@ -134,6 +138,7 @@ class OrderFullMapState extends State<FullMapScreen> {
             ),
             myLocationEnabled: false,
             myLocationButtonEnabled: false,
+            zoomControlsEnabled: true,
             scrollGesturesEnabled: true,
             markers: _markers.values.toSet(),
             circles: {

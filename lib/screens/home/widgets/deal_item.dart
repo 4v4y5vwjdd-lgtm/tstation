@@ -39,9 +39,9 @@ class DealItem extends StatelessWidget {
                         child: Row(
                           children: [
                             Text(
-                              GetTimeAgo.parse(order.createTime),
+                              GetTimeAgo.parse(order.createTime, pattern: 'dd-MM-yyyy'),
                               style: const TextStyle(
-                                fontSize: 10,
+                                fontSize: 15,
                               ),
                               textAlign: TextAlign.end,
                             ),
@@ -64,7 +64,7 @@ class DealItem extends StatelessWidget {
                         child: Text(
                           order.title,
                           style: const TextStyle(
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w500,
                             fontSize: 20,
                           ),
                           maxLines: 2,
@@ -267,7 +267,6 @@ class DealItem extends StatelessWidget {
                                   UnderlineText(
                                     text: priceEstimate(order.price),
                                     style: const TextStyle(
-                                      fontSize: 21,
                                       color: AppColor.primary,
                                     ),
                                     color: AppColor.secondary,

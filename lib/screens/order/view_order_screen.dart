@@ -34,8 +34,6 @@ class ViewOrderScreen extends StatefulWidget {
 }
 
 class _ViewOrderScreenState extends State<ViewOrderScreen> {
-  // final Map<String, Marker> _markers = {};
-
   final GlobalKey<OrderMapState> _mapKey = GlobalKey<OrderMapState>();
   final TextEditingController _locationController = TextEditingController();
   // Address? _selectedAddress;
@@ -46,9 +44,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   @override
   void initState() {
     numberOfImg = widget.order.imageUrls.length;
-    // if (widget.order.address?.latitude != null && widget.order.address?.longitude != null) {
-    //   _generateMarkers();
-    // }
     super.initState();
   }
 
@@ -153,14 +148,15 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 12, 0, 0),
+                      padding: const EdgeInsets.fromLTRB(10, 12, 0, 0),
                       child: Row(
                         children: priceHistoryLength > 1 &&
                                 widget.order.priceHistory[priceHistoryLength - 2]['price']! < widget.order.price
                             ? [
-                                const Text(
+                                Text(
                                   '任務費',
-                                  strutStyle: StrutStyle(
+                                  style: TextStyle(color: AppColor.paragraph),
+                                  strutStyle: const StrutStyle(
                                     height: 1.4,
                                   ),
                                 ),
@@ -248,15 +244,20 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     future: widget.order.address?.getApproximateAddress(),
                                     builder: (context, snapshot) {
                                       if (widget.order.address == null) {
-                                        return Text('任何地址', style: TextStyle(color: AppColor.primary));
+                                        return const Text(
+                                          '任何地址',
+                                          style: TextStyle(
+                                            color: AppColor.primary,
+                                          ),
+                                        );
                                       }
                                       if (snapshot.connectionState != ConnectionState.done) {
                                         return const CircularProgressIndicator.adaptive();
                                       }
                                       if (snapshot.hasError) {
-                                        return Text(
+                                        return const Text(
                                           '未能顯示',
-                                          style: const TextStyle(color: AppColor.primary),
+                                          style: TextStyle(color: AppColor.primary),
                                         );
                                       } else {
                                         return Text(
@@ -272,7 +273,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             height: 5,
                           ),
                           Text(
-                            GetTimeAgo.parse(widget.order.createTime),
+                            GetTimeAgo.parse(widget.order.createTime, pattern: 'dd-MM-yyyy'),
                             style: const TextStyle(
                               fontSize: 10,
                             ),
