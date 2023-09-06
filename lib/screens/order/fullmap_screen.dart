@@ -162,8 +162,8 @@ class OrderFullMapState extends State<FullMapScreen> {
             },
             onCameraIdle: _onCameraIdle,
           ),
-          Positioned.fill(
-            top: 750.0,
+          Positioned(
+            top: MediaQuery.of(context).size.height * 0.825,
             right: 10.0,
             child: Align(
               alignment: Alignment.topRight,
@@ -182,8 +182,8 @@ class OrderFullMapState extends State<FullMapScreen> {
               ),
             ),
           ),
-          Positioned.fill(
-            top: 700.0,
+          Positioned(
+            top: MediaQuery.of(context).size.height * 0.77,
             right: 10.0,
             child: Align(
               alignment: Alignment.topRight,

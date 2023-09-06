@@ -41,13 +41,13 @@ class UnderlineText extends StatelessWidget {
             style: style,
           ),
           Positioned(
-            top: MediaQuery.of(context).size.height * 0.025,
+            top: MediaQuery.of(context).size.height * 0.03,
             left: 0,
             right: 0,
             bottom: 0,
             child: Divider(
               color: color,
-              thickness: 2,
+              thickness: MediaQuery.of(context).size.height * 0.002,
             ),
           ),
         ],

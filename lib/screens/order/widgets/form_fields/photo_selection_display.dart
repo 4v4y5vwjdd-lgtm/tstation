@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../../../../config/definition.dart';
+
 class PhotoSelectionDisplay extends StatelessWidget {
   const PhotoSelectionDisplay({
     super.key,
@@ -33,7 +35,9 @@ class PhotoSelectionDisplay extends StatelessWidget {
             ),
             borderRadius: const BorderRadius.all(Radius.circular(8.0)),
           ),
-          child: Image.file(image, fit: BoxFit.cover),
+          child: ClipRRect(
+              borderRadius: BorderRadius.circular(7),
+              child: Image.file(image, fit: BoxFit.cover)),
         ),
         if (deletable)
           Positioned(
@@ -49,7 +53,7 @@ class PhotoSelectionDisplay extends StatelessWidget {
               ),
               child: const Icon(
                 Icons.cancel_outlined,
-                color: Colors.grey,
+                color: AppColor.secondary,
               ),
             ),
           ),
