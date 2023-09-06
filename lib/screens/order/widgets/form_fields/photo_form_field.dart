@@ -1,12 +1,11 @@
 import 'dart:io';
 
-import '../../../../utils/fileio.dart';
 import 'package:flutter/material.dart';
 
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../../../utils/fileio.dart';
 import '../../../../utils/permission.dart';
-
 import '../../../../utils/toast.dart' as toast;
 import '../../../../widgets/image_source_dialog.dart';
 
@@ -119,13 +118,15 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
                         color: Colors.grey,
                         width: 1.0,
                       ),
-                      borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                      borderRadius:
+                          const BorderRadius.all(Radius.circular(8.0)),
                     ),
                     child: IconButton(
                       icon: const Icon(Icons.add),
                       onPressed: () async {
                         final perms = {
-                          'storage': await requestStoragePerm(openSetting: false),
+                          'storage':
+                              await requestStoragePerm(openSetting: false),
                           'camera': await requestCameraPerm(openSetting: false)
                         };
                         const denieds = [
