@@ -201,7 +201,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                               MaterialPageRoute(
                                 builder: (context) => ViewOrderScreen(
                                   order: _orders[index],
-                                  floatingButtonLabel: '提出申請',
+                                  // floatingButtonLabel: '提出申請',
                                 ),
                               ),
                             );

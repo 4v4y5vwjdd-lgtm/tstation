@@ -41,7 +41,7 @@ class UnderlineText extends StatelessWidget {
             style: style,
           ),
           Positioned(
-            top: MediaQuery.of(context).size.height * 0.03,
+            top: MediaQuery.of(context).size.height * 0.027,
             left: 0,
             right: 0,
             bottom: 0,

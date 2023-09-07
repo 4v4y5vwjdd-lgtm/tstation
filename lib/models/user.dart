@@ -58,7 +58,6 @@ class User {
     try {
       var res = await Api().get(
         path: '/api/user',
-        headers: Api().defaultHeaders,
       );
       if (res.details.status == 401) return; // unauthenticated
 
@@ -84,15 +83,10 @@ class User {
   }) async {
     var res = await Api().get(
       path: '/api/user/orders',
-      queries: status != null
-          ? {
-              'status_id': status.id.toString(),
-              'page': page.toString(),
-            }
-          : {
-              'page': page.toString(),
-            },
-      headers: Api().defaultHeaders,
+      queries: {
+        'status_id': status?.id.toString(),
+        'page': page.toString(),
+      },
     );
     if (res.success) {
       return PaginatedData.fromDealResponse(

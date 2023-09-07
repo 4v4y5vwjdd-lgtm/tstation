@@ -291,6 +291,7 @@ class _DealItemState extends State<DealItem> {
                                   UnderlineText(
                                     text: priceEstimate(widget.order.price),
                                     style: const TextStyle(
+                                      fontSize: 20,
                                       color: AppColor.primary,
                                       fontSize: 20,
                                     ),

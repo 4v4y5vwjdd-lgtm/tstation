@@ -22,6 +22,7 @@ class Order {
     required this.price,
     required this.categories,
     this.address,
+    this.applicantsId,
     this.details,
     this.statusId,
     this.statusName,
@@ -39,6 +40,7 @@ class Order {
   final List<Map<String, num>> priceHistory;
   final List<Category> categories;
   final OrderAddress? address;
+  final List<Map<String, num>>? applicantsId;
   final String? details;
   final int? statusId;
   final String? statusName;
@@ -72,6 +74,9 @@ class Order {
         ]
       ],
       address: json['address'] == null ? null : OrderAddress.fromJson(json['address']),
+      applicantsId: json['deal_applicants'] == null
+          ? null
+          : (json['deal_applicants'] as List).map((e) => Map<String, num>.from(e)).toList(),
       statusId: json['deal_status_id'],
       statusName: json['status'] == null ? null : OrderStatus.getName(json['status'], SupportedLocale.zhHk),
       details: json['details'],
@@ -94,7 +99,6 @@ class Order {
   static Future<Map<String, dynamic>> getStatusCount() async {
     var res = await Api().get(
       path: '/api/order/count',
-      headers: Api().defaultHeaders,
     );
     if (res.success) {
       return res.data!['counts'];
@@ -113,7 +117,7 @@ class Order {
     if (res.success) {
       toast.success('已成功刊登');
     } else {
-      toast.alert('無法更新狀態');
+      toast.alert('無法刊登');
     }
   }
 
@@ -126,7 +130,7 @@ class Order {
     if (res.success) {
       toast.success('已取消刊登');
     } else {
-      toast.alert('無法更新狀態');
+      toast.alert('無法取消刊登');
     }
   }
 
@@ -140,12 +144,50 @@ class Order {
         'id': id,
         'price': price,
       },
-      headers: Api().defaultHeaders,
     );
     if (res.success) {
       toast.success('已更新任務費');
     } else {
-      toast.alert('無法更新狀態');
+      toast.alert('無法更新任務費');
+    }
+  }
+
+  static Future<void> applyDeal({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/apply/$id',
+    );
+    if (res.success) {
+      toast.success('已提出申請');
+    } else {
+      toast.alert('無法提出申請');
+    }
+  }
+
+  static Future<void> closeDeal({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/close/$id',
+    );
+    if (res.success) {
+      toast.success('已關閉任務');
+    } else {
+      toast.alert('無法關閉任務');
+    }
+  }
+
+  static Future<void> fetchApplicantsData({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/applicants/$id',
+    );
+    if (res.success) {
+      toast.success('已關閉任務');
+    } else {
+      toast.alert('無法關閉任務');
     }
   }
 
