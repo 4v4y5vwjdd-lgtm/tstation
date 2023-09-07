@@ -599,18 +599,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     ),
                   ),
                 ),
-              ] else ...[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
-                  child: Row(
-                    children: [
-                      Text(
-                        '沒有位置',
-                        style: TextStyle(color: AppColor.paragraph),
-                      ),
-                    ],
-                  ),
-                )
               ],
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
