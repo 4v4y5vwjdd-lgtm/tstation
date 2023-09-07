@@ -1,10 +1,10 @@
-// import 'package:flutter/gestures.dart';
-// ignore_for_file: dead_code
+import 'package:material_dialogs/dialogs.dart';
 
 import '../../../models/paginated_data.dart';
 import '../../order/order_screen.dart';
 import '../../order/view_order_screen.dart';
 import 'accept_application_screen.dart';
+import 'all_record_screen.dart';
 import 'reply_screen.dart';
 import 'review_screen.dart';
 import 'ongoing_deal_screen.dart';
@@ -81,22 +81,23 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
     if (_isFetching) return;
     _isFetching = true;
 
-    PaginatedData<List<Order>>? record = await User.fetchUserDealHistory(status: status, page: _page);
-    if (record!.data.isNotEmpty) {
-      setState(() {
-        if (!record.hasNextPage()) {
+    try {
+      PaginatedData<List<Order>>? record = await User.fetchUserDealHistory(status: status, page: _page);
+      if (record!.data.isNotEmpty) {
+        setState(() {
+          if (!record.hasNextPage()) {
+            _hasMore[status] = false;
+          }
+          _deals[status]!.addAll([...record.data]);
+          _isFetching = false;
+          _page++;
+        });
+      } else {
+        setState(() {
           _hasMore[status] = false;
-        }
-        _deals[status]!.addAll([...record.data]);
-        _isFetching = false;
-        _page++;
-      });
-    } else {
-      setState(() {
-        _hasMore[status] = false;
-      });
-    }
-    try {} catch (e) {
+        });
+      }
+    } catch (e) {
       toast.warn('無法取得記錄');
     }
   }
@@ -107,7 +108,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
       _isFetching = false;
       _hasMore[currentPageStatus] = true;
       _page = 1;
-      _deals[currentPageStatus]?.clear();
+      _deals[currentPageStatus] = [];
     });
     context.loaderOverlay.show();
     await _fetchHistory(currentPageStatus);
@@ -691,14 +692,73 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                         ),
                                                         floatingButtonColor: AppColor.error.withOpacity(0.9),
                                                         floatingButtonAction: () async {
-                                                          await Order.unpublishDeal(id: order.id);
-                                                          if (context.mounted) {
-                                                            Navigator.of(context).pushReplacement(
-                                                              MaterialPageRoute(
-                                                                builder: (context) =>
-                                                                    const CreatedDealScreen(tabindex: 0),
-                                                              ),
+                                                          if (applied) {
+                                                            Dialogs.materialDialog(
+                                                              context: context,
+                                                              title: '關閉任務',
+                                                              msg: '確定關閉任務?',
+                                                              actions: [
+                                                                Container(
+                                                                  height: 36,
+                                                                  decoration: BoxDecoration(
+                                                                    border: Border.all(
+                                                                      color: AppColor.paragraph.withOpacity(0.5),
+                                                                    ),
+                                                                    borderRadius: BorderRadius.circular(5),
+                                                                  ),
+                                                                  padding: EdgeInsets.zero,
+                                                                  child: ElevatedButton(
+                                                                    onPressed: () {
+                                                                      Navigator.of(context).pop();
+                                                                    },
+                                                                    style: ElevatedButton.styleFrom(
+                                                                      padding: const EdgeInsets.all(4),
+                                                                      backgroundColor: Colors.white,
+                                                                      elevation: 0,
+                                                                    ),
+                                                                    child: Text(
+                                                                      '取消',
+                                                                      style: TextStyle(
+                                                                        color: AppColor.paragraph,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                                ElevatedButton(
+                                                                  onPressed: () async {
+                                                                    await Order.closeDeal(id: order.id);
+                                                                    if (context.mounted) {
+                                                                      Navigator.of(context).pushReplacement(
+                                                                        MaterialPageRoute(
+                                                                          builder: (context) => const AllRecordScreen(),
+                                                                        ),
+                                                                      );
+                                                                    }
+                                                                  },
+                                                                  style: ElevatedButton.styleFrom(
+                                                                    padding: const EdgeInsets.all(4),
+                                                                    backgroundColor: AppColor.error,
+                                                                    elevation: 0,
+                                                                  ),
+                                                                  child: const Text(
+                                                                    '確定',
+                                                                    style: TextStyle(
+                                                                      color: Colors.white,
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              ],
                                                             );
+                                                          } else {
+                                                            await Order.unpublishDeal(id: order.id);
+                                                            if (context.mounted) {
+                                                              Navigator.of(context).pushReplacement(
+                                                                MaterialPageRoute(
+                                                                  builder: (context) =>
+                                                                      const CreatedDealScreen(tabindex: 0),
+                                                                ),
+                                                              );
+                                                            }
                                                           }
                                                         },
                                                         secondaryButtonText: applied

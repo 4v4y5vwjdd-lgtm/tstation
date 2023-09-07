@@ -238,7 +238,7 @@ class DealItem extends StatelessWidget {
                                                 future: order.address?.getApproximateAddress(),
                                                 builder: (context, snapshot) {
                                                   if (order.address == null) {
-                                                    return const Text('任何地址',
+                                                    return const Text('任何位置',
                                                         style: TextStyle(color: AppColor.primary));
                                                   }
                                                   if (snapshot.connectionState != ConnectionState.done) {
