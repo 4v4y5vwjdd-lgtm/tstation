@@ -1,5 +1,7 @@
+import 'package:get_time_ago/get_time_ago.dart';
 import 'package:material_dialogs/dialogs.dart';
 
+import '../../../models/applicant.dart';
 import '../../../models/paginated_data.dart';
 import '../../order/order_screen.dart';
 import '../../order/view_order_screen.dart';
@@ -275,128 +277,141 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
     );
   }
 
-  void viewApplicationDialog(Order order) {
-    showDialog(
-      context: context,
-      builder: (context) => SizedBox(
-        height: 300,
-        child: AlertDialog(
-          actions: [
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                minimumSize: Size(MediaQuery.of(context).size.width * 0.9, 35),
-                backgroundColor: Colors.transparent,
-                foregroundColor: AppColor.paragraph,
-              ),
-              onPressed: () {
-                FocusManager.instance.primaryFocus?.unfocus();
-                Navigator.of(context).pop();
-              },
-              child: Text(
-                '關閉',
-                style: TextStyle(
-                  color: AppColor.paragraph,
-                  fontSize: 14,
+  void viewApplicationDialog(Order order) async {
+    List<Applicant> applicantList = await Order.fetchApplicantsData(id: order.id);
+    if (applicantList.isEmpty) {
+      return;
+    }
+    if (context.mounted) {
+      showDialog(
+        context: context,
+        builder: (context) => SizedBox(
+          height: 300,
+          child: AlertDialog(
+            actions: [
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: Size(MediaQuery.of(context).size.width * 0.9, 35),
+                  backgroundColor: Colors.transparent,
+                  foregroundColor: AppColor.paragraph,
                 ),
-              ),
-            ),
-          ],
-          title: const Column(
-            children: [
-              SizedBox(
-                height: 15,
-              ),
-              Text(
-                '總共3個申請',
-                style: TextStyle(
-                  color: AppColor.primary,
-                  fontSize: 18,
+                onPressed: () {
+                  FocusManager.instance.primaryFocus?.unfocus();
+                  Navigator.of(context).pop();
+                },
+                child: Text(
+                  '關閉',
+                  style: TextStyle(
+                    color: AppColor.paragraph,
+                    fontSize: 14,
+                  ),
                 ),
-              ),
-              Divider(
-                thickness: 1.2,
-                color: AppColor.secondary,
-              ),
-              SizedBox(
-                height: 5,
               ),
             ],
-          ),
-          titlePadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          actionsPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-          content: Container(
-            constraints: const BoxConstraints(maxHeight: 300),
-            child: ScrollConfiguration(
-              behavior: DisableScrollGlow(),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (int i = 0; i < 3; i++)
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '1分鐘',
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 13,
-                            ),
-                          ),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.person,
-                                size: 18,
-                                color: AppColor.paragraph,
-                              ),
-                              Text(
-                                'User1234',
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 13,
+            title: Column(
+              children: [
+                const SizedBox(
+                  height: 15,
+                ),
+                Text(
+                  '總共${order.applicantsId?.length}個申請',
+                  style: const TextStyle(
+                    color: AppColor.primary,
+                    fontSize: 18,
+                  ),
+                ),
+                const Divider(
+                  thickness: 1.2,
+                  color: AppColor.secondary,
+                ),
+                const SizedBox(
+                  height: 5,
+                ),
+              ],
+            ),
+            titlePadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            actionsPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+            content: Container(
+              constraints: const BoxConstraints(maxHeight: 300),
+              child: ScrollConfiguration(
+                behavior: DisableScrollGlow(),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (int i = 0; i < applicantList.length; i++)
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              GetTimeAgo.parse(
+                                DateTime.fromMillisecondsSinceEpoch(
+                                  applicantList[i].applyTimestamp * 1000,
                                 ),
+                                pattern: 'dd-MM-yyyy',
                               ),
-                            ],
-                          ),
-                          ElevatedButton(
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => AcceptApplicationScreen(
-                                    order: order,
-                                  ),
-                                ),
-                              );
-                            },
-                            style: ElevatedButton.styleFrom(
-                              elevation: 0,
-                              backgroundColor: AppColor.secondary,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              padding: EdgeInsets.zero,
-                              fixedSize: const Size(75, 5),
-                            ),
-                            child: Text(
-                              '接受申請',
                               style: TextStyle(
                                 color: AppColor.paragraph,
                                 fontSize: 13,
                               ),
                             ),
-                          )
-                        ],
-                      )
-                  ],
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.person,
+                                  size: 18,
+                                  color: AppColor.paragraph,
+                                ),
+                                Text(
+                                  applicantList[i].username,
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            ElevatedButton(
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => AcceptApplicationScreen(
+                                      order: order,
+                                      applicant: applicantList[i],
+                                    ),
+                                  ),
+                                );
+                              },
+                              style: ElevatedButton.styleFrom(
+                                elevation: 0,
+                                backgroundColor: AppColor.secondary,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                                padding: EdgeInsets.zero,
+                                fixedSize: const Size(75, 5),
+                              ),
+                              child: Text(
+                                '接受申請',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            )
+                          ],
+                        )
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
+      );
+    }
   }
 
   @override

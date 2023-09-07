@@ -1,5 +1,6 @@
 import '../../../config/definition.dart';
 import '../../../models/order.dart';
+import '../../../styles/text.dart';
 import '../../../utils/price_estimate.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -122,15 +123,15 @@ class _DealRecordState extends State<DealRecord> {
                             widget.displayStatus != null
                                 ? Padding(
                                     padding: const EdgeInsets.only(left: 5),
-                                    child: Text(
-                                      widget.displayStatus!.replaceAll(RegExp(r'\.'), ''),
+                                    child: UnderlineText(
+                                      text: widget.order.statusId == 12 && widget.order.applicantsId?.length != null
+                                          ? '待確認'
+                                          : widget.displayStatus!.replaceAll(RegExp(r'\.'), ''),
                                       style: const TextStyle(
                                         color: AppColor.primary,
                                         fontSize: 13,
-                                        decoration: TextDecoration.underline,
-                                        decorationColor: AppColor.secondary,
-                                        decorationThickness: 2,
                                       ),
+                                      color: AppColor.secondary,
                                     ),
                                   )
                                 : Container(),

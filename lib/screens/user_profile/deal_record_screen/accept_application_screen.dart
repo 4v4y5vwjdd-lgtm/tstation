@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../config/definition.dart';
+import '../../../enums/supported_locale.dart';
+import '../../../models/applicant.dart';
 import '../../../models/order.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../order/view_order_screen.dart';
@@ -10,7 +12,12 @@ import 'created_deal_screen.dart';
 
 class AcceptApplicationScreen extends StatefulWidget {
   final Order order;
-  const AcceptApplicationScreen({super.key, required this.order});
+  final Applicant applicant;
+  const AcceptApplicationScreen({
+    super.key,
+    required this.order,
+    required this.applicant,
+  });
 
   @override
   State<AcceptApplicationScreen> createState() => _AcceptApplicationScreenState();
@@ -140,36 +147,36 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           children: [
                             SizedBox(
                               width: MediaQuery.of(context).size.width * 0.28,
-                              child: const CircleAvatar(
+                              child: CircleAvatar(
                                 radius: 50.0,
-                                backgroundImage: AssetImage('assets/images/default_avatar.png'),
+                                backgroundImage: NetworkImage(widget.applicant.avatar),
                               ),
                             ),
-                            const Column(
+                            Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
                                   children: [
-                                    Text('用戶名稱：'),
+                                    const Text('用戶名稱：'),
                                     Text(
-                                      'User1234',
-                                      style: TextStyle(color: AppColor.primary),
+                                      widget.applicant.username,
+                                      style: const TextStyle(color: AppColor.primary),
                                     ),
                                   ],
                                 ),
                                 Row(
                                   children: [
-                                    Text('用戶稱謂：'),
+                                    const Text('用戶稱謂：'),
                                     Text(
-                                      '先生',
-                                      style: TextStyle(color: AppColor.primary),
+                                      widget.applicant.title.name.get(SupportedLocale.zhHk),
+                                      style: const TextStyle(color: AppColor.primary),
                                     ),
                                   ],
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   height: 10,
                                 ),
-                                Text(
+                                const Text(
                                   '將會為你完成任務!',
                                   style: TextStyle(color: AppColor.primary),
                                 ),
