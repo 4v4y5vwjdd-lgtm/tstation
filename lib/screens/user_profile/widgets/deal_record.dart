@@ -12,11 +12,13 @@ GetIt _getIt = GetIt.instance;
 
 class DealRecord extends StatefulWidget {
   final Order order;
+  final bool enableApplicantCount;
   final String? displayStatus;
   final Function()? onTap;
   const DealRecord({
     super.key,
     required this.order,
+    this.enableApplicantCount = true,
     this.displayStatus,
     this.onTap,
   });
@@ -54,7 +56,7 @@ class _DealRecordState extends State<DealRecord> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SizedBox(
-              height: widget.order.applicantsId != null ? 160 : 150,
+              height: widget.order.applicantsId != null && widget.enableApplicantCount ? 160 : 150,
               child: Row(
                 children: [
                   Column(
@@ -78,7 +80,7 @@ class _DealRecordState extends State<DealRecord> {
                         ),
                       ),
                       SizedBox(
-                        height: widget.order.applicantsId != null ? 13 : 8,
+                        height: widget.order.applicantsId != null && widget.enableApplicantCount ? 13 : 8,
                       ),
                       // Username
                       Row(
@@ -253,7 +255,7 @@ class _DealRecordState extends State<DealRecord> {
                       ),
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.58,
-                        child: widget.order.applicantsId != null
+                        child: widget.order.applicantsId != null && widget.enableApplicantCount
                             ? Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [

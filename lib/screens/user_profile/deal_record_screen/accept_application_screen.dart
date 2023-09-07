@@ -48,6 +48,13 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
         ),
         centerTitle: true,
       ),
+      // floatingActionButton: FloatingActionButton.extended(
+      //   onPressed: () {},
+      //   label: const SizedBox(
+      //     width: 300,
+      //     child: Text('繼續'),
+      //   ),
+      // ),
       body: ScrollConfiguration(
         behavior: DisableScrollGlow(),
         child: SingleChildScrollView(
@@ -92,6 +99,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: DealRecord(
                           order: widget.order,
+                          enableApplicantCount: false,
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
