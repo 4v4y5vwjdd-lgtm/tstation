@@ -53,7 +53,7 @@ class PhotoSelectionDisplay extends StatelessWidget {
               ),
               child: Icon(
                 Icons.cancel_outlined,
-                color: AppColor.paragraph,
+                color: AppColor.secondary,
               ),
             ),
           ),

@@ -293,7 +293,6 @@ class _DealItemState extends State<DealItem> {
                                     style: const TextStyle(
                                       fontSize: 20,
                                       color: AppColor.primary,
-                                      fontSize: 20,
                                     ),
                                     color: AppColor.secondary,
                                   )
