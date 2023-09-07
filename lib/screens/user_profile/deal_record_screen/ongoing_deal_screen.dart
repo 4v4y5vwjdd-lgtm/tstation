@@ -1,6 +1,7 @@
 import '../../../config/definition.dart';
 import '../../../models/order.dart';
 import '../../order/view_order_screen.dart';
+import 'cancel_deal_screen.dart';
 import 'review_screen.dart';
 import '../widgets/deal_record.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -8,15 +9,15 @@ import '../../../styles/text.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart' as broswer;
 
-class ViewCompletingDealScreen extends StatefulWidget {
+class OngoingDealScreen extends StatefulWidget {
   final Order order;
-  const ViewCompletingDealScreen({super.key, required this.order});
+  const OngoingDealScreen({super.key, required this.order});
 
   @override
-  State<ViewCompletingDealScreen> createState() => _ViewCompletingDealScreenState();
+  State<OngoingDealScreen> createState() => _OngoingDealScreenState();
 }
 
-class _ViewCompletingDealScreenState extends State<ViewCompletingDealScreen> {
+class _OngoingDealScreenState extends State<OngoingDealScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -68,6 +69,7 @@ class _ViewCompletingDealScreenState extends State<ViewCompletingDealScreen> {
                               '進行中',
                               style: TextStyle(
                                 fontSize: 18,
+                                color: AppColor.primary,
                               ),
                             ),
                           ),
@@ -76,7 +78,7 @@ class _ViewCompletingDealScreenState extends State<ViewCompletingDealScreen> {
                       Container(
                         width: MediaQuery.of(context).size.width * 0.9,
                         height: 1.2,
-                        color: AppColor.primary,
+                        color: AppColor.secondary,
                       ),
                       SizedBox(
                         width: MediaQuery.of(context).size.width,
@@ -92,36 +94,42 @@ class _ViewCompletingDealScreenState extends State<ViewCompletingDealScreen> {
                                   '交易編號: 3',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '創建時間: 2023-08-31 10:40:59',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '付款編號: 2',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '付款方式: 支付寶',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '付款時間: 2023-08-31 13:15:34',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   '完成時間: 待完成...',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 const SizedBox(
@@ -130,7 +138,7 @@ class _ViewCompletingDealScreenState extends State<ViewCompletingDealScreen> {
                                 const Text(
                                   '如做DEAL者完成任務請按<確定完成>',
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: 12,
                                     color: AppColor.primary,
                                   ),
                                 ),
@@ -169,18 +177,19 @@ class _ViewCompletingDealScreenState extends State<ViewCompletingDealScreen> {
                           '任務資料',
                           style: TextStyle(
                             fontSize: 18,
+                            color: AppColor.primary,
                           ),
                         ),
                       ),
                       Container(
                         width: MediaQuery.of(context).size.width * 0.9,
                         height: 1.2,
-                        color: AppColor.primary,
+                        color: AppColor.secondary,
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: DealRecord(
-                          deal: widget.order,
+                          order: widget.order,
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
@@ -223,6 +232,7 @@ class _ViewCompletingDealScreenState extends State<ViewCompletingDealScreen> {
                               '做DEAL者',
                               style: TextStyle(
                                 fontSize: 18,
+                                color: AppColor.primary,
                               ),
                             ),
                           ),
@@ -231,7 +241,7 @@ class _ViewCompletingDealScreenState extends State<ViewCompletingDealScreen> {
                       Container(
                         width: MediaQuery.of(context).size.width * 0.9,
                         height: 1.2,
-                        color: AppColor.primary,
+                        color: AppColor.secondary,
                       ),
                       SizedBox(
                         width: MediaQuery.of(context).size.width,
@@ -249,12 +259,14 @@ class _ViewCompletingDealScreenState extends State<ViewCompletingDealScreen> {
                                       '用戶名稱: ',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
+                                        fontSize: 14,
                                       ),
                                     ),
                                     const Text(
                                       'User1234',
                                       style: TextStyle(
                                         color: AppColor.primary,
+                                        fontSize: 14,
                                       ),
                                     ),
                                   ],
@@ -263,6 +275,7 @@ class _ViewCompletingDealScreenState extends State<ViewCompletingDealScreen> {
                                   '姓氏稱謂: test 先生',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 Row(
@@ -272,11 +285,15 @@ class _ViewCompletingDealScreenState extends State<ViewCompletingDealScreen> {
                                       '手機號碼: ',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
+                                        fontSize: 14,
                                       ),
                                     ),
                                     UnderlineText(
                                       text: '55421867',
-                                      style: TextStyle(color: AppColor.paragraph),
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                      ),
                                       color: AppColor.paragraph,
                                     ),
                                     const SizedBox(
@@ -426,7 +443,13 @@ class _ViewCompletingDealScreenState extends State<ViewCompletingDealScreen> {
                   ),
                 ),
                 TextButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => CancelDealScreen(order: widget.order),
+                      ),
+                    );
+                  },
                   style: TextButton.styleFrom(
                     padding: EdgeInsets.zero,
                     splashFactory: NoSplash.splashFactory,

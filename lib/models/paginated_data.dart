@@ -23,16 +23,13 @@ class PaginatedData<T> {
     required this.lastPage,
   });
 
-  static PaginatedData<T> fromDealResponse<T>(
-      Map<String, dynamic> pagination, T data) {
+  static PaginatedData<T> fromDealResponse<T>(Map<String, dynamic> pagination, T data) {
     return PaginatedData(
         data: data,
         firstPageUrl: Uri.parse(pagination['first_page_url']),
         lastPageUrl: Uri.parse(pagination['last_page_url']),
-        prevPageUrl:
-            Uri.tryParse(pagination['prev_page_url'] ?? '::Not valid URI::'),
-        nextPageUrl:
-            Uri.tryParse(pagination['next_page_url'] ?? '::Not valid URI::'),
+        prevPageUrl: Uri.tryParse(pagination['prev_page_url'] ?? '::Not valid URI::'),
+        nextPageUrl: Uri.tryParse(pagination['next_page_url'] ?? '::Not valid URI::'),
         from: pagination['from'],
         to: pagination['to'],
         total: pagination['total'],

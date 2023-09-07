@@ -32,23 +32,26 @@ class UnderlineText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(children: [
-      Text(
-        text,
-        style: style.merge(
-          const TextStyle(fontSize: 21),
-        ),
+    return Container(
+      color: Colors.transparent,
+      child: Stack(
+        children: [
+          Text(
+            text,
+            style: style,
+          ),
+          Positioned(
+            top: MediaQuery.of(context).size.height * 0.027,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Divider(
+              color: color,
+              thickness: 2,
+            ),
+          ),
+        ],
       ),
-      Positioned(
-        top: MediaQuery.of(context).size.height * 0.03,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        child: Divider(
-          color: color,
-          thickness: 1,
-        ),
-      ),
-    ]);
+    );
   }
 }

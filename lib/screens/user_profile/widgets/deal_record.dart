@@ -1,5 +1,4 @@
 import '../../../config/definition.dart';
-import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
 import '../../../utils/price_estimate.dart';
 import 'package:flutter/material.dart';
@@ -11,11 +10,13 @@ import '../../../models/user.dart';
 GetIt _getIt = GetIt.instance;
 
 class DealRecord extends StatefulWidget {
-  final Order deal;
+  final Order order;
+  final String? displayStatus;
   final Function()? onTap;
   const DealRecord({
     super.key,
-    required this.deal,
+    required this.order,
+    this.displayStatus,
     this.onTap,
   });
 
@@ -25,6 +26,20 @@ class DealRecord extends StatefulWidget {
 
 class _DealRecordState extends State<DealRecord> {
   User user = _getIt.get<User>();
+  String presetAddress = '';
+  @override
+  void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (widget.order.address == null) {
+        presetAddress = '任何位置';
+      } else {
+        presetAddress = (await widget.order.address!.getApproximateAddress()).name.zhHk!;
+      }
+      setState(() {});
+    });
+
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +53,7 @@ class _DealRecordState extends State<DealRecord> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SizedBox(
-              height: 150,
+              height: widget.order.applicantsId != null ? 160 : 150,
               child: Row(
                 children: [
                   Column(
@@ -50,7 +65,7 @@ class _DealRecordState extends State<DealRecord> {
                         decoration: BoxDecoration(
                           image: DecorationImage(
                             image: NetworkImage(
-                              widget.deal.thumbUrl.toString(),
+                              widget.order.thumbUrl.toString(),
                             ),
                             fit: BoxFit.cover,
                           ),
@@ -61,8 +76,8 @@ class _DealRecordState extends State<DealRecord> {
                           ),
                         ),
                       ),
-                      const SizedBox(
-                        height: 8,
+                      SizedBox(
+                        height: widget.order.applicantsId != null ? 13 : 8,
                       ),
                       // Username
                       Row(
@@ -74,7 +89,7 @@ class _DealRecordState extends State<DealRecord> {
                             size: 20,
                           ),
                           Text(
-                            widget.deal.ownerUsername,
+                            widget.order.ownerUsername,
                             style: TextStyle(
                               fontSize: 12,
                               color: AppColor.paragraph,
@@ -95,14 +110,30 @@ class _DealRecordState extends State<DealRecord> {
                         width: MediaQuery.of(context).size.width * 0.58,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.end,
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
                           children: [
                             Text(
-                              GetTimeAgo.parse(widget.deal.createTime),
+                              GetTimeAgo.parse(widget.order.createTime, pattern: 'dd-MM-yyyy'),
                               style: const TextStyle(
                                 fontSize: 10,
                               ),
-                              textAlign: TextAlign.end,
                             ),
+                            widget.displayStatus != null
+                                ? Padding(
+                                    padding: const EdgeInsets.only(left: 5),
+                                    child: Text(
+                                      widget.displayStatus!.replaceAll(RegExp(r'\.'), ''),
+                                      style: const TextStyle(
+                                        color: AppColor.primary,
+                                        fontSize: 13,
+                                        decoration: TextDecoration.underline,
+                                        decorationColor: AppColor.secondary,
+                                        decorationThickness: 2,
+                                      ),
+                                    ),
+                                  )
+                                : Container(),
                           ],
                         ),
                       ),
@@ -113,7 +144,7 @@ class _DealRecordState extends State<DealRecord> {
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.58,
                         child: Text(
-                          widget.deal.title,
+                          widget.order.title,
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 15,
@@ -132,7 +163,7 @@ class _DealRecordState extends State<DealRecord> {
                           runSpacing: 5,
                           spacing: 5,
                           children: [
-                            for (var category in widget.deal.categories) ...[
+                            for (var category in widget.order.categories) ...[
                               Text(
                                 '#${category.name.zhHk}',
                                 style: TextStyle(
@@ -162,7 +193,7 @@ class _DealRecordState extends State<DealRecord> {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       // No circle dot icon in flutter default library
-                                      widget.deal.address?.radius != 0 && widget.deal.address != null
+                                      widget.order.address?.radius != 0 && widget.order.address != null
                                           ? Padding(
                                               padding: const EdgeInsets.only(top: 3.0),
                                               child: ColorFiltered(
@@ -189,10 +220,7 @@ class _DealRecordState extends State<DealRecord> {
                                       ),
                                       Expanded(
                                         child: Text(
-                                          widget.deal.address?.fullAddress.get(
-                                                SupportedLocale.zhHk,
-                                              ) ??
-                                              '任何位置',
+                                          presetAddress,
                                           style: const TextStyle(
                                             fontSize: 12,
                                             color: AppColor.primary,
@@ -201,7 +229,7 @@ class _DealRecordState extends State<DealRecord> {
                                           overflow: TextOverflow.ellipsis,
                                           softWrap: false,
                                         ),
-                                      )
+                                      ),
                                     ],
                                   ),
                                 ],
@@ -211,7 +239,7 @@ class _DealRecordState extends State<DealRecord> {
                             Column(
                               children: [
                                 Text(
-                                  priceEstimate(widget.deal.price),
+                                  priceEstimate(widget.order.price),
                                   style: TextStyle(
                                     fontSize: 15,
                                     color: AppColor.paragraph,
@@ -221,7 +249,34 @@ class _DealRecordState extends State<DealRecord> {
                             )
                           ],
                         ),
-                      )
+                      ),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.58,
+                        child: widget.order.applicantsId != null
+                            ? Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Container(
+                                    width: 60,
+                                    height: 25,
+                                    margin: const EdgeInsets.only(top: 5),
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: AppColor.secondary,
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    child: Text(
+                                      '${widget.order.applicantsId!.length.toString()}個申請',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: AppColor.paragraph,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : Container(),
+                      ),
                     ],
                   ),
                 ],

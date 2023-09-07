@@ -5,21 +5,19 @@ import 'package:get_time_ago/get_time_ago.dart';
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
-import '../../../models/order_preset_address.dart';
 import '../../../styles/text.dart';
 import '../../../utils/price_estimate.dart';
 
 class DealItem extends StatelessWidget {
+  final Order order;
+  final bool isLast;
+  final void Function()? onTap;
   const DealItem({
     super.key,
     required this.order,
     required this.isLast,
     this.onTap,
   });
-
-  final Order order;
-  final bool isLast;
-  final void Function()? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -41,8 +39,7 @@ class DealItem extends StatelessWidget {
                         child: Row(
                           children: [
                             Text(
-                              GetTimeAgo.parse(order.createTime,
-                                  pattern: 'dd-MM-yyyy'),
+                              GetTimeAgo.parse(order.createTime, pattern: 'dd-MM-yyyy'),
                               style: const TextStyle(
                                 fontSize: 15,
                               ),
@@ -61,13 +58,13 @@ class DealItem extends StatelessWidget {
                 Column(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+                      padding: const EdgeInsets.fromLTRB(17, 0, 12, 0),
                       child: SizedBox(
                         width: MediaQuery.of(context).size.width * 0.9,
                         child: Text(
                           order.title,
                           style: const TextStyle(
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w500,
                             fontSize: 20,
                           ),
                           maxLines: 2,
@@ -125,8 +122,7 @@ class DealItem extends StatelessWidget {
                                 width: MediaQuery.of(context).size.width * 0.62,
                                 child: Wrap(
                                   runSpacing: 8,
-                                  children: List.generate(
-                                      order.categories.length, (index) {
+                                  children: List.generate(order.categories.length, (index) {
                                     return Container(
                                       decoration: BoxDecoration(
                                         color: AppColor.secondary,
@@ -138,11 +134,10 @@ class DealItem extends StatelessWidget {
                                       ),
                                       margin: const EdgeInsets.only(right: 8),
                                       child: Text(
-                                        order.categories[index].name
-                                            .get(SupportedLocale.zhHk),
+                                        order.categories[index].name.get(SupportedLocale.zhHk),
                                         style: TextStyle(
-                                          color: AppColor.paragraph,
                                           fontSize: 12,
+                                          color: AppColor.paragraph,
                                         ),
                                       ),
                                     );
@@ -205,8 +200,7 @@ class DealItem extends StatelessWidget {
                             SizedBox(
                               width: MediaQuery.of(context).size.width * 0.6,
                               child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   // Location
                                   Column(
@@ -214,11 +208,9 @@ class DealItem extends StatelessWidget {
                                       Row(
                                         children: [
                                           // No circle dot icon in flutter default library
-                                          if (order.address?.radius != 0 &&
-                                              order.address != null) ...[
+                                          if (order.address?.radius != 0 && order.address != null) ...[
                                             ColorFiltered(
-                                              colorFilter:
-                                                  const ColorFilter.mode(
+                                              colorFilter: const ColorFilter.mode(
                                                 AppColor.secondary,
                                                 BlendMode.srcIn,
                                               ),
@@ -239,47 +231,32 @@ class DealItem extends StatelessWidget {
                                             width: 2,
                                           ),
                                           Padding(
-                                            padding: const EdgeInsets.only(
-                                                bottom: 2),
+                                            padding: const EdgeInsets.only(bottom: 2),
                                             child: SizedBox(
-                                              width: MediaQuery.of(context)
-                                                      .size
-                                                      .width *
-                                                  0.25,
+                                              width: MediaQuery.of(context).size.width * 0.25,
                                               child: FutureBuilder(
-                                                  future: order.address
-                                                      ?.getApproximateAddress(),
-                                                  builder: (context, snapshot) {
-                                                    if (order.address == null) {
-                                                      return const Text('任何地址',
-                                                          style: TextStyle(
-                                                              color: AppColor
-                                                                  .primary));
-                                                    }
-                                                    if (snapshot
-                                                            .connectionState !=
-                                                        ConnectionState.done) {
-                                                      return const CircularProgressIndicator
-                                                          .adaptive();
-                                                    }
-                                                    if (snapshot.hasError) {
-                                                      return Text(
-                                                        '未能顯示',
-                                                        style: const TextStyle(
-                                                            color: AppColor
-                                                                .primary),
-                                                      );
-                                                    } else {
-                                                      return Text(
-                                                        snapshot.data!.name.get(
-                                                            SupportedLocale
-                                                                .zhHk),
-                                                        style: const TextStyle(
-                                                            color: AppColor
-                                                                .primary),
-                                                      );
-                                                    }
-                                                  }),
+                                                future: order.address?.getApproximateAddress(),
+                                                builder: (context, snapshot) {
+                                                  if (order.address == null) {
+                                                    return const Text('任何位置',
+                                                        style: TextStyle(color: AppColor.primary));
+                                                  }
+                                                  if (snapshot.connectionState != ConnectionState.done) {
+                                                    return const CircularProgressIndicator.adaptive();
+                                                  }
+                                                  if (snapshot.hasError) {
+                                                    return const Text(
+                                                      '未能顯示',
+                                                      style: TextStyle(color: AppColor.primary),
+                                                    );
+                                                  } else {
+                                                    return Text(
+                                                      snapshot.data!.name.get(SupportedLocale.zhHk),
+                                                      style: const TextStyle(color: AppColor.primary),
+                                                    );
+                                                  }
+                                                },
+                                              ),
                                             ),
                                           )
                                         ],
@@ -290,6 +267,7 @@ class DealItem extends StatelessWidget {
                                   UnderlineText(
                                     text: priceEstimate(order.price),
                                     style: const TextStyle(
+                                      fontSize: 20,
                                       color: AppColor.primary,
                                     ),
                                     color: AppColor.secondary,
@@ -311,6 +289,7 @@ class DealItem extends StatelessWidget {
             if (!isLast) ...[
               const Divider(
                 thickness: 1.1,
+                height: 0,
               ),
             ]
           ],

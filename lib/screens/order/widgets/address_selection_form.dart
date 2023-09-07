@@ -76,8 +76,7 @@ class _AddressSelectionFormState extends State<AddressSelectionForm> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(
-                        BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
                     setState(() {
@@ -100,8 +99,7 @@ class _AddressSelectionFormState extends State<AddressSelectionForm> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(
-                        BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
                     setState(() {
@@ -121,8 +119,7 @@ class _AddressSelectionFormState extends State<AddressSelectionForm> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton.icon(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(
-                        BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
                     setState(() {
@@ -214,17 +211,25 @@ class _AddressSelectionFormState extends State<AddressSelectionForm> {
         TitledTextFormField(
           title: const Text('已選地點'),
           field: TextFormField(
-            style: const TextStyle(color: AppColor.primary),
+            style: const TextStyle(
+              color: AppColor.primary,
+              fontSize: 14,
+            ),
             decoration: const InputDecoration(
-                isDense: true,
-                border: InputBorder.none,
-                errorBorder: UnderlineInputBorder(),
-                hintText: '尚未選擇任務地址',
-                hintStyle: TextStyle(color: Colors.grey)),
+              isDense: true,
+              border: InputBorder.none,
+              errorBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: Colors.red),
+              ),
+              hintText: '尚未選擇任務地址',
+              hintStyle: TextStyle(
+                color: Colors.grey,
+                fontSize: 14,
+              ),
+            ),
             readOnly: true,
             enabled: true,
             controller: _locationController,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
             validator: (value) => value == '' ? '必選' : null,
           ),
           spacing: 0.0,
@@ -245,8 +250,7 @@ class _AddressSelectionFormState extends State<AddressSelectionForm> {
               ),
               initialValue: (_selectedAddress as MapAddress).radius != 0,
               onChanged: (value) {
-                _selectedAddress = (_selectedAddress as MapAddress)
-                    .copyWith(radius: value! ? 800 : 0);
+                _selectedAddress = (_selectedAddress as MapAddress).copyWith(radius: value! ? 800 : 0);
                 widget.onChanged?.call(_getOrder());
               },
             ),

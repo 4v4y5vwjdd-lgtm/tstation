@@ -1,17 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:ribbon_widget/ribbon_widget.dart';
 
 import '../../../utils/toast.dart' as toast;
 import '../../config/definition.dart';
 import '../../models/order.dart';
 import '../../models/paginated_data.dart';
+import '../../models/user.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../widgets/icon_text_button.dart';
+import '../../widgets/navigation.dart';
 import '../order/view_order_screen.dart';
 
 import 'widgets/deal_item.dart';
+
+GetIt _getIt = GetIt.instance;
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -22,6 +28,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _scrollController = ScrollController();
+  final User _user = _getIt.get<User>();
 
   int _page = 0;
   List<Order> _orders = [];
@@ -58,13 +65,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
     // Controller for fetching on scroll
     _scrollController.addListener(() {
-      if (_response == null ||
-          (_response != null && !_response!.hasNextPage())) {
+      if (_response == null || (_response != null && !_response!.hasNextPage())) {
         return;
       }
 
-      if (_scrollController.position.maxScrollExtent ==
-          _scrollController.offset) {
+      if (_scrollController.position.maxScrollExtent == _scrollController.offset) {
         _searchNextPage().then((response) {
           if (!mounted) return;
           setState(() {
@@ -179,8 +184,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           onPressed: () {},
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.white,
-                            fixedSize: Size(
-                                MediaQuery.of(context).size.width * 0.3, 30),
+                            fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -202,8 +206,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           onPressed: () {},
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.white,
-                            fixedSize: Size(
-                                MediaQuery.of(context).size.width * 0.3, 30),
+                            fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -223,8 +226,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           onPressed: () {},
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.white,
-                            fixedSize: Size(
-                                MediaQuery.of(context).size.width * 0.3, 30),
+                            fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -291,31 +293,80 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const Divider(
               thickness: 1.2,
+              height: 0,
             ),
-            Scrollbar(
-              controller: _scrollController,
-              interactive: true,
-              child: ListView.builder(
-                shrinkWrap: true,
-                primary: false,
-                itemCount: _orders.length,
-                itemBuilder: (context, index) {
-                  return DealItem(
-                    order: _orders[index],
-                    isLast: index == _orders.length - 1,
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => ViewOrderScreen(
-                            order: _orders[index],
-                            floatingButtonLabel: '提出申請',
-                          ),
+            ListView.builder(
+              shrinkWrap: true,
+              primary: false,
+              itemCount: _orders.length,
+              itemBuilder: (context, index) {
+                int priceHistoryLength = _orders[index].priceHistory.length;
+                bool isPriceUpdated = priceHistoryLength > 1 &&
+                    _orders[index].priceHistory[priceHistoryLength - 2]['price']! < _orders[index].price;
+                bool isOwner = _orders[index].ownerId == _user.id;
+                return isPriceUpdated
+                    ? Ribbon(
+                        farLength: 48,
+                        nearLength: 0,
+                        title: '加碼',
+                        titleStyle: TextStyle(
+                          fontSize: 12,
+                          color: AppColor.paragraph,
+                          fontWeight: FontWeight.bold,
                         ),
+                        color: AppColor.secondary,
+                        child: DealItem(
+                          order: _orders[index],
+                          isLast: index == _orders.length - 1,
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => ViewOrderScreen(
+                                  order: _orders[index],
+                                  floatingButtonText: !isOwner
+                                      ? const Text(
+                                          '提出申請',
+                                          style: TextStyle(color: Colors.white),
+                                        )
+                                      : null,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      )
+                    : DealItem(
+                        order: _orders[index],
+                        isLast: index == _orders.length - 1,
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => ViewOrderScreen(
+                                order: _orders[index],
+                                floatingButtonText: !isOwner
+                                    ? const Text(
+                                        '提出申請',
+                                        style: TextStyle(color: Colors.white),
+                                      )
+                                    : null,
+                                floatingButtonAction: !isOwner
+                                    ? () async {
+                                        await Order.applyDeal(id: _orders[index].id).then((value) {
+                                          Navigator.of(context).pushAndRemoveUntil(
+                                            MaterialPageRoute(
+                                              builder: (context) => DealAppLayout(index: 0),
+                                            ),
+                                            (route) => false,
+                                          );
+                                        });
+                                      }
+                                    : null,
+                              ),
+                            ),
+                          );
+                        },
                       );
-                    },
-                  );
-                },
-              ),
+              },
             )
           ],
         ),

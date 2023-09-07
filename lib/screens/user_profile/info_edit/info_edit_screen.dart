@@ -50,7 +50,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
   String? _imageUpload;
   bool _newAvatar = false;
   late bool _isMale;
-  bool _onDesExeption = false;
+  bool _desExeption = false;
 
   void _selectPhoto(FormFieldState<File> state) {
     showDialog<String>(
@@ -435,7 +435,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           Container(
                             width: MediaQuery.of(context).size.width,
                             padding: EdgeInsets.only(
-                              bottom: _onDesExeption ? 25 : 10,
+                              bottom: _desExeption ? 25 : 10,
                             ),
 
                             /// Custom validator for removing the message's default leading padding
@@ -443,11 +443,11 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                             child: TextFormField(
                               validator: (value) {
                                 setState(() {
-                                  _onDesExeption = false;
+                                  _desExeption = false;
                                 });
                                 if (value!.length > 800) {
                                   setState(() {
-                                    _onDesExeption = true;
+                                    _desExeption = true;
                                   });
                                   return null;
                                 }
@@ -465,20 +465,20 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                 ),
                                 enabledBorder: OutlineInputBorder(
                                   borderSide: BorderSide(
-                                    color: _onDesExeption ? const Color.fromARGB(255, 212, 58, 47) : Colors.grey,
+                                    color: _desExeption ? const Color.fromARGB(255, 212, 58, 47) : Colors.grey,
                                   ),
                                 ),
                                 focusedBorder: OutlineInputBorder(
                                   borderSide: BorderSide(
                                     width: 1.8,
-                                    color: _onDesExeption ? const Color.fromARGB(255, 212, 58, 47) : AppColor.theme,
+                                    color: _desExeption ? const Color.fromARGB(255, 212, 58, 47) : AppColor.theme,
                                   ),
                                 ),
                               ),
                               style: const TextStyle(fontSize: 16),
                             ),
                           ),
-                          _onDesExeption
+                          _desExeption
                               ? const Positioned(
                                   bottom: 0,
                                   child: Text(
@@ -504,7 +504,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                     child: ElevatedButton(
                       onPressed: () async {
                         FocusManager.instance.primaryFocus?.unfocus();
-                        if (!(_formKey.currentState as FormState).validate() || _onDesExeption) {
+                        if (!(_formKey.currentState as FormState).validate() || _desExeption) {
                           return;
                         }
                         _imageUpload = _newAvatar ? base64Encode(_image!.readAsBytesSync()) : null;

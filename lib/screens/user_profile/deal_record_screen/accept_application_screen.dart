@@ -13,8 +13,7 @@ class AcceptApplicationScreen extends StatefulWidget {
   const AcceptApplicationScreen({super.key, required this.order});
 
   @override
-  State<AcceptApplicationScreen> createState() =>
-      _AcceptApplicationScreenState();
+  State<AcceptApplicationScreen> createState() => _AcceptApplicationScreenState();
 }
 
 class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
@@ -73,23 +72,23 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           '任務資料',
                           style: TextStyle(
                             fontSize: 18,
+                            color: AppColor.primary,
                           ),
                         ),
                       ),
                       Container(
                         width: MediaQuery.of(context).size.width * 0.9,
                         height: 1.2,
-                        color: AppColor.primary,
+                        color: AppColor.secondary,
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: DealRecord(
-                          deal: widget.order,
+                          order: widget.order,
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) =>
-                                    ViewOrderScreen(order: widget.order),
+                                builder: (context) => ViewOrderScreen(order: widget.order),
                               ),
                             );
                           },
@@ -125,13 +124,14 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           '你選的做Deal者',
                           style: TextStyle(
                             fontSize: 18,
+                            color: AppColor.primary,
                           ),
                         ),
                       ),
                       Container(
                         width: MediaQuery.of(context).size.width * 0.9,
                         height: 1.2,
-                        color: AppColor.primary,
+                        color: AppColor.secondary,
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 10),
@@ -142,8 +142,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                               width: MediaQuery.of(context).size.width * 0.28,
                               child: const CircleAvatar(
                                 radius: 50.0,
-                                backgroundImage: AssetImage(
-                                    'assets/images/default_avatar.png'),
+                                backgroundImage: AssetImage('assets/images/default_avatar.png'),
                               ),
                             ),
                             const Column(
@@ -209,13 +208,14 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           '請選擇任務費付款方式：',
                           style: TextStyle(
                             fontSize: 18,
+                            color: AppColor.primary,
                           ),
                         ),
                       ),
                       Container(
                         width: MediaQuery.of(context).size.width * 0.9,
                         height: 1.2,
-                        color: AppColor.primary,
+                        color: AppColor.secondary,
                       ),
                       Padding(
                         padding: const EdgeInsets.only(top: 15.0),
@@ -247,22 +247,22 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                 errorBorder: InputBorder.none,
                                 error: !validate
                                     ? Padding(
-                                        padding: const EdgeInsets.fromLTRB(
-                                            10, 0, 0, 10),
-                                        child: Text(
-                                          field.errorText ?? '',
-                                          style: const TextStyle(
-                                            color: Colors.red,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: 14,
+                                        padding: const EdgeInsets.only(bottom: 10),
+                                        child: Center(
+                                          child: Text(
+                                            field.errorText ?? '',
+                                            style: const TextStyle(
+                                              color: Colors.red,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: 14,
+                                            ),
                                           ),
                                         ),
                                       )
                                     : null,
                               ),
                               child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceEvenly,
+                                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                 children: [
                                   TextButton(
                                     onPressed: () {
@@ -274,8 +274,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                       });
                                     },
                                     style: TextButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 15),
+                                      padding: const EdgeInsets.symmetric(vertical: 15),
                                       splashFactory: NoSplash.splashFactory,
                                       foregroundColor: Colors.white,
                                     ),
@@ -290,8 +289,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                               ? Colors.red
                                               : _aliPay
                                                   ? AppColor.primary
-                                                  : AppColor.paragraph
-                                                      .withOpacity(0.2),
+                                                  : AppColor.paragraph.withOpacity(0.2),
                                           width: 1,
                                         ),
                                       ),
@@ -311,8 +309,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                       });
                                     },
                                     style: TextButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 15),
+                                      padding: const EdgeInsets.symmetric(vertical: 15),
                                       splashFactory: NoSplash.splashFactory,
                                       foregroundColor: Colors.white,
                                     ),
@@ -327,8 +324,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                               ? Colors.red
                                               : _wechatPay
                                                   ? AppColor.primary
-                                                  : AppColor.paragraph
-                                                      .withOpacity(0.2),
+                                                  : AppColor.paragraph.withOpacity(0.2),
                                           width: 1,
                                         ),
                                       ),
@@ -358,13 +354,13 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                       });
                       return;
                     }
-                    Order.waitingDeal(id: widget.order.id);
-                    Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            const CreatedDealScreen(tabindex: 2),
-                      ),
-                    );
+                    await Order.ongoingDeal(id: widget.order.id).then((value) {
+                      Navigator.of(context).pushReplacement(
+                        MaterialPageRoute(
+                          builder: (context) => const CreatedDealScreen(tabindex: 2),
+                        ),
+                      );
+                    });
                   },
                   style: ElevatedButton.styleFrom(
                     elevation: 0,
