@@ -7,7 +7,7 @@ class Applicant {
   final String phone;
   final UserTitle title;
   final String lastname;
-  final int applyTimestamp;
+  final int? applyTimestamp;
 
   Applicant({
     required this.id,

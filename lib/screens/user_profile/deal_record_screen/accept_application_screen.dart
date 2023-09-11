@@ -8,7 +8,7 @@ import '../../../styles/scroll_behavior.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
-import 'created_deal_screen.dart';
+import 'waiting_deal_screen.dart';
 
 class AcceptApplicationScreen extends StatefulWidget {
   final Order order;
@@ -28,7 +28,14 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
   bool _wechatPay = false;
   final GlobalKey<FormState> _formKey = GlobalKey();
   final GlobalKey<FormFieldState> _toggleFieldKey = GlobalKey();
+  final ScrollController _scrollController = ScrollController();
   bool validate = true;
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +63,8 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
           child: Padding(
             padding: const EdgeInsets.only(bottom: 20.0),
             child: FloatingActionButton.extended(
+              // Disable scaling animation
+              heroTag: null,
               elevation: 0,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
               backgroundColor: AppColor.primary.withOpacity(0.7),
@@ -64,6 +73,15 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   setState(() {
                     validate = false;
                   });
+                  // Wait for error msg display for scroll controller to calculate maxScrollExtent
+                  await Future.delayed(
+                    const Duration(milliseconds: 10),
+                  );
+                  _scrollController.animateTo(
+                    _scrollController.position.maxScrollExtent,
+                    curve: Curves.easeOut,
+                    duration: const Duration(milliseconds: 300),
+                  );
                   return;
                 }
                 await Order.waitingDeal(
@@ -72,7 +90,9 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                 ).then((value) {
                   Navigator.of(context).pushReplacement(
                     MaterialPageRoute(
-                      builder: (context) => const CreatedDealScreen(tabindex: 2),
+                      builder: (context) => WaitingDealScreen(
+                        order: widget.order,
+                      ),
                     ),
                   );
                 });
@@ -90,6 +110,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
       body: ScrollConfiguration(
         behavior: DisableScrollGlow(),
         child: SingleChildScrollView(
+          controller: _scrollController,
           child: Padding(
             padding: const EdgeInsets.all(8.0),
             child: Column(

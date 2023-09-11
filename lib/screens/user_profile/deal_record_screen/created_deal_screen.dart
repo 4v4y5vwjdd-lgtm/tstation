@@ -55,6 +55,8 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
     OrderStatus.dealerPost: true,
     OrderStatus.dealerApply: true,
     OrderStatus.dealerWaiting: true,
+    OrderStatus.dealerRate: true,
+    OrderStatus.dealerReply: true,
   };
   int _page = 1; // API pagination
   bool _isLoading = true; // Init & refresh loading
@@ -75,6 +77,10 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
         return OrderStatus.dealerApply;
       case 2:
         return OrderStatus.dealerWaiting;
+      case 3:
+        return OrderStatus.dealerRate;
+      case 4:
+        return OrderStatus.dealerReply;
       default:
         return OrderStatus.dealerPost;
     }
@@ -84,23 +90,23 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
     if (_isFetching) return;
     _isFetching = true;
 
-    try {
-      PaginatedData<List<Order>>? record = await User.fetchUserDealHistory(status: status, page: _page);
-      if (record!.data.isNotEmpty) {
-        setState(() {
-          if (!record.hasNextPage()) {
-            _hasMore[status] = false;
-          }
-          _deals[status]!.addAll([...record.data]);
-          _isFetching = false;
-          _page++;
-        });
-      } else {
-        setState(() {
+    PaginatedData<List<Order>>? record = await User.fetchUserDealHistory(status: status, page: _page);
+    if (record!.data.isNotEmpty) {
+      setState(() {
+        if (!record.hasNextPage()) {
           _hasMore[status] = false;
-        });
-      }
-    } catch (e) {
+        }
+        _deals[status]!.addAll([...record.data]);
+        _isFetching = false;
+        _page++;
+      });
+    } else {
+      setState(() {
+        _isFetching = false;
+        _hasMore[status] = false;
+      });
+    }
+    try {} catch (e) {
       toast.warn('無法取得記錄');
     }
   }
@@ -348,7 +354,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                             Text(
                               GetTimeAgo.parse(
                                 DateTime.fromMillisecondsSinceEpoch(
-                                  applicantList[i].applyTimestamp * 1000,
+                                  applicantList[i].applyTimestamp! * 1000,
                                 ),
                                 pattern: 'dd-MM-yyyy',
                               ),
@@ -423,8 +429,10 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
         OrderStatus.dealerPost: [],
         OrderStatus.dealerApply: [],
         OrderStatus.dealerWaiting: [],
+        OrderStatus.dealerRate: [],
+        OrderStatus.dealerReply: [],
       };
-      for (int i = 0; i < 3; i++) {
+      for (int i = 0; i < 5; i++) {
         _page = 1;
         await _fetchHistory(getStatusFromIndex(i));
       }
@@ -855,7 +863,9 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
                                                     builder: (context) {
-                                                      return WaitingDealScreen(order: order);
+                                                      return WaitingDealScreen(
+                                                        order: order,
+                                                      );
                                                     },
                                                   ),
                                                 );
@@ -888,7 +898,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                             : const NoRecord()
                         : Container(),
                     !_isLoading
-                        ? _deals[OrderStatus.dealerWaiting]!.isNotEmpty
+                        ? _deals[OrderStatus.dealerRate]!.isNotEmpty
                             ? RefreshIndicator(
                                 onRefresh: refresh,
                                 child: SizedBox(
@@ -896,16 +906,16 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                   width: MediaQuery.of(context).size.width,
                                   child: ListView.builder(
                                     physics: const AlwaysScrollableScrollPhysics(),
-                                    controller: _scrollController[2],
-                                    itemCount: _deals[OrderStatus.dealerWaiting]!.length + 1,
+                                    controller: _scrollController[3],
+                                    itemCount: _deals[OrderStatus.dealerRate]!.length + 1,
                                     itemBuilder: (context, index) {
-                                      if (index < _deals[OrderStatus.dealerWaiting]!.length) {
+                                      if (index < _deals[OrderStatus.dealerRate]!.length) {
                                         return Column(
                                           children: [
                                             DealRecord(
-                                              order: _deals[OrderStatus.dealerWaiting]![index],
+                                              order: _deals[OrderStatus.dealerRate]![index],
                                               onTap: () {
-                                                Order order = _deals[OrderStatus.dealerWaiting]![index];
+                                                Order order = _deals[OrderStatus.dealerRate]![index];
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
                                                     builder: (context) {
@@ -915,8 +925,8 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                 );
                                               },
                                             ),
-                                            index != _deals[OrderStatus.dealerWaiting]!.length - 1 ||
-                                                    _deals[OrderStatus.dealerWaiting]!.length < 4
+                                            index != _deals[OrderStatus.dealerRate]!.length - 1 ||
+                                                    _deals[OrderStatus.dealerRate]!.length < 4
                                                 ? const Divider(
                                                     thickness: 1.1,
                                                     height: 0,
@@ -926,7 +936,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                           ],
                                         );
                                       } else {
-                                        return _hasMore[OrderStatus.dealerWaiting] == true
+                                        return _hasMore[OrderStatus.dealerRate] == true
                                             ? const Padding(
                                                 padding: EdgeInsets.all(8.0),
                                                 child: Center(
@@ -939,10 +949,13 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                   ),
                                 ),
                               )
-                            : const NoRecord()
+                            : RefreshIndicator(
+                                onRefresh: refresh,
+                                child: const NoRecord(),
+                              )
                         : Container(),
                     !_isLoading
-                        ? _deals[OrderStatus.dealerWaiting]!.isNotEmpty
+                        ? _deals[OrderStatus.dealerReply]!.isNotEmpty
                             ? RefreshIndicator(
                                 onRefresh: refresh,
                                 child: SizedBox(
@@ -950,16 +963,16 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                   width: MediaQuery.of(context).size.width,
                                   child: ListView.builder(
                                     physics: const AlwaysScrollableScrollPhysics(),
-                                    controller: _scrollController[2],
-                                    itemCount: _deals[OrderStatus.dealerWaiting]!.length + 1,
+                                    controller: _scrollController[4],
+                                    itemCount: _deals[OrderStatus.dealerReply]!.length + 1,
                                     itemBuilder: (context, index) {
-                                      if (index < _deals[OrderStatus.dealerWaiting]!.length) {
+                                      if (index < _deals[OrderStatus.dealerReply]!.length) {
                                         return Column(
                                           children: [
                                             DealRecord(
-                                              order: _deals[OrderStatus.dealerWaiting]![index],
+                                              order: _deals[OrderStatus.dealerReply]![index],
                                               onTap: () {
-                                                Order order = _deals[OrderStatus.dealerWaiting]![index];
+                                                Order order = _deals[OrderStatus.dealerReply]![index];
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
                                                     builder: (context) {
@@ -969,8 +982,8 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                 );
                                               },
                                             ),
-                                            index != _deals[OrderStatus.dealerWaiting]!.length - 1 ||
-                                                    _deals[OrderStatus.dealerWaiting]!.length < 4
+                                            index != _deals[OrderStatus.dealerReply]!.length - 1 ||
+                                                    _deals[OrderStatus.dealerReply]!.length < 4
                                                 ? const Divider(
                                                     thickness: 1.1,
                                                     height: 0,
@@ -980,7 +993,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                           ],
                                         );
                                       } else {
-                                        return _hasMore[OrderStatus.dealerWaiting] == true
+                                        return _hasMore[OrderStatus.dealerReply] == true
                                             ? const Padding(
                                                 padding: EdgeInsets.all(8.0),
                                                 child: Center(
@@ -993,7 +1006,10 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                   ),
                                 ),
                               )
-                            : const NoRecord()
+                            : RefreshIndicator(
+                                onRefresh: refresh,
+                                child: const NoRecord(),
+                              )
                         : Container(),
                   ],
                 ),

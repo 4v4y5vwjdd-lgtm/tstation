@@ -207,6 +207,32 @@ class Order {
     }
   }
 
+  static Future<void> finishDeal({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/finish/$id',
+    );
+    if (res.success) {
+      toast.success('任務已完成');
+    } else {
+      toast.alert('無法更新狀態');
+    }
+  }
+
+  static Future<void> cancelDeal({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/cancel/$id',
+    );
+    if (res.success) {
+      toast.success('已取消合作');
+    } else {
+      toast.alert('無法更新狀態');
+    }
+  }
+
   @override
   String toString() {
     return '$runtimeType (id: $id, title: $title, price: $priceHistory, '

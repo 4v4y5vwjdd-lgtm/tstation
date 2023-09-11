@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 import '../../../config/definition.dart';
 import '../../../models/order.dart';
 import '../../order/view_order_screen.dart';
@@ -118,7 +120,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   ),
                                 ),
                                 Text(
-                                  '創建時間: 2023-08-31 10:40:59',
+                                  '創建時間: ${DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.createTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -444,24 +446,32 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     ],
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(0, 8, 0, 16),
-                  child: ElevatedButton(
-                    onPressed: () {
-                      validateRating();
-                      if (!validate || _textExeption) {
-                        return;
-                      }
-                      Navigator.of(context).pop();
-                    },
-                    style: ElevatedButton.styleFrom(
+                const SizedBox(
+                  height: 10,
+                ),
+                SizedBox(
+                  width: 300,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 20),
+                    child: FloatingActionButton.extended(
+                      // Disable scaling animation
+                      heroTag: null,
                       elevation: 0,
-                      fixedSize: Size(MediaQuery.of(context).size.width, 20),
-                      backgroundColor: AppColor.primary,
-                    ),
-                    child: const Text(
-                      '遞交',
-                      style: TextStyle(color: Colors.white),
+                      backgroundColor: AppColor.primary.withOpacity(0.7),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                      label: const Text(
+                        '遞交',
+                        style: TextStyle(
+                          color: Colors.white,
+                        ),
+                      ),
+                      onPressed: () {
+                        validateRating();
+                        if (!validate || _textExeption) {
+                          return;
+                        }
+                        Navigator.of(context).pop();
+                      },
                     ),
                   ),
                 ),
