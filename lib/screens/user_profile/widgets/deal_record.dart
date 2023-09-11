@@ -1,11 +1,12 @@
-import '../../../config/definition.dart';
-import '../../../models/order.dart';
-import '../../../utils/price_estimate.dart';
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 import 'package:get_time_ago/get_time_ago.dart';
 
+import '../../../config/definition.dart';
+import '../../../models/order.dart';
 import '../../../models/user.dart';
+import '../../../utils/price_estimate.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -33,7 +34,8 @@ class _DealRecordState extends State<DealRecord> {
       if (widget.order.address == null) {
         presetAddress = '任何位置';
       } else {
-        presetAddress = (await widget.order.address!.getApproximateAddress()).name.zhHk!;
+        presetAddress =
+            (await widget.order.address!.getApproximateAddress()).name.zhHk!;
       }
       setState(() {});
     });
@@ -114,7 +116,8 @@ class _DealRecordState extends State<DealRecord> {
                           textBaseline: TextBaseline.alphabetic,
                           children: [
                             Text(
-                              GetTimeAgo.parse(widget.order.createTime, pattern: 'dd-MM-yyyy'),
+                              GetTimeAgo.parse(widget.order.createTime,
+                                  pattern: 'dd-MM-yyyy'),
                               style: const TextStyle(
                                 fontSize: 10,
                               ),
@@ -123,7 +126,8 @@ class _DealRecordState extends State<DealRecord> {
                                 ? Padding(
                                     padding: const EdgeInsets.only(left: 5),
                                     child: Text(
-                                      widget.displayStatus!.replaceAll(RegExp(r'\.'), ''),
+                                      widget.displayStatus!
+                                          .replaceAll(RegExp(r'\.'), ''),
                                       style: const TextStyle(
                                         color: AppColor.primary,
                                         fontSize: 13,
@@ -193,11 +197,14 @@ class _DealRecordState extends State<DealRecord> {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       // No circle dot icon in flutter default library
-                                      widget.order.address?.radius != 0 && widget.order.address != null
+                                      widget.order.address?.radius != 0 &&
+                                              widget.order.address != null
                                           ? Padding(
-                                              padding: const EdgeInsets.only(top: 3.0),
+                                              padding: const EdgeInsets.only(
+                                                  top: 3.0),
                                               child: ColorFiltered(
-                                                colorFilter: const ColorFilter.mode(
+                                                colorFilter:
+                                                    const ColorFilter.mode(
                                                   AppColor.secondary,
                                                   BlendMode.srcIn,
                                                 ),
@@ -208,7 +215,8 @@ class _DealRecordState extends State<DealRecord> {
                                               ),
                                             )
                                           : const Padding(
-                                              padding: EdgeInsets.only(top: 3.5),
+                                              padding:
+                                                  EdgeInsets.only(top: 3.5),
                                               child: Icon(
                                                 Icons.location_pin,
                                                 color: AppColor.secondary,
@@ -239,7 +247,7 @@ class _DealRecordState extends State<DealRecord> {
                             Column(
                               children: [
                                 Text(
-                                  priceEstimate(widget.order.price),
+                                  priceEstimate(widget.order.price, context),
                                   style: TextStyle(
                                     fontSize: 15,
                                     color: AppColor.paragraph,

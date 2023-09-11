@@ -5,6 +5,7 @@ import 'package:get_time_ago/get_time_ago.dart';
 
 import '../../config/definition.dart';
 import '../../enums/supported_locale.dart';
+import '../../l10n/l10n.dart';
 import '../../models/order.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
@@ -53,13 +54,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (widget.order.address == null) {
-        presetAddress = '任何位置';
+        presetAddress = L10n.of(context)!.anylocation;
       } else {
         try {
           presetAddress =
               (await widget.order.address!.getApproximateAddress()).name.zhHk!;
         } catch (_) {
-          presetAddress = '未能顯示';
+          presetAddress = L10n.of(context)!.faildisplay;
         }
       }
       setState(() {});
@@ -70,6 +71,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final word = L10n.of(context);
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -201,7 +203,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     widget.order.price
                             ? [
                                 Text(
-                                  '任務費',
+                                  word!.taskfee,
                                   style: TextStyle(color: AppColor.paragraph),
                                   strutStyle: const StrutStyle(
                                     height: 1.4,
@@ -236,7 +238,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 ),
                                 widget.order.price > 1000
                                     ? Text(
-                                        priceEstimate(widget.order.price),
+                                        priceEstimate(
+                                            widget.order.price, context),
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 12,
@@ -246,7 +249,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               ]
                             : [
                                 Text(
-                                  '任務費',
+                                  word!.taskfee,
                                   style: TextStyle(
                                       color: AppColor.paragraph, fontSize: 16),
                                 ),
@@ -267,7 +270,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 ),
                                 widget.order.price > 1000
                                     ? Text(
-                                        priceEstimate(widget.order.price),
+                                        priceEstimate(
+                                            widget.order.price, context),
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 12,
@@ -396,7 +400,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '内容',
+                          word.content,
                           style: TextStyle(
                             fontSize: 16,
                             color: AppColor.paragraph,
@@ -415,8 +419,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             ),
                           ),
                         ] else ...[
-                          const Text(
-                            '沒有提供',
+                          Text(
+                            word.notprovided,
                             style: TextStyle(color: AppColor.primary),
                           ),
                         ]
@@ -583,7 +587,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             Text(
-                              '起點',
+                              word.location,
                               style: TextStyle(
                                 fontSize: 16,
                                 color: AppColor.paragraph,
@@ -622,7 +626,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             width: 5,
                           ),
                           Text(
-                            '此任務要在地圖藍色圈內才可以申請',
+                            word.blueCircle,
                             style: TextStyle(color: AppColor.paragraph),
                           ),
                         ],

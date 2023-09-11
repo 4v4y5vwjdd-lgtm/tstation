@@ -99,6 +99,216 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Home'**
   String get homePage;
+
+  /// No description provided for @price.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get price;
+
+  /// No description provided for @taskfee.
+  ///
+  /// In en, this message translates to:
+  /// **'Task Fee'**
+  String get taskfee;
+
+  /// No description provided for @blueCircle.
+  ///
+  /// In en, this message translates to:
+  /// **'This task must be within the blue circle on the map to apply for it'**
+  String get blueCircle;
+
+  /// No description provided for @location.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get location;
+
+  /// No description provided for @content.
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get content;
+
+  /// No description provided for @around.
+  ///
+  /// In en, this message translates to:
+  /// **'Around'**
+  String get around;
+
+  /// No description provided for @anylocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Any Location'**
+  String get anylocation;
+
+  /// No description provided for @notprovided.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Provided'**
+  String get notprovided;
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// No description provided for @faildisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to display'**
+  String get faildisplay;
+
+  /// No description provided for @setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting'**
+  String get setting;
+
+  /// No description provided for @payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get payment;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// No description provided for @allrecords.
+  ///
+  /// In en, this message translates to:
+  /// **'All records'**
+  String get allrecords;
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @keyword.
+  ///
+  /// In en, this message translates to:
+  /// **'Key word'**
+  String get keyword;
+
+  /// No description provided for @category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get category;
+
+  /// No description provided for @specifyrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify range'**
+  String get specifyrange;
+
+  /// No description provided for @searchlocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Search location'**
+  String get searchlocation;
+
+  /// No description provided for @region.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get region;
+
+  /// No description provided for @latest.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get latest;
+
+  /// No description provided for @distance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get distance;
+
+  /// No description provided for @sorting.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorting'**
+  String get sorting;
+
+  /// No description provided for @filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filter;
+
+  /// No description provided for @extra.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra'**
+  String get extra;
+
+  /// No description provided for @tenThou.
+  ///
+  /// In en, this message translates to:
+  /// **'Ten Thou'**
+  String get tenThou;
+
+  /// No description provided for @thousand.
+  ///
+  /// In en, this message translates to:
+  /// **'thousand'**
+  String get thousand;
+
+  /// No description provided for @locNotYetSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Location Not Yet Selected'**
+  String get locNotYetSelected;
+
+  /// No description provided for @selectedLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected Location'**
+  String get selectedLocation;
+
+  /// No description provided for @mapSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Map Search'**
+  String get mapSearch;
+
+  /// No description provided for @chooseLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Location'**
+  String get chooseLocation;
+
+  /// No description provided for @photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get photo;
+
+  /// No description provided for @title.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get title;
+
+  /// No description provided for @submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get submit;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
