@@ -48,13 +48,45 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
         ),
         centerTitle: true,
       ),
-      // floatingActionButton: FloatingActionButton.extended(
-      //   onPressed: () {},
-      //   label: const SizedBox(
-      //     width: 300,
-      //     child: Text('繼續'),
-      //   ),
-      // ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: Align(
+        alignment: Alignment.bottomCenter,
+        child: SizedBox(
+          width: 300,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 20.0),
+            child: FloatingActionButton.extended(
+              elevation: 0,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+              backgroundColor: AppColor.primary.withOpacity(0.7),
+              onPressed: () async {
+                if (!_formKey.currentState!.validate()) {
+                  setState(() {
+                    validate = false;
+                  });
+                  return;
+                }
+                await Order.waitingDeal(
+                  dealId: widget.order.id,
+                  applicantId: widget.applicant.id,
+                ).then((value) {
+                  Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(
+                      builder: (context) => const CreatedDealScreen(tabindex: 2),
+                    ),
+                  );
+                });
+              },
+              label: const Text(
+                '繼續',
+                style: TextStyle(
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
       body: ScrollConfiguration(
         behavior: DisableScrollGlow(),
         child: SingleChildScrollView(
@@ -262,7 +294,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                 errorBorder: InputBorder.none,
                                 error: !validate
                                     ? Padding(
-                                        padding: const EdgeInsets.only(bottom: 10),
+                                        padding: const EdgeInsets.symmetric(vertical: 10),
                                         child: Center(
                                           child: Text(
                                             field.errorText ?? '',
@@ -289,7 +321,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                       });
                                     },
                                     style: TextButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(vertical: 15),
+                                      padding: const EdgeInsets.symmetric(vertical: 10),
                                       splashFactory: NoSplash.splashFactory,
                                       foregroundColor: Colors.white,
                                     ),
@@ -324,7 +356,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                       });
                                     },
                                     style: TextButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(vertical: 15),
+                                      padding: const EdgeInsets.fromLTRB(0, 15, 0, 10),
                                       splashFactory: NoSplash.splashFactory,
                                       foregroundColor: Colors.white,
                                     ),
@@ -359,32 +391,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   ),
                 ),
                 const SizedBox(
-                  height: 10,
-                ),
-                ElevatedButton(
-                  onPressed: () async {
-                    if (!_formKey.currentState!.validate()) {
-                      setState(() {
-                        validate = false;
-                      });
-                      return;
-                    }
-                    await Order.ongoingDeal(id: widget.order.id).then((value) {
-                      Navigator.of(context).pushReplacement(
-                        MaterialPageRoute(
-                          builder: (context) => const CreatedDealScreen(tabindex: 2),
-                        ),
-                      );
-                    });
-                  },
-                  style: ElevatedButton.styleFrom(
-                    elevation: 0,
-                    fixedSize: Size(MediaQuery.of(context).size.width, 20),
-                  ),
-                  child: const Text(
-                    '繼續',
-                    style: TextStyle(color: Colors.white),
-                  ),
+                  height: 70,
                 ),
               ],
             ),

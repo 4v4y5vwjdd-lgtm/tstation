@@ -1,5 +1,6 @@
 import '../../../config/definition.dart';
 import '../../../models/order.dart';
+import '../../../utils/misc.dart';
 import '../../order/view_order_screen.dart';
 import 'cancel_deal_screen.dart';
 import 'review_screen.dart';
@@ -9,15 +10,15 @@ import '../../../styles/text.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart' as broswer;
 
-class OngoingDealScreen extends StatefulWidget {
+class WaitingDealScreen extends StatefulWidget {
   final Order order;
-  const OngoingDealScreen({super.key, required this.order});
+  const WaitingDealScreen({super.key, required this.order});
 
   @override
-  State<OngoingDealScreen> createState() => _OngoingDealScreenState();
+  State<WaitingDealScreen> createState() => _WaitingDealScreenState();
 }
 
-class _OngoingDealScreenState extends State<OngoingDealScreen> {
+class _WaitingDealScreenState extends State<WaitingDealScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -391,7 +392,7 @@ class _OngoingDealScreenState extends State<OngoingDealScreen> {
                                 foregroundColor: AppColor.paragraph,
                               ),
                               onPressed: () {
-                                FocusManager.instance.primaryFocus?.unfocus();
+                                closeKeyboard();
                                 Navigator.of(context).pop();
                               },
                               child: Text(

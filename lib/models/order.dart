@@ -193,11 +193,12 @@ class Order {
     }
   }
 
-  static Future<void> ongoingDeal({
-    required int id,
+  static Future<void> waitingDeal({
+    required int dealId,
+    required int applicantId,
   }) async {
     var res = await Api().get(
-      path: '/api/order/waiting/$id',
+      path: '/api/order/waiting/$dealId/$applicantId',
     );
     if (res.success) {
       toast.success('已更新狀態');

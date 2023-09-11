@@ -3,13 +3,14 @@ import 'package:material_dialogs/dialogs.dart';
 
 import '../../../models/applicant.dart';
 import '../../../models/paginated_data.dart';
+import '../../../utils/misc.dart';
 import '../../order/order_screen.dart';
 import '../../order/view_order_screen.dart';
 import 'accept_application_screen.dart';
 import 'all_record_screen.dart';
 import 'reply_screen.dart';
 import 'review_screen.dart';
-import 'ongoing_deal_screen.dart';
+import 'waiting_deal_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:expandable_page_view/expandable_page_view.dart';
@@ -223,7 +224,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                         foregroundColor: AppColor.paragraph,
                       ),
                       onPressed: () {
-                        FocusManager.instance.primaryFocus?.unfocus();
+                        closeKeyboard();
                         Navigator.of(context).pop();
                       },
                       child: Text(
@@ -296,7 +297,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                   foregroundColor: AppColor.paragraph,
                 ),
                 onPressed: () {
-                  FocusManager.instance.primaryFocus?.unfocus();
+                  closeKeyboard();
                   Navigator.of(context).pop();
                 },
                 child: Text(
@@ -804,6 +805,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                   ),
                                                 );
                                               },
+                                              enableApplicantCount: true,
                                             ),
                                             index != _deals[OrderStatus.dealerApply]!.length - 1 ||
                                                     _deals[OrderStatus.dealerApply]!.length < 4
@@ -853,7 +855,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
                                                     builder: (context) {
-                                                      return OngoingDealScreen(order: order);
+                                                      return WaitingDealScreen(order: order);
                                                     },
                                                   ),
                                                 );

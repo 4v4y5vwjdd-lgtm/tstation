@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
+import '../../utils/misc.dart';
 import 'register_pwd_screen.dart';
 
 import '../../config/definition.dart';
@@ -99,14 +100,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         padding: const EdgeInsets.all(8.0),
                         child: OtpTextInputField(
                           onRequestOtp: (startTimerCb) async {
-                            FocusManager.instance.primaryFocus?.unfocus();
+                            closeKeyboard();
 
                             var res = await Api().post(
                               path: '/api/auth/otp',
                               payload: {
                                 'phone': {
-                                  'country': _phoneNumber.countryCode
-                                      .replaceAll(RegExp(r'\D'), ''),
+                                  'country': _phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
                                   'number': _phoneNumber.number,
                                 },
                               },
@@ -136,14 +136,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     onPressed: () async {
                       if (!_formKey.currentState!.validate()) return;
-                      FocusManager.instance.primaryFocus?.unfocus();
+                      closeKeyboard();
 
                       var res = await Api().post(
                         path: '/api/auth/register',
                         payload: {
                           'phone': {
-                            'country': _phoneNumber.countryCode
-                                .replaceAll(RegExp(r'\D'), ''),
+                            'country': _phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
                             'number': _phoneNumber.number
                           },
                           'otp': _otpController.text,

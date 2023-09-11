@@ -18,7 +18,7 @@ class DealRecord extends StatefulWidget {
   const DealRecord({
     super.key,
     required this.order,
-    this.enableApplicantCount = true,
+    this.enableApplicantCount = false,
     this.displayStatus,
     this.onTap,
   });

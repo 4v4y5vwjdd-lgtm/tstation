@@ -11,6 +11,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/misc.dart';
 import '../../../utils/permission.dart';
 import '../../../widgets/image_source_dialog.dart';
 
@@ -503,7 +504,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                     width: MediaQuery.of(context).size.width,
                     child: ElevatedButton(
                       onPressed: () async {
-                        FocusManager.instance.primaryFocus?.unfocus();
+                        closeKeyboard();
                         if (!(_formKey.currentState as FormState).validate() || _desExeption) {
                           return;
                         }
