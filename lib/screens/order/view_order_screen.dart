@@ -307,7 +307,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           ),
                           Text(
                             GetTimeAgo.parse(widget.order.createTime,
-                                pattern: 'dd-MM-yyyy'),
+                                pattern: 'yyyy-MM-dd'),
                             style: const TextStyle(
                               fontSize: 10,
                             ),
