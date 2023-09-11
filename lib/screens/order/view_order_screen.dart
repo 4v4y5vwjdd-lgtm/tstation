@@ -470,11 +470,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                                 width: MediaQuery.of(context)
                                                         .size
                                                         .width *
-                                                    0.72,
+                                                    0.74,
                                                 height: MediaQuery.of(context)
                                                         .size
                                                         .height *
-                                                    0.5,
+                                                    0.55,
                                                 child: Center(
                                                   child: CarouselSlider(
                                                     carouselController:
@@ -508,7 +508,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                                 right: 0,
                                                 child: Container(
                                                   padding: EdgeInsets.zero,
-                                                  color: AppColor.secondary,
                                                   height: 25,
                                                   width: 25,
                                                   child: TextButton(
@@ -523,8 +522,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                                     },
                                                     child: Icon(
                                                       Icons.cancel_outlined,
-                                                      color: AppColor.paragraph,
-                                                      size: 18,
+                                                      color: AppColor.secondary,
+                                                      size: 35,
                                                     ),
                                                   ),
                                                 ),
