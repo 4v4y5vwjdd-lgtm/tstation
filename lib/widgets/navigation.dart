@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:get_it/get_it.dart';
 
@@ -8,6 +11,7 @@ import '../screens/home/home_screen.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/user_profile/profile_screen.dart';
 import '../widgets/side_menu.dart';
+import '../../../utils/toast.dart' as toast;
 
 GetIt _getIt = GetIt.instance;
 
@@ -29,6 +33,7 @@ class DealAppLayout extends StatefulWidget {
 
 class _DealAppLayoutState extends State<DealAppLayout> {
   int _currentIndex = 0;
+  int lastTime = 0;
   @override
   void initState() {
     _currentIndex = widget.index;
@@ -37,75 +42,89 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      endDrawer: const RightSlideMenu(),
-      appBar: AppBar(
-        elevation: 2,
-        backgroundColor: Colors.white,
-        leading: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Image.asset('assets/images/icon_100.png'),
-        ),
-        title: SizedBox(
-          height: 40,
-          child: TextField(
-            textAlignVertical: TextAlignVertical.center,
-            decoration: InputDecoration(
-              hintText: '找好東西...',
-              hintStyle: const TextStyle(fontSize: 14),
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              border: const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(5)),
-              ),
-              suffixIcon: IconButton(
-                icon: const Icon(Icons.search),
-                iconSize: 16.0,
-                onPressed: () {
-                  // Perform the search query here
-                },
+    return WillPopScope(
+      onWillPop: () async {
+        if (!Platform.isAndroid) {
+          return true;
+        }
+        int diff = DateTime.now().second - lastTime;
+        if (diff >= 0 && diff < 2) {
+          lastTime = 0;
+          SystemNavigator.pop();
+          return true;
+        } else {
+          lastTime = DateTime.now().second;
+          toast.warn('再按一次即可離開應用程式');
+          return false;
+        }
+      },
+      child: Scaffold(
+        endDrawer: const RightSlideMenu(),
+        appBar: AppBar(
+          elevation: 2,
+          backgroundColor: Colors.white,
+          leading: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Image.asset('assets/images/icon_100.png'),
+          ),
+          title: SizedBox(
+            height: 40,
+            child: TextField(
+              textAlignVertical: TextAlignVertical.center,
+              decoration: InputDecoration(
+                hintText: '找好東西...',
+                hintStyle: const TextStyle(fontSize: 14),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                border: const OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(5)),
+                ),
+                suffixIcon: IconButton(
+                  icon: const Icon(Icons.search),
+                  iconSize: 16.0,
+                  onPressed: () {
+                    // Perform the search query here
+                  },
+                ),
               ),
             ),
           ),
+          actions: [
+            Builder(
+              builder: (BuildContext context) {
+                return IconButton(
+                  icon: const Icon(
+                    Icons.more_horiz,
+                    color: AppColor.primary,
+                  ),
+                  onPressed: () => Scaffold.of(context).openEndDrawer(),
+                );
+              },
+            )
+          ],
         ),
-        actions: [
-          Builder(
-            builder: (BuildContext context) {
-              return IconButton(
-                icon: const Icon(
-                  Icons.more_horiz,
-                  color: AppColor.primary,
-                ),
-                onPressed: () => Scaffold.of(context).openEndDrawer(),
-              );
-            },
-          )
-        ],
-      ),
-      body: widget.pages[_currentIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        selectedItemColor: AppColor.primary,
-        unselectedItemColor: AppColor.disabled,
-        showSelectedLabels: true,
-        showUnselectedLabels: true,
-        items: const <BottomNavigationBarItem>[
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: '首頁'),
-          BottomNavigationBarItem(icon: Icon(Icons.search), label: '搜尋'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.new_releases_rounded), label: '最新'),
-          BottomNavigationBarItem(icon: Icon(Icons.location_on), label: '附近'),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: '戶口'),
-        ],
-        currentIndex: _currentIndex,
-        onTap: _onItemClick,
+        body: widget.pages[_currentIndex],
+        bottomNavigationBar: BottomNavigationBar(
+          type: BottomNavigationBarType.fixed,
+          selectedItemColor: AppColor.primary,
+          unselectedItemColor: AppColor.disabled,
+          showSelectedLabels: true,
+          showUnselectedLabels: true,
+          items: const <BottomNavigationBarItem>[
+            BottomNavigationBarItem(icon: Icon(Icons.home), label: '首頁'),
+            BottomNavigationBarItem(icon: Icon(Icons.search), label: '搜尋'),
+            BottomNavigationBarItem(icon: Icon(Icons.new_releases_rounded), label: '最新'),
+            BottomNavigationBarItem(icon: Icon(Icons.location_on), label: '附近'),
+            BottomNavigationBarItem(icon: Icon(Icons.person), label: '戶口'),
+          ],
+          currentIndex: _currentIndex,
+          onTap: _onItemClick,
+        ),
       ),
     );
   }
 
   void _onItemClick(int index) {
-    if (!_getIt<User>().isLoggedIn &&
-        widget.pages[index] is UserProfileScreen) {
+    if (!_getIt<User>().isLoggedIn && widget.pages[index] is UserProfileScreen) {
       Navigator.pushNamed(context, '/login');
     } else {
       setState(() {

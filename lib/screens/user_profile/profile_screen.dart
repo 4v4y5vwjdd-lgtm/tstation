@@ -463,6 +463,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 fontSize: 12,
                               ),
                             ),
+                            badgeContent: badgeContent(OrderStatus.dealerRate.fieldName),
                           ),
                         ),
                         SizedBox(
@@ -489,7 +490,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 fontSize: 12,
                               ),
                             ),
-                            badgeContent: badgeContent('Reply'),
+                            badgeContent: badgeContent(OrderStatus.dealerReply.fieldName),
                           ),
                         ),
                       ],

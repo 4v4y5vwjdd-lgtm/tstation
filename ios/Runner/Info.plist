@@ -24,10 +24,12 @@
 		<string>$(FLUTTER_BUILD_NUMBER)</string>
 		<key>NSPhotoLibraryAddUsageDescription</key>
 		<string>Access to photos of your device</string>
+		<key>NSCameraAddUsageDescription</key>
+		<string>Access to camera</string>
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
 		<key>NSCameraUsageDescription</key>
-		<string>Example usage description</string>
+		<string>Access to camera</string>
 		<key>NSMicrophoneUsageDescription</key>
 		<string>Example usage description</string>
 		<key>NSPhotoLibraryUsageDescription</key>

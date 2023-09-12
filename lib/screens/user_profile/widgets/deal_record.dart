@@ -1,3 +1,7 @@
+import '../../../config/definition.dart';
+import '../../../models/order.dart';
+import '../../../styles/text.dart';
+import '../../../utils/price_estimate.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
@@ -12,11 +16,13 @@ GetIt _getIt = GetIt.instance;
 
 class DealRecord extends StatefulWidget {
   final Order order;
+  final bool enableApplicantCount;
   final String? displayStatus;
   final Function()? onTap;
   const DealRecord({
     super.key,
     required this.order,
+    this.enableApplicantCount = false,
     this.displayStatus,
     this.onTap,
   });
@@ -55,7 +61,10 @@ class _DealRecordState extends State<DealRecord> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SizedBox(
-              height: widget.order.applicantsId != null ? 160 : 150,
+              height: widget.order.applicantsId != null &&
+                      widget.enableApplicantCount
+                  ? 160
+                  : 150,
               child: Row(
                 children: [
                   Column(
@@ -79,7 +88,10 @@ class _DealRecordState extends State<DealRecord> {
                         ),
                       ),
                       SizedBox(
-                        height: widget.order.applicantsId != null ? 13 : 8,
+                        height: widget.order.applicantsId != null &&
+                                widget.enableApplicantCount
+                            ? 13
+                            : 8,
                       ),
                       // Username
                       Row(
@@ -125,16 +137,19 @@ class _DealRecordState extends State<DealRecord> {
                             widget.displayStatus != null
                                 ? Padding(
                                     padding: const EdgeInsets.only(left: 5),
-                                    child: Text(
-                                      widget.displayStatus!
-                                          .replaceAll(RegExp(r'\.'), ''),
+                                    child: UnderlineText(
+                                      text: widget.order.statusId == 12 &&
+                                              widget.order.applicantsId
+                                                      ?.length !=
+                                                  null
+                                          ? '待確認'
+                                          : widget.displayStatus!
+                                              .replaceAll(RegExp(r'\.'), ''),
                                       style: const TextStyle(
                                         color: AppColor.primary,
                                         fontSize: 13,
-                                        decoration: TextDecoration.underline,
-                                        decorationColor: AppColor.secondary,
-                                        decorationThickness: 2,
                                       ),
+                                      color: AppColor.secondary,
                                     ),
                                   )
                                 : Container(),
@@ -260,7 +275,8 @@ class _DealRecordState extends State<DealRecord> {
                       ),
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.58,
-                        child: widget.order.applicantsId != null
+                        child: widget.order.applicantsId != null &&
+                                widget.enableApplicantCount
                             ? Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [

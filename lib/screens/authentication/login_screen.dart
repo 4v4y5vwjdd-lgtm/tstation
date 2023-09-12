@@ -9,6 +9,7 @@ import '../../models/user.dart';
 import '../../services/api.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
+import '../../utils/misc.dart';
 import '../../utils/toast.dart' as toast;
 import '../../widgets/navigation.dart';
 
@@ -119,8 +120,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 controller: _passwdController,
                                 obscureText: _passwdObscure,
                                 decoration: InputDecoration(
-                                  floatingLabelBehavior:
-                                      FloatingLabelBehavior.always,
+                                  floatingLabelBehavior: FloatingLabelBehavior.always,
                                   labelStyle: TextStyle(
                                     color: AppColor.theme,
                                   ),
@@ -143,14 +143,13 @@ class _LoginScreenState extends State<LoginScreen> {
                               padding: const EdgeInsets.all(8.0),
                               child: OtpTextInputField(
                                 onRequestOtp: (startTimerCb) async {
-                                  FocusManager.instance.primaryFocus?.unfocus();
+                                  closeKeyboard();
 
                                   var res = await Api().post(
                                     path: '/api/auth/otp',
                                     payload: {
                                       'phone': {
-                                        'country': _phoneNumber.countryCode
-                                            .replaceAll(RegExp(r'\D'), ''),
+                                        'country': _phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
                                         'number': _phoneNumber.number,
                                       },
                                     },
@@ -180,7 +179,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   onPressed: () async {
                     if (!_formKey.currentState!.validate()) return;
-                    FocusManager.instance.primaryFocus?.unfocus();
+                    closeKeyboard();
 
                     var credential = _loginMode == _LoginMode.password
                         ? {'password': _passwdController.text}
@@ -189,8 +188,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       path: '/api/auth/login',
                       payload: {
                         'phone': {
-                          'country': _phoneNumber.countryCode
-                              .replaceAll(RegExp(r'\D'), ''),
+                          'country': _phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
                           'number': _phoneNumber.number,
                         },
                         ...credential,

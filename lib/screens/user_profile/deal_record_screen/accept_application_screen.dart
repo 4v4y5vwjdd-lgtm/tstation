@@ -1,16 +1,23 @@
 import 'package:flutter/material.dart';
 
 import '../../../config/definition.dart';
+import '../../../enums/supported_locale.dart';
+import '../../../models/applicant.dart';
 import '../../../models/order.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
-import 'created_deal_screen.dart';
+import 'waiting_deal_screen.dart';
 
 class AcceptApplicationScreen extends StatefulWidget {
   final Order order;
-  const AcceptApplicationScreen({super.key, required this.order});
+  final Applicant applicant;
+  const AcceptApplicationScreen({
+    super.key,
+    required this.order,
+    required this.applicant,
+  });
 
   @override
   State<AcceptApplicationScreen> createState() => _AcceptApplicationScreenState();
@@ -21,7 +28,14 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
   bool _wechatPay = false;
   final GlobalKey<FormState> _formKey = GlobalKey();
   final GlobalKey<FormFieldState> _toggleFieldKey = GlobalKey();
+  final ScrollController _scrollController = ScrollController();
   bool validate = true;
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,9 +55,62 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
         ),
         centerTitle: true,
       ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: Align(
+        alignment: Alignment.bottomCenter,
+        child: SizedBox(
+          width: 300,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 20.0),
+            child: FloatingActionButton.extended(
+              // Disable scaling animation
+              heroTag: null,
+              elevation: 0,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+              backgroundColor: AppColor.primary.withOpacity(0.7),
+              onPressed: () async {
+                if (!_formKey.currentState!.validate()) {
+                  setState(() {
+                    validate = false;
+                  });
+                  // Wait for error msg display for scroll controller to calculate maxScrollExtent
+                  await Future.delayed(
+                    const Duration(milliseconds: 10),
+                  );
+                  _scrollController.animateTo(
+                    _scrollController.position.maxScrollExtent,
+                    curve: Curves.easeOut,
+                    duration: const Duration(milliseconds: 300),
+                  );
+                  return;
+                }
+                await Order.waitingDeal(
+                  dealId: widget.order.id,
+                  applicantId: widget.applicant.id,
+                ).then((value) {
+                  Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(
+                      builder: (context) => WaitingDealScreen(
+                        order: widget.order,
+                      ),
+                    ),
+                  );
+                });
+              },
+              label: const Text(
+                '繼續',
+                style: TextStyle(
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
       body: ScrollConfiguration(
         behavior: DisableScrollGlow(),
         child: SingleChildScrollView(
+          controller: _scrollController,
           child: Padding(
             padding: const EdgeInsets.all(8.0),
             child: Column(
@@ -85,6 +152,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: DealRecord(
                           order: widget.order,
+                          enableApplicantCount: false,
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
@@ -140,36 +208,36 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           children: [
                             SizedBox(
                               width: MediaQuery.of(context).size.width * 0.28,
-                              child: const CircleAvatar(
+                              child: CircleAvatar(
                                 radius: 50.0,
-                                backgroundImage: AssetImage('assets/images/default_avatar.png'),
+                                backgroundImage: NetworkImage(widget.applicant.avatar),
                               ),
                             ),
-                            const Column(
+                            Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
                                   children: [
-                                    Text('用戶名稱：'),
+                                    const Text('用戶名稱：'),
                                     Text(
-                                      'User1234',
-                                      style: TextStyle(color: AppColor.primary),
+                                      widget.applicant.username,
+                                      style: const TextStyle(color: AppColor.primary),
                                     ),
                                   ],
                                 ),
                                 Row(
                                   children: [
-                                    Text('用戶稱謂：'),
+                                    const Text('用戶稱謂：'),
                                     Text(
-                                      '先生',
-                                      style: TextStyle(color: AppColor.primary),
+                                      widget.applicant.title.name.get(SupportedLocale.zhHk),
+                                      style: const TextStyle(color: AppColor.primary),
                                     ),
                                   ],
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   height: 10,
                                 ),
-                                Text(
+                                const Text(
                                   '將會為你完成任務!',
                                   style: TextStyle(color: AppColor.primary),
                                 ),
@@ -247,7 +315,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                 errorBorder: InputBorder.none,
                                 error: !validate
                                     ? Padding(
-                                        padding: const EdgeInsets.only(bottom: 10),
+                                        padding: const EdgeInsets.symmetric(vertical: 10),
                                         child: Center(
                                           child: Text(
                                             field.errorText ?? '',
@@ -274,7 +342,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                       });
                                     },
                                     style: TextButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(vertical: 15),
+                                      padding: const EdgeInsets.symmetric(vertical: 10),
                                       splashFactory: NoSplash.splashFactory,
                                       foregroundColor: Colors.white,
                                     ),
@@ -309,7 +377,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                       });
                                     },
                                     style: TextButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(vertical: 15),
+                                      padding: const EdgeInsets.fromLTRB(0, 15, 0, 10),
                                       splashFactory: NoSplash.splashFactory,
                                       foregroundColor: Colors.white,
                                     ),
@@ -344,32 +412,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   ),
                 ),
                 const SizedBox(
-                  height: 10,
-                ),
-                ElevatedButton(
-                  onPressed: () async {
-                    if (!_formKey.currentState!.validate()) {
-                      setState(() {
-                        validate = false;
-                      });
-                      return;
-                    }
-                    await Order.ongoingDeal(id: widget.order.id).then((value) {
-                      Navigator.of(context).pushReplacement(
-                        MaterialPageRoute(
-                          builder: (context) => const CreatedDealScreen(tabindex: 2),
-                        ),
-                      );
-                    });
-                  },
-                  style: ElevatedButton.styleFrom(
-                    elevation: 0,
-                    fixedSize: Size(MediaQuery.of(context).size.width, 20),
-                  ),
-                  child: const Text(
-                    '繼續',
-                    style: TextStyle(color: Colors.white),
-                  ),
+                  height: 70,
                 ),
               ],
             ),

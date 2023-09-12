@@ -6,6 +6,7 @@ import '../enums/order_status.dart';
 import '../enums/supported_locale.dart';
 import '../services/api.dart';
 
+import 'applicant.dart';
 import 'category.dart';
 import 'order_address.dart';
 import 'paginated_data.dart';
@@ -178,27 +179,55 @@ class Order {
     }
   }
 
-  static Future<void> fetchApplicantsData({
+  static Future<List<Applicant>> fetchApplicantsData({
     required int id,
   }) async {
     var res = await Api().get(
       path: '/api/order/applicants/$id',
     );
     if (res.success) {
-      toast.success('已關閉任務');
+      return [for (var user in res.data!['applicants']) Applicant.fromJson(user)];
     } else {
-      toast.alert('無法關閉任務');
+      toast.alert('無法取得記錄');
+      return [];
     }
   }
 
-  static Future<void> ongoingDeal({
-    required int id,
+  static Future<void> waitingDeal({
+    required int dealId,
+    required int applicantId,
   }) async {
     var res = await Api().get(
-      path: '/api/order/waiting/$id',
+      path: '/api/order/waiting/$dealId/$applicantId',
     );
     if (res.success) {
       toast.success('已更新狀態');
+    } else {
+      toast.alert('無法更新狀態');
+    }
+  }
+
+  static Future<void> finishDeal({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/finish/$id',
+    );
+    if (res.success) {
+      toast.success('任務已完成');
+    } else {
+      toast.alert('無法更新狀態');
+    }
+  }
+
+  static Future<void> cancelDeal({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/cancel/$id',
+    );
+    if (res.success) {
+      toast.success('已取消合作');
     } else {
       toast.alert('無法更新狀態');
     }
