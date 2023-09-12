@@ -54,13 +54,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (widget.order.address == null) {
-        presetAddress = L10n.of(context)!.anylocation;
+        presetAddress = L10n.of(context)!.anyLocation;
       } else {
         try {
           presetAddress =
               (await widget.order.address!.getApproximateAddress()).name.zhHk!;
         } catch (_) {
-          presetAddress = L10n.of(context)!.faildisplay;
+          presetAddress = L10n.of(context)!.failDisplay;
         }
       }
       setState(() {});
@@ -200,7 +200,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(10, 12, 0, 0),
                       child: SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.67,
+                        width: MediaQuery.of(context).size.width * 0.7,
                         child: Row(
                           children: priceHistoryLength > 1 &&
                                   widget.order.priceHistory[
@@ -208,7 +208,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       widget.order.price
                               ? [
                                   Text(
-                                    word!.taskfee,
+                                    word!.taskFee,
                                     style: TextStyle(color: AppColor.paragraph),
                                     strutStyle: const StrutStyle(
                                       height: 1.4,
@@ -254,7 +254,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 ]
                               : [
                                   Text(
-                                    word!.taskfee,
+                                    word!.taskFee,
                                     style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 16),
@@ -430,7 +430,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           ),
                         ] else ...[
                           Text(
-                            word.notprovided,
+                            word.notProvided,
                             style: TextStyle(color: AppColor.primary),
                           ),
                         ]
@@ -536,7 +536,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                                     },
                                                     child: Icon(
                                                       Icons.cancel_outlined,
-                                                      color: AppColor.secondary,
+                                                      color: AppColor.primary,
                                                       size: 35,
                                                     ),
                                                   ),
