@@ -1,14 +1,14 @@
 import 'package:intl/intl.dart';
-import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
-import '../../../models/applicant.dart';
+import '../../../models/partner.dart';
 import '../../../models/order.dart';
 import '../../../utils/misc.dart';
 import '../../order/view_order_screen.dart';
+import 'partner_details_screen.dart';
 import 'cancel_deal_screen.dart';
 import 'created_deal_screen.dart';
 import 'review_screen.dart';
@@ -20,9 +20,11 @@ import 'package:url_launcher/url_launcher.dart' as broswer;
 
 class WaitingDealScreen extends StatefulWidget {
   final Order order;
+  final Partner partner;
   const WaitingDealScreen({
     super.key,
     required this.order,
+    required this.partner,
   });
 
   @override
@@ -30,22 +32,6 @@ class WaitingDealScreen extends StatefulWidget {
 }
 
 class _WaitingDealScreenState extends State<WaitingDealScreen> {
-  Applicant? applicant;
-
-  @override
-  void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      context.loaderOverlay.show();
-      applicant = (await Order.fetchApplicantsData(id: widget.order.id))[0];
-      setState(() {});
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
-    });
-
-    super.initState();
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -194,6 +180,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                 MaterialPageRoute(
                                   builder: (context) => ReviewScreen(
                                     order: widget.order,
+                                    partner: widget.partner,
                                   ),
                                 ),
                               );
@@ -433,84 +420,92 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                           padding: const EdgeInsets.all(10),
                           child: Row(
                             children: [
-                              if (applicant != null)
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Text(
-                                          '用戶名稱: ',
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        TextButton(
-                                          onPressed: () {},
-                                          style: TextButton.styleFrom(
-                                            padding: EdgeInsets.zero,
-                                          ),
-                                          child: Text(
-                                            applicant!.username,
-                                            style: const TextStyle(
-                                              color: AppColor.primary,
-                                              fontSize: 14,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    Text(
-                                      '姓氏稱謂: ${applicant!.lastname} ${applicant!.title.name.get(SupportedLocale.zhHk)}',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    Row(
-                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                      children: [
-                                        Text(
-                                          '手機號碼: ',
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        UnderlineText(
-                                          text: applicant!.phone,
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 14,
-                                          ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Text(
+                                        '用戶名稱: ',
+                                        style: TextStyle(
                                           color: AppColor.paragraph,
+                                          fontSize: 14,
                                         ),
-                                        const SizedBox(
-                                          width: 5,
+                                      ),
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (context) => PartnerDetailsScreen(partner: widget.partner),
+                                            ),
+                                          );
+                                        },
+                                        style: TextButton.styleFrom(
+                                          padding: EdgeInsets.zero,
+                                          minimumSize: const Size(0, 0),
+                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                         ),
-                                        SizedBox(
-                                          height: 26,
-                                          width: 70,
-                                          child: ElevatedButton(
-                                            onPressed: () {
-                                              broswer.launchUrl(Uri.parse('tel://${applicant!.phone}'));
-                                            },
-                                            style: ElevatedButton.styleFrom(
-                                              elevation: 0,
-                                              padding: EdgeInsets.zero,
-                                              alignment: Alignment.center,
-                                            ),
-                                            child: const Text(
-                                              '立即致電',
-                                              style: TextStyle(color: Colors.white, fontSize: 12),
-                                            ),
+                                        child: Text(
+                                          widget.partner.username,
+                                          style: const TextStyle(
+                                            color: AppColor.primary,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w500,
                                           ),
                                         ),
-                                      ],
+                                      ),
+                                    ],
+                                  ),
+                                  Text(
+                                    '姓氏稱謂: ${widget.partner.lastname} ${widget.partner.title.name.get(SupportedLocale.zhHk)}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        '手機號碼: ',
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                      UnderlineText(
+                                        text: widget.partner.phone,
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 14,
+                                        ),
+                                        color: AppColor.paragraph,
+                                      ),
+                                      const SizedBox(
+                                        width: 5,
+                                      ),
+                                      SizedBox(
+                                        height: 26,
+                                        width: 70,
+                                        child: ElevatedButton(
+                                          onPressed: () {
+                                            broswer.launchUrl(Uri.parse('tel://${widget.partner.phone}'));
+                                          },
+                                          style: ElevatedButton.styleFrom(
+                                            elevation: 0,
+                                            padding: EdgeInsets.zero,
+                                            alignment: Alignment.center,
+                                          ),
+                                          child: const Text(
+                                            '立即致電',
+                                            style: TextStyle(color: Colors.white, fontSize: 12),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ],
                           ),
                         ),

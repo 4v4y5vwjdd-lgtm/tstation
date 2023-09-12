@@ -1,0 +1,634 @@
+import 'package:flutter/material.dart';
+import 'package:info_popup/info_popup.dart';
+import 'package:intl/intl.dart';
+
+import '../../../config/definition.dart';
+import '../../../enums/supported_locale.dart';
+import '../../../models/partner.dart';
+import '../../../models/order.dart';
+import '../../../styles/text.dart';
+
+class PartnerDetailsScreen extends StatefulWidget {
+  final Partner partner;
+  const PartnerDetailsScreen({
+    super.key,
+    required this.partner,
+  });
+
+  @override
+  State<PartnerDetailsScreen> createState() => _PartnerDetailsScreenState();
+}
+
+class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
+  late final InfoPopupController _controller;
+  Map<String, dynamic> count = {};
+  @override
+  void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      count = await Order.getStatusCount(id: widget.partner.id);
+      setState(() {});
+    });
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios,
+            color: Colors.white,
+          ),
+          onPressed: () {
+            Navigator.of(context).pop();
+          },
+        ),
+        title: Image.asset(
+          'assets/images/icon_100.png',
+          width: 40,
+          height: 40,
+        ),
+        centerTitle: true,
+      ),
+      // Dismiss popup when tap anywhere on screen other than the popup content
+      body: GestureDetector(
+        onTap: () {
+          if (widget.partner.description != null) {
+            _controller.dismissInfoPopup();
+          }
+        },
+        child: Container(
+          width: MediaQuery.of(context).size.width,
+          height: MediaQuery.of(context).size.height,
+          padding: const EdgeInsets.fromLTRB(15, 18, 15, 15),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width * 0.28,
+                      child: CircleAvatar(
+                        radius: 50.0,
+                        backgroundImage: NetworkImage(widget.partner.avatar),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.only(left: 20),
+                      width: MediaQuery.of(context).size.width * 0.64,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          UnderlineText(
+                            text: widget.partner.username,
+                            style: const TextStyle(
+                              height: 1.3,
+                              fontSize: 18,
+                              color: AppColor.primary,
+                            ),
+                            color: AppColor.secondary,
+                          ),
+                          const SizedBox(
+                            height: 5,
+                          ),
+                          Row(
+                            children: [
+                              Text(
+                                '${DateTime.now().year - int.parse(widget.partner.dob.substring(0, widget.partner.dob.indexOf("-")))} 歲',
+                              ),
+                              Text(
+                                widget.partner.title.name.get(SupportedLocale.zhHk),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(
+                            height: 4,
+                          ),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.calendar_month,
+                                color: AppColor.theme,
+                                size: 18,
+                              ),
+                              const SizedBox(
+                                width: 3,
+                              ),
+                              Column(
+                                children: [
+                                  // For adjusting text position
+                                  const SizedBox(
+                                    height: 1,
+                                  ),
+                                  Text(
+                                    DateFormat('yyyy-MM-dd').format(DateTime.parse(widget.partner.dob)).toString(),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          const SizedBox(
+                            height: 3,
+                          ),
+                          widget.partner.description == null
+                              ? Container()
+                              : InfoPopupWidget(
+                                  onControllerCreated: (controller) {
+                                    setState(() {
+                                      _controller = controller;
+                                    });
+                                  },
+                                  contentOffset: Offset(
+                                    -MediaQuery.of(context).size.width * 0.1,
+                                    3,
+                                  ),
+                                  indicatorOffset: Offset(
+                                    -MediaQuery.of(context).size.width * 0.165,
+                                    3,
+                                  ),
+                                  dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
+                                  customContent: Container(
+                                    width: MediaQuery.of(context).size.width * 0.9,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                        color: Colors.grey,
+                                      ),
+                                    ),
+                                    padding: const EdgeInsets.all(8),
+                                    child: Text(widget.partner.description!),
+                                  ),
+                                  arrowTheme: InfoPopupArrowTheme(
+                                    color: AppColor.theme,
+                                  ),
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      _controller.isShowing ? _controller.dismissInfoPopup() : _controller.show();
+                                    },
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            widget.partner.description!,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.fade,
+                                            softWrap: false,
+                                          ),
+                                        ),
+                                        Icon(
+                                          Icons.arrow_drop_down,
+                                          color: AppColor.theme,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: const Color.fromRGBO(255, 255, 255, 1),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withOpacity(0.18),
+                        spreadRadius: 1,
+                        blurRadius: 2,
+                        offset: const Offset(0, 0),
+                      ),
+                    ],
+                  ),
+                  width: MediaQuery.of(context).size.width,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const UnderlineText(
+                        text: '評級記錄',
+                        style: TextStyle(
+                          color: AppColor.primary,
+                          fontSize: 18,
+                        ),
+                        color: AppColor.secondary,
+                      ),
+                      const SizedBox(
+                        height: 10,
+                      ),
+                      IntrinsicHeight(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            const Text(
+                              '發\nDEAL',
+                              style: TextStyle(
+                                fontSize: 18,
+                                color: AppColor.primary,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            TextButton(
+                              onPressed: () {},
+                              child: Column(
+                                children: [
+                                  Row(
+                                    children: [
+                                      Image.asset(
+                                        'assets/images/btn/king.png',
+                                        height: 30,
+                                      ),
+                                      const Text(
+                                        '0',
+                                        style: TextStyle(
+                                          color: AppColor.primary,
+                                          fontSize: 20,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const Text(
+                                    '好評',
+                                    style: TextStyle(
+                                      color: AppColor.primary,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const VerticalDivider(
+                              thickness: 1.2,
+                              color: AppColor.secondary,
+                            ),
+                            TextButton(
+                              onPressed: () {},
+                              child: Column(
+                                children: [
+                                  Row(
+                                    children: [
+                                      Image.asset(
+                                        'assets/images/btn/pro.png',
+                                        height: 30,
+                                      ),
+                                      const Text(
+                                        '0',
+                                        style: TextStyle(
+                                          color: AppColor.primary,
+                                          fontSize: 20,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const Text(
+                                    '中評',
+                                    style: TextStyle(
+                                      color: AppColor.primary,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const VerticalDivider(
+                              thickness: 1.2,
+                              color: AppColor.secondary,
+                            ),
+                            TextButton(
+                              onPressed: () {},
+                              child: Column(
+                                children: [
+                                  Row(
+                                    children: [
+                                      Image.asset(
+                                        'assets/images/btn/new.png',
+                                        height: 30,
+                                      ),
+                                      const Text(
+                                        '0',
+                                        style: TextStyle(
+                                          color: AppColor.primary,
+                                          fontSize: 20,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const Text(
+                                    '差評',
+                                    style: TextStyle(
+                                      color: AppColor.primary,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 10,
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          Text(
+                            '付款速度',
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 13,
+                            ),
+                          ),
+                          Text(
+                            '態度友善',
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 13,
+                            ),
+                          ),
+                          Text(
+                            '描述相符',
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 13,
+                            ),
+                          ),
+                          Text(
+                            '合作順利',
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          Container(
+                            margin: const EdgeInsets.only(top: 10),
+                            width: MediaQuery.of(context).size.width * 0.4,
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: AppColor.primary,
+                              ),
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            child: TextButton(
+                              onPressed: () {},
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              child: const Text('完結任務 0'),
+                            ),
+                          ),
+                          Container(
+                            margin: const EdgeInsets.only(top: 10),
+                            width: MediaQuery.of(context).size.width * 0.4,
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: AppColor.primary,
+                              ),
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            child: TextButton(
+                              onPressed: () {},
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              child: Text('取消合作 0'),
+                            ),
+                          )
+                        ],
+                      ),
+                      const Divider(
+                        thickness: 1.2,
+                        height: 50,
+                      ),
+                      IntrinsicHeight(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            const Text(
+                              '做\nDEAL',
+                              style: TextStyle(
+                                fontSize: 18,
+                                color: AppColor.primary,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            TextButton(
+                              onPressed: () {},
+                              child: Column(
+                                children: [
+                                  Row(
+                                    children: [
+                                      Image.asset(
+                                        'assets/images/btn/king.png',
+                                        height: 30,
+                                      ),
+                                      const Text(
+                                        '0',
+                                        style: TextStyle(
+                                          color: AppColor.primary,
+                                          fontSize: 20,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const Text(
+                                    '好評',
+                                    style: TextStyle(
+                                      color: AppColor.primary,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const VerticalDivider(
+                              thickness: 1.2,
+                              color: AppColor.secondary,
+                            ),
+                            TextButton(
+                              onPressed: () {},
+                              child: Column(
+                                children: [
+                                  Row(
+                                    children: [
+                                      Image.asset(
+                                        'assets/images/btn/pro.png',
+                                        height: 30,
+                                      ),
+                                      const Text(
+                                        '0',
+                                        style: TextStyle(
+                                          color: AppColor.primary,
+                                          fontSize: 20,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const Text(
+                                    '中評',
+                                    style: TextStyle(
+                                      color: AppColor.primary,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const VerticalDivider(
+                              thickness: 1.2,
+                              color: AppColor.secondary,
+                            ),
+                            TextButton(
+                              onPressed: () {},
+                              child: Column(
+                                children: [
+                                  Row(
+                                    children: [
+                                      Image.asset(
+                                        'assets/images/btn/new.png',
+                                        height: 30,
+                                      ),
+                                      const Text(
+                                        '0',
+                                        style: TextStyle(
+                                          color: AppColor.primary,
+                                          fontSize: 20,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const Text(
+                                    '差評',
+                                    style: TextStyle(
+                                      color: AppColor.primary,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 10,
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          Text(
+                            '完成效率',
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 13,
+                            ),
+                          ),
+                          Text(
+                            '態度友善',
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 13,
+                            ),
+                          ),
+                          Text(
+                            '認真處理',
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 13,
+                            ),
+                          ),
+                          Text(
+                            '能力勝任',
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          Container(
+                            margin: const EdgeInsets.symmetric(vertical: 10),
+                            width: MediaQuery.of(context).size.width * 0.26,
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: AppColor.primary,
+                              ),
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            child: TextButton(
+                              onPressed: () {},
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              child: const Text('任務完成 0'),
+                            ),
+                          ),
+                          Container(
+                            margin: const EdgeInsets.symmetric(vertical: 10),
+                            width: MediaQuery.of(context).size.width * 0.26,
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: AppColor.primary,
+                              ),
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            child: TextButton(
+                              onPressed: () {},
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              child: const Text('任務失敗 0'),
+                            ),
+                          ),
+                          Container(
+                            margin: const EdgeInsets.symmetric(vertical: 10),
+                            width: MediaQuery.of(context).size.width * 0.26,
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: AppColor.primary,
+                              ),
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            child: TextButton(
+                              onPressed: () {},
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              child: const Text('取消合作 0'),
+                            ),
+                          )
+                        ],
+                      ),
+                    ],
+                  ),
+                )
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

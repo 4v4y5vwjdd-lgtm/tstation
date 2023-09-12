@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
-import '../../../models/applicant.dart';
+import '../../../models/partner.dart';
 import '../../../models/order.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../order/view_order_screen.dart';
@@ -12,11 +12,11 @@ import 'waiting_deal_screen.dart';
 
 class AcceptApplicationScreen extends StatefulWidget {
   final Order order;
-  final Applicant applicant;
+  final Partner partner;
   const AcceptApplicationScreen({
     super.key,
     required this.order,
-    required this.applicant,
+    required this.partner,
   });
 
   @override
@@ -86,12 +86,13 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                 }
                 await Order.waitingDeal(
                   dealId: widget.order.id,
-                  applicantId: widget.applicant.id,
+                  applicantId: widget.partner.id,
                 ).then((value) {
                   Navigator.of(context).pushReplacement(
                     MaterialPageRoute(
                       builder: (context) => WaitingDealScreen(
                         order: widget.order,
+                        partner: widget.partner,
                       ),
                     ),
                   );
@@ -210,7 +211,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                               width: MediaQuery.of(context).size.width * 0.28,
                               child: CircleAvatar(
                                 radius: 50.0,
-                                backgroundImage: NetworkImage(widget.applicant.avatar),
+                                backgroundImage: NetworkImage(widget.partner.avatar),
                               ),
                             ),
                             Column(
@@ -220,7 +221,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                   children: [
                                     const Text('用戶名稱：'),
                                     Text(
-                                      widget.applicant.username,
+                                      widget.partner.username,
                                       style: const TextStyle(color: AppColor.primary),
                                     ),
                                   ],
@@ -229,7 +230,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                   children: [
                                     const Text('用戶稱謂：'),
                                     Text(
-                                      widget.applicant.title.name.get(SupportedLocale.zhHk),
+                                      widget.partner.title.name.get(SupportedLocale.zhHk),
                                       style: const TextStyle(color: AppColor.primary),
                                     ),
                                   ],

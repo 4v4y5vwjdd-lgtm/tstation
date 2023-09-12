@@ -1,7 +1,7 @@
 import 'package:get_time_ago/get_time_ago.dart';
 import 'package:material_dialogs/dialogs.dart';
 
-import '../../../models/applicant.dart';
+import '../../../models/partner.dart';
 import '../../../models/paginated_data.dart';
 import '../../../utils/misc.dart';
 import '../../order/order_screen.dart';
@@ -58,7 +58,14 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
     OrderStatus.dealerRate: true,
     OrderStatus.dealerReply: true,
   };
-  int _page = 1; // API pagination
+  // API pagination
+  final Map<OrderStatus, int> _page = {
+    OrderStatus.dealerPost: 1,
+    OrderStatus.dealerApply: 1,
+    OrderStatus.dealerWaiting: 1,
+    OrderStatus.dealerRate: 1,
+    OrderStatus.dealerReply: 1,
+  };
   bool _isLoading = true; // Init & refresh loading
   bool _isFetching = false; // Scroll fetching loading
   List<ScrollController> _scrollController = [];
@@ -90,7 +97,10 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
     if (_isFetching) return;
     _isFetching = true;
 
-    PaginatedData<List<Order>>? record = await User.fetchUserDealHistory(status: status, page: _page);
+    PaginatedData<List<Order>>? record = await User.fetchUserDealHistory(
+      status: status,
+      page: _page[status]!,
+    );
     if (record!.data.isNotEmpty) {
       setState(() {
         if (!record.hasNextPage()) {
@@ -98,7 +108,11 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
         }
         _deals[status]!.addAll([...record.data]);
         _isFetching = false;
-        _page++;
+        _page.update(
+          status,
+          (value) => ++value,
+          ifAbsent: () => 1,
+        );
       });
     } else {
       setState(() {
@@ -116,7 +130,11 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
       _isLoading = true;
       _isFetching = false;
       _hasMore[currentPageStatus] = true;
-      _page = 1;
+      _page.update(
+        currentPageStatus,
+        (value) => 1,
+        ifAbsent: () => 1,
+      );
       _deals[currentPageStatus] = [];
     });
     context.loaderOverlay.show();
@@ -285,7 +303,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
   }
 
   void viewApplicationDialog(Order order) async {
-    List<Applicant> applicantList = await Order.fetchApplicantsData(id: order.id);
+    List<Partner> applicantList = await Order.fetchApplicantsData(id: order.id);
     if (applicantList.isEmpty) {
       return;
     }
@@ -386,7 +404,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                   MaterialPageRoute(
                                     builder: (context) => AcceptApplicationScreen(
                                       order: order,
-                                      applicant: applicantList[i],
+                                      partner: applicantList[i],
                                     ),
                                   ),
                                 );
@@ -433,7 +451,6 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
         OrderStatus.dealerReply: [],
       };
       for (int i = 0; i < 5; i++) {
-        _page = 1;
         await _fetchHistory(getStatusFromIndex(i));
       }
       if (context.mounted) context.loaderOverlay.hide();
@@ -854,23 +871,32 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                     itemCount: _deals[OrderStatus.dealerWaiting]!.length + 1,
                                     itemBuilder: (context, index) {
                                       if (index < _deals[OrderStatus.dealerWaiting]!.length) {
+                                        Order order = _deals[OrderStatus.dealerWaiting]![index];
                                         return Column(
                                           children: [
-                                            DealRecord(
-                                              order: _deals[OrderStatus.dealerWaiting]![index],
-                                              onTap: () {
-                                                Order order = _deals[OrderStatus.dealerWaiting]![index];
-                                                Navigator.of(context).push(
-                                                  MaterialPageRoute(
-                                                    builder: (context) {
-                                                      return WaitingDealScreen(
-                                                        order: order,
-                                                      );
-                                                    },
-                                                  ),
-                                                );
-                                              },
-                                            ),
+                                            FutureBuilder(
+                                                future: Order.fetchApplicantsData(id: order.id),
+                                                builder: (context, snapshot) {
+                                                  if (snapshot.hasData) {
+                                                    return DealRecord(
+                                                      order: order,
+                                                      onTap: () {
+                                                        Navigator.of(context).push(
+                                                          MaterialPageRoute(
+                                                            builder: (context) {
+                                                              return WaitingDealScreen(
+                                                                order: order,
+                                                                partner: snapshot.data![0],
+                                                              );
+                                                            },
+                                                          ),
+                                                        );
+                                                      },
+                                                    );
+                                                  } else {
+                                                    return Container();
+                                                  }
+                                                }),
                                             index != _deals[OrderStatus.dealerWaiting]!.length - 1 ||
                                                     _deals[OrderStatus.dealerWaiting]!.length < 4
                                                 ? const Divider(
@@ -910,21 +936,32 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                     itemCount: _deals[OrderStatus.dealerRate]!.length + 1,
                                     itemBuilder: (context, index) {
                                       if (index < _deals[OrderStatus.dealerRate]!.length) {
+                                        Order order = _deals[OrderStatus.dealerRate]![index];
                                         return Column(
                                           children: [
-                                            DealRecord(
-                                              order: _deals[OrderStatus.dealerRate]![index],
-                                              onTap: () {
-                                                Order order = _deals[OrderStatus.dealerRate]![index];
-                                                Navigator.of(context).push(
-                                                  MaterialPageRoute(
-                                                    builder: (context) {
-                                                      return ReviewScreen(order: order);
-                                                    },
-                                                  ),
-                                                );
-                                              },
-                                            ),
+                                            FutureBuilder(
+                                                future: Order.fetchApplicantsData(id: order.id),
+                                                builder: (context, snapshot) {
+                                                  if (snapshot.hasData) {
+                                                    return DealRecord(
+                                                      order: _deals[OrderStatus.dealerRate]![index],
+                                                      onTap: () {
+                                                        Navigator.of(context).push(
+                                                          MaterialPageRoute(
+                                                            builder: (context) {
+                                                              return ReviewScreen(
+                                                                order: order,
+                                                                partner: snapshot.data![0],
+                                                              );
+                                                            },
+                                                          ),
+                                                        );
+                                                      },
+                                                    );
+                                                  } else {
+                                                    return Container();
+                                                  }
+                                                }),
                                             index != _deals[OrderStatus.dealerRate]!.length - 1 ||
                                                     _deals[OrderStatus.dealerRate]!.length < 4
                                                 ? const Divider(
