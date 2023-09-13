@@ -70,5 +70,7 @@
     "changePw":"更改密码",
     "apply800Alert":"此任务要在范围内才可申请",
     "enter800Area":"进入范围",
-    "close":"关闭"
+    "close":"关闭",
+    "language":"语言",
+    "logout":"登出"
 }

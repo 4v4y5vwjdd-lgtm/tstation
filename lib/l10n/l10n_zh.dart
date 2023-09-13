@@ -219,6 +219,12 @@ class L10nZh extends L10n {
 
   @override
   String get close => '关闭';
+
+  @override
+  String get language => '语言';
+
+  @override
+  String get logout => '登出';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -440,4 +446,10 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get close => '關閉';
+
+  @override
+  String get language => '語言';
+
+  @override
+  String get logout => '登出';
 }

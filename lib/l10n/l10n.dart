@@ -133,7 +133,7 @@ abstract class L10n {
   /// No description provided for @around.
   ///
   /// In en, this message translates to:
-  /// **'Around'**
+  /// **'~'**
   String get around;
 
   /// No description provided for @anyLocation.
@@ -525,6 +525,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Close'**
   String get close;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout'**
+  String get logout;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

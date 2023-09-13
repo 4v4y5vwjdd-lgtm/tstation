@@ -23,7 +23,7 @@ class L10nEn extends L10n {
   String get content => 'Content';
 
   @override
-  String get around => 'Around';
+  String get around => '~';
 
   @override
   String get anyLocation => 'Any Location';
@@ -219,4 +219,10 @@ class L10nEn extends L10n {
 
   @override
   String get close => 'Close';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get logout => 'Logout';
 }

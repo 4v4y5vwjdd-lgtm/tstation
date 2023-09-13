@@ -1,17 +1,27 @@
-import 'navigation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 
+import '../config/definition.dart';
+import '../l10n/l10n.dart';
+import '../main.dart';
 import '../models/user.dart';
+
+import 'navigation.dart';
 
 GetIt _getIt = GetIt.instance;
 
-class RightSlideMenu extends StatelessWidget {
+class RightSlideMenu extends StatefulWidget {
   const RightSlideMenu({super.key});
 
   @override
+  State<RightSlideMenu> createState() => _RightSlideMenuState();
+}
+
+class _RightSlideMenuState extends State<RightSlideMenu> {
+  @override
   Widget build(BuildContext context) {
+    final word = L10n.of(context);
     return SizedBox(
       width: MediaQuery.of(context).size.width * 0.6,
       child: Drawer(
@@ -47,10 +57,61 @@ class RightSlideMenu extends StatelessWidget {
               title: const Text('Feedback'),
               onTap: () => {Navigator.of(context).pop()},
             ),
+            ListTile(
+              leading: const Icon(Icons.translate),
+              title: Text(word!.language),
+              onTap: () => {
+                showDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return AlertDialog(
+                      actions: [
+                        Align(
+                          alignment: Alignment.center,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              TextButton(
+                                child: Text('English'),
+                                onPressed: () {
+                                  DealApp.setLocale(context, Locale('en'));
+                                  Navigator.of(context).pop();
+                                  Navigator.of(context).pop();
+                                  setState(() {});
+                                },
+                              ),
+                              TextButton(
+                                child: Text('中文'),
+                                onPressed: () {
+                                  DealApp.setLocale(context, Locale('zh'));
+                                  Navigator.of(context).pop();
+                                  Navigator.of(context).pop();
+                                  setState(() {});
+                                },
+                              ),
+                              TextButton(
+                                child: Text('繁體中文'),
+                                onPressed: () {
+                                  DealApp.setLocale(
+                                      context, Locale('zh', 'HK'));
+                                  Navigator.of(context).pop();
+                                  Navigator.of(context).pop();
+                                  setState(() {});
+                                },
+                              ),
+                            ],
+                          ),
+                        )
+                      ],
+                    );
+                  },
+                )
+              },
+            ),
             _getIt<User>().isLoggedIn
                 ? ListTile(
                     leading: const Icon(Icons.exit_to_app),
-                    title: const Text('登出'),
+                    title: Text(word.logout),
                     onTap: () {
                       _getIt.get<User>().logout();
                       Scaffold.of(context).closeEndDrawer();
