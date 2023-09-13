@@ -72,7 +72,7 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               TextButton(
-                                child: Text('English'),
+                                child: Text(word.en),
                                 onPressed: () {
                                   DealApp.setLocale(context, Locale('en'));
                                   Navigator.of(context).pop();
@@ -81,7 +81,7 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
                                 },
                               ),
                               TextButton(
-                                child: Text('中文'),
+                                child: Text(word.zhCH),
                                 onPressed: () {
                                   DealApp.setLocale(context, Locale('zh'));
                                   Navigator.of(context).pop();
@@ -90,7 +90,7 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
                                 },
                               ),
                               TextButton(
-                                child: Text('繁體中文'),
+                                child: Text(word.zhHk),
                                 onPressed: () {
                                   DealApp.setLocale(
                                       context, Locale('zh', 'HK'));

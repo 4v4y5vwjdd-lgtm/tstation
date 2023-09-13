@@ -265,7 +265,7 @@ abstract class L10n {
   /// No description provided for @thousand.
   ///
   /// In en, this message translates to:
-  /// **'thousand'**
+  /// **'k'**
   String get thousand;
 
   /// No description provided for @locNotYetSelected.
@@ -537,6 +537,30 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Logout'**
   String get logout;
+
+  /// No description provided for @en.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get en;
+
+  /// No description provided for @zhCH.
+  ///
+  /// In en, this message translates to:
+  /// **'Simpified chinese'**
+  String get zhCH;
+
+  /// No description provided for @zhHk.
+  ///
+  /// In en, this message translates to:
+  /// **'Tranditional Chinese'**
+  String get zhHk;
+
+  /// No description provided for @applied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied'**
+  String get applied;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

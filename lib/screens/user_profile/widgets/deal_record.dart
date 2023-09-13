@@ -1,15 +1,15 @@
-import '../../../config/definition.dart';
-import '../../../models/order.dart';
-import '../../../styles/text.dart';
-import '../../../utils/price_estimate.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:get_time_ago/get_time_ago.dart';
 
 import '../../../config/definition.dart';
+import '../../../config/definition.dart';
+import '../../../models/order.dart';
 import '../../../models/order.dart';
 import '../../../models/user.dart';
+import '../../../styles/text.dart';
+import '../../../utils/price_estimate.dart';
 import '../../../utils/price_estimate.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -129,7 +129,7 @@ class _DealRecordState extends State<DealRecord> {
                           children: [
                             Text(
                               GetTimeAgo.parse(widget.order.createTime,
-                                  pattern: 'dd-MM-yyyy'),
+                                  pattern: 'yyyy-MM-dd'),
                               style: const TextStyle(
                                 fontSize: 10,
                               ),

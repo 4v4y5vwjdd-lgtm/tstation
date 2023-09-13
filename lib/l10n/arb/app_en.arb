@@ -30,7 +30,7 @@
   "filter":"Filter",
   "extra":"Extra",
   "tenThou":"Ten Thou",
-  "thousand":"thousand",
+  "thousand":"k",
   "locNotYetSelected":"Location Not Yet Selected",
   "selectedLocation":"Selected Location",
   "mapSearch":"Map Search",
@@ -75,5 +75,9 @@
   "enter800Area":"Enter the area",
   "close":"Close",
   "language":"Language",
-  "logout":"Logout"
+  "logout":"Logout",
+  "en":"English",
+  "zhCH":"Simpified chinese",
+  "zhHk":"Tranditional Chinese",
+  "applied":"Applied"
 }

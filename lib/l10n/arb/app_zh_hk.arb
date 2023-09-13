@@ -41,7 +41,7 @@
     "pApply":"待申請",
     "pPost":"待刊登",
     "applying":"申請中",
-    "processing":"處理中",
+    "processing":"進行中",
     "waitingPayment":"待收款",
     "orderTitleAlert":"最少5個字",
     "createDeal":"建立任務",
@@ -72,5 +72,9 @@
     "enter800Area":"進入範圍",
     "close":"關閉",
     "language":"語言",
-    "logout":"登出"
+    "logout":"登出",
+    "en":"英文",
+    "zhCH":"簡體中文",
+    "zhHk":"繁體中文",
+    "applied":"已申請"
 }

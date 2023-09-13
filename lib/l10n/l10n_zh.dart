@@ -131,7 +131,7 @@ class L10nZh extends L10n {
   String get applying => '申请中';
 
   @override
-  String get processing => '处理中';
+  String get processing => '进行中';
 
   @override
   String get waitingPayment => '待收款';
@@ -225,6 +225,18 @@ class L10nZh extends L10n {
 
   @override
   String get logout => '登出';
+
+  @override
+  String get en => '英文';
+
+  @override
+  String get zhCH => '简体中文';
+
+  @override
+  String get zhHk => '繁体中文';
+
+  @override
+  String get applied => '已申请';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -358,7 +370,7 @@ class L10nZhHk extends L10nZh {
   String get applying => '申請中';
 
   @override
-  String get processing => '處理中';
+  String get processing => '進行中';
 
   @override
   String get waitingPayment => '待收款';
@@ -452,4 +464,16 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get logout => '登出';
+
+  @override
+  String get en => '英文';
+
+  @override
+  String get zhCH => '簡體中文';
+
+  @override
+  String get zhHk => '繁體中文';
+
+  @override
+  String get applied => '已申請';
 }

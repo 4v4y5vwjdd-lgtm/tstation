@@ -224,6 +224,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     width: MediaQuery.of(context).size.width * 0.28,
                     child: ElevatedButton.icon(
                       onPressed: () {
+                        print(_user.token);
                         Navigator.of(context)
                             .push(
                           MaterialPageRoute(
@@ -250,10 +251,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       onPressed: () => '',
                       icon: const Icon(Icons.attach_money, color: Colors.white),
                       label: Text(
-                        word!.payment,
+                        word.payment,
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 14,
+                          fontSize: 12,
                         ),
                       ),
                     ),
@@ -656,7 +657,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               word.waitingPayment,
                               style: TextStyle(
                                 color: Colors.black54,
-                                fontSize: 12,
+                                fontSize: 11,
                               ),
                             ),
                           ),

@@ -1,4 +1,5 @@
 import '../models/translation.dart';
+
 import 'supported_locale.dart';
 
 enum OrderStatus {
@@ -6,7 +7,12 @@ enum OrderStatus {
   dealerApply(12, 'dealer_apply'),
   dealerWaiting(14, 'dealer_waiting'),
   dealerRate(15, 'dealer_rate'),
-  dealerReply(16, 'dealer_reply');
+  dealerReply(16, 'dealer_reply'),
+  dealerApplying(20, 'dealer_applying'),
+  dealerProcessing(20, 'dealer_processing'),
+  dealerPaying(20, 'dealer_paying'),
+  dealerRating(20, 'dealer_rating'),
+  dealerReplying(20, 'dealer_replying');
 
   static OrderStatus fromId(int id) {
     switch (id) {

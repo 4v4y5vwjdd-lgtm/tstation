@@ -89,7 +89,7 @@ class L10nEn extends L10n {
   String get tenThou => 'Ten Thou';
 
   @override
-  String get thousand => 'thousand';
+  String get thousand => 'k';
 
   @override
   String get locNotYetSelected => 'Location Not Yet Selected';
@@ -225,4 +225,16 @@ class L10nEn extends L10n {
 
   @override
   String get logout => 'Logout';
+
+  @override
+  String get en => 'English';
+
+  @override
+  String get zhCH => 'Simpified chinese';
+
+  @override
+  String get zhHk => 'Tranditional Chinese';
+
+  @override
+  String get applied => 'Applied';
 }
