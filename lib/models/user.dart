@@ -20,7 +20,8 @@ class User {
 
   /// Create user with the access token read from local storage/shared preference.
   static Future<User> fromLocal({required LocalStorage lstorage}) async {
-    return User(token: await lstorage.read(key: 'userToken'), lstorage: lstorage);
+    return User(
+        token: await lstorage.read(key: 'userToken'), lstorage: lstorage);
   }
 
   String? get token => _token;
@@ -73,7 +74,8 @@ class User {
       avatarFileName = userData['photo'];
       avatar = userData['photo_url'];
     } catch (e, s) {
-      _logger.e('Unexpected error occurs during user data fetching', error: e, stackTrace: s);
+      _logger.e('Unexpected error occurs during user data fetching',
+          error: e, stackTrace: s);
     }
   }
 
@@ -85,6 +87,28 @@ class User {
       path: '/api/user/orders',
       queries: {
         'status_id': status?.id.toString(),
+        'page': page.toString(),
+      },
+    );
+    if (res.success) {
+      return PaginatedData.fromDealResponse(
+        res.data!['deals'],
+        [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
+      );
+    } else {
+      toast.alert('無法取得用戶資料');
+      return null;
+    }
+  }
+
+  static Future<PaginatedData<List<Order>>?> fetchUserAcceptDealHistory({
+    OrderStatus? acceptStatus,
+    required int page,
+  }) async {
+    var res = await Api().get(
+      path: '/api/user/orders/accept',
+      queries: {
+        'accept_status_id': acceptStatus?.id.toString(),
         'page': page.toString(),
       },
     );

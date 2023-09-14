@@ -412,6 +412,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                                         _orders[index]
                                                             .address!
                                                             .longitude!);
+                                                double remainingDis =
+                                                    double.parse((distance -
+                                                            0.8)
+                                                        .toStringAsFixed(3));
                                                 distance > 0.08
                                                     ? showDialog(
                                                         context: context,
@@ -444,7 +448,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                               ),
                                                             ),
                                                             content: Text(
-                                                              '${distance} Km ${word.enter800Area}',
+                                                              '${remainingDis} Km ${word.enter800Area}',
                                                               textAlign:
                                                                   TextAlign
                                                                       .center,
@@ -562,6 +566,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                                       _orders[index]
                                                           .address!
                                                           .longitude!);
+                                              double remainingDis =
+                                                  double.parse((distance - 0.8)
+                                                      .toStringAsFixed(3));
                                               distance > 0.08
                                                   ? showDialog(
                                                       context: context,
@@ -593,7 +600,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                             ),
                                                           ),
                                                           content: Text(
-                                                            '${distance} Km ${word.enter800Area}',
+                                                            '${remainingDis} Km ${word.enter800Area}',
                                                             textAlign: TextAlign
                                                                 .center,
                                                           ),

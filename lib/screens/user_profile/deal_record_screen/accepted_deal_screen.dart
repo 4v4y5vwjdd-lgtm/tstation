@@ -13,6 +13,10 @@ import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/toast.dart' as toast;
+import '../../order/order_screen.dart';
+import '../../order/view_order_screen.dart';
+import '../widgets/deal_record.dart';
+import '../widgets/no_record.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -38,19 +42,19 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen>
   late Map<OrderStatus, List<Order>> _deals;
 
   final Map<OrderStatus, bool> _hasMore = {
-    OrderStatus.dealerApplying: true,
-    OrderStatus.dealerProcessing: true,
-    OrderStatus.dealerPaying: true,
-    OrderStatus.dealerRating: true,
-    OrderStatus.dealerReplying: true,
+    OrderStatus.doerApplying: true,
+    OrderStatus.doerProcessing: true,
+    OrderStatus.doerPaying: true,
+    OrderStatus.doerRating: true,
+    OrderStatus.doerReplying: true,
   };
   // API pagination
   final Map<OrderStatus, int> _page = {
-    OrderStatus.dealerApplying: 1,
-    OrderStatus.dealerProcessing: 1,
-    OrderStatus.dealerPaying: 1,
-    OrderStatus.dealerRating: 1,
-    OrderStatus.dealerReplying: 1,
+    OrderStatus.doerApplying: 1,
+    OrderStatus.doerProcessing: 1,
+    OrderStatus.doerPaying: 1,
+    OrderStatus.doerRating: 1,
+    OrderStatus.doerReplying: 1,
   };
   bool _isLoading = true; // Init & refresh loading
   bool _isFetching = false; // Scroll fetching loading
@@ -66,17 +70,17 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen>
   OrderStatus getStatusFromIndex(int index) {
     switch (index) {
       case 0:
-        return OrderStatus.dealerApplying;
+        return OrderStatus.doerApplying;
       case 1:
-        return OrderStatus.dealerProcessing;
+        return OrderStatus.doerProcessing;
       case 2:
-        return OrderStatus.dealerPaying;
+        return OrderStatus.doerPaying;
       case 3:
-        return OrderStatus.dealerRating;
+        return OrderStatus.doerRating;
       case 4:
-        return OrderStatus.dealerReplying;
+        return OrderStatus.doerReplying;
       default:
-        return OrderStatus.dealerApplying;
+        return OrderStatus.doerApplying;
     }
   }
 
@@ -84,30 +88,32 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen>
     if (_isFetching) return;
     _isFetching = true;
 
-    PaginatedData<List<Order>>? record = await User.fetchUserDealHistory(
-      status: status,
-      page: _page[status]!,
-    );
-    if (record!.data.isNotEmpty) {
-      setState(() {
-        if (!record.hasNextPage()) {
+    try {
+      PaginatedData<List<Order>>? record =
+          await User.fetchUserAcceptDealHistory(
+        acceptStatus: status,
+        page: _page[status]!,
+      );
+      if (record!.data.isNotEmpty) {
+        setState(() {
+          if (!record.hasNextPage()) {
+            _hasMore[status] = false;
+          }
+          _deals[status]!.addAll([...record.data]);
+          _isFetching = false;
+          _page.update(
+            status,
+            (value) => ++value,
+            ifAbsent: () => 1,
+          );
+        });
+      } else {
+        setState(() {
+          _isFetching = false;
           _hasMore[status] = false;
-        }
-        _deals[status]!.addAll([...record.data]);
-        _isFetching = false;
-        _page.update(
-          status,
-          (value) => ++value,
-          ifAbsent: () => 1,
-        );
-      });
-    } else {
-      setState(() {
-        _isFetching = false;
-        _hasMore[status] = false;
-      });
-    }
-    try {} catch (e) {
+        });
+      }
+    } catch (e) {
       toast.warn('無法取得記錄');
     }
   }
@@ -135,11 +141,11 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       _deals = {
-        OrderStatus.dealerApplying: [],
-        OrderStatus.dealerProcessing: [],
-        OrderStatus.dealerPaying: [],
-        OrderStatus.dealerRating: [],
-        OrderStatus.dealerReplying: [],
+        OrderStatus.doerApplying: [],
+        OrderStatus.doerProcessing: [],
+        OrderStatus.doerPaying: [],
+        OrderStatus.doerRating: [],
+        OrderStatus.doerReplying: [],
       };
       for (int i = 0; i < 5; i++) {
         await _fetchHistory(getStatusFromIndex(i));
@@ -281,77 +287,368 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen>
               ),
             ),
             ExpandablePageView(
+              pageSnapping: true,
               onPageChanged: (value) {
+                // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
                 setState(() {
-                  _currentPage = value.round();
+                  _currentPage = value;
+                  _tabController.animateTo(
+                    _currentPage,
+                    duration: const Duration(
+                      milliseconds: 300,
+                    ),
+                  );
                 });
               },
               scrollBehavior: DisableScrollGlow(),
+              estimatedPageSize: MediaQuery.of(context).size.height * 0.7,
               controller: _pageController,
               children: [
-                Container(
-                  alignment: Alignment.center,
-                  constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
-                  ),
-                  child: Text(
-                    '暫時沒有任何記錄',
-                    style: TextStyle(
-                      color: AppColor.paragraph,
-                    ),
-                  ),
-                ),
-                Container(
-                  alignment: Alignment.center,
-                  constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
-                  ),
-                  child: Text(
-                    '暫時沒有任何記錄',
-                    style: TextStyle(
-                      color: AppColor.paragraph,
-                    ),
-                  ),
-                ),
-                Container(
-                  constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
-                  ),
-                  child: Center(
-                    child: Text(
-                      '暫時沒有任何記錄',
-                      style: TextStyle(
-                        color: AppColor.paragraph,
-                      ),
-                    ),
-                  ),
-                ),
-                Container(
-                  constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
-                  ),
-                  child: Center(
-                    child: Text(
-                      '暫時沒有任何記錄',
-                      style: TextStyle(
-                        color: AppColor.paragraph,
-                      ),
-                    ),
-                  ),
-                ),
-                Container(
-                  constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
-                  ),
-                  child: Center(
-                    child: Text(
-                      '暫時沒有任何記錄',
-                      style: TextStyle(
-                        color: AppColor.paragraph,
-                      ),
-                    ),
-                  ),
-                ),
+                !_isLoading
+                    ? _deals[OrderStatus.doerApplying]!.isNotEmpty
+                        ? RefreshIndicator(
+                            onRefresh: refresh,
+                            child: SizedBox(
+                              height:
+                                  MediaQuery.of(context).size.height * 0.9 - 40,
+                              width: MediaQuery.of(context).size.width,
+                              child: ListView.builder(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                controller: _scrollController[0],
+                                itemCount:
+                                    _deals[OrderStatus.doerApplying]!.length +
+                                        1,
+                                itemBuilder: (context, index) {
+                                  if (index <
+                                      _deals[OrderStatus.doerApplying]!
+                                          .length) {
+                                    return Column(
+                                      children: [
+                                        DealRecord(
+                                          order: _deals[
+                                              OrderStatus.doerApplying]![index],
+                                          onTap: () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                  builder: (context) {
+                                                return ViewOrderScreen(
+                                                  order: _deals[OrderStatus
+                                                      .doerApplying]![index],
+                                                );
+                                              }),
+                                            );
+                                          },
+                                        ),
+                                        index !=
+                                                    _deals[OrderStatus
+                                                                .doerApplying]!
+                                                            .length -
+                                                        1 ||
+                                                _deals[OrderStatus
+                                                            .doerApplying]!
+                                                        .length <
+                                                    4
+                                            ? const Divider(
+                                                thickness: 1.1,
+                                                height: 0,
+                                                indent: 0,
+                                              )
+                                            : Container(),
+                                      ],
+                                    );
+                                  } else {
+                                    return _hasMore[OrderStatus.doerApplying] ==
+                                            true
+                                        ? const Padding(
+                                            padding: EdgeInsets.all(8.0),
+                                            child: Center(
+                                              child:
+                                                  CircularProgressIndicator(),
+                                            ),
+                                          )
+                                        : Container();
+                                  }
+                                },
+                              ),
+                            ),
+                          )
+                        : const NoRecord()
+                    : Container(),
+                !_isLoading
+                    ? _deals[OrderStatus.doerProcessing]!.isNotEmpty
+                        ? RefreshIndicator(
+                            onRefresh: refresh,
+                            child: SizedBox(
+                              height:
+                                  MediaQuery.of(context).size.height * 0.9 - 40,
+                              width: MediaQuery.of(context).size.width,
+                              child: ListView.builder(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                controller: _scrollController[0],
+                                itemCount:
+                                    _deals[OrderStatus.doerProcessing]!.length +
+                                        1,
+                                itemBuilder: (context, index) {
+                                  if (index <
+                                      _deals[OrderStatus.doerProcessing]!
+                                          .length) {
+                                    return Column(
+                                      children: [
+                                        DealRecord(
+                                          order: _deals[OrderStatus
+                                              .doerProcessing]![index],
+                                          onTap: () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                  builder: (context) {
+                                                return ViewOrderScreen(
+                                                  order: _deals[OrderStatus
+                                                      .doerProcessing]![index],
+                                                );
+                                              }),
+                                            );
+                                          },
+                                        ),
+                                        index !=
+                                                    _deals[OrderStatus
+                                                                .doerProcessing]!
+                                                            .length -
+                                                        1 ||
+                                                _deals[OrderStatus
+                                                            .doerProcessing]!
+                                                        .length <
+                                                    4
+                                            ? const Divider(
+                                                thickness: 1.1,
+                                                height: 0,
+                                                indent: 0,
+                                              )
+                                            : Container(),
+                                      ],
+                                    );
+                                  } else {
+                                    return _hasMore[
+                                                OrderStatus.doerProcessing] ==
+                                            true
+                                        ? const Padding(
+                                            padding: EdgeInsets.all(8.0),
+                                            child: Center(
+                                              child:
+                                                  CircularProgressIndicator(),
+                                            ),
+                                          )
+                                        : Container();
+                                  }
+                                },
+                              ),
+                            ),
+                          )
+                        : const NoRecord()
+                    : Container(),
+                !_isLoading
+                    ? _deals[OrderStatus.doerPaying]!.isNotEmpty
+                        ? RefreshIndicator(
+                            onRefresh: refresh,
+                            child: SizedBox(
+                              height:
+                                  MediaQuery.of(context).size.height * 0.9 - 40,
+                              width: MediaQuery.of(context).size.width,
+                              child: ListView.builder(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                controller: _scrollController[0],
+                                itemCount:
+                                    _deals[OrderStatus.doerPaying]!.length + 1,
+                                itemBuilder: (context, index) {
+                                  if (index <
+                                      _deals[OrderStatus.doerPaying]!.length) {
+                                    return Column(
+                                      children: [
+                                        DealRecord(
+                                          order: _deals[
+                                              OrderStatus.doerPaying]![index],
+                                          onTap: () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                  builder: (context) {
+                                                return ViewOrderScreen(
+                                                  order: _deals[OrderStatus
+                                                      .doerPaying]![index],
+                                                );
+                                              }),
+                                            );
+                                          },
+                                        ),
+                                        index !=
+                                                    _deals[OrderStatus
+                                                                .doerPaying]!
+                                                            .length -
+                                                        1 ||
+                                                _deals[OrderStatus.doerPaying]!
+                                                        .length <
+                                                    4
+                                            ? const Divider(
+                                                thickness: 1.1,
+                                                height: 0,
+                                                indent: 0,
+                                              )
+                                            : Container(),
+                                      ],
+                                    );
+                                  } else {
+                                    return _hasMore[OrderStatus.doerPaying] ==
+                                            true
+                                        ? const Padding(
+                                            padding: EdgeInsets.all(8.0),
+                                            child: Center(
+                                              child:
+                                                  CircularProgressIndicator(),
+                                            ),
+                                          )
+                                        : Container();
+                                  }
+                                },
+                              ),
+                            ),
+                          )
+                        : const NoRecord()
+                    : Container(),
+                !_isLoading
+                    ? _deals[OrderStatus.doerRating]!.isNotEmpty
+                        ? RefreshIndicator(
+                            onRefresh: refresh,
+                            child: SizedBox(
+                              height:
+                                  MediaQuery.of(context).size.height * 0.9 - 40,
+                              width: MediaQuery.of(context).size.width,
+                              child: ListView.builder(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                controller: _scrollController[0],
+                                itemCount:
+                                    _deals[OrderStatus.doerRating]!.length + 1,
+                                itemBuilder: (context, index) {
+                                  if (index <
+                                      _deals[OrderStatus.doerRating]!.length) {
+                                    return Column(
+                                      children: [
+                                        DealRecord(
+                                          order: _deals[
+                                              OrderStatus.doerRating]![index],
+                                          onTap: () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                  builder: (context) {
+                                                return ViewOrderScreen(
+                                                  order: _deals[OrderStatus
+                                                      .doerRating]![index],
+                                                );
+                                              }),
+                                            );
+                                          },
+                                        ),
+                                        index !=
+                                                    _deals[OrderStatus
+                                                                .doerRating]!
+                                                            .length -
+                                                        1 ||
+                                                _deals[OrderStatus.doerRating]!
+                                                        .length <
+                                                    4
+                                            ? const Divider(
+                                                thickness: 1.1,
+                                                height: 0,
+                                                indent: 0,
+                                              )
+                                            : Container(),
+                                      ],
+                                    );
+                                  } else {
+                                    return _hasMore[OrderStatus.doerRating] ==
+                                            true
+                                        ? const Padding(
+                                            padding: EdgeInsets.all(8.0),
+                                            child: Center(
+                                              child:
+                                                  CircularProgressIndicator(),
+                                            ),
+                                          )
+                                        : Container();
+                                  }
+                                },
+                              ),
+                            ),
+                          )
+                        : const NoRecord()
+                    : Container(),
+                !_isLoading
+                    ? _deals[OrderStatus.doerReplying]!.isNotEmpty
+                        ? RefreshIndicator(
+                            onRefresh: refresh,
+                            child: SizedBox(
+                              height:
+                                  MediaQuery.of(context).size.height * 0.9 - 40,
+                              width: MediaQuery.of(context).size.width,
+                              child: ListView.builder(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                controller: _scrollController[0],
+                                itemCount:
+                                    _deals[OrderStatus.doerReplying]!.length +
+                                        1,
+                                itemBuilder: (context, index) {
+                                  if (index <
+                                      _deals[OrderStatus.doerReplying]!
+                                          .length) {
+                                    return Column(
+                                      children: [
+                                        DealRecord(
+                                          order: _deals[
+                                              OrderStatus.doerReplying]![index],
+                                          onTap: () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                  builder: (context) {
+                                                return ViewOrderScreen(
+                                                  order: _deals[OrderStatus
+                                                      .doerReplying]![index],
+                                                );
+                                              }),
+                                            );
+                                          },
+                                        ),
+                                        index !=
+                                                    _deals[OrderStatus
+                                                                .doerReplying]!
+                                                            .length -
+                                                        1 ||
+                                                _deals[OrderStatus
+                                                            .doerReplying]!
+                                                        .length <
+                                                    4
+                                            ? const Divider(
+                                                thickness: 1.1,
+                                                height: 0,
+                                                indent: 0,
+                                              )
+                                            : Container(),
+                                      ],
+                                    );
+                                  } else {
+                                    return _hasMore[OrderStatus.doerReplying] ==
+                                            true
+                                        ? const Padding(
+                                            padding: EdgeInsets.all(8.0),
+                                            child: Center(
+                                              child:
+                                                  CircularProgressIndicator(),
+                                            ),
+                                          )
+                                        : Container();
+                                  }
+                                },
+                              ),
+                            ),
+                          )
+                        : const NoRecord()
+                    : Container(),
               ],
             ),
           ],

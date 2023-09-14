@@ -30,6 +30,8 @@ class Order {
     this.details,
     this.statusId,
     this.statusName,
+    this.acceptStatusId,
+    this.acceptStatusName,
     this.thumbUrl,
     required this.imageNames,
     required this.imageUrls,
@@ -50,6 +52,8 @@ class Order {
   final String? details;
   final int? statusId;
   final String? statusName;
+  final int? acceptStatusId;
+  final String? acceptStatusName;
   final Uri? thumbUrl;
   final List<String>? imageNames;
   final List<Uri?> imageUrls;
@@ -91,10 +95,15 @@ class Order {
               .map((e) => Map<String, num>.from(e))
               .toList(),
       finalApplicant: json['applicant_final_id'],
-      statusId: json['deal_status_id'],
+      statusId: json['status'] == null ? null : json['status']['id'],
       statusName: json['status'] == null
           ? null
           : OrderStatus.getName(json['status'], SupportedLocale.zhHk),
+      acceptStatusId:
+          json['accept_status'] == null ? null : json['accept_status']['id'],
+      acceptStatusName: json['accept_status'] == null
+          ? null
+          : OrderStatus.getName(json['accept_status'], SupportedLocale.zhHk),
       details: json['details'],
       thumbUrl:
           json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
