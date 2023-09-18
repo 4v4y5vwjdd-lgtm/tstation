@@ -6,6 +6,7 @@ import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/toast.dart' as toast;
+import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 
@@ -127,6 +128,13 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
                                     DealRecord(
                                       order: _order[index],
                                       displayStatus: _order[index].statusName,
+                                      onTap: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (context) => ViewOrderScreen(order: _order[index]),
+                                          ),
+                                        );
+                                      },
                                     ),
                                     index != _order.length - 1 || _order.length < 4
                                         ? const Divider(

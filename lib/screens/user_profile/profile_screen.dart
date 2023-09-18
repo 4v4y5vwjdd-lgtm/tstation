@@ -58,7 +58,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (_user.isLoggedIn) {
         await _user.fetchUserData();
-        _counts = await Order.getStatusCount();
+        _counts = await Order.getStatusCount(id: _user.id!);
       }
       if (mounted) {
         setState(() {});
@@ -72,7 +72,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     // Dismiss popup when tap anywhere on screen other than the popup content
     return GestureDetector(
       onTap: () {
-        _controller.dismissInfoPopup();
+        if (_user.description != null) {
+          _controller.dismissInfoPopup();
+        }
       },
       child: Container(
         width: MediaQuery.of(context).size.width,
@@ -463,6 +465,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 fontSize: 12,
                               ),
                             ),
+                            badgeContent: badgeContent(OrderStatus.dealerRate.fieldName),
                           ),
                         ),
                         SizedBox(
@@ -489,7 +492,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 fontSize: 12,
                               ),
                             ),
-                            badgeContent: badgeContent('Reply'),
+                            badgeContent: badgeContent(OrderStatus.dealerReply.fieldName),
                           ),
                         ),
                       ],

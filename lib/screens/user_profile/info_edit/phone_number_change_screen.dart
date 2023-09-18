@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:intl_phone_field/intl_phone_field.dart';
 
+import '../../../utils/misc.dart';
 import '../../authentication/widgets/otp_text_form_field.dart';
 import '../../../services/api.dart';
 import '../../../utils/toast.dart' as toast;
@@ -12,8 +13,7 @@ class PhoneNumberChangeScreen extends StatefulWidget {
   const PhoneNumberChangeScreen({super.key});
 
   @override
-  State<PhoneNumberChangeScreen> createState() =>
-      _PhoneNumberChangeScreenState();
+  State<PhoneNumberChangeScreen> createState() => _PhoneNumberChangeScreenState();
 }
 
 class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
@@ -100,7 +100,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                   width: MediaQuery.of(context).size.width,
                   child: ElevatedButton(
                     onPressed: () async {
-                      FocusManager.instance.primaryFocus?.unfocus();
+                      closeKeyboard();
                       if (!(_formKey.currentState as FormState).validate()) {
                         toast.warn('請輸入資料');
                         return;

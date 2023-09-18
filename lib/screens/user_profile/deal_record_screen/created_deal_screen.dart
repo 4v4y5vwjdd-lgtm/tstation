@@ -1,13 +1,16 @@
+import 'package:get_time_ago/get_time_ago.dart';
 import 'package:material_dialogs/dialogs.dart';
 
+import '../../../models/partner.dart';
 import '../../../models/paginated_data.dart';
+import '../../../utils/misc.dart';
 import '../../order/order_screen.dart';
 import '../../order/view_order_screen.dart';
 import 'accept_application_screen.dart';
 import 'all_record_screen.dart';
 import 'reply_screen.dart';
 import 'review_screen.dart';
-import 'ongoing_deal_screen.dart';
+import 'waiting_deal_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:expandable_page_view/expandable_page_view.dart';
@@ -52,8 +55,17 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
     OrderStatus.dealerPost: true,
     OrderStatus.dealerApply: true,
     OrderStatus.dealerWaiting: true,
+    OrderStatus.dealerRate: true,
+    OrderStatus.dealerReply: true,
   };
-  int _page = 1; // API pagination
+  // API pagination
+  final Map<OrderStatus, int> _page = {
+    OrderStatus.dealerPost: 1,
+    OrderStatus.dealerApply: 1,
+    OrderStatus.dealerWaiting: 1,
+    OrderStatus.dealerRate: 1,
+    OrderStatus.dealerReply: 1,
+  };
   bool _isLoading = true; // Init & refresh loading
   bool _isFetching = false; // Scroll fetching loading
   List<ScrollController> _scrollController = [];
@@ -72,6 +84,10 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
         return OrderStatus.dealerApply;
       case 2:
         return OrderStatus.dealerWaiting;
+      case 3:
+        return OrderStatus.dealerRate;
+      case 4:
+        return OrderStatus.dealerReply;
       default:
         return OrderStatus.dealerPost;
     }
@@ -81,23 +97,30 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
     if (_isFetching) return;
     _isFetching = true;
 
-    try {
-      PaginatedData<List<Order>>? record = await User.fetchUserDealHistory(status: status, page: _page);
-      if (record!.data.isNotEmpty) {
-        setState(() {
-          if (!record.hasNextPage()) {
-            _hasMore[status] = false;
-          }
-          _deals[status]!.addAll([...record.data]);
-          _isFetching = false;
-          _page++;
-        });
-      } else {
-        setState(() {
+    PaginatedData<List<Order>>? record = await User.fetchUserDealHistory(
+      status: status,
+      page: _page[status]!,
+    );
+    if (record!.data.isNotEmpty) {
+      setState(() {
+        if (!record.hasNextPage()) {
           _hasMore[status] = false;
-        });
-      }
-    } catch (e) {
+        }
+        _deals[status]!.addAll([...record.data]);
+        _isFetching = false;
+        _page.update(
+          status,
+          (value) => ++value,
+          ifAbsent: () => 1,
+        );
+      });
+    } else {
+      setState(() {
+        _isFetching = false;
+        _hasMore[status] = false;
+      });
+    }
+    try {} catch (e) {
       toast.warn('無法取得記錄');
     }
   }
@@ -107,7 +130,11 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
       _isLoading = true;
       _isFetching = false;
       _hasMore[currentPageStatus] = true;
-      _page = 1;
+      _page.update(
+        currentPageStatus,
+        (value) => 1,
+        ifAbsent: () => 1,
+      );
       _deals[currentPageStatus] = [];
     });
     context.loaderOverlay.show();
@@ -221,7 +248,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                         foregroundColor: AppColor.paragraph,
                       ),
                       onPressed: () {
-                        FocusManager.instance.primaryFocus?.unfocus();
+                        closeKeyboard();
                         Navigator.of(context).pop();
                       },
                       child: Text(
@@ -275,128 +302,141 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
     );
   }
 
-  void viewApplicationDialog(Order order) {
-    showDialog(
-      context: context,
-      builder: (context) => SizedBox(
-        height: 300,
-        child: AlertDialog(
-          actions: [
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                minimumSize: Size(MediaQuery.of(context).size.width * 0.9, 35),
-                backgroundColor: Colors.transparent,
-                foregroundColor: AppColor.paragraph,
-              ),
-              onPressed: () {
-                FocusManager.instance.primaryFocus?.unfocus();
-                Navigator.of(context).pop();
-              },
-              child: Text(
-                '關閉',
-                style: TextStyle(
-                  color: AppColor.paragraph,
-                  fontSize: 14,
+  void viewApplicationDialog(Order order) async {
+    List<Partner> applicantList = await Order.fetchApplicantsData(id: order.id);
+    if (applicantList.isEmpty) {
+      return;
+    }
+    if (context.mounted) {
+      showDialog(
+        context: context,
+        builder: (context) => SizedBox(
+          height: 300,
+          child: AlertDialog(
+            actions: [
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: Size(MediaQuery.of(context).size.width * 0.9, 35),
+                  backgroundColor: Colors.transparent,
+                  foregroundColor: AppColor.paragraph,
                 ),
-              ),
-            ),
-          ],
-          title: const Column(
-            children: [
-              SizedBox(
-                height: 15,
-              ),
-              Text(
-                '總共3個申請',
-                style: TextStyle(
-                  color: AppColor.primary,
-                  fontSize: 18,
+                onPressed: () {
+                  closeKeyboard();
+                  Navigator.of(context).pop();
+                },
+                child: Text(
+                  '關閉',
+                  style: TextStyle(
+                    color: AppColor.paragraph,
+                    fontSize: 14,
+                  ),
                 ),
-              ),
-              Divider(
-                thickness: 1.2,
-                color: AppColor.secondary,
-              ),
-              SizedBox(
-                height: 5,
               ),
             ],
-          ),
-          titlePadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          actionsPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-          content: Container(
-            constraints: const BoxConstraints(maxHeight: 300),
-            child: ScrollConfiguration(
-              behavior: DisableScrollGlow(),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (int i = 0; i < 3; i++)
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '1分鐘',
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 13,
-                            ),
-                          ),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.person,
-                                size: 18,
-                                color: AppColor.paragraph,
-                              ),
-                              Text(
-                                'User1234',
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 13,
+            title: Column(
+              children: [
+                const SizedBox(
+                  height: 15,
+                ),
+                Text(
+                  '總共${order.applicantsId?.length}個申請',
+                  style: const TextStyle(
+                    color: AppColor.primary,
+                    fontSize: 18,
+                  ),
+                ),
+                const Divider(
+                  thickness: 1.2,
+                  color: AppColor.secondary,
+                ),
+                const SizedBox(
+                  height: 5,
+                ),
+              ],
+            ),
+            titlePadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            actionsPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+            content: Container(
+              constraints: const BoxConstraints(maxHeight: 300),
+              child: ScrollConfiguration(
+                behavior: DisableScrollGlow(),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (int i = 0; i < applicantList.length; i++)
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              GetTimeAgo.parse(
+                                DateTime.fromMillisecondsSinceEpoch(
+                                  applicantList[i].applyTimestamp! * 1000,
                                 ),
+                                pattern: 'dd-MM-yyyy',
                               ),
-                            ],
-                          ),
-                          ElevatedButton(
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => AcceptApplicationScreen(
-                                    order: order,
-                                  ),
-                                ),
-                              );
-                            },
-                            style: ElevatedButton.styleFrom(
-                              elevation: 0,
-                              backgroundColor: AppColor.secondary,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              padding: EdgeInsets.zero,
-                              fixedSize: const Size(75, 5),
-                            ),
-                            child: Text(
-                              '接受申請',
                               style: TextStyle(
                                 color: AppColor.paragraph,
                                 fontSize: 13,
                               ),
                             ),
-                          )
-                        ],
-                      )
-                  ],
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.person,
+                                  size: 18,
+                                  color: AppColor.paragraph,
+                                ),
+                                Text(
+                                  applicantList[i].username,
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            ElevatedButton(
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => AcceptApplicationScreen(
+                                      order: order,
+                                      partner: applicantList[i],
+                                    ),
+                                  ),
+                                );
+                              },
+                              style: ElevatedButton.styleFrom(
+                                elevation: 0,
+                                backgroundColor: AppColor.secondary,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                                padding: EdgeInsets.zero,
+                                fixedSize: const Size(75, 5),
+                              ),
+                              child: Text(
+                                '接受申請',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            )
+                          ],
+                        )
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
+      );
+    }
   }
 
   @override
@@ -407,9 +447,10 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
         OrderStatus.dealerPost: [],
         OrderStatus.dealerApply: [],
         OrderStatus.dealerWaiting: [],
+        OrderStatus.dealerRate: [],
+        OrderStatus.dealerReply: [],
       };
-      for (int i = 0; i < 3; i++) {
-        _page = 1;
+      for (int i = 0; i < 5; i++) {
         await _fetchHistory(getStatusFromIndex(i));
       }
       if (context.mounted) context.loaderOverlay.hide();
@@ -789,6 +830,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                   ),
                                                 );
                                               },
+                                              enableApplicantCount: true,
                                             ),
                                             index != _deals[OrderStatus.dealerApply]!.length - 1 ||
                                                     _deals[OrderStatus.dealerApply]!.length < 4
@@ -829,21 +871,32 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                     itemCount: _deals[OrderStatus.dealerWaiting]!.length + 1,
                                     itemBuilder: (context, index) {
                                       if (index < _deals[OrderStatus.dealerWaiting]!.length) {
+                                        Order order = _deals[OrderStatus.dealerWaiting]![index];
                                         return Column(
                                           children: [
-                                            DealRecord(
-                                              order: _deals[OrderStatus.dealerWaiting]![index],
-                                              onTap: () {
-                                                Order order = _deals[OrderStatus.dealerWaiting]![index];
-                                                Navigator.of(context).push(
-                                                  MaterialPageRoute(
-                                                    builder: (context) {
-                                                      return OngoingDealScreen(order: order);
-                                                    },
-                                                  ),
-                                                );
-                                              },
-                                            ),
+                                            FutureBuilder(
+                                                future: Order.fetchApplicantsData(id: order.id),
+                                                builder: (context, snapshot) {
+                                                  if (snapshot.hasData) {
+                                                    return DealRecord(
+                                                      order: order,
+                                                      onTap: () {
+                                                        Navigator.of(context).push(
+                                                          MaterialPageRoute(
+                                                            builder: (context) {
+                                                              return WaitingDealScreen(
+                                                                order: order,
+                                                                partner: snapshot.data![0],
+                                                              );
+                                                            },
+                                                          ),
+                                                        );
+                                                      },
+                                                    );
+                                                  } else {
+                                                    return Container();
+                                                  }
+                                                }),
                                             index != _deals[OrderStatus.dealerWaiting]!.length - 1 ||
                                                     _deals[OrderStatus.dealerWaiting]!.length < 4
                                                 ? const Divider(
@@ -871,7 +924,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                             : const NoRecord()
                         : Container(),
                     !_isLoading
-                        ? _deals[OrderStatus.dealerWaiting]!.isNotEmpty
+                        ? _deals[OrderStatus.dealerRate]!.isNotEmpty
                             ? RefreshIndicator(
                                 onRefresh: refresh,
                                 child: SizedBox(
@@ -879,27 +932,38 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                   width: MediaQuery.of(context).size.width,
                                   child: ListView.builder(
                                     physics: const AlwaysScrollableScrollPhysics(),
-                                    controller: _scrollController[2],
-                                    itemCount: _deals[OrderStatus.dealerWaiting]!.length + 1,
+                                    controller: _scrollController[3],
+                                    itemCount: _deals[OrderStatus.dealerRate]!.length + 1,
                                     itemBuilder: (context, index) {
-                                      if (index < _deals[OrderStatus.dealerWaiting]!.length) {
+                                      if (index < _deals[OrderStatus.dealerRate]!.length) {
+                                        Order order = _deals[OrderStatus.dealerRate]![index];
                                         return Column(
                                           children: [
-                                            DealRecord(
-                                              order: _deals[OrderStatus.dealerWaiting]![index],
-                                              onTap: () {
-                                                Order order = _deals[OrderStatus.dealerWaiting]![index];
-                                                Navigator.of(context).push(
-                                                  MaterialPageRoute(
-                                                    builder: (context) {
-                                                      return ReviewScreen(order: order);
-                                                    },
-                                                  ),
-                                                );
-                                              },
-                                            ),
-                                            index != _deals[OrderStatus.dealerWaiting]!.length - 1 ||
-                                                    _deals[OrderStatus.dealerWaiting]!.length < 4
+                                            FutureBuilder(
+                                                future: Order.fetchApplicantsData(id: order.id),
+                                                builder: (context, snapshot) {
+                                                  if (snapshot.hasData) {
+                                                    return DealRecord(
+                                                      order: _deals[OrderStatus.dealerRate]![index],
+                                                      onTap: () {
+                                                        Navigator.of(context).push(
+                                                          MaterialPageRoute(
+                                                            builder: (context) {
+                                                              return ReviewScreen(
+                                                                order: order,
+                                                                partner: snapshot.data![0],
+                                                              );
+                                                            },
+                                                          ),
+                                                        );
+                                                      },
+                                                    );
+                                                  } else {
+                                                    return Container();
+                                                  }
+                                                }),
+                                            index != _deals[OrderStatus.dealerRate]!.length - 1 ||
+                                                    _deals[OrderStatus.dealerRate]!.length < 4
                                                 ? const Divider(
                                                     thickness: 1.1,
                                                     height: 0,
@@ -909,7 +973,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                           ],
                                         );
                                       } else {
-                                        return _hasMore[OrderStatus.dealerWaiting] == true
+                                        return _hasMore[OrderStatus.dealerRate] == true
                                             ? const Padding(
                                                 padding: EdgeInsets.all(8.0),
                                                 child: Center(
@@ -922,10 +986,13 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                   ),
                                 ),
                               )
-                            : const NoRecord()
+                            : RefreshIndicator(
+                                onRefresh: refresh,
+                                child: const NoRecord(),
+                              )
                         : Container(),
                     !_isLoading
-                        ? _deals[OrderStatus.dealerWaiting]!.isNotEmpty
+                        ? _deals[OrderStatus.dealerReply]!.isNotEmpty
                             ? RefreshIndicator(
                                 onRefresh: refresh,
                                 child: SizedBox(
@@ -933,16 +1000,16 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                   width: MediaQuery.of(context).size.width,
                                   child: ListView.builder(
                                     physics: const AlwaysScrollableScrollPhysics(),
-                                    controller: _scrollController[2],
-                                    itemCount: _deals[OrderStatus.dealerWaiting]!.length + 1,
+                                    controller: _scrollController[4],
+                                    itemCount: _deals[OrderStatus.dealerReply]!.length + 1,
                                     itemBuilder: (context, index) {
-                                      if (index < _deals[OrderStatus.dealerWaiting]!.length) {
+                                      if (index < _deals[OrderStatus.dealerReply]!.length) {
                                         return Column(
                                           children: [
                                             DealRecord(
-                                              order: _deals[OrderStatus.dealerWaiting]![index],
+                                              order: _deals[OrderStatus.dealerReply]![index],
                                               onTap: () {
-                                                Order order = _deals[OrderStatus.dealerWaiting]![index];
+                                                Order order = _deals[OrderStatus.dealerReply]![index];
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
                                                     builder: (context) {
@@ -952,8 +1019,8 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                 );
                                               },
                                             ),
-                                            index != _deals[OrderStatus.dealerWaiting]!.length - 1 ||
-                                                    _deals[OrderStatus.dealerWaiting]!.length < 4
+                                            index != _deals[OrderStatus.dealerReply]!.length - 1 ||
+                                                    _deals[OrderStatus.dealerReply]!.length < 4
                                                 ? const Divider(
                                                     thickness: 1.1,
                                                     height: 0,
@@ -963,7 +1030,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                           ],
                                         );
                                       } else {
-                                        return _hasMore[OrderStatus.dealerWaiting] == true
+                                        return _hasMore[OrderStatus.dealerReply] == true
                                             ? const Padding(
                                                 padding: EdgeInsets.all(8.0),
                                                 child: Center(
@@ -976,7 +1043,10 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                   ),
                                 ),
                               )
-                            : const NoRecord()
+                            : RefreshIndicator(
+                                onRefresh: refresh,
+                                child: const NoRecord(),
+                              )
                         : Container(),
                   ],
                 ),

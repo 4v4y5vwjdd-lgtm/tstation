@@ -1,5 +1,10 @@
+import 'package:intl/intl.dart';
+import 'package:loader_overlay/loader_overlay.dart';
+
 import '../../../config/definition.dart';
 import '../../../models/order.dart';
+import '../../../models/partner.dart';
+import '../../../services/api.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -7,10 +12,16 @@ import 'package:flutter/material.dart';
 
 import '../../../widgets/horizontal_icon_text_button.dart';
 import '../widgets/rating_bar.dart';
+import '../../../utils/toast.dart' as toast;
 
 class ReviewScreen extends StatefulWidget {
   final Order order;
-  const ReviewScreen({super.key, required this.order});
+  final Partner partner;
+  const ReviewScreen({
+    super.key,
+    required this.order,
+    required this.partner,
+  });
 
   @override
   State<ReviewScreen> createState() => _ReviewScreenState();
@@ -118,7 +129,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   ),
                                 ),
                                 Text(
-                                  '創建時間: 2023-08-31 10:40:59',
+                                  '創建時間: ${DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.createTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -146,14 +157,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   ),
                                 ),
                                 Text(
-                                  '做者完成: 2023-08-31 17:44:44',
+                                  '做者完成: ${DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.updateTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '確認時間: 2023-08-31 17:44:44',
+                                  '確認時間: ${DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.updateTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -240,14 +251,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Row(
+                      Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              '評價做DEAL者 - User1234',
-                              style: TextStyle(
+                              '評價做DEAL者 - ${widget.partner.username}',
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: AppColor.primary,
                               ),
@@ -444,24 +455,64 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     ],
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(0, 8, 0, 16),
-                  child: ElevatedButton(
-                    onPressed: () {
-                      validateRating();
-                      if (!validate || _textExeption) {
-                        return;
-                      }
-                      Navigator.of(context).pop();
-                    },
-                    style: ElevatedButton.styleFrom(
+                const SizedBox(
+                  height: 10,
+                ),
+                SizedBox(
+                  width: 300,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 20),
+                    child: FloatingActionButton.extended(
+                      // Disable scaling animation
+                      heroTag: null,
                       elevation: 0,
-                      fixedSize: Size(MediaQuery.of(context).size.width, 20),
-                      backgroundColor: AppColor.primary,
-                    ),
-                    child: const Text(
-                      '遞交',
-                      style: TextStyle(color: Colors.white),
+                      backgroundColor: AppColor.primary.withOpacity(0.7),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                      label: const Text(
+                        '遞交',
+                        style: TextStyle(
+                          color: Colors.white,
+                        ),
+                      ),
+                      onPressed: () async {
+                        validateRating();
+                        if (!validate || _textExeption || !_formKey.currentState!.validate()) {
+                          return;
+                        }
+                        String ratingLevel;
+                        if (_good) {
+                          ratingLevel = 'good';
+                        } else if (_mid) {
+                          ratingLevel = 'mid';
+                        } else {
+                          ratingLevel = 'bad';
+                        }
+
+                        context.loaderOverlay.show();
+                        var res = await Api().post(
+                          path: '/api/review',
+                          payload: {
+                            'deal_id': widget.order.id,
+                            'user_id': widget.partner.id,
+                            'rating': ratingLevel,
+                            'criteria1': ratings[0],
+                            'criteria2': ratings[1],
+                            'criteria3': ratings[2],
+                            'criteria4': ratings[3],
+                            'des': _controller.text,
+                          },
+                        );
+                        if (context.mounted) {
+                          context.loaderOverlay.hide();
+
+                          if (res.success) {
+                            toast.success('已遞交評價');
+                            Navigator.of(context).pop();
+                          } else {
+                            toast.success('無法遞交評價');
+                          }
+                        }
+                      },
                     ),
                   ),
                 ),

@@ -7,15 +7,18 @@ class NoRecord extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      alignment: Alignment.center,
-      constraints: BoxConstraints(
-        minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
-      ),
-      child: Text(
-        '暫時沒有任何記錄',
-        style: TextStyle(
-          color: AppColor.paragraph,
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      child: Container(
+        alignment: Alignment.center,
+        constraints: BoxConstraints(
+          minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
+        ),
+        child: Text(
+          '暫時沒有任何記錄',
+          style: TextStyle(
+            color: AppColor.paragraph,
+          ),
         ),
       ),
     );

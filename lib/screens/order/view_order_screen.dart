@@ -104,6 +104,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
                       child: FloatingActionButton.extended(
+                        // Disable scaling animation
                         heroTag: null,
                         elevation: 0,
                         backgroundColor: widget.floatingButtonColor ??
@@ -122,6 +123,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
                       child: FloatingActionButton.extended(
+                        // Disable scaling animation
+                        heroTag: null,
                         elevation: 0,
                         backgroundColor: widget.secondaryButtonColor ??
                             AppColor.primary.withOpacity(0.7),
@@ -193,127 +196,134 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(5, 12, 0, 0),
-                      child: Row(
-                        children: priceHistoryLength > 1 &&
-                                widget.order.priceHistory[
-                                        priceHistoryLength - 2]['price']! <
-                                    widget.order.price
-                            ? [
-                                Text(
-                                  '任務費',
-                                  style: TextStyle(color: AppColor.paragraph),
-                                  strutStyle: const StrutStyle(
-                                    height: 1.4,
+                      padding: const EdgeInsets.fromLTRB(10, 12, 0, 0),
+                      child: SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.67,
+                        child: Row(
+                          children: priceHistoryLength > 1 &&
+                                  widget.order.priceHistory[
+                                          priceHistoryLength - 2]['price']! <
+                                      widget.order.price
+                              ? [
+                                  Text(
+                                    '任務費',
+                                    style: TextStyle(color: AppColor.paragraph),
+                                    strutStyle: const StrutStyle(
+                                      height: 1.4,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(
-                                  width: 4,
-                                ),
-                                Text(
-                                  '\$${widget.order.priceHistory[priceHistoryLength - 2]["price"]?.toStringAsFixed(2)}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 12,
-                                    decoration: TextDecoration.lineThrough,
-                                    height: 1.8,
+                                  const SizedBox(
+                                    width: 4,
                                   ),
-                                ),
-                                const SizedBox(
-                                  width: 4,
-                                ),
-                                UnderlineText(
-                                  text:
-                                      '\$${widget.order.price.toStringAsFixed(2)}',
-                                  style: const TextStyle(
-                                    fontSize: 20,
-                                    color: AppColor.primary,
+                                  Text(
+                                    '\$${widget.order.priceHistory[priceHistoryLength - 2]["price"]?.toStringAsFixed(2)}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 12,
+                                      decoration: TextDecoration.lineThrough,
+                                      height: 1.8,
+                                    ),
                                   ),
-                                  color: AppColor.secondary,
-                                ),
-                                const SizedBox(
-                                  width: 4,
-                                ),
-                                widget.order.price > 1000
-                                    ? Text(
-                                        priceEstimate(widget.order.price),
-                                        style: TextStyle(
-                                          color: AppColor.paragraph,
-                                          fontSize: 12,
-                                        ),
-                                      )
-                                    : Container(),
-                              ]
-                            : [
-                                Text(
-                                  '任務費',
-                                  style: TextStyle(
-                                      color: AppColor.paragraph, fontSize: 16),
-                                ),
-                                const SizedBox(
-                                  width: 4,
-                                ),
-                                UnderlineText(
-                                  text:
-                                      '\$${widget.order.price.toStringAsFixed(2)}',
-                                  style: const TextStyle(
-                                    fontSize: 20,
-                                    color: AppColor.primary,
+                                  const SizedBox(
+                                    width: 4,
                                   ),
-                                  color: AppColor.secondary,
-                                ),
-                                const SizedBox(
-                                  width: 4,
-                                ),
-                                widget.order.price > 1000
-                                    ? Text(
-                                        priceEstimate(widget.order.price),
-                                        style: TextStyle(
-                                          color: AppColor.paragraph,
-                                          fontSize: 12,
-                                        ),
-                                      )
-                                    : Container(),
-                              ],
+                                  UnderlineText(
+                                    text:
+                                        '\$${widget.order.price.toStringAsFixed(2)}',
+                                    style: const TextStyle(
+                                      fontSize: 20,
+                                      color: AppColor.primary,
+                                    ),
+                                    color: AppColor.secondary,
+                                  ),
+                                  const SizedBox(
+                                    width: 4,
+                                  ),
+                                  widget.order.price > 1000
+                                      ? Text(
+                                          priceEstimate(widget.order.price),
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 12,
+                                          ),
+                                        )
+                                      : Container(),
+                                ]
+                              : [
+                                  Text(
+                                    '任務費',
+                                    style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 16),
+                                  ),
+                                  const SizedBox(
+                                    width: 4,
+                                  ),
+                                  UnderlineText(
+                                    text:
+                                        '\$${widget.order.price.toStringAsFixed(2)}',
+                                    style: const TextStyle(
+                                      fontSize: 20,
+                                      color: AppColor.primary,
+                                    ),
+                                    color: AppColor.secondary,
+                                  ),
+                                  const SizedBox(
+                                    width: 4,
+                                  ),
+                                  widget.order.price > 1000
+                                      ? Text(
+                                          priceEstimate(widget.order.price),
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 12,
+                                          ),
+                                        )
+                                      : Container(),
+                                ],
+                        ),
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 10, 5, 0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          SizedBox(
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.location_on,
-                                  color: Colors.grey,
-                                  size: 17,
-                                ),
-                                Text(
-                                  presetAddress,
-                                  style: const TextStyle(
-                                    color: AppColor.primary,
-                                    fontSize: 14,
+                      padding: const EdgeInsets.fromLTRB(0, 10, 10, 0),
+                      child: SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.2,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            SizedBox(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  const Icon(
+                                    Icons.location_on,
+                                    color: Colors.grey,
+                                    size: 17,
                                   ),
-                                  textAlign: TextAlign.end,
-                                ),
-                              ],
+                                  Text(
+                                    presetAddress,
+                                    style: const TextStyle(
+                                      color: AppColor.primary,
+                                      fontSize: 14,
+                                    ),
+                                    textAlign: TextAlign.end,
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(
-                            height: 5,
-                          ),
-                          Text(
-                            GetTimeAgo.parse(widget.order.createTime,
-                                pattern: 'dd-MM-yyyy'),
-                            style: const TextStyle(
-                              fontSize: 10,
+                            const SizedBox(
+                              height: 5,
                             ),
-                            textAlign: TextAlign.end,
-                          ),
-                        ],
+                            Text(
+                              GetTimeAgo.parse(widget.order.createTime,
+                                  pattern: 'dd-MM-yyyy'),
+                              style: const TextStyle(
+                                fontSize: 10,
+                              ),
+                              textAlign: TextAlign.end,
+                            ),
+                          ],
+                        ),
                       ),
                     )
                   ],
@@ -649,8 +659,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                   ),
                 ),
               ],
-              const SizedBox(
-                height: 100,
+              SizedBox(
+                height: hasMainFloatingButton || hasSecondaryButton ? 100 : 30,
               ),
             ],
           ),
