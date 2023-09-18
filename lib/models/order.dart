@@ -230,6 +230,20 @@ class Order {
     }
   }
 
+  static Future<List<Partner>> fetchOwnerData({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/owner/$id',
+    );
+    if (res.success) {
+      return [for (var user in res.data!['applicants']) Partner.fromJson(user)];
+    } else {
+      toast.alert('無法取得記錄');
+      return [];
+    }
+  }
+
   static Future<void> waitingDeal({
     required int dealId,
     required int applicantId,
@@ -265,6 +279,32 @@ class Order {
     );
     if (res.success) {
       toast.success('已取消合作');
+    } else {
+      toast.alert('無法更新狀態');
+    }
+  }
+
+  static Future<void> doerFinishDeal({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/doerFinish/$id',
+    );
+    if (res.success) {
+      toast.success('已完成');
+    } else {
+      toast.alert('無法更新狀態');
+    }
+  }
+
+  static Future<void> doerDoneDeal({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/doerDone/$id',
+    );
+    if (res.success) {
+      toast.success('任務完成');
     } else {
       toast.alert('無法更新狀態');
     }

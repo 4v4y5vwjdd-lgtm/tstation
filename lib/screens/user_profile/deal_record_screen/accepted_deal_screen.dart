@@ -18,6 +18,9 @@ import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 
+import 'paying_deal_screen.dart';
+import 'processing_deal_screen.dart';
+
 GetIt _getIt = GetIt.instance;
 
 class AcceptedDealScreen extends StatefulWidget {
@@ -384,7 +387,7 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen>
                               width: MediaQuery.of(context).size.width,
                               child: ListView.builder(
                                 physics: const AlwaysScrollableScrollPhysics(),
-                                controller: _scrollController[0],
+                                controller: _scrollController[2],
                                 itemCount:
                                     _deals[OrderStatus.doerProcessing]!.length +
                                         1,
@@ -392,23 +395,35 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen>
                                   if (index <
                                       _deals[OrderStatus.doerProcessing]!
                                           .length) {
+                                    Order order = _deals[
+                                        OrderStatus.doerProcessing]![index];
                                     return Column(
                                       children: [
-                                        DealRecord(
-                                          order: _deals[OrderStatus
-                                              .doerProcessing]![index],
-                                          onTap: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                  builder: (context) {
-                                                return ViewOrderScreen(
-                                                  order: _deals[OrderStatus
-                                                      .doerProcessing]![index],
+                                        FutureBuilder(
+                                            future: Order.fetchOwnerData(
+                                                id: order.id),
+                                            builder: (context, snapshot) {
+                                              if (snapshot.hasData) {
+                                                return DealRecord(
+                                                  order: order,
+                                                  onTap: () {
+                                                    Navigator.of(context).push(
+                                                      MaterialPageRoute(
+                                                        builder: (context) {
+                                                          return ProcessingDealScreen(
+                                                            order: order,
+                                                            partner: snapshot
+                                                                .data![0],
+                                                          );
+                                                        },
+                                                      ),
+                                                    );
+                                                  },
                                                 );
-                                              }),
-                                            );
-                                          },
-                                        ),
+                                              } else {
+                                                return Container();
+                                              }
+                                            }),
                                         index !=
                                                     _deals[OrderStatus
                                                                 .doerProcessing]!
@@ -455,29 +470,41 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen>
                               width: MediaQuery.of(context).size.width,
                               child: ListView.builder(
                                 physics: const AlwaysScrollableScrollPhysics(),
-                                controller: _scrollController[0],
+                                controller: _scrollController[2],
                                 itemCount:
                                     _deals[OrderStatus.doerPaying]!.length + 1,
                                 itemBuilder: (context, index) {
                                   if (index <
                                       _deals[OrderStatus.doerPaying]!.length) {
+                                    Order order =
+                                        _deals[OrderStatus.doerPaying]![index];
                                     return Column(
                                       children: [
-                                        DealRecord(
-                                          order: _deals[
-                                              OrderStatus.doerPaying]![index],
-                                          onTap: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                  builder: (context) {
-                                                return ViewOrderScreen(
-                                                  order: _deals[OrderStatus
-                                                      .doerPaying]![index],
+                                        FutureBuilder(
+                                            future: Order.fetchOwnerData(
+                                                id: order.id),
+                                            builder: (context, snapshot) {
+                                              if (snapshot.hasData) {
+                                                return DealRecord(
+                                                  order: order,
+                                                  onTap: () {
+                                                    Navigator.of(context).push(
+                                                      MaterialPageRoute(
+                                                        builder: (context) {
+                                                          return PayingDealScreen(
+                                                            order: order,
+                                                            partner: snapshot
+                                                                .data![0],
+                                                          );
+                                                        },
+                                                      ),
+                                                    );
+                                                  },
                                                 );
-                                              }),
-                                            );
-                                          },
-                                        ),
+                                              } else {
+                                                return Container();
+                                              }
+                                            }),
                                         index !=
                                                     _deals[OrderStatus
                                                                 .doerPaying]!

@@ -195,7 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               IconTextButton(
                                   onPress: () {
-                                    // print(_deals[0].id);
+                                    print(_orders);
                                   },
                                   image: Image.asset(
                                     'assets/images/btn/nearinfo.png',
