@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:geolocator/geolocator.dart';
 
+import '../enums/order_status.dart';
 import '../enums/sorting_order.dart';
-
 import '../screens/search/enums/sporting_option.dart';
 import '../widgets/category/components/category_option.dart';
 
@@ -17,6 +17,7 @@ class SearchQuery {
   final RangeValues? priceRange;
   final double? radius;
   final String? keyword;
+  final OrderStatus? status;
 
   SearchQuery({
     this.placeId,
@@ -26,6 +27,7 @@ class SearchQuery {
     this.radius,
     this.keyword,
     this.position,
+    this.status,
   });
 
   Map<String, String?> toQuery() {
@@ -40,6 +42,7 @@ class SearchQuery {
       'prange_from': priceRange?.start.toString(),
       'prange_to': priceRange?.end.toString(),
       'keywords': keyword,
+      'status': status?.id.toString()
     }
       ..addEntries({
         for (var e in categories ?? [])
@@ -57,6 +60,7 @@ class SearchQuery {
     Optional<RangeValues>? priceRange,
     Optional<double>? radius,
     Optional<String>? keyword,
+    Optional<OrderStatus>? status,
   }) {
     return SearchQuery(
       position: position == null ? this.position : position.value,
@@ -67,6 +71,7 @@ class SearchQuery {
       priceRange: priceRange == null ? this.priceRange : priceRange.value,
       radius: radius == null ? this.radius : radius.value,
       keyword: keyword == null ? this.keyword : keyword.value,
+      status: status == null ? this.status : status.value,
     );
   }
 }
