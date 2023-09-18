@@ -6,4 +6,235 @@ class L10nEn extends L10n {
 
   @override
   String get homePage => 'Home';
+
+  @override
+  String get price => 'Price';
+
+  @override
+  String get taskFee => 'Task Fee';
+
+  @override
+  String get blueCircle => 'This task must be within the blue circle on the map to apply for it';
+
+  @override
+  String get location => 'Location';
+
+  @override
+  String get content => 'Content';
+
+  @override
+  String get around => '~';
+
+  @override
+  String get anyLocation => 'Any Location';
+
+  @override
+  String get notProvided => 'Not Provided';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String get failDisplay => 'Failed to display';
+
+  @override
+  String get setting => 'Setting';
+
+  @override
+  String get payment => 'Payment';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String get allRecords => 'All records';
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get keyword => 'Key word';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get specifyRange => 'Specify range';
+
+  @override
+  String get searchLocation => 'Search location';
+
+  @override
+  String get region => 'Region';
+
+  @override
+  String get latest => 'New';
+
+  @override
+  String get distance => 'Distance';
+
+  @override
+  String get sorting => 'Sorting';
+
+  @override
+  String get filter => 'Filter';
+
+  @override
+  String get extra => 'Extra';
+
+  @override
+  String get tenThou => 'Ten Thou';
+
+  @override
+  String get thousand => 'k';
+
+  @override
+  String get locNotYetSelected => 'Location Not Yet Selected';
+
+  @override
+  String get selectedLocation => 'Selected Location';
+
+  @override
+  String get mapSearch => 'Map Search';
+
+  @override
+  String get chooseLocation => 'Choose Location';
+
+  @override
+  String get photo => 'Photo';
+
+  @override
+  String get title => 'Title';
+
+  @override
+  String get submit => 'Submit';
+
+  @override
+  String get pReply => 'To be replied';
+
+  @override
+  String get pComplete => 'To be completed';
+
+  @override
+  String get pRate => 'To be rated';
+
+  @override
+  String get pApply => 'To be applied';
+
+  @override
+  String get pPost => 'To be posted';
+
+  @override
+  String get applying => 'Applying';
+
+  @override
+  String get processing => 'Processing';
+
+  @override
+  String get waitingPayment => 'Waiting Payment';
+
+  @override
+  String get orderTitleAlert => 'At least 5 characters';
+
+  @override
+  String get createDeal => 'Create Deal';
+
+  @override
+  String get required => 'Required';
+
+  @override
+  String get mapRange800 => 'Users must be within 800 meters of the location you choose to apply';
+
+  @override
+  String get addressNotFound => 'Address not found';
+
+  @override
+  String get inputNumber => 'Please input integer';
+
+  @override
+  String get age => 'years old';
+
+  @override
+  String get accSettings => 'Account settings';
+
+  @override
+  String get failObtain => 'Failed to obtain';
+
+  @override
+  String get permission => 'Permissions';
+
+  @override
+  String get username15Char => 'Username cannot exceed 15 characters';
+
+  @override
+  String get username => 'Username';
+
+  @override
+  String get birth => 'Birthday';
+
+  @override
+  String get mr => 'Mr';
+
+  @override
+  String get miss => 'Miss';
+
+  @override
+  String get lastname => 'Lastname';
+
+  @override
+  String get firstname => 'Firstname';
+
+  @override
+  String get validEmail => 'Please enter a valid email address';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get des => 'Description';
+
+  @override
+  String get des800Char => 'Description should not exceed 800 characters';
+
+  @override
+  String get userProfUpdated => 'User profile has been updated';
+
+  @override
+  String get save => 'Save changes';
+
+  @override
+  String get changePhoneNo => 'Change Phone No.';
+
+  @override
+  String get changePw => 'Change Password';
+
+  @override
+  String get apply800Alert => 'This task must be within the scope before you can apply';
+
+  @override
+  String get enter800Area => 'Enter the area';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get logout => 'Logout';
+
+  @override
+  String get en => 'English';
+
+  @override
+  String get zhCH => 'Simpified chinese';
+
+  @override
+  String get zhHk => 'Tranditional Chinese';
+
+  @override
+  String get applied => 'Applied';
 }

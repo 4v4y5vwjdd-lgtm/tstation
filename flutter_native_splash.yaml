@@ -55,6 +55,7 @@ flutter_native_splash:
 
     # Splash screen background color.
     color: "#ffffff"
+    #image: assets/images/icon_100.png
     #color: "#42a5f5"
 
     # App icon background color.
