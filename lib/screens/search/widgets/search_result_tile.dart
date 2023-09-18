@@ -1,11 +1,12 @@
-import '../../../styles/text.dart';
-import '../../../utils/price_estimate.dart';
 import 'package:flutter/material.dart';
+
 import 'package:get_time_ago/get_time_ago.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
+import '../../../styles/text.dart';
+import '../../../utils/price_estimate.dart';
 
 class SearchResultTile extends StatelessWidget {
   const SearchResultTile({super.key, required this.order});
@@ -129,7 +130,7 @@ class SearchResultTile extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.only(left: 5.0),
                             child: UnderlineText(
-                              text: priceEstimate(order.price),
+                              text: priceEstimate(order.price, context),
                               style: const TextStyle(
                                 color: AppColor.primary,
                                 fontSize: 20,

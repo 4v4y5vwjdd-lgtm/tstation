@@ -4,6 +4,7 @@ import 'package:get_time_ago/get_time_ago.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../styles/text.dart';
 import '../../../utils/price_estimate.dart';
@@ -30,13 +31,13 @@ class _DealItemState extends State<DealItem> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
         if (widget.order.address == null) {
-          presetAddress = '任何位置';
+          presetAddress = L10n.of(context)!.anyLocation;
         } else {
           presetAddress =
               (await widget.order.address!.getApproximateAddress()).name.zhHk!;
         }
       } catch (e) {
-        presetAddress = '未能顯示';
+        presetAddress = L10n.of(context)!.failDisplay;
       }
 
       setState(() {});
@@ -47,6 +48,8 @@ class _DealItemState extends State<DealItem> {
 
   @override
   Widget build(BuildContext context) {
+    final locale = Localizations.localeOf(context).languageCode;
+    final word = L10n.of(context);
     return GestureDetector(
       onTap: widget.onTap,
       child: Container(
@@ -66,7 +69,7 @@ class _DealItemState extends State<DealItem> {
                           children: [
                             Text(
                               GetTimeAgo.parse(widget.order.createTime,
-                                  pattern: 'dd-MM-yyyy'),
+                                  pattern: 'yyyy-MM-dd'),
                               style: const TextStyle(
                                 fontSize: 15,
                               ),
@@ -152,24 +155,24 @@ class _DealItemState extends State<DealItem> {
                                   children: List.generate(
                                       widget.order.categories.length, (index) {
                                     return Container(
-                                      decoration: BoxDecoration(
-                                        color: AppColor.secondary,
-                                        borderRadius: BorderRadius.circular(5),
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 4,
-                                        horizontal: 8,
-                                      ),
-                                      margin: const EdgeInsets.only(right: 8),
-                                      child: Text(
-                                        widget.order.categories[index].name
-                                            .get(SupportedLocale.zhHk),
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: AppColor.paragraph,
+                                        decoration: BoxDecoration(
+                                          color: AppColor.secondary,
+                                          borderRadius:
+                                              BorderRadius.circular(5),
                                         ),
-                                      ),
-                                    );
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 4,
+                                          horizontal: 8,
+                                        ),
+                                        margin: const EdgeInsets.only(right: 8),
+                                        child: Text(
+                                          widget.order.categories[index].name
+                                              .get(SupportedLocale.zhHk),
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: AppColor.paragraph,
+                                          ),
+                                        ));
                                   }),
                                 ),
                               ),
@@ -289,7 +292,8 @@ class _DealItemState extends State<DealItem> {
                                   ),
                                   // Price
                                   UnderlineText(
-                                    text: priceEstimate(widget.order.price),
+                                    text: priceEstimate(
+                                        widget.order.price, context),
                                     style: const TextStyle(
                                       fontSize: 20,
                                       color: AppColor.primary,

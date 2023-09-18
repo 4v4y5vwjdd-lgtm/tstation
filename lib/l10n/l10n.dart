@@ -99,6 +99,468 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Home'**
   String get homePage;
+
+  /// No description provided for @price.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get price;
+
+  /// No description provided for @taskFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Task Fee'**
+  String get taskFee;
+
+  /// No description provided for @blueCircle.
+  ///
+  /// In en, this message translates to:
+  /// **'This task must be within the blue circle on the map to apply for it'**
+  String get blueCircle;
+
+  /// No description provided for @location.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get location;
+
+  /// No description provided for @content.
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get content;
+
+  /// No description provided for @around.
+  ///
+  /// In en, this message translates to:
+  /// **'~'**
+  String get around;
+
+  /// No description provided for @anyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Any Location'**
+  String get anyLocation;
+
+  /// No description provided for @notProvided.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Provided'**
+  String get notProvided;
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// No description provided for @failDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to display'**
+  String get failDisplay;
+
+  /// No description provided for @setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting'**
+  String get setting;
+
+  /// No description provided for @payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get payment;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// No description provided for @allRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'All records'**
+  String get allRecords;
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @keyword.
+  ///
+  /// In en, this message translates to:
+  /// **'Key word'**
+  String get keyword;
+
+  /// No description provided for @category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get category;
+
+  /// No description provided for @specifyRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify range'**
+  String get specifyRange;
+
+  /// No description provided for @searchLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Search location'**
+  String get searchLocation;
+
+  /// No description provided for @region.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get region;
+
+  /// No description provided for @latest.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get latest;
+
+  /// No description provided for @distance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get distance;
+
+  /// No description provided for @sorting.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorting'**
+  String get sorting;
+
+  /// No description provided for @filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filter;
+
+  /// No description provided for @extra.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra'**
+  String get extra;
+
+  /// No description provided for @tenThou.
+  ///
+  /// In en, this message translates to:
+  /// **'Ten Thou'**
+  String get tenThou;
+
+  /// No description provided for @thousand.
+  ///
+  /// In en, this message translates to:
+  /// **'k'**
+  String get thousand;
+
+  /// No description provided for @locNotYetSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Location Not Yet Selected'**
+  String get locNotYetSelected;
+
+  /// No description provided for @selectedLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected Location'**
+  String get selectedLocation;
+
+  /// No description provided for @mapSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Map Search'**
+  String get mapSearch;
+
+  /// No description provided for @chooseLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Location'**
+  String get chooseLocation;
+
+  /// No description provided for @photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get photo;
+
+  /// No description provided for @title.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get title;
+
+  /// No description provided for @submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get submit;
+
+  /// No description provided for @pReply.
+  ///
+  /// In en, this message translates to:
+  /// **'To be replied'**
+  String get pReply;
+
+  /// No description provided for @pComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'To be completed'**
+  String get pComplete;
+
+  /// No description provided for @pRate.
+  ///
+  /// In en, this message translates to:
+  /// **'To be rated'**
+  String get pRate;
+
+  /// No description provided for @pApply.
+  ///
+  /// In en, this message translates to:
+  /// **'To be applied'**
+  String get pApply;
+
+  /// No description provided for @pPost.
+  ///
+  /// In en, this message translates to:
+  /// **'To be posted'**
+  String get pPost;
+
+  /// No description provided for @applying.
+  ///
+  /// In en, this message translates to:
+  /// **'Applying'**
+  String get applying;
+
+  /// No description provided for @processing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get processing;
+
+  /// No description provided for @waitingPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting Payment'**
+  String get waitingPayment;
+
+  /// No description provided for @orderTitleAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 5 characters'**
+  String get orderTitleAlert;
+
+  /// No description provided for @createDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Deal'**
+  String get createDeal;
+
+  /// No description provided for @required.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get required;
+
+  /// No description provided for @mapRange800.
+  ///
+  /// In en, this message translates to:
+  /// **'Users must be within 800 meters of the location you choose to apply'**
+  String get mapRange800;
+
+  /// No description provided for @addressNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Address not found'**
+  String get addressNotFound;
+
+  /// No description provided for @inputNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Please input integer'**
+  String get inputNumber;
+
+  /// No description provided for @age.
+  ///
+  /// In en, this message translates to:
+  /// **'years old'**
+  String get age;
+
+  /// No description provided for @accSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Account settings'**
+  String get accSettings;
+
+  /// No description provided for @failObtain.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to obtain'**
+  String get failObtain;
+
+  /// No description provided for @permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get permission;
+
+  /// No description provided for @username15Char.
+  ///
+  /// In en, this message translates to:
+  /// **'Username cannot exceed 15 characters'**
+  String get username15Char;
+
+  /// No description provided for @username.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get username;
+
+  /// No description provided for @birth.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday'**
+  String get birth;
+
+  /// No description provided for @mr.
+  ///
+  /// In en, this message translates to:
+  /// **'Mr'**
+  String get mr;
+
+  /// No description provided for @miss.
+  ///
+  /// In en, this message translates to:
+  /// **'Miss'**
+  String get miss;
+
+  /// No description provided for @lastname.
+  ///
+  /// In en, this message translates to:
+  /// **'Lastname'**
+  String get lastname;
+
+  /// No description provided for @firstname.
+  ///
+  /// In en, this message translates to:
+  /// **'Firstname'**
+  String get firstname;
+
+  /// No description provided for @validEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email address'**
+  String get validEmail;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @des.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get des;
+
+  /// No description provided for @des800Char.
+  ///
+  /// In en, this message translates to:
+  /// **'Description should not exceed 800 characters'**
+  String get des800Char;
+
+  /// No description provided for @userProfUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'User profile has been updated'**
+  String get userProfUpdated;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get save;
+
+  /// No description provided for @changePhoneNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Phone No.'**
+  String get changePhoneNo;
+
+  /// No description provided for @changePw.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Password'**
+  String get changePw;
+
+  /// No description provided for @apply800Alert.
+  ///
+  /// In en, this message translates to:
+  /// **'This task must be within the scope before you can apply'**
+  String get apply800Alert;
+
+  /// No description provided for @enter800Area.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the area'**
+  String get enter800Area;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout'**
+  String get logout;
+
+  /// No description provided for @en.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get en;
+
+  /// No description provided for @zhCH.
+  ///
+  /// In en, this message translates to:
+  /// **'Simpified chinese'**
+  String get zhCH;
+
+  /// No description provided for @zhHk.
+  ///
+  /// In en, this message translates to:
+  /// **'Tranditional Chinese'**
+  String get zhHk;
+
+  /// No description provided for @applied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied'**
+  String get applied;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -1,23 +1,23 @@
-import '../../enums/order_status.dart';
-import '../../styles/text.dart';
-import '../../utils/fileio.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 
-import '../../enums/supported_locale.dart';
-import '../../models/order.dart';
-import 'deal_record_screen/accepted_deal_screen.dart';
-import 'deal_record_screen/all_record_screen.dart';
-import 'deal_record_screen/created_deal_screen.dart';
-
 import '../../../models/user.dart';
 import '../../config/definition.dart';
+import '../../enums/order_status.dart';
+import '../../enums/supported_locale.dart';
+import '../../l10n/l10n.dart';
+import '../../models/order.dart';
+import '../../styles/text.dart';
+import '../../utils/fileio.dart';
 import '../../widgets/icon_text_button.dart';
 import '../order/order_screen.dart';
 
+import 'deal_record_screen/accepted_deal_screen.dart';
+import 'deal_record_screen/all_record_screen.dart';
+import 'deal_record_screen/created_deal_screen.dart';
 import 'info_edit/info_edit_screen.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -69,6 +69,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final word = L10n.of(context);
     // Dismiss popup when tap anywhere on screen other than the popup content
     return GestureDetector(
       onTap: () {
@@ -113,8 +114,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         Row(
                           children: [
                             Text(
-                              '${DateTime.now().year - int.parse(_user.dob.substring(0, _user.dob.indexOf("-")))} 歲',
+                              '${DateTime.now().year - int.parse(_user.dob.substring(0, _user.dob.indexOf("-")))}${word!.age}',
                             ),
+                            SizedBox(width: 10),
                             Text(
                               _user.title?.name.get(SupportedLocale.zhHk) ?? '',
                             ),
@@ -140,7 +142,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   height: 1,
                                 ),
                                 Text(
-                                  DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.dob)).toString(),
+                                  DateFormat('yyyy-MM-dd')
+                                      .format(DateTime.parse(_user.dob))
+                                      .toString(),
                                 ),
                               ],
                             ),
@@ -165,9 +169,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   -MediaQuery.of(context).size.width * 0.165,
                                   3,
                                 ),
-                                dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
+                                dismissTriggerBehavior:
+                                    PopupDismissTriggerBehavior.manuel,
                                 customContent: Container(
-                                  width: MediaQuery.of(context).size.width * 0.9,
+                                  width:
+                                      MediaQuery.of(context).size.width * 0.9,
                                   decoration: BoxDecoration(
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(8),
@@ -183,7 +189,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 ),
                                 child: GestureDetector(
                                   onTap: () {
-                                    _controller.isShowing ? _controller.dismissInfoPopup() : _controller.show();
+                                    _controller.isShowing
+                                        ? _controller.dismissInfoPopup()
+                                        : _controller.show();
                                   },
                                   child: Row(
                                     children: [
@@ -216,6 +224,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     width: MediaQuery.of(context).size.width * 0.28,
                     child: ElevatedButton.icon(
                       onPressed: () {
+                        print(_user.token);
                         Navigator.of(context)
                             .push(
                           MaterialPageRoute(
@@ -227,8 +236,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         });
                       },
                       icon: const Icon(Icons.abc, color: Colors.white),
-                      label: const Text(
-                        'Create',
+                      label: Text(
+                        word!.create,
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 14,
@@ -241,11 +250,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     child: ElevatedButton.icon(
                       onPressed: () => '',
                       icon: const Icon(Icons.attach_money, color: Colors.white),
-                      label: const Text(
-                        '款項',
+                      label: Text(
+                        word.payment,
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 14,
+                          fontSize: 12,
                         ),
                       ),
                     ),
@@ -275,8 +284,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         }
                       },
                       icon: const Icon(Icons.settings, color: Colors.white),
-                      label: const Text(
-                        '設定',
+                      label: Text(
+                        word!.setting,
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 14,
@@ -314,7 +323,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           Padding(
                             padding: EdgeInsets.zero,
                             child: UnderlineText(
-                              text: 'Create',
+                              text: word.create,
                               style: TextStyle(
                                 color: AppColor.theme,
                                 fontSize: 19,
@@ -337,7 +346,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   Navigator.of(context)
                                       .push(
                                     MaterialPageRoute(
-                                      builder: (context) => const AllRecordScreen(),
+                                      builder: (context) =>
+                                          const AllRecordScreen(),
                                     ),
                                   )
                                       .then((value) {
@@ -346,7 +356,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 }
                               },
                               child: Text(
-                                '全部記錄',
+                                word.allRecords,
                                 style: TextStyle(
                                   color: AppColor.paragraph,
                                   fontSize: 13,
@@ -376,15 +386,17 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 _controller.dismissInfoPopup();
                               });
                             },
-                            image: Image.asset('assets/images/btn/applying.png'),
-                            text: const Text(
-                              '待刊登',
+                            image:
+                                Image.asset('assets/images/btn/applying.png'),
+                            text: Text(
+                              word.pPost,
                               style: TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
                               ),
                             ),
-                            badgeContent: badgeContent(OrderStatus.dealerPost.fieldName),
+                            badgeContent:
+                                badgeContent(OrderStatus.dealerPost.fieldName),
                           ),
                         ),
                         SizedBox(
@@ -404,14 +416,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               });
                             },
                             image: Image.asset('assets/images/btn/apply.png'),
-                            text: const Text(
-                              '待申請',
+                            text: Text(
+                              word.pApply,
                               style: TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
                               ),
                             ),
-                            badgeContent: badgeContent(OrderStatus.dealerApply.fieldName),
+                            badgeContent:
+                                badgeContent(OrderStatus.dealerApply.fieldName),
                           ),
                         ),
                         SizedBox(
@@ -430,15 +443,17 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 _controller.dismissInfoPopup();
                               });
                             },
-                            image: Image.asset('assets/images/btn/complete.png'),
-                            text: const Text(
-                              '待完成',
+                            image:
+                                Image.asset('assets/images/btn/complete.png'),
+                            text: Text(
+                              word.pComplete,
                               style: TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
                               ),
                             ),
-                            badgeContent: badgeContent(OrderStatus.dealerWaiting.fieldName),
+                            badgeContent: badgeContent(
+                                OrderStatus.dealerWaiting.fieldName),
                           ),
                         ),
                         SizedBox(
@@ -458,14 +473,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               });
                             },
                             image: Image.asset('assets/images/btn/comment.png'),
-                            text: const Text(
-                              '待評價',
+                            text: Text(
+                              word.pRate,
                               style: TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
                               ),
                             ),
-                            badgeContent: badgeContent(OrderStatus.dealerRate.fieldName),
+                            badgeContent:
+                                badgeContent(OrderStatus.dealerRate.fieldName),
                           ),
                         ),
                         SizedBox(
@@ -485,14 +501,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               });
                             },
                             image: Image.asset('assets/images/btn/reply.png'),
-                            text: const Text(
-                              '待回應',
+                            text: Text(
+                              word.pReply,
                               style: TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
                               ),
                             ),
-                            badgeContent: badgeContent(OrderStatus.dealerReply.fieldName),
+                            badgeContent:
+                                badgeContent(OrderStatus.dealerReply.fieldName),
                           ),
                         ),
                       ],
@@ -526,7 +543,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           UnderlineText(
-                            text: 'Accept',
+                            text: word.accept,
                             style: TextStyle(
                               color: AppColor.theme,
                               fontSize: 19,
@@ -539,7 +556,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const AcceptedDealScreen(
+                                  builder: (context) =>
+                                      const AcceptedDealScreen(
                                     tabindex: 0,
                                   ),
                                 ),
@@ -549,7 +567,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               });
                             },
                             child: Text(
-                              '全部記錄',
+                              word.allRecords,
                               style: TextStyle(
                                 color: AppColor.paragraph,
                                 fontSize: 13,
@@ -569,7 +587,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const AcceptedDealScreen(
+                                  builder: (context) =>
+                                      const AcceptedDealScreen(
                                     tabindex: 0,
                                   ),
                                 ),
@@ -578,9 +597,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 _controller.dismissInfoPopup();
                               });
                             },
-                            image: Image.asset('assets/images/btn/applying.png'),
-                            text: const Text(
-                              '申請中',
+                            image:
+                                Image.asset('assets/images/btn/applying.png'),
+                            text: Text(
+                              word.applying,
                               style: TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -595,7 +615,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const AcceptedDealScreen(
+                                  builder: (context) =>
+                                      const AcceptedDealScreen(
                                     tabindex: 1,
                                   ),
                                 ),
@@ -605,8 +626,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               });
                             },
                             image: Image.asset('assets/images/btn/doing.png'),
-                            text: const Text(
-                              '進行中',
+                            text: Text(
+                              word.processing,
                               style: TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -621,7 +642,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const AcceptedDealScreen(
+                                  builder: (context) =>
+                                      const AcceptedDealScreen(
                                     tabindex: 2,
                                   ),
                                 ),
@@ -631,11 +653,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               });
                             },
                             image: Image.asset('assets/images/btn/pay.png'),
-                            text: const Text(
-                              '待收款',
+                            text: Text(
+                              word.waitingPayment,
                               style: TextStyle(
                                 color: Colors.black54,
-                                fontSize: 12,
+                                fontSize: 11,
                               ),
                             ),
                           ),
@@ -647,7 +669,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const AcceptedDealScreen(
+                                  builder: (context) =>
+                                      const AcceptedDealScreen(
                                     tabindex: 3,
                                   ),
                                 ),
@@ -657,8 +680,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               });
                             },
                             image: Image.asset('assets/images/btn/comment.png'),
-                            text: const Text(
-                              '待評價',
+                            text: Text(
+                              word.pRate,
                               style: TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -673,7 +696,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const AcceptedDealScreen(
+                                  builder: (context) =>
+                                      const AcceptedDealScreen(
                                     tabindex: 4,
                                   ),
                                 ),
@@ -683,8 +707,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               });
                             },
                             image: Image.asset('assets/images/btn/reply.png'),
-                            text: const Text(
-                              '待回應',
+                            text: Text(
+                              word.pReply,
                               style: TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,

@@ -1,3 +1,5 @@
+import 'dart:ffi';
+
 import 'package:flutter/widgets.dart';
 
 import '../../../models/translation.dart';
@@ -6,10 +8,10 @@ import '../enums/order_status.dart';
 import '../enums/supported_locale.dart';
 import '../services/api.dart';
 
-import 'partner.dart';
 import 'category.dart';
 import 'order_address.dart';
 import 'paginated_data.dart';
+import 'partner.dart';
 
 /// A dataclass representing table "deals"/deal JSON response.
 @immutable
@@ -24,9 +26,12 @@ class Order {
     required this.categories,
     this.address,
     this.applicantsId,
+    this.finalApplicant,
     this.details,
     this.statusId,
     this.statusName,
+    this.acceptStatusId,
+    this.acceptStatusName,
     this.thumbUrl,
     required this.imageNames,
     required this.imageUrls,
@@ -43,9 +48,12 @@ class Order {
   final List<Category> categories;
   final OrderAddress? address;
   final List<Map<String, num>>? applicantsId;
+  final int? finalApplicant;
   final String? details;
   final int? statusId;
   final String? statusName;
+  final int? acceptStatusId;
+  final String? acceptStatusName;
   final Uri? thumbUrl;
   final List<String>? imageNames;
   final List<Uri?> imageUrls;
@@ -59,7 +67,9 @@ class Order {
       ownerUsername: json['user']['username'],
       title: json['title'],
       price: json['price'],
-      priceHistory: (json['price_history'] as List).map((e) => Map<String, num>.from(e)).toList(),
+      priceHistory: (json['price_history'] as List)
+          .map((e) => Map<String, num>.from(e))
+          .toList(),
       categories: [
         ...[
           for (Map<String, dynamic> category in json['main_categories'])
@@ -76,22 +86,44 @@ class Order {
             )
         ]
       ],
-      address: json['address'] == null ? null : OrderAddress.fromJson(json['address']),
+      address: json['address'] == null
+          ? null
+          : OrderAddress.fromJson(json['address']),
       applicantsId: json['deal_applicants'] == null
           ? null
-          : (json['deal_applicants'] as List).map((e) => Map<String, num>.from(e)).toList(),
-      statusId: json['deal_status_id'],
-      statusName: json['status'] == null ? null : OrderStatus.getName(json['status'], SupportedLocale.zhHk),
+          : (json['deal_applicants'] as List)
+              .map((e) => Map<String, num>.from(e))
+              .toList(),
+      finalApplicant: json['applicant_final_id'],
+      statusId: json['status'] == null ? null : json['status']['id'],
+      statusName: json['status'] == null
+          ? null
+          : OrderStatus.getName(json['status'], SupportedLocale.zhHk),
+      acceptStatusId:
+          json['accept_status'] == null ? null : json['accept_status']['id'],
+      acceptStatusName: json['accept_status'] == null
+          ? null
+          : OrderStatus.getName(json['accept_status'], SupportedLocale.zhHk),
       details: json['details'],
-      thumbUrl: json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
-      imageNames: json['images'] == null ? [] : (json['images'] as List).map((img) => img['name'].toString()).toList(),
-      imageUrls: json['images'] == null ? [] : (json['images'] as List).map((img) => Uri.tryParse(img['url'])).toList(),
+      thumbUrl:
+          json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
+      imageNames: json['images'] == null
+          ? []
+          : (json['images'] as List)
+              .map((img) => img['name'].toString())
+              .toList(),
+      imageUrls: json['images'] == null
+          ? []
+          : (json['images'] as List)
+              .map((img) => Uri.tryParse(img['url']))
+              .toList(),
       createTime: DateTime.parse(json['created_at']),
       updateTime: DateTime.parse(json['updated_at']),
     );
   }
 
-  static Future<PaginatedData<List<Order>>> search({Map<String, String?>? query}) async {
+  static Future<PaginatedData<List<Order>>> search(
+      {Map<String, String?>? query}) async {
     var res = await Api().get(path: '/api/order', queries: query);
 
     return PaginatedData.fromDealResponse(

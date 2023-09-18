@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../utils/toast.dart' as toast;
+import '../../l10n/l10n.dart';
 import '../../models/address.dart';
 import '../../models/order.dart';
 import '../../services/api.dart';
@@ -66,6 +67,7 @@ class _OrderScreenState extends State<OrderScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final word = L10n.of(context);
     return Scaffold(
       appBar: AppBar(
         elevation: 0.0,
@@ -75,7 +77,7 @@ class _OrderScreenState extends State<OrderScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: const Text('建立任務',
+        title: Text(word!.createDeal,
             style: TextStyle(fontSize: 18.0, color: Colors.white)),
       ),
       body: SingleChildScrollView(
@@ -86,7 +88,7 @@ class _OrderScreenState extends State<OrderScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TitledTextFormField(
-                title: const Text('標題'),
+                title: Text(word!.title),
                 field: TextFormField(
                   maxLength: 30,
                   controller: _titleController,
@@ -104,7 +106,7 @@ class _OrderScreenState extends State<OrderScreen> {
                   ),
                   validator: (String? value) {
                     if (value == null || value.trim().length < 5) {
-                      return '最少5個字';
+                      return word.orderTitleAlert;
                     }
                     return null;
                   },
@@ -112,7 +114,7 @@ class _OrderScreenState extends State<OrderScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 6.0),
               ),
               TitledTextFormField(
-                title: const Text('價錢'),
+                title: Text(word.price),
                 field: TextFormField(
                   controller: _priceController,
                   keyboardType: TextInputType.number,
@@ -127,9 +129,9 @@ class _OrderScreenState extends State<OrderScreen> {
                   ),
                   validator: (String? value) {
                     if (value == '') {
-                      return '必填';
+                      return word.required;
                     } else if (!isNumeric(value)) {
-                      return '請輸入數字';
+                      return word.inputNumber;
                     }
                     return null;
                   },
@@ -137,7 +139,7 @@ class _OrderScreenState extends State<OrderScreen> {
                 padding: const EdgeInsets.only(bottom: 6),
               ),
               TitledTextFormField(
-                title: const Text('類別'),
+                title: Text(word.category),
                 field: CategoryFormField(
                   initialValues: widget.order?.categories,
                   capacity: 5,
@@ -147,7 +149,7 @@ class _OrderScreenState extends State<OrderScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 6.0),
               ),
               TitledTextFormField(
-                title: const Text('內容'),
+                title: Text(word.content),
                 field: TextFormField(
                   maxLength: 500,
                   controller: _contentController,
@@ -170,7 +172,7 @@ class _OrderScreenState extends State<OrderScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 6.0),
               ),
               TitledTextFormField(
-                title: const Text('圖片'),
+                title: Text(word.photo),
                 field: PhotoFormField(
                   initialValues: widget.order?.imageUrls != null
                       ? {
@@ -221,7 +223,7 @@ class _OrderScreenState extends State<OrderScreen> {
                       context.loaderOverlay.hide();
                     });
                   },
-                  child: const WhiteText('提交'),
+                  child: WhiteText(word.submit),
                 ),
               )
             ],
