@@ -8,11 +8,11 @@ enum OrderStatus {
   dealerWaiting(14, 'dealer_waiting'),
   dealerRate(15, 'dealer_rate'),
   dealerReply(16, 'dealer_reply'),
-  doerApplying(20, 'dealer_applying'),
-  doerProcessing(21, 'dealer_processing'),
-  doerPaying(22, 'dealer_paying'),
-  doerRating(23, 'dealer_rating'),
-  doerReplying(32, 'dealer_replying');
+  doerApplying(20, 'doer_applying'),
+  doerProcessing(21, 'doer_processing'),
+  doerPaying(22, 'doer_paying'),
+  doerRating(23, 'doer_rating'),
+  doerReplying(32, 'doer_replying');
 
   static OrderStatus fromId(int id) {
     switch (id) {
