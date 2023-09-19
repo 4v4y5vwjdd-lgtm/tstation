@@ -54,6 +54,7 @@ class _OrderScreenState extends State<OrderScreen> {
     _titleController.text = widget.order?.title ?? '';
     _priceController.text = widget.order?.price.toString() ?? '';
     _contentController.text = widget.order?.details ?? '';
+    _selectedAddress = widget.order?.address;
     super.initState();
   }
 
@@ -77,7 +78,7 @@ class _OrderScreenState extends State<OrderScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: Text(word!.createDeal, style: TextStyle(fontSize: 18.0, color: Colors.white)),
+        title: Text(word!.createDeal, style: const TextStyle(fontSize: 18.0, color: Colors.white)),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 18.0),
@@ -87,7 +88,7 @@ class _OrderScreenState extends State<OrderScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TitledTextFormField(
-                title: Text(word!.title),
+                title: Text(word.title),
                 field: TextFormField(
                   maxLength: 30,
                   controller: _titleController,
@@ -189,6 +190,7 @@ class _OrderScreenState extends State<OrderScreen> {
                 height: 5,
               ),
               AddressSelectionButton(
+                context: context,
                 order: _getOrder(),
                 onChanged: (order) {
                   _selectedAddress = order.address;
@@ -200,23 +202,43 @@ class _OrderScreenState extends State<OrderScreen> {
                 child: ElevatedButton(
                   onPressed: () {
                     if (!_formKey.currentState!.validate()) return;
-                    if (widget.order != null) {
-                      return;
+                    if (widget.order == null) {
+                      Api()
+                          .post(
+                        path: '/api/order',
+                        payload: _getOrder().toJson()..removeWhere((k, v) => v == null),
+                      )
+                          .then((res) {
+                        context.loaderOverlay.hide();
+
+                        if (res.success) {
+                          Navigator.of(context).popUntil((route) => route.isFirst);
+                        } else {
+                          toast.warn(res.message);
+                        }
+                      }).onError((error, stackTrace) {
+                        context.loaderOverlay.hide();
+                      });
+                    } else {
+                      var order = _getOrder().toJson()..removeWhere((k, v) => v == null);
+                      order['id'] = widget.order!.id;
+                      Api()
+                          .post(
+                        path: '/api/order/update',
+                        payload: order,
+                      )
+                          .then((res) {
+                        context.loaderOverlay.hide();
+
+                        if (res.success) {
+                          Navigator.of(context).popUntil((route) => route.isFirst);
+                        } else {
+                          toast.warn(res.message);
+                        }
+                      }).onError((error, stackTrace) {
+                        context.loaderOverlay.hide();
+                      });
                     }
-
-                    Api()
-                        .post(path: '/api/order', payload: _getOrder().toJson()..removeWhere((k, v) => v == null))
-                        .then((res) {
-                      context.loaderOverlay.hide();
-
-                      if (res.success) {
-                        Navigator.of(context).popUntil((route) => route.isFirst);
-                      } else {
-                        toast.warn(res.message);
-                      }
-                    }).onError((error, stackTrace) {
-                      context.loaderOverlay.hide();
-                    });
                   },
                   child: WhiteText(word.submit),
                 ),

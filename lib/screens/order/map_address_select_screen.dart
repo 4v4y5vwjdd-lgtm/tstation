@@ -6,6 +6,7 @@ import 'package:logger/logger.dart';
 import '../../../widgets/place_search_box.dart';
 import '../../config/definition.dart';
 import '../../models/address.dart';
+import '../../models/optional.dart';
 import '../../styles/text.dart';
 
 import 'models/new_order.dart';
@@ -38,7 +39,7 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
 
   NewOrder _getOrder() {
     return widget.order.copyWith(
-      address: _selectedAddress,
+      address: Optional(_selectedAddress),
     );
   }
 
@@ -70,8 +71,7 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
       body: Stack(
         children: [
           SingleChildScrollView(
-            padding:
-                const EdgeInsets.symmetric(vertical: 6.0, horizontal: 18.0),
+            padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 18.0),
             child: Form(
               key: _formKey,
               child: Column(
@@ -89,8 +89,7 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
                           maxListHeight: 150.0,
                           backgroundColor: Colors.white.withAlpha(224),
                           onSelected: (address) {
-                            _mapKey.currentState?.moveCamera(false,
-                                address.latitude, address.longitude, 16.0);
+                            _mapKey.currentState?.moveCamera(false, address.latitude, address.longitude, 16.0);
                             _selectedAddress = address;
                             _locationController.text = address.name;
                           }),
@@ -133,8 +132,7 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
             child: Align(
               alignment: Alignment.bottomCenter,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 0.0, horizontal: 18.0),
+                padding: const EdgeInsets.symmetric(vertical: 0.0, horizontal: 18.0),
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: _onScreenClose,
