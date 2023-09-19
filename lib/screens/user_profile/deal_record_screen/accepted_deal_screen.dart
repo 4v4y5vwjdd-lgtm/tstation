@@ -433,7 +433,23 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen>
                                                                   AppColor
                                                                       .secondary,
                                                             ),
-                                                            onPressed: () {},
+                                                            onPressed:
+                                                                () async {
+                                                              await Order.cancelApplication(
+                                                                  id: _deals[OrderStatus
+                                                                              .doerApplying]![
+                                                                          index]
+                                                                      .id);
+                                                              Navigator.of(
+                                                                      context)
+                                                                  .pop();
+                                                              Navigator.of(
+                                                                      context)
+                                                                  .pop();
+                                                              Navigator.of(
+                                                                      context)
+                                                                  .pop();
+                                                            },
                                                             child: Text(
                                                               '是',
                                                               style: TextStyle(

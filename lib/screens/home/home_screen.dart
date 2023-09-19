@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:ribbon_widget/ribbon_widget.dart';
@@ -10,6 +11,7 @@ import '../../l10n/l10n.dart';
 import '../../models/order.dart';
 import '../../models/paginated_data.dart';
 import '../../models/user.dart';
+import '../../services/location.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../widgets/icon_text_button.dart';
@@ -19,6 +21,16 @@ import '../order/view_order_screen.dart';
 import 'widgets/deal_item.dart';
 
 GetIt _getIt = GetIt.instance;
+
+Future<double?> getLat() async {
+  final position = await getCurrentPosition();
+  return position?.latitude;
+}
+
+Future<double?> getLng() async {
+  final position = await getCurrentPosition();
+  return position?.longitude;
+}
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -34,13 +46,14 @@ class _HomeScreenState extends State<HomeScreen> {
   int _page = 0;
   List<Order> _orders = [];
   PaginatedData<List<Order>>? _response;
+  late double? mylat;
+  late double? mylng;
 
   Future<PaginatedData<List<Order>>?> _searchNextPage() async {
     _page++;
     PaginatedData<List<Order>>? response;
 
     try {
-      context.loaderOverlay.show();
       response = await Order.search(query: {
         'limit': '30',
         'page': _page.toString(),
@@ -48,20 +61,53 @@ class _HomeScreenState extends State<HomeScreen> {
       });
     } catch (e) {
       toast.warn('沒有結果');
-    } finally {
-      if (mounted) context.loaderOverlay.hide();
     }
     return response;
+  }
+
+  Future<double> calculateDistance(
+      double lat1, double lon1, double lat2, double lon2) async {
+    double distanceInMeters =
+        await Geolocator.distanceBetween(lat1, lon1, lat2, lon2);
+    double distanceInKm =
+        double.parse((distanceInMeters / 1000).toStringAsFixed(3));
+    return distanceInKm;
+  }
+
+  bool isUserIdInApplicants(List<Map<String, num>>? applicantsId, int? userId) {
+    if (applicantsId == null) {
+      return false;
+    }
+
+    for (var applicantId in applicantsId) {
+      if (applicantId.containsValue(userId)) {
+        return true;
+      }
+    }
+
+    return false;
   }
 
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      context.loaderOverlay.show();
+      try {
+        mylat = await getLat();
+        mylng = await getLng();
+      } catch (_) {
+        if (context.mounted) {
+          context.loaderOverlay.hide();
+        }
+      }
       _searchNextPage().then((response) => setState(() {
             _response = response;
 
             if (_response != null) _orders = response!.data;
           }));
+      if (context.mounted) {
+        context.loaderOverlay.hide();
+      }
     });
 
     // Controller for fetching on scroll
@@ -83,6 +129,7 @@ class _HomeScreenState extends State<HomeScreen> {
         });
       }
     });
+
     super.initState();
   }
 
@@ -139,7 +186,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             children: [
                               IconTextButton(
                                   onPress: () {
-                                    print(Localizations.localeOf(context));
+                                    print(locale);
                                   },
                                   image: Image.asset(
                                     'assets/images/btn/nearmap.png',
@@ -350,6 +397,133 @@ class _HomeScreenState extends State<HomeScreen> {
                                                   color: Colors.white),
                                             )
                                       : null,
+                                  floatingButtonAction: !isOwner
+                                      ? isUserInApp
+                                          ? null
+                                          : () async {
+                                              if (_orders[index]
+                                                      .address
+                                                      ?.latitude !=
+                                                  null) {
+                                                double distance =
+                                                    await calculateDistance(
+                                                        mylat!,
+                                                        mylng!,
+                                                        _orders[index]
+                                                            .address!
+                                                            .latitude!,
+                                                        _orders[index]
+                                                            .address!
+                                                            .longitude!);
+                                                double remainingDis =
+                                                    double.parse((distance -
+                                                            0.8)
+                                                        .toStringAsFixed(3));
+                                                distance > 0.08
+                                                    ? showDialog(
+                                                        context: context,
+                                                        builder: (BuildContext
+                                                            context) {
+                                                          return AlertDialog(
+                                                            title: Container(
+                                                              child: Text(
+                                                                word!
+                                                                    .apply800Alert,
+                                                                textAlign:
+                                                                    TextAlign
+                                                                        .center,
+                                                                style:
+                                                                    TextStyle(
+                                                                  color: AppColor
+                                                                      .primary,
+                                                                ),
+                                                              ),
+                                                              decoration:
+                                                                  BoxDecoration(
+                                                                border: Border(
+                                                                  bottom:
+                                                                      BorderSide(
+                                                                    color: Colors
+                                                                        .yellow,
+                                                                    width: 2.0,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ),
+                                                            content: Text(
+                                                              '${remainingDis} Km ${word.enter800Area}',
+                                                              textAlign:
+                                                                  TextAlign
+                                                                      .center,
+                                                            ),
+                                                            actions: [
+                                                              Center(
+                                                                child:
+                                                                    Container(
+                                                                  decoration:
+                                                                      BoxDecoration(
+                                                                    color: AppColor
+                                                                        .primary,
+                                                                    borderRadius:
+                                                                        BorderRadius.circular(
+                                                                            10.0),
+                                                                  ),
+                                                                  child:
+                                                                      TextButton(
+                                                                    child: Text(
+                                                                      word.close,
+                                                                      textAlign:
+                                                                          TextAlign
+                                                                              .center,
+                                                                      style: TextStyle(
+                                                                          color:
+                                                                              Colors.white),
+                                                                    ),
+                                                                    onPressed:
+                                                                        () {
+                                                                      Navigator.of(
+                                                                              context)
+                                                                          .pop();
+                                                                    },
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          );
+                                                        },
+                                                      )
+                                                    : await Order.applyDeal(
+                                                            id: _orders[index]
+                                                                .id)
+                                                        .then((value) {
+                                                        Navigator.of(context)
+                                                            .pushAndRemoveUntil(
+                                                          MaterialPageRoute(
+                                                            builder: (context) =>
+                                                                DealAppLayout(
+                                                                    index: 0),
+                                                          ),
+                                                          (route) => false,
+                                                        );
+                                                      });
+                                                ;
+                                              } else {
+                                                await Order.applyDeal(
+                                                        id: _orders[index].id)
+                                                    .then((value) {
+                                                  Navigator.of(context)
+                                                      .pushAndRemoveUntil(
+                                                    MaterialPageRoute(
+                                                      builder: (context) =>
+                                                          DealAppLayout(
+                                                              index: 0),
+                                                    ),
+                                                    (route) => false,
+                                                  );
+                                                });
+                                              }
+                                            }
+                                      : null,
                                 ),
                               ),
                             );
@@ -378,20 +552,126 @@ class _HomeScreenState extends State<HomeScreen> {
                                           )
                                     : null,
                                 floatingButtonAction: !isOwner
-                                    ? () async {
-                                        await Order.applyDeal(
-                                                id: _orders[index].id)
-                                            .then((value) {
-                                          Navigator.of(context)
-                                              .pushAndRemoveUntil(
-                                            MaterialPageRoute(
-                                              builder: (context) =>
-                                                  DealAppLayout(index: 0),
-                                            ),
-                                            (route) => false,
-                                          );
-                                        });
-                                      }
+                                    ? isUserInApp
+                                        ? null
+                                        : () async {
+                                            if (_orders[index]
+                                                    .address
+                                                    ?.latitude !=
+                                                null) {
+                                              double distance =
+                                                  await calculateDistance(
+                                                      mylat!,
+                                                      mylng!,
+                                                      _orders[index]
+                                                          .address!
+                                                          .latitude!,
+                                                      _orders[index]
+                                                          .address!
+                                                          .longitude!);
+                                              double remainingDis =
+                                                  double.parse((distance - 0.8)
+                                                      .toStringAsFixed(3));
+                                              distance > 0.08
+                                                  ? showDialog(
+                                                      context: context,
+                                                      builder: (BuildContext
+                                                          context) {
+                                                        return AlertDialog(
+                                                          title: Container(
+                                                            child: Text(
+                                                              word!
+                                                                  .apply800Alert,
+                                                              textAlign:
+                                                                  TextAlign
+                                                                      .center,
+                                                              style: TextStyle(
+                                                                color: AppColor
+                                                                    .primary,
+                                                              ),
+                                                            ),
+                                                            decoration:
+                                                                BoxDecoration(
+                                                              border: Border(
+                                                                bottom:
+                                                                    BorderSide(
+                                                                  color: Colors
+                                                                      .yellow,
+                                                                  width: 2.0,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                          content: Text(
+                                                            '${remainingDis} Km ${word.enter800Area}',
+                                                            textAlign: TextAlign
+                                                                .center,
+                                                          ),
+                                                          actions: [
+                                                            Center(
+                                                              child: Container(
+                                                                decoration:
+                                                                    BoxDecoration(
+                                                                  color: AppColor
+                                                                      .primary,
+                                                                  borderRadius:
+                                                                      BorderRadius
+                                                                          .circular(
+                                                                              10.0),
+                                                                ),
+                                                                child:
+                                                                    TextButton(
+                                                                  child: Text(
+                                                                    word.close,
+                                                                    textAlign:
+                                                                        TextAlign
+                                                                            .center,
+                                                                    style: TextStyle(
+                                                                        color: Colors
+                                                                            .white),
+                                                                  ),
+                                                                  onPressed:
+                                                                      () {
+                                                                    Navigator.of(
+                                                                            context)
+                                                                        .pop();
+                                                                  },
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        );
+                                                      },
+                                                    )
+                                                  : await Order.applyDeal(
+                                                          id: _orders[index].id)
+                                                      .then((value) {
+                                                      Navigator.of(context)
+                                                          .pushAndRemoveUntil(
+                                                        MaterialPageRoute(
+                                                          builder: (context) =>
+                                                              DealAppLayout(
+                                                                  index: 0),
+                                                        ),
+                                                        (route) => false,
+                                                      );
+                                                    });
+                                              ;
+                                            } else {
+                                              await Order.applyDeal(
+                                                      id: _orders[index].id)
+                                                  .then((value) {
+                                                Navigator.of(context)
+                                                    .pushAndRemoveUntil(
+                                                  MaterialPageRoute(
+                                                    builder: (context) =>
+                                                        DealAppLayout(index: 0),
+                                                  ),
+                                                  (route) => false,
+                                                );
+                                              });
+                                            }
+                                          }
                                     : null,
                               ),
                             ),

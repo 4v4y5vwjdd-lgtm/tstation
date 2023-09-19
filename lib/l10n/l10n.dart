@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
@@ -61,8 +60,7 @@ import 'l10n_zh.dart';
 /// be consistent with the languages listed in the L10n.supportedLocales
 /// property.
 abstract class L10n {
-  L10n(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  L10n(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -82,8 +80,7 @@ abstract class L10n {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
     delegate,
     GlobalMaterialLocalizations.delegate,
     GlobalCupertinoLocalizations.delegate,
@@ -109,11 +106,11 @@ abstract class L10n {
   /// **'Price'**
   String get price;
 
-  /// No description provided for @taskfee.
+  /// No description provided for @taskFee.
   ///
   /// In en, this message translates to:
   /// **'Task Fee'**
-  String get taskfee;
+  String get taskFee;
 
   /// No description provided for @blueCircle.
   ///
@@ -139,17 +136,17 @@ abstract class L10n {
   /// **'~'**
   String get around;
 
-  /// No description provided for @anylocation.
+  /// No description provided for @anyLocation.
   ///
   /// In en, this message translates to:
   /// **'Any Location'**
-  String get anylocation;
+  String get anyLocation;
 
-  /// No description provided for @notprovided.
+  /// No description provided for @notProvided.
   ///
   /// In en, this message translates to:
   /// **'Not Provided'**
-  String get notprovided;
+  String get notProvided;
 
   /// No description provided for @apply.
   ///
@@ -157,11 +154,11 @@ abstract class L10n {
   /// **'Apply'**
   String get apply;
 
-  /// No description provided for @faildisplay.
+  /// No description provided for @failDisplay.
   ///
   /// In en, this message translates to:
   /// **'Failed to display'**
-  String get faildisplay;
+  String get failDisplay;
 
   /// No description provided for @setting.
   ///
@@ -181,11 +178,11 @@ abstract class L10n {
   /// **'Create'**
   String get create;
 
-  /// No description provided for @allrecords.
+  /// No description provided for @allRecords.
   ///
   /// In en, this message translates to:
   /// **'All records'**
-  String get allrecords;
+  String get allRecords;
 
   /// No description provided for @accept.
   ///
@@ -211,17 +208,17 @@ abstract class L10n {
   /// **'Category'**
   String get category;
 
-  /// No description provided for @specifyrange.
+  /// No description provided for @specifyRange.
   ///
   /// In en, this message translates to:
   /// **'Specify range'**
-  String get specifyrange;
+  String get specifyRange;
 
-  /// No description provided for @searchlocation.
+  /// No description provided for @searchLocation.
   ///
   /// In en, this message translates to:
   /// **'Search location'**
-  String get searchlocation;
+  String get searchLocation;
 
   /// No description provided for @region.
   ///
@@ -312,6 +309,258 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Submit'**
   String get submit;
+
+  /// No description provided for @pReply.
+  ///
+  /// In en, this message translates to:
+  /// **'To be replied'**
+  String get pReply;
+
+  /// No description provided for @pComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'To be completed'**
+  String get pComplete;
+
+  /// No description provided for @pRate.
+  ///
+  /// In en, this message translates to:
+  /// **'To be rated'**
+  String get pRate;
+
+  /// No description provided for @pApply.
+  ///
+  /// In en, this message translates to:
+  /// **'To be applied'**
+  String get pApply;
+
+  /// No description provided for @pPost.
+  ///
+  /// In en, this message translates to:
+  /// **'To be posted'**
+  String get pPost;
+
+  /// No description provided for @applying.
+  ///
+  /// In en, this message translates to:
+  /// **'Applying'**
+  String get applying;
+
+  /// No description provided for @processing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get processing;
+
+  /// No description provided for @waitingPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting Payment'**
+  String get waitingPayment;
+
+  /// No description provided for @orderTitleAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 5 characters'**
+  String get orderTitleAlert;
+
+  /// No description provided for @createDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Deal'**
+  String get createDeal;
+
+  /// No description provided for @required.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get required;
+
+  /// No description provided for @mapRange800.
+  ///
+  /// In en, this message translates to:
+  /// **'Users must be within 800 meters of the location you choose to apply'**
+  String get mapRange800;
+
+  /// No description provided for @addressNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Address not found'**
+  String get addressNotFound;
+
+  /// No description provided for @inputNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Please input integer'**
+  String get inputNumber;
+
+  /// No description provided for @age.
+  ///
+  /// In en, this message translates to:
+  /// **'years old'**
+  String get age;
+
+  /// No description provided for @accSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Account settings'**
+  String get accSettings;
+
+  /// No description provided for @failObtain.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to obtain'**
+  String get failObtain;
+
+  /// No description provided for @permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get permission;
+
+  /// No description provided for @username15Char.
+  ///
+  /// In en, this message translates to:
+  /// **'Username cannot exceed 15 characters'**
+  String get username15Char;
+
+  /// No description provided for @username.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get username;
+
+  /// No description provided for @birth.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday'**
+  String get birth;
+
+  /// No description provided for @mr.
+  ///
+  /// In en, this message translates to:
+  /// **'Mr'**
+  String get mr;
+
+  /// No description provided for @miss.
+  ///
+  /// In en, this message translates to:
+  /// **'Miss'**
+  String get miss;
+
+  /// No description provided for @lastname.
+  ///
+  /// In en, this message translates to:
+  /// **'Lastname'**
+  String get lastname;
+
+  /// No description provided for @firstname.
+  ///
+  /// In en, this message translates to:
+  /// **'Firstname'**
+  String get firstname;
+
+  /// No description provided for @validEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email address'**
+  String get validEmail;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @des.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get des;
+
+  /// No description provided for @des800Char.
+  ///
+  /// In en, this message translates to:
+  /// **'Description should not exceed 800 characters'**
+  String get des800Char;
+
+  /// No description provided for @userProfUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'User profile has been updated'**
+  String get userProfUpdated;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get save;
+
+  /// No description provided for @changePhoneNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Phone No.'**
+  String get changePhoneNo;
+
+  /// No description provided for @changePw.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Password'**
+  String get changePw;
+
+  /// No description provided for @apply800Alert.
+  ///
+  /// In en, this message translates to:
+  /// **'This task must be within the scope before you can apply'**
+  String get apply800Alert;
+
+  /// No description provided for @enter800Area.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the area'**
+  String get enter800Area;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout'**
+  String get logout;
+
+  /// No description provided for @en.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get en;
+
+  /// No description provided for @zhCH.
+  ///
+  /// In en, this message translates to:
+  /// **'Simpified chinese'**
+  String get zhCH;
+
+  /// No description provided for @zhHk.
+  ///
+  /// In en, this message translates to:
+  /// **'Tranditional Chinese'**
+  String get zhHk;
+
+  /// No description provided for @applied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied'**
+  String get applied;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
@@ -323,37 +572,34 @@ class _L10nDelegate extends LocalizationsDelegate<L10n> {
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'zh'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_L10nDelegate old) => false;
 }
 
 L10n lookupL10n(Locale locale) {
+
   // Lookup logic when language+country codes are specified.
   switch (locale.languageCode) {
-    case 'zh':
-      {
-        switch (locale.countryCode) {
-          case 'HK':
-            return L10nZhHk();
-        }
-        break;
-      }
+    case 'zh': {
+  switch (locale.countryCode) {
+    case 'HK': return L10nZhHk();
+   }
+  break;
+   }
   }
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'en':
-      return L10nEn();
-    case 'zh':
-      return L10nZh();
+    case 'en': return L10nEn();
+    case 'zh': return L10nZh();
   }
 
   throw FlutterError(
-      'L10n.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'L10n.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.'
+  );
 }

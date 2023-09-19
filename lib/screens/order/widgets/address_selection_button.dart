@@ -6,6 +6,7 @@ import 'package:logger/logger.dart';
 import '../../../../services/google_map_api.dart';
 import '../../../../widgets/preset_address/preset_province_dropdown.dart';
 import '../../../config/definition.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/address.dart';
 import '../../../models/optional.dart';
 import '../../../utils/toast.dart' as toast;
@@ -50,12 +51,13 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
 
   @override
   Widget build(BuildContext context) {
+    final word = L10n.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(top: 8.0),
-          child: Text('選擇任務地區或搜尋地點'),
+          child: Text(word!.chooseLocation),
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -65,19 +67,20 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(
+                        BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
                     setState(() {
                       _selectedAddress = null;
-                      _locationController.text = '任何地方';
+                      _locationController.text = word!.anyLocation;
                       widget.onChanged?.call(_getOrder());
 
                       _showCityDropDown = false;
                     });
                   },
-                  child: const Text(
-                    '任何地方',
+                  child: Text(
+                    word!.anyLocation,
                     style: TextStyle(fontSize: 14.0),
                   ),
                 ),
@@ -88,7 +91,8 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(
+                        BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
                     setState(() {
@@ -96,8 +100,8 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                       _showCityDropDown = true;
                     });
                   },
-                  child: const Text(
-                    '分區',
+                  child: Text(
+                    word.region,
                     style: TextStyle(fontSize: 14.0),
                   ),
                 ),
@@ -108,7 +112,8 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton.icon(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(
+                        BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
                     setState(() {
@@ -137,8 +142,8 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                     Icons.search,
                     size: 18,
                   ),
-                  label: const Text(
-                    '地圖搜尋',
+                  label: Text(
+                    word.mapSearch,
                     style: TextStyle(fontSize: 14.0),
                   ),
                 ),
@@ -175,7 +180,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
               onChanged: (address) {
                 textSearch(address.first.name).then((addresses) {
                   if (addresses.isEmpty) {
-                    toast.warn('Address not found.');
+                    toast.warn(word.addressNotFound);
                     return;
                   }
 
@@ -190,25 +195,25 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                     widget.onChanged?.call(_getOrder());
                   });
                 }).onError((error, stackTrace) {
-                  toast.warn('Address not found.');
+                  toast.warn(word.addressNotFound);
                 });
               },
             ),
           ),
         TitledTextFormField(
-          title: const Text('已選地點'),
+          title: Text(word.selectedLocation),
           field: TextFormField(
             style: const TextStyle(
               color: AppColor.primary,
               fontSize: 14,
             ),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               isDense: true,
               border: InputBorder.none,
               errorBorder: UnderlineInputBorder(
                 borderSide: BorderSide(color: Colors.red),
               ),
-              hintText: '尚未選擇任務地址',
+              hintText: word.locNotYetSelected,
               hintStyle: TextStyle(
                 color: Colors.grey,
                 fontSize: 14,
@@ -217,7 +222,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
             readOnly: true,
             enabled: true,
             controller: _locationController,
-            validator: (value) => value == '' ? '必選' : null,
+            validator: (value) => value == '' ? word.required : null,
           ),
           spacing: 0.0,
           padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -226,18 +231,19 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
           Padding(
             padding: const EdgeInsets.only(bottom: 8.0),
             child: ToggleFormField(
-              title: const Text.rich(
+              title: Text.rich(
                 TextSpan(children: [
-                  TextSpan(text: '指定範圍'),
+                  TextSpan(text: word.specifyRange),
                   TextSpan(
-                    text: '\n用戶要在你選的地點800米範圍內才可申請',
+                    text: '\n' + word.mapRange800,
                     style: TextStyle(color: AppColor.hint, fontSize: 11),
                   ),
                 ]),
               ),
               initialValue: (_selectedAddress as MapAddress).radius != 0,
               onChanged: (value) {
-                _selectedAddress = (_selectedAddress as MapAddress).copyWith(radius: value! ? 800 : 0);
+                _selectedAddress = (_selectedAddress as MapAddress)
+                    .copyWith(radius: value! ? 800 : 0);
                 widget.onChanged?.call(_getOrder());
               },
             ),
