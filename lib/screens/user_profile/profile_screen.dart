@@ -30,7 +30,7 @@ class UserProfileScreen extends StatefulWidget {
 }
 
 class _UserProfileScreenState extends State<UserProfileScreen> {
-  late final InfoPopupController _controller;
+  late final InfoPopupController? _controller;
 
   final User _user = _getIt.get<User>();
   Map<String, dynamic> _counts = {};
@@ -60,6 +60,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         await _user.fetchUserData();
         _counts = await Order.getStatusCount(id: _user.id!);
       }
+      if (_user.description == null) {
+        _controller = null;
+      }
       if (mounted) {
         setState(() {});
       }
@@ -74,7 +77,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     return GestureDetector(
       onTap: () {
         if (_user.description != null) {
-          _controller.dismissInfoPopup();
+          _controller?.dismissInfoPopup();
         }
       },
       child: Container(
@@ -142,9 +145,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   height: 1,
                                 ),
                                 Text(
-                                  DateFormat('yyyy-MM-dd')
-                                      .format(DateTime.parse(_user.dob))
-                                      .toString(),
+                                  DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.dob)).toString(),
                                 ),
                               ],
                             ),
@@ -169,11 +170,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   -MediaQuery.of(context).size.width * 0.165,
                                   3,
                                 ),
-                                dismissTriggerBehavior:
-                                    PopupDismissTriggerBehavior.manuel,
+                                dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
                                 customContent: Container(
-                                  width:
-                                      MediaQuery.of(context).size.width * 0.9,
+                                  width: MediaQuery.of(context).size.width * 0.9,
                                   decoration: BoxDecoration(
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(8),
@@ -189,9 +188,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 ),
                                 child: GestureDetector(
                                   onTap: () {
-                                    _controller.isShowing
-                                        ? _controller.dismissInfoPopup()
-                                        : _controller.show();
+                                    _controller!.isShowing ? _controller?.dismissInfoPopup() : _controller?.show();
                                   },
                                   child: Row(
                                     children: [
@@ -232,12 +229,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           ),
                         )
                             .then((value) {
-                          _controller.dismissInfoPopup();
+                          _controller?.dismissInfoPopup();
                         });
                       },
                       icon: const Icon(Icons.abc, color: Colors.white),
                       label: Text(
-                        word!.create,
+                        word.create,
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 14,
@@ -279,13 +276,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             ),
                           )
                               .then((value) {
-                            _controller.dismissInfoPopup();
+                            _controller?.dismissInfoPopup();
                           });
                         }
                       },
                       icon: const Icon(Icons.settings, color: Colors.white),
                       label: Text(
-                        word!.setting,
+                        word.setting,
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 14,
@@ -346,12 +343,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   Navigator.of(context)
                                       .push(
                                     MaterialPageRoute(
-                                      builder: (context) =>
-                                          const AllRecordScreen(),
+                                      builder: (context) => const AllRecordScreen(),
                                     ),
                                   )
                                       .then((value) {
-                                    _controller.dismissInfoPopup();
+                                    _controller?.dismissInfoPopup();
                                   });
                                 }
                               },
@@ -361,6 +357,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   color: AppColor.paragraph,
                                   fontSize: 13,
                                 ),
+                                textAlign: TextAlign.end,
                               ),
                             ),
                           )
@@ -383,11 +380,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 ),
                               )
                                   .then((value) {
-                                _controller.dismissInfoPopup();
+                                _controller?.dismissInfoPopup();
                               });
                             },
-                            image:
-                                Image.asset('assets/images/btn/applying.png'),
+                            image: Image.asset('assets/images/btn/applying.png'),
                             text: Text(
                               word.pPost,
                               style: TextStyle(
@@ -395,8 +391,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 fontSize: 12,
                               ),
                             ),
-                            badgeContent:
-                                badgeContent(OrderStatus.dealerPost.fieldName),
+                            badgeContent: badgeContent(OrderStatus.dealerPost.fieldName),
                           ),
                         ),
                         SizedBox(
@@ -412,7 +407,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 ),
                               )
                                   .then((value) {
-                                _controller.dismissInfoPopup();
+                                _controller?.dismissInfoPopup();
                               });
                             },
                             image: Image.asset('assets/images/btn/apply.png'),
@@ -423,8 +418,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 fontSize: 12,
                               ),
                             ),
-                            badgeContent:
-                                badgeContent(OrderStatus.dealerApply.fieldName),
+                            badgeContent: badgeContent(OrderStatus.dealerApply.fieldName),
                           ),
                         ),
                         SizedBox(
@@ -440,11 +434,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 ),
                               )
                                   .then((value) {
-                                _controller.dismissInfoPopup();
+                                _controller?.dismissInfoPopup();
                               });
                             },
-                            image:
-                                Image.asset('assets/images/btn/complete.png'),
+                            image: Image.asset('assets/images/btn/complete.png'),
                             text: Text(
                               word.pComplete,
                               style: TextStyle(
@@ -452,8 +445,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 fontSize: 12,
                               ),
                             ),
-                            badgeContent: badgeContent(
-                                OrderStatus.dealerWaiting.fieldName),
+                            badgeContent: badgeContent(OrderStatus.dealerWaiting.fieldName),
                           ),
                         ),
                         SizedBox(
@@ -469,7 +461,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 ),
                               )
                                   .then((value) {
-                                _controller.dismissInfoPopup();
+                                _controller?.dismissInfoPopup();
                               });
                             },
                             image: Image.asset('assets/images/btn/comment.png'),
@@ -480,8 +472,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 fontSize: 12,
                               ),
                             ),
-                            badgeContent:
-                                badgeContent(OrderStatus.dealerRate.fieldName),
+                            badgeContent: badgeContent(OrderStatus.dealerRate.fieldName),
                           ),
                         ),
                         SizedBox(
@@ -497,7 +488,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 ),
                               )
                                   .then((value) {
-                                _controller.dismissInfoPopup();
+                                _controller?.dismissInfoPopup();
                               });
                             },
                             image: Image.asset('assets/images/btn/reply.png'),
@@ -508,8 +499,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 fontSize: 12,
                               ),
                             ),
-                            badgeContent:
-                                badgeContent(OrderStatus.dealerReply.fieldName),
+                            badgeContent: badgeContent(OrderStatus.dealerReply.fieldName),
                           ),
                         ),
                       ],
@@ -556,14 +546,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) =>
-                                      const AcceptedDealScreen(
+                                  builder: (context) => const AcceptedDealScreen(
                                     tabindex: 0,
                                   ),
                                 ),
                               )
                                   .then((value) {
-                                _controller.dismissInfoPopup();
+                                _controller?.dismissInfoPopup();
                               });
                             },
                             child: Text(
@@ -572,6 +561,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 color: AppColor.paragraph,
                                 fontSize: 13,
                               ),
+                              textAlign: TextAlign.end,
                             ),
                           )
                         ],
@@ -587,18 +577,16 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) =>
-                                      const AcceptedDealScreen(
+                                  builder: (context) => const AcceptedDealScreen(
                                     tabindex: 0,
                                   ),
                                 ),
                               )
                                   .then((value) {
-                                _controller.dismissInfoPopup();
+                                _controller?.dismissInfoPopup();
                               });
                             },
-                            image:
-                                Image.asset('assets/images/btn/applying.png'),
+                            image: Image.asset('assets/images/btn/applying.png'),
                             text: Text(
                               word.applying,
                               style: TextStyle(
@@ -615,14 +603,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) =>
-                                      const AcceptedDealScreen(
+                                  builder: (context) => const AcceptedDealScreen(
                                     tabindex: 1,
                                   ),
                                 ),
                               )
                                   .then((value) {
-                                _controller.dismissInfoPopup();
+                                _controller?.dismissInfoPopup();
                               });
                             },
                             image: Image.asset('assets/images/btn/doing.png'),
@@ -642,14 +629,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) =>
-                                      const AcceptedDealScreen(
+                                  builder: (context) => const AcceptedDealScreen(
                                     tabindex: 2,
                                   ),
                                 ),
                               )
                                   .then((value) {
-                                _controller.dismissInfoPopup();
+                                _controller?.dismissInfoPopup();
                               });
                             },
                             image: Image.asset('assets/images/btn/pay.png'),
@@ -669,14 +655,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) =>
-                                      const AcceptedDealScreen(
+                                  builder: (context) => const AcceptedDealScreen(
                                     tabindex: 3,
                                   ),
                                 ),
                               )
                                   .then((value) {
-                                _controller.dismissInfoPopup();
+                                _controller?.dismissInfoPopup();
                               });
                             },
                             image: Image.asset('assets/images/btn/comment.png'),
@@ -696,14 +681,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) =>
-                                      const AcceptedDealScreen(
+                                  builder: (context) => const AcceptedDealScreen(
                                     tabindex: 4,
                                   ),
                                 ),
                               )
                                   .then((value) {
-                                _controller.dismissInfoPopup();
+                                _controller?.dismissInfoPopup();
                               });
                             },
                             image: Image.asset('assets/images/btn/reply.png'),

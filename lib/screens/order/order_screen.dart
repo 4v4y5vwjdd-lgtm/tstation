@@ -21,11 +21,9 @@ import 'widgets/form_fields/photo_form_field.dart';
 import 'widgets/titled_form_field.dart';
 
 class OrderScreen extends StatefulWidget {
+  const OrderScreen({super.key, this.order});
+
   final Order? order;
-  const OrderScreen({
-    super.key,
-    this.order,
-  });
 
   @override
   State<OrderScreen> createState() => _OrderScreenState();
@@ -79,8 +77,7 @@ class _OrderScreenState extends State<OrderScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: Text(word!.createDeal,
-            style: TextStyle(fontSize: 18.0, color: Colors.white)),
+        title: Text(word!.createDeal, style: TextStyle(fontSize: 18.0, color: Colors.white)),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 18.0),
@@ -94,7 +91,10 @@ class _OrderScreenState extends State<OrderScreen> {
                 field: TextFormField(
                   maxLength: 30,
                   controller: _titleController,
-                  onChanged: (_) => setState(() {}),
+                  textInputAction: TextInputAction.done,
+                  onChanged: (_) => setState(() {
+                    // to update the counterText
+                  }),
                   decoration: OlDealInputDecoration(
                     counterText: '${_titleController.text.length} / 30',
                     isDense: true,
@@ -117,6 +117,7 @@ class _OrderScreenState extends State<OrderScreen> {
                 field: TextFormField(
                   controller: _priceController,
                   keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.done,
                   decoration: const OlDealInputDecoration(
                     label: Text('港幣 HKD'),
                     isDense: true,
@@ -151,7 +152,10 @@ class _OrderScreenState extends State<OrderScreen> {
                 field: TextFormField(
                   maxLength: 500,
                   controller: _contentController,
-                  onChanged: (_) => setState(() {}),
+                  textInputAction: TextInputAction.done,
+                  onChanged: (_) => setState(() {
+                    // to update the counterText
+                  }),
                   maxLines: null,
                   keyboardType: TextInputType.multiline,
                   decoration: OlDealInputDecoration(
@@ -201,16 +205,12 @@ class _OrderScreenState extends State<OrderScreen> {
                     }
 
                     Api()
-                        .post(
-                            path: '/api/order',
-                            payload: _getOrder().toJson()
-                              ..removeWhere((k, v) => v == null))
+                        .post(path: '/api/order', payload: _getOrder().toJson()..removeWhere((k, v) => v == null))
                         .then((res) {
                       context.loaderOverlay.hide();
 
                       if (res.success) {
-                        Navigator.of(context)
-                            .popUntil((route) => route.isFirst);
+                        Navigator.of(context).popUntil((route) => route.isFirst);
                       } else {
                         toast.warn(res.message);
                       }

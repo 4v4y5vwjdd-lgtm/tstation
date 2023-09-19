@@ -67,8 +67,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(
-                        BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
                     setState(() {
@@ -91,8 +90,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(
-                        BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
                     setState(() {
@@ -112,8 +110,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton.icon(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(
-                        BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
                     setState(() {
@@ -149,24 +146,6 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 ),
               ),
             ),
-            // Expanded(
-            //   child: Padding(
-            //     padding: const EdgeInsets.all(2.0),
-            //     child: OutlinedButton.icon(
-            //       style: const ButtonStyle(
-            //         side: MaterialStatePropertyAll(
-            //             BorderSide(color: AppColor.primary)),
-            //       ),
-            //       onPressed: () => _mapKey.currentState
-            //           ?.moveCurrentPosition(updateLocation: true),
-            //       icon: const Icon(Icons.location_on),
-            //       label: const Text(
-            //         '現在位置',
-            //         style: TextStyle(fontSize: 12.0),
-            //       ),
-            //     ),
-            //   ),
-            // ),
           ],
         ),
         if (_showCityDropDown)
@@ -242,8 +221,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
               ),
               initialValue: (_selectedAddress as MapAddress).radius != 0,
               onChanged: (value) {
-                _selectedAddress = (_selectedAddress as MapAddress)
-                    .copyWith(radius: value! ? 800 : 0);
+                _selectedAddress = (_selectedAddress as MapAddress).copyWith(radius: value! ? 800 : 0);
                 widget.onChanged?.call(_getOrder());
               },
             ),

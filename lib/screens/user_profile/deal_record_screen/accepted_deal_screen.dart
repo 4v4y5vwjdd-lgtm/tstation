@@ -13,7 +13,6 @@ import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/toast.dart' as toast;
-import '../../order/order_screen.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
@@ -28,8 +27,7 @@ class AcceptedDealScreen extends StatefulWidget {
   State<AcceptedDealScreen> createState() => _AcceptedDealScreenState();
 }
 
-class _AcceptedDealScreenState extends State<AcceptedDealScreen>
-    with SingleTickerProviderStateMixin {
+class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTickerProviderStateMixin {
   late final TabController _tabController = TabController(
     length: 5,
     vsync: this,
@@ -89,8 +87,7 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen>
     _isFetching = true;
 
     try {
-      PaginatedData<List<Order>>? record =
-          await User.fetchUserAcceptDealHistory(
+      PaginatedData<List<Order>>? record = await User.fetchUserAcceptDealHistory(
         acceptStatus: status,
         page: _page[status]!,
       );
@@ -309,45 +306,30 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen>
                         ? RefreshIndicator(
                             onRefresh: refresh,
                             child: SizedBox(
-                              height:
-                                  MediaQuery.of(context).size.height * 0.9 - 40,
+                              height: MediaQuery.of(context).size.height * 0.9 - 40,
                               width: MediaQuery.of(context).size.width,
                               child: ListView.builder(
                                 physics: const AlwaysScrollableScrollPhysics(),
                                 controller: _scrollController[0],
-                                itemCount:
-                                    _deals[OrderStatus.doerApplying]!.length +
-                                        1,
+                                itemCount: _deals[OrderStatus.doerApplying]!.length + 1,
                                 itemBuilder: (context, index) {
-                                  if (index <
-                                      _deals[OrderStatus.doerApplying]!
-                                          .length) {
+                                  if (index < _deals[OrderStatus.doerApplying]!.length) {
                                     return Column(
                                       children: [
                                         DealRecord(
-                                          order: _deals[
-                                              OrderStatus.doerApplying]![index],
+                                          order: _deals[OrderStatus.doerApplying]![index],
                                           onTap: () {
                                             Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                  builder: (context) {
+                                              MaterialPageRoute(builder: (context) {
                                                 return ViewOrderScreen(
-                                                  order: _deals[OrderStatus
-                                                      .doerApplying]![index],
+                                                  order: _deals[OrderStatus.doerApplying]![index],
                                                 );
                                               }),
                                             );
                                           },
                                         ),
-                                        index !=
-                                                    _deals[OrderStatus
-                                                                .doerApplying]!
-                                                            .length -
-                                                        1 ||
-                                                _deals[OrderStatus
-                                                            .doerApplying]!
-                                                        .length <
-                                                    4
+                                        index != _deals[OrderStatus.doerApplying]!.length - 1 ||
+                                                _deals[OrderStatus.doerApplying]!.length < 4
                                             ? const Divider(
                                                 thickness: 1.1,
                                                 height: 0,
@@ -357,13 +339,11 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen>
                                       ],
                                     );
                                   } else {
-                                    return _hasMore[OrderStatus.doerApplying] ==
-                                            true
+                                    return _hasMore[OrderStatus.doerApplying] == true
                                         ? const Padding(
                                             padding: EdgeInsets.all(8.0),
                                             child: Center(
-                                              child:
-                                                  CircularProgressIndicator(),
+                                              child: CircularProgressIndicator(),
                                             ),
                                           )
                                         : Container();
@@ -379,45 +359,30 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen>
                         ? RefreshIndicator(
                             onRefresh: refresh,
                             child: SizedBox(
-                              height:
-                                  MediaQuery.of(context).size.height * 0.9 - 40,
+                              height: MediaQuery.of(context).size.height * 0.9 - 40,
                               width: MediaQuery.of(context).size.width,
                               child: ListView.builder(
                                 physics: const AlwaysScrollableScrollPhysics(),
                                 controller: _scrollController[0],
-                                itemCount:
-                                    _deals[OrderStatus.doerProcessing]!.length +
-                                        1,
+                                itemCount: _deals[OrderStatus.doerProcessing]!.length + 1,
                                 itemBuilder: (context, index) {
-                                  if (index <
-                                      _deals[OrderStatus.doerProcessing]!
-                                          .length) {
+                                  if (index < _deals[OrderStatus.doerProcessing]!.length) {
                                     return Column(
                                       children: [
                                         DealRecord(
-                                          order: _deals[OrderStatus
-                                              .doerProcessing]![index],
+                                          order: _deals[OrderStatus.doerProcessing]![index],
                                           onTap: () {
                                             Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                  builder: (context) {
+                                              MaterialPageRoute(builder: (context) {
                                                 return ViewOrderScreen(
-                                                  order: _deals[OrderStatus
-                                                      .doerProcessing]![index],
+                                                  order: _deals[OrderStatus.doerProcessing]![index],
                                                 );
                                               }),
                                             );
                                           },
                                         ),
-                                        index !=
-                                                    _deals[OrderStatus
-                                                                .doerProcessing]!
-                                                            .length -
-                                                        1 ||
-                                                _deals[OrderStatus
-                                                            .doerProcessing]!
-                                                        .length <
-                                                    4
+                                        index != _deals[OrderStatus.doerProcessing]!.length - 1 ||
+                                                _deals[OrderStatus.doerProcessing]!.length < 4
                                             ? const Divider(
                                                 thickness: 1.1,
                                                 height: 0,
@@ -427,14 +392,11 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen>
                                       ],
                                     );
                                   } else {
-                                    return _hasMore[
-                                                OrderStatus.doerProcessing] ==
-                                            true
+                                    return _hasMore[OrderStatus.doerProcessing] == true
                                         ? const Padding(
                                             padding: EdgeInsets.all(8.0),
                                             child: Center(
-                                              child:
-                                                  CircularProgressIndicator(),
+                                              child: CircularProgressIndicator(),
                                             ),
                                           )
                                         : Container();
@@ -450,42 +412,30 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen>
                         ? RefreshIndicator(
                             onRefresh: refresh,
                             child: SizedBox(
-                              height:
-                                  MediaQuery.of(context).size.height * 0.9 - 40,
+                              height: MediaQuery.of(context).size.height * 0.9 - 40,
                               width: MediaQuery.of(context).size.width,
                               child: ListView.builder(
                                 physics: const AlwaysScrollableScrollPhysics(),
                                 controller: _scrollController[0],
-                                itemCount:
-                                    _deals[OrderStatus.doerPaying]!.length + 1,
+                                itemCount: _deals[OrderStatus.doerPaying]!.length + 1,
                                 itemBuilder: (context, index) {
-                                  if (index <
-                                      _deals[OrderStatus.doerPaying]!.length) {
+                                  if (index < _deals[OrderStatus.doerPaying]!.length) {
                                     return Column(
                                       children: [
                                         DealRecord(
-                                          order: _deals[
-                                              OrderStatus.doerPaying]![index],
+                                          order: _deals[OrderStatus.doerPaying]![index],
                                           onTap: () {
                                             Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                  builder: (context) {
+                                              MaterialPageRoute(builder: (context) {
                                                 return ViewOrderScreen(
-                                                  order: _deals[OrderStatus
-                                                      .doerPaying]![index],
+                                                  order: _deals[OrderStatus.doerPaying]![index],
                                                 );
                                               }),
                                             );
                                           },
                                         ),
-                                        index !=
-                                                    _deals[OrderStatus
-                                                                .doerPaying]!
-                                                            .length -
-                                                        1 ||
-                                                _deals[OrderStatus.doerPaying]!
-                                                        .length <
-                                                    4
+                                        index != _deals[OrderStatus.doerPaying]!.length - 1 ||
+                                                _deals[OrderStatus.doerPaying]!.length < 4
                                             ? const Divider(
                                                 thickness: 1.1,
                                                 height: 0,
@@ -495,13 +445,11 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen>
                                       ],
                                     );
                                   } else {
-                                    return _hasMore[OrderStatus.doerPaying] ==
-                                            true
+                                    return _hasMore[OrderStatus.doerPaying] == true
                                         ? const Padding(
                                             padding: EdgeInsets.all(8.0),
                                             child: Center(
-                                              child:
-                                                  CircularProgressIndicator(),
+                                              child: CircularProgressIndicator(),
                                             ),
                                           )
                                         : Container();
@@ -517,42 +465,30 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen>
                         ? RefreshIndicator(
                             onRefresh: refresh,
                             child: SizedBox(
-                              height:
-                                  MediaQuery.of(context).size.height * 0.9 - 40,
+                              height: MediaQuery.of(context).size.height * 0.9 - 40,
                               width: MediaQuery.of(context).size.width,
                               child: ListView.builder(
                                 physics: const AlwaysScrollableScrollPhysics(),
                                 controller: _scrollController[0],
-                                itemCount:
-                                    _deals[OrderStatus.doerRating]!.length + 1,
+                                itemCount: _deals[OrderStatus.doerRating]!.length + 1,
                                 itemBuilder: (context, index) {
-                                  if (index <
-                                      _deals[OrderStatus.doerRating]!.length) {
+                                  if (index < _deals[OrderStatus.doerRating]!.length) {
                                     return Column(
                                       children: [
                                         DealRecord(
-                                          order: _deals[
-                                              OrderStatus.doerRating]![index],
+                                          order: _deals[OrderStatus.doerRating]![index],
                                           onTap: () {
                                             Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                  builder: (context) {
+                                              MaterialPageRoute(builder: (context) {
                                                 return ViewOrderScreen(
-                                                  order: _deals[OrderStatus
-                                                      .doerRating]![index],
+                                                  order: _deals[OrderStatus.doerRating]![index],
                                                 );
                                               }),
                                             );
                                           },
                                         ),
-                                        index !=
-                                                    _deals[OrderStatus
-                                                                .doerRating]!
-                                                            .length -
-                                                        1 ||
-                                                _deals[OrderStatus.doerRating]!
-                                                        .length <
-                                                    4
+                                        index != _deals[OrderStatus.doerRating]!.length - 1 ||
+                                                _deals[OrderStatus.doerRating]!.length < 4
                                             ? const Divider(
                                                 thickness: 1.1,
                                                 height: 0,
@@ -562,13 +498,11 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen>
                                       ],
                                     );
                                   } else {
-                                    return _hasMore[OrderStatus.doerRating] ==
-                                            true
+                                    return _hasMore[OrderStatus.doerRating] == true
                                         ? const Padding(
                                             padding: EdgeInsets.all(8.0),
                                             child: Center(
-                                              child:
-                                                  CircularProgressIndicator(),
+                                              child: CircularProgressIndicator(),
                                             ),
                                           )
                                         : Container();
@@ -584,45 +518,30 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen>
                         ? RefreshIndicator(
                             onRefresh: refresh,
                             child: SizedBox(
-                              height:
-                                  MediaQuery.of(context).size.height * 0.9 - 40,
+                              height: MediaQuery.of(context).size.height * 0.9 - 40,
                               width: MediaQuery.of(context).size.width,
                               child: ListView.builder(
                                 physics: const AlwaysScrollableScrollPhysics(),
                                 controller: _scrollController[0],
-                                itemCount:
-                                    _deals[OrderStatus.doerReplying]!.length +
-                                        1,
+                                itemCount: _deals[OrderStatus.doerReplying]!.length + 1,
                                 itemBuilder: (context, index) {
-                                  if (index <
-                                      _deals[OrderStatus.doerReplying]!
-                                          .length) {
+                                  if (index < _deals[OrderStatus.doerReplying]!.length) {
                                     return Column(
                                       children: [
                                         DealRecord(
-                                          order: _deals[
-                                              OrderStatus.doerReplying]![index],
+                                          order: _deals[OrderStatus.doerReplying]![index],
                                           onTap: () {
                                             Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                  builder: (context) {
+                                              MaterialPageRoute(builder: (context) {
                                                 return ViewOrderScreen(
-                                                  order: _deals[OrderStatus
-                                                      .doerReplying]![index],
+                                                  order: _deals[OrderStatus.doerReplying]![index],
                                                 );
                                               }),
                                             );
                                           },
                                         ),
-                                        index !=
-                                                    _deals[OrderStatus
-                                                                .doerReplying]!
-                                                            .length -
-                                                        1 ||
-                                                _deals[OrderStatus
-                                                            .doerReplying]!
-                                                        .length <
-                                                    4
+                                        index != _deals[OrderStatus.doerReplying]!.length - 1 ||
+                                                _deals[OrderStatus.doerReplying]!.length < 4
                                             ? const Divider(
                                                 thickness: 1.1,
                                                 height: 0,
@@ -632,13 +551,11 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen>
                                       ],
                                     );
                                   } else {
-                                    return _hasMore[OrderStatus.doerReplying] ==
-                                            true
+                                    return _hasMore[OrderStatus.doerReplying] == true
                                         ? const Padding(
                                             padding: EdgeInsets.all(8.0),
                                             child: Center(
-                                              child:
-                                                  CircularProgressIndicator(),
+                                              child: CircularProgressIndicator(),
                                             ),
                                           )
                                         : Container();

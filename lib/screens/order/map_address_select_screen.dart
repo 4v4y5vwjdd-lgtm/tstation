@@ -98,6 +98,9 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
                         _msgLog.d(address.toString());
                         _selectedAddress = address;
                         _locationController.text = address.name;
+
+                        // keep "已選地點" and search box text in sync
+                        _searchController.text = address.name;
                       },
                     ),
                   ),

@@ -26,8 +26,7 @@ Future<void> main() async {
   await dotenv.load(fileName: '.env');
 
   _getIt.registerSingleton<Logger>(Logger(
-    printer:
-        PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
+    printer: PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
   ));
   _getIt.registerSingleton<Logger>(
     Logger(printer: PrettyPrinter(methodCount: 0, errorMethodCount: 0)),
@@ -65,7 +64,6 @@ class _DealAppState extends State<DealApp> {
       netutils.isOnline().then((isOnline) {
         if (!isOnline) toast.alert('未連接網路', length: Toast.LENGTH_LONG);
       });
-
       if (_getIt.get<User>().isLoggedIn) {
         await _getIt.get<User>().fetchUserData();
       }
