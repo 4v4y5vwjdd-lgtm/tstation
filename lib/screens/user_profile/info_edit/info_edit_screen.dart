@@ -10,15 +10,15 @@ import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-import '../../../config/definition.dart';
-import '../../../l10n/l10n.dart';
-import '../../../models/user.dart';
-import '../../../services/api.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/permission.dart';
-import '../../../utils/toast.dart' as toast;
 import '../../../widgets/image_source_dialog.dart';
+
+import '../../../config/definition.dart';
+import '../../../models/user.dart';
+import '../../../services/api.dart';
+import '../../../utils/toast.dart' as toast;
 import '../../../widgets/navigation.dart';
 
 import 'phone_number_change_screen.dart';
@@ -85,8 +85,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
     _lastnameController.text = user.lastname ?? '';
     _firstnameController.text = user.firstname ?? '';
     _isMale = user.title!.id == 1;
-    _dateController.text =
-        DateFormat('yyyy-MM-dd').format(DateTime.parse(user.dob)).toString();
+    _dateController.text = DateFormat('yyyy-MM-dd').format(DateTime.parse(user.dob)).toString();
     _emailController.text = user.email ?? '';
     _descriptionController.text = user.description ?? '';
     _image = widget.passedInAvatar;
@@ -122,15 +121,13 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
     );
     if (picked != null && picked.toString() != _selectedDate) {
       _selectedDate = picked.toString();
-      _dateController.text =
-          _selectedDate.substring(0, _selectedDate.indexOf(' '));
+      _dateController.text = _selectedDate.substring(0, _selectedDate.indexOf(' '));
     }
     setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    final word = L10n.of(context);
     return Scaffold(
       appBar: AppBar(
         elevation: 0.0,
@@ -140,8 +137,8 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: Text(
-          word!.accSettings,
+        title: const Text(
+          '賬號設定',
           style: TextStyle(fontSize: 18.0, color: Colors.white),
         ),
       ),
@@ -166,13 +163,11 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                               child: Row(
                                 children: [
                                   CircleAvatar(
-                                    radius: MediaQuery.of(context).size.width *
-                                        0.15,
+                                    radius: MediaQuery.of(context).size.width * 0.15,
                                     backgroundImage: FileImage(_image!),
                                   ),
                                   Padding(
-                                    padding:
-                                        const EdgeInsets.fromLTRB(0, 95, 0, 0),
+                                    padding: const EdgeInsets.fromLTRB(0, 95, 0, 0),
                                     child: Icon(
                                       Icons.edit,
                                       size: 18,
@@ -184,10 +179,8 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                             ),
                             onTap: () async {
                               final perms = {
-                                'storage': await requestStoragePerm(
-                                    openSetting: false),
-                                'camera':
-                                    await requestCameraPerm(openSetting: false)
+                                'storage': await requestStoragePerm(openSetting: false),
+                                'camera': await requestCameraPerm(openSetting: false)
                               };
                               const denieds = [
                                 PermissionStatus.denied,
@@ -196,8 +189,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
 
                               for (var permission in perms.keys) {
                                 if (denieds.contains(perms[permission])) {
-                                  toast.warn(
-                                      '${word.failObtain} $permission ${word.permission}');
+                                  toast.warn('未能取得 $permission 權限');
                                   return;
                                 }
                               }
@@ -219,21 +211,19 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                             child: TextFormField(
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
-                                  return word.required;
+                                  return '必須填寫';
                                 }
                                 if (value.length > 15) {
-                                  return word.username15Char;
+                                  return '用戶名稱不可多於15個字元';
                                 }
                                 return null;
                               },
                               controller: _usernameController,
-                              autovalidateMode:
-                                  AutovalidateMode.onUserInteraction,
+                              autovalidateMode: AutovalidateMode.onUserInteraction,
                               decoration: InputDecoration(
                                 contentPadding: EdgeInsets.zero,
-                                floatingLabelBehavior:
-                                    FloatingLabelBehavior.always,
-                                labelText: word.username,
+                                floatingLabelBehavior: FloatingLabelBehavior.always,
+                                labelText: '用戶名稱',
                                 labelStyle: TextStyle(
                                   color: AppColor.theme,
                                   fontSize: 16,
@@ -259,7 +249,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         child: TextFormField(
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return word.username;
+                              return '必須填寫';
                             }
                             return null;
                           },
@@ -267,7 +257,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           decoration: InputDecoration(
                             contentPadding: EdgeInsets.zero,
                             floatingLabelBehavior: FloatingLabelBehavior.always,
-                            labelText: word.birth,
+                            labelText: '生日',
                             labelStyle: TextStyle(
                               color: AppColor.theme,
                               fontSize: 16,
@@ -297,7 +287,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                             }
                           },
                           child: Text(
-                            word.mr,
+                            '先生',
                             style: TextStyle(
                               color: _isMale ? AppColor.theme : Colors.grey,
                             ),
@@ -321,7 +311,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                             }
                           },
                           child: Text(
-                            word.miss,
+                            '小姐',
                             style: TextStyle(
                               color: !_isMale ? AppColor.theme : Colors.grey,
                             ),
@@ -343,7 +333,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         child: TextFormField(
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return word.required;
+                              return '必須填寫';
                             }
                             return null;
                           },
@@ -353,7 +343,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           decoration: InputDecoration(
                             contentPadding: EdgeInsets.zero,
                             floatingLabelBehavior: FloatingLabelBehavior.always,
-                            labelText: word.lastname,
+                            labelText: '姓氏',
                             labelStyle: TextStyle(
                               color: AppColor.theme,
                               fontSize: 16,
@@ -368,7 +358,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         child: TextFormField(
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return word.required;
+                              return '必須填寫';
                             }
                             return null;
                           },
@@ -378,7 +368,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           decoration: InputDecoration(
                             contentPadding: EdgeInsets.zero,
                             floatingLabelBehavior: FloatingLabelBehavior.always,
-                            labelText: word.firstname,
+                            labelText: '名字',
                             labelStyle: TextStyle(
                               color: AppColor.theme,
                               fontSize: 16,
@@ -398,10 +388,10 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                     child: TextFormField(
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return word.required;
+                          return '必須填寫';
                         }
                         if (!EmailValidator.validate(value)) {
-                          return word.validEmail;
+                          return '請輸入有效的電郵地址';
                         }
                         return null;
                       },
@@ -411,7 +401,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                       decoration: InputDecoration(
                         contentPadding: EdgeInsets.zero,
                         floatingLabelBehavior: FloatingLabelBehavior.always,
-                        labelText: word.email,
+                        labelText: '電郵地址',
                         labelStyle: TextStyle(
                           color: AppColor.theme,
                           fontSize: 16,
@@ -432,7 +422,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           Container(
                             margin: const EdgeInsets.only(bottom: 8),
                             child: Text(
-                              word.des,
+                              '自我介紹',
                               style: TextStyle(
                                 color: AppColor.theme,
                                 fontSize: 12,
@@ -476,17 +466,13 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                 ),
                                 enabledBorder: OutlineInputBorder(
                                   borderSide: BorderSide(
-                                    color: _desExeption
-                                        ? const Color.fromARGB(255, 212, 58, 47)
-                                        : Colors.grey,
+                                    color: _desExeption ? const Color.fromARGB(255, 212, 58, 47) : Colors.grey,
                                   ),
                                 ),
                                 focusedBorder: OutlineInputBorder(
                                   borderSide: BorderSide(
                                     width: 1.8,
-                                    color: _desExeption
-                                        ? const Color.fromARGB(255, 212, 58, 47)
-                                        : AppColor.theme,
+                                    color: _desExeption ? const Color.fromARGB(255, 212, 58, 47) : AppColor.theme,
                                   ),
                                 ),
                               ),
@@ -494,10 +480,10 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                             ),
                           ),
                           _desExeption
-                              ? Positioned(
+                              ? const Positioned(
                                   bottom: 0,
                                   child: Text(
-                                    word.des800Char,
+                                    '自我介紹不可多於800個字元',
                                     style: TextStyle(
                                       color: Color.fromARGB(255, 201, 55, 44),
                                       fontSize: 13,
@@ -519,13 +505,10 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                     child: ElevatedButton(
                       onPressed: () async {
                         closeKeyboard();
-                        if (!(_formKey.currentState as FormState).validate() ||
-                            _desExeption) {
+                        if (!(_formKey.currentState as FormState).validate() || _desExeption) {
                           return;
                         }
-                        _imageUpload = _newAvatar
-                            ? base64Encode(_image!.readAsBytesSync())
-                            : null;
+                        _imageUpload = _newAvatar ? base64Encode(_image!.readAsBytesSync()) : null;
 
                         Map<String, dynamic> payload = {
                           'username': _usernameController.text,
@@ -553,7 +536,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         if (!res.success) {
                           toast.alert(res.message);
                         } else {
-                          toast.success(word.userProfUpdated);
+                          toast.success('用戶資料已更新');
                           await user.fetchUserData();
                           if (context.mounted) {
                             Navigator.of(context).pushAndRemoveUntil(
@@ -567,8 +550,8 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           }
                         }
                       },
-                      child: Text(
-                        word.save,
+                      child: const Text(
+                        '保存更改',
                         style: TextStyle(
                           color: Colors.white,
                         ),
@@ -594,8 +577,8 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                               ),
                             );
                           },
-                          child: Text(
-                            word.changePhoneNo,
+                          child: const Text(
+                            '更改電話號碼',
                             style: TextStyle(
                               color: Colors.white,
                             ),
@@ -615,8 +598,8 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                               ),
                             );
                           },
-                          child: Text(
-                            word.changePw,
+                          child: const Text(
+                            '更改密碼',
                             style: TextStyle(
                               color: Colors.white,
                             ),

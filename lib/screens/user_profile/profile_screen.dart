@@ -8,7 +8,6 @@ import '../../../models/user.dart';
 import '../../config/definition.dart';
 import '../../enums/order_status.dart';
 import '../../enums/supported_locale.dart';
-import '../../l10n/l10n.dart';
 import '../../models/order.dart';
 import '../../styles/text.dart';
 import '../../utils/fileio.dart';
@@ -69,7 +68,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final word = L10n.of(context);
     // Dismiss popup when tap anywhere on screen other than the popup content
     return GestureDetector(
       onTap: () {
@@ -114,9 +112,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         Row(
                           children: [
                             Text(
-                              '${DateTime.now().year - int.parse(_user.dob.substring(0, _user.dob.indexOf("-")))}${word!.age}',
+                              '${DateTime.now().year - int.parse(_user.dob.substring(0, _user.dob.indexOf("-")))} 歲',
                             ),
-                            SizedBox(width: 10),
                             Text(
                               _user.title?.name.get(SupportedLocale.zhHk) ?? '',
                             ),
@@ -236,8 +233,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         });
                       },
                       icon: const Icon(Icons.abc, color: Colors.white),
-                      label: Text(
-                        word!.create,
+                      label: const Text(
+                        'Create',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 14,
@@ -250,8 +247,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     child: ElevatedButton.icon(
                       onPressed: () => '',
                       icon: const Icon(Icons.attach_money, color: Colors.white),
-                      label: Text(
-                        word.payment,
+                      label: const Text(
+                        '款項',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 12,
@@ -284,8 +281,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         }
                       },
                       icon: const Icon(Icons.settings, color: Colors.white),
-                      label: Text(
-                        word!.setting,
+                      label: const Text(
+                        '設定',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 14,
@@ -323,7 +320,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           Padding(
                             padding: EdgeInsets.zero,
                             child: UnderlineText(
-                              text: word.create,
+                              text: 'Create',
                               style: TextStyle(
                                 color: AppColor.theme,
                                 fontSize: 19,
@@ -356,7 +353,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 }
                               },
                               child: Text(
-                                word.allRecords,
+                                '全部記錄',
                                 style: TextStyle(
                                   color: AppColor.paragraph,
                                   fontSize: 13,
@@ -388,8 +385,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             },
                             image:
                                 Image.asset('assets/images/btn/applying.png'),
-                            text: Text(
-                              word.pPost,
+                            text: const Text(
+                              '待刊登',
                               style: TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -416,8 +413,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               });
                             },
                             image: Image.asset('assets/images/btn/apply.png'),
-                            text: Text(
-                              word.pApply,
+                            text: const Text(
+                              '待申請',
                               style: TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -445,8 +442,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             },
                             image:
                                 Image.asset('assets/images/btn/complete.png'),
-                            text: Text(
-                              word.pComplete,
+                            text: const Text(
+                              '待完成',
                               style: TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -473,8 +470,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               });
                             },
                             image: Image.asset('assets/images/btn/comment.png'),
-                            text: Text(
-                              word.pRate,
+                            text: const Text(
+                              '待評價',
                               style: TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -501,8 +498,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               });
                             },
                             image: Image.asset('assets/images/btn/reply.png'),
-                            text: Text(
-                              word.pReply,
+                            text: const Text(
+                              '待回應',
                               style: TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -543,7 +540,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           UnderlineText(
-                            text: word.accept,
+                            text: 'Accept',
                             style: TextStyle(
                               color: AppColor.theme,
                               fontSize: 19,
@@ -567,7 +564,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               });
                             },
                             child: Text(
-                              word.allRecords,
+                              '全部記錄',
                               style: TextStyle(
                                 color: AppColor.paragraph,
                                 fontSize: 13,
@@ -599,8 +596,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             },
                             image:
                                 Image.asset('assets/images/btn/applying.png'),
-                            text: Text(
-                              word.applying,
+                            text: const Text(
+                              '申請中',
                               style: TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -626,8 +623,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               });
                             },
                             image: Image.asset('assets/images/btn/doing.png'),
-                            text: Text(
-                              word.processing,
+                            text: const Text(
+                              '進行中',
                               style: TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -653,8 +650,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               });
                             },
                             image: Image.asset('assets/images/btn/pay.png'),
-                            text: Text(
-                              word.waitingPayment,
+                            text: const Text(
+                              '待收款',
                               style: TextStyle(
                                 color: Colors.black54,
                                 fontSize: 11,
@@ -680,8 +677,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               });
                             },
                             image: Image.asset('assets/images/btn/comment.png'),
-                            text: Text(
-                              word.pRate,
+                            text: const Text(
+                              '待評價',
                               style: TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -707,8 +704,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               });
                             },
                             image: Image.asset('assets/images/btn/reply.png'),
-                            text: Text(
-                              word.pReply,
+                            text: const Text(
+                              '待回應',
                               style: TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,

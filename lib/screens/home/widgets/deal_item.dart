@@ -31,13 +31,13 @@ class _DealItemState extends State<DealItem> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
         if (widget.order.address == null) {
-          presetAddress = L10n.of(context)!.anyLocation;
+          presetAddress = L10n.of(context)!.anylocation;
         } else {
           presetAddress =
               (await widget.order.address!.getApproximateAddress()).name.zhHk!;
         }
       } catch (e) {
-        presetAddress = L10n.of(context)!.failDisplay;
+        presetAddress = L10n.of(context)!.faildisplay;
       }
 
       setState(() {});

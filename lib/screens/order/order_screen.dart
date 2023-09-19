@@ -1,24 +1,23 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
-
-import 'package:loader_overlay/loader_overlay.dart';
-
-import '../../../utils/toast.dart' as toast;
-import '../../l10n/l10n.dart';
 import '../../models/address.dart';
 import '../../models/order.dart';
+import 'models/new_order.dart';
+import 'widgets/form_fields/photo_form_field.dart';
+import 'widgets/titled_form_field.dart';
 import '../../services/api.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/validation.dart';
 import '../../widgets/category/components/category_form_field.dart';
 import '../../widgets/category/components/category_option.dart';
+import 'package:flutter/material.dart';
 
-import 'models/new_order.dart';
+import 'package:loader_overlay/loader_overlay.dart';
+
 import 'widgets/address_selection_button.dart';
-import 'widgets/form_fields/photo_form_field.dart';
-import 'widgets/titled_form_field.dart';
+
+import '../../../utils/toast.dart' as toast;
 
 class OrderScreen extends StatefulWidget {
   const OrderScreen({super.key, this.order});
@@ -67,7 +66,6 @@ class _OrderScreenState extends State<OrderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final word = L10n.of(context);
     return Scaffold(
       appBar: AppBar(
         elevation: 0.0,
@@ -77,8 +75,7 @@ class _OrderScreenState extends State<OrderScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: Text(word!.createDeal,
-            style: TextStyle(fontSize: 18.0, color: Colors.white)),
+        title: const Text('建立任務', style: TextStyle(fontSize: 18.0, color: Colors.white)),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 18.0),
@@ -88,7 +85,7 @@ class _OrderScreenState extends State<OrderScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TitledTextFormField(
-                title: Text(word!.title),
+                title: const Text('標題'),
                 field: TextFormField(
                   maxLength: 30,
                   controller: _titleController,
@@ -106,7 +103,7 @@ class _OrderScreenState extends State<OrderScreen> {
                   ),
                   validator: (String? value) {
                     if (value == null || value.trim().length < 5) {
-                      return word.orderTitleAlert;
+                      return '最少5個字';
                     }
                     return null;
                   },
@@ -114,7 +111,7 @@ class _OrderScreenState extends State<OrderScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 6.0),
               ),
               TitledTextFormField(
-                title: Text(word.price),
+                title: const Text('價錢'),
                 field: TextFormField(
                   controller: _priceController,
                   keyboardType: TextInputType.number,
@@ -129,9 +126,9 @@ class _OrderScreenState extends State<OrderScreen> {
                   ),
                   validator: (String? value) {
                     if (value == '') {
-                      return word.required;
+                      return '必填';
                     } else if (!isNumeric(value)) {
-                      return word.inputNumber;
+                      return '請輸入數字';
                     }
                     return null;
                   },
@@ -139,7 +136,7 @@ class _OrderScreenState extends State<OrderScreen> {
                 padding: const EdgeInsets.only(bottom: 6),
               ),
               TitledTextFormField(
-                title: Text(word.category),
+                title: const Text('類別'),
                 field: CategoryFormField(
                   initialValues: widget.order?.categories,
                   capacity: 5,
@@ -149,7 +146,7 @@ class _OrderScreenState extends State<OrderScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 6.0),
               ),
               TitledTextFormField(
-                title: Text(word.content),
+                title: const Text('內容'),
                 field: TextFormField(
                   maxLength: 500,
                   controller: _contentController,
@@ -172,7 +169,7 @@ class _OrderScreenState extends State<OrderScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 6.0),
               ),
               TitledTextFormField(
-                title: Text(word.photo),
+                title: const Text('圖片'),
                 field: PhotoFormField(
                   initialValues: widget.order?.imageUrls != null
                       ? {
@@ -206,16 +203,12 @@ class _OrderScreenState extends State<OrderScreen> {
                     }
 
                     Api()
-                        .post(
-                            path: '/api/order',
-                            payload: _getOrder().toJson()
-                              ..removeWhere((k, v) => v == null))
+                        .post(path: '/api/order', payload: _getOrder().toJson()..removeWhere((k, v) => v == null))
                         .then((res) {
                       context.loaderOverlay.hide();
 
                       if (res.success) {
-                        Navigator.of(context)
-                            .popUntil((route) => route.isFirst);
+                        Navigator.of(context).popUntil((route) => route.isFirst);
                       } else {
                         toast.warn(res.message);
                       }
@@ -223,7 +216,7 @@ class _OrderScreenState extends State<OrderScreen> {
                       context.loaderOverlay.hide();
                     });
                   },
-                  child: WhiteText(word.submit),
+                  child: const WhiteText('提交'),
                 ),
               )
             ],
