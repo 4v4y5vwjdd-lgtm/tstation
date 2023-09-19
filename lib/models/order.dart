@@ -297,14 +297,14 @@ class Order {
     }
   }
 
-  static Future<void> doerDoneDeal({
+  static Future<void> cancelApplication({
     required int id,
   }) async {
     var res = await Api().get(
-      path: '/api/order/doerDone/$id',
+      path: '/api/order/cancelApplication/$id',
     );
     if (res.success) {
-      toast.success('任務完成');
+      toast.success('已取消申請');
     } else {
       toast.alert('無法更新狀態');
     }
