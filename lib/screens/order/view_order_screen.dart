@@ -42,12 +42,10 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   final CarouselController _carouselController = CarouselController();
   late final int numberOfImg;
   late final priceHistoryLength = widget.order.priceHistory.length;
-  late final bool hasSecondaryButton = widget.secondaryButtonColor != null ||
-      widget.secondaryButtonText != null ||
-      widget.secondaryButtonAction != null;
-  late final hasMainFloatingButton = widget.floatingButtonColor != null ||
-      widget.floatingButtonText != null ||
-      widget.floatingButtonAction != null;
+  late final bool hasSecondaryButton =
+      widget.secondaryButtonColor != null || widget.secondaryButtonText != null || widget.secondaryButtonAction != null;
+  late final hasMainFloatingButton =
+      widget.floatingButtonColor != null || widget.floatingButtonText != null || widget.floatingButtonAction != null;
   String presetAddress = '';
 
   @override
@@ -57,8 +55,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         presetAddress = L10n.of(context)!.anyLocation;
       } else {
         try {
-          presetAddress =
-              (await widget.order.address!.getApproximateAddress()).name.zhHk!;
+          presetAddress = (await widget.order.address!.getApproximateAddress()).name.zhHk!;
         } catch (_) {
           presetAddress = L10n.of(context)!.failDisplay;
         }
@@ -96,9 +93,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         alignment: Alignment.bottomCenter,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
-          mainAxisAlignment: hasMainFloatingButton && hasSecondaryButton
-              ? MainAxisAlignment.spaceEvenly
-              : MainAxisAlignment.center,
+          mainAxisAlignment:
+              hasMainFloatingButton && hasSecondaryButton ? MainAxisAlignment.spaceEvenly : MainAxisAlignment.center,
           children: [
             hasMainFloatingButton
                 ? SizedBox(
@@ -109,10 +105,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         // Disable scaling animation
                         heroTag: null,
                         elevation: 0,
-                        backgroundColor: widget.floatingButtonColor ??
-                            AppColor.primary.withOpacity(0.7),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(5)),
+                        backgroundColor: widget.floatingButtonColor ?? AppColor.primary.withOpacity(0.7),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                         label: widget.floatingButtonText ?? Container(),
                         onPressed: widget.floatingButtonAction,
                       ),
@@ -128,10 +122,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         // Disable scaling animation
                         heroTag: null,
                         elevation: 0,
-                        backgroundColor: widget.secondaryButtonColor ??
-                            AppColor.primary.withOpacity(0.7),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(5)),
+                        backgroundColor: widget.secondaryButtonColor ?? AppColor.primary.withOpacity(0.7),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                         label: widget.secondaryButtonText ?? Container(),
                         onPressed: widget.secondaryButtonAction,
                       ),
@@ -203,9 +195,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         width: MediaQuery.of(context).size.width * 0.7,
                         child: Row(
                           children: priceHistoryLength > 1 &&
-                                  widget.order.priceHistory[
-                                          priceHistoryLength - 2]['price']! <
-                                      widget.order.price
+                                  widget.order.priceHistory[priceHistoryLength - 2]['price']! < widget.order.price
                               ? [
                                   Text(
                                     word!.taskFee,
@@ -230,8 +220,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     width: 4,
                                   ),
                                   UnderlineText(
-                                    text:
-                                        '\$${widget.order.price.toStringAsFixed(2)}',
+                                    text: '\$${widget.order.price.toStringAsFixed(2)}',
                                     style: const TextStyle(
                                       fontSize: 20,
                                       color: AppColor.primary,
@@ -243,8 +232,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   ),
                                   widget.order.price > 1000
                                       ? Text(
-                                          priceEstimate(
-                                              widget.order.price, context),
+                                          priceEstimate(widget.order.price, context),
                                           style: TextStyle(
                                             color: AppColor.paragraph,
                                             fontSize: 12,
@@ -255,16 +243,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               : [
                                   Text(
                                     word!.taskFee,
-                                    style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 16),
+                                    style: TextStyle(color: AppColor.paragraph, fontSize: 16),
                                   ),
                                   const SizedBox(
                                     width: 4,
                                   ),
                                   UnderlineText(
-                                    text:
-                                        '\$${widget.order.price.toStringAsFixed(2)}',
+                                    text: '\$${widget.order.price.toStringAsFixed(2)}',
                                     style: const TextStyle(
                                       fontSize: 20,
                                       color: AppColor.primary,
@@ -276,8 +261,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   ),
                                   widget.order.price > 1000
                                       ? Text(
-                                          priceEstimate(
-                                              widget.order.price, context),
+                                          priceEstimate(widget.order.price, context),
                                           style: TextStyle(
                                             color: AppColor.paragraph,
                                             fontSize: 12,
@@ -319,8 +303,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               height: 5,
                             ),
                             Text(
-                              GetTimeAgo.parse(widget.order.createTime,
-                                  pattern: 'yyyy-MM-dd'),
+                              GetTimeAgo.parse(widget.order.createTime, pattern: 'yyyy-MM-dd'),
                               style: const TextStyle(
                                 fontSize: 10,
                               ),
@@ -360,8 +343,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 horizontal: 8,
                               ),
                               child: Text(
-                                widget.order.categories[index].name
-                                    .get(SupportedLocale.zhHk),
+                                widget.order.categories[index].name.get(SupportedLocale.zhHk),
                                 style: TextStyle(
                                   color: AppColor.paragraph,
                                   fontSize: 12,
@@ -445,8 +427,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-                          for (var img
-                              in widget.order.imageUrls.asMap().entries) ...[
+                          for (var img in widget.order.imageUrls.asMap().entries) ...[
                             GestureDetector(
                               onTap: () {
                                 showDialog(
@@ -457,60 +438,42 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       alignment: Alignment.center,
                                       backgroundColor: Colors.transparent,
                                       shadowColor: Colors.transparent,
-                                      insetPadding: const EdgeInsets.symmetric(
-                                          horizontal: 4.0),
+                                      insetPadding: const EdgeInsets.symmetric(horizontal: 4.0),
                                       child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
+                                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                         children: [
                                           IconButton(
                                             splashColor: Colors.transparent,
                                             onPressed: numberOfImg > 1
                                                 ? () {
-                                                    _carouselController
-                                                        .previousPage();
+                                                    _carouselController.previousPage();
                                                   }
                                                 : null,
                                             icon: Icon(
                                               Icons.arrow_back_ios,
-                                              color: numberOfImg > 1
-                                                  ? Colors.white
-                                                  : Colors.transparent,
+                                              color: numberOfImg > 1 ? Colors.white : Colors.transparent,
                                             ),
                                           ),
                                           Stack(
                                             children: [
                                               SizedBox(
-                                                width: MediaQuery.of(context)
-                                                        .size
-                                                        .width *
-                                                    0.74,
-                                                height: MediaQuery.of(context)
-                                                        .size
-                                                        .height *
-                                                    0.55,
+                                                width: MediaQuery.of(context).size.width * 0.72,
+                                                height: MediaQuery.of(context).size.height * 0.55,
                                                 child: Center(
                                                   child: CarouselSlider(
-                                                    carouselController:
-                                                        _carouselController,
+                                                    carouselController: _carouselController,
                                                     items: [
-                                                      for (var img in widget
-                                                          .order.imageUrls)
+                                                      for (var img in widget.order.imageUrls)
                                                         Image.network(
                                                           img.toString(),
                                                           fit: BoxFit.contain,
                                                         ),
                                                     ],
                                                     options: CarouselOptions(
-                                                      scrollPhysics: numberOfImg >
-                                                              1
+                                                      scrollPhysics: numberOfImg > 1
                                                           ? const AlwaysScrollableScrollPhysics()
                                                           : const NeverScrollableScrollPhysics(),
-                                                      height:
-                                                          MediaQuery.of(context)
-                                                                  .size
-                                                                  .height *
-                                                              0.5,
+                                                      height: MediaQuery.of(context).size.height * 0.5,
                                                       initialPage: img.key,
                                                       viewportFraction: 1,
                                                     ),
@@ -520,25 +483,20 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                               Positioned(
                                                 top: 0,
                                                 right: 0,
-                                                child: Container(
-                                                  padding: EdgeInsets.zero,
-                                                  height: 25,
-                                                  width: 25,
-                                                  child: TextButton(
-                                                    style: TextButton.styleFrom(
-                                                      padding: EdgeInsets.zero,
-                                                      splashFactory: NoSplash
-                                                          .splashFactory,
-                                                    ),
-                                                    onPressed: () {
-                                                      Navigator.of(context)
-                                                          .pop();
-                                                    },
-                                                    child: Icon(
-                                                      Icons.cancel_outlined,
-                                                      color: AppColor.primary,
-                                                      size: 35,
-                                                    ),
+                                                child: TextButton(
+                                                  style: TextButton.styleFrom(
+                                                    padding: EdgeInsets.zero,
+                                                    splashFactory: NoSplash.splashFactory,
+                                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                    minimumSize: const Size(0, 0),
+                                                  ),
+                                                  onPressed: () {
+                                                    Navigator.of(context).pop();
+                                                  },
+                                                  child: const Icon(
+                                                    Icons.cancel_outlined,
+                                                    color: AppColor.secondary,
+                                                    size: 30,
                                                   ),
                                                 ),
                                               ),
@@ -548,15 +506,12 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                             splashColor: Colors.transparent,
                                             onPressed: numberOfImg > 1
                                                 ? () {
-                                                    _carouselController
-                                                        .nextPage();
+                                                    _carouselController.nextPage();
                                                   }
                                                 : null,
                                             icon: Icon(
                                               Icons.arrow_forward_ios,
-                                              color: numberOfImg > 1
-                                                  ? Colors.white
-                                                  : Colors.transparent,
+                                              color: numberOfImg > 1 ? Colors.white : Colors.transparent,
                                             ),
                                           ),
                                         ],
@@ -587,9 +542,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                   : Container(),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-                child: widget.order.address?.fullAddress
-                            .get(SupportedLocale.zhHk) !=
-                        null
+                child: widget.order.address?.fullAddress.get(SupportedLocale.zhHk) != null
                     ? SizedBox(
                         width: MediaQuery.of(context).size.width * 0.9,
                         child: Column(
@@ -607,8 +560,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               height: 5,
                             ),
                             Text(
-                              widget.order.address!.fullAddress
-                                  .get(SupportedLocale.zhHk),
+                              widget.order.address!.fullAddress.get(SupportedLocale.zhHk),
                               style: const TextStyle(color: AppColor.primary),
                               maxLines: 2,
                             ),
@@ -643,8 +595,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                       ),
                     )
                   : Container(),
-              if (widget.order.address?.latitude != null &&
-                  widget.order.address?.longitude != null) ...[
+              if (widget.order.address?.latitude != null && widget.order.address?.longitude != null) ...[
                 Padding(
                   padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
                   child: SizedBox(

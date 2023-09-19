@@ -52,9 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<PaginatedData<List<Order>>?> _searchNextPage() async {
     _page++;
     PaginatedData<List<Order>>? response;
-
     try {
-      context.loaderOverlay.show();
       response = await Order.search(query: {
         'limit': '30',
         'page': _page.toString(),
@@ -62,8 +60,6 @@ class _HomeScreenState extends State<HomeScreen> {
       });
     } catch (e) {
       toast.warn('沒有結果');
-    } finally {
-      if (mounted) context.loaderOverlay.hide();
     }
     return response;
   }
@@ -92,16 +88,22 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      mylat = await getLat();
-      mylng = await getLng();
-      if (context.mounted) {
-        context.loaderOverlay.hide();
+      try {
+        mylat = await getLat();
+        mylng = await getLng();
+      } catch (_) {
+        if (context.mounted) {
+          context.loaderOverlay.hide();
+        }
       }
       _searchNextPage().then((response) => setState(() {
             _response = response;
 
             if (_response != null) _orders = response!.data;
           }));
+      if (context.mounted) {
+        context.loaderOverlay.hide();
+      }
     });
 
     // Controller for fetching on scroll
