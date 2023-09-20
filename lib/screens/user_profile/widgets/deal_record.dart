@@ -64,7 +64,7 @@ class _DealRecordState extends State<DealRecord> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SizedBox(
-              height: widget.order.applicantsId != null && widget.enableApplicantCount ? 160 : 150,
+              height: widget.order.applicantsId != null && widget.enableApplicantCount ? 165 : 155,
               child: Row(
                 children: [
                   Column(
@@ -247,46 +247,48 @@ class _DealRecordState extends State<DealRecord> {
                               ),
                             ),
                             // Price
-                            Column(
-                              children: [
-                                Text(
-                                  priceEstimate(widget.order.price, context),
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    color: AppColor.paragraph,
-                                  ),
+                            Expanded(
+                              child: Text(
+                                priceEstimate(widget.order.price, context),
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  color: AppColor.paragraph,
                                 ),
-                              ],
+                                textAlign: TextAlign.end,
+                              ),
                             )
                           ],
                         ),
                       ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.58,
-                        child: widget.order.applicantsId != null && widget.enableApplicantCount
-                            ? Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  Container(
-                                    width: 60,
-                                    height: 25,
-                                    margin: const EdgeInsets.only(top: 5),
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      color: AppColor.secondary,
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    child: Text(
-                                      '${widget.order.applicantsId!.length.toString()}個申請',
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        color: AppColor.paragraph,
+                      Expanded(
+                        child: SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.58,
+                          child: widget.order.applicantsId != null && widget.enableApplicantCount
+                              ? Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Container(
+                                      width: 60,
+                                      height: 25,
+                                      margin: const EdgeInsets.only(bottom: 10),
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: AppColor.secondary,
+                                        borderRadius: BorderRadius.circular(5),
+                                      ),
+                                      child: Text(
+                                        '${widget.order.applicantsId!.length.toString()}個申請',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          color: AppColor.paragraph,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
-                              )
-                            : Container(),
+                                  ],
+                                )
+                              : Container(),
+                        ),
                       ),
                     ],
                   ),

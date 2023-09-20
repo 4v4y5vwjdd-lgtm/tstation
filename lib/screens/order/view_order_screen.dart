@@ -454,12 +454,12 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                               color: numberOfImg > 1 ? Colors.white : Colors.transparent,
                                             ),
                                           ),
-                                          Stack(
-                                            children: [
-                                              SizedBox(
-                                                width: MediaQuery.of(context).size.width * 0.72,
-                                                height: MediaQuery.of(context).size.height * 0.55,
-                                                child: Center(
+                                          SizedBox(
+                                            width: MediaQuery.of(context).size.width * 0.72,
+                                            height: MediaQuery.of(context).size.height * 0.55,
+                                            child: Stack(
+                                              children: [
+                                                Center(
                                                   child: CarouselSlider(
                                                     carouselController: _carouselController,
                                                     items: [
@@ -479,28 +479,28 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                                     ),
                                                   ),
                                                 ),
-                                              ),
-                                              Positioned(
-                                                top: -3,
-                                                right: -2.5,
-                                                child: TextButton(
-                                                  style: TextButton.styleFrom(
-                                                    padding: EdgeInsets.zero,
-                                                    splashFactory: NoSplash.splashFactory,
-                                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                    minimumSize: const Size(0, 0),
-                                                  ),
-                                                  onPressed: () {
-                                                    Navigator.of(context).pop();
-                                                  },
-                                                  child: const Icon(
-                                                    Icons.cancel_outlined,
-                                                    color: AppColor.secondary,
-                                                    size: 30,
+                                                Positioned(
+                                                  top: -2.5,
+                                                  right: -2.5,
+                                                  child: TextButton(
+                                                    style: TextButton.styleFrom(
+                                                      padding: EdgeInsets.zero,
+                                                      splashFactory: NoSplash.splashFactory,
+                                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                      minimumSize: const Size(0, 0),
+                                                    ),
+                                                    onPressed: () {
+                                                      Navigator.of(context).pop();
+                                                    },
+                                                    child: const Icon(
+                                                      Icons.cancel_outlined,
+                                                      color: AppColor.secondary,
+                                                      size: 30,
+                                                    ),
                                                   ),
                                                 ),
-                                              ),
-                                            ],
+                                              ],
+                                            ),
                                           ),
                                           IconButton(
                                             splashColor: Colors.transparent,
