@@ -208,12 +208,18 @@ class Order {
     }
   }
 
-  static Future<void> waitingDeal({
+  static Future<void> acceptDeal({
     required int dealId,
     required int applicantId,
+    required int paymentMethod,
   }) async {
-    var res = await Api().get(
-      path: '/api/order/waiting/$dealId/$applicantId',
+    var res = await Api().post(
+      path: '/api/order/accept',
+      payload: {
+        'deal_id': dealId,
+        'applicant_id': applicantId,
+        'payment_method': paymentMethod,
+      },
     );
     if (res.success) {
       toast.success('已更新狀態');
@@ -222,16 +228,39 @@ class Order {
     }
   }
 
-  static Future<void> finishDeal({
+  static Future<Map<String, dynamic>> getDealPaymentDetails({
     required int id,
   }) async {
     var res = await Api().get(
-      path: '/api/order/finish/$id',
+      path: '/api/order/payment/$id',
+    );
+    if (res.success) {
+      return res.data!;
+    } else {
+      toast.alert('無法取得記錄');
+      return {};
+    }
+  }
+
+  static Future<void> finishDeal({
+    required int id,
+    required String password,
+  }) async {
+    var res = await Api().post(
+      path: '/api/order/finish',
+      payload: {
+        'id': id,
+        'password': password,
+      },
     );
     if (res.success) {
       toast.success('任務已完成');
     } else {
-      toast.alert('無法更新狀態');
+      if (res.message == 'Wrong Credentials') {
+        throw Exception('密碼錯誤');
+      } else {
+        throw Exception('無法更新狀態');
+      }
     }
   }
 

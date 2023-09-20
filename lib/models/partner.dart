@@ -1,4 +1,6 @@
+import '../services/api.dart';
 import 'user_title.dart';
+import '../../../utils/toast.dart' as toast;
 
 class Partner {
   final int id;
@@ -39,5 +41,19 @@ class Partner {
       avatar: userData['photo_url'],
       applyTimestamp: json['timestamp'],
     );
+  }
+
+  static Future<Map<String, dynamic>> fetchPartnerScores({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/review/score/$id',
+    );
+    if (res.success) {
+      return res.data!;
+    } else {
+      toast.alert('無法取得記錄');
+      return {};
+    }
   }
 }

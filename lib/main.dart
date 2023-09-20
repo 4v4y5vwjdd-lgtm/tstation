@@ -7,6 +7,7 @@ import 'package:get_it/get_it.dart';
 import 'package:get_time_ago/get_time_ago.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
+import 'package:timezone/data/latest.dart' as tz;
 
 import 'config/definition.dart';
 import 'config/routes.dart';
@@ -36,6 +37,7 @@ Future<void> main() async {
   _getIt.registerSingleton<User>(
     await User.fromLocal(lstorage: _getIt.get<LocalStorage>()),
   );
+  tz.initializeTimeZones();
 
   runApp(const DealApp());
 }
@@ -79,12 +81,14 @@ class _DealAppState extends State<DealApp> {
     return GlobalLoaderOverlay(
       overlayColor: Colors.grey.withOpacity(0.5),
       child: MaterialApp(
+        debugShowCheckedModeBanner: false,
         title: 'UdealIdeal',
         locale: _locale,
         localizationsDelegates: L10n.localizationsDelegates,
         supportedLocales: L10n.supportedLocales,
         theme: ThemeData(
           primarySwatch: AppColor.theme,
+          useMaterial3: false,
         ),
         home: DealAppLayout(index: 0),
         routes: routes,

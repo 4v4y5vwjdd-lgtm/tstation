@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:get_time_ago/get_time_ago.dart';
 
 import '../../../config/definition.dart';
+import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
 import '../../../models/user.dart';
 import '../../../styles/text.dart';
@@ -37,7 +38,13 @@ class _DealRecordState extends State<DealRecord> {
       if (widget.order.address == null) {
         presetAddress = '任何位置';
       } else {
-        presetAddress = (await widget.order.address!.getApproximateAddress()).name.zhHk!;
+        try {
+          presetAddress = (await widget.order.address!.getApproximateAddress()).name.get(
+                context.mounted ? AppLocalization.currentLocale(context) : SupportedLocale.en,
+              );
+        } catch (e) {
+          presetAddress = '未能顯示';
+        }
       }
       setState(() {});
     });
@@ -118,7 +125,7 @@ class _DealRecordState extends State<DealRecord> {
                           textBaseline: TextBaseline.alphabetic,
                           children: [
                             Text(
-                              GetTimeAgo.parse(widget.order.createTime, pattern: 'yyyy-MM-dd'),
+                              GetTimeAgo.parse(widget.order.updateTime, pattern: 'yyyy-MM-dd'),
                               style: const TextStyle(
                                 fontSize: 10,
                               ),

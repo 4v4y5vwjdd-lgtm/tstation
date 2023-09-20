@@ -6,7 +6,6 @@ import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/address.dart';
 import '../../../models/optional.dart';
-import '../../../utils/misc.dart';
 import '../../../utils/toast.dart' as toast;
 import '../../../widgets/toggle_formfield.dart';
 import '../map_address_select_screen.dart';
@@ -50,7 +49,10 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
   @override
   void initState() {
     _selectedAddress = widget.order.address;
-    _locationController.text = _getOrder().address?.name.get(currentLocale(widget.context));
+    _locationController.text = _getOrder().address?.name.get(
+              AppLocalization.currentLocale(widget.context),
+            ) ??
+        '';
     super.initState();
   }
 

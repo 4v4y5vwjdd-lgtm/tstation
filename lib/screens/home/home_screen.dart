@@ -53,12 +53,19 @@ class _HomeScreenState extends State<HomeScreen> {
     _page++;
     PaginatedData<List<Order>>? response;
     try {
+      context.loaderOverlay.show();
       response = await Order.search(query: {
         'limit': '30',
         'page': _page.toString(),
         'sort_time': 'DESC',
       });
+      if (context.mounted) {
+        context.loaderOverlay.hide();
+      }
     } catch (e) {
+      if (context.mounted) {
+        context.loaderOverlay.hide();
+      }
       toast.warn('沒有結果');
     }
     return response;

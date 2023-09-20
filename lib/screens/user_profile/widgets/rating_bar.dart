@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_rating_bar/flutter_rating_bar.dart';
+import 'package:flutter_pannable_rating_bar/flutter_pannable_rating_bar.dart';
 
 import '../../../config/definition.dart';
 
 class TextRatingBar extends StatefulWidget {
   final String text;
+  final String? appendText;
+  final double? initialValue;
   final Function(double? value)? onChanged;
   const TextRatingBar({
     super.key,
     required this.text,
+    this.appendText,
+    this.initialValue,
     this.onChanged,
   });
 
@@ -18,15 +22,23 @@ class TextRatingBar extends StatefulWidget {
 
 class _TextRatingBarState extends State<TextRatingBar> {
   final GlobalKey<FormFieldState> _fieldKey = GlobalKey();
+  double? rating;
+
+  @override
+  void initState() {
+    rating = widget.initialValue;
+    super.initState();
+  }
+
   @override
   Widget build(BuildContext context) {
     return FormField(
       key: _fieldKey,
       builder: (FormFieldState<double> field) {
         return SizedBox(
-          width: MediaQuery.of(context).size.width * 0.45,
+          width: MediaQuery.of(context).size.width * 0.55,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8.0),
+            padding: const EdgeInsets.symmetric(vertical: 6.0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
@@ -37,20 +49,37 @@ class _TextRatingBarState extends State<TextRatingBar> {
                     fontSize: 13,
                   ),
                 ),
-                RatingBar.builder(
-                  glow: false,
-                  tapOnlyMode: true,
-                  itemCount: 5,
-                  itemPadding: const EdgeInsets.symmetric(horizontal: 1.0),
-                  itemBuilder: (context, index) => const Icon(
-                    Icons.star,
-                    color: AppColor.secondary,
+                PannableRatingBar(
+                  rate: rating ?? 0.0,
+                  valueTransformer:
+                      widget.initialValue != null ? rawValueTransformer : (value) => value.round().toDouble(),
+                  enablePixelsCompensation: false,
+                  items: List.generate(
+                    5,
+                    (index) => const RatingWidget(
+                      selectedColor: AppColor.secondary,
+                      unSelectedColor: Colors.grey,
+                      child: Icon(
+                        Icons.star,
+                        size: 20,
+                      ),
+                    ),
                   ),
-                  itemSize: 18,
-                  onRatingUpdate: (rating) {
-                    field.didChange(rating);
-                    widget.onChanged?.call(rating);
-                  },
+                  onChanged: widget.initialValue != null
+                      ? null
+                      : (value) {
+                          setState(() {
+                            rating = value;
+                          });
+                          widget.onChanged?.call(value);
+                        },
+                ),
+                Text(
+                  widget.appendText ?? '',
+                  style: TextStyle(
+                    color: AppColor.paragraph.withOpacity(0.8),
+                    fontSize: 13,
+                  ),
                 ),
               ],
             ),

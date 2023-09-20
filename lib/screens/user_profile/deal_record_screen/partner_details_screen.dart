@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../models/partner.dart';
 import '../../../models/order.dart';
 import '../../../styles/text.dart';
+import '../widgets/rating_bar.dart';
 
 class PartnerDetailsScreen extends StatefulWidget {
   final Partner partner;
@@ -22,11 +24,18 @@ class PartnerDetailsScreen extends StatefulWidget {
 class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
   late final InfoPopupController _controller;
   Map<String, dynamic> count = {};
+  Map<String, dynamic> score = {};
+  bool isFetching = true;
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      context.loaderOverlay.show();
       count = await Order.getStatusCount(id: widget.partner.id);
-      setState(() {});
+      score = await Partner.fetchPartnerScores(id: widget.partner.id);
+      if (context.mounted) context.loaderOverlay.hide();
+      setState(() {
+        isFetching = false;
+      });
     });
     super.initState();
   }
@@ -247,9 +256,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                         'assets/images/btn/king.png',
                                         height: 30,
                                       ),
-                                      const Text(
-                                        '0',
-                                        style: TextStyle(
+                                      Text(
+                                        '${!isFetching ? score['create']['good'] : 0}',
+                                        style: const TextStyle(
                                           color: AppColor.primary,
                                           fontSize: 20,
                                         ),
@@ -280,9 +289,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                         'assets/images/btn/pro.png',
                                         height: 30,
                                       ),
-                                      const Text(
-                                        '0',
-                                        style: TextStyle(
+                                      Text(
+                                        '${!isFetching ? score['create']['mid'] : 0}',
+                                        style: const TextStyle(
                                           color: AppColor.primary,
                                           fontSize: 20,
                                         ),
@@ -313,9 +322,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                         'assets/images/btn/new.png',
                                         height: 30,
                                       ),
-                                      const Text(
-                                        '0',
-                                        style: TextStyle(
+                                      Text(
+                                        '${!isFetching ? score['create']['bad'] : 0}',
+                                        style: const TextStyle(
                                           color: AppColor.primary,
                                           fontSize: 20,
                                         ),
@@ -338,38 +347,35 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                       const SizedBox(
                         height: 10,
                       ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          Text(
-                            '付款速度',
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 13,
-                            ),
-                          ),
-                          Text(
-                            '態度友善',
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 13,
-                            ),
-                          ),
-                          Text(
-                            '描述相符',
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 13,
-                            ),
-                          ),
-                          Text(
-                            '合作順利',
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width,
+                        child: !isFetching
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  TextRatingBar(
+                                    text: '付款速度',
+                                    initialValue: double.tryParse(score['create']['c1']),
+                                    appendText: score['create']['c1'],
+                                  ),
+                                  TextRatingBar(
+                                    text: '態度友善',
+                                    initialValue: double.tryParse(score['create']['c2']),
+                                    appendText: score['create']['c2'],
+                                  ),
+                                  TextRatingBar(
+                                    text: '描述相符',
+                                    initialValue: double.tryParse(score['create']['c3']),
+                                    appendText: score['create']['c3'],
+                                  ),
+                                  TextRatingBar(
+                                    text: '合作順利',
+                                    initialValue: double.tryParse(score['create']['c4']),
+                                    appendText: score['create']['c4'],
+                                  ),
+                                ],
+                              )
+                            : Container(),
                       ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -438,9 +444,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                         'assets/images/btn/king.png',
                                         height: 30,
                                       ),
-                                      const Text(
-                                        '0',
-                                        style: TextStyle(
+                                      Text(
+                                        '${!isFetching ? score['accept']['good'] : 0}',
+                                        style: const TextStyle(
                                           color: AppColor.primary,
                                           fontSize: 20,
                                         ),
@@ -471,9 +477,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                         'assets/images/btn/pro.png',
                                         height: 30,
                                       ),
-                                      const Text(
-                                        '0',
-                                        style: TextStyle(
+                                      Text(
+                                        '${!isFetching ? score['accept']['mid'] : 0}',
+                                        style: const TextStyle(
                                           color: AppColor.primary,
                                           fontSize: 20,
                                         ),
@@ -504,9 +510,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                         'assets/images/btn/new.png',
                                         height: 30,
                                       ),
-                                      const Text(
-                                        '0',
-                                        style: TextStyle(
+                                      Text(
+                                        '${!isFetching ? score['accept']['bad'] : 0}',
+                                        style: const TextStyle(
                                           color: AppColor.primary,
                                           fontSize: 20,
                                         ),
@@ -529,38 +535,35 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                       const SizedBox(
                         height: 10,
                       ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          Text(
-                            '完成效率',
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 13,
-                            ),
-                          ),
-                          Text(
-                            '態度友善',
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 13,
-                            ),
-                          ),
-                          Text(
-                            '認真處理',
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 13,
-                            ),
-                          ),
-                          Text(
-                            '能力勝任',
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width,
+                        child: !isFetching
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  TextRatingBar(
+                                    text: '完成效率',
+                                    initialValue: double.tryParse(score['accept']['c1']),
+                                    appendText: score['accept']['c1'],
+                                  ),
+                                  TextRatingBar(
+                                    text: '態度友善',
+                                    initialValue: double.tryParse(score['accept']['c2']),
+                                    appendText: score['accept']['c2'],
+                                  ),
+                                  TextRatingBar(
+                                    text: '認真處理',
+                                    initialValue: double.tryParse(score['accept']['c3']),
+                                    appendText: score['accept']['c3'],
+                                  ),
+                                  TextRatingBar(
+                                    text: '能力勝任',
+                                    initialValue: double.tryParse(score['accept']['c4']),
+                                    appendText: score['accept']['c4'],
+                                  ),
+                                ],
+                              )
+                            : Container(),
                       ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,

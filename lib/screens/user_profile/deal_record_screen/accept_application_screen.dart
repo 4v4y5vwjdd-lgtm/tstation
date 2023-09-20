@@ -31,6 +31,15 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
   final ScrollController _scrollController = ScrollController();
   bool validate = true;
 
+  int paymentMethodId() {
+    if (_aliPay) {
+      return 0;
+    } else if (_wechatPay) {
+      return 1;
+    }
+    return 0;
+  }
+
   @override
   void dispose() {
     _scrollController.dispose();
@@ -84,9 +93,10 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   );
                   return;
                 }
-                await Order.waitingDeal(
+                await Order.acceptDeal(
                   dealId: widget.order.id,
                   applicantId: widget.partner.id,
+                  paymentMethod: paymentMethodId(),
                 ).then((value) {
                   Navigator.of(context).pushReplacement(
                     MaterialPageRoute(
