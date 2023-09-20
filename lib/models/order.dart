@@ -27,6 +27,7 @@ class Order {
     this.address,
     this.applicantsId,
     this.finalApplicant,
+    this.cancelApplicantsId,
     this.details,
     this.statusId,
     this.statusName,
@@ -48,6 +49,7 @@ class Order {
   final List<Category> categories;
   final OrderAddress? address;
   final List<Map<String, num>>? applicantsId;
+  final List<Map<String, num>>? cancelApplicantsId;
   final int? finalApplicant;
   final String? details;
   final int? statusId;
@@ -92,6 +94,11 @@ class Order {
       applicantsId: json['deal_applicants'] == null
           ? null
           : (json['deal_applicants'] as List)
+              .map((e) => Map<String, num>.from(e))
+              .toList(),
+      cancelApplicantsId: json['cancel_application'] == null
+          ? null
+          : (json['cancel_application'] as List)
               .map((e) => Map<String, num>.from(e))
               .toList(),
       finalApplicant: json['applicant_final_id'],
@@ -244,13 +251,15 @@ class Order {
     }
   }
 
-  static Future<void> waitingDeal({
+  static Future<void> acceptDeal({
     required int dealId,
     required int applicantId,
   }) async {
-    var res = await Api().get(
-      path: '/api/order/waiting/$dealId/$applicantId',
-    );
+    var res = await Api().post(path: '/api/order/accept', payload: {
+      'deal_id': dealId,
+      'applicant_id': applicantId,
+      'payment_method': 0,
+    });
     if (res.success) {
       toast.success('已更新狀態');
     } else {
@@ -273,10 +282,12 @@ class Order {
 
   static Future<void> cancelDeal({
     required int id,
+    required String response,
   }) async {
-    var res = await Api().get(
-      path: '/api/order/cancel/$id',
-    );
+    var res = await Api().post(path: '/api/order/cancel', payload: {
+      'id': id,
+      'response': response,
+    });
     if (res.success) {
       toast.success('已取消合作');
     } else {

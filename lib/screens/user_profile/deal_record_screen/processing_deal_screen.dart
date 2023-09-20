@@ -82,11 +82,81 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                     style: TextStyle(color: Colors.white),
                   ),
                   onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            CancelDealScreen(order: widget.order),
-                      ),
+                    Dialogs.materialDialog(
+                      context: context,
+                      customViewPosition: CustomViewPosition.BEFORE_ACTION,
+                      customView: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                          child: Column(
+                            children: [
+                              Text(
+                                '提出取消合作',
+                                style: TextStyle(
+                                  color: AppColor.primary,
+                                  fontSize: 17,
+                                ),
+                              ),
+                              // 调整标题和线之间的间距
+                              Divider(
+                                color: AppColor.secondary,
+                                thickness: 2,
+                              ),
+                              SizedBox(
+                                height: 20,
+                              ),
+                              Text(
+                                '確定要取消合作?',
+                                style: TextStyle(color: AppColor.paragraph),
+                              ),
+                              Text(
+                                '取消合作會記錄在你的個人評級檔案',
+                                style: TextStyle(color: AppColor.paragraph),
+                              ),
+                            ],
+                          )),
+                      actions: [
+                        OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: Size(
+                                MediaQuery.of(context).size.width * 0.35, 35),
+                            backgroundColor: Colors.transparent,
+                            foregroundColor: AppColor.paragraph,
+                          ),
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                          },
+                          child: Text(
+                            '否',
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            elevation: 0,
+                            minimumSize: Size(
+                                MediaQuery.of(context).size.width * 0.35, 35),
+                            backgroundColor: AppColor.secondary,
+                          ),
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    CancelDealScreen(order: widget.order),
+                              ),
+                            );
+                          },
+                          child: Text(
+                            '是',
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ],
                     );
                   },
                 ),
