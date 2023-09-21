@@ -69,9 +69,7 @@ class Order {
       ownerUsername: json['user']['username'],
       title: json['title'],
       price: json['price'],
-      priceHistory: (json['price_history'] as List)
-          .map((e) => Map<String, num>.from(e))
-          .toList(),
+      priceHistory: (json['price_history'] as List).map((e) => Map<String, num>.from(e)).toList(),
       categories: [
         ...[
           for (Map<String, dynamic> category in json['main_categories'])
@@ -88,49 +86,29 @@ class Order {
             )
         ]
       ],
-      address: json['address'] == null
-          ? null
-          : OrderAddress.fromJson(json['address']),
+      address: json['address'] == null ? null : OrderAddress.fromJson(json['address']),
       applicantsId: json['deal_applicants'] == null
           ? null
-          : (json['deal_applicants'] as List)
-              .map((e) => Map<String, num>.from(e))
-              .toList(),
+          : (json['deal_applicants'] as List).map((e) => Map<String, num>.from(e)).toList(),
       cancelApplicantsId: json['cancel_application'] == null
           ? null
-          : (json['cancel_application'] as List)
-              .map((e) => Map<String, num>.from(e))
-              .toList(),
+          : (json['cancel_application'] as List).map((e) => Map<String, num>.from(e)).toList(),
       finalApplicant: json['applicant_final_id'],
       statusId: json['status'] == null ? null : json['status']['id'],
-      statusName: json['status'] == null
-          ? null
-          : OrderStatus.getName(json['status'], SupportedLocale.zhHk),
-      acceptStatusId:
-          json['accept_status'] == null ? null : json['accept_status']['id'],
-      acceptStatusName: json['accept_status'] == null
-          ? null
-          : OrderStatus.getName(json['accept_status'], SupportedLocale.zhHk),
+      statusName: json['status'] == null ? null : OrderStatus.getName(json['status'], SupportedLocale.zhHk),
+      acceptStatusId: json['accept_status'] == null ? null : json['accept_status']['id'],
+      acceptStatusName:
+          json['accept_status'] == null ? null : OrderStatus.getName(json['accept_status'], SupportedLocale.zhHk),
       details: json['details'],
-      thumbUrl:
-          json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
-      imageNames: json['images'] == null
-          ? []
-          : (json['images'] as List)
-              .map((img) => img['name'].toString())
-              .toList(),
-      imageUrls: json['images'] == null
-          ? []
-          : (json['images'] as List)
-              .map((img) => Uri.tryParse(img['url']))
-              .toList(),
+      thumbUrl: json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
+      imageNames: json['images'] == null ? [] : (json['images'] as List).map((img) => img['name'].toString()).toList(),
+      imageUrls: json['images'] == null ? [] : (json['images'] as List).map((img) => Uri.tryParse(img['url'])).toList(),
       createTime: DateTime.parse(json['created_at']),
       updateTime: DateTime.parse(json['updated_at']),
     );
   }
 
-  static Future<PaginatedData<List<Order>>> search(
-      {Map<String, String?>? query}) async {
+  static Future<PaginatedData<List<Order>>> search({Map<String, String?>? query}) async {
     var res = await Api().get(path: '/api/order', queries: query);
 
     return PaginatedData.fromDealResponse(
@@ -318,6 +296,20 @@ class Order {
       toast.success('已取消申請');
     } else {
       toast.alert('無法更新狀態');
+    }
+  }
+
+  static Future<List<dynamic>> getCancellationReason({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/reply/cancellationReason/$id',
+    );
+    if (res.success) {
+      return res.data!['reason'];
+    } else {
+      toast.alert('無法取得記錄');
+      return [];
     }
   }
 
