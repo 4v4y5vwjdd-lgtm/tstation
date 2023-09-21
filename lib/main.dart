@@ -27,7 +27,8 @@ Future<void> main() async {
   await dotenv.load(fileName: '.env');
 
   _getIt.registerSingleton<Logger>(Logger(
-    printer: PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
+    printer:
+        PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
   ));
   _getIt.registerSingleton<Logger>(
     Logger(printer: PrettyPrinter(methodCount: 0, errorMethodCount: 0)),
@@ -58,7 +59,11 @@ class DealApp extends StatefulWidget {
 class _DealAppState extends State<DealApp> {
   Locale _locale = AppLocalization.defaultLocale.locale;
 
-  void setLocale(Locale value) => setState(() => _locale = value);
+  void setLocale(Locale value) {
+    if (mounted) {
+      setState(() => _locale = value);
+    }
+  }
 
   @override
   void initState() {
