@@ -15,12 +15,14 @@ GetIt _getIt = GetIt.instance;
 class DealRecord extends StatefulWidget {
   final Order order;
   final bool enableApplicantCount;
+  final bool enableDate;
   final String? displayStatus;
   final Function()? onTap;
   const DealRecord({
     super.key,
     required this.order,
     this.enableApplicantCount = false,
+    this.enableDate = true,
     this.displayStatus,
     this.onTap,
   });
@@ -65,7 +67,7 @@ class _DealRecordState extends State<DealRecord> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SizedBox(
-              height: widget.order.applicantsId != null && widget.enableApplicantCount ? 165 : 155,
+              height: widget.order.applicantsId != null && widget.enableApplicantCount ? 165 : 150,
               child: Row(
                 children: [
                   Column(
@@ -124,12 +126,14 @@ class _DealRecordState extends State<DealRecord> {
                           mainAxisAlignment: MainAxisAlignment.end,
                           textBaseline: TextBaseline.alphabetic,
                           children: [
-                            Text(
-                              GetTimeAgo.parse(widget.order.updateTime, pattern: 'yyyy-MM-dd'),
-                              style: const TextStyle(
-                                fontSize: 10,
-                              ),
-                            ),
+                            widget.enableDate
+                                ? Text(
+                                    GetTimeAgo.parse(widget.order.updateTime, pattern: 'yyyy-MM-dd'),
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                    ),
+                                  )
+                                : Container(),
                             widget.displayStatus != null
                                 ? Padding(
                                     padding: const EdgeInsets.only(left: 5),
@@ -263,7 +267,9 @@ class _DealRecordState extends State<DealRecord> {
                       Expanded(
                         child: SizedBox(
                           width: MediaQuery.of(context).size.width * 0.58,
-                          child: widget.order.applicantsId != null && widget.enableApplicantCount
+                          child: widget.order.applicantsId != null &&
+                                  widget.order.applicantsId!.isNotEmpty &&
+                                  widget.enableApplicantCount
                               ? Row(
                                   mainAxisAlignment: MainAxisAlignment.end,
                                   crossAxisAlignment: CrossAxisAlignment.end,

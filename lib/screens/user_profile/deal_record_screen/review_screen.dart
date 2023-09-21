@@ -235,6 +235,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: DealRecord(
                           order: widget.order,
+                          enableDate: false,
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(

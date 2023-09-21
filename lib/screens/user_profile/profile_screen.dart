@@ -11,6 +11,7 @@ import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
 import '../../models/order.dart';
 import '../../styles/text.dart';
+import '../../utils/dialog.dart';
 import '../../utils/fileio.dart';
 import '../../widgets/icon_text_button.dart';
 import '../order/order_screen.dart';
@@ -89,11 +90,19 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             children: [
               Row(
                 children: [
-                  SizedBox(
-                    width: MediaQuery.of(context).size.width * 0.28,
-                    child: CircleAvatar(
-                      radius: 50.0,
-                      backgroundImage: NetworkImage(_user.avatar),
+                  GestureDetector(
+                    onTap: () {
+                      showImagesCarousel(
+                        context: context,
+                        imageUrls: [Uri.parse(_user.avatar)],
+                      );
+                    },
+                    child: SizedBox(
+                      width: MediaQuery.of(context).size.width * 0.28,
+                      child: CircleAvatar(
+                        radius: 50.0,
+                        backgroundImage: NetworkImage(_user.avatar),
+                      ),
                     ),
                   ),
                   Container(
@@ -119,7 +128,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Text(
                               '${DateTime.now().year - int.parse(_user.dob.substring(0, _user.dob.indexOf("-")))}${word!.age}',
                             ),
-                            SizedBox(width: 10),
+                            const SizedBox(width: 5),
                             Text(
                               _user.title?.name.get(SupportedLocale.zhHk) ?? '',
                             ),
@@ -232,12 +241,16 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           _controller?.dismissInfoPopup();
                         });
                       },
-                      icon: const Icon(Icons.abc, color: Colors.white),
+                      icon: const Icon(
+                        Icons.abc,
+                        color: Colors.white,
+                        size: 18,
+                      ),
                       label: Text(
                         word.create,
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 14,
+                          fontSize: 13,
                         ),
                       ),
                     ),
@@ -246,12 +259,16 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     width: MediaQuery.of(context).size.width * 0.28,
                     child: ElevatedButton.icon(
                       onPressed: () => '',
-                      icon: const Icon(Icons.attach_money, color: Colors.white),
+                      icon: const Icon(
+                        Icons.attach_money,
+                        color: Colors.white,
+                        size: 18,
+                      ),
                       label: Text(
                         word.payment,
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 12,
+                          fontSize: 13,
                         ),
                       ),
                     ),
@@ -280,12 +297,16 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           });
                         }
                       },
-                      icon: const Icon(Icons.settings, color: Colors.white),
+                      icon: const Icon(
+                        Icons.settings,
+                        color: Colors.white,
+                        size: 18,
+                      ),
                       label: Text(
                         word.setting,
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 14,
+                          fontSize: 13,
                         ),
                       ),
                     ),

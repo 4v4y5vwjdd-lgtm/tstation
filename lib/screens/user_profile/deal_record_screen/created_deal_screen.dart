@@ -724,21 +724,32 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                     itemCount: _deals[OrderStatus.dealerReply]!.length + 1,
                                     itemBuilder: (context, index) {
                                       if (index < _deals[OrderStatus.dealerReply]!.length) {
+                                        Order order = _deals[OrderStatus.dealerReply]![index];
                                         return Column(
                                           children: [
-                                            DealRecord(
-                                              order: _deals[OrderStatus.dealerReply]![index],
-                                              onTap: () {
-                                                Order order = _deals[OrderStatus.dealerReply]![index];
-                                                Navigator.of(context).push(
-                                                  MaterialPageRoute(
-                                                    builder: (context) {
-                                                      return ReplyScreen(order: order);
-                                                    },
-                                                  ),
-                                                );
-                                              },
-                                            ),
+                                            FutureBuilder(
+                                                future: Order.fetchApplicantsData(id: order.id),
+                                                builder: (context, snapshot) {
+                                                  if (snapshot.hasData) {
+                                                    return DealRecord(
+                                                      order: _deals[OrderStatus.dealerReply]![index],
+                                                      onTap: () {
+                                                        Navigator.of(context).push(
+                                                          MaterialPageRoute(
+                                                            builder: (context) {
+                                                              return ReplyScreen(
+                                                                order: order,
+                                                                partner: snapshot.data![0],
+                                                              );
+                                                            },
+                                                          ),
+                                                        );
+                                                      },
+                                                    );
+                                                  } else {
+                                                    return Container();
+                                                  }
+                                                }),
                                             index != _deals[OrderStatus.dealerReply]!.length - 1 ||
                                                     _deals[OrderStatus.dealerReply]!.length < 4
                                                 ? const Divider(

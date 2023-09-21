@@ -165,10 +165,13 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                         child: DealRecord(
                           order: widget.order,
                           enableApplicantCount: false,
+                          enableDate: false,
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) => ViewOrderScreen(order: widget.order),
+                                builder: (context) => ViewOrderScreen(
+                                  order: widget.order,
+                                ),
                               ),
                             );
                           },
@@ -312,7 +315,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                       Padding(
                         padding: const EdgeInsets.only(top: 15.0),
                         child: Text(
-                          'HKD\$${widget.order.price.toStringAsFixed(2)}',
+                          'HKD\$${widget.order.finalPrice.toStringAsFixed(2)}',
                           style: const TextStyle(
                             fontSize: 23,
                             letterSpacing: 0.5,
