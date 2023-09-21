@@ -70,11 +70,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(
-                builder: (context) => const CreatedDealScreen(tabindex: 2),
-              ),
-            );
+            Navigator.of(context).pop();
           },
         ),
         title: const Text(

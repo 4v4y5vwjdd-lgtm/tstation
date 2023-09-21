@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:carousel_slider/carousel_slider.dart';
 import 'package:get_time_ago/get_time_ago.dart';
 
 import '../../config/definition.dart';
@@ -9,6 +8,7 @@ import '../../l10n/l10n.dart';
 import '../../models/order.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
+import '../../utils/dialog.dart';
 import '../../utils/price_estimate.dart';
 
 import 'widgets/view_order_map/view_order_map.dart';
@@ -39,7 +39,6 @@ class ViewOrderScreen extends StatefulWidget {
 class _ViewOrderScreenState extends State<ViewOrderScreen> {
   final GlobalKey<OrderMapState> _mapKey = GlobalKey<OrderMapState>();
   final TextEditingController _locationController = TextEditingController();
-  final CarouselController _carouselController = CarouselController();
   late final int numberOfImg;
   late final priceHistoryLength = widget.order.priceHistory.length;
   late final bool hasSecondaryButton =
@@ -430,94 +429,10 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           for (var img in widget.order.imageUrls.asMap().entries) ...[
                             GestureDetector(
                               onTap: () {
-                                showDialog(
-                                  barrierColor: Colors.black.withOpacity(0.45),
+                                showImagesCarousel(
                                   context: context,
-                                  builder: (context) {
-                                    return Dialog(
-                                      alignment: Alignment.center,
-                                      backgroundColor: Colors.transparent,
-                                      shadowColor: Colors.transparent,
-                                      insetPadding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                        children: [
-                                          IconButton(
-                                            splashColor: Colors.transparent,
-                                            onPressed: numberOfImg > 1
-                                                ? () {
-                                                    _carouselController.previousPage();
-                                                  }
-                                                : null,
-                                            icon: Icon(
-                                              Icons.arrow_back_ios,
-                                              color: numberOfImg > 1 ? Colors.white : Colors.transparent,
-                                            ),
-                                          ),
-                                          SizedBox(
-                                            width: MediaQuery.of(context).size.width * 0.72,
-                                            height: MediaQuery.of(context).size.height * 0.55,
-                                            child: Stack(
-                                              children: [
-                                                Center(
-                                                  child: CarouselSlider(
-                                                    carouselController: _carouselController,
-                                                    items: [
-                                                      for (var img in widget.order.imageUrls)
-                                                        Image.network(
-                                                          img.toString(),
-                                                          fit: BoxFit.contain,
-                                                        ),
-                                                    ],
-                                                    options: CarouselOptions(
-                                                      scrollPhysics: numberOfImg > 1
-                                                          ? const AlwaysScrollableScrollPhysics()
-                                                          : const NeverScrollableScrollPhysics(),
-                                                      height: MediaQuery.of(context).size.height * 0.5,
-                                                      initialPage: img.key,
-                                                      viewportFraction: 1,
-                                                    ),
-                                                  ),
-                                                ),
-                                                Positioned(
-                                                  top: -2.5,
-                                                  right: -2.5,
-                                                  child: TextButton(
-                                                    style: TextButton.styleFrom(
-                                                      padding: EdgeInsets.zero,
-                                                      splashFactory: NoSplash.splashFactory,
-                                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                      minimumSize: const Size(0, 0),
-                                                    ),
-                                                    onPressed: () {
-                                                      Navigator.of(context).pop();
-                                                    },
-                                                    child: const Icon(
-                                                      Icons.cancel_outlined,
-                                                      color: AppColor.secondary,
-                                                      size: 30,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          IconButton(
-                                            splashColor: Colors.transparent,
-                                            onPressed: numberOfImg > 1
-                                                ? () {
-                                                    _carouselController.nextPage();
-                                                  }
-                                                : null,
-                                            icon: Icon(
-                                              Icons.arrow_forward_ios,
-                                              color: numberOfImg > 1 ? Colors.white : Colors.transparent,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  },
+                                  img: img,
+                                  imageUrls: widget.order.imageUrls,
                                 );
                               },
                               child: Padding(

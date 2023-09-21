@@ -57,6 +57,7 @@ class _DealRecordState extends State<DealRecord> {
     return GestureDetector(
       onTap: widget.onTap,
       child: Container(
+        alignment: Alignment.center,
         color: Colors.transparent,
         height: 180,
         child: Row(
@@ -121,7 +122,6 @@ class _DealRecordState extends State<DealRecord> {
                         width: MediaQuery.of(context).size.width * 0.58,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.end,
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
                           textBaseline: TextBaseline.alphabetic,
                           children: [
                             Text(
@@ -271,7 +271,7 @@ class _DealRecordState extends State<DealRecord> {
                                     Container(
                                       width: 60,
                                       height: 25,
-                                      margin: const EdgeInsets.only(bottom: 10),
+                                      margin: const EdgeInsets.only(bottom: 12),
                                       alignment: Alignment.center,
                                       decoration: BoxDecoration(
                                         color: AppColor.secondary,
