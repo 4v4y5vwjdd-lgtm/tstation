@@ -47,10 +47,13 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       paymentDetails = await Order.getDealPaymentDetails(id: widget.order.id);
       id = widget.order.id;
-      createdTime = DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.createTime);
+      createdTime =
+          DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.createTime);
       paymentId = paymentDetails['id'];
-      paymentMethod = PaymentMethod.fieldNamefromId(paymentDetails['payment_method']);
-      paymentTime = DateFormat('yyyy-MM-dd hh:mm:ss').format(DateTime.parse(paymentDetails['created_at']));
+      paymentMethod =
+          PaymentMethod.fieldNamefromId(paymentDetails['payment_method']);
+      paymentTime = DateFormat('yyyy-MM-dd hh:mm:ss')
+          .format(DateTime.parse(paymentDetails['created_at']));
       setState(() {});
     });
     super.initState();
@@ -96,7 +99,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                   heroTag: null,
                   elevation: 0,
                   backgroundColor: AppColor.error.withOpacity(0.9),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(5)),
                   label: const Text(
                     '取消合作',
                     style: TextStyle(color: Colors.white),
@@ -104,7 +108,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (context) => CancelDealScreen(order: widget.order),
+                        builder: (context) =>
+                            CancelDealScreen(order: widget.order),
                       ),
                     );
                   },
@@ -120,7 +125,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                   heroTag: null,
                   elevation: 0,
                   backgroundColor: AppColor.primary.withOpacity(0.7),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(5)),
                   label: const Text(
                     '確定完成',
                     style: TextStyle(color: Colors.white),
@@ -150,7 +156,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                           key: formKey,
                           child: TextFormField(
                             controller: controller,
-                            autovalidateMode: AutovalidateMode.onUserInteraction,
+                            autovalidateMode:
+                                AutovalidateMode.onUserInteraction,
                             validator: (value) {
                               if (value == null || value.isEmpty) {
                                 return '密碼不得爲空';
@@ -164,7 +171,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                               contentPadding: const EdgeInsets.only(
                                 left: 12,
                               ),
-                              floatingLabelBehavior: FloatingLabelBehavior.always,
+                              floatingLabelBehavior:
+                                  FloatingLabelBehavior.always,
                               labelText: '請輸入密碼',
                               labelStyle: const TextStyle(
                                 fontSize: 16,
@@ -184,7 +192,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                       actions: [
                         OutlinedButton(
                           style: OutlinedButton.styleFrom(
-                            minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
+                            minimumSize: Size(
+                                MediaQuery.of(context).size.width * 0.35, 35),
                             backgroundColor: Colors.transparent,
                             foregroundColor: AppColor.paragraph,
                           ),
@@ -202,12 +211,14 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             elevation: 0,
-                            minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
+                            minimumSize: Size(
+                                MediaQuery.of(context).size.width * 0.35, 35),
                             backgroundColor: AppColor.secondary,
                           ),
                           onPressed: () async {
                             closeKeyboard();
-                            if (!((formKey.currentState as FormState).validate())) {
+                            if (!((formKey.currentState as FormState)
+                                .validate())) {
                               return;
                             }
                             await Order.finishDeal(
@@ -224,7 +235,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                 ),
                               );
                             }).catchError((error) {
-                              toast.alert(error.toString().replaceFirst('Exception: ', ''));
+                              toast.alert(error
+                                  .toString()
+                                  .replaceFirst('Exception: ', ''));
                             });
                           },
                           child: Text(
@@ -404,7 +417,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                             onTap: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (context) => ViewOrderScreen(order: widget.order),
+                                  builder: (context) =>
+                                      ViewOrderScreen(order: widget.order),
                                 ),
                               );
                             },
@@ -477,14 +491,17 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                         onPressed: () {
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
-                                              builder: (context) => PartnerDetailsScreen(partner: widget.partner),
+                                              builder: (context) =>
+                                                  PartnerDetailsScreen(
+                                                      partner: widget.partner),
                                             ),
                                           );
                                         },
                                         style: TextButton.styleFrom(
                                           padding: EdgeInsets.zero,
                                           minimumSize: const Size(0, 0),
-                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          tapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
                                         ),
                                         child: Text(
                                           widget.partner.username,
@@ -505,7 +522,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     ),
                                   ),
                                   Row(
-                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
                                     children: [
                                       Text(
                                         '手機號碼: ',
@@ -530,7 +548,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                         width: 70,
                                         child: ElevatedButton(
                                           onPressed: () {
-                                            broswer.launchUrl(Uri.parse('tel://${widget.partner.phone}'));
+                                            broswer.launchUrl(Uri.parse(
+                                                'tel://${widget.partner.phone}'));
                                           },
                                           style: ElevatedButton.styleFrom(
                                             elevation: 0,
@@ -539,7 +558,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                           ),
                                           child: const Text(
                                             '立即致電',
-                                            style: TextStyle(color: Colors.white, fontSize: 12),
+                                            style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 12),
                                           ),
                                         ),
                                       ),

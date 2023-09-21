@@ -16,10 +16,11 @@ import '../../utils/fileio.dart';
 import '../../widgets/icon_text_button.dart';
 import '../order/order_screen.dart';
 
-import 'deal_record_screen/accepted_deal_screen.dart';
-import 'deal_record_screen/all_record_screen.dart';
-import 'deal_record_screen/created_deal_screen.dart';
+import 'deal_record/accepted_deal_screen.dart';
+import 'deal_record/all_record_screen.dart';
+import 'deal_record/created_deal_screen.dart';
 import 'info_edit/info_edit_screen.dart';
+import 'payment_record/payment_history_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -154,7 +155,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   height: 1,
                                 ),
                                 Text(
-                                  DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.dob)).toString(),
+                                  DateFormat('yyyy-MM-dd')
+                                      .format(DateTime.parse(_user.dob))
+                                      .toString(),
                                 ),
                               ],
                             ),
@@ -179,9 +182,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   -MediaQuery.of(context).size.width * 0.165,
                                   3,
                                 ),
-                                dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
+                                dismissTriggerBehavior:
+                                    PopupDismissTriggerBehavior.manuel,
                                 customContent: Container(
-                                  width: MediaQuery.of(context).size.width * 0.9,
+                                  width:
+                                      MediaQuery.of(context).size.width * 0.9,
                                   decoration: BoxDecoration(
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(8),
@@ -197,7 +202,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 ),
                                 child: GestureDetector(
                                   onTap: () {
-                                    _controller!.isShowing ? _controller?.dismissInfoPopup() : _controller?.show();
+                                    _controller!.isShowing
+                                        ? _controller?.dismissInfoPopup()
+                                        : _controller?.show();
                                   },
                                   child: Row(
                                     children: [
@@ -258,7 +265,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   SizedBox(
                     width: MediaQuery.of(context).size.width * 0.28,
                     child: ElevatedButton.icon(
-                      onPressed: () => '',
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const PaymentHistoryScreen(),
+                          ),
+                        );
+                      },
                       icon: const Icon(
                         Icons.attach_money,
                         color: Colors.white,
@@ -364,7 +377,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   Navigator.of(context)
                                       .push(
                                     MaterialPageRoute(
-                                      builder: (context) => const AllRecordScreen(),
+                                      builder: (context) =>
+                                          const AllRecordScreen(),
                                     ),
                                   )
                                       .then((value) {
@@ -404,7 +418,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 _controller?.dismissInfoPopup();
                               });
                             },
-                            image: Image.asset('assets/images/btn/applying.png'),
+                            image:
+                                Image.asset('assets/images/btn/applying.png'),
                             text: Text(
                               word.pPost,
                               style: TextStyle(
@@ -412,7 +427,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 fontSize: 12,
                               ),
                             ),
-                            badgeContent: badgeContent(OrderStatus.dealerPost.fieldName),
+                            badgeContent:
+                                badgeContent(OrderStatus.dealerPost.fieldName),
                           ),
                         ),
                         SizedBox(
@@ -439,7 +455,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 fontSize: 12,
                               ),
                             ),
-                            badgeContent: badgeContent(OrderStatus.dealerApply.fieldName),
+                            badgeContent:
+                                badgeContent(OrderStatus.dealerApply.fieldName),
                           ),
                         ),
                         SizedBox(
@@ -458,7 +475,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 _controller?.dismissInfoPopup();
                               });
                             },
-                            image: Image.asset('assets/images/btn/complete.png'),
+                            image:
+                                Image.asset('assets/images/btn/complete.png'),
                             text: Text(
                               word.pComplete,
                               style: TextStyle(
@@ -466,7 +484,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 fontSize: 12,
                               ),
                             ),
-                            badgeContent: badgeContent(OrderStatus.dealerWaiting.fieldName),
+                            badgeContent: badgeContent(
+                                OrderStatus.dealerWaiting.fieldName),
                           ),
                         ),
                         SizedBox(
@@ -493,7 +512,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 fontSize: 12,
                               ),
                             ),
-                            badgeContent: badgeContent(OrderStatus.dealerRate.fieldName),
+                            badgeContent:
+                                badgeContent(OrderStatus.dealerRate.fieldName),
                           ),
                         ),
                         SizedBox(
@@ -520,7 +540,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 fontSize: 12,
                               ),
                             ),
-                            badgeContent: badgeContent(OrderStatus.dealerReply.fieldName),
+                            badgeContent:
+                                badgeContent(OrderStatus.dealerReply.fieldName),
                           ),
                         ),
                       ],
@@ -567,7 +588,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const AcceptedDealScreen(
+                                  builder: (context) =>
+                                      const AcceptedDealScreen(
                                     tabindex: 0,
                                   ),
                                 ),
@@ -598,7 +620,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const AcceptedDealScreen(
+                                  builder: (context) =>
+                                      const AcceptedDealScreen(
                                     tabindex: 0,
                                   ),
                                 ),
@@ -607,7 +630,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 _controller?.dismissInfoPopup();
                               });
                             },
-                            image: Image.asset('assets/images/btn/applying.png'),
+                            image:
+                                Image.asset('assets/images/btn/applying.png'),
                             text: Text(
                               word.applying,
                               style: TextStyle(
@@ -624,7 +648,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const AcceptedDealScreen(
+                                  builder: (context) =>
+                                      const AcceptedDealScreen(
                                     tabindex: 1,
                                   ),
                                 ),
@@ -650,7 +675,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const AcceptedDealScreen(
+                                  builder: (context) =>
+                                      const AcceptedDealScreen(
                                     tabindex: 2,
                                   ),
                                 ),
@@ -676,7 +702,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const AcceptedDealScreen(
+                                  builder: (context) =>
+                                      const AcceptedDealScreen(
                                     tabindex: 3,
                                   ),
                                 ),
@@ -702,7 +729,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const AcceptedDealScreen(
+                                  builder: (context) =>
+                                      const AcceptedDealScreen(
                                     tabindex: 4,
                                   ),
                                 ),

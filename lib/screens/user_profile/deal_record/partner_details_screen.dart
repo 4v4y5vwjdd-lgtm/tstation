@@ -107,7 +107,8 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 '${DateTime.now().year - int.parse(widget.partner.dob.substring(0, widget.partner.dob.indexOf("-")))} 歲',
                               ),
                               Text(
-                                widget.partner.title.name.get(SupportedLocale.zhHk),
+                                widget.partner.title.name
+                                    .get(SupportedLocale.zhHk),
                               ),
                             ],
                           ),
@@ -131,7 +132,10 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                     height: 1,
                                   ),
                                   Text(
-                                    DateFormat('yyyy-MM-dd').format(DateTime.parse(widget.partner.dob)).toString(),
+                                    DateFormat('yyyy-MM-dd')
+                                        .format(
+                                            DateTime.parse(widget.partner.dob))
+                                        .toString(),
                                   ),
                                 ],
                               ),
@@ -156,9 +160,11 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                     -MediaQuery.of(context).size.width * 0.165,
                                     3,
                                   ),
-                                  dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
+                                  dismissTriggerBehavior:
+                                      PopupDismissTriggerBehavior.manuel,
                                   customContent: Container(
-                                    width: MediaQuery.of(context).size.width * 0.9,
+                                    width:
+                                        MediaQuery.of(context).size.width * 0.9,
                                     decoration: BoxDecoration(
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(8),
@@ -174,7 +180,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   ),
                                   child: GestureDetector(
                                     onTap: () {
-                                      _controller.isShowing ? _controller.dismissInfoPopup() : _controller.show();
+                                      _controller.isShowing
+                                          ? _controller.dismissInfoPopup()
+                                          : _controller.show();
                                     },
                                     child: Row(
                                       children: [
@@ -355,22 +363,26 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 children: [
                                   TextRatingBar(
                                     text: '付款速度',
-                                    initialValue: double.tryParse(score['create']['c1']),
+                                    initialValue:
+                                        double.tryParse(score['create']['c1']),
                                     appendText: score['create']['c1'],
                                   ),
                                   TextRatingBar(
                                     text: '態度友善',
-                                    initialValue: double.tryParse(score['create']['c2']),
+                                    initialValue:
+                                        double.tryParse(score['create']['c2']),
                                     appendText: score['create']['c2'],
                                   ),
                                   TextRatingBar(
                                     text: '描述相符',
-                                    initialValue: double.tryParse(score['create']['c3']),
+                                    initialValue:
+                                        double.tryParse(score['create']['c3']),
                                     appendText: score['create']['c3'],
                                   ),
                                   TextRatingBar(
                                     text: '合作順利',
-                                    initialValue: double.tryParse(score['create']['c4']),
+                                    initialValue:
+                                        double.tryParse(score['create']['c4']),
                                     appendText: score['create']['c4'],
                                   ),
                                 ],
@@ -543,22 +555,26 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 children: [
                                   TextRatingBar(
                                     text: '完成效率',
-                                    initialValue: double.tryParse(score['accept']['c1']),
+                                    initialValue:
+                                        double.tryParse(score['accept']['c1']),
                                     appendText: score['accept']['c1'],
                                   ),
                                   TextRatingBar(
                                     text: '態度友善',
-                                    initialValue: double.tryParse(score['accept']['c2']),
+                                    initialValue:
+                                        double.tryParse(score['accept']['c2']),
                                     appendText: score['accept']['c2'],
                                   ),
                                   TextRatingBar(
                                     text: '認真處理',
-                                    initialValue: double.tryParse(score['accept']['c3']),
+                                    initialValue:
+                                        double.tryParse(score['accept']['c3']),
                                     appendText: score['accept']['c3'],
                                   ),
                                   TextRatingBar(
                                     text: '能力勝任',
-                                    initialValue: double.tryParse(score['accept']['c4']),
+                                    initialValue:
+                                        double.tryParse(score['accept']['c4']),
                                     appendText: score['accept']['c4'],
                                   ),
                                 ],
