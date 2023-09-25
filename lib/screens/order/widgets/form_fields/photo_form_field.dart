@@ -74,7 +74,6 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
             ),
           );
         }
-        widget.onChanged?.call(_selectedImages);
       }
       setState(() {});
     });
@@ -119,13 +118,15 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
                         color: Colors.grey,
                         width: 1.0,
                       ),
-                      borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                      borderRadius:
+                          const BorderRadius.all(Radius.circular(8.0)),
                     ),
                     child: IconButton(
                       icon: const Icon(Icons.add),
                       onPressed: () async {
                         final perms = {
-                          'storage': await requestStoragePerm(openSetting: false),
+                          'storage':
+                              await requestStoragePerm(openSetting: false),
                           'camera': await requestCameraPerm(openSetting: false)
                         };
                         const denieds = [

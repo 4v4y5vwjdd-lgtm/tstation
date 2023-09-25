@@ -117,7 +117,6 @@ class Order {
       details: json['details'],
       thumbUrl:
           json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
-      reminded: json['reminded'],
       imageNames: json['images'] == null
           ? []
           : (json['images'] as List)
@@ -130,6 +129,7 @@ class Order {
               .toList(),
       createTime: DateTime.parse(json['created_at']),
       updateTime: DateTime.parse(json['updated_at']),
+      reminded: json['reminded'],
     );
   }
 
@@ -316,12 +316,8 @@ class Order {
     required int id,
     required String password,
   }) async {
-    var res = await Api().post(
-      path: '/api/order/finish',
-      payload: {
-        'id': id,
-        'password': password,
-      },
+    var res = await Api().get(
+      path: '/api/order/finish/$id',
     );
     if (res.success) {
       toast.success('任務已完成');
@@ -375,19 +371,6 @@ class Order {
     }
   }
 
-  static Future<void> finishDealreminder({
-    required int id,
-  }) async {
-    var res = await Api().get(
-      path: '/api/order/reminder/$id',
-    );
-    if (res.success) {
-      toast.success('已提醒');
-    } else {
-      toast.alert('糟糕!出現問題');
-    }
-  }
-
   static Future<List<dynamic>> getCancellationReason({
     required int id,
   }) async {
@@ -414,6 +397,19 @@ class Order {
       toast.alert('無法取得記錄');
     }
     return null;
+  }
+
+  static Future<void> finishDealreminder({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/reminder/$id',
+    );
+    if (res.success) {
+      toast.success('已提醒');
+    } else {
+      toast.alert('無法更新記錄');
+    }
   }
 
   @override

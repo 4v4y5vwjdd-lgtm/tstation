@@ -85,7 +85,8 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
     _lastnameController.text = user.lastname ?? '';
     _firstnameController.text = user.firstname ?? '';
     _isMale = user.title!.id == 1;
-    _dateController.text = DateFormat('yyyy-MM-dd').format(DateTime.parse(user.dob)).toString();
+    _dateController.text =
+        DateFormat('yyyy-MM-dd').format(DateTime.parse(user.dob)).toString();
     _emailController.text = user.email ?? '';
     _descriptionController.text = user.description ?? '';
     _image = widget.passedInAvatar;
@@ -121,7 +122,8 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
     );
     if (picked != null && picked.toString() != _selectedDate) {
       _selectedDate = picked.toString();
-      _dateController.text = _selectedDate.substring(0, _selectedDate.indexOf(' '));
+      _dateController.text =
+          _selectedDate.substring(0, _selectedDate.indexOf(' '));
     }
     setState(() {});
   }
@@ -164,11 +166,13 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                               child: Row(
                                 children: [
                                   CircleAvatar(
-                                    radius: MediaQuery.of(context).size.width * 0.15,
+                                    radius: MediaQuery.of(context).size.width *
+                                        0.15,
                                     backgroundImage: FileImage(_image!),
                                   ),
                                   Padding(
-                                    padding: const EdgeInsets.fromLTRB(0, 95, 0, 0),
+                                    padding:
+                                        const EdgeInsets.fromLTRB(0, 95, 0, 0),
                                     child: Icon(
                                       Icons.edit,
                                       size: 18,
@@ -180,8 +184,10 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                             ),
                             onTap: () async {
                               final perms = {
-                                'storage': await requestStoragePerm(openSetting: false),
-                                'camera': await requestCameraPerm(openSetting: false)
+                                'storage': await requestStoragePerm(
+                                    openSetting: false),
+                                'camera':
+                                    await requestCameraPerm(openSetting: false)
                               };
                               const denieds = [
                                 PermissionStatus.denied,
@@ -190,7 +196,8 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
 
                               for (var permission in perms.keys) {
                                 if (denieds.contains(perms[permission])) {
-                                  toast.warn('${word.failObtain} $permission ${word.permission}');
+                                  toast.warn(
+                                      '${word.failObtain} $permission ${word.permission}');
                                   return;
                                 }
                               }
@@ -220,10 +227,12 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                 return null;
                               },
                               controller: _usernameController,
-                              autovalidateMode: AutovalidateMode.onUserInteraction,
+                              autovalidateMode:
+                                  AutovalidateMode.onUserInteraction,
                               decoration: InputDecoration(
                                 contentPadding: EdgeInsets.zero,
-                                floatingLabelBehavior: FloatingLabelBehavior.always,
+                                floatingLabelBehavior:
+                                    FloatingLabelBehavior.always,
                                 labelText: word.username,
                                 labelStyle: TextStyle(
                                   color: AppColor.theme,
@@ -467,13 +476,17 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                 ),
                                 enabledBorder: OutlineInputBorder(
                                   borderSide: BorderSide(
-                                    color: _desExeption ? const Color.fromARGB(255, 212, 58, 47) : Colors.grey,
+                                    color: _desExeption
+                                        ? const Color.fromARGB(255, 212, 58, 47)
+                                        : Colors.grey,
                                   ),
                                 ),
                                 focusedBorder: OutlineInputBorder(
                                   borderSide: BorderSide(
                                     width: 1.8,
-                                    color: _desExeption ? const Color.fromARGB(255, 212, 58, 47) : AppColor.theme,
+                                    color: _desExeption
+                                        ? const Color.fromARGB(255, 212, 58, 47)
+                                        : AppColor.theme,
                                   ),
                                 ),
                               ),
@@ -498,18 +511,21 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                     ],
                   ),
                   const SizedBox(
-                    height: 15,
+                    height: 10,
                   ),
                   // Save changes
                   SizedBox(
                     width: MediaQuery.of(context).size.width,
-                    child: FloatingActionButton.extended(
+                    child: ElevatedButton(
                       onPressed: () async {
                         closeKeyboard();
-                        if (!(_formKey.currentState as FormState).validate() || _desExeption) {
+                        if (!(_formKey.currentState as FormState).validate() ||
+                            _desExeption) {
                           return;
                         }
-                        _imageUpload = _newAvatar ? base64Encode(_image!.readAsBytesSync()) : null;
+                        _imageUpload = _newAvatar
+                            ? base64Encode(_image!.readAsBytesSync())
+                            : null;
 
                         Map<String, dynamic> payload = {
                           'username': _usernameController.text,
@@ -551,11 +567,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           }
                         }
                       },
-                      heroTag: null,
-                      elevation: 0,
-                      backgroundColor: AppColor.primary.withOpacity(0.7),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                      label: Text(
+                      child: Text(
                         word.save,
                         style: const TextStyle(
                           color: Colors.white,
@@ -571,7 +583,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                     children: [
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.45,
-                        child: FloatingActionButton.extended(
+                        child: ElevatedButton(
                           onPressed: () {
                             Navigator.push(
                               context,
@@ -582,11 +594,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                               ),
                             );
                           },
-                          heroTag: null,
-                          elevation: 0,
-                          backgroundColor: AppColor.primary.withOpacity(0.7),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                          label: Text(
+                          child: Text(
                             word.changePhoneNo,
                             style: const TextStyle(
                               color: Colors.white,
@@ -596,7 +604,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                       ),
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.45,
-                        child: FloatingActionButton.extended(
+                        child: ElevatedButton(
                           onPressed: () {
                             Navigator.push(
                               context,
@@ -607,11 +615,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                               ),
                             );
                           },
-                          heroTag: null,
-                          elevation: 0,
-                          backgroundColor: AppColor.primary.withOpacity(0.7),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                          label: Text(
+                          child: Text(
                             word.changePw,
                             style: const TextStyle(
                               color: Colors.white,
