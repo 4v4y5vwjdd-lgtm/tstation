@@ -33,6 +33,7 @@ class Order {
     this.acceptStatusId,
     this.acceptStatusName,
     this.thumbUrl,
+    required this.reminded,
     required this.imageNames,
     required this.imageUrls,
     required this.createTime,
@@ -57,6 +58,7 @@ class Order {
   final int? acceptStatusId;
   final String? acceptStatusName;
   final Uri? thumbUrl;
+  final int? reminded;
   final List<String>? imageNames;
   final List<Uri?> imageUrls;
   final DateTime createTime;
@@ -87,6 +89,7 @@ class Order {
             )
         ]
       ],
+      reminded: json['reminded'],
       address: json['address'] == null ? null : OrderAddress.fromJson(json['address']),
       applicantsId: json['deal_applicants'] == null
           ? null
@@ -372,6 +375,19 @@ class Order {
       toast.alert('無法取得記錄');
     }
     return null;
+  }
+
+  static Future<void> finishDealreminder({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/reminder/$id',
+    );
+    if (res.success) {
+      toast.success('已提醒');
+    } else {
+      toast.alert('無法更新記錄');
+    }
   }
 
   @override

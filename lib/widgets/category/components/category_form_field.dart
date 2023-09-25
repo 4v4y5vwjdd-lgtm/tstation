@@ -105,7 +105,6 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
           ),
         );
       }
-      widget.onChanged?.call(_getCategories());
     }
     super.initState();
   }

@@ -34,14 +34,6 @@
 		<string>Example usage description</string>
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>Example usage description</string>
-		<key>NSLocationWhenInUseUsageDescription</key>
-        <string>This app needs location when in use</string>
-        <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-        <string>Always and when in use!</string>
-        <key>NSLocationUsageDescription</key>
-        <string>Older devices need location.</string>
-        <key>NSLocationAlwaysUsageDescription</key>
-        <string>Can I have location always?</string>
 		<key>UILaunchStoryboardName</key>
 		<string>LaunchScreen</string>
 		<key>UIMainStoryboardFile</key>
