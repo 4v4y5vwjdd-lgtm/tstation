@@ -7,9 +7,12 @@ import '../enums/supported_locale.dart';
 
 class AppLocalization {
   static const SupportedLocale defaultLocale = SupportedLocale.zhHk;
-  static intl_phone.Country defaultCountry =
+
+  static final intl_phone.Country defaultCountry =
       intl_phone.countries.where((e) => e.dialCode == '852').first;
-  static List<intl_phone.Country> supportedCountries = intl_phone.countries
+
+  static final List<intl_phone.Country> supportedCountries = intl_phone
+      .countries
       .where((e) => ['852', '86'].contains(e.dialCode))
       .toList();
 
@@ -29,7 +32,7 @@ class AppLocalization {
 
 class AppConnectivity {
   /// URL `host name` of the API server
-  static String appHost = dotenv.env['ENV'] == 'production'
+  static final String appHost = dotenv.env['ENV'] == 'production'
       ? dotenv.env['APP_HOST']!
       : dotenv.env['APP_DEV_HOST']!;
 }
