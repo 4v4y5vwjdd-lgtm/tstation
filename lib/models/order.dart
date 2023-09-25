@@ -354,7 +354,7 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      path: '/api/reply/cancellationReason/$id',
+      path: '/api/reply/reason/$id',
     );
     if (res.success) {
       return res.data!['reason'];

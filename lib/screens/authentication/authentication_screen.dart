@@ -6,6 +6,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../config/definition.dart';
 import '../../services/api.dart';
+import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/toast.dart' as toast;
@@ -33,10 +34,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
   Future<void> _proceed(PhoneNumber phoneNumber) async {
     Api().post(
       path: '/api/auth/check-registration',
-      payload: {
-        'country': phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
-        'number': phoneNumber.number
-      },
+      payload: {'country': phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''), 'number': phoneNumber.number},
     ).then((res) {
       if (!mounted) {
         return;
@@ -49,16 +47,14 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
         Navigator.push(
           context,
           MaterialPageRoute<void>(
-            builder: (BuildContext context) =>
-                LoginScreen(phoneNumber: phoneNumber),
+            builder: (BuildContext context) => LoginScreen(phoneNumber: phoneNumber),
           ),
         );
       } else {
         Navigator.push(
           context,
           MaterialPageRoute<void>(
-            builder: (BuildContext context) =>
-                RegisterScreen(phoneNumber: _phoneNumber),
+            builder: (BuildContext context) => RegisterScreen(phoneNumber: _phoneNumber),
           ),
         );
       }
@@ -114,8 +110,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                         padding: const EdgeInsets.all(8.0),
                         child: IntlPhoneField(
                           autofocus: true,
-                          initialCountryCode:
-                              AppLocalization.defaultCountry.code,
+                          initialCountryCode: AppLocalization.defaultCountry.code,
                           decoration: const UlDealInputDecoration(
                             label: Text('電話號碼'),
                             contentPadding: EdgeInsets.only(bottom: 16.0),
@@ -134,23 +129,27 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.all(8.0),
-                              child: ElevatedButton(
-                                onPressed: () {
-                                  if (_phoneNumber.number.isEmpty) {
-                                    toast.warn('請先輸入電話號碼');
-                                    return;
-                                  } else if (!_formKey.currentState!
-                                      .validate()) {
-                                    return;
-                                  }
+                            child: SizedBox(
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: FloatingActionButton.extended(
+                                  heroTag: null,
+                                  elevation: 0,
+                                  backgroundColor: AppColor.primary.withOpacity(0.7),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                                  onPressed: () {
+                                    if (_phoneNumber.number.isEmpty) {
+                                      toast.warn('請先輸入電話號碼');
+                                      return;
+                                    } else if (!_formKey.currentState!.validate()) {
+                                      return;
+                                    }
 
-                                  context.loaderOverlay.show();
-                                  _proceed(_phoneNumber).then(
-                                      (value) => context.loaderOverlay.hide());
-                                },
-                                child: const WhiteText('繼續'),
+                                    context.loaderOverlay.show();
+                                    _proceed(_phoneNumber).then((value) => context.loaderOverlay.hide());
+                                  },
+                                  label: const WhiteText('繼續'),
+                                ),
                               ),
                             ),
                           ),

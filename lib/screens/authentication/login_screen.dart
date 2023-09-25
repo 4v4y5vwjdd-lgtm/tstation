@@ -121,8 +121,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 controller: _passwdController,
                                 obscureText: _passwdObscure,
                                 decoration: InputDecoration(
-                                  floatingLabelBehavior:
-                                      FloatingLabelBehavior.always,
+                                  floatingLabelBehavior: FloatingLabelBehavior.always,
                                   labelStyle: TextStyle(
                                     color: AppColor.theme,
                                   ),
@@ -151,8 +150,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     path: '/api/auth/otp',
                                     payload: {
                                       'phone': {
-                                        'country': _phoneNumber.countryCode
-                                            .replaceAll(RegExp(r'\D'), ''),
+                                        'country': _phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
                                         'number': _phoneNumber.number,
                                       },
                                     },
@@ -173,50 +171,58 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 5),
-              Container(
-                alignment: Alignment.center,
-                padding: const EdgeInsets.all(8.0),
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(45),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 15.0),
+                        child: FloatingActionButton.extended(
+                          heroTag: null,
+                          elevation: 0,
+                          backgroundColor: AppColor.primary.withOpacity(0.7),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                          onPressed: () async {
+                            if (!_formKey.currentState!.validate()) return;
+                            closeKeyboard();
+
+                            var credential = _loginMode == _LoginMode.password
+                                ? {'password': _passwdController.text}
+                                : {'otp': _otpController.text};
+                            var res = await Api().post(
+                              path: '/api/auth/login',
+                              payload: {
+                                'phone': {
+                                  'country': _phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
+                                  'number': _phoneNumber.number,
+                                },
+                                ...credential,
+                              },
+                            );
+
+                            if (!res.success) {
+                              toast.alert(res.message);
+                            } else {
+                              _getIt.get<User>().login(token: res.data!['token']);
+                              _getIt.get<User>().fetchUserData().then((_) {
+                                if (context.mounted) {
+                                  Navigator.of(context).pushAndRemoveUntil(
+                                    MaterialPageRoute(
+                                      builder: (context) => DealAppLayout(index: 4),
+                                    ),
+                                    (route) => false,
+                                  );
+                                }
+                              });
+                            }
+                          },
+                          label: const WhiteText('登入'),
+                        ),
+                      ),
+                    ),
                   ),
-                  onPressed: () async {
-                    if (!_formKey.currentState!.validate()) return;
-                    closeKeyboard();
-
-                    var credential = _loginMode == _LoginMode.password
-                        ? {'password': _passwdController.text}
-                        : {'otp': _otpController.text};
-                    var res = await Api().post(
-                      path: '/api/auth/login',
-                      payload: {
-                        'phone': {
-                          'country': _phoneNumber.countryCode
-                              .replaceAll(RegExp(r'\D'), ''),
-                          'number': _phoneNumber.number,
-                        },
-                        ...credential,
-                      },
-                    );
-
-                    if (!res.success) {
-                      toast.alert(res.message);
-                    } else {
-                      _getIt.get<User>().login(token: res.data!['token']);
-                      _getIt.get<User>().fetchUserData().then((_) {
-                        if (context.mounted) {
-                          Navigator.of(context).pushAndRemoveUntil(
-                            MaterialPageRoute(
-                              builder: (context) => DealAppLayout(index: 4),
-                            ),
-                            (route) => false,
-                          );
-                        }
-                      });
-                    }
-                  },
-                  child: const WhiteText('登入'),
-                ),
+                ],
               ),
               const SizedBox(height: 5),
               Row(

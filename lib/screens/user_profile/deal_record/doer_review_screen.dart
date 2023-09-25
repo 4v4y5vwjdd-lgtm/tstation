@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
-import '../../../config/definition.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../services/api.dart';
+import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/toast.dart' as toast;
 import '../../../widgets/horizontal_icon_text_button.dart';

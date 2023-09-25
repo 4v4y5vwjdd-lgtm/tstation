@@ -26,7 +26,7 @@ class _TextRatingBarState extends State<TextRatingBar> {
 
   @override
   void initState() {
-    rating = double.tryParse(widget.initialValue!);
+    rating = widget.initialValue != null ? double.tryParse(widget.initialValue!) : null;
     super.initState();
   }
 

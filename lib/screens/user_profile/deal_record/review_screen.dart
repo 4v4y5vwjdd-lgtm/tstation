@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/material.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
 
@@ -60,10 +59,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       paymentDetails = await Order.getDealPaymentDetails(id: widget.order.id);
       paymentId = paymentDetails['id'];
-      paymentMethod =
-          PaymentMethod.fieldNamefromId(paymentDetails['payment_method']);
-      paymentTime =
-          getCurrentTimezone(DateTime.parse(paymentDetails['created_at']));
+      paymentMethod = PaymentMethod.fieldNamefromId(paymentDetails['payment_method']);
+      paymentTime = getCurrentTimezone(DateTime.parse(paymentDetails['created_at']));
       setState(() {});
     });
     super.initState();
@@ -242,8 +239,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) =>
-                                    ViewOrderScreen(order: widget.order),
+                                builder: (context) => ViewOrderScreen(order: widget.order),
                               ),
                             );
                           },
@@ -347,10 +343,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                               child: Container(
                                 decoration: BoxDecoration(
                                   border: Border.all(
-                                    color: validate
-                                        ? Colors.transparent
-                                        : const Color.fromARGB(
-                                            255, 212, 58, 47),
+                                    color: validate ? Colors.transparent : const Color.fromARGB(255, 212, 58, 47),
                                   ),
                                   borderRadius: BorderRadius.circular(5),
                                 ),
@@ -428,39 +421,31 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                       }
                                       return null;
                                     },
-                                    textCapitalization:
-                                        TextCapitalization.sentences,
+                                    textCapitalization: TextCapitalization.sentences,
                                     controller: _controller,
                                     maxLines: 5,
                                     minLines: 5,
                                     keyboardType: TextInputType.multiline,
                                     decoration: InputDecoration(
-                                      contentPadding:
-                                          const EdgeInsets.symmetric(
+                                      contentPadding: const EdgeInsets.symmetric(
                                         horizontal: 10,
                                         vertical: 12,
                                       ),
                                       hintText: '寫下評語...',
                                       hintStyle: TextStyle(
-                                        color:
-                                            AppColor.paragraph.withOpacity(0.9),
+                                        color: AppColor.paragraph.withOpacity(0.9),
                                         fontSize: 14,
                                       ),
                                       enabledBorder: OutlineInputBorder(
                                         borderSide: BorderSide(
-                                          color: _textExeption
-                                              ? const Color.fromARGB(
-                                                  255, 212, 58, 47)
-                                              : Colors.grey,
+                                          color: _textExeption ? const Color.fromARGB(255, 212, 58, 47) : Colors.grey,
                                         ),
                                       ),
                                       focusedBorder: OutlineInputBorder(
                                         borderSide: BorderSide(
                                           width: 1.8,
-                                          color: _textExeption
-                                              ? const Color.fromARGB(
-                                                  255, 212, 58, 47)
-                                              : AppColor.theme,
+                                          color:
+                                              _textExeption ? const Color.fromARGB(255, 212, 58, 47) : AppColor.theme,
                                         ),
                                       ),
                                     ),
@@ -473,8 +458,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                         child: Text(
                                           '評語不可多於800個字元',
                                           style: TextStyle(
-                                            color: Color.fromARGB(
-                                                255, 201, 55, 44),
+                                            color: Color.fromARGB(255, 201, 55, 44),
                                             fontSize: 13,
                                             fontWeight: FontWeight.w500,
                                           ),
@@ -501,8 +485,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                       heroTag: null,
                       elevation: 0,
                       backgroundColor: AppColor.primary.withOpacity(0.7),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(5)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                       label: const Text(
                         '遞交',
                         style: TextStyle(
@@ -511,9 +494,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                       ),
                       onPressed: () async {
                         validateRating();
-                        if (!validate ||
-                            _textExeption ||
-                            !_formKey.currentState!.validate()) {
+                        if (!validate || _textExeption || !_formKey.currentState!.validate()) {
                           return;
                         }
                         int ratingLevel;

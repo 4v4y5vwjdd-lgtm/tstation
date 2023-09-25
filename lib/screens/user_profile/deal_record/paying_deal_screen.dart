@@ -5,22 +5,17 @@ import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
 import 'package:url_launcher/url_launcher.dart' as broswer;
 
-import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
+import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../styles/text.dart';
-import '../../../utils/misc.dart';
-import '../../../utils/permission.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
 import 'accepted_deal_screen.dart';
-import 'cancel_deal_screen.dart';
-import 'created_deal_screen.dart';
 import 'partner_details_screen.dart';
-import 'review_screen.dart';
 
 class PayingDealScreen extends StatefulWidget {
   final Order order;
@@ -71,8 +66,7 @@ class _PayingDealScreen extends State<PayingDealScreen> {
               heroTag: null,
               elevation: 0,
               backgroundColor: AppColor.primary.withOpacity(0.9),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(5)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
               label: const Text(
                 '提醒確認',
                 style: TextStyle(color: Colors.white),
@@ -109,8 +103,7 @@ class _PayingDealScreen extends State<PayingDealScreen> {
                   actions: [
                     OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        minimumSize:
-                            Size(MediaQuery.of(context).size.width * 0.1, 30),
+                        minimumSize: Size(MediaQuery.of(context).size.width * 0.1, 30),
                         backgroundColor: AppColor.primary,
                       ),
                       onPressed: () {
@@ -291,8 +284,7 @@ class _PayingDealScreen extends State<PayingDealScreen> {
                             onTap: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (context) =>
-                                      ViewOrderScreen(order: widget.order),
+                                  builder: (context) => ViewOrderScreen(order: widget.order),
                                 ),
                               );
                             },
@@ -365,17 +357,14 @@ class _PayingDealScreen extends State<PayingDealScreen> {
                                         onPressed: () {
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
-                                              builder: (context) =>
-                                                  PartnerDetailsScreen(
-                                                      partner: widget.partner),
+                                              builder: (context) => PartnerDetailsScreen(partner: widget.partner),
                                             ),
                                           );
                                         },
                                         style: TextButton.styleFrom(
                                           padding: EdgeInsets.zero,
                                           minimumSize: const Size(0, 0),
-                                          tapTargetSize:
-                                              MaterialTapTargetSize.shrinkWrap,
+                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                         ),
                                         child: Text(
                                           widget.partner.username,
@@ -396,8 +385,7 @@ class _PayingDealScreen extends State<PayingDealScreen> {
                                     ),
                                   ),
                                   Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
+                                    crossAxisAlignment: CrossAxisAlignment.center,
                                     children: [
                                       Text(
                                         '手機號碼: ',
@@ -422,8 +410,7 @@ class _PayingDealScreen extends State<PayingDealScreen> {
                                         width: 70,
                                         child: ElevatedButton(
                                           onPressed: () {
-                                            broswer.launchUrl(Uri.parse(
-                                                'tel://${widget.partner.phone}'));
+                                            broswer.launchUrl(Uri.parse('tel://${widget.partner.phone}'));
                                           },
                                           style: ElevatedButton.styleFrom(
                                             elevation: 0,
@@ -432,9 +419,7 @@ class _PayingDealScreen extends State<PayingDealScreen> {
                                           ),
                                           child: const Text(
                                             '立即致電',
-                                            style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 12),
+                                            style: TextStyle(color: Colors.white, fontSize: 12),
                                           ),
                                         ),
                                       ),

@@ -9,6 +9,7 @@ import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
+import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../styles/text.dart';
 import '../../../utils/misc.dart';
@@ -88,7 +89,7 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 20.0),
                           child: Column(
                             children: [
-                              Text(
+                              const Text(
                                 '提出取消合作',
                                 style: TextStyle(
                                   color: AppColor.primary,
@@ -96,20 +97,17 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                                 ),
                               ),
                               // 调整标题和线之间的间距
-                              Divider(
+                              const Divider(
                                 color: AppColor.secondary,
                                 thickness: 2,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 height: 20,
                               ),
                               Text(
-                                '確定要取消合作?',
+                                '確定要取消合作?\n\n取消合作將會記錄在你的個人評級檔案',
                                 style: TextStyle(color: AppColor.paragraph),
-                              ),
-                              Text(
-                                '取消合作會記錄在你的個人評級檔案',
-                                style: TextStyle(color: AppColor.paragraph),
+                                textAlign: TextAlign.center,
                               ),
                             ],
                           )),
