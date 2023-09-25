@@ -34,6 +34,7 @@ class Order {
     this.acceptStatusId,
     this.acceptStatusName,
     this.thumbUrl,
+    required this.reminded,
     required this.imageNames,
     required this.imageUrls,
     required this.createTime,
@@ -57,6 +58,7 @@ class Order {
   final int? acceptStatusId;
   final String? acceptStatusName;
   final Uri? thumbUrl;
+  final int? reminded;
   final List<String>? imageNames;
   final List<Uri?> imageUrls;
   final DateTime createTime;
@@ -101,6 +103,7 @@ class Order {
           json['accept_status'] == null ? null : OrderStatus.getName(json['accept_status'], SupportedLocale.zhHk),
       details: json['details'],
       thumbUrl: json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
+      reminded: json['reminded'],
       imageNames: json['images'] == null ? [] : (json['images'] as List).map((img) => img['name'].toString()).toList(),
       imageUrls: json['images'] == null ? [] : (json['images'] as List).map((img) => Uri.tryParse(img['url'])).toList(),
       createTime: DateTime.parse(json['created_at']),
@@ -248,8 +251,8 @@ class Order {
   static Future<void> finishDeal({
     required int id,
   }) async {
-    var res = await Api().get(
-      path: '/api/order/finish/$id',
+    var res = await Api().post(
+      path: '/api/order/finish',
     );
     if (res.success) {
       toast.success('任務已完成');
@@ -296,6 +299,19 @@ class Order {
       toast.success('已取消申請');
     } else {
       toast.alert('無法更新狀態');
+    }
+  }
+
+  static Future<void> finishDealreminder({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/reminder/$id',
+    );
+    if (res.success) {
+      toast.success('已提醒');
+    } else {
+      toast.alert('糟糕!出現問題');
     }
   }
 
