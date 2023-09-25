@@ -291,12 +291,8 @@ class Order {
     required int id,
     required String password,
   }) async {
-    var res = await Api().post(
-      path: '/api/order/finish',
-      payload: {
-        'id': id,
-        'password': password,
-      },
+    var res = await Api().get(
+      path: '/api/order/finish/$id',
     );
     if (res.success) {
       toast.success('任務已完成');

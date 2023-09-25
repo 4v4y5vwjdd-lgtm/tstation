@@ -40,13 +40,7 @@ class _DealRecordState extends State<DealRecord> {
       if (widget.order.address == null) {
         presetAddress = '任何位置';
       } else {
-        try {
-          presetAddress = (await widget.order.address!.getApproximateAddress()).name.get(
-                context.mounted ? AppLocalization.currentLocale(context) : SupportedLocale.en,
-              );
-        } catch (e) {
-          presetAddress = '未能顯示';
-        }
+        presetAddress = (await widget.order.address!.getApproximateAddress()).name.zhHk!;
       }
       setState(() {});
     });
@@ -67,7 +61,7 @@ class _DealRecordState extends State<DealRecord> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SizedBox(
-              height: widget.order.applicantsId != null && widget.enableApplicantCount ? 165 : 150,
+              height: widget.order.applicantsId != null && widget.enableApplicantCount ? 160 : 150,
               child: Row(
                 children: [
                   Column(
@@ -126,17 +120,12 @@ class _DealRecordState extends State<DealRecord> {
                           mainAxisAlignment: MainAxisAlignment.end,
                           textBaseline: TextBaseline.alphabetic,
                           children: [
-                            widget.enableDate
-                                ? Text(
-                                    GetTimeAgo.parse(
-                                      widget.order.updateTime,
-                                      pattern: 'yyyy-MM-dd',
-                                    ),
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                    ),
-                                  )
-                                : Container(),
+                            Text(
+                              GetTimeAgo.parse(widget.order.createTime, pattern: 'yyyy-MM-dd'),
+                              style: const TextStyle(
+                                fontSize: 10,
+                              ),
+                            ),
                             widget.displayStatus != null
                                 ? Padding(
                                     padding: const EdgeInsets.only(left: 5),
@@ -267,37 +256,32 @@ class _DealRecordState extends State<DealRecord> {
                           ],
                         ),
                       ),
-                      Expanded(
-                        child: SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.58,
-                          child: widget.order.applicantsId != null &&
-                                  widget.order.applicantsId!.isNotEmpty &&
-                                  widget.enableApplicantCount
-                              ? Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    Container(
-                                      width: 60,
-                                      height: 25,
-                                      margin: const EdgeInsets.only(bottom: 12),
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        color: AppColor.secondary,
-                                        borderRadius: BorderRadius.circular(5),
-                                      ),
-                                      child: Text(
-                                        '${widget.order.applicantsId!.length.toString()}個申請',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          color: AppColor.paragraph,
-                                        ),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.58,
+                        child: widget.order.applicantsId != null && widget.enableApplicantCount
+                            ? Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Container(
+                                    width: 60,
+                                    height: 25,
+                                    margin: const EdgeInsets.only(top: 5),
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: AppColor.secondary,
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    child: Text(
+                                      '${widget.order.applicantsId!.length.toString()}個申請',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: AppColor.paragraph,
                                       ),
                                     ),
-                                  ],
-                                )
-                              : Container(),
-                        ),
+                                  ),
+                                ],
+                              )
+                            : Container(),
                       ),
                     ],
                   ),
