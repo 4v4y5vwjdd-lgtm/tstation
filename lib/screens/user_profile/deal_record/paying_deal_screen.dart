@@ -5,10 +5,10 @@ import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
 import 'package:url_launcher/url_launcher.dart' as broswer;
 
-import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
+import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../styles/text.dart';
 import '../../order/view_order_screen.dart';
@@ -76,18 +76,19 @@ class _PayingDealScreen extends State<PayingDealScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 20.0),
                       child: Column(
                         children: [
-                          Text(
+                          const Text(
                             '已提醒',
                             style: TextStyle(
                               color: AppColor.primary,
                               fontSize: 20,
                             ),
                           ),
-                          Divider(
+                          // 调整标题和线之间的间距
+                          const Divider(
                             color: AppColor.secondary,
                             thickness: 2,
                           ),
-                          SizedBox(
+                          const SizedBox(
                             height: 20,
                           ),
                           Text(
@@ -105,7 +106,7 @@ class _PayingDealScreen extends State<PayingDealScreen> {
                       onPressed: () {
                         Navigator.of(context).pop();
                       },
-                      child: Text(
+                      child: const Text(
                         '關閉',
                         style: TextStyle(
                           color: Colors.white,

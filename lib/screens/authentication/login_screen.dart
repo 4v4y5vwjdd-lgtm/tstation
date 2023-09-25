@@ -7,6 +7,7 @@ import 'package:intl_phone_field/phone_number.dart';
 import '../../config/definition.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
+import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/misc.dart';
@@ -120,7 +121,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 controller: _passwdController,
                                 obscureText: _passwdObscure,
                                 decoration: InputDecoration(
-                                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                                  floatingLabelBehavior:
+                                      FloatingLabelBehavior.always,
                                   labelStyle: TextStyle(
                                     color: AppColor.theme,
                                   ),
@@ -149,7 +151,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                     path: '/api/auth/otp',
                                     payload: {
                                       'phone': {
-                                        'country': _phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
+                                        'country': _phoneNumber.countryCode
+                                            .replaceAll(RegExp(r'\D'), ''),
                                         'number': _phoneNumber.number,
                                       },
                                     },
@@ -188,7 +191,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       path: '/api/auth/login',
                       payload: {
                         'phone': {
-                          'country': _phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
+                          'country': _phoneNumber.countryCode
+                              .replaceAll(RegExp(r'\D'), ''),
                           'number': _phoneNumber.number,
                         },
                         ...credential,

@@ -6,12 +6,12 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
 
-import '../../../config/definition.dart';
 import '../../../models/order.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../screens/user_profile/deal_record/accept_application_screen.dart';
 import '../screens/user_profile/deal_record/created_deal_screen.dart';
+import '../styles/color.dart';
 
 void showPriceUpdateModal({
   required Order order,
@@ -94,7 +94,8 @@ void showPriceUpdateModal({
                         controller: priceController,
                         onChanged: (value) {
                           setState(() {
-                            price = originalPrice + (double.tryParse(value) ?? 0.0);
+                            price =
+                                originalPrice + (double.tryParse(value) ?? 0.0);
                           });
                         },
                         keyboardType: TextInputType.number,
@@ -124,7 +125,8 @@ void showPriceUpdateModal({
                     children: [
                       OutlinedButton(
                         style: OutlinedButton.styleFrom(
-                          minimumSize: Size(MediaQuery.of(context).size.width * 0.42, 35),
+                          minimumSize: Size(
+                              MediaQuery.of(context).size.width * 0.42, 35),
                           backgroundColor: Colors.transparent,
                           foregroundColor: AppColor.paragraph,
                         ),
@@ -145,7 +147,8 @@ void showPriceUpdateModal({
                       ),
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          minimumSize: Size(MediaQuery.of(context).size.width * 0.42, 35),
+                          minimumSize: Size(
+                              MediaQuery.of(context).size.width * 0.42, 35),
                           elevation: 0,
                           backgroundColor: AppColor.primary,
                         ),
@@ -154,12 +157,14 @@ void showPriceUpdateModal({
                             return;
                           }
                           context.loaderOverlay.show();
-                          await Order.priceUpdate(id: order.id, price: price as double);
+                          await Order.priceUpdate(
+                              id: order.id, price: price as double);
                           if (context.mounted) {
                             context.loaderOverlay.hide();
                             Navigator.of(context).pushAndRemoveUntil(
                               MaterialPageRoute(
-                                builder: (context) => const CreatedDealScreen(tabindex: 1),
+                                builder: (context) =>
+                                    const CreatedDealScreen(tabindex: 1),
                               ),
                               (route) => false,
                             );
@@ -203,7 +208,8 @@ void viewApplicationDialog({
                 actions: [
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      minimumSize: Size(MediaQuery.of(context).size.width * 0.9, 35),
+                      minimumSize:
+                          Size(MediaQuery.of(context).size.width * 0.9, 35),
                       backgroundColor: Colors.transparent,
                       foregroundColor: AppColor.paragraph,
                     ),
@@ -241,8 +247,10 @@ void viewApplicationDialog({
                     ),
                   ],
                 ),
-                titlePadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                actionsPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                titlePadding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                actionsPadding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 20),
                 content: snapshot.connectionState == ConnectionState.done
                     ? Container(
@@ -255,12 +263,14 @@ void viewApplicationDialog({
                               children: [
                                 for (int i = 0; i < snapshot.data!.length; i++)
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text(
                                         GetTimeAgo.parse(
                                           DateTime.fromMillisecondsSinceEpoch(
-                                            snapshot.data![i].applyTimestamp! * 1000,
+                                            snapshot.data![i].applyTimestamp! *
+                                                1000,
                                           ),
                                           pattern: 'yyyy-MM-dd',
                                         ),
@@ -290,7 +300,8 @@ void viewApplicationDialog({
                                           Navigator.of(context).pop();
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
-                                              builder: (context) => AcceptApplicationScreen(
+                                              builder: (context) =>
+                                                  AcceptApplicationScreen(
                                                 order: order,
                                                 partner: snapshot.data![i],
                                               ),
@@ -301,7 +312,8 @@ void viewApplicationDialog({
                                           elevation: 0,
                                           backgroundColor: AppColor.secondary,
                                           shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(5),
+                                            borderRadius:
+                                                BorderRadius.circular(5),
                                           ),
                                           padding: EdgeInsets.zero,
                                           fixedSize: const Size(75, 5),

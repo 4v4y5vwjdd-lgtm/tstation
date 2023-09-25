@@ -9,6 +9,7 @@ import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/address.dart';
 import '../../../models/optional.dart';
+import '../../../styles/color.dart';
 import '../../../utils/toast.dart' as toast;
 import '../../../widgets/toggle_formfield.dart';
 import '../map_address_select_screen.dart';
@@ -56,7 +57,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: EdgeInsets.only(top: 8.0),
+          padding: const EdgeInsets.only(top: 8.0),
           child: Text(word!.chooseLocation),
         ),
         Row(
@@ -67,8 +68,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(
-                        BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
                     setState(() {
@@ -80,8 +80,8 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                     });
                   },
                   child: Text(
-                    word!.anyLocation,
-                    style: TextStyle(fontSize: 14.0),
+                    word.anyLocation,
+                    style: const TextStyle(fontSize: 14.0),
                   ),
                 ),
               ),
@@ -91,8 +91,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(
-                        BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
                     setState(() {
@@ -102,7 +101,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                   },
                   child: Text(
                     word.region,
-                    style: TextStyle(fontSize: 14.0),
+                    style: const TextStyle(fontSize: 14.0),
                   ),
                 ),
               ),
@@ -112,8 +111,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton.icon(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(
-                        BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
                     setState(() {
@@ -144,7 +142,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                   ),
                   label: Text(
                     word.mapSearch,
-                    style: TextStyle(fontSize: 14.0),
+                    style: const TextStyle(fontSize: 14.0),
                   ),
                 ),
               ),
@@ -210,11 +208,11 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
             decoration: InputDecoration(
               isDense: true,
               border: InputBorder.none,
-              errorBorder: UnderlineInputBorder(
+              errorBorder: const UnderlineInputBorder(
                 borderSide: BorderSide(color: Colors.red),
               ),
               hintText: word.locNotYetSelected,
-              hintStyle: TextStyle(
+              hintStyle: const TextStyle(
                 color: Colors.grey,
                 fontSize: 14,
               ),
@@ -235,15 +233,14 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 TextSpan(children: [
                   TextSpan(text: word.specifyRange),
                   TextSpan(
-                    text: '\n' + word.mapRange800,
-                    style: TextStyle(color: AppColor.hint, fontSize: 11),
+                    text: '\n${word.mapRange800}',
+                    style: const TextStyle(color: AppColor.hint, fontSize: 11),
                   ),
                 ]),
               ),
               initialValue: (_selectedAddress as MapAddress).radius != 0,
               onChanged: (value) {
-                _selectedAddress = (_selectedAddress as MapAddress)
-                    .copyWith(radius: value! ? 800 : 0);
+                _selectedAddress = (_selectedAddress as MapAddress).copyWith(radius: value! ? 800 : 0);
                 widget.onChanged?.call(_getOrder());
               },
             ),

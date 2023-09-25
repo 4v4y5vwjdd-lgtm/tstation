@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../models/user.dart';
+import '../../styles/color.dart';
 import '../../widgets/navigation.dart';
 
-import '../../config/definition.dart';
 import '../../services/api.dart';
 import '../../utils/toast.dart' as toast;
 

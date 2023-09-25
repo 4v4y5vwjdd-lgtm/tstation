@@ -4,10 +4,11 @@ import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
-import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
+import '../../../models/order.dart';
 import '../../../models/partner.dart';
+import '../../../styles/color.dart';
 import '../../../styles/text.dart';
 import '../widgets/rating_bar.dart';
 
@@ -414,7 +415,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 padding: EdgeInsets.zero,
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               ),
-                              child: Text('取消合作 0'),
+                              child: const Text('取消合作 0'),
                             ),
                           )
                         ],

@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import '../../../config/definition.dart';
+import '../../../styles/color.dart';
 
 class NoRecord extends StatelessWidget {
   const NoRecord({super.key});

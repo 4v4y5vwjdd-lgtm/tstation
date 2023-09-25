@@ -10,7 +10,7 @@ import 'package:logger/logger.dart';
 
 import '../../../../models/address.dart';
 import '../../../../services/google_map_api.dart';
-import '../../../../services/location.dart';
+import '../../../../utils/location.dart';
 import '../../../../utils/toast.dart' as toast;
 import '../../../../widgets/place_search_box.dart';
 

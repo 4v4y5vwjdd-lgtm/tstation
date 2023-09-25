@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../config/definition.dart';
+import '../styles/color.dart';
 
 class HorizontalIconTextButton extends StatefulWidget {
   final String image;
@@ -16,7 +16,8 @@ class HorizontalIconTextButton extends StatefulWidget {
   });
 
   @override
-  State<HorizontalIconTextButton> createState() => _HorizontalIconTextButtonState();
+  State<HorizontalIconTextButton> createState() =>
+      _HorizontalIconTextButtonState();
 }
 
 class _HorizontalIconTextButtonState extends State<HorizontalIconTextButton> {

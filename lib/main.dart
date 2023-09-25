@@ -13,6 +13,7 @@ import 'config/routes.dart';
 import 'l10n/l10n.dart';
 import 'models/user.dart';
 import 'services/local_storage.dart';
+import 'styles/color.dart';
 import 'styles/scroll_behavior.dart';
 import 'utils/network.dart' as netutils;
 import 'utils/toast.dart' as toast;

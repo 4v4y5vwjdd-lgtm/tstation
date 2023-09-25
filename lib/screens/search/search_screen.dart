@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../widgets/category/components/category_form_field.dart';
-import '../../config/definition.dart';
 import '../../enums/order_status.dart';
 import '../../enums/sorting_order.dart';
 import '../../models/optional.dart';
 import '../../models/search_query.dart';
 import '../../screens/search/widgets/titled_range_slider.dart';
+import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../widgets/place_search_box.dart';

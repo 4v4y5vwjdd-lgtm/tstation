@@ -7,6 +7,7 @@ import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
 import '../../../models/user.dart';
+import '../../../styles/color.dart';
 import '../../../styles/text.dart';
 import '../../../utils/price_estimate.dart';
 
