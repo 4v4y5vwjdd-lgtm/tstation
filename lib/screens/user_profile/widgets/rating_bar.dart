@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pannable_rating_bar/flutter_pannable_rating_bar.dart';
 
-import '../../../config/definition.dart';
+import '../../../styles/color.dart';
 
 class TextRatingBar extends StatefulWidget {
   final String text;

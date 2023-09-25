@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'package:get_time_ago/get_time_ago.dart';
 
-import '../../config/definition.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
 import '../../models/order.dart';
+import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../utils/dialog.dart';
@@ -412,7 +412,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         ] else ...[
                           Text(
                             word.notProvided,
-                            style: TextStyle(color: AppColor.primary),
+                            style: const TextStyle(color: AppColor.primary),
                           ),
                         ]
                       ],

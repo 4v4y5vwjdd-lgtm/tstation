@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
-import '../../../config/definition.dart';
 import '../../../enums/payment_method.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/user.dart';
+import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../order/view_order_screen.dart';

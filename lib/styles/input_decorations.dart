@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../config/definition.dart';
+import 'color.dart';
 
 mixin UlInputDecorationMixin {
   TextStyle? get labelStyle => const TextStyle(color: AppColor.hint);

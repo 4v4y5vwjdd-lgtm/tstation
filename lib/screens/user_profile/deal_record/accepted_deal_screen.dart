@@ -8,11 +8,11 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
 
-import '../../../config/definition.dart';
 import '../../../enums/order_status.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
+import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/toast.dart' as toast;
 import '../../order/view_order_screen.dart';

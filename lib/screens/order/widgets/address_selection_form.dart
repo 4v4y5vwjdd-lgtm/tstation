@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../services/google_map_api.dart';
 import '../../../../widgets/preset_address/preset_province_dropdown.dart';
-import '../../../config/definition.dart';
 import '../../../models/address.dart';
 import '../../../models/optional.dart';
+import '../../../styles/color.dart';
 import '../../../utils/toast.dart' as toast;
 import '../../../widgets/toggle_formfield.dart';
 import '../map_address_select_screen.dart';
@@ -76,7 +76,8 @@ class _AddressSelectionFormState extends State<AddressSelectionForm> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(
+                        BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
                     setState(() {
@@ -99,7 +100,8 @@ class _AddressSelectionFormState extends State<AddressSelectionForm> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(
+                        BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
                     setState(() {
@@ -119,7 +121,8 @@ class _AddressSelectionFormState extends State<AddressSelectionForm> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton.icon(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(
+                        BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
                     setState(() {
@@ -250,7 +253,8 @@ class _AddressSelectionFormState extends State<AddressSelectionForm> {
               ),
               initialValue: (_selectedAddress as MapAddress).radius != 0,
               onChanged: (value) {
-                _selectedAddress = (_selectedAddress as MapAddress).copyWith(radius: value! ? 800 : 0);
+                _selectedAddress = (_selectedAddress as MapAddress)
+                    .copyWith(radius: value! ? 800 : 0);
                 widget.onChanged?.call(_getOrder());
               },
             ),

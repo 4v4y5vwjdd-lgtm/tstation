@@ -5,7 +5,7 @@ import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-import '../utils/permission.dart';
+import 'permission.dart';
 
 Logger _logger = GetIt.instance.get<Logger>();
 

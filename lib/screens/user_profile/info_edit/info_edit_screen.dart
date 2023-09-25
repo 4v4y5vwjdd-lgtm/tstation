@@ -10,10 +10,10 @@ import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/user.dart';
 import '../../../services/api.dart';
+import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/permission.dart';
@@ -140,7 +140,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
         ),
         title: Text(
           word!.accSettings,
-          style: TextStyle(fontSize: 18.0, color: Colors.white),
+          style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
       ),
       body: ScrollConfiguration(
@@ -485,7 +485,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                   bottom: 0,
                                   child: Text(
                                     word.des800Char,
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                       color: Color.fromARGB(255, 201, 55, 44),
                                       fontSize: 13,
                                       fontWeight: FontWeight.w500,
@@ -588,7 +588,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                           label: Text(
                             word.changePhoneNo,
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: Colors.white,
                             ),
                           ),
@@ -613,7 +613,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                           label: Text(
                             word.changePw,
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: Colors.white,
                             ),
                           ),

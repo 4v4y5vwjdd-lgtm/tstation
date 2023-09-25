@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 
+import 'package:flutter/material.dart';
+
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart' as broswer;
+import 'package:url_launcher/url_launcher.dart' as broswer;
 
-import '../../../config/definition.dart';
 import '../../../enums/payment_method.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
+import '../../../models/order.dart';
 import '../../../models/partner.dart';
+import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../styles/text.dart';
 import '../../../utils/dialog.dart';
@@ -53,7 +57,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
         ),
       );
       paymentId = paymentDetails['id'];
-      paymentMethod = PaymentMethod.fieldNamefromId(paymentDetails['payment_method']);
+      paymentMethod =
+          PaymentMethod.fieldNamefromId(paymentDetails['payment_method']);
       paymentTime = DateFormat('yyyy-MM-dd HH:mm:ss').format(
         DateTime.parse(
           getCurrentTimezone(
@@ -106,7 +111,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                   heroTag: null,
                   elevation: 0,
                   backgroundColor: AppColor.error.withOpacity(0.9),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(5)),
                   label: const Text(
                     '取消合作',
                     style: TextStyle(color: Colors.white),
@@ -114,7 +120,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (context) => CancelDealScreen(order: widget.order),
+                        builder: (context) =>
+                            CancelDealScreen(order: widget.order),
                       ),
                     );
                   },
@@ -130,7 +137,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                   heroTag: null,
                   elevation: 0,
                   backgroundColor: AppColor.primary.withOpacity(0.7),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(5)),
                   label: const Text(
                     '確定完成',
                     style: TextStyle(color: Colors.white),
@@ -159,13 +167,15 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                       mainButton: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           elevation: 0,
-                          minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
+                          minimumSize: Size(
+                              MediaQuery.of(context).size.width * 0.35, 35),
                           backgroundColor: AppColor.secondary,
                         ),
                         onPressed: () async {
                           errorMsg = null;
                           closeKeyboard();
-                          if (!((formKey.currentState as FormState).validate())) {
+                          if (!((formKey.currentState as FormState)
+                              .validate())) {
                             return;
                           }
                           await Order.finishDeal(
@@ -183,7 +193,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                             );
                           }).catchError((error) {
                             setState(() {
-                              errorMsg = error.toString().replaceFirst('Exception: ', '');
+                              errorMsg = error
+                                  .toString()
+                                  .replaceFirst('Exception: ', '');
                             });
                             (formKey.currentState as FormState).validate();
                           });
@@ -198,7 +210,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                       ),
                       secondaryButton: OutlinedButton(
                         style: OutlinedButton.styleFrom(
-                          minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
+                          minimumSize: Size(
+                              MediaQuery.of(context).size.width * 0.35, 35),
                           backgroundColor: Colors.transparent,
                           foregroundColor: AppColor.paragraph,
                         ),
@@ -382,7 +395,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                             onTap: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (context) => ViewOrderScreen(order: widget.order),
+                                  builder: (context) =>
+                                      ViewOrderScreen(order: widget.order),
                                 ),
                               );
                             },
@@ -455,14 +469,17 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                         onPressed: () {
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
-                                              builder: (context) => PartnerDetailsScreen(partner: widget.partner),
+                                              builder: (context) =>
+                                                  PartnerDetailsScreen(
+                                                      partner: widget.partner),
                                             ),
                                           );
                                         },
                                         style: TextButton.styleFrom(
                                           padding: EdgeInsets.zero,
                                           minimumSize: const Size(0, 0),
-                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          tapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
                                         ),
                                         child: Text(
                                           widget.partner.username,
@@ -483,7 +500,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     ),
                                   ),
                                   Row(
-                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
                                     children: [
                                       Text(
                                         '手機號碼: ',
@@ -508,7 +526,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                         width: 70,
                                         child: ElevatedButton(
                                           onPressed: () {
-                                            broswer.launchUrl(Uri.parse('tel://${widget.partner.phone}'));
+                                            broswer.launchUrl(Uri.parse(
+                                                'tel://${widget.partner.phone}'));
                                           },
                                           style: ElevatedButton.styleFrom(
                                             elevation: 0,
@@ -517,7 +536,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                           ),
                                           child: const Text(
                                             '立即致電',
-                                            style: TextStyle(color: Colors.white, fontSize: 12),
+                                            style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 12),
                                           ),
                                         ),
                                       ),

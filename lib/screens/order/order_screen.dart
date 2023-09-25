@@ -5,19 +5,19 @@ import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../utils/toast.dart' as toast;
-import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
 import '../../models/order.dart';
 import '../../services/api.dart';
+import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../utils/validation.dart';
 import '../../widgets/category/components/category_form_field.dart';
 import '../../widgets/category/components/category_option.dart';
-
 import '../user_profile/profile_screen.dart';
+
 import 'models/new_order.dart';
 import 'widgets/address_selection_button.dart';
 import 'widgets/form_fields/photo_form_field.dart';
@@ -213,7 +213,8 @@ class _OrderScreenState extends State<OrderScreen> {
                         Api()
                             .post(
                           path: '/api/order',
-                          payload: _getOrder().toJson()..removeWhere((k, v) => v == null),
+                          payload: _getOrder().toJson()
+                            ..removeWhere((k, v) => v == null),
                         )
                             .then((res) {
                           context.loaderOverlay.hide();
@@ -221,7 +222,8 @@ class _OrderScreenState extends State<OrderScreen> {
                           if (res.success) {
                             Navigator.of(context).pushAndRemoveUntil(
                                 MaterialPageRoute(
-                                  builder: (context) => const UserProfileScreen(),
+                                  builder: (context) =>
+                                      const UserProfileScreen(),
                                 ),
                                 (route) => false);
                           } else {
@@ -231,7 +233,8 @@ class _OrderScreenState extends State<OrderScreen> {
                           context.loaderOverlay.hide();
                         });
                       } else {
-                        var order = _getOrder().toJson()..removeWhere((k, v) => v == null);
+                        var order = _getOrder().toJson()
+                          ..removeWhere((k, v) => v == null);
                         order['id'] = widget.order!.id;
                         Api()
                             .post(
@@ -254,7 +257,8 @@ class _OrderScreenState extends State<OrderScreen> {
                     heroTag: null,
                     elevation: 0,
                     backgroundColor: AppColor.primary.withOpacity(0.7),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(5)),
                     label: WhiteText(
                       widget.order != null ? '保存更改' : word.submit,
                     ),

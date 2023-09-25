@@ -5,11 +5,11 @@ import 'package:flutter/services.dart';
 
 import 'package:get_it/get_it.dart';
 
-import '../config/definition.dart';
 import '../models/user.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/user_profile/profile_screen.dart';
+import '../styles/color.dart';
 import '../widgets/side_menu.dart';
 import '../../../utils/toast.dart' as toast;
 
@@ -74,7 +74,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
               decoration: InputDecoration(
                 hintText: '找好東西...',
                 hintStyle: const TextStyle(fontSize: 14),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 border: const OutlineInputBorder(
                   borderRadius: BorderRadius.all(Radius.circular(5)),
                 ),
@@ -112,7 +113,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           items: const <BottomNavigationBarItem>[
             BottomNavigationBarItem(icon: Icon(Icons.home), label: '首頁'),
             BottomNavigationBarItem(icon: Icon(Icons.search), label: '搜尋'),
-            BottomNavigationBarItem(icon: Icon(Icons.new_releases_rounded), label: '最新'),
+            BottomNavigationBarItem(
+                icon: Icon(Icons.new_releases_rounded), label: '最新'),
             BottomNavigationBarItem(icon: Icon(Icons.location_on), label: '附近'),
             BottomNavigationBarItem(icon: Icon(Icons.person), label: '戶口'),
           ],
@@ -124,7 +126,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   }
 
   void _onItemClick(int index) {
-    if (!_getIt<User>().isLoggedIn && widget.pages[index] is UserProfileScreen) {
+    if (!_getIt<User>().isLoggedIn &&
+        widget.pages[index] is UserProfileScreen) {
       Navigator.pushNamed(context, '/login');
     } else {
       setState(() {

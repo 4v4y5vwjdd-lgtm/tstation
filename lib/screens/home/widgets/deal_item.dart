@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'package:get_time_ago/get_time_ago.dart';
 
-import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
+import '../../../styles/color.dart';
 import '../../../styles/text.dart';
 import '../../../utils/price_estimate.dart';
 

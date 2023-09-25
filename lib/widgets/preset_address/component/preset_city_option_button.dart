@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../config/definition.dart';
 import '../../../models/address.dart';
+import '../../../styles/color.dart';
 
 class PresetCityOptionButton extends StatefulWidget {
   const PresetCityOptionButton({
