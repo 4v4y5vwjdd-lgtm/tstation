@@ -40,7 +40,8 @@ class _DealRecordState extends State<DealRecord> {
       if (widget.order.address == null) {
         presetAddress = '任何位置';
       } else {
-        presetAddress = (await widget.order.address!.getApproximateAddress()).name.zhHk!;
+        presetAddress =
+            (await widget.order.address!.getApproximateAddress()).name.zhHk!;
       }
       setState(() {});
     });
@@ -60,7 +61,10 @@ class _DealRecordState extends State<DealRecord> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SizedBox(
-              height: widget.order.applicantsId != null && widget.enableApplicantCount ? 160 : 150,
+              height: widget.order.applicantsId != null &&
+                      widget.enableApplicantCount
+                  ? 160
+                  : 150,
               child: Row(
                 children: [
                   Column(
@@ -84,7 +88,10 @@ class _DealRecordState extends State<DealRecord> {
                         ),
                       ),
                       SizedBox(
-                        height: widget.order.applicantsId != null && widget.enableApplicantCount ? 13 : 8,
+                        height: widget.order.applicantsId != null &&
+                                widget.enableApplicantCount
+                            ? 13
+                            : 8,
                       ),
                       // Username
                       Row(
@@ -121,7 +128,8 @@ class _DealRecordState extends State<DealRecord> {
                           textBaseline: TextBaseline.alphabetic,
                           children: [
                             Text(
-                              GetTimeAgo.parse(widget.order.createTime, pattern: 'yyyy-MM-dd'),
+                              GetTimeAgo.parse(widget.order.createTime,
+                                  pattern: 'yyyy-MM-dd'),
                               style: const TextStyle(
                                 fontSize: 10,
                               ),
@@ -130,9 +138,13 @@ class _DealRecordState extends State<DealRecord> {
                                 ? Padding(
                                     padding: const EdgeInsets.only(left: 5),
                                     child: UnderlineText(
-                                      text: widget.order.statusId == 12 && widget.order.applicantsId?.length != null
+                                      text: widget.order.statusId == 12 &&
+                                              widget.order.applicantsId
+                                                      ?.length !=
+                                                  null
                                           ? '待確認'
-                                          : widget.displayStatus!.replaceAll(RegExp(r'\.'), ''),
+                                          : widget.displayStatus!
+                                              .replaceAll(RegExp(r'\.'), ''),
                                       style: const TextStyle(
                                         color: AppColor.primary,
                                         fontSize: 13,
@@ -200,11 +212,14 @@ class _DealRecordState extends State<DealRecord> {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       // No circle dot icon in flutter default library
-                                      widget.order.address?.radius != 0 && widget.order.address != null
+                                      widget.order.address?.radius != 0 &&
+                                              widget.order.address != null
                                           ? Padding(
-                                              padding: const EdgeInsets.only(top: 3.0),
+                                              padding: const EdgeInsets.only(
+                                                  top: 3.0),
                                               child: ColorFiltered(
-                                                colorFilter: const ColorFilter.mode(
+                                                colorFilter:
+                                                    const ColorFilter.mode(
                                                   AppColor.secondary,
                                                   BlendMode.srcIn,
                                                 ),
@@ -215,7 +230,8 @@ class _DealRecordState extends State<DealRecord> {
                                               ),
                                             )
                                           : const Padding(
-                                              padding: EdgeInsets.only(top: 3.5),
+                                              padding:
+                                                  EdgeInsets.only(top: 3.5),
                                               child: Icon(
                                                 Icons.location_pin,
                                                 color: AppColor.secondary,
@@ -259,7 +275,8 @@ class _DealRecordState extends State<DealRecord> {
                       ),
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.58,
-                        child: widget.order.applicantsId != null && widget.enableApplicantCount
+                        child: widget.order.applicantsId != null &&
+                                widget.enableApplicantCount
                             ? Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
@@ -284,23 +301,6 @@ class _DealRecordState extends State<DealRecord> {
                               )
                             : Container(),
                       ),
-                      SizedBox(height: 23),
-                      SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.58,
-                          child: widget.order.statusId == 14 && widget.order.reminded == 1
-                              ? Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    Text(
-                                      '做者已完成',
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        color: AppColor.paragraph,
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              : Container()),
                     ],
                   ),
                 ],
