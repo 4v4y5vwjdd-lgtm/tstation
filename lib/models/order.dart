@@ -307,10 +307,31 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      path: 'api/order/cancel/$id',
+      path: '/api/order/cancel/$id',
     );
     if (res.success) {
       return res.data!;
+    } else {
+      toast.alert('無法取得記錄');
+    }
+    return null;
+  }
+
+  static Future<Map<String, dynamic>?> reply({
+    required int id,
+    required int agree,
+    String? response,
+  }) async {
+    var res = await Api().post(
+      path: '/api/reply',
+      payload: {
+        'id': id,
+        'agree': agree,
+        'response': response,
+      },
+    );
+    if (res.success) {
+      toast.success('已回應');
     } else {
       toast.alert('無法取得記錄');
     }

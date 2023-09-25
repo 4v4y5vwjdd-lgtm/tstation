@@ -6,7 +6,7 @@ import '../../../config/definition.dart';
 class TextRatingBar extends StatefulWidget {
   final String text;
   final String? appendText;
-  final double? initialValue;
+  final String? initialValue;
   final Function(double? value)? onChanged;
   const TextRatingBar({
     super.key,
@@ -26,7 +26,7 @@ class _TextRatingBarState extends State<TextRatingBar> {
 
   @override
   void initState() {
-    rating = widget.initialValue;
+    rating = double.tryParse(widget.initialValue!);
     super.initState();
   }
 

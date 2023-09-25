@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:get_time_ago/get_time_ago.dart';
+import 'package:images_picker/images_picker.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
@@ -268,6 +269,7 @@ void viewApplicationDialog({
                                           color: AppColor.paragraph,
                                           fontSize: 13,
                                         ),
+                                        textAlign: TextAlign.center,
                                       ),
                                       Row(
                                         children: [

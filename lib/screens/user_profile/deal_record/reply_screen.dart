@@ -48,17 +48,13 @@ class _ReplyScreenState extends State<ReplyScreen> {
       context.loaderOverlay.show();
       cancelDetails = await Order.getCancelDetails(id: widget.order.id);
       if (cancelDetails != null) {
-        paymentDetails =
-            await Order.getDealPaymentDetails(id: cancelDetails!['deal_id']);
+        paymentDetails = await Order.getDealPaymentDetails(id: cancelDetails!['deal_id']);
         _order = await Order.getDealById(id: cancelDetails!['deal_id']);
         paymentId = paymentDetails['id'];
-        paymentMethod =
-            PaymentMethod.fieldNamefromId(paymentDetails['payment_method']);
-        paymentTime =
-            getCurrentTimezone(DateTime.parse(paymentDetails['created_at']));
-        cancelTime =
-            getCurrentTimezone(DateTime.parse(cancelDetails!['updated_at']));
-        cancelledByUser = cancelDetails!['cacelled_by'] == _user.id;
+        paymentMethod = PaymentMethod.fieldNamefromId(paymentDetails['payment_method']);
+        paymentTime = getCurrentTimezone(DateTime.parse(paymentDetails['created_at']));
+        cancelTime = getCurrentTimezone(DateTime.parse(cancelDetails!['updated_at']));
+        cancelledByUser = cancelDetails!['cancel_user_id'] == _user.id;
       }
       setState(() {});
       if (context.mounted) {
@@ -248,8 +244,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             onTap: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (context) => ViewOrderScreen(
-                                      order: _order ?? widget.order),
+                                  builder: (context) => ViewOrderScreen(order: _order ?? widget.order),
                                 ),
                               );
                             },
@@ -319,16 +314,13 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                   TextButton(
                                     style: TextButton.styleFrom(
                                       padding: EdgeInsets.zero,
-                                      tapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
+                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                       minimumSize: const Size(0, 0),
                                     ),
                                     onPressed: () {
                                       Navigator.of(context).push(
                                         MaterialPageRoute(
-                                          builder: (context) =>
-                                              PartnerDetailsScreen(
-                                                  partner: widget.partner),
+                                          builder: (context) => PartnerDetailsScreen(partner: widget.partner),
                                         ),
                                       );
                                     },
@@ -370,7 +362,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 ),
                               ),
                               Text(
-                                cancelDetails?['detail_response'] ?? '沒有詳細回應',
+                                cancelDetails?['comment'] ?? '沒有詳細回應',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: AppColor.paragraph,
@@ -390,19 +382,14 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 height: 10,
                               ),
                               Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceEvenly,
+                                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                 children: [
                                   Container(
-                                    width:
-                                        MediaQuery.of(context).size.width * 0.3,
+                                    width: MediaQuery.of(context).size.width * 0.3,
                                     height: 35,
                                     decoration: BoxDecoration(
-                                      color: agree
-                                          ? AppColor.primary
-                                          : Colors.white,
-                                      border:
-                                          Border.all(color: AppColor.primary),
+                                      color: agree ? AppColor.primary : Colors.white,
+                                      border: Border.all(color: AppColor.primary),
                                       borderRadius: BorderRadius.circular(5),
                                     ),
                                     child: TextButton(
@@ -414,24 +401,18 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                       child: Text(
                                         '同意',
                                         style: TextStyle(
-                                          color: agree
-                                              ? Colors.white
-                                              : AppColor.primary,
+                                          color: agree ? Colors.white : AppColor.primary,
                                           fontSize: 13,
                                         ),
                                       ),
                                     ),
                                   ),
                                   Container(
-                                    width:
-                                        MediaQuery.of(context).size.width * 0.3,
+                                    width: MediaQuery.of(context).size.width * 0.3,
                                     height: 35,
                                     decoration: BoxDecoration(
-                                      color: !agree
-                                          ? AppColor.primary
-                                          : Colors.white,
-                                      border:
-                                          Border.all(color: AppColor.primary),
+                                      color: !agree ? AppColor.primary : Colors.white,
+                                      border: Border.all(color: AppColor.primary),
                                       borderRadius: BorderRadius.circular(5),
                                     ),
                                     child: TextButton(
@@ -443,9 +424,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                       child: Text(
                                         '不同意',
                                         style: TextStyle(
-                                          color: !agree
-                                              ? Colors.white
-                                              : AppColor.primary,
+                                          color: !agree ? Colors.white : AppColor.primary,
                                           fontSize: 13,
                                         ),
                                       ),
@@ -476,38 +455,32 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                         }
                                         return null;
                                       },
-                                      textCapitalization:
-                                          TextCapitalization.sentences,
+                                      textCapitalization: TextCapitalization.sentences,
                                       controller: _controller,
                                       maxLines: 5,
                                       minLines: 5,
                                       keyboardType: TextInputType.multiline,
                                       decoration: InputDecoration(
-                                        contentPadding:
-                                            const EdgeInsets.symmetric(
+                                        contentPadding: const EdgeInsets.symmetric(
                                           horizontal: 10,
                                           vertical: 12,
                                         ),
                                         hintText: '詳細回應...',
                                         hintStyle: TextStyle(
-                                          color: AppColor.paragraph
-                                              .withOpacity(0.9),
+                                          color: AppColor.paragraph.withOpacity(0.9),
                                           fontSize: 14,
                                         ),
                                         enabledBorder: OutlineInputBorder(
                                           borderSide: BorderSide(
-                                            color: _textException
-                                                ? const Color.fromARGB(
-                                                    255, 212, 58, 47)
-                                                : Colors.grey,
+                                            color:
+                                                _textException ? const Color.fromARGB(255, 212, 58, 47) : Colors.grey,
                                           ),
                                         ),
                                         focusedBorder: OutlineInputBorder(
                                           borderSide: BorderSide(
                                             width: 1.8,
                                             color: _textException
-                                                ? const Color.fromARGB(
-                                                    255, 212, 58, 47)
+                                                ? const Color.fromARGB(255, 212, 58, 47)
                                                 : AppColor.theme,
                                           ),
                                         ),
@@ -521,8 +494,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                           child: Text(
                                             '説明不可多於800個字元',
                                             style: TextStyle(
-                                              color: Color.fromARGB(
-                                                  255, 201, 55, 44),
+                                              color: Color.fromARGB(255, 201, 55, 44),
                                               fontSize: 13,
                                               fontWeight: FontWeight.w500,
                                             ),
