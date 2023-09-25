@@ -31,7 +31,8 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
     _isFetching = true;
 
     try {
-      PaginatedData<List<Order>>? record = await User.fetchUserDealHistory(page: _page);
+      PaginatedData<List<Order>>? record =
+          await User.fetchUserDealHistory(page: _page);
       if (record!.data.isNotEmpty) {
         setState(() {
           if (!record.hasNextPage()) {
@@ -76,7 +77,8 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
     });
 
     _scrollController.addListener(() async {
-      if (_scrollController.position.maxScrollExtent == _scrollController.offset) {
+      if (_scrollController.position.maxScrollExtent ==
+          _scrollController.offset) {
         await _fetchHistory();
       }
     });
@@ -131,12 +133,15 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
                                       onTap: () {
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
-                                            builder: (context) => ViewOrderScreen(order: _order[index]),
+                                            builder: (context) =>
+                                                ViewOrderScreen(
+                                                    order: _order[index]),
                                           ),
                                         );
                                       },
                                     ),
-                                    index != _order.length - 1 || _order.length < 4
+                                    index != _order.length - 1 ||
+                                            _order.length < 4
                                         ? const Divider(
                                             thickness: 1.1,
                                             height: 0,

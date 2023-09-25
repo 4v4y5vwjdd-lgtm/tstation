@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 
 import 'optional.dart';
 
-abstract class Address {
-  String get name;
+abstract class Address<T> {
+  T get name;
 
   /// Serialize the address in JSON format
   Map<String, dynamic> toJson({bool removeNull = true});

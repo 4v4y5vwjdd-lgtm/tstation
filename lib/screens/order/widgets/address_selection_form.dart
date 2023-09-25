@@ -35,7 +35,7 @@ class _AddressSelectionFormState extends State<AddressSelectionForm> {
 
   NewOrder _getOrder() {
     return widget.order.copyWith(
-      address: _selectedAddress,
+      address: Optional(_selectedAddress),
     );
   }
 

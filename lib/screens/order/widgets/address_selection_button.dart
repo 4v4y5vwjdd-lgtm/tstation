@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 
-import 'package:get_it/get_it.dart';
-import 'package:logger/logger.dart';
-
 import '../../../../services/google_map_api.dart';
 import '../../../../widgets/preset_address/preset_province_dropdown.dart';
+import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/address.dart';
 import '../../../models/optional.dart';
@@ -16,17 +14,17 @@ import '../models/new_order.dart';
 
 import 'titled_form_field.dart';
 
-final _msgLog = GetIt.instance.get<Logger>(instanceName: 'msgLogger');
-
 class AddressSelectionButton extends StatefulWidget {
   const AddressSelectionButton({
     super.key,
     required this.order,
     this.onChanged,
+    required this.context,
   });
 
   final NewOrder order;
   final void Function(NewOrder order)? onChanged;
+  final BuildContext context;
 
   @override
   State<AddressSelectionButton> createState() => _AddressSelectionButtonState();
@@ -38,9 +36,25 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
   Address? _selectedAddress;
 
   NewOrder _getOrder() {
-    return widget.order.copyWith(
-      address: _selectedAddress,
-    );
+    if (_selectedAddress != null) {
+      return widget.order.copyWith(
+        address: Optional(_selectedAddress),
+      );
+    } else {
+      return widget.order.copyWith(
+        address: const Optional(null),
+      );
+    }
+  }
+
+  @override
+  void initState() {
+    _selectedAddress = widget.order.address;
+    _locationController.text = _getOrder().address?.name.get(
+              AppLocalization.currentLocale(widget.context),
+            ) ??
+        '';
+    super.initState();
   }
 
   @override
@@ -73,14 +87,14 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                   onPressed: () {
                     setState(() {
                       _selectedAddress = null;
-                      _locationController.text = word!.anyLocation;
+                      _locationController.text = word.anyLocation;
                       widget.onChanged?.call(_getOrder());
 
                       _showCityDropDown = false;
                     });
                   },
                   child: Text(
-                    word!.anyLocation,
+                    word.anyLocation,
                     style: TextStyle(fontSize: 14.0),
                   ),
                 ),
@@ -149,24 +163,6 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 ),
               ),
             ),
-            // Expanded(
-            //   child: Padding(
-            //     padding: const EdgeInsets.all(2.0),
-            //     child: OutlinedButton.icon(
-            //       style: const ButtonStyle(
-            //         side: MaterialStatePropertyAll(
-            //             BorderSide(color: AppColor.primary)),
-            //       ),
-            //       onPressed: () => _mapKey.currentState
-            //           ?.moveCurrentPosition(updateLocation: true),
-            //       icon: const Icon(Icons.location_on),
-            //       label: const Text(
-            //         '現在位置',
-            //         style: TextStyle(fontSize: 12.0),
-            //       ),
-            //     ),
-            //   ),
-            // ),
           ],
         ),
         if (_showCityDropDown)

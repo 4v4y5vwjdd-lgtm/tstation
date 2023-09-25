@@ -73,7 +73,7 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
                               TextButton(
                                 child: Text(word.en),
                                 onPressed: () {
-                                  DealApp.setLocale(context, Locale('en'));
+                                  DealApp.setLocale(context, const Locale('en'));
                                   Navigator.of(context).pop();
                                   Navigator.of(context).pop();
                                   setState(() {});
@@ -82,7 +82,7 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
                               TextButton(
                                 child: Text(word.zhCH),
                                 onPressed: () {
-                                  DealApp.setLocale(context, Locale('zh'));
+                                  DealApp.setLocale(context, const Locale('zh'));
                                   Navigator.of(context).pop();
                                   Navigator.of(context).pop();
                                   setState(() {});
@@ -91,8 +91,7 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
                               TextButton(
                                 child: Text(word.zhHk),
                                 onPressed: () {
-                                  DealApp.setLocale(
-                                      context, Locale('zh', 'HK'));
+                                  DealApp.setLocale(context, const Locale('zh', 'HK'));
                                   Navigator.of(context).pop();
                                   Navigator.of(context).pop();
                                   setState(() {});

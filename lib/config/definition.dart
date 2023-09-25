@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:intl_phone_field/countries.dart' as intl_phone;
 
@@ -10,6 +12,19 @@ class AppLocalization {
   static List<intl_phone.Country> supportedCountries = intl_phone.countries
       .where((e) => ['852', '86'].contains(e.dialCode))
       .toList();
+
+  static SupportedLocale currentLocale(BuildContext context) {
+    switch (Localizations.localeOf(context).toString()) {
+      case 'en':
+        return SupportedLocale.en;
+      case 'zh':
+        return SupportedLocale.zhCn;
+      case 'zh_HK':
+        return SupportedLocale.zhHk;
+      default:
+        return SupportedLocale.en;
+    }
+  }
 }
 
 class AppConnectivity {

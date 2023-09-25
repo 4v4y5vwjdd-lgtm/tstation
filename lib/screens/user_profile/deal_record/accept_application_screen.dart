@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
-import '../../../models/partner.dart';
 import '../../../models/order.dart';
+import '../../../models/partner.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
+import 'partner_details_screen.dart';
 import 'waiting_deal_screen.dart';
 
 class AcceptApplicationScreen extends StatefulWidget {
@@ -31,6 +33,15 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
   final GlobalKey<FormFieldState> _toggleFieldKey = GlobalKey();
   final ScrollController _scrollController = ScrollController();
   bool validate = true;
+
+  int paymentMethodId() {
+    if (_aliPay) {
+      return 0;
+    } else if (_wechatPay) {
+      return 1;
+    }
+    return 0;
+  }
 
   @override
   void dispose() {
@@ -86,9 +97,10 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   );
                   return;
                 }
-                await Order.waitingDeal(
+                await Order.acceptDeal(
                   dealId: widget.order.id,
                   applicantId: widget.partner.id,
+                  paymentMethod: paymentMethodId(),
                 ).then((value) {
                   Navigator.of(context).pushReplacement(
                     MaterialPageRoute(
@@ -156,11 +168,13 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                         child: DealRecord(
                           order: widget.order,
                           enableApplicantCount: false,
+                          enableDate: false,
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) =>
-                                    ViewOrderScreen(order: widget.order),
+                                builder: (context) => ViewOrderScreen(
+                                  order: widget.order,
+                                ),
                               ),
                             );
                           },
@@ -205,53 +219,67 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                         height: 1.2,
                         color: AppColor.secondary,
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            SizedBox(
-                              width: MediaQuery.of(context).size.width * 0.28,
-                              child: CircleAvatar(
-                                radius: 50.0,
-                                backgroundImage:
-                                    NetworkImage(widget.partner.avatar),
-                              ),
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  PartnerDetailsScreen(partner: widget.partner),
                             ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                          );
+                        },
+                        child: Container(
+                          color: Colors.transparent,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                               children: [
-                                Row(
+                                SizedBox(
+                                  width:
+                                      MediaQuery.of(context).size.width * 0.28,
+                                  child: CircleAvatar(
+                                    radius: 50.0,
+                                    backgroundImage:
+                                        NetworkImage(widget.partner.avatar),
+                                  ),
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Text('用戶名稱：'),
-                                    Text(
-                                      widget.partner.username,
-                                      style: const TextStyle(
-                                          color: AppColor.primary),
+                                    Row(
+                                      children: [
+                                        const Text('用戶名稱：'),
+                                        Text(
+                                          widget.partner.username,
+                                          style: const TextStyle(
+                                              color: AppColor.primary),
+                                        ),
+                                      ],
+                                    ),
+                                    Row(
+                                      children: [
+                                        const Text('用戶稱謂：'),
+                                        Text(
+                                          widget.partner.title.name
+                                              .get(SupportedLocale.zhHk),
+                                          style: const TextStyle(
+                                              color: AppColor.primary),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(
+                                      height: 10,
+                                    ),
+                                    const Text(
+                                      '將會為你完成任務!',
+                                      style: TextStyle(color: AppColor.primary),
                                     ),
                                   ],
-                                ),
-                                Row(
-                                  children: [
-                                    const Text('用戶稱謂：'),
-                                    Text(
-                                      widget.partner.title.name
-                                          .get(SupportedLocale.zhHk),
-                                      style: const TextStyle(
-                                          color: AppColor.primary),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(
-                                  height: 10,
-                                ),
-                                const Text(
-                                  '將會為你完成任務!',
-                                  style: TextStyle(color: AppColor.primary),
                                 ),
                               ],
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ],
@@ -296,7 +324,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                       Padding(
                         padding: const EdgeInsets.only(top: 15.0),
                         child: Text(
-                          'HKD\$${widget.order.price.toStringAsFixed(2)}',
+                          'HKD\$${widget.order.finalPrice.toStringAsFixed(2)}',
                           style: const TextStyle(
                             fontSize: 23,
                             letterSpacing: 0.5,
