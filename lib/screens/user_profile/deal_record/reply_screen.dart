@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
@@ -11,6 +12,7 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
+
 import 'partner_details_screen.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -48,6 +50,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
       context.loaderOverlay.show();
       cancelDetails = await Order.getCancelDetails(id: widget.order.id);
       if (cancelDetails != null) {
+        paymentDetails = await Order.getDealPaymentDetails(id: cancelDetails!['deal_id']);
         paymentDetails = await Order.getDealPaymentDetails(id: cancelDetails!['deal_id']);
         _order = await Order.getDealById(id: cancelDetails!['deal_id']);
         paymentId = paymentDetails['id'];

@@ -26,6 +26,7 @@ class Order {
     this.address,
     this.applicantsId,
     this.finalApplicant,
+    this.cancelApplicantsId,
     this.details,
     this.statusId,
     this.statusName,
@@ -48,6 +49,7 @@ class Order {
   final List<Category> categories;
   final OrderAddress? address;
   final List<Map<String, num>>? applicantsId;
+  final List<Map<String, num>>? cancelApplicantsId;
   final int? finalApplicant;
   final String? details;
   final int? statusId;
@@ -89,6 +91,9 @@ class Order {
       applicantsId: json['deal_applicants'] == null
           ? null
           : (json['deal_applicants'] as List).map((e) => Map<String, num>.from(e)).toList(),
+      cancelApplicantsId: json['cancel_application'] == null
+          ? null
+          : (json['cancel_application'] as List).map((e) => Map<String, num>.from(e)).toList(),
       finalApplicant: json['applicant_final_id'],
       statusId: json['status'] == null ? null : json['status']['id'],
       statusName: json['status'] == null ? null : OrderStatus.getName(json['status'], SupportedLocale.zhHk),
@@ -234,6 +239,20 @@ class Order {
     return null;
   }
 
+  static Future<List<Partner>> fetchOwnerData({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/owner/$id',
+    );
+    if (res.success) {
+      return [for (var user in res.data!['applicants']) Partner.fromJson(user)];
+    } else {
+      toast.alert('無法取得記錄');
+      return [];
+    }
+  }
+
   static Future<void> acceptDeal({
     required int dealId,
     required int applicantId,
@@ -292,14 +311,56 @@ class Order {
 
   static Future<void> cancelDeal({
     required int id,
+    required String response,
   }) async {
-    var res = await Api().get(
-      path: '/api/order/cancel/$id',
-    );
+    var res = await Api().post(path: '/api/order/cancel', payload: {
+      'id': id,
+      'response': response,
+    });
     if (res.success) {
       toast.success('已取消合作');
     } else {
       toast.alert('無法更新狀態');
+    }
+  }
+
+  static Future<void> doerFinishDeal({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/doerFinish/$id',
+    );
+    if (res.success) {
+      toast.success('已完成');
+    } else {
+      toast.alert('無法更新狀態');
+    }
+  }
+
+  static Future<void> cancelApplication({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/cancelApplication/$id',
+    );
+    if (res.success) {
+      toast.success('已取消申請');
+    } else {
+      toast.alert('無法更新狀態');
+    }
+  }
+
+  static Future<List<dynamic>> getCancellationReason({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/reply/cancellationReason/$id',
+    );
+    if (res.success) {
+      return res.data!['reason'];
+    } else {
+      toast.alert('無法取得記錄');
+      return [];
     }
   }
 

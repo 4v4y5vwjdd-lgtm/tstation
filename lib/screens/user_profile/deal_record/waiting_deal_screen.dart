@@ -1,22 +1,24 @@
+import 'package:flutter/material.dart';
+
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart' as broswer;
 
 import '../../../config/definition.dart';
 import '../../../enums/payment_method.dart';
 import '../../../enums/supported_locale.dart';
-import '../../../models/partner.dart';
 import '../../../models/order.dart';
+import '../../../models/partner.dart';
+import '../../../styles/scroll_behavior.dart';
+import '../../../styles/text.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../order/view_order_screen.dart';
-import 'partner_details_screen.dart';
+import '../widgets/deal_record.dart';
+
 import 'cancel_deal_screen.dart';
 import 'created_deal_screen.dart';
+import 'partner_details_screen.dart';
 import 'review_screen.dart';
-import '../widgets/deal_record.dart';
-import '../../../styles/scroll_behavior.dart';
-import '../../../styles/text.dart';
-import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart' as broswer;
 
 class WaitingDealScreen extends StatefulWidget {
   final Order order;
