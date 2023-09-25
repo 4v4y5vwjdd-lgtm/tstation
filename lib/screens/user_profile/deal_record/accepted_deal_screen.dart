@@ -22,7 +22,6 @@ import '../widgets/no_record.dart';
 import 'doerReview_screen.dart';
 import 'paying_deal_screen.dart';
 import 'processing_deal_screen.dart';
-import 'review_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 

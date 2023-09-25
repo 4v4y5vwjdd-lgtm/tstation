@@ -73,7 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<double> calculateDistance(
       double lat1, double lon1, double lat2, double lon2) async {
     double distanceInMeters =
-        await Geolocator.distanceBetween(lat1, lon1, lat2, lon2);
+        Geolocator.distanceBetween(lat1, lon1, lat2, lon2);
     double distanceInKm =
         double.parse((distanceInMeters / 1000).toStringAsFixed(3));
     return distanceInKm;
@@ -412,18 +412,18 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ? isUserInApp
                                           ? Text(
                                               word.applied,
-                                              style: TextStyle(
+                                              style: const TextStyle(
                                                   color: Colors.white),
                                             )
                                           : isUserTwiceInCancel
-                                              ? Text(
+                                              ? const Text(
                                                   '無法申請',
                                                   style: TextStyle(
                                                       color: Colors.white),
                                                 )
                                               : Text(
                                                   word.apply,
-                                                  style: TextStyle(
+                                                  style: const TextStyle(
                                                       color: Colors.white),
                                                 )
                                       : null,
@@ -475,20 +475,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                                               return AlertDialog(
                                                                 title:
                                                                     Container(
-                                                                  child: Text(
-                                                                    word!
-                                                                        .apply800Alert,
-                                                                    textAlign:
-                                                                        TextAlign
-                                                                            .center,
-                                                                    style:
-                                                                        TextStyle(
-                                                                      color: AppColor
-                                                                          .primary,
-                                                                    ),
-                                                                  ),
                                                                   decoration:
-                                                                      BoxDecoration(
+                                                                      const BoxDecoration(
                                                                     border:
                                                                         Border(
                                                                       bottom:
@@ -500,9 +488,20 @@ class _HomeScreenState extends State<HomeScreen> {
                                                                       ),
                                                                     ),
                                                                   ),
+                                                                  child: Text(
+                                                                    word.apply800Alert,
+                                                                    textAlign:
+                                                                        TextAlign
+                                                                            .center,
+                                                                    style:
+                                                                        const TextStyle(
+                                                                      color: AppColor
+                                                                          .primary,
+                                                                    ),
+                                                                  ),
                                                                 ),
                                                                 content: Text(
-                                                                  '${remainingDis} Km ${word.enter800Area}',
+                                                                  '$remainingDis Km ${word.enter800Area}',
                                                                   textAlign:
                                                                       TextAlign
                                                                           .center,
@@ -526,7 +525,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                                           textAlign:
                                                                               TextAlign.center,
                                                                           style:
-                                                                              TextStyle(color: Colors.white),
+                                                                              const TextStyle(color: Colors.white),
                                                                         ),
                                                                         onPressed:
                                                                             () {
@@ -557,7 +556,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                                               (route) => false,
                                                             );
                                                           });
-                                                    ;
                                                   } else {
                                                     await Order.applyDeal(
                                                             id: _orders[index]
@@ -600,17 +598,17 @@ class _HomeScreenState extends State<HomeScreen> {
                                         ? Text(
                                             word!.applied,
                                             style:
-                                                TextStyle(color: Colors.white),
+                                                const TextStyle(color: Colors.white),
                                           )
                                         : isUserTwiceInCancel
-                                            ? Text(
+                                            ? const Text(
                                                 '無法申請',
                                                 style: TextStyle(
                                                     color: Colors.white),
                                               )
                                             : Text(
                                                 word!.apply,
-                                                style: TextStyle(
+                                                style: const TextStyle(
                                                     color: Colors.white),
                                               )
                                     : null,
@@ -658,20 +656,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                                               context) {
                                                             return AlertDialog(
                                                               title: Container(
-                                                                child: Text(
-                                                                  word!
-                                                                      .apply800Alert,
-                                                                  textAlign:
-                                                                      TextAlign
-                                                                          .center,
-                                                                  style:
-                                                                      TextStyle(
-                                                                    color: AppColor
-                                                                        .primary,
-                                                                  ),
-                                                                ),
                                                                 decoration:
-                                                                    BoxDecoration(
+                                                                    const BoxDecoration(
                                                                   border:
                                                                       Border(
                                                                     bottom:
@@ -683,9 +669,21 @@ class _HomeScreenState extends State<HomeScreen> {
                                                                     ),
                                                                   ),
                                                                 ),
+                                                                child: Text(
+                                                                  word!
+                                                                      .apply800Alert,
+                                                                  textAlign:
+                                                                      TextAlign
+                                                                          .center,
+                                                                  style:
+                                                                      const TextStyle(
+                                                                    color: AppColor
+                                                                        .primary,
+                                                                  ),
+                                                                ),
                                                               ),
                                                               content: Text(
-                                                                '${remainingDis} Km ${word.enter800Area}',
+                                                                '$remainingDis Km ${word.enter800Area}',
                                                                 textAlign:
                                                                     TextAlign
                                                                         .center,
@@ -709,7 +707,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                                         word.close,
                                                                         textAlign:
                                                                             TextAlign.center,
-                                                                        style: TextStyle(
+                                                                        style: const TextStyle(
                                                                             color:
                                                                                 Colors.white),
                                                                       ),
@@ -739,7 +737,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                                             (route) => false,
                                                           );
                                                         });
-                                                  ;
                                                 } else {
                                                   await Order.applyDeal(
                                                           id: _orders[index].id)

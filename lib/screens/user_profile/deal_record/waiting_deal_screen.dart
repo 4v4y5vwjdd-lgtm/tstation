@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 
-import 'package:flutter/material.dart';
 
 import 'package:intl/intl.dart';
-import 'package:url_launcher/url_launcher.dart' as broswer;
 import 'package:url_launcher/url_launcher.dart' as broswer;
 
 import '../../../enums/payment_method.dart';
 import '../../../enums/supported_locale.dart';
-import '../../../models/order.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../styles/color.dart';

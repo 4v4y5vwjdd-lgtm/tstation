@@ -317,7 +317,7 @@ class _DealRecordState extends State<DealRecord> {
                               : Container(),
                         ),
                       ),
-                      SizedBox(height: 23),
+                      const SizedBox(height: 23),
                       SizedBox(
                           width: MediaQuery.of(context).size.width * 0.58,
                           child: widget.order.statusId == 14 && widget.order.reminded == 1

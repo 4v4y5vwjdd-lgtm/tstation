@@ -13,7 +13,6 @@ import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
 import 'accepted_deal_screen.dart';
-import 'created_deal_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -148,7 +147,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                           color: AppColor.primary,
                                         ),
                                       )
-                                    : Text(""),
+                                    : const Text(''),
                               ],
                             ),
                           ],
