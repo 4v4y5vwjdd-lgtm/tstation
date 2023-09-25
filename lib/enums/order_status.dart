@@ -41,6 +41,14 @@ enum OrderStatus {
     }
   }
 
+  static List<OrderStatus> createStatuses = [
+    OrderStatus.dealerPost,
+    OrderStatus.dealerApply,
+    OrderStatus.dealerWaiting,
+    OrderStatus.dealerRate,
+    OrderStatus.dealerReply,
+  ];
+
   static String getName(Map<String, dynamic> json, SupportedLocale locale) {
     switch (locale) {
       case SupportedLocale.en:

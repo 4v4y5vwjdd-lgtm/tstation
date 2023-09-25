@@ -8,7 +8,6 @@ import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
 import '../../../models/user.dart';
 import '../../../styles/text.dart';
-import '../../../utils/misc.dart';
 import '../../../utils/price_estimate.dart';
 
 GetIt _getIt = GetIt.instance;
