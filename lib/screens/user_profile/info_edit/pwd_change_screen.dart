@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../config/definition.dart';
 import '../../../services/api.dart';
+import '../../../styles/color.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart' as toast;
 
@@ -160,7 +160,8 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                         toast.warn('請輸入資料');
                         return;
                       }
-                      if (_newPwdController.text != _confirmPwdController.text) {
+                      if (_newPwdController.text !=
+                          _confirmPwdController.text) {
                         toast.alert('密碼不一致');
                         return;
                       }

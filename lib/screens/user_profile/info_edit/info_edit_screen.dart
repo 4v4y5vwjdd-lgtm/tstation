@@ -10,10 +10,10 @@ import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/user.dart';
 import '../../../services/api.dart';
+import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/permission.dart';

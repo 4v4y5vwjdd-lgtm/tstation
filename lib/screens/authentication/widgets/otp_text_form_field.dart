@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../config/definition.dart';
+import '../../../styles/color.dart';
 
 /// A `TextFormField` with a button to request a OTP
 class OtpTextInputField extends StatefulWidget {

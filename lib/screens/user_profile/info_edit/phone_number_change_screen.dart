@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:intl_phone_field/intl_phone_field.dart';
 
+import '../../../styles/color.dart';
 import '../../../utils/misc.dart';
 import '../../authentication/widgets/otp_text_form_field.dart';
 import '../../../services/api.dart';
@@ -13,7 +14,8 @@ class PhoneNumberChangeScreen extends StatefulWidget {
   const PhoneNumberChangeScreen({super.key});
 
   @override
-  State<PhoneNumberChangeScreen> createState() => _PhoneNumberChangeScreenState();
+  State<PhoneNumberChangeScreen> createState() =>
+      _PhoneNumberChangeScreenState();
 }
 
 class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {

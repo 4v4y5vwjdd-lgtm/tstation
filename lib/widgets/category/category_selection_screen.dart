@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../config/definition.dart';
 import '../../models/category.dart';
 
+import '../../styles/color.dart';
 import 'components/category_option.dart';
 import 'components/category_option_button.dart';
 

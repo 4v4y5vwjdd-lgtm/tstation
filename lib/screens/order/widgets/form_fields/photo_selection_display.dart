@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
-import '../../../../config/definition.dart';
+import '../../../../styles/color.dart';
 
 class PhotoSelectionDisplay extends StatelessWidget {
   const PhotoSelectionDisplay({

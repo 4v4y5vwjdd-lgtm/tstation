@@ -6,12 +6,12 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:ribbon_widget/ribbon_widget.dart';
 
 import '../../../utils/toast.dart' as toast;
-import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
 import '../../models/order.dart';
 import '../../models/paginated_data.dart';
 import '../../models/user.dart';
 import '../../services/location.dart';
+import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../widgets/icon_text_button.dart';

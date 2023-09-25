@@ -3,11 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:get_time_ago/get_time_ago.dart';
 
-import '../../../config/definition.dart';
-import '../../../config/definition.dart';
 import '../../../models/order.dart';
 import '../../../models/order.dart';
 import '../../../models/user.dart';
+import '../../../styles/color.dart';
 import '../../../styles/text.dart';
 import '../../../utils/price_estimate.dart';
 import '../../../utils/price_estimate.dart';

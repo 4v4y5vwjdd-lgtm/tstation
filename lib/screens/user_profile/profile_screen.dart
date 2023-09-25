@@ -5,11 +5,11 @@ import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 
 import '../../../models/user.dart';
-import '../../config/definition.dart';
 import '../../enums/order_status.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
 import '../../models/order.dart';
+import '../../styles/color.dart';
 import '../../styles/text.dart';
 import '../../utils/fileio.dart';
 import '../../widgets/icon_text_button.dart';

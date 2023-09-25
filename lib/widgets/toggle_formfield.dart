@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../config/definition.dart';
+import '../styles/color.dart';
 
 /// A toggle button `FormField`
 ///

@@ -1,6 +1,7 @@
-import '../config/definition.dart';
 import 'package:flutter/material.dart';
 import 'package:badges/badges.dart' as badges;
+
+import '../styles/color.dart';
 
 /// A two-row button composed with an icon and text.
 /// The first row is icon and the second row is text

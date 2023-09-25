@@ -15,8 +15,8 @@ import '../../../../services/google_map_api.dart';
 import '../../../../services/location.dart';
 import '../../../../utils/toast.dart' as toast;
 import '../../../../widgets/place_search_box.dart';
-import '../../config/definition.dart';
 import '../../models/order.dart';
+import '../../styles/color.dart';
 
 var logger = GetIt.instance.get<Logger>();
 
