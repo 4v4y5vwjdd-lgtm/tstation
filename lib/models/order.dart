@@ -33,6 +33,7 @@ class Order {
     this.acceptStatusId,
     this.acceptStatusName,
     this.thumbUrl,
+    required this.reminded,
     required this.imageNames,
     required this.imageUrls,
     required this.createTime,
@@ -57,6 +58,7 @@ class Order {
   final int? acceptStatusId;
   final String? acceptStatusName;
   final Uri? thumbUrl;
+  final int? reminded;
   final List<String>? imageNames;
   final List<Uri?> imageUrls;
   final DateTime createTime;
@@ -69,7 +71,9 @@ class Order {
       ownerUsername: json['user']['username'],
       title: json['title'],
       price: json['price'],
-      priceHistory: (json['price_history'] as List).map((e) => Map<String, num>.from(e)).toList(),
+      priceHistory: (json['price_history'] as List)
+          .map((e) => Map<String, num>.from(e))
+          .toList(),
       finalPrice: json['price_final'],
       categories: [
         ...[
@@ -87,25 +91,45 @@ class Order {
             )
         ]
       ],
-      address: json['address'] == null ? null : OrderAddress.fromJson(json['address']),
+      address: json['address'] == null
+          ? null
+          : OrderAddress.fromJson(json['address']),
       applicantsId: json['deal_applicants'] == null
           ? null
-          : (json['deal_applicants'] as List).map((e) => Map<String, num>.from(e)).toList(),
+          : (json['deal_applicants'] as List)
+              .map((e) => Map<String, num>.from(e))
+              .toList(),
       cancelApplicantsId: json['cancel_application'] == null
           ? null
-          : (json['cancel_application'] as List).map((e) => Map<String, num>.from(e)).toList(),
+          : (json['cancel_application'] as List)
+              .map((e) => Map<String, num>.from(e))
+              .toList(),
       finalApplicant: json['applicant_final_id'],
       statusId: json['status'] == null ? null : json['status']['id'],
-      statusName: json['status'] == null ? null : OrderStatus.getName(json['status'], SupportedLocale.zhHk),
-      acceptStatusId: json['accept_status'] == null ? null : json['accept_status']['id'],
-      acceptStatusName:
-          json['accept_status'] == null ? null : OrderStatus.getName(json['accept_status'], SupportedLocale.zhHk),
+      statusName: json['status'] == null
+          ? null
+          : OrderStatus.getName(json['status'], SupportedLocale.zhHk),
+      acceptStatusId:
+          json['accept_status'] == null ? null : json['accept_status']['id'],
+      acceptStatusName: json['accept_status'] == null
+          ? null
+          : OrderStatus.getName(json['accept_status'], SupportedLocale.zhHk),
       details: json['details'],
-      thumbUrl: json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
-      imageNames: json['images'] == null ? [] : (json['images'] as List).map((img) => img['name'].toString()).toList(),
-      imageUrls: json['images'] == null ? [] : (json['images'] as List).map((img) => Uri.tryParse(img['url'])).toList(),
+      thumbUrl:
+          json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
+      imageNames: json['images'] == null
+          ? []
+          : (json['images'] as List)
+              .map((img) => img['name'].toString())
+              .toList(),
+      imageUrls: json['images'] == null
+          ? []
+          : (json['images'] as List)
+              .map((img) => Uri.tryParse(img['url']))
+              .toList(),
       createTime: DateTime.parse(json['created_at']),
       updateTime: DateTime.parse(json['updated_at']),
+      reminded: json['reminded'],
     );
   }
 
@@ -123,7 +147,8 @@ class Order {
     return null;
   }
 
-  static Future<PaginatedData<List<Order>>> search({Map<String, String?>? query}) async {
+  static Future<PaginatedData<List<Order>>> search(
+      {Map<String, String?>? query}) async {
     var res = await Api().get(path: '/api/order', queries: query);
 
     return PaginatedData.fromDealResponse(
@@ -291,12 +316,8 @@ class Order {
     required int id,
     required String password,
   }) async {
-    var res = await Api().post(
-      path: '/api/order/finish',
-      payload: {
-        'id': id,
-        'password': password,
-      },
+    var res = await Api().get(
+      path: '/api/order/finish/$id',
     );
     if (res.success) {
       toast.success('任務已完成');
@@ -378,25 +399,17 @@ class Order {
     return null;
   }
 
-  static Future<Map<String, dynamic>?> reply({
+  static Future<void> finishDealreminder({
     required int id,
-    required int agree,
-    String? response,
   }) async {
-    var res = await Api().post(
-      path: '/api/reply',
-      payload: {
-        'id': id,
-        'agree': agree,
-        'response': response,
-      },
+    var res = await Api().get(
+      path: '/api/order/reminder/$id',
     );
     if (res.success) {
-      toast.success('已回應');
+      toast.success('已提醒');
     } else {
-      toast.alert('無法取得記錄');
+      toast.alert('無法更新記錄');
     }
-    return null;
   }
 
   @override

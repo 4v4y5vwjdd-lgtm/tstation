@@ -91,7 +91,8 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
                               TextButton(
                                 child: Text(word.zhHk),
                                 onPressed: () {
-                                  DealApp.setLocale(context, const Locale('zh', 'HK'));
+                                  DealApp.setLocale(
+                                      context, const Locale('zh', 'HK'));
                                   Navigator.of(context).pop();
                                   Navigator.of(context).pop();
                                   setState(() {});

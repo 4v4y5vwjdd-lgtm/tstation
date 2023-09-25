@@ -7,7 +7,6 @@ import 'package:get_it/get_it.dart';
 import 'package:get_time_ago/get_time_ago.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
-import 'package:timezone/data/latest.dart' as tz;
 
 import 'config/definition.dart';
 import 'config/routes.dart';
@@ -39,7 +38,6 @@ Future<void> main() async {
   _getIt.registerSingleton<User>(
     await User.fromLocal(lstorage: _getIt.get<LocalStorage>()),
   );
-  tz.initializeTimeZones();
 
   runApp(const DealApp());
 }
@@ -60,11 +58,7 @@ class DealApp extends StatefulWidget {
 class _DealAppState extends State<DealApp> {
   Locale _locale = AppLocalization.defaultLocale.locale;
 
-  void setLocale(Locale value) {
-    if (mounted) {
-      setState(() => _locale = value);
-    }
-  }
+  void setLocale(Locale value) => setState(() => _locale = value);
 
   @override
   void initState() {
@@ -72,6 +66,7 @@ class _DealAppState extends State<DealApp> {
       netutils.isOnline().then((isOnline) {
         if (!isOnline) toast.alert('未連接網路', length: Toast.LENGTH_LONG);
       });
+
       if (_getIt.get<User>().isLoggedIn) {
         await _getIt.get<User>().fetchUserData();
       }
@@ -87,14 +82,12 @@ class _DealAppState extends State<DealApp> {
     return GlobalLoaderOverlay(
       overlayColor: Colors.grey.withOpacity(0.5),
       child: MaterialApp(
-        debugShowCheckedModeBanner: false,
         title: 'UdealIdeal',
         locale: _locale,
         localizationsDelegates: L10n.localizationsDelegates,
         supportedLocales: L10n.supportedLocales,
         theme: ThemeData(
           primarySwatch: AppColor.theme,
-          useMaterial3: false,
         ),
         home: DealAppLayout(index: 0),
         routes: routes,

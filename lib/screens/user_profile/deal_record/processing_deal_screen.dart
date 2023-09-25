@@ -5,23 +5,19 @@ import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
 import 'package:url_launcher/url_launcher.dart' as broswer;
 
-import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../styles/text.dart';
-import '../../../utils/misc.dart';
 import '../../../utils/permission.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
 import 'accepted_deal_screen.dart';
 import 'cancel_deal_screen.dart';
-import 'created_deal_screen.dart';
 import 'partner_details_screen.dart';
-import 'review_screen.dart';
 
 class ProcessingDealScreen extends StatefulWidget {
   final Order order;
@@ -76,7 +72,8 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                   heroTag: null,
                   elevation: 0,
                   backgroundColor: AppColor.error.withOpacity(0.9),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(5)),
                   label: const Text(
                     '取消合作',
                     style: TextStyle(color: Colors.white),
@@ -114,7 +111,8 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                       actions: [
                         OutlinedButton(
                           style: OutlinedButton.styleFrom(
-                            minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
+                            minimumSize: Size(
+                                MediaQuery.of(context).size.width * 0.35, 35),
                             backgroundColor: Colors.transparent,
                             foregroundColor: AppColor.paragraph,
                           ),
@@ -132,13 +130,15 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             elevation: 0,
-                            minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
+                            minimumSize: Size(
+                                MediaQuery.of(context).size.width * 0.35, 35),
                             backgroundColor: AppColor.secondary,
                           ),
                           onPressed: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) => CancelDealScreen(order: widget.order),
+                                builder: (context) =>
+                                    CancelDealScreen(order: widget.order),
                               ),
                             );
                           },
@@ -165,7 +165,8 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                   heroTag: null,
                   elevation: 0,
                   backgroundColor: AppColor.primary.withOpacity(0.7),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(5)),
                   label: const Text(
                     '確定完成',
                     style: TextStyle(color: Colors.white),
@@ -179,7 +180,7 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 20.0),
                           child: Column(
                             children: [
-                              Text(
+                              const Text(
                                 '任務完成',
                                 style: TextStyle(
                                   color: AppColor.primary,
@@ -187,11 +188,11 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                                 ),
                               ),
                               // 调整标题和线之间的间距
-                              Divider(
+                              const Divider(
                                 color: AppColor.secondary,
                                 thickness: 2,
                               ),
-                              Text(
+                              const Text(
                                 '可添加相片',
                                 style: TextStyle(color: AppColor.primary),
                               ),
@@ -204,23 +205,26 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                                     color: Colors.grey,
                                     width: 1.0,
                                   ),
-                                  borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                                  borderRadius: const BorderRadius.all(
+                                      Radius.circular(8.0)),
                                 ),
                                 child: IconButton(
                                   iconSize: 40,
                                   icon: const Icon(Icons.image),
                                   onPressed: () async {
                                     final perms = {
-                                      'storage': await requestStoragePerm(openSetting: false),
-                                      'camera': await requestCameraPerm(openSetting: false)
+                                      'storage': await requestStoragePerm(
+                                          openSetting: false),
+                                      'camera': await requestCameraPerm(
+                                          openSetting: false)
                                     };
                                   },
                                 ),
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 height: 20,
                               ),
-                              Text(
+                              const Text(
                                 '請選擇收款方式',
                                 style: TextStyle(color: AppColor.primary),
                               ),
@@ -243,13 +247,16 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                                         errorBorder: InputBorder.none,
                                         error: !validate
                                             ? Padding(
-                                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 10),
                                                 child: Center(
                                                   child: Text(
                                                     field.errorText ?? '',
                                                     style: const TextStyle(
                                                       color: Colors.red,
-                                                      fontWeight: FontWeight.w500,
+                                                      fontWeight:
+                                                          FontWeight.w500,
                                                       fontSize: 14,
                                                     ),
                                                   ),
@@ -258,7 +265,8 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                                             : null,
                                       ),
                                       child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceEvenly,
                                         children: [
                                           TextButton(
                                             onPressed: () {
@@ -270,8 +278,11 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                                               });
                                             },
                                             style: TextButton.styleFrom(
-                                              padding: const EdgeInsets.symmetric(vertical: 10),
-                                              splashFactory: NoSplash.splashFactory,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: 10),
+                                              splashFactory:
+                                                  NoSplash.splashFactory,
                                               foregroundColor: Colors.white,
                                             ),
                                             child: Container(
@@ -279,13 +290,15 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                                               width: 115,
                                               padding: const EdgeInsets.all(5),
                                               decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(5),
+                                                borderRadius:
+                                                    BorderRadius.circular(5),
                                                 border: Border.all(
                                                   color: !validate
                                                       ? Colors.red
                                                       : _aliPay
                                                           ? AppColor.primary
-                                                          : AppColor.paragraph.withOpacity(0.2),
+                                                          : AppColor.paragraph
+                                                              .withOpacity(0.2),
                                                   width: 1,
                                                 ),
                                               ),
@@ -305,8 +318,11 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                                               });
                                             },
                                             style: TextButton.styleFrom(
-                                              padding: const EdgeInsets.fromLTRB(0, 15, 0, 10),
-                                              splashFactory: NoSplash.splashFactory,
+                                              padding:
+                                                  const EdgeInsets.fromLTRB(
+                                                      0, 15, 0, 10),
+                                              splashFactory:
+                                                  NoSplash.splashFactory,
                                               foregroundColor: Colors.white,
                                             ),
                                             child: Container(
@@ -314,13 +330,15 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                                               width: 115,
                                               padding: const EdgeInsets.all(5),
                                               decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(5),
+                                                borderRadius:
+                                                    BorderRadius.circular(5),
                                                 border: Border.all(
                                                   color: !validate
                                                       ? Colors.red
                                                       : _wechatPay
                                                           ? AppColor.primary
-                                                          : AppColor.paragraph.withOpacity(0.2),
+                                                          : AppColor.paragraph
+                                                              .withOpacity(0.2),
                                                   width: 1,
                                                 ),
                                               ),
@@ -341,7 +359,8 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                       actions: [
                         OutlinedButton(
                           style: OutlinedButton.styleFrom(
-                            minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
+                            minimumSize: Size(
+                                MediaQuery.of(context).size.width * 0.35, 35),
                             backgroundColor: Colors.transparent,
                             foregroundColor: AppColor.paragraph,
                           ),
@@ -359,11 +378,13 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             elevation: 0,
-                            minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
+                            minimumSize: Size(
+                                MediaQuery.of(context).size.width * 0.35, 35),
                             backgroundColor: AppColor.secondary,
                           ),
                           onPressed: () async {
-                            await Order.doerFinishDeal(id: widget.order.id).then((value) {
+                            await Order.doerFinishDeal(id: widget.order.id)
+                                .then((value) {
                               Navigator.of(context).pop();
                               Navigator.of(context).pop();
                               Navigator.of(context).pop();
@@ -546,7 +567,8 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                             onTap: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (context) => ViewOrderScreen(order: widget.order),
+                                  builder: (context) =>
+                                      ViewOrderScreen(order: widget.order),
                                 ),
                               );
                             },
@@ -619,14 +641,17 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                                         onPressed: () {
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
-                                              builder: (context) => PartnerDetailsScreen(partner: widget.partner),
+                                              builder: (context) =>
+                                                  PartnerDetailsScreen(
+                                                      partner: widget.partner),
                                             ),
                                           );
                                         },
                                         style: TextButton.styleFrom(
                                           padding: EdgeInsets.zero,
                                           minimumSize: const Size(0, 0),
-                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          tapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
                                         ),
                                         child: Text(
                                           widget.partner.username,
@@ -647,7 +672,8 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                                     ),
                                   ),
                                   Row(
-                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
                                     children: [
                                       Text(
                                         '手機號碼: ',
@@ -672,7 +698,8 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                                         width: 70,
                                         child: ElevatedButton(
                                           onPressed: () {
-                                            broswer.launchUrl(Uri.parse('tel://${widget.partner.phone}'));
+                                            broswer.launchUrl(Uri.parse(
+                                                'tel://${widget.partner.phone}'));
                                           },
                                           style: ElevatedButton.styleFrom(
                                             elevation: 0,
@@ -681,7 +708,9 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                                           ),
                                           child: const Text(
                                             '立即致電',
-                                            style: TextStyle(color: Colors.white, fontSize: 12),
+                                            style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 12),
                                           ),
                                         ),
                                       ),

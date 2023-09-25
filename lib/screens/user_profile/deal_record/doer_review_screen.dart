@@ -220,7 +220,8 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) => ViewOrderScreen(order: widget.order),
+                                builder: (context) =>
+                                    ViewOrderScreen(order: widget.order),
                               ),
                             );
                           },
@@ -324,7 +325,10 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                               child: Container(
                                 decoration: BoxDecoration(
                                   border: Border.all(
-                                    color: validate ? Colors.transparent : const Color.fromARGB(255, 212, 58, 47),
+                                    color: validate
+                                        ? Colors.transparent
+                                        : const Color.fromARGB(
+                                            255, 212, 58, 47),
                                   ),
                                   borderRadius: BorderRadius.circular(5),
                                 ),
@@ -402,31 +406,39 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                                       }
                                       return null;
                                     },
-                                    textCapitalization: TextCapitalization.sentences,
+                                    textCapitalization:
+                                        TextCapitalization.sentences,
                                     controller: _controller,
                                     maxLines: 5,
                                     minLines: 5,
                                     keyboardType: TextInputType.multiline,
                                     decoration: InputDecoration(
-                                      contentPadding: const EdgeInsets.symmetric(
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
                                         horizontal: 10,
                                         vertical: 12,
                                       ),
                                       hintText: '寫下評語...',
                                       hintStyle: TextStyle(
-                                        color: AppColor.paragraph.withOpacity(0.9),
+                                        color:
+                                            AppColor.paragraph.withOpacity(0.9),
                                         fontSize: 14,
                                       ),
                                       enabledBorder: OutlineInputBorder(
                                         borderSide: BorderSide(
-                                          color: _textExeption ? const Color.fromARGB(255, 212, 58, 47) : Colors.grey,
+                                          color: _textExeption
+                                              ? const Color.fromARGB(
+                                                  255, 212, 58, 47)
+                                              : Colors.grey,
                                         ),
                                       ),
                                       focusedBorder: OutlineInputBorder(
                                         borderSide: BorderSide(
                                           width: 1.8,
-                                          color:
-                                              _textExeption ? const Color.fromARGB(255, 212, 58, 47) : AppColor.theme,
+                                          color: _textExeption
+                                              ? const Color.fromARGB(
+                                                  255, 212, 58, 47)
+                                              : AppColor.theme,
                                         ),
                                       ),
                                     ),
@@ -439,7 +451,8 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                                         child: Text(
                                           '評語不可多於800個字元',
                                           style: TextStyle(
-                                            color: Color.fromARGB(255, 201, 55, 44),
+                                            color: Color.fromARGB(
+                                                255, 201, 55, 44),
                                             fontSize: 13,
                                             fontWeight: FontWeight.w500,
                                           ),
@@ -466,7 +479,8 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                       heroTag: null,
                       elevation: 0,
                       backgroundColor: AppColor.primary.withOpacity(0.7),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(5)),
                       label: const Text(
                         '遞交',
                         style: TextStyle(
@@ -475,7 +489,9 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                       ),
                       onPressed: () async {
                         validateRating();
-                        if (!validate || _textExeption || !_formKey.currentState!.validate()) {
+                        if (!validate ||
+                            _textExeption ||
+                            !_formKey.currentState!.validate()) {
                           return;
                         }
                         String ratingLevel;

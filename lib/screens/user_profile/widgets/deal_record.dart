@@ -300,6 +300,24 @@ class _DealRecordState extends State<DealRecord> {
                               : Container(),
                         ),
                       ),
+                      const SizedBox(height: 23),
+                      SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.58,
+                          child: widget.order.statusId == 14 &&
+                                  widget.order.reminded == 1
+                              ? Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      '做者已完成',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: AppColor.paragraph,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : Container()),
                     ],
                   ),
                 ],
