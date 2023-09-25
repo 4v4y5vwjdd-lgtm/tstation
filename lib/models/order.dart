@@ -250,14 +250,23 @@ class Order {
 
   static Future<void> finishDeal({
     required int id,
+    required String password,
   }) async {
     var res = await Api().post(
       path: '/api/order/finish',
+      payload: {
+        'id': id,
+        'password': password,
+      },
     );
     if (res.success) {
       toast.success('任務已完成');
     } else {
-      toast.alert('無法更新狀態');
+      if (res.message == 'Wrong Credentials') {
+        throw Exception('密碼錯誤');
+      } else {
+        throw Exception('無法更新狀態');
+      }
     }
   }
 

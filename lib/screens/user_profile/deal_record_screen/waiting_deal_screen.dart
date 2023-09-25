@@ -1,22 +1,26 @@
+import 'package:flutter/material.dart';
+
 import 'package:intl/intl.dart';
 import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
+import 'package:url_launcher/url_launcher.dart' as broswer;
 
 import '../../../config/definition.dart';
+// import '../../../enums/payment_method.dart';
 import '../../../enums/supported_locale.dart';
-import '../../../models/partner.dart';
 import '../../../models/order.dart';
-import '../../../utils/misc.dart';
-import '../../order/view_order_screen.dart';
-import 'partner_details_screen.dart';
-import 'cancel_deal_screen.dart';
-import 'created_deal_screen.dart';
-import 'review_screen.dart';
-import '../widgets/deal_record.dart';
+import '../../../models/partner.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../styles/text.dart';
-import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart' as broswer;
+import '../../../utils/misc.dart';
+import '../../../utils/toast.dart' as toast;
+import '../../order/view_order_screen.dart';
+import '../widgets/deal_record.dart';
+
+import 'cancel_deal_screen.dart';
+import 'created_deal_screen.dart';
+import 'partner_details_screen.dart';
+import 'review_screen.dart';
 
 class WaitingDealScreen extends StatefulWidget {
   final Order order;
@@ -32,6 +36,35 @@ class WaitingDealScreen extends StatefulWidget {
 }
 
 class _WaitingDealScreenState extends State<WaitingDealScreen> {
+  final TextEditingController controller = TextEditingController();
+  Map<String, dynamic> paymentDetails = {};
+  int? id;
+  String? createdTime;
+  int? paymentId;
+  String? paymentMethod;
+  String? paymentTime;
+
+  @override
+  void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // paymentDetails = await Order.getDealPaymentDetails(id: widget.order.id);
+      id = widget.order.id;
+      createdTime = DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.createTime);
+      paymentId = paymentDetails['id'];
+      // paymentMethod =
+      //     PaymentMethod.fieldNamefromId(paymentDetails['payment_method']);
+      paymentTime = DateFormat('yyyy-MM-dd hh:mm:ss').format(DateTime.parse(paymentDetails['created_at']));
+      setState(() {});
+    });
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -40,11 +73,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(
-                builder: (context) => const CreatedDealScreen(tabindex: 2),
-              ),
-            );
+            Navigator.of(context).pop();
           },
         ),
         title: const Text(
@@ -102,6 +131,15 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                   onPressed: () {
                     final GlobalKey formKey = GlobalKey<FormState>();
                     Dialogs.materialDialog(
+                      onClose: (value) {
+                        Future.delayed(
+                          const Duration(
+                            milliseconds: 100,
+                          ),
+                        ).then(
+                          (value) => controller.clear(),
+                        );
+                      },
                       context: context,
                       title: '任務完成',
                       titleStyle: const TextStyle(
@@ -114,6 +152,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                         child: Form(
                           key: formKey,
                           child: TextFormField(
+                            controller: controller,
                             autovalidateMode: AutovalidateMode.onUserInteraction,
                             validator: (value) {
                               if (value == null || value.isEmpty) {
@@ -174,7 +213,10 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                             if (!((formKey.currentState as FormState).validate())) {
                               return;
                             }
-                            await Order.finishDeal(id: widget.order.id).then((value) {
+                            await Order.finishDeal(
+                              id: widget.order.id,
+                              password: controller.text,
+                            ).then((value) {
                               Navigator.of(context).pop();
                               Navigator.of(context).push(
                                 MaterialPageRoute(
@@ -184,6 +226,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   ),
                                 ),
                               );
+                            }).catchError((error) {
+                              toast.alert(error.toString().replaceFirst('Exception: ', ''));
                             });
                           },
                           child: Text(
@@ -268,35 +312,35 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '交易編號: 3',
+                                    '交易編號: ${id ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '創建時間: ${DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.createTime)}',
+                                    '創建時間: ${createdTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '付款編號: 2',
+                                    '付款編號: ${paymentId ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '付款方式: 支付寶',
+                                    '付款方式: ${paymentMethod ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '付款時間: 2023-08-31 13:15:34',
+                                    '付款時間: ${paymentTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -313,7 +357,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     ),
                                   ),
                                 ],
-                              ),
+                              )
                             ],
                           ),
                         ),
