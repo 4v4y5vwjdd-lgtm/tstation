@@ -293,6 +293,8 @@ class Order {
   }) async {
     var res = await Api().get(
       path: '/api/order/finish/$id',
+    var res = await Api().get(
+      path: '/api/order/finish/$id',
     );
     if (res.success) {
       toast.success('任務已完成');
