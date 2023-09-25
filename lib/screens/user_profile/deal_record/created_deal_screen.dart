@@ -10,12 +10,12 @@ import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart' as toast;
 import '../../../widgets/navigation.dart';
 import '../../order/order_screen.dart';
 import '../../order/view_order_screen.dart';
-import '../../../utils/dialog.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 
@@ -46,23 +46,22 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
 
   User user = _getIt.get<User>();
 
-  late Map<OrderStatus, List<Order>> _deals;
+  final Map<OrderStatus, List<dynamic>> _deals = {
+    for (var status in OrderStatus.values) status: [],
+  };
 
-  final Map<OrderStatus, bool> _hasMore = {
-    OrderStatus.dealerPost: true,
-    OrderStatus.dealerApply: true,
-    OrderStatus.dealerWaiting: true,
-    OrderStatus.dealerRate: true,
-    OrderStatus.dealerReply: true,
-  };
-  // API pagination
-  final Map<OrderStatus, int> _page = {
-    OrderStatus.dealerPost: 1,
-    OrderStatus.dealerApply: 1,
-    OrderStatus.dealerWaiting: 1,
-    OrderStatus.dealerRate: 1,
-    OrderStatus.dealerReply: 1,
-  };
+  final Map<OrderStatus, bool> _hasMore = Map.fromEntries(
+    OrderStatus.createStatuses.map((status) => MapEntry(status, true)),
+  );
+
+  final Map<OrderStatus, int> _page = Map.fromEntries(
+    OrderStatus.createStatuses.map((status) => MapEntry(status, 1)),
+  );
+
+  OrderStatus getStatusFromIndex(int index) {
+    return OrderStatus.createStatuses[index.clamp(0, OrderStatus.createStatuses.length - 1)];
+  }
+
   bool _isLoading = true; // Init & refresh loading
   bool _isFetching = false; // Scroll fetching loading
   List<ScrollController> _scrollController = [];
@@ -70,51 +69,34 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
   late int _currentPage = widget.tabindex;
   late OrderStatus currentPageStatus = getStatusFromIndex(_currentPage);
 
-  OrderStatus getStatusFromIndex(int index) {
-    switch (index) {
-      case 0:
-        return OrderStatus.dealerPost;
-      case 1:
-        return OrderStatus.dealerApply;
-      case 2:
-        return OrderStatus.dealerWaiting;
-      case 3:
-        return OrderStatus.dealerRate;
-      case 4:
-        return OrderStatus.dealerReply;
-      default:
-        return OrderStatus.dealerPost;
-    }
-  }
-
   Future<void> _fetchHistory(OrderStatus status) async {
     if (_isFetching) return;
     _isFetching = true;
-
-    PaginatedData<List<Order>>? record = await User.fetchUserDealHistory(
-      status: status,
-      page: _page[status]!,
-    );
-    if (record!.data.isNotEmpty) {
-      setState(() {
-        if (!record.hasNextPage()) {
+    try {
+      PaginatedData<List<Order>>? record = await User.fetchUserDealHistory(
+        status: status,
+        page: _page[status]!,
+      );
+      if (record!.data.isNotEmpty) {
+        setState(() {
+          if (!record.hasNextPage()) {
+            _hasMore[status] = false;
+          }
+          _deals[status]!.addAll([...record.data]);
+          _isFetching = false;
+          _page.update(
+            status,
+            (value) => ++value,
+            ifAbsent: () => 1,
+          );
+        });
+      } else {
+        setState(() {
+          _isFetching = false;
           _hasMore[status] = false;
-        }
-        _deals[status]!.addAll([...record.data]);
-        _isFetching = false;
-        _page.update(
-          status,
-          (value) => ++value,
-          ifAbsent: () => 1,
-        );
-      });
-    } else {
-      setState(() {
-        _isFetching = false;
-        _hasMore[status] = false;
-      });
-    }
-    try {} catch (e) {
+        });
+      }
+    } catch (e) {
       toast.warn('無法取得記錄');
     }
   }
@@ -141,13 +123,6 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      _deals = {
-        OrderStatus.dealerPost: [],
-        OrderStatus.dealerApply: [],
-        OrderStatus.dealerWaiting: [],
-        OrderStatus.dealerRate: [],
-        OrderStatus.dealerReply: [],
-      };
       for (int i = 0; i < 5; i++) {
         await _fetchHistory(getStatusFromIndex(i));
       }
@@ -318,7 +293,6 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                     });
                   },
                   scrollBehavior: DisableScrollGlow(),
-                  estimatedPageSize: MediaQuery.of(context).size.height * 0.7,
                   controller: _pageController,
                   children: [
                     !_isLoading

@@ -10,7 +10,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../../models/address.dart';
 import '../../../../models/order.dart';
 import '../../../../services/google_map_api.dart';
-import '../../../../services/location.dart';
+import '../../../../utils/location.dart';
 import '../../../../styles/color.dart';
 import '../../../../utils/toast.dart' as toast;
 import '../../../../widgets/place_search_box.dart';
