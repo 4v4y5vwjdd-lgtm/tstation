@@ -15,9 +15,9 @@ import '../../utils/fileio.dart';
 import '../../widgets/icon_text_button.dart';
 import '../order/order_screen.dart';
 
-import 'deal_record_screen/accepted_deal_screen.dart';
-import 'deal_record_screen/all_record_screen.dart';
-import 'deal_record_screen/created_deal_screen.dart';
+import 'deal_record/accepted_deal_screen.dart';
+import 'deal_record/all_record_screen.dart';
+import 'deal_record/created_deal_screen.dart';
 import 'info_edit/info_edit_screen.dart';
 
 GetIt _getIt = GetIt.instance;
