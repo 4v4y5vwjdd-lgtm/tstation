@@ -18,8 +18,7 @@ class AppColor {
   static const Color error = Color(0xFFDC4C64);
   static Color paragraph = Colors.grey.shade600;
 
-  static final MaterialColor theme =
-      MaterialColor(AppColor.primary.value, const <int, Color>{
+  static final MaterialColor theme = MaterialColor(AppColor.primary.value, const <int, Color>{
     50: Color(0xFFE0F5FE),
     100: Color(0xFFB3E7FE),
     200: Color(0xFF80D7FD),
@@ -35,16 +34,25 @@ class AppColor {
 
 class AppLocalization {
   static const SupportedLocale defaultLocale = SupportedLocale.zhHk;
-  static intl_phone.Country defaultCountry =
-      intl_phone.countries.where((e) => e.dialCode == '852').first;
-  static List<intl_phone.Country> supportedCountries = intl_phone.countries
-      .where((e) => ['852', '86'].contains(e.dialCode))
-      .toList();
+  static intl_phone.Country defaultCountry = intl_phone.countries.where((e) => e.dialCode == '852').first;
+  static List<intl_phone.Country> supportedCountries =
+      intl_phone.countries.where((e) => ['852', '86'].contains(e.dialCode)).toList();
+
+  static SupportedLocale currentLocale(BuildContext context) {
+    switch (Localizations.localeOf(context).toString()) {
+      case 'en':
+        return SupportedLocale.en;
+      case 'zh':
+        return SupportedLocale.zhCn;
+      case 'zh_HK':
+        return SupportedLocale.zhHk;
+      default:
+        return SupportedLocale.en;
+    }
+  }
 }
 
 class AppConnectivity {
   /// URL `host name` of the API server
-  static String appHost = dotenv.env['ENV'] == 'production'
-      ? dotenv.env['APP_HOST']!
-      : dotenv.env['APP_DEV_HOST']!;
+  static String appHost = dotenv.env['ENV'] == 'production' ? dotenv.env['APP_HOST']! : dotenv.env['APP_DEV_HOST']!;
 }

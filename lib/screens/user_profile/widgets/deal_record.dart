@@ -4,12 +4,10 @@ import 'package:get_it/get_it.dart';
 import 'package:get_time_ago/get_time_ago.dart';
 
 import '../../../config/definition.dart';
-import '../../../config/definition.dart';
-import '../../../models/order.dart';
+import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
 import '../../../models/user.dart';
 import '../../../styles/text.dart';
-import '../../../utils/price_estimate.dart';
 import '../../../utils/price_estimate.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -17,12 +15,14 @@ GetIt _getIt = GetIt.instance;
 class DealRecord extends StatefulWidget {
   final Order order;
   final bool enableApplicantCount;
+  final bool enableDate;
   final String? displayStatus;
   final Function()? onTap;
   const DealRecord({
     super.key,
     required this.order,
     this.enableApplicantCount = false,
+    this.enableDate = true,
     this.displayStatus,
     this.onTap,
   });
@@ -40,7 +40,13 @@ class _DealRecordState extends State<DealRecord> {
       if (widget.order.address == null) {
         presetAddress = '任何位置';
       } else {
-        presetAddress = (await widget.order.address!.getApproximateAddress()).name.zhHk!;
+        try {
+          presetAddress = (await widget.order.address!.getApproximateAddress()).name.get(
+                context.mounted ? AppLocalization.currentLocale(context) : SupportedLocale.en,
+              );
+        } catch (e) {
+          presetAddress = '未能顯示';
+        }
       }
       setState(() {});
     });
@@ -53,6 +59,7 @@ class _DealRecordState extends State<DealRecord> {
     return GestureDetector(
       onTap: widget.onTap,
       child: Container(
+        alignment: Alignment.center,
         color: Colors.transparent,
         height: 180,
         child: Row(
@@ -60,7 +67,7 @@ class _DealRecordState extends State<DealRecord> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SizedBox(
-              height: widget.order.applicantsId != null && widget.enableApplicantCount ? 160 : 150,
+              height: widget.order.applicantsId != null && widget.enableApplicantCount ? 165 : 150,
               child: Row(
                 children: [
                   Column(
@@ -117,15 +124,19 @@ class _DealRecordState extends State<DealRecord> {
                         width: MediaQuery.of(context).size.width * 0.58,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.end,
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
                           textBaseline: TextBaseline.alphabetic,
                           children: [
-                            Text(
-                              GetTimeAgo.parse(widget.order.createTime, pattern: 'yyyy-MM-dd'),
-                              style: const TextStyle(
-                                fontSize: 10,
-                              ),
-                            ),
+                            widget.enableDate
+                                ? Text(
+                                    GetTimeAgo.parse(
+                                      widget.order.updateTime,
+                                      pattern: 'yyyy-MM-dd',
+                                    ),
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                    ),
+                                  )
+                                : Container(),
                             widget.displayStatus != null
                                 ? Padding(
                                     padding: const EdgeInsets.only(left: 5),
@@ -243,46 +254,50 @@ class _DealRecordState extends State<DealRecord> {
                               ),
                             ),
                             // Price
-                            Column(
-                              children: [
-                                Text(
-                                  priceEstimate(widget.order.price, context),
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    color: AppColor.paragraph,
-                                  ),
+                            Expanded(
+                              child: Text(
+                                priceEstimate(widget.order.price, context),
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  color: AppColor.paragraph,
                                 ),
-                              ],
+                                textAlign: TextAlign.end,
+                              ),
                             )
                           ],
                         ),
                       ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.58,
-                        child: widget.order.applicantsId != null && widget.enableApplicantCount
-                            ? Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  Container(
-                                    width: 60,
-                                    height: 25,
-                                    margin: const EdgeInsets.only(top: 5),
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      color: AppColor.secondary,
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    child: Text(
-                                      '${widget.order.applicantsId!.length.toString()}個申請',
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        color: AppColor.paragraph,
+                      Expanded(
+                        child: SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.58,
+                          child: widget.order.applicantsId != null &&
+                                  widget.order.applicantsId!.isNotEmpty &&
+                                  widget.enableApplicantCount
+                              ? Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Container(
+                                      width: 60,
+                                      height: 25,
+                                      margin: const EdgeInsets.only(bottom: 12),
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: AppColor.secondary,
+                                        borderRadius: BorderRadius.circular(5),
+                                      ),
+                                      child: Text(
+                                        '${widget.order.applicantsId!.length.toString()}個申請',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          color: AppColor.paragraph,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
-                              )
-                            : Container(),
+                                  ],
+                                )
+                              : Container(),
+                        ),
                       ),
                       SizedBox(height: 23),
                       SizedBox(

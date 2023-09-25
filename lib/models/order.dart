@@ -1,5 +1,3 @@
-import 'dart:ffi';
-
 import 'package:flutter/widgets.dart';
 
 import '../../../models/translation.dart';
@@ -23,6 +21,7 @@ class Order {
     required this.title,
     required this.priceHistory,
     required this.price,
+    required this.finalPrice,
     required this.categories,
     this.address,
     this.applicantsId,
@@ -46,6 +45,7 @@ class Order {
   final String ownerUsername;
   final String title;
   final num price;
+  final num finalPrice;
   final List<Map<String, num>> priceHistory;
   final List<Category> categories;
   final OrderAddress? address;
@@ -72,6 +72,7 @@ class Order {
       title: json['title'],
       price: json['price'],
       priceHistory: (json['price_history'] as List).map((e) => Map<String, num>.from(e)).toList(),
+      finalPrice: json['price_final'],
       categories: [
         ...[
           for (Map<String, dynamic> category in json['main_categories'])
@@ -109,6 +110,20 @@ class Order {
       createTime: DateTime.parse(json['created_at']),
       updateTime: DateTime.parse(json['updated_at']),
     );
+  }
+
+  static Future<Order?> getDealById({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/$id',
+    );
+    if (res.success) {
+      return Order.fromJson(res.data!);
+    } else {
+      toast.alert('無法取得記錄');
+    }
+    return null;
   }
 
   static Future<PaginatedData<List<Order>>> search({Map<String, String?>? query}) async {
@@ -193,18 +208,27 @@ class Order {
 
   static Future<void> closeDeal({
     required int id,
+    required String password,
   }) async {
-    var res = await Api().get(
-      path: '/api/order/close/$id',
+    var res = await Api().post(
+      path: '/api/order/close',
+      payload: {
+        'id': id,
+        'password': password,
+      },
     );
     if (res.success) {
       toast.success('已關閉任務');
     } else {
-      toast.alert('無法關閉任務');
+      if (res.message == 'Wrong Credentials') {
+        throw Exception('密碼錯誤');
+      } else {
+        throw Exception('無法關閉任務');
+      }
     }
   }
 
-  static Future<List<Partner>> fetchApplicantsData({
+  static Future<List<Partner>?> fetchApplicantsData({
     required int id,
   }) async {
     var res = await Api().get(
@@ -214,8 +238,8 @@ class Order {
       return [for (var user in res.data!['applicants']) Partner.fromJson(user)];
     } else {
       toast.alert('無法取得記錄');
-      return [];
     }
+    return null;
   }
 
   static Future<List<Partner>> fetchOwnerData({
@@ -235,16 +259,34 @@ class Order {
   static Future<void> acceptDeal({
     required int dealId,
     required int applicantId,
+    required int paymentMethod,
   }) async {
-    var res = await Api().post(path: '/api/order/accept', payload: {
-      'deal_id': dealId,
-      'applicant_id': applicantId,
-      'payment_method': 0,
-    });
+    var res = await Api().post(
+      path: '/api/order/accept',
+      payload: {
+        'deal_id': dealId,
+        'applicant_id': applicantId,
+        'payment_method': paymentMethod,
+      },
+    );
     if (res.success) {
       toast.success('已更新狀態');
     } else {
       toast.alert('無法更新狀態');
+    }
+  }
+
+  static Future<Map<String, dynamic>> getDealPaymentDetails({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/payment/$id',
+    );
+    if (res.success) {
+      return res.data!;
+    } else {
+      toast.alert('無法取得記錄');
+      return {};
     }
   }
 
@@ -336,6 +378,20 @@ class Order {
       toast.alert('無法取得記錄');
       return [];
     }
+  }
+
+  static Future<Map<String, dynamic>?> getCancelDetails({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: 'api/order/cancel/$id',
+    );
+    if (res.success) {
+      return res.data!;
+    } else {
+      toast.alert('無法取得記錄');
+    }
+    return null;
   }
 
   @override

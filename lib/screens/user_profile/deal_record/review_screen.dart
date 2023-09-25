@@ -1,18 +1,19 @@
-import 'package:intl/intl.dart';
+import 'package:flutter/material.dart';
+
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../config/definition.dart';
+import '../../../enums/payment_method.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../services/api.dart';
+import '../../../styles/scroll_behavior.dart';
+import '../../../utils/misc.dart';
+import '../../../utils/toast.dart' as toast;
+import '../../../widgets/horizontal_icon_text_button.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
-import '../../../styles/scroll_behavior.dart';
-import 'package:flutter/material.dart';
-
-import '../../../widgets/horizontal_icon_text_button.dart';
 import '../widgets/rating_bar.dart';
-import '../../../utils/toast.dart' as toast;
 
 class ReviewScreen extends StatefulWidget {
   final Order order;
@@ -36,6 +37,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey();
   bool validate = true;
   List<double?> ratings = List<double?>.filled(4, null);
+  Map<String, dynamic> paymentDetails = {};
+  int? paymentId;
+  String? paymentMethod;
+  String? paymentTime;
 
   void validateRating() {
     if (ratings.where((element) => element == null).toList().isNotEmpty) {
@@ -47,6 +52,18 @@ class _ReviewScreenState extends State<ReviewScreen> {
     setState(() {
       validate = true;
     });
+  }
+
+  @override
+  void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      paymentDetails = await Order.getDealPaymentDetails(id: widget.order.id);
+      paymentId = paymentDetails['id'];
+      paymentMethod = PaymentMethod.fieldNamefromId(paymentDetails['payment_method']);
+      paymentTime = getCurrentTimezone(DateTime.parse(paymentDetails['created_at']));
+      setState(() {});
+    });
+    super.initState();
   }
 
   @override
@@ -122,49 +139,49 @@ class _ReviewScreenState extends State<ReviewScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '交易編號: 3',
+                                  '交易編號: ${widget.order.id}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '創建時間: ${DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.createTime)}',
+                                  '創建時間: ${getCurrentTimezone(widget.order.createTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '付款編號: 2',
+                                  '付款編號: ${paymentId ?? ''}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '付款方式: 支付寶',
+                                  '付款方式: ${paymentMethod ?? ''}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '付款時間: 2023-08-31 13:15:34',
+                                  '付款時間: ${paymentTime ?? ''}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '做者完成: ${DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.updateTime)}',
+                                  '做者完成: ${getCurrentTimezone(widget.order.updateTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '確認時間: ${DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.updateTime)}',
+                                  '確認時間: ${getCurrentTimezone(widget.order.updateTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -218,6 +235,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: DealRecord(
                           order: widget.order,
+                          enableDate: false,
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
@@ -479,13 +497,13 @@ class _ReviewScreenState extends State<ReviewScreen> {
                         if (!validate || _textExeption || !_formKey.currentState!.validate()) {
                           return;
                         }
-                        String ratingLevel;
+                        int ratingLevel;
                         if (_good) {
-                          ratingLevel = 'good';
+                          ratingLevel = 2;
                         } else if (_mid) {
-                          ratingLevel = 'mid';
+                          ratingLevel = 1;
                         } else {
-                          ratingLevel = 'bad';
+                          ratingLevel = 0;
                         }
 
                         context.loaderOverlay.show();

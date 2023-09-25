@@ -2,25 +2,23 @@ import 'package:flutter/material.dart';
 
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:get_it/get_it.dart';
-import 'package:get_time_ago/get_time_ago.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:material_dialogs/dialogs.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/order_status.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
-import '../../../models/partner.dart';
 import '../../../models/user.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart' as toast;
+import '../../../widgets/navigation.dart';
 import '../../order/order_screen.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 
-import 'accept_application_screen.dart';
 import 'all_record_screen.dart';
 import 'reply_screen.dart';
 import 'review_screen.dart';
@@ -48,23 +46,22 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
 
   User user = _getIt.get<User>();
 
-  late Map<OrderStatus, List<Order>> _deals;
+  final Map<OrderStatus, List<dynamic>> _deals = {
+    for (var status in OrderStatus.values) status: [],
+  };
 
-  final Map<OrderStatus, bool> _hasMore = {
-    OrderStatus.dealerPost: true,
-    OrderStatus.dealerApply: true,
-    OrderStatus.dealerWaiting: true,
-    OrderStatus.dealerRate: true,
-    OrderStatus.dealerReply: true,
-  };
-  // API pagination
-  final Map<OrderStatus, int> _page = {
-    OrderStatus.dealerPost: 1,
-    OrderStatus.dealerApply: 1,
-    OrderStatus.dealerWaiting: 1,
-    OrderStatus.dealerRate: 1,
-    OrderStatus.dealerReply: 1,
-  };
+  final Map<OrderStatus, bool> _hasMore = Map.fromEntries(
+    OrderStatus.createStatuses.map((status) => MapEntry(status, true)),
+  );
+
+  final Map<OrderStatus, int> _page = Map.fromEntries(
+    OrderStatus.createStatuses.map((status) => MapEntry(status, 1)),
+  );
+
+  OrderStatus getStatusFromIndex(int index) {
+    return OrderStatus.createStatuses[index.clamp(0, OrderStatus.createStatuses.length - 1)];
+  }
+
   bool _isLoading = true; // Init & refresh loading
   bool _isFetching = false; // Scroll fetching loading
   List<ScrollController> _scrollController = [];
@@ -72,54 +69,34 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
   late int _currentPage = widget.tabindex;
   late OrderStatus currentPageStatus = getStatusFromIndex(_currentPage);
 
-  // For price update modal
-  final TextEditingController _priceController = TextEditingController();
-
-  OrderStatus getStatusFromIndex(int index) {
-    switch (index) {
-      case 0:
-        return OrderStatus.dealerPost;
-      case 1:
-        return OrderStatus.dealerApply;
-      case 2:
-        return OrderStatus.dealerWaiting;
-      case 3:
-        return OrderStatus.dealerRate;
-      case 4:
-        return OrderStatus.dealerReply;
-      default:
-        return OrderStatus.dealerPost;
-    }
-  }
-
   Future<void> _fetchHistory(OrderStatus status) async {
     if (_isFetching) return;
     _isFetching = true;
-
-    PaginatedData<List<Order>>? record = await User.fetchUserDealHistory(
-      status: status,
-      page: _page[status]!,
-    );
-    if (record!.data.isNotEmpty) {
-      setState(() {
-        if (!record.hasNextPage()) {
+    try {
+      PaginatedData<List<Order>>? record = await User.fetchUserDealHistory(
+        status: status,
+        page: _page[status]!,
+      );
+      if (record!.data.isNotEmpty) {
+        setState(() {
+          if (!record.hasNextPage()) {
+            _hasMore[status] = false;
+          }
+          _deals[status]!.addAll([...record.data]);
+          _isFetching = false;
+          _page.update(
+            status,
+            (value) => ++value,
+            ifAbsent: () => 1,
+          );
+        });
+      } else {
+        setState(() {
+          _isFetching = false;
           _hasMore[status] = false;
-        }
-        _deals[status]!.addAll([...record.data]);
-        _isFetching = false;
-        _page.update(
-          status,
-          (value) => ++value,
-          ifAbsent: () => 1,
-        );
-      });
-    } else {
-      setState(() {
-        _isFetching = false;
-        _hasMore[status] = false;
-      });
-    }
-    try {} catch (e) {
+        });
+      }
+    } catch (e) {
       toast.warn('無法取得記錄');
     }
   }
@@ -142,313 +119,10 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
     if (context.mounted) context.loaderOverlay.hide();
   }
 
-  void showPriceUpdateModal(Order order, num originalPrice) async {
-    num price = originalPrice;
-    final GlobalKey formKey = GlobalKey<FormState>();
-    _priceController.clear();
-    showModalBottomSheet(
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(8),
-          topRight: Radius.circular(8),
-        ),
-      ),
-      isScrollControlled: true,
-      context: context,
-      builder: (context) => StatefulBuilder(builder: (context, setState) {
-        return Padding(
-          padding: MediaQuery.of(context).viewInsets,
-          child: SizedBox(
-            height: MediaQuery.of(context).size.width * 0.7,
-            child: Column(
-              children: [
-                const SizedBox(
-                  height: 15,
-                ),
-                const Text(
-                  '任務費加碼',
-                  style: TextStyle(
-                    color: AppColor.primary,
-                    fontSize: 18,
-                  ),
-                ),
-                const Divider(
-                  thickness: 1.2,
-                  color: AppColor.secondary,
-                ),
-                const SizedBox(
-                  height: 5,
-                ),
-                Text(
-                  '港幣HKD',
-                  style: TextStyle(
-                    color: AppColor.paragraph,
-                  ),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                Text(
-                  '\$${price.toStringAsFixed(2)}',
-                  style: TextStyle(
-                    color: AppColor.paragraph,
-                    fontSize: 16,
-                  ),
-                ),
-                const SizedBox(
-                  height: 15,
-                ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.85,
-                  child: Form(
-                    key: formKey,
-                    child: TextFormField(
-                      validator: (value) {
-                        if (value == null || value == '0' || value.isEmpty) {
-                          return '加碼金額不得為空或為零';
-                        }
-                        return null;
-                      },
-                      controller: _priceController,
-                      onChanged: (value) {
-                        setState(() {
-                          price = originalPrice + (double.tryParse(value) ?? 0.0);
-                        });
-                      },
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        hintText: '輸入金額...',
-                        hintStyle: TextStyle(
-                          color: AppColor.hint.withOpacity(0.7),
-                          fontSize: 15,
-                        ),
-                        contentPadding: EdgeInsets.zero,
-                        floatingLabelBehavior: FloatingLabelBehavior.always,
-                        labelText: '加碼金額',
-                        labelStyle: const TextStyle(
-                          color: AppColor.primary,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(
-                  height: 15,
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: Size(MediaQuery.of(context).size.width * 0.42, 35),
-                        backgroundColor: Colors.transparent,
-                        foregroundColor: AppColor.paragraph,
-                      ),
-                      onPressed: () {
-                        closeKeyboard();
-                        Navigator.of(context).pop();
-                      },
-                      child: Text(
-                        '取消',
-                        style: TextStyle(
-                          color: AppColor.paragraph,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(
-                      width: 10,
-                    ),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: Size(MediaQuery.of(context).size.width * 0.42, 35),
-                        elevation: 0,
-                        backgroundColor: AppColor.primary,
-                      ),
-                      onPressed: () async {
-                        if (!(formKey.currentState as FormState).validate()) {
-                          return;
-                        }
-                        context.loaderOverlay.show();
-                        await Order.priceUpdate(id: order.id, price: price as double);
-                        if (context.mounted) {
-                          context.loaderOverlay.hide();
-                          Navigator.of(context).pushAndRemoveUntil(
-                            MaterialPageRoute(
-                              builder: (context) => const CreatedDealScreen(tabindex: 1),
-                            ),
-                            (route) => false,
-                          );
-                        }
-                      },
-                      child: const Text(
-                        '確認提交',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        );
-      }),
-    );
-  }
-
-  void viewApplicationDialog(Order order) async {
-    List<Partner> applicantList = await Order.fetchApplicantsData(id: order.id);
-    if (applicantList.isEmpty) {
-      return;
-    }
-    if (context.mounted) {
-      showDialog(
-        context: context,
-        builder: (context) => SizedBox(
-          height: 300,
-          child: AlertDialog(
-            actions: [
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: Size(MediaQuery.of(context).size.width * 0.9, 35),
-                  backgroundColor: Colors.transparent,
-                  foregroundColor: AppColor.paragraph,
-                ),
-                onPressed: () {
-                  closeKeyboard();
-                  Navigator.of(context).pop();
-                },
-                child: Text(
-                  '關閉',
-                  style: TextStyle(
-                    color: AppColor.paragraph,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            ],
-            title: Column(
-              children: [
-                const SizedBox(
-                  height: 15,
-                ),
-                Text(
-                  '總共${order.applicantsId?.length}個申請',
-                  style: const TextStyle(
-                    color: AppColor.primary,
-                    fontSize: 18,
-                  ),
-                ),
-                const Divider(
-                  thickness: 1.2,
-                  color: AppColor.secondary,
-                ),
-                const SizedBox(
-                  height: 5,
-                ),
-              ],
-            ),
-            titlePadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            actionsPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-            content: Container(
-              constraints: const BoxConstraints(maxHeight: 300),
-              child: ScrollConfiguration(
-                behavior: DisableScrollGlow(),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      for (int i = 0; i < applicantList.length; i++)
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              GetTimeAgo.parse(
-                                DateTime.fromMillisecondsSinceEpoch(
-                                  applicantList[i].applyTimestamp! * 1000,
-                                ),
-                                pattern: 'yyyy-MM-dd',
-                              ),
-                              style: TextStyle(
-                                color: AppColor.paragraph,
-                                fontSize: 13,
-                              ),
-                            ),
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.person,
-                                  size: 18,
-                                  color: AppColor.paragraph,
-                                ),
-                                Text(
-                                  applicantList[i].username,
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            ElevatedButton(
-                              onPressed: () {
-                                Navigator.of(context).pop();
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => AcceptApplicationScreen(
-                                      order: order,
-                                      partner: applicantList[i],
-                                    ),
-                                  ),
-                                );
-                              },
-                              style: ElevatedButton.styleFrom(
-                                elevation: 0,
-                                backgroundColor: AppColor.secondary,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(5),
-                                ),
-                                padding: EdgeInsets.zero,
-                                fixedSize: const Size(75, 5),
-                              ),
-                              child: Text(
-                                '接受申請',
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            )
-                          ],
-                        )
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-  }
-
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      _deals = {
-        OrderStatus.dealerPost: [],
-        OrderStatus.dealerApply: [],
-        OrderStatus.dealerWaiting: [],
-        OrderStatus.dealerRate: [],
-        OrderStatus.dealerReply: [],
-      };
       for (int i = 0; i < 5; i++) {
         await _fetchHistory(getStatusFromIndex(i));
       }
@@ -493,7 +167,6 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
   void dispose() {
     _tabController.dispose();
     _pageController.dispose();
-    _priceController.dispose();
     for (var controller in _scrollController) {
       controller.dispose();
     }
@@ -504,7 +177,12 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
-        Navigator.of(context).popUntil((route) => route.isFirst);
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (context) => DealAppLayout(index: 4),
+          ),
+          (route) => false,
+        );
         return true;
       },
       child: Scaffold(
@@ -513,7 +191,12 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              Navigator.of(context).popUntil((route) => route.isFirst);
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(
+                  builder: (context) => DealAppLayout(index: 4),
+                ),
+                (route) => false,
+              );
             },
           ),
           title: const Text(
@@ -610,7 +293,6 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                     });
                   },
                   scrollBehavior: DisableScrollGlow(),
-                  estimatedPageSize: MediaQuery.of(context).size.height * 0.7,
                   controller: _pageController,
                   children: [
                     !_isLoading
@@ -697,7 +379,10 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                   ),
                                 ),
                               )
-                            : const NoRecord()
+                            : RefreshIndicator(
+                                onRefresh: refresh,
+                                child: const NoRecord(),
+                              )
                         : Container(),
                     !_isLoading
                         ? _deals[OrderStatus.dealerApply]!.isNotEmpty
@@ -733,61 +418,86 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                         floatingButtonColor: AppColor.error.withOpacity(0.9),
                                                         floatingButtonAction: () async {
                                                           if (applied) {
-                                                            Dialogs.materialDialog(
+                                                            String? errorMsg;
+                                                            final GlobalKey formKey = GlobalKey<FormState>();
+                                                            final TextEditingController controller =
+                                                                TextEditingController();
+                                                            passwordDialog(
                                                               context: context,
                                                               title: '關閉任務',
-                                                              msg: '確定關閉任務?',
-                                                              actions: [
-                                                                Container(
-                                                                  height: 36,
-                                                                  decoration: BoxDecoration(
-                                                                    border: Border.all(
-                                                                      color: AppColor.paragraph.withOpacity(0.5),
-                                                                    ),
-                                                                    borderRadius: BorderRadius.circular(5),
-                                                                  ),
-                                                                  padding: EdgeInsets.zero,
-                                                                  child: ElevatedButton(
-                                                                    onPressed: () {
-                                                                      Navigator.of(context).pop();
-                                                                    },
-                                                                    style: ElevatedButton.styleFrom(
-                                                                      padding: const EdgeInsets.all(4),
-                                                                      backgroundColor: Colors.white,
-                                                                      elevation: 0,
-                                                                    ),
-                                                                    child: Text(
-                                                                      '取消',
-                                                                      style: TextStyle(
-                                                                        color: AppColor.paragraph,
+                                                              titleStyle: const TextStyle(
+                                                                color: Colors.black,
+                                                                fontSize: 17,
+                                                              ),
+                                                              controller: controller,
+                                                              formKey: formKey as GlobalKey<FormState>,
+                                                              validator: (value) {
+                                                                if (value == null || value.isEmpty) {
+                                                                  return '密碼不得爲空';
+                                                                }
+                                                                if (errorMsg != null) {
+                                                                  return errorMsg;
+                                                                }
+                                                                return null;
+                                                              },
+                                                              mainButton: ElevatedButton(
+                                                                style: ElevatedButton.styleFrom(
+                                                                  elevation: 0,
+                                                                  minimumSize: Size(
+                                                                      MediaQuery.of(context).size.width * 0.35, 35),
+                                                                  backgroundColor: AppColor.error,
+                                                                ),
+                                                                onPressed: () async {
+                                                                  errorMsg = null;
+                                                                  closeKeyboard();
+                                                                  if (!((formKey.currentState as FormState)
+                                                                      .validate())) {
+                                                                    return;
+                                                                  }
+                                                                  await Order.closeDeal(
+                                                                    id: order.id,
+                                                                    password: controller.text,
+                                                                  ).then((value) {
+                                                                    Navigator.of(context).pop();
+                                                                    Navigator.of(context).pushReplacement(
+                                                                      MaterialPageRoute(
+                                                                        builder: (context) => const AllRecordScreen(),
                                                                       ),
-                                                                    ),
+                                                                    );
+                                                                  }).catchError((error) {
+                                                                    setState(() {
+                                                                      errorMsg = error
+                                                                          .toString()
+                                                                          .replaceFirst('Exception: ', '');
+                                                                    });
+                                                                    (formKey.currentState as FormState).validate();
+                                                                  });
+                                                                },
+                                                                child: const Text(
+                                                                  '確定',
+                                                                  style: TextStyle(
+                                                                    color: Colors.white,
                                                                   ),
                                                                 ),
-                                                                ElevatedButton(
-                                                                  onPressed: () async {
-                                                                    await Order.closeDeal(id: order.id);
-                                                                    if (context.mounted) {
-                                                                      Navigator.of(context).pushReplacement(
-                                                                        MaterialPageRoute(
-                                                                          builder: (context) => const AllRecordScreen(),
-                                                                        ),
-                                                                      );
-                                                                    }
-                                                                  },
-                                                                  style: ElevatedButton.styleFrom(
-                                                                    padding: const EdgeInsets.all(4),
-                                                                    backgroundColor: AppColor.error,
-                                                                    elevation: 0,
-                                                                  ),
-                                                                  child: const Text(
-                                                                    '確定',
-                                                                    style: TextStyle(
-                                                                      color: Colors.white,
-                                                                    ),
+                                                              ),
+                                                              secondaryButton: OutlinedButton(
+                                                                style: OutlinedButton.styleFrom(
+                                                                  minimumSize: Size(
+                                                                      MediaQuery.of(context).size.width * 0.35, 35),
+                                                                  backgroundColor: Colors.transparent,
+                                                                  foregroundColor: AppColor.paragraph,
+                                                                ),
+                                                                onPressed: () {
+                                                                  Navigator.of(context).pop();
+                                                                },
+                                                                child: Text(
+                                                                  '關閉',
+                                                                  style: TextStyle(
+                                                                    color: AppColor.paragraph,
+                                                                    fontSize: 14,
                                                                   ),
                                                                 ),
-                                                              ],
+                                                              ),
                                                             );
                                                           } else {
                                                             await Order.unpublishDeal(id: order.id);
@@ -812,13 +522,17 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                               ),
                                                         secondaryButtonAction: applied
                                                             ? () {
-                                                                viewApplicationDialog(order);
+                                                                viewApplicationDialog(
+                                                                  order: order,
+                                                                  context: context,
+                                                                );
                                                               }
                                                             : () {
                                                                 // Apply page bottom modal
                                                                 showPriceUpdateModal(
-                                                                  order,
-                                                                  order.price,
+                                                                  order: order,
+                                                                  originalPrice: order.price,
+                                                                  context: context,
                                                                 );
                                                               },
                                                         secondaryButtonColor: applied
@@ -855,7 +569,10 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                   ),
                                 ),
                               )
-                            : const NoRecord()
+                            : RefreshIndicator(
+                                onRefresh: refresh,
+                                child: const NoRecord(),
+                              )
                         : Container(),
                     !_isLoading
                         ? _deals[OrderStatus.dealerWaiting]!.isNotEmpty
@@ -920,7 +637,10 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                   ),
                                 ),
                               )
-                            : const NoRecord()
+                            : RefreshIndicator(
+                                onRefresh: refresh,
+                                child: const NoRecord(),
+                              )
                         : Container(),
                     !_isLoading
                         ? _deals[OrderStatus.dealerRate]!.isNotEmpty
@@ -1003,21 +723,32 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                     itemCount: _deals[OrderStatus.dealerReply]!.length + 1,
                                     itemBuilder: (context, index) {
                                       if (index < _deals[OrderStatus.dealerReply]!.length) {
+                                        Order order = _deals[OrderStatus.dealerReply]![index];
                                         return Column(
                                           children: [
-                                            DealRecord(
-                                              order: _deals[OrderStatus.dealerReply]![index],
-                                              onTap: () {
-                                                Order order = _deals[OrderStatus.dealerReply]![index];
-                                                Navigator.of(context).push(
-                                                  MaterialPageRoute(
-                                                    builder: (context) {
-                                                      return ReplyScreen(order: order);
-                                                    },
-                                                  ),
-                                                );
-                                              },
-                                            ),
+                                            FutureBuilder(
+                                                future: Order.fetchApplicantsData(id: order.id),
+                                                builder: (context, snapshot) {
+                                                  if (snapshot.hasData) {
+                                                    return DealRecord(
+                                                      order: _deals[OrderStatus.dealerReply]![index],
+                                                      onTap: () {
+                                                        Navigator.of(context).push(
+                                                          MaterialPageRoute(
+                                                            builder: (context) {
+                                                              return ReplyScreen(
+                                                                order: order,
+                                                                partner: snapshot.data![0],
+                                                              );
+                                                            },
+                                                          ),
+                                                        );
+                                                      },
+                                                    );
+                                                  } else {
+                                                    return Container();
+                                                  }
+                                                }),
                                             index != _deals[OrderStatus.dealerReply]!.length - 1 ||
                                                     _deals[OrderStatus.dealerReply]!.length < 4
                                                 ? const Divider(
