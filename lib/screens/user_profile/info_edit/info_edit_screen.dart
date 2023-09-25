@@ -140,7 +140,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
         ),
         title: Text(
           word!.accSettings,
-          style: TextStyle(fontSize: 18.0, color: Colors.white),
+          style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
       ),
       body: ScrollConfiguration(
@@ -485,7 +485,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                   bottom: 0,
                                   child: Text(
                                     word.des800Char,
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                       color: Color.fromARGB(255, 201, 55, 44),
                                       fontSize: 13,
                                       fontWeight: FontWeight.w500,
@@ -588,7 +588,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                           label: Text(
                             word.changePhoneNo,
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: Colors.white,
                             ),
                           ),
@@ -613,7 +613,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                           label: Text(
                             word.changePw,
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: Colors.white,
                             ),
                           ),

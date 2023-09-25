@@ -412,7 +412,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         ] else ...[
                           Text(
                             word.notProvided,
-                            style: TextStyle(color: AppColor.primary),
+                            style: const TextStyle(color: AppColor.primary),
                           ),
                         ]
                       ],

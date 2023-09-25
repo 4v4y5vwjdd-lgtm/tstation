@@ -51,7 +51,7 @@ class PhotoSelectionDisplay extends StatelessWidget {
                 shadowColor: Colors.transparent.withOpacity(0.1),
                 shape: const CircleBorder(),
               ),
-              child: Icon(
+              child: const Icon(
                 Icons.cancel_outlined,
                 color: AppColor.secondary,
               ),

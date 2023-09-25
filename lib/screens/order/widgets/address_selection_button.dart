@@ -70,7 +70,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: EdgeInsets.only(top: 8.0),
+          padding: const EdgeInsets.only(top: 8.0),
           child: Text(word!.chooseLocation),
         ),
         Row(
@@ -95,7 +95,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                   },
                   child: Text(
                     word.anyLocation,
-                    style: TextStyle(fontSize: 14.0),
+                    style: const TextStyle(fontSize: 14.0),
                   ),
                 ),
               ),
@@ -116,7 +116,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                   },
                   child: Text(
                     word.region,
-                    style: TextStyle(fontSize: 14.0),
+                    style: const TextStyle(fontSize: 14.0),
                   ),
                 ),
               ),
@@ -158,7 +158,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                   ),
                   label: Text(
                     word.mapSearch,
-                    style: TextStyle(fontSize: 14.0),
+                    style: const TextStyle(fontSize: 14.0),
                   ),
                 ),
               ),
@@ -206,11 +206,11 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
             decoration: InputDecoration(
               isDense: true,
               border: InputBorder.none,
-              errorBorder: UnderlineInputBorder(
+              errorBorder: const UnderlineInputBorder(
                 borderSide: BorderSide(color: Colors.red),
               ),
               hintText: word.locNotYetSelected,
-              hintStyle: TextStyle(
+              hintStyle: const TextStyle(
                 color: Colors.grey,
                 fontSize: 14,
               ),
@@ -231,8 +231,8 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 TextSpan(children: [
                   TextSpan(text: word.specifyRange),
                   TextSpan(
-                    text: '\n' + word.mapRange800,
-                    style: TextStyle(color: AppColor.hint, fontSize: 11),
+                    text: '\n${word.mapRange800}',
+                    style: const TextStyle(color: AppColor.hint, fontSize: 11),
                   ),
                 ]),
               ),

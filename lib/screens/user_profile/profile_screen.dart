@@ -422,7 +422,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 Image.asset('assets/images/btn/applying.png'),
                             text: Text(
                               word.pPost,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
                               ),
@@ -450,7 +450,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             image: Image.asset('assets/images/btn/apply.png'),
                             text: Text(
                               word.pApply,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
                               ),
@@ -479,7 +479,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 Image.asset('assets/images/btn/complete.png'),
                             text: Text(
                               word.pComplete,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
                               ),
@@ -507,7 +507,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             image: Image.asset('assets/images/btn/comment.png'),
                             text: Text(
                               word.pRate,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
                               ),
@@ -535,7 +535,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             image: Image.asset('assets/images/btn/reply.png'),
                             text: Text(
                               word.pReply,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
                               ),
@@ -634,7 +634,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 Image.asset('assets/images/btn/applying.png'),
                             text: Text(
                               word.applying,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
                               ),
@@ -661,7 +661,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             image: Image.asset('assets/images/btn/doing.png'),
                             text: Text(
                               word.processing,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
                               ),
@@ -688,7 +688,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             image: Image.asset('assets/images/btn/pay.png'),
                             text: Text(
                               word.waitingPayment,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 11,
                               ),
@@ -715,7 +715,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             image: Image.asset('assets/images/btn/comment.png'),
                             text: Text(
                               word.pRate,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
                               ),
@@ -742,7 +742,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             image: Image.asset('assets/images/btn/reply.png'),
                             text: Text(
                               word.pReply,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
                               ),

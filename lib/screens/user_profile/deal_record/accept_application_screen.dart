@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';

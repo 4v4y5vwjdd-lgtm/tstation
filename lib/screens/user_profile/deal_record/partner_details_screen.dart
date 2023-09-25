@@ -425,7 +425,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 padding: EdgeInsets.zero,
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               ),
-                              child: Text('取消合作 0'),
+                              child: const Text('取消合作 0'),
                             ),
                           )
                         ],

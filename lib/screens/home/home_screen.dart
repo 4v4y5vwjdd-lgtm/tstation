@@ -374,11 +374,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ? isUserInApp
                                           ? Text(
                                               word.applied,
-                                              style: TextStyle(color: Colors.white),
+                                              style: const TextStyle(color: Colors.white),
                                             )
                                           : Text(
                                               word.apply,
-                                              style: TextStyle(color: Colors.white),
+                                              style: const TextStyle(color: Colors.white),
                                             )
                                       : null,
                                   floatingButtonAction: !isOwner
@@ -431,7 +431,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                                         child: Text(
                                                                           word.close,
                                                                           textAlign: TextAlign.center,
-                                                                          style: TextStyle(color: Colors.white),
+                                                                          style: const TextStyle(color: Colors.white),
                                                                         ),
                                                                         onPressed: () {
                                                                           Navigator.of(context).pop();
@@ -452,7 +452,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                                             );
                                                           })
                                                     : Container();
-                                                ;
                                               } else {
                                                 await Order.applyDeal(id: _orders[index].id).then((value) {
                                                   Navigator.of(context).pushAndRemoveUntil(
@@ -483,11 +482,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ? isUserInApp
                                         ? Text(
                                             word!.applied,
-                                            style: TextStyle(color: Colors.white),
+                                            style: const TextStyle(color: Colors.white),
                                           )
                                         : Text(
                                             word!.apply,
-                                            style: TextStyle(color: Colors.white),
+                                            style: const TextStyle(color: Colors.white),
                                           )
                                     : null,
                                 floatingButtonAction: !isOwner
