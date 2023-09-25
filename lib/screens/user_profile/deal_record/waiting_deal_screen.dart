@@ -1,12 +1,11 @@
 import 'package:intl/intl.dart';
-import 'package:material_dialogs/dialogs.dart';
-import 'package:material_dialogs/shared/types.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/payment_method.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../models/partner.dart';
 import '../../../models/order.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../order/view_order_screen.dart';
 import 'partner_details_screen.dart';
@@ -18,7 +17,6 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../styles/text.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart' as broswer;
-import '../../../utils/toast.dart' as toast;
 
 class WaitingDealScreen extends StatefulWidget {
   final Order order;
@@ -36,7 +34,6 @@ class WaitingDealScreen extends StatefulWidget {
 class _WaitingDealScreenState extends State<WaitingDealScreen> {
   final TextEditingController controller = TextEditingController();
   Map<String, dynamic> paymentDetails = {};
-  int? id;
   String? createdTime;
   int? paymentId;
   String? paymentMethod;
@@ -46,14 +43,22 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       paymentDetails = await Order.getDealPaymentDetails(id: widget.order.id);
-      id = widget.order.id;
-      createdTime =
-          DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.createTime);
+      createdTime = DateFormat('yyyy-MM-dd HH:mm:ss').format(
+        DateTime.parse(
+          getCurrentTimezone(
+            widget.order.createTime,
+          ),
+        ),
+      );
       paymentId = paymentDetails['id'];
-      paymentMethod =
-          PaymentMethod.fieldNamefromId(paymentDetails['payment_method']);
-      paymentTime = DateFormat('yyyy-MM-dd hh:mm:ss')
-          .format(DateTime.parse(paymentDetails['created_at']));
+      paymentMethod = PaymentMethod.fieldNamefromId(paymentDetails['payment_method']);
+      paymentTime = DateFormat('yyyy-MM-dd HH:mm:ss').format(
+        DateTime.parse(
+          getCurrentTimezone(
+            DateTime.parse(paymentDetails['created_at']),
+          ),
+        ),
+      );
       setState(() {});
     });
     super.initState();
@@ -99,8 +104,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                   heroTag: null,
                   elevation: 0,
                   backgroundColor: AppColor.error.withOpacity(0.9),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(5)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                   label: const Text(
                     '取消合作',
                     style: TextStyle(color: Colors.white),
@@ -108,8 +112,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (context) =>
-                            CancelDealScreen(order: widget.order),
+                        builder: (context) => CancelDealScreen(order: widget.order),
                       ),
                     );
                   },
@@ -125,130 +128,89 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                   heroTag: null,
                   elevation: 0,
                   backgroundColor: AppColor.primary.withOpacity(0.7),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(5)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                   label: const Text(
                     '確定完成',
                     style: TextStyle(color: Colors.white),
                   ),
                   onPressed: () {
+                    String? errorMsg;
                     final GlobalKey formKey = GlobalKey<FormState>();
-                    Dialogs.materialDialog(
-                      onClose: (value) {
-                        Future.delayed(
-                          const Duration(
-                            milliseconds: 100,
-                          ),
-                        ).then(
-                          (value) => controller.clear(),
-                        );
-                      },
+                    passwordDialog(
                       context: context,
                       title: '任務完成',
                       titleStyle: const TextStyle(
                         color: AppColor.primary,
                         fontSize: 17,
                       ),
-                      customViewPosition: CustomViewPosition.BEFORE_ACTION,
-                      customView: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                        child: Form(
-                          key: formKey,
-                          child: TextFormField(
-                            controller: controller,
-                            autovalidateMode:
-                                AutovalidateMode.onUserInteraction,
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return '密碼不得爲空';
-                              }
-                              return null;
-                            },
-                            decoration: InputDecoration(
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(5),
+                      controller: controller,
+                      formKey: formKey as GlobalKey<FormState>,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return '密碼不得爲空';
+                        }
+                        if (errorMsg != null) {
+                          return errorMsg;
+                        }
+                        return null;
+                      },
+                      mainButton: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          elevation: 0,
+                          minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
+                          backgroundColor: AppColor.secondary,
+                        ),
+                        onPressed: () async {
+                          errorMsg = null;
+                          closeKeyboard();
+                          if (!((formKey.currentState as FormState).validate())) {
+                            return;
+                          }
+                          await Order.finishDeal(
+                            id: widget.order.id,
+                            password: controller.text,
+                          ).then((value) {
+                            Navigator.of(context).pop();
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => ReviewScreen(
+                                  order: widget.order,
+                                  partner: widget.partner,
+                                ),
                               ),
-                              contentPadding: const EdgeInsets.only(
-                                left: 12,
-                              ),
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
-                              labelText: '請輸入密碼',
-                              labelStyle: const TextStyle(
-                                fontSize: 16,
-                                color: AppColor.primary,
-                              ),
-                              errorStyle: const TextStyle(
-                                fontSize: 12,
-                              ),
-                            ),
-                            obscureText: true,
-                            style: const TextStyle(
-                              fontSize: 15,
-                            ),
+                            );
+                          }).catchError((error) {
+                            setState(() {
+                              errorMsg = error.toString().replaceFirst('Exception: ', '');
+                            });
+                            (formKey.currentState as FormState).validate();
+                          });
+                        },
+                        child: Text(
+                          '確定完成',
+                          style: TextStyle(
+                            color: AppColor.paragraph,
+                            fontSize: 14,
                           ),
                         ),
                       ),
-                      actions: [
-                        OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: Size(
-                                MediaQuery.of(context).size.width * 0.35, 35),
-                            backgroundColor: Colors.transparent,
-                            foregroundColor: AppColor.paragraph,
-                          ),
-                          onPressed: () {
-                            Navigator.of(context).pop();
-                          },
-                          child: Text(
-                            '關閉',
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 14,
-                            ),
+                      secondaryButton: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
+                          backgroundColor: Colors.transparent,
+                          foregroundColor: AppColor.paragraph,
+                        ),
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                        },
+                        child: Text(
+                          '關閉',
+                          style: TextStyle(
+                            color: AppColor.paragraph,
+                            fontSize: 14,
                           ),
                         ),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            elevation: 0,
-                            minimumSize: Size(
-                                MediaQuery.of(context).size.width * 0.35, 35),
-                            backgroundColor: AppColor.secondary,
-                          ),
-                          onPressed: () async {
-                            closeKeyboard();
-                            if (!((formKey.currentState as FormState)
-                                .validate())) {
-                              return;
-                            }
-                            await Order.finishDeal(
-                              id: widget.order.id,
-                              password: controller.text,
-                            ).then((value) {
-                              Navigator.of(context).pop();
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => ReviewScreen(
-                                    order: widget.order,
-                                    partner: widget.partner,
-                                  ),
-                                ),
-                              );
-                            }).catchError((error) {
-                              toast.alert(error
-                                  .toString()
-                                  .replaceFirst('Exception: ', ''));
-                            });
-                          },
-                          child: Text(
-                            '確定完成',
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ],
+                      ),
                     );
                   },
                 ),
@@ -322,7 +284,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '交易編號: ${id ?? ''}',
+                                    '交易編號: ${widget.order.id}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -414,11 +376,11 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 5),
                           child: DealRecord(
                             order: widget.order,
+                            enableDate: false,
                             onTap: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (context) =>
-                                      ViewOrderScreen(order: widget.order),
+                                  builder: (context) => ViewOrderScreen(order: widget.order),
                                 ),
                               );
                             },
@@ -491,17 +453,14 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                         onPressed: () {
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
-                                              builder: (context) =>
-                                                  PartnerDetailsScreen(
-                                                      partner: widget.partner),
+                                              builder: (context) => PartnerDetailsScreen(partner: widget.partner),
                                             ),
                                           );
                                         },
                                         style: TextButton.styleFrom(
                                           padding: EdgeInsets.zero,
                                           minimumSize: const Size(0, 0),
-                                          tapTargetSize:
-                                              MaterialTapTargetSize.shrinkWrap,
+                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                         ),
                                         child: Text(
                                           widget.partner.username,
@@ -522,8 +481,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     ),
                                   ),
                                   Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
+                                    crossAxisAlignment: CrossAxisAlignment.center,
                                     children: [
                                       Text(
                                         '手機號碼: ',
@@ -548,8 +506,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                         width: 70,
                                         child: ElevatedButton(
                                           onPressed: () {
-                                            broswer.launchUrl(Uri.parse(
-                                                'tel://${widget.partner.phone}'));
+                                            broswer.launchUrl(Uri.parse('tel://${widget.partner.phone}'));
                                           },
                                           style: ElevatedButton.styleFrom(
                                             elevation: 0,
@@ -558,9 +515,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                           ),
                                           child: const Text(
                                             '立即致電',
-                                            style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 12),
+                                            style: TextStyle(color: Colors.white, fontSize: 12),
                                           ),
                                         ),
                                       ),

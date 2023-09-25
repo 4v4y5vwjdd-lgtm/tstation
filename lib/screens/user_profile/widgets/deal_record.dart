@@ -8,6 +8,7 @@ import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
 import '../../../models/user.dart';
 import '../../../styles/text.dart';
+import '../../../utils/misc.dart';
 import '../../../utils/price_estimate.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -128,7 +129,10 @@ class _DealRecordState extends State<DealRecord> {
                           children: [
                             widget.enableDate
                                 ? Text(
-                                    GetTimeAgo.parse(widget.order.updateTime, pattern: 'yyyy-MM-dd'),
+                                    GetTimeAgo.parse(
+                                      widget.order.updateTime,
+                                      pattern: 'yyyy-MM-dd',
+                                    ),
                                     style: const TextStyle(
                                       fontSize: 10,
                                     ),

@@ -11,3 +11,9 @@ String getCurrentTimezone(DateTime time) {
   timezone.TZDateTime finalTime = timezone.TZDateTime.from(time, hk);
   return DateFormat('yyyy-MM-dd HH:mm:ss').format(finalTime);
 }
+
+DateTime convertTime(DateTime time) {
+  final DateFormat formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+  final String formattedTime = formatter.format(time);
+  return formatter.parse(formattedTime);
+}

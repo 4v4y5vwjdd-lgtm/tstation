@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:get_time_ago/get_time_ago.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:material_dialogs/dialogs.dart';
+import 'package:material_dialogs/shared/types.dart';
 
 import '../../../config/definition.dart';
 import '../../../models/order.dart';
@@ -92,8 +94,7 @@ void showPriceUpdateModal({
                         controller: priceController,
                         onChanged: (value) {
                           setState(() {
-                            price =
-                                originalPrice + (double.tryParse(value) ?? 0.0);
+                            price = originalPrice + (double.tryParse(value) ?? 0.0);
                           });
                         },
                         keyboardType: TextInputType.number,
@@ -123,8 +124,7 @@ void showPriceUpdateModal({
                     children: [
                       OutlinedButton(
                         style: OutlinedButton.styleFrom(
-                          minimumSize: Size(
-                              MediaQuery.of(context).size.width * 0.42, 35),
+                          minimumSize: Size(MediaQuery.of(context).size.width * 0.42, 35),
                           backgroundColor: Colors.transparent,
                           foregroundColor: AppColor.paragraph,
                         ),
@@ -145,8 +145,7 @@ void showPriceUpdateModal({
                       ),
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          minimumSize: Size(
-                              MediaQuery.of(context).size.width * 0.42, 35),
+                          minimumSize: Size(MediaQuery.of(context).size.width * 0.42, 35),
                           elevation: 0,
                           backgroundColor: AppColor.primary,
                         ),
@@ -155,14 +154,12 @@ void showPriceUpdateModal({
                             return;
                           }
                           context.loaderOverlay.show();
-                          await Order.priceUpdate(
-                              id: order.id, price: price as double);
+                          await Order.priceUpdate(id: order.id, price: price as double);
                           if (context.mounted) {
                             context.loaderOverlay.hide();
                             Navigator.of(context).pushAndRemoveUntil(
                               MaterialPageRoute(
-                                builder: (context) =>
-                                    const CreatedDealScreen(tabindex: 1),
+                                builder: (context) => const CreatedDealScreen(tabindex: 1),
                               ),
                               (route) => false,
                             );
@@ -206,8 +203,7 @@ void viewApplicationDialog({
                 actions: [
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      minimumSize:
-                          Size(MediaQuery.of(context).size.width * 0.9, 35),
+                      minimumSize: Size(MediaQuery.of(context).size.width * 0.9, 35),
                       backgroundColor: Colors.transparent,
                       foregroundColor: AppColor.paragraph,
                     ),
@@ -245,10 +241,8 @@ void viewApplicationDialog({
                     ),
                   ],
                 ),
-                titlePadding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                actionsPadding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                titlePadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                actionsPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 20),
                 content: snapshot.connectionState == ConnectionState.done
                     ? Container(
@@ -261,14 +255,12 @@ void viewApplicationDialog({
                               children: [
                                 for (int i = 0; i < snapshot.data!.length; i++)
                                   Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text(
                                         GetTimeAgo.parse(
                                           DateTime.fromMillisecondsSinceEpoch(
-                                            snapshot.data![i].applyTimestamp! *
-                                                1000,
+                                            snapshot.data![i].applyTimestamp! * 1000,
                                           ),
                                           pattern: 'yyyy-MM-dd',
                                         ),
@@ -298,8 +290,7 @@ void viewApplicationDialog({
                                           Navigator.of(context).pop();
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
-                                              builder: (context) =>
-                                                  AcceptApplicationScreen(
+                                              builder: (context) => AcceptApplicationScreen(
                                                 order: order,
                                                 partner: snapshot.data![i],
                                               ),
@@ -310,8 +301,7 @@ void viewApplicationDialog({
                                           elevation: 0,
                                           backgroundColor: AppColor.secondary,
                                           shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(5),
+                                            borderRadius: BorderRadius.circular(5),
                                           ),
                                           padding: EdgeInsets.zero,
                                           fixedSize: const Size(75, 5),
@@ -442,4 +432,70 @@ void showImagesCarousel({
       );
     },
   );
+}
+
+void Function()? passwordDialog({
+  required BuildContext context,
+  required GlobalKey<FormState> formKey,
+  required TextEditingController controller,
+  required String title,
+  required TextStyle titleStyle,
+  required String? Function(String?)? validator,
+  required ButtonStyleButton mainButton,
+  required ButtonStyleButton secondaryButton,
+}) {
+  Dialogs.materialDialog(
+    onClose: (value) {
+      Future.delayed(
+        const Duration(
+          milliseconds: 50,
+        ),
+      ).then(
+        (value) {
+          controller.dispose();
+        },
+      );
+    },
+    context: context,
+    title: title,
+    titleStyle: titleStyle,
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    customView: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+      child: Form(
+        key: formKey,
+        child: TextFormField(
+          controller: controller,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: validator,
+          decoration: InputDecoration(
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(5),
+            ),
+            contentPadding: const EdgeInsets.only(
+              left: 12,
+            ),
+            floatingLabelBehavior: FloatingLabelBehavior.always,
+            labelText: '請輸入密碼',
+            labelStyle: const TextStyle(
+              fontSize: 16,
+              color: AppColor.primary,
+            ),
+            errorStyle: const TextStyle(
+              fontSize: 12,
+            ),
+          ),
+          obscureText: true,
+          style: const TextStyle(
+            fontSize: 15,
+          ),
+        ),
+      ),
+    ),
+    actions: [
+      secondaryButton,
+      mainButton,
+    ],
+  );
+  return null;
 }
