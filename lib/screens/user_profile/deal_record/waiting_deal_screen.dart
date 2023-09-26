@@ -25,10 +25,12 @@ import 'review_screen.dart';
 class WaitingDealScreen extends StatefulWidget {
   final Order order;
   final Partner partner;
+  final bool isOwner;
   const WaitingDealScreen({
     super.key,
     required this.order,
     required this.partner,
+    required this.isOwner,
   });
 
   @override
@@ -85,9 +87,12 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: const Text(
-          '發Deal内容',
-          style: TextStyle(fontSize: 18.0, color: Colors.white),
+        title: Text(
+          widget.isOwner ? '發Deal内容' : '做Deal内容',
+          style: const TextStyle(
+            fontSize: 18.0,
+            color: Colors.white,
+          ),
         ),
         centerTitle: true,
       ),
@@ -198,90 +203,97 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                   elevation: 0,
                   backgroundColor: AppColor.primary.withOpacity(0.7),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                  label: const Text(
-                    '確定完成',
-                    style: TextStyle(color: Colors.white),
+                  label: Text(
+                    widget.isOwner ? '確定完成' : '任務完成',
+                    style: const TextStyle(color: Colors.white),
                   ),
-                  onPressed: () {
-                    String? errorMsg;
-                    final GlobalKey formKey = GlobalKey<FormState>();
-                    passwordDialog(
-                      context: context,
-                      title: '任務完成',
-                      titleStyle: const TextStyle(
-                        color: AppColor.primary,
-                        fontSize: 17,
-                      ),
-                      controller: controller,
-                      formKey: formKey as GlobalKey<FormState>,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return '密碼不得爲空';
-                        }
-                        if (errorMsg != null) {
-                          return errorMsg;
-                        }
-                        return null;
-                      },
-                      mainButton: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          elevation: 0,
-                          minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
-                          backgroundColor: AppColor.secondary,
-                        ),
-                        onPressed: () async {
-                          errorMsg = null;
-                          closeKeyboard();
-                          if (!((formKey.currentState as FormState).validate())) {
-                            return;
-                          }
-                          await Order.finishDeal(
-                            id: widget.order.id,
-                            password: controller.text,
-                          ).then((value) {
-                            Navigator.of(context).pop();
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => ReviewScreen(
-                                  order: widget.order,
-                                  partner: widget.partner,
+                  onPressed: widget.isOwner
+                      ? () {
+                          String? errorMsg;
+                          final GlobalKey formKey = GlobalKey<FormState>();
+                          passwordDialog(
+                            context: context,
+                            title: '任務完成',
+                            titleStyle: const TextStyle(
+                              color: AppColor.primary,
+                              fontSize: 17,
+                            ),
+                            controller: controller,
+                            formKey: formKey as GlobalKey<FormState>,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return '密碼不得爲空';
+                              }
+                              if (errorMsg != null) {
+                                return errorMsg;
+                              }
+                              return null;
+                            },
+                            mainButton: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                elevation: 0,
+                                minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
+                                backgroundColor: AppColor.secondary,
+                              ),
+                              onPressed: () async {
+                                errorMsg = null;
+                                closeKeyboard();
+                                if (!((formKey.currentState as FormState).validate())) {
+                                  return;
+                                }
+                                await Order.finishDeal(
+                                  id: widget.order.id,
+                                  password: controller.text,
+                                ).then((value) {
+                                  Navigator.of(context).pop();
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => ReviewScreen(
+                                        order: widget.order,
+                                        partner: widget.partner,
+                                      ),
+                                    ),
+                                  );
+                                }).catchError((error) {
+                                  setState(() {
+                                    errorMsg = error.toString().replaceFirst('Exception: ', '');
+                                  });
+                                  (formKey.currentState as FormState).validate();
+                                });
+                              },
+                              child: Text(
+                                '確定完成',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 14,
                                 ),
                               ),
-                            );
-                          }).catchError((error) {
-                            setState(() {
-                              errorMsg = error.toString().replaceFirst('Exception: ', '');
-                            });
-                            (formKey.currentState as FormState).validate();
-                          });
+                            ),
+                            secondaryButton: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
+                                backgroundColor: Colors.transparent,
+                                foregroundColor: AppColor.paragraph,
+                              ),
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                              },
+                              child: Text(
+                                '關閉',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          );
+                        }
+                      : () {
+                          showDoerFinishDealDialog(
+                            context: context,
+                            id: widget.order.id,
+                          );
                         },
-                        child: Text(
-                          '確定完成',
-                          style: TextStyle(
-                            color: AppColor.paragraph,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                      secondaryButton: OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
-                          backgroundColor: Colors.transparent,
-                          foregroundColor: AppColor.paragraph,
-                        ),
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                        },
-                        child: Text(
-                          '關閉',
-                          style: TextStyle(
-                            color: AppColor.paragraph,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                    );
-                  },
                 ),
               ),
             ),
@@ -390,9 +402,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   const SizedBox(
                                     height: 8,
                                   ),
-                                  const Text(
-                                    '如做DEAL者完成任務請按<確定完成>',
-                                    style: TextStyle(
+                                  Text(
+                                    widget.isOwner ? '如做DEAL者完成任務請按<確定完成>' : '如完成任務請按<任務完成>或聯絡發DEAL者確認完成! ',
+                                    style: const TextStyle(
                                       fontSize: 12,
                                       color: AppColor.primary,
                                     ),
@@ -479,14 +491,14 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                     ),
                     child: Column(
                       children: [
-                        const Row(
+                        Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Padding(
-                              padding: EdgeInsets.all(8.0),
+                              padding: const EdgeInsets.all(8.0),
                               child: Text(
-                                '做DEAL者',
-                                style: TextStyle(
+                                '${widget.isOwner ? '做' : '發'}DEAL者',
+                                style: const TextStyle(
                                   fontSize: 18,
                                   color: AppColor.primary,
                                 ),

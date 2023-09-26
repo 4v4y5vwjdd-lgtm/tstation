@@ -20,8 +20,8 @@ import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 
 import 'paying_deal_screen.dart';
-import 'processing_deal_screen.dart';
 import 'review_screen.dart';
+import 'waiting_deal_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -438,9 +438,10 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                                     Navigator.of(context).push(
                                                       MaterialPageRoute(
                                                         builder: (context) {
-                                                          return ProcessingDealScreen(
+                                                          return WaitingDealScreen(
                                                             order: order,
                                                             partner: snapshot.data![0],
+                                                            isOwner: false,
                                                           );
                                                         },
                                                       ),

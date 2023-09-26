@@ -461,6 +461,38 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.2.0"
+  hl_image_picker:
+    dependency: "direct main"
+    description:
+      name: hl_image_picker
+      sha256: "0cfa76f66de8e9e6f446ca4ccc80126663d8c4777a6a2b4b30d908cd71720c87"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.2.6"
+  hl_image_picker_android:
+    dependency: transitive
+    description:
+      name: hl_image_picker_android
+      sha256: "2bbb0803fe6f3dfb40b48ab49ca07f5522c2dfb7b772f043371d17e26809dabc"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.2.1"
+  hl_image_picker_ios:
+    dependency: transitive
+    description:
+      name: hl_image_picker_ios
+      sha256: "6dbe56e0f34e5c64b0a3d48e4c055d1a7320a109ce94a836166b9a07d5864e9c"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.2.3"
+  hl_image_picker_platform_interface:
+    dependency: transitive
+    description:
+      name: hl_image_picker_platform_interface
+      sha256: d0602d83faca419e3062ff5c072c4ec01d717e1af05d305fcd33b159caba0166
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.2.0"
   html:
     dependency: transitive
     description:

@@ -605,6 +605,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                               return WaitingDealScreen(
                                                                 order: order,
                                                                 partner: snapshot.data![0][0],
+                                                                isOwner: true,
                                                               );
                                                             },
                                                           ),

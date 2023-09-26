@@ -616,203 +616,213 @@ void showDoerFinishDealDialog({
     context: context,
     customViewPosition: CustomViewPosition.BEFORE_ACTION,
     customView: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20.0),
-        child: Column(
-          children: [
-            const Text(
-              '任務完成',
-              style: TextStyle(
-                color: AppColor.primary,
-                fontSize: 17,
+      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+      child: Column(
+        children: [
+          const Text(
+            '任務完成',
+            style: TextStyle(
+              color: AppColor.primary,
+              fontSize: 17,
+            ),
+          ),
+          // 调整标题和线之间的间距
+          const Divider(
+            color: AppColor.secondary,
+            thickness: 2,
+          ),
+          const Text(
+            '可添加相片',
+            style: TextStyle(color: AppColor.primary),
+          ),
+          Container(
+            width: 70,
+            height: 70,
+            decoration: BoxDecoration(
+              shape: BoxShape.rectangle,
+              border: Border.all(
+                color: Colors.grey,
+                width: 1.0,
               ),
+              borderRadius: const BorderRadius.all(Radius.circular(8.0)),
             ),
-            // 调整标题和线之间的间距
-            const Divider(
-              color: AppColor.secondary,
-              thickness: 2,
+            child: IconButton(
+              iconSize: 40,
+              icon: const Icon(Icons.image),
+              onPressed: () async {},
             ),
-            const Text(
-              '可添加相片',
-              style: TextStyle(color: AppColor.primary),
-            ),
-            Container(
-              width: 70,
-              height: 70,
-              decoration: BoxDecoration(
-                shape: BoxShape.rectangle,
-                border: Border.all(
-                  color: Colors.grey,
-                  width: 1.0,
-                ),
-                borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-              ),
-              child: IconButton(
-                iconSize: 40,
-                icon: const Icon(Icons.image),
-                onPressed: () async {},
-              ),
-            ),
-            const SizedBox(
-              height: 20,
-            ),
-            const Text(
-              '請選擇收款方式',
-              style: TextStyle(color: AppColor.primary),
-            ),
-            StatefulBuilder(builder: (context, setState) {
-              return Form(
-                key: formKey,
-                child: FormField(
-                  key: toggleFieldKey,
-                  initialValue: false,
-                  validator: (value) {
-                    if (value == false) {
-                      return '請選擇付款方式';
-                    }
-                    return null;
-                  },
-                  builder: (FormFieldState<bool> field) {
-                    return InputDecorator(
-                      decoration: InputDecoration(
-                        isCollapsed: true,
-                        border: InputBorder.none,
-                        errorBorder: InputBorder.none,
-                        error: !validate
-                            ? Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 10),
-                                child: Center(
-                                  child: Text(
-                                    field.errorText ?? '',
-                                    style: const TextStyle(
-                                      color: Colors.red,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 14,
-                                    ),
+          ),
+          const SizedBox(
+            height: 20,
+          ),
+          const Text(
+            '請選擇收款方式',
+            style: TextStyle(color: AppColor.primary),
+          ),
+          StatefulBuilder(builder: (context, setState) {
+            return Form(
+              key: formKey,
+              child: FormField(
+                key: toggleFieldKey,
+                initialValue: false,
+                validator: (value) {
+                  if (value == false) {
+                    return '請選擇付款方式';
+                  }
+                  return null;
+                },
+                builder: (FormFieldState<bool> field) {
+                  return InputDecorator(
+                    decoration: InputDecoration(
+                      isCollapsed: true,
+                      border: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      error: !validate
+                          ? Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              child: Center(
+                                child: Text(
+                                  field.errorText ?? '',
+                                  style: const TextStyle(
+                                    color: Colors.red,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 14,
                                   ),
                                 ),
-                              )
-                            : null,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          TextButton(
-                            onPressed: () {
-                              setState(() {
-                                validate = true;
-                                wechatPay = false;
-                                aliPay = true;
-                                field.didChange(true);
-                              });
-                            },
-                            style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              splashFactory: NoSplash.splashFactory,
-                              foregroundColor: Colors.white,
+                              ),
+                            )
+                          : null,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        TextButton(
+                          onPressed: () {
+                            setState(() {
+                              validate = true;
+                              wechatPay = false;
+                              aliPay = true;
+                              field.didChange(true);
+                            });
+                          },
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            splashFactory: NoSplash.splashFactory,
+                            foregroundColor: Colors.white,
+                          ),
+                          child: Container(
+                            height: 100,
+                            width: 115,
+                            padding: const EdgeInsets.all(5),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(5),
+                              border: Border.all(
+                                color: !validate
+                                    ? Colors.red
+                                    : aliPay
+                                        ? AppColor.primary
+                                        : AppColor.paragraph.withOpacity(0.2),
+                                width: 1,
+                              ),
                             ),
-                            child: Container(
-                              height: 100,
-                              width: 115,
-                              padding: const EdgeInsets.all(5),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(5),
-                                border: Border.all(
-                                  color: !validate
-                                      ? Colors.red
-                                      : aliPay
-                                          ? AppColor.primary
-                                          : AppColor.paragraph.withOpacity(0.2),
-                                  width: 1,
-                                ),
-                              ),
-                              child: Image.asset(
-                                'assets/images/alipay.png',
-                                fit: BoxFit.contain,
-                              ),
+                            child: Image.asset(
+                              'assets/images/alipay.png',
+                              fit: BoxFit.contain,
                             ),
                           ),
-                          TextButton(
-                            onPressed: () {
-                              setState(() {
-                                validate = true;
-                                aliPay = false;
-                                wechatPay = true;
-                                field.didChange(true);
-                              });
-                            },
-                            style: TextButton.styleFrom(
-                              padding: const EdgeInsets.fromLTRB(0, 15, 0, 10),
-                              splashFactory: NoSplash.splashFactory,
-                              foregroundColor: Colors.white,
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            setState(() {
+                              validate = true;
+                              aliPay = false;
+                              wechatPay = true;
+                              field.didChange(true);
+                            });
+                          },
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.fromLTRB(0, 15, 0, 10),
+                            splashFactory: NoSplash.splashFactory,
+                            foregroundColor: Colors.white,
+                          ),
+                          child: Container(
+                            height: 100,
+                            width: 115,
+                            padding: const EdgeInsets.all(5),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(5),
+                              border: Border.all(
+                                color: !validate
+                                    ? Colors.red
+                                    : wechatPay
+                                        ? AppColor.primary
+                                        : AppColor.paragraph.withOpacity(0.2),
+                                width: 1,
+                              ),
                             ),
-                            child: Container(
-                              height: 100,
-                              width: 115,
-                              padding: const EdgeInsets.all(5),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(5),
-                                border: Border.all(
-                                  color: !validate
-                                      ? Colors.red
-                                      : wechatPay
-                                          ? AppColor.primary
-                                          : AppColor.paragraph.withOpacity(0.2),
-                                  width: 1,
-                                ),
-                              ),
-                              child: Image.asset(
-                                'assets/images/wechatpay.jpg',
-                                fit: BoxFit.contain,
-                              ),
+                            child: Image.asset(
+                              'assets/images/wechatpay.jpg',
+                              fit: BoxFit.contain,
                             ),
                           ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              );
-            })
-          ],
-        )),
-    actions: [
-      OutlinedButton(
-        style: OutlinedButton.styleFrom(
-          minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
-          backgroundColor: Colors.transparent,
-          foregroundColor: AppColor.paragraph,
-        ),
-        onPressed: () {
-          Navigator.of(context).pop();
-        },
-        child: Text(
-          '關閉',
-          style: TextStyle(
-            color: AppColor.paragraph,
-            fontSize: 14,
-          ),
-        ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            );
+          })
+        ],
       ),
-      ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          elevation: 0,
-          minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
-          backgroundColor: AppColor.secondary,
-        ),
-        onPressed: () async {
-          await Order.doerFinishDeal(id: id).then((value) {
-            Navigator.of(context).pop();
-            Navigator.of(context).pop();
-            Navigator.of(context).pop();
-          });
-        },
-        child: Text(
-          '確定完成',
-          style: TextStyle(
-            color: AppColor.paragraph,
-            fontSize: 14,
+    ),
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: AppColor.paragraph,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                '關閉',
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
           ),
-        ),
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: AppColor.secondary,
+              ),
+              onPressed: () async {
+                await Order.doerFinishDeal(id: id).then((value) {
+                  Navigator.of(context).popUntil(
+                    (route) => route.isFirst,
+                  );
+                });
+              },
+              child: Text(
+                '確定完成',
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     ],
   );
