@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:hl_image_picker/hl_image_picker.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
 
@@ -41,27 +40,6 @@ class _OrderScreenState extends State<OrderScreen> {
   List<CategoryOption> _selectedCategories = [];
   List<File> _selectedImages = [];
   Address? _selectedAddress;
-  final _picker = HLImagePicker();
-  List<HLPickerItem> _HLselectedImages = [];
-
-  void _openPicker() async {
-    final images = await _picker.openPicker(
-      pickerOptions: HLPickerOptions(
-        maxSelectedAssets: 3,
-        mediaType: MediaType.image,
-        enablePreview: true,
-      ),
-      cropping: true,
-      localized: LocalizedImagePicker(
-        doneText: '完成',
-        maxSelectedAssetsErrorText: '最多只能選擇3張照片',
-        okText: '確定',
-      ),
-    );
-    setState(() {
-      _HLselectedImages = images;
-    });
-  }
 
   NewOrder _getOrder() {
     return NewOrder(
@@ -216,48 +194,61 @@ class _OrderScreenState extends State<OrderScreen> {
                   ),
                   padding: EdgeInsets.zero,
                 ),
-                Row(
-                  children: [
-                    TitledTextFormField(
-                      title: const Text('Testing相片'),
-                      field: Container(
-                        width: 120,
-                        height: 120,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.rectangle,
-                          border: Border.all(
-                            color: Colors.grey,
-                            width: 1.0,
-                          ),
-                          borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-                        ),
-                        child: IconButton(
-                          icon: const Icon(Icons.add),
-                          onPressed: _openPicker,
-                        ),
-                      ),
-                      padding: EdgeInsets.zero,
-                    ),
-                    Container(
-                      width: 120,
-                      height: 120,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.rectangle,
-                        border: Border.all(
-                          color: Colors.grey,
-                          width: 1.0,
-                        ),
-                        borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-                      ),
-                      child: TextButton(
-                        onPressed: () {
-                          for (var image in _HLselectedImages) {}
-                        },
-                        child: const Text('File conversion test'),
-                      ),
-                    ),
-                  ],
-                ),
+                // Column(
+                //   crossAxisAlignment: CrossAxisAlignment.start,
+                //   children: [
+                //     TitledTextFormField(
+                //       title: const Text('Testing相片'),
+                //       field: Container(
+                //         width: 120,
+                //         height: 120,
+                //         decoration: BoxDecoration(
+                //           shape: BoxShape.rectangle,
+                //           border: Border.all(
+                //             color: Colors.grey,
+                //             width: 1.0,
+                //           ),
+                //           borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                //         ),
+                //         child: IconButton(
+                //           icon: const Icon(Icons.add),
+                //           onPressed: _openPicker,
+                //         ),
+                //       ),
+                //       padding: EdgeInsets.zero,
+                //     ),
+                //     Row(
+                //       children: [
+                //         if (_selectedImagesHL.isNotEmpty)
+                //           Expanded(
+                //             child: SizedBox(
+                //               height: 120,
+                //               child: ListView(
+                //                 scrollDirection: Axis.horizontal,
+                //                 children: [
+                //                   for (var img in _selectedImagesHL)
+                //                     Container(
+                //                       width: 120,
+                //                       height: 120,
+                //                       margin: const EdgeInsets.only(right: 20),
+                //                       decoration: BoxDecoration(
+                //                         shape: BoxShape.rectangle,
+                //                         border: Border.all(
+                //                           color: Colors.grey,
+                //                           width: 1.0,
+                //                         ),
+                //                         borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                //                       ),
+                //                       child: Image.file(img),
+                //                     ),
+                //                 ],
+                //               ),
+                //             ),
+                //           )
+                //       ],
+                //     )
+                //   ],
+                // ),
                 const SizedBox(
                   height: 5,
                 ),

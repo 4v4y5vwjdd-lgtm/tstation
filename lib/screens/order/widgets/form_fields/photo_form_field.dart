@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:hl_image_picker/hl_image_picker.dart';
 
 import 'package:permission_handler/permission_handler.dart';
 
@@ -38,29 +39,55 @@ class PhotoFormField extends StatefulWidget {
 class _PhotoFormFieldState extends State<PhotoFormField> {
   final List<File> _selectedImages = [];
 
-  void _selectPhoto(FormFieldState<List<File>> state) {
-    showDialog<String>(
-      context: context,
-      builder: (BuildContext context) {
-        return ImageSourceDialog(
-          onSelected: (images) {
-            if (context.mounted) {
-              Navigator.of(context).pop();
-            }
+  final _picker = HLImagePicker();
+  final List<File> _selectedImagesHL = [];
 
-            images.then((imageFiles) {
-              setState(() {
-                _selectedImages.addAll(imageFiles ?? []);
-                widget.onChanged?.call(_selectedImages);
-                state.didChange(_selectedImages);
-              });
-            });
-          },
-          count: widget.capacity - _selectedImages.length,
-        );
-      },
+  void _openPicker(FormFieldState<List<File>> state) async {
+    final images = await _picker.openPicker(
+      pickerOptions: HLPickerOptions(
+        maxSelectedAssets: widget.capacity - _selectedImagesHL.length,
+        mediaType: MediaType.image,
+      ),
+      localized: LocalizedImagePicker(
+        doneText: '完成',
+        maxSelectedAssetsErrorText: '最多只能選擇3張照片',
+        okText: '確定',
+        defaultAlbumName: '最近',
+      ),
     );
+
+    setState(() {
+      for (var img in images) {
+        _selectedImagesHL.add(File(img.path));
+      }
+      widget.onChanged?.call(_selectedImages);
+      state.didChange(_selectedImages);
+    });
   }
+
+  // void _selectPhoto(FormFieldState<List<File>> state) {
+  //   showDialog<String>(
+  //     context: context,
+  //     builder: (BuildContext context) {
+  //       return ImageSourceDialog(
+  //         onSelected: (images) {
+  //           if (context.mounted) {
+  //             Navigator.of(context).pop();
+  //           }
+
+  //           images.then((imageFiles) {
+  //             setState(() {
+  //               _selectedImages.addAll(imageFiles ?? []);
+  //               widget.onChanged?.call(_selectedImages);
+  //               state.didChange(_selectedImages);
+  //             });
+  //           });
+  //         },
+  //         count: widget.capacity - _selectedImages.length,
+  //       );
+  //     },
+  //   );
+  // }
 
   @override
   void initState() {
@@ -92,7 +119,7 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: [
-              for (var image in _selectedImages)
+              for (var image in _selectedImagesHL)
                 Padding(
                   padding: const EdgeInsets.all(2.0),
                   child: PhotoSelectionDisplay(
@@ -100,14 +127,14 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
                     height: widget.boxHeight,
                     image: image,
                     onRemoved: (image) => setState(() {
-                      _selectedImages.remove(image);
+                      _selectedImagesHL.remove(image);
 
-                      widget.onChanged?.call(_selectedImages);
-                      state.didChange(_selectedImages);
+                      widget.onChanged?.call(_selectedImagesHL);
+                      state.didChange(_selectedImagesHL);
                     }),
                   ),
                 ),
-              if (_selectedImages.length < widget.capacity)
+              if (_selectedImagesHL.length < widget.capacity)
                 Padding(
                   padding: const EdgeInsets.all(2.0),
                   child: Container(
@@ -124,22 +151,23 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
                     child: IconButton(
                       icon: const Icon(Icons.add),
                       onPressed: () async {
-                        final perms = {
-                          'storage': await requestStoragePerm(openSetting: false),
-                          'camera': await requestCameraPerm(openSetting: false)
-                        };
-                        const denieds = [
-                          PermissionStatus.denied,
-                          PermissionStatus.permanentlyDenied,
-                        ];
+                        // final perms = {
+                        //   'storage': await requestStoragePerm(openSetting: false),
+                        //   'camera': await requestCameraPerm(openSetting: false)
+                        // };
+                        // const denieds = [
+                        //   PermissionStatus.denied,
+                        //   PermissionStatus.permanentlyDenied,
+                        // ];
 
-                        for (var permission in perms.keys) {
-                          if (denieds.contains(perms[permission])) {
-                            toast.warn('未能取得 $permission 權限');
-                            return;
-                          }
-                        }
-                        _selectPhoto(state);
+                        // for (var permission in perms.keys) {
+                        //   if (denieds.contains(perms[permission])) {
+                        //     toast.warn('未能取得 $permission 權限');
+                        //     return;
+                        //   }
+                        // }
+                        // _selectPhoto(state);
+                        _openPicker(state);
                       },
                     ),
                   ),

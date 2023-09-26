@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'package:email_validator/email_validator.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hl_image_picker/hl_image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -52,30 +53,56 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
   bool _newAvatar = false;
   late bool _isMale;
   bool _desExeption = false;
+  final _picker = HLImagePicker();
 
-  void _selectPhoto(FormFieldState<File> state) {
-    showDialog<String>(
-      context: context,
-      builder: (BuildContext context) {
-        return ImageSourceDialog(
-          onSelected: (images) {
-            if (context.mounted) {
-              Navigator.of(context).pop();
-            }
-
-            images.then((imageFiles) {
-              setState(() {
-                _image = imageFiles![0];
-                _newAvatar = true;
-                state.didChange(_image);
-              });
-            });
-          },
-          count: 1,
-        );
-      },
+  void _openPicker(FormFieldState<File> state) async {
+    final images = await _picker.openPicker(
+      pickerOptions: HLPickerOptions(
+        maxSelectedAssets: 1,
+        mediaType: MediaType.image,
+      ),
+      cropping: true,
+      cropOptions: HLCropOptions(
+        croppingStyle: CroppingStyle.circular,
+      ),
+      localized: LocalizedImagePicker(
+        doneText: '完成',
+        maxSelectedAssetsErrorText: '最多只能選擇3張照片',
+        okText: '確定',
+        defaultAlbumName: '最近',
+      ),
     );
+
+    setState(() {
+      _image = File(images[0].path);
+      _newAvatar = true;
+      state.didChange(_image);
+    });
   }
+
+  // void _selectPhoto(FormFieldState<File> state) {
+  //   showDialog<String>(
+  //     context: context,
+  //     builder: (BuildContext context) {
+  //       return ImageSourceDialog(
+  //         onSelected: (images) {
+  //           if (context.mounted) {
+  //             Navigator.of(context).pop();
+  //           }
+
+  //           images.then((imageFiles) {
+  //             setState(() {
+  //               _image = imageFiles![0];
+  //               _newAvatar = true;
+  //               state.didChange(_image);
+  //             });
+  //           });
+  //         },
+  //         count: 1,
+  //       );
+  //     },
+  //   );
+  // }
 
   User user = _getIt.get<User>();
   @override
@@ -179,22 +206,23 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                               ),
                             ),
                             onTap: () async {
-                              final perms = {
-                                'storage': await requestStoragePerm(openSetting: false),
-                                'camera': await requestCameraPerm(openSetting: false)
-                              };
-                              const denieds = [
-                                PermissionStatus.denied,
-                                PermissionStatus.permanentlyDenied,
-                              ];
+                              // final perms = {
+                              //   'storage': await requestStoragePerm(openSetting: false),
+                              //   'camera': await requestCameraPerm(openSetting: false)
+                              // };
+                              // const denieds = [
+                              //   PermissionStatus.denied,
+                              //   PermissionStatus.permanentlyDenied,
+                              // ];
 
-                              for (var permission in perms.keys) {
-                                if (denieds.contains(perms[permission])) {
-                                  toast.warn('${word.failObtain} $permission ${word.permission}');
-                                  return;
-                                }
-                              }
-                              _selectPhoto(state);
+                              // for (var permission in perms.keys) {
+                              //   if (denieds.contains(perms[permission])) {
+                              //     toast.warn('${word.failObtain} $permission ${word.permission}');
+                              //     return;
+                              //   }
+                              // }
+                              // _selectPhoto(state);
+                              _openPicker(state);
                             },
                           );
                         },

@@ -24,14 +24,12 @@
 		<string>$(FLUTTER_BUILD_NUMBER)</string>
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
-		<key>NSCameraUsageDescription</key>
-		<string>Access to your camera</string>
-		<key>NSMicrophoneUsageDescription</key>
-		<string>Access to your microphone</string>
 		<key>NSPhotoLibraryUsageDescription</key>
-		<string>Access to your image gallery</string>
-		<key>NSPhotoLibraryAddUsageDescription</key>
-		<string>Access to your image gallery</string>
+		<string>This app requires access to the photo library</string>
+		<key>NSCameraUsageDescription</key>
+		<string>This app requires access to the camera</string>
+		<key>NSMicrophoneUsageDescription</key>
+		<string>This app requires access to the microphone</string>
 		<key>NSLocationWhenInUseUsageDescription</key>
         <string>This app needs location when in use</string>
         <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
