@@ -31,8 +31,8 @@ class PayingDealScreen extends StatefulWidget {
 }
 
 class _PayingDealScreen extends State<PayingDealScreen> {
-  bool _aliPay = false;
-  bool _wechatPay = false;
+  final bool _aliPay = false;
+  final bool _wechatPay = false;
   final GlobalKey<FormState> _formKey = GlobalKey();
   final GlobalKey<FormFieldState> _toggleFieldKey = GlobalKey();
   bool validate = true;
@@ -79,7 +79,7 @@ class _PayingDealScreen extends State<PayingDealScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 20.0),
                       child: Column(
                         children: [
-                          Text(
+                          const Text(
                             '已提醒',
                             style: TextStyle(
                               color: AppColor.primary,
@@ -87,11 +87,11 @@ class _PayingDealScreen extends State<PayingDealScreen> {
                             ),
                           ),
                           // 调整标题和线之间的间距
-                          Divider(
+                          const Divider(
                             color: AppColor.secondary,
                             thickness: 2,
                           ),
-                          SizedBox(
+                          const SizedBox(
                             height: 20,
                           ),
                           Text(
@@ -109,7 +109,7 @@ class _PayingDealScreen extends State<PayingDealScreen> {
                       onPressed: () {
                         Navigator.of(context).pop();
                       },
-                      child: Text(
+                      child: const Text(
                         '關閉',
                         style: TextStyle(
                           color: Colors.white,

@@ -5,23 +5,19 @@ import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
 import 'package:url_launcher/url_launcher.dart' as broswer;
 
-import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../styles/text.dart';
-import '../../../utils/misc.dart';
-import '../../../utils/permission.dart';
+import '../../../utils/dialog.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
 import 'accepted_deal_screen.dart';
 import 'cancel_deal_screen.dart';
-import 'created_deal_screen.dart';
 import 'partner_details_screen.dart';
-import 'review_screen.dart';
 
 class ProcessingDealScreen extends StatefulWidget {
   final Order order;
@@ -37,11 +33,6 @@ class ProcessingDealScreen extends StatefulWidget {
 }
 
 class _ProcessingDealScreen extends State<ProcessingDealScreen> {
-  bool _aliPay = false;
-  bool _wechatPay = false;
-  final GlobalKey<FormState> _formKey = GlobalKey();
-  final GlobalKey<FormFieldState> _toggleFieldKey = GlobalKey();
-  bool validate = true;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -171,214 +162,7 @@ class _ProcessingDealScreen extends State<ProcessingDealScreen> {
                     style: TextStyle(color: Colors.white),
                   ),
                   onPressed: () {
-                    final GlobalKey formKey = GlobalKey<FormState>();
-                    Dialogs.materialDialog(
-                      context: context,
-                      customViewPosition: CustomViewPosition.BEFORE_ACTION,
-                      customView: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                          child: Column(
-                            children: [
-                              Text(
-                                '任務完成',
-                                style: TextStyle(
-                                  color: AppColor.primary,
-                                  fontSize: 17,
-                                ),
-                              ),
-                              // 调整标题和线之间的间距
-                              Divider(
-                                color: AppColor.secondary,
-                                thickness: 2,
-                              ),
-                              Text(
-                                '可添加相片',
-                                style: TextStyle(color: AppColor.primary),
-                              ),
-                              Container(
-                                width: 70,
-                                height: 70,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.rectangle,
-                                  border: Border.all(
-                                    color: Colors.grey,
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-                                ),
-                                child: IconButton(
-                                  iconSize: 40,
-                                  icon: const Icon(Icons.image),
-                                  onPressed: () async {
-                                    final perms = {
-                                      'storage': await requestStoragePerm(openSetting: false),
-                                      'camera': await requestCameraPerm(openSetting: false)
-                                    };
-                                  },
-                                ),
-                              ),
-                              SizedBox(
-                                height: 20,
-                              ),
-                              Text(
-                                '請選擇收款方式',
-                                style: TextStyle(color: AppColor.primary),
-                              ),
-                              Form(
-                                key: _formKey,
-                                child: FormField(
-                                  key: _toggleFieldKey,
-                                  initialValue: false,
-                                  validator: (value) {
-                                    if (value == false) {
-                                      return '請選擇付款方式';
-                                    }
-                                    return null;
-                                  },
-                                  builder: (FormFieldState<bool> field) {
-                                    return InputDecorator(
-                                      decoration: InputDecoration(
-                                        isCollapsed: true,
-                                        border: InputBorder.none,
-                                        errorBorder: InputBorder.none,
-                                        error: !validate
-                                            ? Padding(
-                                                padding: const EdgeInsets.symmetric(vertical: 10),
-                                                child: Center(
-                                                  child: Text(
-                                                    field.errorText ?? '',
-                                                    style: const TextStyle(
-                                                      color: Colors.red,
-                                                      fontWeight: FontWeight.w500,
-                                                      fontSize: 14,
-                                                    ),
-                                                  ),
-                                                ),
-                                              )
-                                            : null,
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                        children: [
-                                          TextButton(
-                                            onPressed: () {
-                                              setState(() {
-                                                validate = true;
-                                                _wechatPay = false;
-                                                _aliPay = true;
-                                                field.didChange(true);
-                                              });
-                                            },
-                                            style: TextButton.styleFrom(
-                                              padding: const EdgeInsets.symmetric(vertical: 10),
-                                              splashFactory: NoSplash.splashFactory,
-                                              foregroundColor: Colors.white,
-                                            ),
-                                            child: Container(
-                                              height: 100,
-                                              width: 115,
-                                              padding: const EdgeInsets.all(5),
-                                              decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(5),
-                                                border: Border.all(
-                                                  color: !validate
-                                                      ? Colors.red
-                                                      : _aliPay
-                                                          ? AppColor.primary
-                                                          : AppColor.paragraph.withOpacity(0.2),
-                                                  width: 1,
-                                                ),
-                                              ),
-                                              child: Image.asset(
-                                                'assets/images/alipay.png',
-                                                fit: BoxFit.contain,
-                                              ),
-                                            ),
-                                          ),
-                                          TextButton(
-                                            onPressed: () {
-                                              setState(() {
-                                                validate = true;
-                                                _aliPay = false;
-                                                _wechatPay = true;
-                                                field.didChange(true);
-                                              });
-                                            },
-                                            style: TextButton.styleFrom(
-                                              padding: const EdgeInsets.fromLTRB(0, 15, 0, 10),
-                                              splashFactory: NoSplash.splashFactory,
-                                              foregroundColor: Colors.white,
-                                            ),
-                                            child: Container(
-                                              height: 100,
-                                              width: 115,
-                                              padding: const EdgeInsets.all(5),
-                                              decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(5),
-                                                border: Border.all(
-                                                  color: !validate
-                                                      ? Colors.red
-                                                      : _wechatPay
-                                                          ? AppColor.primary
-                                                          : AppColor.paragraph.withOpacity(0.2),
-                                                  width: 1,
-                                                ),
-                                              ),
-                                              child: Image.asset(
-                                                'assets/images/wechatpay.jpg',
-                                                fit: BoxFit.contain,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  },
-                                ),
-                              )
-                            ],
-                          )),
-                      actions: [
-                        OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
-                            backgroundColor: Colors.transparent,
-                            foregroundColor: AppColor.paragraph,
-                          ),
-                          onPressed: () {
-                            Navigator.of(context).pop();
-                          },
-                          child: Text(
-                            '關閉',
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            elevation: 0,
-                            minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
-                            backgroundColor: AppColor.secondary,
-                          ),
-                          onPressed: () async {
-                            await Order.doerFinishDeal(id: widget.order.id).then((value) {
-                              Navigator.of(context).pop();
-                              Navigator.of(context).pop();
-                              Navigator.of(context).pop();
-                            });
-                          },
-                          child: Text(
-                            '確定完成',
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
+                    showDoerFinishDealDialog(context: context, id: widget.order.id);
                   },
                 ),
               ),

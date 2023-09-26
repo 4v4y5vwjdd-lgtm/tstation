@@ -461,7 +461,9 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                                     Navigator.of(context).pop();
                                                                     Navigator.of(context).pushReplacement(
                                                                       MaterialPageRoute(
-                                                                        builder: (context) => const AllRecordScreen(),
+                                                                        builder: (context) => const AllRecordScreen(
+                                                                          isCreatedDeals: true,
+                                                                        ),
                                                                       ),
                                                                     );
                                                                   }).catchError((error) {
@@ -513,7 +515,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                         },
                                                         secondaryButtonText: applied
                                                             ? Text(
-                                                                '查看${order.applicantsId!.length}個申請',
+                                                                '查看${(order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0)}個申請',
                                                                 style: TextStyle(color: AppColor.paragraph),
                                                               )
                                                             : const Text(
@@ -602,7 +604,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                             builder: (context) {
                                                               return WaitingDealScreen(
                                                                 order: order,
-                                                                partner: snapshot.data![0],
+                                                                partner: snapshot.data![0][0],
                                                               );
                                                             },
                                                           ),
@@ -670,7 +672,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                             builder: (context) {
                                                               return ReviewScreen(
                                                                 order: order,
-                                                                partner: snapshot.data![0],
+                                                                partner: snapshot.data![0][0],
                                                               );
                                                             },
                                                           ),
@@ -738,7 +740,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                             builder: (context) {
                                                               return ReplyScreen(
                                                                 order: order,
-                                                                partner: snapshot.data![0],
+                                                                partner: snapshot.data![0][0],
                                                               );
                                                             },
                                                           ),

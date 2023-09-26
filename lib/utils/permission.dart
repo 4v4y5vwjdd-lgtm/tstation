@@ -31,7 +31,6 @@ Future<PermissionStatus> requestStoragePerm({required bool openSetting}) async {
       Permission.photos,
       Permission.videos,
       Permission.audio,
-      // Permission.manageExternalStorage
     ].request();
 
     if (!_allowedPerms.contains(statuses[Permission.photos])) {
@@ -45,7 +44,11 @@ Future<PermissionStatus> requestStoragePerm({required bool openSetting}) async {
     if (_allowedPerms.contains(statuses[Permission.storage])) {
       return statuses[Permission.storage]!;
     }
-    statuses = await [Permission.photos].request();
+    statuses = await [
+      Permission.photos,
+      Permission.videos,
+      Permission.audio,
+    ].request();
 
     if (!_allowedPerms.contains(statuses[Permission.photos])) {
       _logger.i('Fail to get storage permission (iOS).');
@@ -57,8 +60,7 @@ Future<PermissionStatus> requestStoragePerm({required bool openSetting}) async {
   }
 }
 
-Future<PermissionStatus> requestLocationPerm(
-    {required bool openSetting}) async {
+Future<PermissionStatus> requestLocationPerm({required bool openSetting}) async {
   if (!Platform.isAndroid && !Platform.isIOS) return _notSupportedPlatform();
 
   var statuses = await [Permission.location].request();

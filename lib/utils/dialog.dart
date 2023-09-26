@@ -191,6 +191,16 @@ void viewApplicationDialog({
   required Order order,
   required BuildContext context,
 }) async {
+  int applicantListLength;
+  if (order.applicantsId == null && order.cancelApplicantsId == null) {
+    applicantListLength = 0;
+  } else if (order.applicantsId == null) {
+    applicantListLength = order.cancelApplicantsId!.length;
+  } else if (order.cancelApplicantsId == null) {
+    applicantListLength = order.applicantsId!.length;
+  } else {
+    applicantListLength = order.applicantsId!.length + order.cancelApplicantsId!.length;
+  }
   if (context.mounted) {
     showDialog(
       context: context,
@@ -227,7 +237,7 @@ void viewApplicationDialog({
                       height: 15,
                     ),
                     Text(
-                      '總共${order.applicantsId?.length}個申請',
+                      '總共$applicantListLength個申請',
                       style: const TextStyle(
                         color: AppColor.primary,
                         fontSize: 18,
@@ -254,14 +264,14 @@ void viewApplicationDialog({
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                for (int i = 0; i < snapshot.data!.length; i++)
+                                for (int i = 0; i < snapshot.data![0].length; i++)
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text(
                                         GetTimeAgo.parse(
                                           DateTime.fromMillisecondsSinceEpoch(
-                                            snapshot.data![i].applyTimestamp! * 1000,
+                                            snapshot.data![0][i].applyTimestamp! * 1000,
                                           ),
                                           pattern: 'yyyy-MM-dd',
                                         ),
@@ -279,7 +289,7 @@ void viewApplicationDialog({
                                             color: AppColor.paragraph,
                                           ),
                                           Text(
-                                            snapshot.data![i].username,
+                                            snapshot.data![0][i].username,
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 13,
@@ -294,7 +304,7 @@ void viewApplicationDialog({
                                             MaterialPageRoute(
                                               builder: (context) => AcceptApplicationScreen(
                                                 order: order,
-                                                partner: snapshot.data![i],
+                                                partner: snapshot.data![0][i],
                                               ),
                                             ),
                                           );
@@ -310,6 +320,60 @@ void viewApplicationDialog({
                                         ),
                                         child: Text(
                                           '接受申請',
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                for (int i = 0; i < snapshot.data![1].length; i++)
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        GetTimeAgo.parse(
+                                          DateTime.fromMillisecondsSinceEpoch(
+                                            snapshot.data![1][i].applyTimestamp! * 1000,
+                                          ),
+                                          pattern: 'yyyy-MM-dd',
+                                        ),
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 13,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                      Row(
+                                        children: [
+                                          Icon(
+                                            Icons.person,
+                                            size: 18,
+                                            color: AppColor.paragraph,
+                                          ),
+                                          Text(
+                                            snapshot.data![1][i].username,
+                                            style: TextStyle(
+                                              color: AppColor.paragraph,
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      ElevatedButton(
+                                        onPressed: null,
+                                        style: ElevatedButton.styleFrom(
+                                          elevation: 0,
+                                          backgroundColor: AppColor.paragraph.withOpacity(0.5),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(5),
+                                          ),
+                                          padding: EdgeInsets.zero,
+                                          fixedSize: const Size(75, 5),
+                                        ),
+                                        child: Text(
+                                          '已取消',
                                           style: TextStyle(
                                             color: AppColor.paragraph,
                                             fontSize: 13,
@@ -532,6 +596,221 @@ void showDistanceLimitationDialog({
           style: const TextStyle(
             color: Colors.white,
             fontSize: 13,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+void showDoerFinishDealDialog({
+  required BuildContext context,
+  required int id,
+}) {
+  bool aliPay = false;
+  bool wechatPay = false;
+  final GlobalKey<FormState> formKey = GlobalKey();
+  final GlobalKey<FormFieldState> toggleFieldKey = GlobalKey();
+  bool validate = true;
+  Dialogs.materialDialog(
+    context: context,
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    customView: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+        child: Column(
+          children: [
+            const Text(
+              '任務完成',
+              style: TextStyle(
+                color: AppColor.primary,
+                fontSize: 17,
+              ),
+            ),
+            // 调整标题和线之间的间距
+            const Divider(
+              color: AppColor.secondary,
+              thickness: 2,
+            ),
+            const Text(
+              '可添加相片',
+              style: TextStyle(color: AppColor.primary),
+            ),
+            Container(
+              width: 70,
+              height: 70,
+              decoration: BoxDecoration(
+                shape: BoxShape.rectangle,
+                border: Border.all(
+                  color: Colors.grey,
+                  width: 1.0,
+                ),
+                borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+              ),
+              child: IconButton(
+                iconSize: 40,
+                icon: const Icon(Icons.image),
+                onPressed: () async {},
+              ),
+            ),
+            const SizedBox(
+              height: 20,
+            ),
+            const Text(
+              '請選擇收款方式',
+              style: TextStyle(color: AppColor.primary),
+            ),
+            StatefulBuilder(builder: (context, setState) {
+              return Form(
+                key: formKey,
+                child: FormField(
+                  key: toggleFieldKey,
+                  initialValue: false,
+                  validator: (value) {
+                    if (value == false) {
+                      return '請選擇付款方式';
+                    }
+                    return null;
+                  },
+                  builder: (FormFieldState<bool> field) {
+                    return InputDecorator(
+                      decoration: InputDecoration(
+                        isCollapsed: true,
+                        border: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        error: !validate
+                            ? Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                child: Center(
+                                  child: Text(
+                                    field.errorText ?? '',
+                                    style: const TextStyle(
+                                      color: Colors.red,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : null,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          TextButton(
+                            onPressed: () {
+                              setState(() {
+                                validate = true;
+                                wechatPay = false;
+                                aliPay = true;
+                                field.didChange(true);
+                              });
+                            },
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              splashFactory: NoSplash.splashFactory,
+                              foregroundColor: Colors.white,
+                            ),
+                            child: Container(
+                              height: 100,
+                              width: 115,
+                              padding: const EdgeInsets.all(5),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(5),
+                                border: Border.all(
+                                  color: !validate
+                                      ? Colors.red
+                                      : aliPay
+                                          ? AppColor.primary
+                                          : AppColor.paragraph.withOpacity(0.2),
+                                  width: 1,
+                                ),
+                              ),
+                              child: Image.asset(
+                                'assets/images/alipay.png',
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              setState(() {
+                                validate = true;
+                                aliPay = false;
+                                wechatPay = true;
+                                field.didChange(true);
+                              });
+                            },
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.fromLTRB(0, 15, 0, 10),
+                              splashFactory: NoSplash.splashFactory,
+                              foregroundColor: Colors.white,
+                            ),
+                            child: Container(
+                              height: 100,
+                              width: 115,
+                              padding: const EdgeInsets.all(5),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(5),
+                                border: Border.all(
+                                  color: !validate
+                                      ? Colors.red
+                                      : wechatPay
+                                          ? AppColor.primary
+                                          : AppColor.paragraph.withOpacity(0.2),
+                                  width: 1,
+                                ),
+                              ),
+                              child: Image.asset(
+                                'assets/images/wechatpay.jpg',
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              );
+            })
+          ],
+        )),
+    actions: [
+      OutlinedButton(
+        style: OutlinedButton.styleFrom(
+          minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
+          backgroundColor: Colors.transparent,
+          foregroundColor: AppColor.paragraph,
+        ),
+        onPressed: () {
+          Navigator.of(context).pop();
+        },
+        child: Text(
+          '關閉',
+          style: TextStyle(
+            color: AppColor.paragraph,
+            fontSize: 14,
+          ),
+        ),
+      ),
+      ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
+          backgroundColor: AppColor.secondary,
+        ),
+        onPressed: () async {
+          await Order.doerFinishDeal(id: id).then((value) {
+            Navigator.of(context).pop();
+            Navigator.of(context).pop();
+            Navigator.of(context).pop();
+          });
+        },
+        child: Text(
+          '確定完成',
+          style: TextStyle(
+            color: AppColor.paragraph,
+            fontSize: 14,
           ),
         ),
       ),

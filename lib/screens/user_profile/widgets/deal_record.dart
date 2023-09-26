@@ -142,7 +142,9 @@ class _DealRecordState extends State<DealRecord> {
                                 ? Padding(
                                     padding: const EdgeInsets.only(left: 5),
                                     child: UnderlineText(
-                                      text: widget.order.statusId == 12 && widget.order.applicantsId?.length != null
+                                      text: widget.order.statusId == 12 &&
+                                              widget.order.applicantsId?.length != null &&
+                                              widget.order.acceptStatusId == null
                                           ? '待確認'
                                           : widget.displayStatus!.replaceAll(RegExp(r'\.'), ''),
                                       style: const TextStyle(

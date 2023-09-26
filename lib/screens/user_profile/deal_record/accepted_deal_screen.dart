@@ -20,8 +20,8 @@ import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 
 import 'paying_deal_screen.dart';
+import 'processing_deal_screen.dart';
 import 'review_screen.dart';
-import 'waiting_deal_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -363,10 +363,12 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                                             ),
                                                             onPressed: () async {
                                                               await Order.cancelApplication(
-                                                                  id: _deals[OrderStatus.doerApplying]![index].id);
-                                                              Navigator.of(context).pop();
-                                                              Navigator.of(context).pop();
-                                                              Navigator.of(context).pop();
+                                                                      id: _deals[OrderStatus.doerApplying]![index].id)
+                                                                  .then((value) {
+                                                                Navigator.of(context).popUntil(
+                                                                  (route) => route.isFirst,
+                                                                );
+                                                              });
                                                             },
                                                             child: Text(
                                                               '是',
@@ -436,7 +438,7 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                                     Navigator.of(context).push(
                                                       MaterialPageRoute(
                                                         builder: (context) {
-                                                          return WaitingDealScreen(
+                                                          return ProcessingDealScreen(
                                                             order: order,
                                                             partner: snapshot.data![0],
                                                           );

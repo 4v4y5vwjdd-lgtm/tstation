@@ -371,7 +371,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   Navigator.of(context)
                                       .push(
                                     MaterialPageRoute(
-                                      builder: (context) => const AllRecordScreen(),
+                                      builder: (context) => const AllRecordScreen(
+                                        isCreatedDeals: true,
+                                      ),
                                     ),
                                   )
                                       .then((value) {
@@ -574,8 +576,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const AcceptedDealScreen(
-                                    tabindex: 0,
+                                  builder: (context) => const AllRecordScreen(
+                                    isCreatedDeals: false,
                                   ),
                                 ),
                               )

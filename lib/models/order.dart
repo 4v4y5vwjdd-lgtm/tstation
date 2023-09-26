@@ -225,14 +225,17 @@ class Order {
     }
   }
 
-  static Future<List<Partner>?> fetchApplicantsData({
+  static Future<List<List<Partner>>?> fetchApplicantsData({
     required int id,
   }) async {
     var res = await Api().get(
       path: '/api/order/applicants/$id',
     );
     if (res.success) {
-      return [for (var user in res.data!['applicants']) Partner.fromJson(user)];
+      return [
+        [for (var user in res.data!['applicants']) Partner.fromJson(user)],
+        [for (var user in res.data!['cancel']) Partner.fromJson(user)],
+      ];
     } else {
       toast.alert('無法取得記錄');
     }

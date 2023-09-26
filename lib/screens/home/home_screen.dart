@@ -10,6 +10,7 @@ import '../../l10n/l10n.dart';
 import '../../models/order.dart';
 import '../../models/paginated_data.dart';
 import '../../models/user.dart';
+import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
@@ -198,7 +199,23 @@ class _HomeScreenState extends State<HomeScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
                               IconTextButton(
-                                  onPress: () {},
+                                  onPress: () async {
+                                    var res = await Api().get(
+                                      path: '/api/user/orders',
+                                      queries: {
+                                        'status_id': 'null',
+                                        'page': '1',
+                                      },
+                                    );
+                                    if (res.success) {
+                                      print((PaginatedData.fromDealResponse(
+                                        res.data!['deals'],
+                                        [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
+                                      )).data);
+                                    } else {
+                                      toast.alert('無法取得用戶資料');
+                                    }
+                                  },
                                   image: Image.asset(
                                     'assets/images/btn/nearmap.png',
                                   ),
