@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
@@ -25,25 +27,26 @@ class CancelDealScreen extends StatefulWidget {
 }
 
 class _CancelDealScreenState extends State<CancelDealScreen> {
-  final TextEditingController _controller = TextEditingController();
+  TextEditingController _controller = TextEditingController();
   bool _textException = false;
   bool validateReason = true;
+  String _inputText = '';
   final User _user = _getIt.get<User>();
 
   List<String> reasonText = [];
   List<int> reasonId = [];
-  late List<bool> selectedReason =
-      List.generate(reasonText.length, (index) => false);
+  late List<bool> selectedReason = List.generate(reasonText.length, (index) => false);
+  List<int> selectedReasonIds = [];
 
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      for (var reason
-          in (await Order.getCancellationReason(id: widget.order.id))) {
+      for (var reason in (await Order.getCancellationReason(id: widget.order.id))) {
         reasonText.add(reason['name_zh-Hant']);
         reasonId.add(reason['id']);
       }
       setState(() {});
+      _controller = TextEditingController();
     });
 
     super.initState();
@@ -199,8 +202,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) =>
-                                    ViewOrderScreen(order: widget.order),
+                                builder: (context) => ViewOrderScreen(order: widget.order),
                               ),
                             );
                           },
@@ -263,9 +265,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                               margin: const EdgeInsets.only(bottom: 8),
                               decoration: BoxDecoration(
                                 border: Border.all(
-                                  color: validateReason
-                                      ? Colors.transparent
-                                      : const Color.fromARGB(255, 212, 58, 47),
+                                  color: validateReason ? Colors.transparent : const Color.fromARGB(255, 212, 58, 47),
                                 ),
                                 borderRadius: BorderRadius.circular(5),
                               ),
@@ -275,34 +275,31 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                 crossAxisCount: 3,
                                 mainAxisSpacing: 10,
                                 crossAxisSpacing: 10,
-                                childAspectRatio:
-                                    (MediaQuery.of(context).size.width * 0.3) /
-                                        40,
+                                childAspectRatio: (MediaQuery.of(context).size.width * 0.3) / 40,
                                 padding: EdgeInsets.zero,
                                 children: reasonText.map((text) {
                                   int index = reasonText.indexOf(text);
                                   return Container(
                                     decoration: BoxDecoration(
-                                      color: selectedReason[index]
-                                          ? AppColor.primary
-                                          : Colors.white,
-                                      border:
-                                          Border.all(color: AppColor.primary),
+                                      color: selectedReason[index] ? AppColor.primary : Colors.white,
+                                      border: Border.all(color: AppColor.primary),
                                       borderRadius: BorderRadius.circular(5),
                                     ),
                                     child: TextButton(
                                       onPressed: () {
                                         setState(() {
-                                          selectedReason[index] =
-                                              !selectedReason[index];
+                                          if (selectedReason[index]) {
+                                            selectedReasonIds.remove(reasonId[index]);
+                                          } else {
+                                            selectedReasonIds.add(reasonId[index]);
+                                          }
+                                          selectedReason[index] = !selectedReason[index];
                                         });
                                       },
                                       child: Text(
                                         text,
                                         style: TextStyle(
-                                          color: selectedReason[index]
-                                              ? Colors.white
-                                              : AppColor.primary,
+                                          color: selectedReason[index] ? Colors.white : AppColor.primary,
                                           fontSize: 13,
                                         ),
                                       ),
@@ -342,39 +339,31 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                       }
                                       return null;
                                     },
-                                    textCapitalization:
-                                        TextCapitalization.sentences,
+                                    textCapitalization: TextCapitalization.sentences,
                                     controller: _controller,
                                     maxLines: 5,
                                     minLines: 5,
                                     keyboardType: TextInputType.multiline,
                                     decoration: InputDecoration(
-                                      contentPadding:
-                                          const EdgeInsets.symmetric(
+                                      contentPadding: const EdgeInsets.symmetric(
                                         horizontal: 10,
                                         vertical: 12,
                                       ),
                                       hintText: '詳細説明...',
                                       hintStyle: TextStyle(
-                                        color:
-                                            AppColor.paragraph.withOpacity(0.9),
+                                        color: AppColor.paragraph.withOpacity(0.9),
                                         fontSize: 14,
                                       ),
                                       enabledBorder: OutlineInputBorder(
                                         borderSide: BorderSide(
-                                          color: _textException
-                                              ? const Color.fromARGB(
-                                                  255, 212, 58, 47)
-                                              : Colors.grey,
+                                          color: _textException ? const Color.fromARGB(255, 212, 58, 47) : Colors.grey,
                                         ),
                                       ),
                                       focusedBorder: OutlineInputBorder(
                                         borderSide: BorderSide(
                                           width: 1.8,
-                                          color: _textException
-                                              ? const Color.fromARGB(
-                                                  255, 212, 58, 47)
-                                              : AppColor.theme,
+                                          color:
+                                              _textException ? const Color.fromARGB(255, 212, 58, 47) : AppColor.theme,
                                         ),
                                       ),
                                     ),
@@ -387,8 +376,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                         child: Text(
                                           '説明不可多於800個字元',
                                           style: TextStyle(
-                                            color: Color.fromARGB(
-                                                255, 201, 55, 44),
+                                            color: Color.fromARGB(255, 201, 55, 44),
                                             fontSize: 13,
                                             fontWeight: FontWeight.w500,
                                           ),
@@ -427,8 +415,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                       heroTag: null,
                       elevation: 0,
                       backgroundColor: AppColor.primary.withOpacity(0.7),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(5)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                       label: const Text(
                         '遞交',
                         style: TextStyle(
@@ -439,19 +426,19 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                         closeKeyboard();
                         setState(() {
                           validateReason = selectedReason.contains(true);
+                          _inputText = _controller.text;
                         });
                         if (!validateReason || _textException) {
                           return;
                         }
                         context.loaderOverlay.show();
                         await Order.cancelDeal(
-                            id: widget.order.id, response: 'hi');
+                            id: widget.order.id, response: _inputText, reasonId: jsonEncode(selectedReasonIds));
                         if (context.mounted) {
                           context.loaderOverlay.hide();
                           Navigator.of(context).pushReplacement(
                             MaterialPageRoute(
-                              builder: (context) =>
-                                  const AcceptedDealScreen(tabindex: 1),
+                              builder: (context) => const AcceptedDealScreen(tabindex: 1),
                             ),
                           );
                         }

@@ -105,7 +105,6 @@ class Order {
           json['accept_status'] == null ? null : OrderStatus.getName(json['accept_status'], SupportedLocale.zhHk),
       details: json['details'],
       thumbUrl: json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
-      reminded: json['reminded'],
       imageNames: json['images'] == null ? [] : (json['images'] as List).map((img) => img['name'].toString()).toList(),
       imageUrls: json['images'] == null ? [] : (json['images'] as List).map((img) => Uri.tryParse(img['url'])).toList(),
       createTime: DateTime.parse(json['created_at']),
@@ -295,9 +294,7 @@ class Order {
     required int id,
     required String password,
   }) async {
-    var res = await Api().get(
-      path: '/api/order/finish/$id',
-    );
+    var res = await Api().post(path: '/api/order/finish', payload: {'id': id, 'password': password});
     if (res.success) {
       toast.success('任務已完成');
     } else {
@@ -312,10 +309,12 @@ class Order {
   static Future<void> cancelDeal({
     required int id,
     required String response,
+    required String reasonId,
   }) async {
     var res = await Api().post(path: '/api/order/cancel', payload: {
       'id': id,
       'response': response,
+      'reason_id': reasonId,
     });
     if (res.success) {
       toast.success('已取消合作');
@@ -354,7 +353,7 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      path: '/api/reply/cancellationReason/$id',
+      path: '/api/reply/reason/$id',
     );
     if (res.success) {
       return res.data!['reason'];
@@ -388,6 +387,21 @@ class Order {
       toast.success('已提醒');
     } else {
       toast.alert('無法更新記錄');
+    }
+  }
+
+  static Future<void> reply({
+    required int id,
+    required String response,
+  }) async {
+    var res = await Api().post(path: '/api/order/cancel', payload: {
+      'id': id,
+      'response': response,
+    });
+    if (res.success) {
+      toast.success('已取消合作');
+    } else {
+      toast.alert('無法更新狀態');
     }
   }
 

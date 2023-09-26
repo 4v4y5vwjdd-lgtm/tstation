@@ -346,12 +346,17 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                   color: AppColor.primary,
                                 ),
                               ),
-                              Text(
-                                '#申請錯',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColor.paragraph,
-                                ),
+                              Row(
+                                children: [
+                                  for (var reason in cancelDetails?['reasons'])
+                                    Text(
+                                      '#${reason['name']['zh-Hant']}',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: AppColor.paragraph,
+                                      ),
+                                    ),
+                                ],
                               ),
                               const SizedBox(
                                 height: 10,
@@ -364,7 +369,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 ),
                               ),
                               Text(
-                                cancelDetails?['detail_response'] ?? '沒有詳細回應',
+                                cancelDetails?['comment'] ?? '沒有詳細回應',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: AppColor.paragraph,

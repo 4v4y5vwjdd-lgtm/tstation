@@ -12,17 +12,16 @@ import 'package:logger/logger.dart';
 
 import '../../../../models/address.dart';
 import '../../../../services/google_map_api.dart';
-import '../../../../services/location.dart';
 import '../../../../utils/toast.dart' as toast;
 import '../../../../widgets/place_search_box.dart';
 import '../../models/order.dart';
 import '../../styles/color.dart';
+import '../../utils/location.dart';
 
 var logger = GetIt.instance.get<Logger>();
 
 class FullMapScreen extends StatefulWidget {
-  const FullMapScreen(
-      {super.key, this.onAddressChanged, this.searchBox, required this.order});
+  const FullMapScreen({super.key, this.onAddressChanged, this.searchBox, required this.order});
   final Order order;
 
   final void Function(Address address)? onAddressChanged;
@@ -67,12 +66,10 @@ class OrderFullMapState extends State<FullMapScreen> {
   /// As place search will trigger camera movement which then trigger the
   /// invocation of `onAddressChanged`, this function will update the state's internal varible(s)
   /// to prevent incorrect address updates.
-  Future<void> moveCamera(
-      bool updateLocation, double lat, double long, double zoom) async {
+  Future<void> moveCamera(bool updateLocation, double lat, double long, double zoom) async {
     _ignoreCameraMove = !updateLocation;
 
-    await _mapController
-        .moveCamera(CameraUpdate.newLatLngZoom(LatLng(lat, long), zoom));
+    await _mapController.moveCamera(CameraUpdate.newLatLngZoom(LatLng(lat, long), zoom));
 
     // NOTE: Awaiting `moveCamera()` DOES NOT guarantee `_onCameraIdle` is invoked.
     // NOTE: I.e. `_onCameraIdle()` could be invoked after this function call.
@@ -95,15 +92,13 @@ class OrderFullMapState extends State<FullMapScreen> {
 
   @override
   void initState() {
-    _ignoreCameraMove =
-        false; // ignore the GoogleMap.initialCameraPosition movement
+    _ignoreCameraMove = false; // ignore the GoogleMap.initialCameraPosition movement
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Although the state and the widget is already built, but _mapController may not been returned from GoogleMap widget.
       // Need to add delays to wait for the initialization.
       Timer(const Duration(milliseconds: 500), () {
-        moveCamera(false, widget.order.address!.latitude!,
-            widget.order.address!.longitude!, 15.0);
+        moveCamera(false, widget.order.address!.latitude!, widget.order.address!.longitude!, 15.0);
       });
     });
 
@@ -132,8 +127,7 @@ class OrderFullMapState extends State<FullMapScreen> {
             },
             compassEnabled: true,
             initialCameraPosition: CameraPosition(
-              target: LatLng(widget.order.address!.latitude!,
-                  widget.order.address!.longitude!),
+              target: LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
               zoom: 15.0,
             ),
             myLocationEnabled: false,
@@ -144,8 +138,7 @@ class OrderFullMapState extends State<FullMapScreen> {
             circles: {
               Circle(
                 circleId: const CircleId('1'),
-                center: LatLng(widget.order.address!.latitude!,
-                    widget.order.address!.longitude!),
+                center: LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
                 radius: widget.order.address!.radius!.toDouble(),
                 strokeWidth: 2,
                 strokeColor: AppColor.primary,
@@ -199,8 +192,7 @@ class OrderFullMapState extends State<FullMapScreen> {
                   onPressed: () {
                     _mapController.animateCamera(
                       CameraUpdate.newLatLng(
-                        LatLng(widget.order.address!.latitude!,
-                            widget.order.address!.longitude!),
+                        LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
                       ),
                     );
                   },
@@ -238,23 +230,20 @@ class OrderFullMapState extends State<FullMapScreen> {
     List<Map<String, dynamic>> data = [
       {
         'id': '1',
-        'position': LatLng(
-            widget.order.address!.latitude!, widget.order.address!.longitude!),
+        'position': LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
         'assetPath': 'assets/images/dealicon.png',
         'infoWindow': InfoWindow(title: '\$${widget.order.price.toString()}')
       },
       {
         'id': '2',
-        'position':
-            LatLng(currentposition!.latitude, currentposition.longitude),
+        'position': LatLng(currentposition!.latitude, currentposition.longitude),
         'assetPath': 'assets/images/myicon.png',
         'infoWindow': const InfoWindow(title: 'Your location')
       },
     ];
 
     for (int i = 0; i < data.length; i++) {
-      Uint8List markerIconBytes =
-          await getBytesFromAsset(data[i]['assetPath'], 80);
+      Uint8List markerIconBytes = await getBytesFromAsset(data[i]['assetPath'], 80);
       BitmapDescriptor markerIcon = BitmapDescriptor.fromBytes(markerIconBytes);
 
       _markers[i.toString()] = Marker(
@@ -269,11 +258,8 @@ class OrderFullMapState extends State<FullMapScreen> {
 
   Future<Uint8List> getBytesFromAsset(String path, int width) async {
     ByteData data = await rootBundle.load(path);
-    ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List(),
-        targetWidth: width);
+    ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List(), targetWidth: width);
     ui.FrameInfo fi = await codec.getNextFrame();
-    return (await fi.image.toByteData(format: ui.ImageByteFormat.png))!
-        .buffer
-        .asUint8List();
+    return (await fi.image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
   }
 }

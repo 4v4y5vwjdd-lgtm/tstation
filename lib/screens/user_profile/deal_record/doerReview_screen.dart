@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 
-import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
+import '../../../config/definition.dart';
+import '../../../enums/payment_method.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/misc.dart';
 import '../../../utils/toast.dart' as toast;
 import '../../../widgets/horizontal_icon_text_button.dart';
 import '../../order/view_order_screen.dart';
@@ -36,6 +38,10 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey();
   bool validate = true;
   List<double?> ratings = List<double?>.filled(4, null);
+  Map<String, dynamic> paymentDetails = {};
+  int? paymentId;
+  String? paymentMethod;
+  String? paymentTime;
 
   void validateRating() {
     if (ratings.where((element) => element == null).toList().isNotEmpty) {
@@ -50,6 +56,18 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
   }
 
   @override
+  void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      paymentDetails = await Order.getDealPaymentDetails(id: widget.order.id);
+      paymentId = paymentDetails['id'];
+      paymentMethod = PaymentMethod.fieldNamefromId(paymentDetails['payment_method']);
+      paymentTime = getCurrentTimezone(DateTime.parse(paymentDetails['created_at']));
+      setState(() {});
+    });
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -61,7 +79,7 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
           },
         ),
         title: const Text(
-          '做Deal内容',
+          '發Deal内容',
           style: TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -122,49 +140,49 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '交易編號: 3',
+                                  '交易編號: ${widget.order.id}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '創建時間: ${DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.createTime)}',
+                                  '創建時間: ${getCurrentTimezone(widget.order.createTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '付款編號: 2',
+                                  '付款編號: ${paymentId ?? ''}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '付款方式: 支付寶',
+                                  '付款方式: ${paymentMethod ?? ''}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '付款時間: 2023-08-31 13:15:34',
+                                  '付款時間: ${paymentTime ?? ''}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '做者完成: ${DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.updateTime)}',
+                                  '做者完成: ${getCurrentTimezone(widget.order.updateTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '確認時間: ${DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.updateTime)}',
+                                  '確認時間: ${getCurrentTimezone(widget.order.updateTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -218,11 +236,11 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: DealRecord(
                           order: widget.order,
+                          enableDate: false,
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) =>
-                                    ViewOrderScreen(order: widget.order),
+                                builder: (context) => ViewOrderScreen(order: widget.order),
                               ),
                             );
                           },
@@ -326,10 +344,7 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                               child: Container(
                                 decoration: BoxDecoration(
                                   border: Border.all(
-                                    color: validate
-                                        ? Colors.transparent
-                                        : const Color.fromARGB(
-                                            255, 212, 58, 47),
+                                    color: validate ? Colors.transparent : const Color.fromARGB(255, 212, 58, 47),
                                   ),
                                   borderRadius: BorderRadius.circular(5),
                                 ),
@@ -407,39 +422,31 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                                       }
                                       return null;
                                     },
-                                    textCapitalization:
-                                        TextCapitalization.sentences,
+                                    textCapitalization: TextCapitalization.sentences,
                                     controller: _controller,
                                     maxLines: 5,
                                     minLines: 5,
                                     keyboardType: TextInputType.multiline,
                                     decoration: InputDecoration(
-                                      contentPadding:
-                                          const EdgeInsets.symmetric(
+                                      contentPadding: const EdgeInsets.symmetric(
                                         horizontal: 10,
                                         vertical: 12,
                                       ),
                                       hintText: '寫下評語...',
                                       hintStyle: TextStyle(
-                                        color:
-                                            AppColor.paragraph.withOpacity(0.9),
+                                        color: AppColor.paragraph.withOpacity(0.9),
                                         fontSize: 14,
                                       ),
                                       enabledBorder: OutlineInputBorder(
                                         borderSide: BorderSide(
-                                          color: _textExeption
-                                              ? const Color.fromARGB(
-                                                  255, 212, 58, 47)
-                                              : Colors.grey,
+                                          color: _textExeption ? const Color.fromARGB(255, 212, 58, 47) : Colors.grey,
                                         ),
                                       ),
                                       focusedBorder: OutlineInputBorder(
                                         borderSide: BorderSide(
                                           width: 1.8,
-                                          color: _textExeption
-                                              ? const Color.fromARGB(
-                                                  255, 212, 58, 47)
-                                              : AppColor.theme,
+                                          color:
+                                              _textExeption ? const Color.fromARGB(255, 212, 58, 47) : AppColor.theme,
                                         ),
                                       ),
                                     ),
@@ -452,8 +459,7 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                                         child: Text(
                                           '評語不可多於800個字元',
                                           style: TextStyle(
-                                            color: Color.fromARGB(
-                                                255, 201, 55, 44),
+                                            color: Color.fromARGB(255, 201, 55, 44),
                                             fontSize: 13,
                                             fontWeight: FontWeight.w500,
                                           ),
@@ -480,8 +486,7 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                       heroTag: null,
                       elevation: 0,
                       backgroundColor: AppColor.primary.withOpacity(0.7),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(5)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                       label: const Text(
                         '遞交',
                         style: TextStyle(
@@ -490,18 +495,16 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                       ),
                       onPressed: () async {
                         validateRating();
-                        if (!validate ||
-                            _textExeption ||
-                            !_formKey.currentState!.validate()) {
+                        if (!validate || _textExeption || !_formKey.currentState!.validate()) {
                           return;
                         }
-                        String ratingLevel;
+                        int ratingLevel;
                         if (_good) {
-                          ratingLevel = 'good';
+                          ratingLevel = 2;
                         } else if (_mid) {
-                          ratingLevel = 'mid';
+                          ratingLevel = 1;
                         } else {
-                          ratingLevel = 'bad';
+                          ratingLevel = 0;
                         }
 
                         context.loaderOverlay.show();

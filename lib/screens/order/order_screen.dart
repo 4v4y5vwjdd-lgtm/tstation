@@ -9,13 +9,11 @@ import '../../l10n/l10n.dart';
 import '../../models/address.dart';
 import '../../models/order.dart';
 import '../../services/api.dart';
-import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/validation.dart';
 import '../../widgets/category/components/category_form_field.dart';
 import '../../widgets/category/components/category_option.dart';
-import '../user_profile/profile_screen.dart';
 
 import 'models/new_order.dart';
 import 'widgets/address_selection_button.dart';
@@ -79,8 +77,7 @@ class _OrderScreenState extends State<OrderScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: Text(word!.createDeal,
-            style: TextStyle(fontSize: 18.0, color: Colors.white)),
+        title: Text(word!.createDeal, style: TextStyle(fontSize: 18.0, color: Colors.white)),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 18.0),
@@ -208,63 +205,23 @@ class _OrderScreenState extends State<OrderScreen> {
                     }
 
                     Api()
-                        .post(
-                            path: '/api/order',
-                            payload: _getOrder().toJson()
-                              ..removeWhere((k, v) => v == null))
+                        .post(path: '/api/order', payload: _getOrder().toJson()..removeWhere((k, v) => v == null))
                         .then((res) {
                       context.loaderOverlay.hide();
 
-                          if (res.success) {
-                            Navigator.of(context).pushAndRemoveUntil(
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      const UserProfileScreen(),
-                                ),
-                                (route) => false);
-                          } else {
-                            toast.warn(res.message);
-                          }
-                        }).onError((error, stackTrace) {
-                          context.loaderOverlay.hide();
-                        });
+                      if (res.success) {
+                        Navigator.of(context).popUntil((route) => route.isFirst);
                       } else {
-                        var order = _getOrder().toJson()
-                          ..removeWhere((k, v) => v == null);
-                        order['id'] = widget.order!.id;
-                        Api()
-                            .post(
-                          path: '/api/order/update',
-                          payload: order,
-                        )
-                            .then((res) {
-                          context.loaderOverlay.hide();
-
-                          if (res.success) {
-                            Navigator.of(context).pop();
-                          } else {
-                            toast.warn(res.message);
-                          }
-                        }).onError((error, stackTrace) {
-                          context.loaderOverlay.hide();
-                        });
+                        toast.warn(res.message);
                       }
-                    },
-                    heroTag: null,
-                    elevation: 0,
-                    backgroundColor: AppColor.primary.withOpacity(0.7),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(5)),
-                    label: WhiteText(
-                      widget.order != null ? '保存更改' : word.submit,
-                    ),
-                  ),
+                    }).onError((error, stackTrace) {
+                      context.loaderOverlay.hide();
+                    });
+                  },
+                  child: WhiteText(word.submit),
                 ),
-                const SizedBox(
-                  height: 15,
-                ),
-              ],
-            ),
+              )
+            ],
           ),
         ),
       ),
