@@ -329,9 +329,14 @@ class Order {
 
   static Future<void> doerFinishDeal({
     required int id,
+    required int receiveMethod,
   }) async {
-    var res = await Api().get(
-      path: '/api/order/doerFinish/$id',
+    var res = await Api().post(
+      path: '/api/order/doerFinish',
+      payload: {
+        'id': id,
+        'receive_method': receiveMethod,
+      },
     );
     if (res.success) {
       toast.success('已完成');

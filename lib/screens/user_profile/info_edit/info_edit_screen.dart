@@ -9,7 +9,6 @@ import 'package:get_it/get_it.dart';
 import 'package:hl_image_picker/hl_image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../models/user.dart';
@@ -17,9 +16,7 @@ import '../../../services/api.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
-import '../../../utils/permission.dart';
 import '../../../utils/toast.dart' as toast;
-import '../../../widgets/image_source_dialog.dart';
 import '../../../widgets/navigation.dart';
 
 import 'phone_number_change_screen.dart';
@@ -79,30 +76,6 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
       state.didChange(_image);
     });
   }
-
-  // void _selectPhoto(FormFieldState<File> state) {
-  //   showDialog<String>(
-  //     context: context,
-  //     builder: (BuildContext context) {
-  //       return ImageSourceDialog(
-  //         onSelected: (images) {
-  //           if (context.mounted) {
-  //             Navigator.of(context).pop();
-  //           }
-
-  //           images.then((imageFiles) {
-  //             setState(() {
-  //               _image = imageFiles![0];
-  //               _newAvatar = true;
-  //               state.didChange(_image);
-  //             });
-  //           });
-  //         },
-  //         count: 1,
-  //       );
-  //     },
-  //   );
-  // }
 
   User user = _getIt.get<User>();
   @override

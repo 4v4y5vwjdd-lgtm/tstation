@@ -194,61 +194,6 @@ class _OrderScreenState extends State<OrderScreen> {
                   ),
                   padding: EdgeInsets.zero,
                 ),
-                // Column(
-                //   crossAxisAlignment: CrossAxisAlignment.start,
-                //   children: [
-                //     TitledTextFormField(
-                //       title: const Text('Testing相片'),
-                //       field: Container(
-                //         width: 120,
-                //         height: 120,
-                //         decoration: BoxDecoration(
-                //           shape: BoxShape.rectangle,
-                //           border: Border.all(
-                //             color: Colors.grey,
-                //             width: 1.0,
-                //           ),
-                //           borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-                //         ),
-                //         child: IconButton(
-                //           icon: const Icon(Icons.add),
-                //           onPressed: _openPicker,
-                //         ),
-                //       ),
-                //       padding: EdgeInsets.zero,
-                //     ),
-                //     Row(
-                //       children: [
-                //         if (_selectedImagesHL.isNotEmpty)
-                //           Expanded(
-                //             child: SizedBox(
-                //               height: 120,
-                //               child: ListView(
-                //                 scrollDirection: Axis.horizontal,
-                //                 children: [
-                //                   for (var img in _selectedImagesHL)
-                //                     Container(
-                //                       width: 120,
-                //                       height: 120,
-                //                       margin: const EdgeInsets.only(right: 20),
-                //                       decoration: BoxDecoration(
-                //                         shape: BoxShape.rectangle,
-                //                         border: Border.all(
-                //                           color: Colors.grey,
-                //                           width: 1.0,
-                //                         ),
-                //                         borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-                //                       ),
-                //                       child: Image.file(img),
-                //                     ),
-                //                 ],
-                //               ),
-                //             ),
-                //           )
-                //       ],
-                //     )
-                //   ],
-                // ),
                 const SizedBox(
                   height: 5,
                 ),

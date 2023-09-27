@@ -612,6 +612,15 @@ void showDoerFinishDealDialog({
   final GlobalKey<FormState> formKey = GlobalKey();
   final GlobalKey<FormFieldState> toggleFieldKey = GlobalKey();
   bool validate = true;
+  int paymentMethodId() {
+    if (aliPay) {
+      return 0;
+    } else if (wechatPay) {
+      return 1;
+    }
+    return 0;
+  }
+
   Dialogs.materialDialog(
     context: context,
     customViewPosition: CustomViewPosition.BEFORE_ACTION,
@@ -799,29 +808,40 @@ void showDoerFinishDealDialog({
               ),
             ),
           ),
-          SizedBox(
-            width: MediaQuery.of(context).size.width * 0.32,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                elevation: 0,
-                backgroundColor: AppColor.secondary,
-              ),
-              onPressed: () async {
-                await Order.doerFinishDeal(id: id).then((value) {
-                  Navigator.of(context).popUntil(
-                    (route) => route.isFirst,
-                  );
-                });
-              },
-              child: Text(
-                '確定完成',
-                style: TextStyle(
-                  color: AppColor.paragraph,
-                  fontSize: 14,
+          StatefulBuilder(builder: (context, setState) {
+            return SizedBox(
+              width: MediaQuery.of(context).size.width * 0.32,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  elevation: 0,
+                  backgroundColor: AppColor.secondary,
+                ),
+                onPressed: () async {
+                  if (!formKey.currentState!.validate()) {
+                    setState(() {
+                      validate = false;
+                    });
+                    return;
+                  }
+                  await Order.doerFinishDeal(
+                    id: id,
+                    receiveMethod: paymentMethodId(),
+                  ).then((value) {
+                    Navigator.of(context).popUntil(
+                      (route) => route.isFirst,
+                    );
+                  });
+                },
+                child: Text(
+                  '確定完成',
+                  style: TextStyle(
+                    color: AppColor.paragraph,
+                    fontSize: 14,
+                  ),
                 ),
               ),
-            ),
-          ),
+            );
+          }),
         ],
       ),
     ],

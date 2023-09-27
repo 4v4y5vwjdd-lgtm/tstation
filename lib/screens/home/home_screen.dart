@@ -10,7 +10,6 @@ import '../../l10n/l10n.dart';
 import '../../models/order.dart';
 import '../../models/paginated_data.dart';
 import '../../models/user.dart';
-import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
@@ -50,7 +49,6 @@ class _HomeScreenState extends State<HomeScreen> {
   PaginatedData<List<Order>>? _response;
   late double? mylat;
   late double? mylng;
-
   Future<PaginatedData<List<Order>>?> _searchNextPage() async {
     _page++;
     PaginatedData<List<Order>>? response;
@@ -83,32 +81,18 @@ class _HomeScreenState extends State<HomeScreen> {
       return false;
     }
 
-    for (var applicantId in applicantsId) {
-      if (applicantId.containsValue(userId)) {
-        return true;
-      }
-    }
-
-    return false;
+    return applicantsId.any((applicantId) => applicantId.containsValue(userId));
   }
 
   bool isUserTwiceInCancelApplication(List<Map<String, num>>? cancelapplicantsId, int? userId) {
-    int count = 0;
     if (cancelapplicantsId == null) {
       return false;
     }
 
-    for (var cancelapplicantId in cancelapplicantsId) {
-      if (cancelapplicantId.containsKey('id') && cancelapplicantId['id'] == userId) {
-        count++;
-      }
-    }
-
-    if (count >= 2) {
-      return true;
-    }
-
-    return false;
+    int count = cancelapplicantsId
+        .where((cancelapplicantId) => cancelapplicantId.containsKey('id') && cancelapplicantId['id'] == userId)
+        .length;
+    return count >= 2;
   }
 
   @override
@@ -150,7 +134,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final word = L10n.of(context);
     return ScrollConfiguration(
       behavior: DisableScrollGlow(),
       child: SingleChildScrollView(
@@ -200,21 +183,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             children: [
                               IconTextButton(
                                   onPress: () async {
-                                    var res = await Api().get(
-                                      path: '/api/user/orders',
-                                      queries: {
-                                        'status_id': 'null',
-                                        'page': '1',
-                                      },
-                                    );
-                                    if (res.success) {
-                                      print((PaginatedData.fromDealResponse(
-                                        res.data!['deals'],
-                                        [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
-                                      )).data);
-                                    } else {
-                                      toast.alert('無法取得用戶資料');
-                                    }
+                                    print(_user.token);
                                   },
                                   image: Image.asset(
                                     'assets/images/btn/nearmap.png',
@@ -384,193 +353,143 @@ class _HomeScreenState extends State<HomeScreen> {
                 bool isPriceUpdated = priceHistoryLength > 1 &&
                     _orders[index].priceHistory[priceHistoryLength - 2]['price']! < _orders[index].price;
                 bool isOwner = _orders[index].ownerId == _user.id;
-
-                bool isUserInApp = isUserIdInApplicants(_orders[index].applicantsId, _user.id);
-
-                bool isUserTwiceInCancel = isUserTwiceInCancelApplication(_orders[index].cancelApplicantsId, _user.id);
+                bool isUserInApplication = isUserIdInApplicants(
+                  _orders[index].applicantsId,
+                  _user.id,
+                );
+                bool isUserTwiceInCancel = isUserTwiceInCancelApplication(
+                  _orders[index].cancelApplicantsId,
+                  _user.id,
+                );
 
                 return isPriceUpdated
                     ? Ribbon(
                         farLength: 48,
                         nearLength: 0,
-                        title: word!.extra,
+                        title: L10n.of(context)!.extra,
                         titleStyle: TextStyle(
                           fontSize: 12,
                           color: AppColor.paragraph,
                           fontWeight: FontWeight.bold,
                         ),
                         color: AppColor.secondary,
-                        child: DealItem(
-                          order: _orders[index],
-                          isLast: index == _orders.length - 1,
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => ViewOrderScreen(
-                                  order: _orders[index],
-                                  floatingButtonColor: isUserTwiceInCancel ? AppColor.paragraph : AppColor.primary,
-                                  floatingButtonText: !isOwner
-                                      ? isUserInApp
-                                          ? Text(
-                                              word.applied,
-                                              style: const TextStyle(color: Colors.white),
-                                            )
-                                          : isUserTwiceInCancel
-                                              ? const Text(
-                                                  '無法申請',
-                                                  style: TextStyle(color: Colors.white),
-                                                )
-                                              : Text(
-                                                  word.apply,
-                                                  style: const TextStyle(color: Colors.white),
-                                                )
-                                      : null,
-                                  floatingButtonAction: !isOwner
-                                      ? isUserInApp || isUserTwiceInCancel
-                                          ? null
-                                          : () async {
-                                              context.loaderOverlay.show();
-                                              try {
-                                                mylat = await getLat();
-                                                mylng = await getLng();
-                                              } catch (_) {
-                                                if (context.mounted) {
-                                                  context.loaderOverlay.hide();
-                                                }
-                                              }
-                                              if (context.mounted) {
-                                                context.loaderOverlay.hide();
-                                              }
-                                              if (_orders[index].address?.latitude != null) {
-                                                double distance = await calculateDistance(
-                                                  mylat!,
-                                                  mylng!,
-                                                  _orders[index].address!.latitude!,
-                                                  _orders[index].address!.longitude!,
-                                                );
-                                                double remainingDis = double.parse((distance - 0.8).toStringAsFixed(3));
-                                                distance > 0.08
-                                                    ? context.mounted
-                                                        ? showDistanceLimitationDialog(
-                                                            context: context,
-                                                            remainingDis: remainingDis,
-                                                          )
-                                                        : await Order.applyDeal(id: _orders[index].id).then((value) {
-                                                            Navigator.of(context).pushAndRemoveUntil(
-                                                              MaterialPageRoute(
-                                                                builder: (context) => DealAppLayout(index: 0),
-                                                              ),
-                                                              (route) => false,
-                                                            );
-                                                          })
-                                                    : null;
-                                              } else {
-                                                await Order.applyDeal(id: _orders[index].id).then((value) {
-                                                  Navigator.of(context).pushAndRemoveUntil(
-                                                    MaterialPageRoute(
-                                                      builder: (context) => DealAppLayout(index: 0),
-                                                    ),
-                                                    (route) => false,
-                                                  );
-                                                });
-                                              }
-                                            }
-                                      : null,
-                                ),
-                              ),
-                            );
-                          },
+                        child: buildDealItem(
+                          _orders[index],
+                          isOwner,
+                          isUserInApplication,
+                          isUserTwiceInCancel,
                         ),
                       )
-                    : DealItem(
-                        order: _orders[index],
-                        isLast: index == _orders.length - 1,
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => ViewOrderScreen(
-                                order: _orders[index],
-                                floatingButtonColor: !isOwner
-                                    ? isUserTwiceInCancel
-                                        ? AppColor.paragraph
-                                        : null
-                                    : null,
-                                floatingButtonText: !isOwner
-                                    ? isUserInApp
-                                        ? Text(
-                                            word!.applied,
-                                            style: const TextStyle(color: Colors.white),
-                                          )
-                                        : isUserTwiceInCancel
-                                            ? const Text(
-                                                '無法申請',
-                                                style: TextStyle(color: Colors.white),
-                                              )
-                                            : Text(
-                                                word!.apply,
-                                                style: const TextStyle(color: Colors.white),
-                                              )
-                                    : null,
-                                floatingButtonAction: !isOwner
-                                    ? isUserInApp || isUserTwiceInCancel
-                                        ? null
-                                        : () async {
-                                            context.loaderOverlay.show();
-                                            try {
-                                              mylat = await getLat();
-                                              mylng = await getLng();
-                                            } catch (_) {
-                                              if (context.mounted) {
-                                                context.loaderOverlay.hide();
-                                              }
-                                            }
-                                            if (context.mounted) {
-                                              context.loaderOverlay.hide();
-                                            }
-                                            if (_orders[index].address?.latitude != null) {
-                                              double distance = await calculateDistance(
-                                                  mylat!,
-                                                  mylng!,
-                                                  _orders[index].address!.latitude!,
-                                                  _orders[index].address!.longitude!);
-                                              double remainingDis = double.parse((distance - 0.8).toStringAsFixed(3));
-                                              distance > 0.08
-                                                  ? context.mounted
-                                                      ? showDistanceLimitationDialog(
-                                                          context: context,
-                                                          remainingDis: remainingDis,
-                                                        )
-                                                      : await Order.applyDeal(id: _orders[index].id).then((value) {
-                                                          Navigator.of(context).pushAndRemoveUntil(
-                                                            MaterialPageRoute(
-                                                              builder: (context) => DealAppLayout(index: 0),
-                                                            ),
-                                                            (route) => false,
-                                                          );
-                                                        })
-                                                  : null;
-                                            } else {
-                                              await Order.applyDeal(id: _orders[index].id).then((value) {
-                                                Navigator.of(context).pushAndRemoveUntil(
-                                                  MaterialPageRoute(
-                                                    builder: (context) => DealAppLayout(index: 0),
-                                                  ),
-                                                  (route) => false,
-                                                );
-                                              });
-                                            }
-                                          }
-                                    : null,
-                              ),
-                            ),
-                          );
-                        },
+                    : buildDealItem(
+                        _orders[index],
+                        isOwner,
+                        isUserInApplication,
+                        isUserTwiceInCancel,
                       );
               },
             )
           ],
         ),
       ),
+    );
+  }
+
+  Widget buildDealItem(
+    Order order,
+    bool isOwner,
+    bool isUserInApplication,
+    bool isUserTwiceInCancel,
+  ) {
+    return DealItem(
+      order: order,
+      isLast: order == _orders.last,
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => ViewOrderScreen(
+              order: order,
+              floatingButtonColor: !isOwner
+                  ? isUserInApplication || isUserTwiceInCancel
+                      ? AppColor.paragraph.withOpacity(0.5)
+                      : AppColor.primary
+                  : null,
+              floatingButtonText: !isOwner
+                  ? isUserInApplication
+                      ? Text(
+                          L10n.of(context)!.applied,
+                          style: const TextStyle(
+                            color: Colors.white,
+                          ),
+                        )
+                      : isUserTwiceInCancel
+                          ? const Text(
+                              '無法申請',
+                              style: TextStyle(
+                                color: Colors.white,
+                              ),
+                            )
+                          : Text(
+                              L10n.of(context)!.apply,
+                              style: const TextStyle(
+                                color: Colors.white,
+                              ),
+                            )
+                  : null,
+              floatingButtonAction: !isOwner
+                  ? isUserInApplication || isUserTwiceInCancel
+                      ? null
+                      : () async {
+                          context.loaderOverlay.show();
+                          try {
+                            mylat = await getLat();
+                            mylng = await getLng();
+                          } catch (_) {
+                            if (context.mounted) {
+                              context.loaderOverlay.hide();
+                            }
+                          }
+                          if (context.mounted) {
+                            context.loaderOverlay.hide();
+                          }
+                          if (order.address?.latitude != null) {
+                            double distance = await calculateDistance(
+                              mylat!,
+                              mylng!,
+                              order.address!.latitude!,
+                              order.address!.longitude!,
+                            );
+                            double remainingDis = double.parse((distance - 0.8).toStringAsFixed(3));
+                            if (distance > 0.08) {
+                              context.mounted
+                                  ? showDistanceLimitationDialog(
+                                      context: context,
+                                      remainingDis: remainingDis,
+                                    )
+                                  : await Order.applyDeal(id: order.id).then((value) {
+                                      Navigator.of(context).pushAndRemoveUntil(
+                                        MaterialPageRoute(
+                                          builder: (context) => DealAppLayout(index: 0),
+                                        ),
+                                        (route) => false,
+                                      );
+                                    });
+                            }
+                          } else {
+                            await Order.applyDeal(id: order.id).then((value) {
+                              Navigator.of(context).pushAndRemoveUntil(
+                                MaterialPageRoute(
+                                  builder: (context) => DealAppLayout(index: 0),
+                                ),
+                                (route) => false,
+                              );
+                            });
+                          }
+                        }
+                  : null,
+            ),
+          ),
+        );
+      },
     );
   }
 }

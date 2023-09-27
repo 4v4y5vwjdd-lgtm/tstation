@@ -18,10 +18,12 @@ import '../widgets/rating_bar.dart';
 class ReviewScreen extends StatefulWidget {
   final Order order;
   final Partner partner;
+  final bool isOwner;
   const ReviewScreen({
     super.key,
     required this.order,
     required this.partner,
+    required this.isOwner,
   });
 
   @override
@@ -497,14 +499,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                         if (!validate || _textExeption || !_formKey.currentState!.validate()) {
                           return;
                         }
-                        int ratingLevel;
-                        if (_good) {
-                          ratingLevel = 2;
-                        } else if (_mid) {
-                          ratingLevel = 1;
-                        } else {
-                          ratingLevel = 0;
-                        }
+                        int ratingLevel = _good ? 2 : (_mid ? 1 : 0);
 
                         context.loaderOverlay.show();
                         var res = await Api().post(

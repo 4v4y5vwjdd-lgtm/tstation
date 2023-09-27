@@ -19,7 +19,6 @@ import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 
-import 'paying_deal_screen.dart';
 import 'review_screen.dart';
 import 'waiting_deal_screen.dart';
 
@@ -334,6 +333,16 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                                                   '確定要取消申請任務?',
                                                                   style: TextStyle(color: AppColor.paragraph),
                                                                 ),
+                                                                SizedBox(
+                                                                  height: 5,
+                                                                ),
+                                                                Text(
+                                                                  '同一任務最多只能申請兩次',
+                                                                  style: TextStyle(
+                                                                    color: AppColor.paragraph.withOpacity(0.7),
+                                                                    fontSize: 12,
+                                                                  ),
+                                                                ),
                                                               ],
                                                             )),
                                                         actions: [
@@ -504,9 +513,11 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                                     Navigator.of(context).push(
                                                       MaterialPageRoute(
                                                         builder: (context) {
-                                                          return PayingDealScreen(
+                                                          return WaitingDealScreen(
                                                             order: order,
                                                             partner: snapshot.data![0],
+                                                            isOwner: false,
+                                                            enableReminder: true,
                                                           );
                                                         },
                                                       ),
@@ -572,6 +583,7 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                                           return ReviewScreen(
                                                             order: order,
                                                             partner: snapshot.data![0],
+                                                            isOwner: false,
                                                           );
                                                         },
                                                       ),

@@ -26,11 +26,13 @@ class WaitingDealScreen extends StatefulWidget {
   final Order order;
   final Partner partner;
   final bool isOwner;
+  final bool enableReminder;
   const WaitingDealScreen({
     super.key,
     required this.order,
     required this.partner,
     required this.isOwner,
+    this.enableReminder = false,
   });
 
   @override
@@ -97,209 +99,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
         centerTitle: true,
       ),
       resizeToAvoidBottomInset: false,
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: Align(
-        alignment: Alignment.bottomCenter,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            SizedBox(
-              width: 150,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
-                child: FloatingActionButton.extended(
-                  // Disable scaling animation
-                  heroTag: null,
-                  elevation: 0,
-                  backgroundColor: AppColor.error.withOpacity(0.9),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                  label: const Text(
-                    '取消合作',
-                    style: TextStyle(color: Colors.white),
-                  ),
-                  onPressed: () {
-                    Dialogs.materialDialog(
-                      context: context,
-                      customViewPosition: CustomViewPosition.BEFORE_ACTION,
-                      customView: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                          child: Column(
-                            children: [
-                              const Text(
-                                '提出取消合作',
-                                style: TextStyle(
-                                  color: AppColor.primary,
-                                  fontSize: 17,
-                                ),
-                              ),
-                              // 调整标题和线之间的间距
-                              const Divider(
-                                color: AppColor.secondary,
-                                thickness: 2,
-                              ),
-                              const SizedBox(
-                                height: 20,
-                              ),
-                              Text(
-                                '確定要取消合作?\n\n取消合作將會記錄在你的個人評級檔案',
-                                style: TextStyle(color: AppColor.paragraph),
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
-                          )),
-                      actions: [
-                        OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
-                            backgroundColor: Colors.transparent,
-                            foregroundColor: AppColor.paragraph,
-                          ),
-                          onPressed: () {
-                            Navigator.of(context).pop();
-                          },
-                          child: Text(
-                            '否',
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            elevation: 0,
-                            minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
-                            backgroundColor: AppColor.secondary,
-                          ),
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => CancelDealScreen(order: widget.order),
-                              ),
-                            );
-                          },
-                          child: Text(
-                            '是',
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-            ),
-            SizedBox(
-              width: 150,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
-                child: FloatingActionButton.extended(
-                  // Disable scaling animation
-                  heroTag: null,
-                  elevation: 0,
-                  backgroundColor: AppColor.primary.withOpacity(0.7),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                  label: Text(
-                    widget.isOwner ? '確定完成' : '任務完成',
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                  onPressed: widget.isOwner
-                      ? () {
-                          String? errorMsg;
-                          final GlobalKey formKey = GlobalKey<FormState>();
-                          passwordDialog(
-                            context: context,
-                            title: '任務完成',
-                            titleStyle: const TextStyle(
-                              color: AppColor.primary,
-                              fontSize: 17,
-                            ),
-                            controller: controller,
-                            formKey: formKey as GlobalKey<FormState>,
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return '密碼不得爲空';
-                              }
-                              if (errorMsg != null) {
-                                return errorMsg;
-                              }
-                              return null;
-                            },
-                            mainButton: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                elevation: 0,
-                                minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
-                                backgroundColor: AppColor.secondary,
-                              ),
-                              onPressed: () async {
-                                errorMsg = null;
-                                closeKeyboard();
-                                if (!((formKey.currentState as FormState).validate())) {
-                                  return;
-                                }
-                                await Order.finishDeal(
-                                  id: widget.order.id,
-                                  password: controller.text,
-                                ).then((value) {
-                                  Navigator.of(context).pop();
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => ReviewScreen(
-                                        order: widget.order,
-                                        partner: widget.partner,
-                                      ),
-                                    ),
-                                  );
-                                }).catchError((error) {
-                                  setState(() {
-                                    errorMsg = error.toString().replaceFirst('Exception: ', '');
-                                  });
-                                  (formKey.currentState as FormState).validate();
-                                });
-                              },
-                              child: Text(
-                                '確定完成',
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                            secondaryButton: OutlinedButton(
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
-                                backgroundColor: Colors.transparent,
-                                foregroundColor: AppColor.paragraph,
-                              ),
-                              onPressed: () {
-                                Navigator.of(context).pop();
-                              },
-                              child: Text(
-                                '關閉',
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                          );
-                        }
-                      : () {
-                          showDoerFinishDealDialog(
-                            context: context,
-                            id: widget.order.id,
-                          );
-                        },
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
       body: WillPopScope(
         onWillPop: () async {
           Navigator.of(context).pushReplacement(
@@ -613,6 +412,273 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                       ],
                     ),
                   ),
+                  !widget.enableReminder
+                      ? Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            SizedBox(
+                              width: 150,
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(0, 20, 0, 20),
+                                child: FloatingActionButton.extended(
+                                  // Disable scaling animation
+                                  heroTag: null,
+                                  elevation: 0,
+                                  backgroundColor: AppColor.error.withOpacity(0.9),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                                  label: const Text(
+                                    '取消合作',
+                                    style: TextStyle(color: Colors.white),
+                                  ),
+                                  onPressed: () {
+                                    Dialogs.materialDialog(
+                                      context: context,
+                                      customViewPosition: CustomViewPosition.BEFORE_ACTION,
+                                      customView: Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                                          child: Column(
+                                            children: [
+                                              const Text(
+                                                '提出取消合作',
+                                                style: TextStyle(
+                                                  color: AppColor.primary,
+                                                  fontSize: 17,
+                                                ),
+                                              ),
+                                              // 调整标题和线之间的间距
+                                              const Divider(
+                                                color: AppColor.secondary,
+                                                thickness: 2,
+                                              ),
+                                              const SizedBox(
+                                                height: 20,
+                                              ),
+                                              Text(
+                                                '確定要取消合作?\n\n取消合作將會記錄在你的個人評級檔案',
+                                                style: TextStyle(color: AppColor.paragraph),
+                                                textAlign: TextAlign.center,
+                                              ),
+                                            ],
+                                          )),
+                                      actions: [
+                                        OutlinedButton(
+                                          style: OutlinedButton.styleFrom(
+                                            minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
+                                            backgroundColor: Colors.transparent,
+                                            foregroundColor: AppColor.paragraph,
+                                          ),
+                                          onPressed: () {
+                                            Navigator.of(context).pop();
+                                          },
+                                          child: Text(
+                                            '否',
+                                            style: TextStyle(
+                                              color: AppColor.paragraph,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ),
+                                        ElevatedButton(
+                                          style: ElevatedButton.styleFrom(
+                                            elevation: 0,
+                                            minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
+                                            backgroundColor: AppColor.secondary,
+                                          ),
+                                          onPressed: () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (context) => CancelDealScreen(order: widget.order),
+                                              ),
+                                            );
+                                          },
+                                          child: Text(
+                                            '是',
+                                            style: TextStyle(
+                                              color: AppColor.paragraph,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              width: 150,
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(0, 20, 0, 20),
+                                child: FloatingActionButton.extended(
+                                  // Disable scaling animation
+                                  heroTag: null,
+                                  elevation: 0,
+                                  backgroundColor: AppColor.primary.withOpacity(0.7),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                                  label: Text(
+                                    widget.isOwner ? '確定完成' : '任務完成',
+                                    style: const TextStyle(color: Colors.white),
+                                  ),
+                                  onPressed: widget.isOwner
+                                      ? () {
+                                          String? errorMsg;
+                                          final GlobalKey formKey = GlobalKey<FormState>();
+                                          passwordDialog(
+                                            context: context,
+                                            title: '任務完成',
+                                            titleStyle: const TextStyle(
+                                              color: AppColor.primary,
+                                              fontSize: 17,
+                                            ),
+                                            controller: controller,
+                                            formKey: formKey as GlobalKey<FormState>,
+                                            validator: (value) {
+                                              if (value == null || value.isEmpty) {
+                                                return '密碼不得爲空';
+                                              }
+                                              if (errorMsg != null) {
+                                                return errorMsg;
+                                              }
+                                              return null;
+                                            },
+                                            mainButton: ElevatedButton(
+                                              style: ElevatedButton.styleFrom(
+                                                elevation: 0,
+                                                minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
+                                                backgroundColor: AppColor.secondary,
+                                              ),
+                                              onPressed: () async {
+                                                errorMsg = null;
+                                                closeKeyboard();
+                                                if (!((formKey.currentState as FormState).validate())) {
+                                                  return;
+                                                }
+                                                await Order.finishDeal(
+                                                  id: widget.order.id,
+                                                  password: controller.text,
+                                                ).then((value) {
+                                                  Navigator.of(context).pop();
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                      builder: (context) => ReviewScreen(
+                                                        order: widget.order,
+                                                        partner: widget.partner,
+                                                        isOwner: widget.isOwner,
+                                                      ),
+                                                    ),
+                                                  );
+                                                }).catchError((error) {
+                                                  setState(() {
+                                                    errorMsg = error.toString().replaceFirst('Exception: ', '');
+                                                  });
+                                                  (formKey.currentState as FormState).validate();
+                                                });
+                                              },
+                                              child: Text(
+                                                '確定完成',
+                                                style: TextStyle(
+                                                  color: AppColor.paragraph,
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                            ),
+                                            secondaryButton: OutlinedButton(
+                                              style: OutlinedButton.styleFrom(
+                                                minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
+                                                backgroundColor: Colors.transparent,
+                                                foregroundColor: AppColor.paragraph,
+                                              ),
+                                              onPressed: () {
+                                                Navigator.of(context).pop();
+                                              },
+                                              child: Text(
+                                                '關閉',
+                                                style: TextStyle(
+                                                  color: AppColor.paragraph,
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        }
+                                      : () {
+                                          showDoerFinishDealDialog(
+                                            context: context,
+                                            id: widget.order.id,
+                                          );
+                                        },
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      : SizedBox(
+                          width: 150,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(0, 20, 0, 20),
+                            child: FloatingActionButton.extended(
+                              // Disable scaling animation
+                              heroTag: null,
+                              elevation: 0,
+                              backgroundColor: AppColor.primary.withOpacity(0.9),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                              label: const Text(
+                                '提醒確認',
+                                style: TextStyle(color: Colors.white),
+                              ),
+                              onPressed: () {
+                                Dialogs.materialDialog(
+                                  context: context,
+                                  customViewPosition: CustomViewPosition.BEFORE_ACTION,
+                                  customView: Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                                      child: Column(
+                                        children: [
+                                          const Text(
+                                            '已提醒',
+                                            style: TextStyle(
+                                              color: AppColor.primary,
+                                              fontSize: 20,
+                                            ),
+                                          ),
+                                          // 调整标题和线之间的间距
+                                          const Divider(
+                                            color: AppColor.secondary,
+                                            thickness: 2,
+                                          ),
+                                          const SizedBox(
+                                            height: 20,
+                                          ),
+                                          Text(
+                                            '已聯絡發DEAL者確認完成任務!',
+                                            style: TextStyle(color: AppColor.paragraph),
+                                          ),
+                                        ],
+                                      )),
+                                  actions: [
+                                    OutlinedButton(
+                                      style: OutlinedButton.styleFrom(
+                                        minimumSize: Size(MediaQuery.of(context).size.width * 0.1, 30),
+                                        backgroundColor: AppColor.primary,
+                                      ),
+                                      onPressed: () {
+                                        Navigator.of(context).pop();
+                                      },
+                                      child: const Text(
+                                        '關閉',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+                          ),
+                        ),
                 ],
               ),
             ),

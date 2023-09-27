@@ -674,6 +674,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                               return ReviewScreen(
                                                                 order: order,
                                                                 partner: snapshot.data![0][0],
+                                                                isOwner: true,
                                                               );
                                                             },
                                                           ),
