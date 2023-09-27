@@ -174,9 +174,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
                               IconTextButton(
-                                  onPress: () async {
-                                    print(_user.token);
-                                  },
+                                  onPress: () async {},
                                   image: Image.asset(
                                     'assets/images/btn/nearmap.png',
                                   ),

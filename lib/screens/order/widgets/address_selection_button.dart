@@ -1,8 +1,4 @@
 import 'package:flutter/material.dart';
-
-import 'package:get_it/get_it.dart';
-import 'package:logger/logger.dart';
-
 import '../../../../services/google_map_api.dart';
 import '../../../../widgets/preset_address/preset_province_dropdown.dart';
 import '../../../l10n/l10n.dart';
@@ -15,8 +11,6 @@ import '../map_address_select_screen.dart';
 import '../models/new_order.dart';
 
 import 'titled_form_field.dart';
-
-final _msgLog = GetIt.instance.get<Logger>(instanceName: 'msgLogger');
 
 class AddressSelectionButton extends StatefulWidget {
   const AddressSelectionButton({

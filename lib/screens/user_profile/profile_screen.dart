@@ -218,7 +218,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     width: MediaQuery.of(context).size.width * 0.28,
                     child: ElevatedButton.icon(
                       onPressed: () {
-                        print(_user.token);
                         Navigator.of(context)
                             .push(
                           MaterialPageRoute(

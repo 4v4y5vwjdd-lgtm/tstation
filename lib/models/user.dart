@@ -103,7 +103,6 @@ class User {
     OrderStatus? acceptStatus,
     required int page,
   }) async {
-    print(page);
     var res = await Api().get(
       path: '/api/user/orders/accept',
       queries: acceptStatus == null
