@@ -347,12 +347,17 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 color: AppColor.primary,
                               ),
                             ),
-                            Text(
-                              '#申請錯',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.paragraph,
-                              ),
+                            Row(
+                              children: [
+                                for (var reason in cancelDetails?['reasons'])
+                                  Text(
+                                    '#${reason['name']['zh-Hant']}',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: AppColor.paragraph,
+                                    ),
+                                  ),
+                              ],
                             ),
                             const SizedBox(
                               height: 10,

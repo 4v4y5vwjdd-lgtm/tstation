@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:ribbon_widget/ribbon_widget.dart';
 
+import '../../../models/translation.dart';
 import '../../../utils/toast.dart' as toast;
 import '../../l10n/l10n.dart';
 import '../../models/order.dart';
@@ -52,24 +54,22 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<PaginatedData<List<Order>>?> _searchNextPage() async {
     _page++;
     PaginatedData<List<Order>>? response;
+
     try {
       response = await Order.search(query: {
         'limit': '10',
         'page': _page.toString(),
         'sort_time': 'DESC',
       });
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
     } catch (e) {
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
       toast.warn('沒有結果');
     }
     return response;
   }
 
+  Future<double> calculateDistance(double lat1, double lon1, double lat2, double lon2) async {
+    double distanceInMeters = Geolocator.distanceBetween(lat1, lon1, lat2, lon2);
+    double distanceInKm = double.parse((distanceInMeters / 1000).toStringAsFixed(3));
   Future<double> calculateDistance(double lat1, double lon1, double lat2, double lon2) async {
     double distanceInMeters = Geolocator.distanceBetween(lat1, lon1, lat2, lon2);
     double distanceInKm = double.parse((distanceInMeters / 1000).toStringAsFixed(3));
@@ -103,9 +103,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
             if (_response != null) _orders = response!.data;
           }));
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
       if (context.mounted) {
         context.loaderOverlay.hide();
       }

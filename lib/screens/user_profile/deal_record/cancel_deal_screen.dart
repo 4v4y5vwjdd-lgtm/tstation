@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
@@ -25,15 +27,16 @@ class CancelDealScreen extends StatefulWidget {
 }
 
 class _CancelDealScreenState extends State<CancelDealScreen> {
-  final TextEditingController _controller = TextEditingController();
+  TextEditingController _controller = TextEditingController();
   bool _textException = false;
   bool validateReason = true;
-  int? paymentId;
+  String _inputText = '';
   final User _user = _getIt.get<User>();
 
   List<String> reasonText = [];
   List<int> reasonId = [];
   late List<bool> selectedReason = List.generate(reasonText.length, (index) => false);
+  List<int> selectedReasonIds = [];
 
   @override
   void initState() {
@@ -44,6 +47,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
       }
       paymentId = (await Order.getDealPaymentDetails(id: widget.order.id))['id'];
       setState(() {});
+      _controller = TextEditingController();
     });
 
     super.initState();
@@ -196,7 +200,6 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: DealRecord(
                           order: widget.order,
-                          enableDate: false,
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
@@ -286,6 +289,11 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                     child: TextButton(
                                       onPressed: () {
                                         setState(() {
+                                          if (selectedReason[index]) {
+                                            selectedReasonIds.remove(reasonId[index]);
+                                          } else {
+                                            selectedReasonIds.add(reasonId[index]);
+                                          }
                                           selectedReason[index] = !selectedReason[index];
                                         });
                                       },
@@ -419,12 +427,14 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                         closeKeyboard();
                         setState(() {
                           validateReason = selectedReason.contains(true);
+                          _inputText = _controller.text;
                         });
                         if (!validateReason || _textException) {
                           return;
                         }
                         context.loaderOverlay.show();
-                        await Order.cancelDeal(id: widget.order.id, response: 'hi');
+                        await Order.cancelDeal(
+                            id: widget.order.id, response: _inputText, reasonId: jsonEncode(selectedReasonIds));
                         if (context.mounted) {
                           context.loaderOverlay.hide();
                           Navigator.of(context).pushReplacement(

@@ -71,7 +71,6 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
             ),
           );
         }
-        widget.onChanged?.call(_selectedImages);
       }
       setState(() {
         isLoading = false;

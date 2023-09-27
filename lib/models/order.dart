@@ -33,6 +33,7 @@ class Order {
     this.acceptStatusId,
     this.acceptStatusName,
     this.thumbUrl,
+    required this.reminded,
     required this.imageNames,
     required this.imageUrls,
     required this.createTime,
@@ -57,6 +58,7 @@ class Order {
   final int? acceptStatusId;
   final String? acceptStatusName;
   final Uri? thumbUrl;
+  final int? reminded;
   final List<String>? imageNames;
   final List<Uri?> imageUrls;
   final DateTime createTime;
@@ -69,6 +71,7 @@ class Order {
       ownerUsername: json['user']['username'],
       title: json['title'],
       price: json['price'],
+      priceHistory: (json['price_history'] as List).map((e) => Map<String, num>.from(e)).toList(),
       priceHistory: (json['price_history'] as List).map((e) => Map<String, num>.from(e)).toList(),
       finalPrice: json['price_final'],
       categories: [
@@ -294,13 +297,7 @@ class Order {
     required int id,
     required String password,
   }) async {
-    var res = await Api().post(
-      path: '/api/order/finish',
-      payload: {
-        'id': id,
-        'password': password,
-      },
-    );
+    var res = await Api().post(path: '/api/order/finish', payload: {'id': id, 'password': password});
     if (res.success) {
       toast.success('任務已完成');
     } else {
@@ -315,10 +312,12 @@ class Order {
   static Future<void> cancelDeal({
     required int id,
     required String response,
+    required String reasonId,
   }) async {
     var res = await Api().post(path: '/api/order/cancel', payload: {
       'id': id,
       'response': response,
+      'reason_id': reasonId,
     });
     if (res.success) {
       toast.success('已取消合作');
@@ -405,6 +404,19 @@ class Order {
       toast.alert('無法取得記錄');
     }
     return null;
+  }
+
+  static Future<void> finishDealreminder({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/reminder/$id',
+    );
+    if (res.success) {
+      toast.success('已提醒');
+    } else {
+      toast.alert('無法更新記錄');
+    }
   }
 
   @override

@@ -499,12 +499,12 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                     ],
                   ),
                   const SizedBox(
-                    height: 15,
+                    height: 10,
                   ),
                   // Save changes
                   SizedBox(
                     width: MediaQuery.of(context).size.width,
-                    child: FloatingActionButton.extended(
+                    child: ElevatedButton(
                       onPressed: () async {
                         closeKeyboard();
                         if (!(_formKey.currentState as FormState).validate() || _desExeption) {
@@ -552,13 +552,9 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           }
                         }
                       },
-                      heroTag: null,
-                      elevation: 0,
-                      backgroundColor: AppColor.primary.withOpacity(0.7),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                      label: Text(
+                      child: Text(
                         word.save,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Colors.white,
                         ),
                       ),
@@ -572,7 +568,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                     children: [
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.45,
-                        child: FloatingActionButton.extended(
+                        child: ElevatedButton(
                           onPressed: () {
                             Navigator.push(
                               context,
@@ -583,11 +579,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                               ),
                             );
                           },
-                          heroTag: null,
-                          elevation: 0,
-                          backgroundColor: AppColor.primary.withOpacity(0.7),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                          label: Text(
+                          child: Text(
                             word.changePhoneNo,
                             style: const TextStyle(
                               color: Colors.white,
@@ -597,7 +589,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                       ),
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.45,
-                        child: FloatingActionButton.extended(
+                        child: ElevatedButton(
                           onPressed: () {
                             Navigator.push(
                               context,
@@ -608,11 +600,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                               ),
                             );
                           },
-                          heroTag: null,
-                          elevation: 0,
-                          backgroundColor: AppColor.primary.withOpacity(0.7),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                          label: Text(
+                          child: Text(
                             word.changePw,
                             style: const TextStyle(
                               color: Colors.white,
