@@ -11,6 +11,7 @@ import '../../l10n/l10n.dart';
 import '../../models/order.dart';
 import '../../styles/color.dart';
 import '../../styles/text.dart';
+import '../../utils/dialog.dart';
 import '../../utils/fileio.dart';
 import '../../widgets/icon_text_button.dart';
 import '../order/order_screen.dart';
@@ -89,9 +90,17 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 children: [
                   SizedBox(
                     width: MediaQuery.of(context).size.width * 0.28,
-                    child: CircleAvatar(
-                      radius: 50.0,
-                      backgroundImage: NetworkImage(_user.avatar),
+                    child: GestureDetector(
+                      onTap: () {
+                        showImagesCarousel(
+                          context: context,
+                          imageUrls: [Uri.parse(_user.avatar)],
+                        );
+                      },
+                      child: CircleAvatar(
+                        radius: 50.0,
+                        backgroundImage: NetworkImage(_user.avatar),
+                      ),
                     ),
                   ),
                   Container(
@@ -229,12 +238,16 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           _controller.dismissInfoPopup();
                         });
                       },
-                      icon: const Icon(Icons.abc, color: Colors.white),
+                      icon: const Icon(
+                        Icons.edit_document,
+                        color: Colors.white,
+                        size: 23,
+                      ),
                       label: Text(
                         word.create,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 14,
+                          fontSize: 12,
                         ),
                       ),
                     ),
@@ -249,7 +262,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           ),
                         );
                       },
-                      icon: const Icon(Icons.attach_money, color: Colors.white),
+                      icon: const Icon(
+                        Icons.attach_money,
+                        color: Colors.white,
+                        size: 23,
+                      ),
                       label: Text(
                         word.payment,
                         style: const TextStyle(
@@ -283,12 +300,16 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           });
                         }
                       },
-                      icon: const Icon(Icons.settings, color: Colors.white),
+                      icon: const Icon(
+                        Icons.settings,
+                        color: Colors.white,
+                        size: 23,
+                      ),
                       label: Text(
                         word.setting,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 14,
+                          fontSize: 12,
                         ),
                       ),
                     ),

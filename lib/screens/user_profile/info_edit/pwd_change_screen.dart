@@ -149,11 +149,15 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                   ),
                 ),
                 const SizedBox(
-                  height: 20,
+                  height: 40,
                 ),
                 SizedBox(
                   width: MediaQuery.of(context).size.width,
-                  child: ElevatedButton(
+                  child: FloatingActionButton.extended(
+                    heroTag: null,
+                    elevation: 0,
+                    backgroundColor: AppColor.primary.withOpacity(0.7),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                     onPressed: () async {
                       closeKeyboard();
                       if (!(_formKey.currentState as FormState).validate()) {
@@ -184,7 +188,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                         }
                       }
                     },
-                    child: const Text(
+                    label: const Text(
                       '保存更改',
                       style: TextStyle(
                         color: Colors.white,

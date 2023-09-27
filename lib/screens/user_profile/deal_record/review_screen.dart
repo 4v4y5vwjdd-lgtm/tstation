@@ -179,7 +179,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   ),
                                 ),
                                 Text(
-                                  widget.isOwner ? '付款時間: ${paymentTime ?? ''}' : '收款時間: $finishTime',
+                                  widget.isOwner
+                                      ? '付款時間: ${paymentTime ?? ''}'
+                                      : '收款時間: ${getCurrentTimezone(widget.order.updateTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,

@@ -676,7 +676,7 @@ void showDoerFinishDealDialog({
                 initialValue: false,
                 validator: (value) {
                   if (value == false) {
-                    return '請選擇付款方式';
+                    return '請選擇收款方式';
                   }
                   return null;
                 },
