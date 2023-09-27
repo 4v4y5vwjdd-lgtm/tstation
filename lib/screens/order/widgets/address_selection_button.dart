@@ -5,7 +5,6 @@ import 'package:logger/logger.dart';
 
 import '../../../../services/google_map_api.dart';
 import '../../../../widgets/preset_address/preset_province_dropdown.dart';
-import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/address.dart';
 import '../../../models/optional.dart';
@@ -73,7 +72,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                   onPressed: () {
                     setState(() {
                       _selectedAddress = null;
-                      _locationController.text = word!.anyLocation;
+                      _locationController.text = word.anyLocation;
                       widget.onChanged?.call(_getOrder());
 
                       _showCityDropDown = false;

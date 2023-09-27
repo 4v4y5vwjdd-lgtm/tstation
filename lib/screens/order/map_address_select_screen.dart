@@ -5,7 +5,6 @@ import 'package:logger/logger.dart';
 
 import '../../../widgets/place_search_box.dart';
 import '../../models/address.dart';
-import '../../models/optional.dart';
 import '../../styles/color.dart';
 import '../../styles/text.dart';
 

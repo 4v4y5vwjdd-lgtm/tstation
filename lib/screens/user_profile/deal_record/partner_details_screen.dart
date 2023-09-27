@@ -6,7 +6,6 @@ import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
-import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../styles/color.dart';
 import '../../../styles/text.dart';

@@ -554,7 +554,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                       },
                       child: Text(
                         word.save,
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: Colors.white,
                         ),
                       ),

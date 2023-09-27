@@ -72,7 +72,6 @@ class Order {
       title: json['title'],
       price: json['price'],
       priceHistory: (json['price_history'] as List).map((e) => Map<String, num>.from(e)).toList(),
-      priceHistory: (json['price_history'] as List).map((e) => Map<String, num>.from(e)).toList(),
       finalPrice: json['price_final'],
       categories: [
         ...[
@@ -109,6 +108,7 @@ class Order {
       imageUrls: json['images'] == null ? [] : (json['images'] as List).map((img) => Uri.tryParse(img['url'])).toList(),
       createTime: DateTime.parse(json['created_at']),
       updateTime: DateTime.parse(json['updated_at']),
+      reminded: json['reminded'],
     );
   }
 

@@ -9,7 +9,9 @@ import '../../l10n/l10n.dart';
 import '../../models/address.dart';
 import '../../models/order.dart';
 import '../../services/api.dart';
+import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
+import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../utils/validation.dart';
 import '../../widgets/category/components/category_form_field.dart';
@@ -78,7 +80,7 @@ class _OrderScreenState extends State<OrderScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: Text(word!.createDeal, style: TextStyle(fontSize: 18.0, color: Colors.white)),
+        title: Text(word!.createDeal, style: const TextStyle(fontSize: 18.0, color: Colors.white)),
       ),
       body: ScrollConfiguration(
         behavior: DisableScrollGlow(),
@@ -192,7 +194,6 @@ class _OrderScreenState extends State<OrderScreen> {
                   height: 5,
                 ),
                 AddressSelectionButton(
-                  context: context,
                   order: _getOrder(),
                   onChanged: (order) {
                     _selectedAddress = order.address;

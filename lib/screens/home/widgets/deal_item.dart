@@ -33,11 +33,12 @@ class _DealItemState extends State<DealItem> {
         if (widget.order.address == null) {
           presetAddress = L10n.of(context)!.anyLocation;
         } else {
-          presetAddress =
-              (await widget.order.address!.getApproximateAddress()).name.zhHk!;
+          presetAddress = (await widget.order.address!.getApproximateAddress()).name.zhHk!;
         }
       } catch (e) {
-        presetAddress = L10n.of(context)!.failDisplay;
+        if (context.mounted) {
+          presetAddress = L10n.of(context)!.failDisplay;
+        }
       }
 
       setState(() {});
@@ -48,8 +49,6 @@ class _DealItemState extends State<DealItem> {
 
   @override
   Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).languageCode;
-    final word = L10n.of(context);
     return GestureDetector(
       onTap: widget.onTap,
       child: Container(
@@ -68,8 +67,7 @@ class _DealItemState extends State<DealItem> {
                         child: Row(
                           children: [
                             Text(
-                              GetTimeAgo.parse(widget.order.createTime,
-                                  pattern: 'yyyy-MM-dd'),
+                              GetTimeAgo.parse(widget.order.createTime, pattern: 'yyyy-MM-dd'),
                               style: const TextStyle(
                                 fontSize: 15,
                               ),
@@ -152,13 +150,11 @@ class _DealItemState extends State<DealItem> {
                                 width: MediaQuery.of(context).size.width * 0.62,
                                 child: Wrap(
                                   runSpacing: 8,
-                                  children: List.generate(
-                                      widget.order.categories.length, (index) {
+                                  children: List.generate(widget.order.categories.length, (index) {
                                     return Container(
                                         decoration: BoxDecoration(
                                           color: AppColor.secondary,
-                                          borderRadius:
-                                              BorderRadius.circular(5),
+                                          borderRadius: BorderRadius.circular(5),
                                         ),
                                         padding: const EdgeInsets.symmetric(
                                           vertical: 4,
@@ -166,8 +162,7 @@ class _DealItemState extends State<DealItem> {
                                         ),
                                         margin: const EdgeInsets.only(right: 8),
                                         child: Text(
-                                          widget.order.categories[index].name
-                                              .get(SupportedLocale.zhHk),
+                                          widget.order.categories[index].name.get(SupportedLocale.zhHk),
                                           style: TextStyle(
                                             fontSize: 12,
                                             color: AppColor.paragraph,
@@ -232,8 +227,7 @@ class _DealItemState extends State<DealItem> {
                             SizedBox(
                               width: MediaQuery.of(context).size.width * 0.6,
                               child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   // Location
                                   Column(
@@ -241,12 +235,9 @@ class _DealItemState extends State<DealItem> {
                                       Row(
                                         children: [
                                           // No circle dot icon in flutter default library
-                                          if (widget.order.address?.radius !=
-                                                  0 &&
-                                              widget.order.address != null) ...[
+                                          if (widget.order.address?.radius != 0 && widget.order.address != null) ...[
                                             ColorFiltered(
-                                              colorFilter:
-                                                  const ColorFilter.mode(
+                                              colorFilter: const ColorFilter.mode(
                                                 AppColor.secondary,
                                                 BlendMode.srcIn,
                                               ),
@@ -267,13 +258,9 @@ class _DealItemState extends State<DealItem> {
                                             width: 2,
                                           ),
                                           Padding(
-                                            padding: const EdgeInsets.only(
-                                                bottom: 2),
+                                            padding: const EdgeInsets.only(bottom: 2),
                                             child: SizedBox(
-                                              width: MediaQuery.of(context)
-                                                      .size
-                                                      .width *
-                                                  0.25,
+                                              width: MediaQuery.of(context).size.width * 0.25,
                                               child: Text(
                                                 presetAddress,
                                                 style: const TextStyle(
@@ -292,8 +279,7 @@ class _DealItemState extends State<DealItem> {
                                   ),
                                   // Price
                                   UnderlineText(
-                                    text: priceEstimate(
-                                        widget.order.price, context),
+                                    text: priceEstimate(widget.order.price, context),
                                     style: const TextStyle(
                                       fontSize: 20,
                                       color: AppColor.primary,

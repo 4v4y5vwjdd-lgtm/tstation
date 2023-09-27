@@ -30,6 +30,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
   TextEditingController _controller = TextEditingController();
   bool _textException = false;
   bool validateReason = true;
+  int? paymentId;
   String _inputText = '';
   final User _user = _getIt.get<User>();
 

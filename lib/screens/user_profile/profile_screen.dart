@@ -116,7 +116,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Text(
                               '${DateTime.now().year - int.parse(_user.dob.substring(0, _user.dob.indexOf("-")))}${word!.age}',
                             ),
-                            SizedBox(width: 10),
+                            const SizedBox(width: 10),
                             Text(
                               _user.title?.name.get(SupportedLocale.zhHk) ?? '',
                             ),
@@ -231,8 +231,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       },
                       icon: const Icon(Icons.abc, color: Colors.white),
                       label: Text(
-                        word!.create,
-                        style: TextStyle(
+                        word.create,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 14,
                         ),
@@ -246,7 +246,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       icon: const Icon(Icons.attach_money, color: Colors.white),
                       label: Text(
                         word.payment,
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 12,
                         ),
@@ -279,8 +279,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       },
                       icon: const Icon(Icons.settings, color: Colors.white),
                       label: Text(
-                        word!.setting,
-                        style: TextStyle(
+                        word.setting,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 14,
                         ),

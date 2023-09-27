@@ -534,7 +534,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                                       Navigator.of(context)
                                                           .pop();
                                                     },
-                                                    child: Icon(
+                                                    child: const Icon(
                                                       Icons.cancel_outlined,
                                                       color: AppColor.primary,
                                                       size: 35,
