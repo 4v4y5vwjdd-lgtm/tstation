@@ -45,6 +45,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
   String? createdTime;
   int? paymentId;
   String? paymentMethod;
+  String? receiveMethod;
   String? paymentTime;
 
   @override
@@ -59,7 +60,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
         ),
       );
       paymentId = paymentDetails['id'];
-      paymentMethod = PaymentMethod.fieldNamefromId(paymentDetails['payment_method']);
+      paymentMethod = PaymentGateway.fieldNamefromId(paymentDetails['payment_method']);
+      receiveMethod = PaymentGateway.fieldNamefromId(paymentDetails['receive_method']);
       paymentTime = DateFormat('yyyy-MM-dd HH:mm:ss').format(
         DateTime.parse(
           getCurrentTimezone(
@@ -185,14 +187,14 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     ),
                                   ),
                                   Text(
-                                    '付款方式: ${paymentMethod ?? ''}',
+                                    widget.isOwner ? '付款方式: ${paymentMethod ?? ''}' : '收款方式: ${receiveMethod ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '付款時間: ${paymentTime ?? ''}',
+                                    widget.isOwner ? '付款時間: ${paymentTime ?? ''}' : '收款時間: 待收款...',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,

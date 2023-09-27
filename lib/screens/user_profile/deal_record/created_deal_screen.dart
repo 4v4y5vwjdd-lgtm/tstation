@@ -396,13 +396,13 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                     controller: _scrollController[1],
                                     itemCount: _deals[OrderStatus.dealerApply]!.length + 1,
                                     itemBuilder: (context, index) {
+                                      Order order = _deals[OrderStatus.dealerApply]![index];
                                       if (index < _deals[OrderStatus.dealerApply]!.length) {
                                         return Column(
                                           children: [
                                             DealRecord(
-                                              order: _deals[OrderStatus.dealerApply]![index],
+                                              order: order,
                                               onTap: () {
-                                                Order order = _deals[OrderStatus.dealerApply]![index];
                                                 bool applied = order.applicantsId != null;
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(

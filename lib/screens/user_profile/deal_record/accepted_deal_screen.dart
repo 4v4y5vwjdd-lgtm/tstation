@@ -343,6 +343,16 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                                                     fontSize: 12,
                                                                   ),
                                                                 ),
+                                                                SizedBox(
+                                                                  height: 5,
+                                                                ),
+                                                                Text(
+                                                                  '同一任務最多只能申請兩次',
+                                                                  style: TextStyle(
+                                                                    color: AppColor.paragraph.withOpacity(0.7),
+                                                                    fontSize: 12,
+                                                                  ),
+                                                                ),
                                                               ],
                                                             )),
                                                         actions: [

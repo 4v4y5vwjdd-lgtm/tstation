@@ -1,4 +1,4 @@
-enum PaymentMethod {
+enum PaymentGateway {
   aliPay(0),
   wechatPay(1);
 
@@ -13,7 +13,7 @@ enum PaymentMethod {
     }
   }
 
-  const PaymentMethod(this.id);
+  const PaymentGateway(this.id);
 
   final int id;
 }

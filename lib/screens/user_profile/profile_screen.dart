@@ -19,6 +19,7 @@ import 'deal_record/accepted_deal_screen.dart';
 import 'deal_record/all_record_screen.dart';
 import 'deal_record/created_deal_screen.dart';
 import 'info_edit/info_edit_screen.dart';
+import 'payment_record/payment_history_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -241,7 +242,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   SizedBox(
                     width: MediaQuery.of(context).size.width * 0.28,
                     child: ElevatedButton.icon(
-                      onPressed: () => '',
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const PaymentHistoryScreen(),
+                          ),
+                        );
+                      },
                       icon: const Icon(Icons.attach_money, color: Colors.white),
                       label: Text(
                         word.payment,

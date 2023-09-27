@@ -42,7 +42,15 @@ class _ReviewScreenState extends State<ReviewScreen> {
   Map<String, dynamic> paymentDetails = {};
   int? paymentId;
   String? paymentMethod;
+  String? receiveMethod;
   String? paymentTime;
+  String? finishTime;
+  List<String> doerRatingTexts = [
+    '完成效率: ',
+    '態度友善: ',
+    '認真處理: ',
+    '能力勝任: ',
+  ];
 
   void validateRating() {
     if (ratings.where((element) => element == null).toList().isNotEmpty) {
@@ -61,8 +69,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       paymentDetails = await Order.getDealPaymentDetails(id: widget.order.id);
       paymentId = paymentDetails['id'];
-      paymentMethod = PaymentMethod.fieldNamefromId(paymentDetails['payment_method']);
+      paymentMethod = PaymentGateway.fieldNamefromId(paymentDetails['payment_method']);
+      receiveMethod = PaymentGateway.fieldNamefromId(paymentDetails['receive_method']);
       paymentTime = getCurrentTimezone(DateTime.parse(paymentDetails['created_at']));
+      finishTime = getCurrentTimezone(DateTime.parse(paymentDetails['finish_deal_at']));
       setState(() {});
     });
     super.initState();
@@ -155,28 +165,28 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   ),
                                 ),
                                 Text(
-                                  '付款編號: ${paymentId ?? ''}',
+                                  '${widget.isOwner ? '付款' : '收款'}編號: ${paymentId ?? ''}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '付款方式: ${paymentMethod ?? ''}',
+                                  widget.isOwner ? '付款方式: ${paymentMethod ?? ''}' : '收款方式: ${receiveMethod ?? ''}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '付款時間: ${paymentTime ?? ''}',
+                                  widget.isOwner ? '付款時間: ${paymentTime ?? ''}' : '收款時間: $finishTime',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '做者完成: ${getCurrentTimezone(widget.order.updateTime)}',
+                                  '做者完成: ${finishTime ?? ''}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -277,7 +287,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                           Padding(
                             padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              '評價做DEAL者 - ${widget.partner.username}',
+                              '評價${widget.isOwner ? '做' : '出'}DEAL者 - ${widget.partner.username}',
                               style: const TextStyle(
                                 fontSize: 18,
                                 color: AppColor.primary,
@@ -349,41 +359,22 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   ),
                                   borderRadius: BorderRadius.circular(5),
                                 ),
-                                child: Column(
-                                  children: [
-                                    TextRatingBar(
-                                      text: '完成效率: ',
-                                      onChanged: (value) {
-                                        setState(() {
-                                          ratings[0] = value;
-                                        });
-                                      },
-                                    ),
-                                    TextRatingBar(
-                                      text: '態度友善: ',
-                                      onChanged: (value) {
-                                        setState(() {
-                                          ratings[1] = value;
-                                        });
-                                      },
-                                    ),
-                                    TextRatingBar(
-                                      text: '認真處理: ',
-                                      onChanged: (value) {
-                                        setState(() {
-                                          ratings[2] = value;
-                                        });
-                                      },
-                                    ),
-                                    TextRatingBar(
-                                      text: '能力勝任: ',
-                                      onChanged: (value) {
-                                        setState(() {
-                                          ratings[3] = value;
-                                        });
-                                      },
-                                    ),
-                                  ],
+                                child: SizedBox(
+                                  height: 140,
+                                  width: MediaQuery.of(context).size.width * 0.6,
+                                  child: ListView.builder(
+                                    itemCount: doerRatingTexts.length,
+                                    itemBuilder: (context, index) {
+                                      return TextRatingBar(
+                                        text: doerRatingTexts[index],
+                                        onChanged: (value) {
+                                          setState(() {
+                                            ratings[index] = value;
+                                          });
+                                        },
+                                      );
+                                    },
+                                  ),
                                 ),
                               ),
                             ),

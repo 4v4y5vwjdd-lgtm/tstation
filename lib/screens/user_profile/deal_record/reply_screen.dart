@@ -54,7 +54,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
         paymentDetails = await Order.getDealPaymentDetails(id: cancelDetails!['deal_id']);
         _order = await Order.getDealById(id: cancelDetails!['deal_id']);
         paymentId = paymentDetails['id'];
-        paymentMethod = PaymentMethod.fieldNamefromId(paymentDetails['payment_method']);
+        paymentMethod = PaymentGateway.fieldNamefromId(paymentDetails['payment_method']);
         paymentTime = getCurrentTimezone(DateTime.parse(paymentDetails['created_at']));
         cancelTime = getCurrentTimezone(DateTime.parse(cancelDetails!['created_at']));
         cancelledByUser = cancelDetails!['cancel_user_id'] == _user.id;
