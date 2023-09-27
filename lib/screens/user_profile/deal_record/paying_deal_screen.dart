@@ -31,6 +31,10 @@ class PayingDealScreen extends StatefulWidget {
 }
 
 class _PayingDealScreen extends State<PayingDealScreen> {
+  final bool _aliPay = false;
+  final bool _wechatPay = false;
+  final GlobalKey<FormState> _formKey = GlobalKey();
+  final GlobalKey<FormFieldState> _toggleFieldKey = GlobalKey();
   bool validate = true;
   @override
   Widget build(BuildContext context) {
@@ -67,8 +71,7 @@ class _PayingDealScreen extends State<PayingDealScreen> {
                 '提醒確認',
                 style: TextStyle(color: Colors.white),
               ),
-              onPressed: () async {
-                await Order.finishDealreminder(id: widget.order.id);
+              onPressed: () {
                 Dialogs.materialDialog(
                   context: context,
                   customViewPosition: CustomViewPosition.BEFORE_ACTION,

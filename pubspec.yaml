@@ -63,7 +63,6 @@ dependencies:
   get_time_ago: ^1.2.5
   carousel_slider: ^4.2.1
   material_dialogs: ^1.1.4
-  flutter_rating_bar: ^4.0.1
   ribbon_widget: ^1.0.5
   flutter_pannable_rating_bar: ^2.7.2+1
   timezone: ^0.9.2

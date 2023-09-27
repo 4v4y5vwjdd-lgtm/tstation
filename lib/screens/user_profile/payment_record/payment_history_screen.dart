@@ -11,7 +11,8 @@ class PaymentHistoryScreen extends StatefulWidget {
   State<PaymentHistoryScreen> createState() => _PaymentHistoryScreenState();
 }
 
-class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with SingleTickerProviderStateMixin {
+class _PaymentHistoryScreenState extends State<PaymentHistoryScreen>
+    with SingleTickerProviderStateMixin {
   late final TabController _tabController = TabController(
     length: 3,
     vsync: this,

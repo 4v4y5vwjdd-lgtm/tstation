@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:flutter_pannable_rating_bar/flutter_pannable_rating_bar.dart';
 
 import '../../../styles/color.dart';
@@ -7,7 +6,7 @@ import '../../../styles/color.dart';
 class TextRatingBar extends StatefulWidget {
   final String text;
   final String? appendText;
-  final double? initialValue;
+  final String? initialValue;
   final Function(double? value)? onChanged;
   const TextRatingBar({
     super.key,
@@ -27,7 +26,7 @@ class _TextRatingBarState extends State<TextRatingBar> {
 
   @override
   void initState() {
-    rating = widget.initialValue;
+    rating = widget.initialValue != null ? double.tryParse(widget.initialValue!) : null;
     super.initState();
   }
 

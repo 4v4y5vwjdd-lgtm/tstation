@@ -33,7 +33,6 @@ class Order {
     this.acceptStatusId,
     this.acceptStatusName,
     this.thumbUrl,
-    required this.reminded,
     required this.imageNames,
     required this.imageUrls,
     required this.createTime,
@@ -58,7 +57,6 @@ class Order {
   final int? acceptStatusId;
   final String? acceptStatusName;
   final Uri? thumbUrl;
-  final int? reminded;
   final List<String>? imageNames;
   final List<Uri?> imageUrls;
   final DateTime createTime;
@@ -89,7 +87,6 @@ class Order {
             )
         ]
       ],
-      reminded: json['reminded'],
       address: json['address'] == null ? null : OrderAddress.fromJson(json['address']),
       applicantsId: json['deal_applicants'] == null
           ? null
@@ -228,14 +225,17 @@ class Order {
     }
   }
 
-  static Future<List<Partner>?> fetchApplicantsData({
+  static Future<List<List<Partner>>?> fetchApplicantsData({
     required int id,
   }) async {
     var res = await Api().get(
       path: '/api/order/applicants/$id',
     );
     if (res.success) {
-      return [for (var user in res.data!['applicants']) Partner.fromJson(user)];
+      return [
+        [for (var user in res.data!['applicants']) Partner.fromJson(user)],
+        [for (var user in res.data!['cancel']) Partner.fromJson(user)],
+      ];
     } else {
       toast.alert('無法取得記錄');
     }
@@ -294,7 +294,13 @@ class Order {
     required int id,
     required String password,
   }) async {
-    var res = await Api().post(path: '/api/order/finish', payload: {'id': id, 'password': password});
+    var res = await Api().post(
+      path: '/api/order/finish',
+      payload: {
+        'id': id,
+        'password': password,
+      },
+    );
     if (res.success) {
       toast.success('任務已完成');
     } else {
@@ -367,7 +373,7 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      path: 'api/order/cancel/$id',
+      path: '/api/order/cancel/$id',
     );
     if (res.success) {
       return res.data!;
@@ -377,32 +383,25 @@ class Order {
     return null;
   }
 
-  static Future<void> finishDealreminder({
+  static Future<Map<String, dynamic>?> reply({
     required int id,
+    required int agree,
+    String? response,
   }) async {
-    var res = await Api().get(
-      path: '/api/order/reminder/$id',
+    var res = await Api().post(
+      path: '/api/reply',
+      payload: {
+        'id': id,
+        'agree': agree,
+        'response': response,
+      },
     );
     if (res.success) {
-      toast.success('已提醒');
+      toast.success('已回應');
     } else {
-      toast.alert('無法更新記錄');
+      toast.alert('無法取得記錄');
     }
-  }
-
-  static Future<void> reply({
-    required int id,
-    required String response,
-  }) async {
-    var res = await Api().post(path: '/api/order/cancel', payload: {
-      'id': id,
-      'response': response,
-    });
-    if (res.success) {
-      toast.success('已取消合作');
-    } else {
-      toast.alert('無法更新狀態');
-    }
+    return null;
   }
 
   @override

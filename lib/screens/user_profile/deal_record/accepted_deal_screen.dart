@@ -15,14 +15,13 @@ import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/toast.dart' as toast;
-import '../../order/order_screen.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 
-import 'doerReview_screen.dart';
 import 'paying_deal_screen.dart';
-import 'processing_deal_screen.dart';
+import 'review_screen.dart';
+import 'waiting_deal_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -44,23 +43,22 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
     initialPage: widget.tabindex,
   );
 
-  late Map<OrderStatus, List<Order>> _deals;
+  final Map<OrderStatus, List<dynamic>> _deals = {
+    for (var status in OrderStatus.values) status: [],
+  };
 
-  final Map<OrderStatus, bool> _hasMore = {
-    OrderStatus.doerApplying: true,
-    OrderStatus.doerProcessing: true,
-    OrderStatus.doerPaying: true,
-    OrderStatus.doerRating: true,
-    OrderStatus.doerReplying: true,
-  };
-  // API pagination
-  final Map<OrderStatus, int> _page = {
-    OrderStatus.doerApplying: 1,
-    OrderStatus.doerProcessing: 1,
-    OrderStatus.doerPaying: 1,
-    OrderStatus.doerRating: 1,
-    OrderStatus.doerReplying: 1,
-  };
+  final Map<OrderStatus, bool> _hasMore = Map.fromEntries(
+    OrderStatus.acceptStatuses.map((status) => MapEntry(status, true)),
+  );
+
+  final Map<OrderStatus, int> _page = Map.fromEntries(
+    OrderStatus.acceptStatuses.map((status) => MapEntry(status, 1)),
+  );
+
+  OrderStatus _getStatusFromIndex(int index) {
+    return OrderStatus.acceptStatuses[index.clamp(0, OrderStatus.acceptStatuses.length - 1)];
+  }
+
   bool _isLoading = true; // Init & refresh loading
   bool _isFetching = false; // Scroll fetching loading
   List<ScrollController> _scrollController = [];
@@ -68,56 +66,38 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
   late int _currentPage = widget.tabindex;
   User user = _getIt.get<User>();
 
-  late OrderStatus currentPageStatus = getStatusFromIndex(_currentPage);
+  late OrderStatus currentPageStatus = _getStatusFromIndex(_currentPage);
 
   final TextEditingController _priceController = TextEditingController();
-
-  OrderStatus getStatusFromIndex(int index) {
-    switch (index) {
-      case 0:
-        return OrderStatus.doerApplying;
-      case 1:
-        return OrderStatus.doerProcessing;
-      case 2:
-        return OrderStatus.doerPaying;
-      case 3:
-        return OrderStatus.doerRating;
-      case 4:
-        return OrderStatus.doerReplying;
-      default:
-        return OrderStatus.doerApplying;
-    }
-  }
 
   Future<void> _fetchHistory(OrderStatus status) async {
     if (_isFetching) return;
     _isFetching = true;
 
-    try {
-      PaginatedData<List<Order>>? record = await User.fetchUserAcceptDealHistory(
-        acceptStatus: status,
-        page: _page[status]!,
-      );
-      if (record!.data.isNotEmpty) {
-        setState(() {
-          if (!record.hasNextPage()) {
-            _hasMore[status] = false;
-          }
-          _deals[status]!.addAll([...record.data]);
-          _isFetching = false;
-          _page.update(
-            status,
-            (value) => ++value,
-            ifAbsent: () => 1,
-          );
-        });
-      } else {
-        setState(() {
-          _isFetching = false;
+    PaginatedData<List<Order>>? record = await User.fetchUserAcceptDealHistory(
+      acceptStatus: status,
+      page: _page[status]!,
+    );
+    if (record!.data.isNotEmpty) {
+      setState(() {
+        if (!record.hasNextPage()) {
           _hasMore[status] = false;
-        });
-      }
-    } catch (e) {
+        }
+        _deals[status]!.addAll([...record.data]);
+        _isFetching = false;
+        _page.update(
+          status,
+          (value) => ++value,
+          ifAbsent: () => 1,
+        );
+      });
+    } else {
+      setState(() {
+        _isFetching = false;
+        _hasMore[status] = false;
+      });
+    }
+    try {} catch (e) {
       toast.warn('無法取得記錄');
     }
   }
@@ -144,15 +124,8 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      _deals = {
-        OrderStatus.doerApplying: [],
-        OrderStatus.doerProcessing: [],
-        OrderStatus.doerPaying: [],
-        OrderStatus.doerRating: [],
-        OrderStatus.doerReplying: [],
-      };
       for (int i = 0; i < 5; i++) {
-        await _fetchHistory(getStatusFromIndex(i));
+        await _fetchHistory(_getStatusFromIndex(i));
       }
       if (context.mounted) context.loaderOverlay.hide();
       _isLoading = false;
@@ -390,10 +363,12 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                                             ),
                                                             onPressed: () async {
                                                               await Order.cancelApplication(
-                                                                  id: _deals[OrderStatus.doerApplying]![index].id);
-                                                              Navigator.of(context).pop();
-                                                              Navigator.of(context).pop();
-                                                              Navigator.of(context).pop();
+                                                                      id: _deals[OrderStatus.doerApplying]![index].id)
+                                                                  .then((value) {
+                                                                Navigator.of(context).popUntil(
+                                                                  (route) => route.isFirst,
+                                                                );
+                                                              });
                                                             },
                                                             child: Text(
                                                               '是',
@@ -463,9 +438,10 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                                     Navigator.of(context).push(
                                                       MaterialPageRoute(
                                                         builder: (context) {
-                                                          return ProcessingDealScreen(
+                                                          return WaitingDealScreen(
                                                             order: order,
                                                             partner: snapshot.data![0],
+                                                            isOwner: false,
                                                           );
                                                         },
                                                       ),
@@ -593,7 +569,7 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                                     Navigator.of(context).push(
                                                       MaterialPageRoute(
                                                         builder: (context) {
-                                                          return DoerReviewScreen(
+                                                          return ReviewScreen(
                                                             order: order,
                                                             partner: snapshot.data![0],
                                                           );

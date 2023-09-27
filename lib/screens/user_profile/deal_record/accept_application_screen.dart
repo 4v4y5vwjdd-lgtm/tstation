@@ -104,6 +104,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                       builder: (context) => WaitingDealScreen(
                         order: widget.order,
                         partner: widget.partner,
+                        isOwner: true,
                       ),
                     ),
                   );

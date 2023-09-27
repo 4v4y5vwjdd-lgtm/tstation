@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
-
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../enums/supported_locale.dart';
-import '../../../models/order.dart';
-import '../../../models/order.dart';
 import '../../../models/partner.dart';
+import '../../../models/order.dart';
 import '../../../styles/color.dart';
 import '../../../styles/text.dart';
 import '../widgets/rating_bar.dart';
@@ -357,23 +355,23 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 children: [
                                   TextRatingBar(
                                     text: '付款速度',
-                                    initialValue: double.tryParse(score['create']['c1']),
-                                    appendText: score['create']['c1'],
+                                    initialValue: score['create']['c1'],
+                                    appendText: score['create']['c1'].toString(),
                                   ),
                                   TextRatingBar(
                                     text: '態度友善',
-                                    initialValue: double.tryParse(score['create']['c2']),
-                                    appendText: score['create']['c2'],
+                                    initialValue: score['create']['c2'],
+                                    appendText: score['create']['c2'].toString(),
                                   ),
                                   TextRatingBar(
                                     text: '描述相符',
-                                    initialValue: double.tryParse(score['create']['c3']),
-                                    appendText: score['create']['c3'],
+                                    initialValue: score['create']['c3'],
+                                    appendText: score['create']['c3'].toString(),
                                   ),
                                   TextRatingBar(
                                     text: '合作順利',
-                                    initialValue: double.tryParse(score['create']['c4']),
-                                    appendText: score['create']['c4'],
+                                    initialValue: score['create']['c4'],
+                                    appendText: score['create']['c4'].toString(),
                                   ),
                                 ],
                               )
@@ -545,23 +543,23 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 children: [
                                   TextRatingBar(
                                     text: '完成效率',
-                                    initialValue: double.tryParse(score['accept']['c1']),
-                                    appendText: score['accept']['c1'],
+                                    initialValue: score['accept']['c1'],
+                                    appendText: score['accept']['c1'].toString(),
                                   ),
                                   TextRatingBar(
                                     text: '態度友善',
-                                    initialValue: double.tryParse(score['accept']['c2']),
-                                    appendText: score['accept']['c2'],
+                                    initialValue: score['accept']['c2'],
+                                    appendText: score['accept']['c2'].toString(),
                                   ),
                                   TextRatingBar(
                                     text: '認真處理',
-                                    initialValue: double.tryParse(score['accept']['c3']),
-                                    appendText: score['accept']['c3'],
+                                    initialValue: score['accept']['c3'],
+                                    appendText: score['accept']['c3'].toString(),
                                   ),
                                   TextRatingBar(
                                     text: '能力勝任',
-                                    initialValue: double.tryParse(score['accept']['c4']),
-                                    appendText: score['accept']['c4'],
+                                    initialValue: score['accept']['c4'],
+                                    appendText: score['accept']['c4'].toString(),
                                   ),
                                 ],
                               )

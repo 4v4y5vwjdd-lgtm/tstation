@@ -47,6 +47,8 @@ enum OrderStatus {
     OrderStatus.dealerWaiting,
     OrderStatus.dealerRate,
     OrderStatus.dealerReply,
+  ];
+  static List<OrderStatus> acceptStatuses = [
     OrderStatus.doerApplying,
     OrderStatus.doerProcessing,
     OrderStatus.doerPaying,

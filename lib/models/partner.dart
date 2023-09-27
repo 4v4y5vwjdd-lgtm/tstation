@@ -1,7 +1,6 @@
-import '../../../utils/toast.dart' as toast;
 import '../services/api.dart';
-
 import 'user_title.dart';
+import '../../../utils/toast.dart' as toast;
 
 class Partner {
   final int id;

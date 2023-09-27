@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../models/order.dart';
@@ -12,7 +11,11 @@ import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 
 class AllRecordScreen extends StatefulWidget {
-  const AllRecordScreen({super.key});
+  final bool isCreatedDeals;
+  const AllRecordScreen({
+    super.key,
+    required this.isCreatedDeals,
+  });
 
   @override
   State<AllRecordScreen> createState() => _AllRecordScreenState();
@@ -32,7 +35,9 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
     _isFetching = true;
 
     try {
-      PaginatedData<List<Order>>? record = await User.fetchUserDealHistory(page: _page);
+      PaginatedData<List<Order>>? record = widget.isCreatedDeals
+          ? await User.fetchUserDealHistory(page: _page)
+          : await User.fetchUserAcceptDealHistory(page: _page);
       if (record!.data.isNotEmpty) {
         setState(() {
           if (!record.hasNextPage()) {
@@ -52,7 +57,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
     }
   }
 
-  Future<void> refresh() async {
+  Future<void> _refresh() async {
     setState(() {
       _isLoading = true;
       _isFetching = false;
@@ -102,9 +107,9 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
               Navigator.of(context).popUntil((route) => route.isFirst);
             },
           ),
-          title: const Text(
-            '發Deal',
-            style: TextStyle(fontSize: 18.0, color: Colors.white),
+          title: Text(
+            widget.isCreatedDeals ? '發Deal' : '做Deal',
+            style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,
         ),
@@ -114,7 +119,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
             child: !_isLoading
                 ? _order.isNotEmpty
                     ? RefreshIndicator(
-                        onRefresh: refresh,
+                        onRefresh: _refresh,
                         child: SizedBox(
                           width: MediaQuery.of(context).size.width,
                           height: MediaQuery.of(context).size.height * 0.9,
@@ -128,7 +133,9 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
                                   children: [
                                     DealRecord(
                                       order: _order[index],
-                                      displayStatus: _order[index].statusName,
+                                      displayStatus: widget.isCreatedDeals
+                                          ? _order[index].statusName
+                                          : _order[index].acceptStatusName,
                                       onTap: () {
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
@@ -160,7 +167,10 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
                           ),
                         ),
                       )
-                    : const NoRecord()
+                    : RefreshIndicator(
+                        onRefresh: _refresh,
+                        child: const NoRecord(),
+                      )
                 : Container(),
           ),
         ));

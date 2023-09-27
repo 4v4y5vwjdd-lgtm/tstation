@@ -58,7 +58,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
     OrderStatus.createStatuses.map((status) => MapEntry(status, 1)),
   );
 
-  OrderStatus getStatusFromIndex(int index) {
+  OrderStatus _getStatusFromIndex(int index) {
     return OrderStatus.createStatuses[index.clamp(0, OrderStatus.createStatuses.length - 1)];
   }
 
@@ -67,7 +67,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
   List<ScrollController> _scrollController = [];
 
   late int _currentPage = widget.tabindex;
-  late OrderStatus currentPageStatus = getStatusFromIndex(_currentPage);
+  late OrderStatus currentPageStatus = _getStatusFromIndex(_currentPage);
 
   Future<void> _fetchHistory(OrderStatus status) async {
     if (_isFetching) return;
@@ -101,7 +101,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
     }
   }
 
-  Future<void> refresh() async {
+  Future<void> _refresh() async {
     setState(() {
       _isLoading = true;
       _isFetching = false;
@@ -124,7 +124,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       for (int i = 0; i < 5; i++) {
-        await _fetchHistory(getStatusFromIndex(i));
+        await _fetchHistory(_getStatusFromIndex(i));
       }
       if (context.mounted) context.loaderOverlay.hide();
       _isLoading = false;
@@ -298,7 +298,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                     !_isLoading
                         ? _deals[OrderStatus.dealerPost]!.isNotEmpty
                             ? RefreshIndicator(
-                                onRefresh: refresh,
+                                onRefresh: _refresh,
                                 child: SizedBox(
                                   height: MediaQuery.of(context).size.height * 0.9 - 40,
                                   width: MediaQuery.of(context).size.width,
@@ -380,14 +380,14 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                 ),
                               )
                             : RefreshIndicator(
-                                onRefresh: refresh,
+                                onRefresh: _refresh,
                                 child: const NoRecord(),
                               )
                         : Container(),
                     !_isLoading
                         ? _deals[OrderStatus.dealerApply]!.isNotEmpty
                             ? RefreshIndicator(
-                                onRefresh: refresh,
+                                onRefresh: _refresh,
                                 child: SizedBox(
                                   height: MediaQuery.of(context).size.height * 0.9 - 40,
                                   width: MediaQuery.of(context).size.width,
@@ -461,7 +461,9 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                                     Navigator.of(context).pop();
                                                                     Navigator.of(context).pushReplacement(
                                                                       MaterialPageRoute(
-                                                                        builder: (context) => const AllRecordScreen(),
+                                                                        builder: (context) => const AllRecordScreen(
+                                                                          isCreatedDeals: true,
+                                                                        ),
                                                                       ),
                                                                     );
                                                                   }).catchError((error) {
@@ -513,7 +515,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                         },
                                                         secondaryButtonText: applied
                                                             ? Text(
-                                                                '查看${order.applicantsId!.length}個申請',
+                                                                '查看${(order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0)}個申請',
                                                                 style: TextStyle(color: AppColor.paragraph),
                                                               )
                                                             : const Text(
@@ -570,14 +572,14 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                 ),
                               )
                             : RefreshIndicator(
-                                onRefresh: refresh,
+                                onRefresh: _refresh,
                                 child: const NoRecord(),
                               )
                         : Container(),
                     !_isLoading
                         ? _deals[OrderStatus.dealerWaiting]!.isNotEmpty
                             ? RefreshIndicator(
-                                onRefresh: refresh,
+                                onRefresh: _refresh,
                                 child: SizedBox(
                                   height: MediaQuery.of(context).size.height * 0.9 - 40,
                                   width: MediaQuery.of(context).size.width,
@@ -602,7 +604,8 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                             builder: (context) {
                                                               return WaitingDealScreen(
                                                                 order: order,
-                                                                partner: snapshot.data![0],
+                                                                partner: snapshot.data![0][0],
+                                                                isOwner: true,
                                                               );
                                                             },
                                                           ),
@@ -638,14 +641,14 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                 ),
                               )
                             : RefreshIndicator(
-                                onRefresh: refresh,
+                                onRefresh: _refresh,
                                 child: const NoRecord(),
                               )
                         : Container(),
                     !_isLoading
                         ? _deals[OrderStatus.dealerRate]!.isNotEmpty
                             ? RefreshIndicator(
-                                onRefresh: refresh,
+                                onRefresh: _refresh,
                                 child: SizedBox(
                                   height: MediaQuery.of(context).size.height * 0.9 - 40,
                                   width: MediaQuery.of(context).size.width,
@@ -670,7 +673,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                             builder: (context) {
                                                               return ReviewScreen(
                                                                 order: order,
-                                                                partner: snapshot.data![0],
+                                                                partner: snapshot.data![0][0],
                                                               );
                                                             },
                                                           ),
@@ -706,14 +709,14 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                 ),
                               )
                             : RefreshIndicator(
-                                onRefresh: refresh,
+                                onRefresh: _refresh,
                                 child: const NoRecord(),
                               )
                         : Container(),
                     !_isLoading
                         ? _deals[OrderStatus.dealerReply]!.isNotEmpty
                             ? RefreshIndicator(
-                                onRefresh: refresh,
+                                onRefresh: _refresh,
                                 child: SizedBox(
                                   height: MediaQuery.of(context).size.height * 0.9 - 40,
                                   width: MediaQuery.of(context).size.width,
@@ -738,7 +741,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                             builder: (context) {
                                                               return ReplyScreen(
                                                                 order: order,
-                                                                partner: snapshot.data![0],
+                                                                partner: snapshot.data![0][0],
                                                               );
                                                             },
                                                           ),
@@ -774,7 +777,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                 ),
                               )
                             : RefreshIndicator(
-                                onRefresh: refresh,
+                                onRefresh: _refresh,
                                 child: const NoRecord(),
                               )
                         : Container(),

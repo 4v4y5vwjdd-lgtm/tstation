@@ -131,8 +131,8 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                         toast.warn('請輸入資料');
                         return;
                       }
-                      var res = await Api().post(
-                        path: '/api/user/update-password',
+                      var res = await Api().put(
+                        path: '/api/user',
                         payload: {
                           'new_password': _pwdController.text,
                           'confirm_password': _confirmPwdController.text,

@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
-
+import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
-import '../../../config/definition.dart';
-import '../../../enums/payment_method.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
-import '../../../utils/misc.dart';
 import '../../../utils/toast.dart' as toast;
 import '../../../widgets/horizontal_icon_text_button.dart';
 import '../../order/view_order_screen.dart';
@@ -38,10 +35,6 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey();
   bool validate = true;
   List<double?> ratings = List<double?>.filled(4, null);
-  Map<String, dynamic> paymentDetails = {};
-  int? paymentId;
-  String? paymentMethod;
-  String? paymentTime;
 
   void validateRating() {
     if (ratings.where((element) => element == null).toList().isNotEmpty) {
@@ -56,18 +49,6 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
   }
 
   @override
-  void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      paymentDetails = await Order.getDealPaymentDetails(id: widget.order.id);
-      paymentId = paymentDetails['id'];
-      paymentMethod = PaymentMethod.fieldNamefromId(paymentDetails['payment_method']);
-      paymentTime = getCurrentTimezone(DateTime.parse(paymentDetails['created_at']));
-      setState(() {});
-    });
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -79,7 +60,7 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
           },
         ),
         title: const Text(
-          '發Deal内容',
+          '做Deal内容',
           style: TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -140,49 +121,49 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '交易編號: ${widget.order.id}',
+                                  '交易編號: 3',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '創建時間: ${getCurrentTimezone(widget.order.createTime)}',
+                                  '創建時間: ${DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.createTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '付款編號: ${paymentId ?? ''}',
+                                  '付款編號: 2',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '付款方式: ${paymentMethod ?? ''}',
+                                  '付款方式: 支付寶',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '付款時間: ${paymentTime ?? ''}',
+                                  '付款時間: 2023-08-31 13:15:34',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '做者完成: ${getCurrentTimezone(widget.order.updateTime)}',
+                                  '做者完成: ${DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.updateTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '確認時間: ${getCurrentTimezone(widget.order.updateTime)}',
+                                  '確認時間: ${DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.updateTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -236,7 +217,6 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: DealRecord(
                           order: widget.order,
-                          enableDate: false,
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
@@ -498,13 +478,13 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                         if (!validate || _textExeption || !_formKey.currentState!.validate()) {
                           return;
                         }
-                        int ratingLevel;
+                        String ratingLevel;
                         if (_good) {
-                          ratingLevel = 2;
+                          ratingLevel = 'good';
                         } else if (_mid) {
-                          ratingLevel = 1;
+                          ratingLevel = 'mid';
                         } else {
-                          ratingLevel = 0;
+                          ratingLevel = 'bad';
                         }
 
                         context.loaderOverlay.show();

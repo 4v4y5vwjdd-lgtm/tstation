@@ -28,7 +28,8 @@ Future<void> main() async {
   await dotenv.load(fileName: '.env');
 
   _getIt.registerSingleton<Logger>(Logger(
-    printer: PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
+    printer:
+        PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
   ));
   _getIt.registerSingleton<Logger>(
     Logger(printer: PrettyPrinter(methodCount: 0, errorMethodCount: 0)),

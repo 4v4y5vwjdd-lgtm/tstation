@@ -42,7 +42,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       for (var reason in (await Order.getCancellationReason(id: widget.order.id))) {
-        reasonText.add(reason['name_zh-Hant']);
+        reasonText.add(reason['name']['zh-Hant'] ?? '');
         reasonId.add(reason['id']);
       }
       setState(() {});

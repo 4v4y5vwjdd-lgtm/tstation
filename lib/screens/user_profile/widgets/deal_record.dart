@@ -127,22 +127,24 @@ class _DealRecordState extends State<DealRecord> {
                           mainAxisAlignment: MainAxisAlignment.end,
                           textBaseline: TextBaseline.alphabetic,
                           children: [
-                            widget.enableDate
-                                ? Text(
-                                    GetTimeAgo.parse(
+                            Text(
+                              widget.enableDate
+                                  ? GetTimeAgo.parse(
                                       widget.order.updateTime,
                                       pattern: 'yyyy-MM-dd',
-                                    ),
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                    ),
-                                  )
-                                : Container(),
+                                    )
+                                  : '',
+                              style: const TextStyle(
+                                fontSize: 10,
+                              ),
+                            ),
                             widget.displayStatus != null
                                 ? Padding(
                                     padding: const EdgeInsets.only(left: 5),
                                     child: UnderlineText(
-                                      text: widget.order.statusId == 12 && widget.order.applicantsId?.length != null
+                                      text: widget.order.statusId == 12 &&
+                                              widget.order.applicantsId?.length != null &&
+                                              widget.order.acceptStatusId == null
                                           ? '待確認'
                                           : widget.displayStatus!.replaceAll(RegExp(r'\.'), ''),
                                       style: const TextStyle(
@@ -300,22 +302,6 @@ class _DealRecordState extends State<DealRecord> {
                               : Container(),
                         ),
                       ),
-                      SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.58,
-                          child: widget.order.statusId == 14 && widget.order.reminded == 1
-                              ? const Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    Text(
-                                      '做者已完成',
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        color: AppColor.primary,
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              : Container()),
                     ],
                   ),
                 ],

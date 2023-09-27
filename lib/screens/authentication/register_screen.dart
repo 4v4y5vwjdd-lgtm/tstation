@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
+import '../../styles/color.dart';
 import '../../utils/misc.dart';
 import 'register_pwd_screen.dart';
 
@@ -127,45 +128,54 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
               const SizedBox(height: 5),
-              Container(
-                alignment: Alignment.center,
-                padding: const EdgeInsets.all(8.0),
-                child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(45),
-                    ),
-                    onPressed: () async {
-                      if (!_formKey.currentState!.validate()) return;
-                      closeKeyboard();
+              Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      child: Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: FloatingActionButton.extended(
+                          heroTag: null,
+                          elevation: 0,
+                          backgroundColor: AppColor.primary.withOpacity(0.7),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                          onPressed: () async {
+                            if (!_formKey.currentState!.validate()) return;
+                            closeKeyboard();
 
-                      var res = await Api().post(
-                        path: '/api/auth/register',
-                        payload: {
-                          'phone': {
-                            'country': _phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
-                            'number': _phoneNumber.number
-                          },
-                          'otp': _otpController.text,
-                        },
-                      );
-
-                      if (!res.success) {
-                        toast.alert(res.message);
-                      } else {
-                        getIt.get<User>().login(token: res.data!['token']);
-
-                        if (context.mounted) {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) {
-                                return const RegisterPwdScreen();
+                            var res = await Api().post(
+                              path: '/api/auth/register',
+                              payload: {
+                                'phone': {
+                                  'country': _phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
+                                  'number': _phoneNumber.number
+                                },
+                                'otp': _otpController.text,
                               },
-                            ),
-                          );
-                        }
-                      }
-                    },
-                    child: const WhiteText('註冊')),
+                            );
+
+                            if (!res.success) {
+                              toast.alert(res.message);
+                            } else {
+                              getIt.get<User>().login(token: res.data!['token']);
+
+                              if (context.mounted) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) {
+                                      return const RegisterPwdScreen();
+                                    },
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                          label: const WhiteText('註冊'),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 5),
               Row(
