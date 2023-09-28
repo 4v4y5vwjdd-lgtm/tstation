@@ -433,6 +433,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               onTap: () {
                                 showImagesCarousel(
                                   context: context,
+                                  initialImg: img,
                                   imageUrls: widget.order.imageUrls,
                                 );
                               },

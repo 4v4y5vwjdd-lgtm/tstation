@@ -17,6 +17,7 @@ import '../../../utils/misc.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
+import 'accepted_deal_screen.dart';
 import 'cancel_deal_screen.dart';
 import 'created_deal_screen.dart';
 import 'partner_details_screen.dart';
@@ -88,7 +89,11 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () {
-            Navigator.of(context).pop();
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (context) {
+                return widget.isOwner ? const CreatedDealScreen(tabindex: 2) : const AcceptedDealScreen(tabindex: 2);
+              }),
+            );
           },
         ),
         title: Text(
@@ -104,9 +109,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
       body: WillPopScope(
         onWillPop: () async {
           Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-              builder: (context) => const CreatedDealScreen(tabindex: 2),
-            ),
+            MaterialPageRoute(builder: (context) {
+              return widget.isOwner ? const CreatedDealScreen(tabindex: 2) : const AcceptedDealScreen(tabindex: 2);
+            }),
           );
           return true;
         },
@@ -180,26 +185,38 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     ),
                                   ),
                                   Text(
-                                    '付款編號: ${paymentId ?? ''}',
+                                    '${widget.isOwner ? '付款' : '收款'}編號: ${paymentId ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
-                                  Text(
-                                    widget.isOwner ? '付款方式: ${paymentMethod ?? ''}' : '收款方式: ${receiveMethod ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    widget.isOwner ? '付款時間: ${paymentTime ?? ''}' : '收款時間: 待收款...',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
+                                  widget.isOwner
+                                      ? Text(
+                                          '付款方式: ${paymentMethod ?? ''}',
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 14,
+                                          ),
+                                        )
+                                      : receiveMethod != null
+                                          ? Text(
+                                              '收款方式: ${receiveMethod ?? ''}',
+                                              style: TextStyle(
+                                                color: AppColor.paragraph,
+                                                fontSize: 14,
+                                              ),
+                                            )
+                                          : Container(),
+                                  widget.isOwner
+                                      ? Text(
+                                          '付款時間: ${paymentTime ?? ''}',
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 14,
+                                          ),
+                                        )
+                                      : Container(),
                                   const SizedBox(
                                     height: 8,
                                   ),
@@ -629,54 +646,58 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                 '提醒確認',
                                 style: TextStyle(color: Colors.white),
                               ),
-                              onPressed: () {
-                                Dialogs.materialDialog(
-                                  context: context,
-                                  customViewPosition: CustomViewPosition.BEFORE_ACTION,
-                                  customView: Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                                      child: Column(
-                                        children: [
-                                          const Text(
-                                            '已提醒',
-                                            style: TextStyle(
-                                              color: AppColor.primary,
-                                              fontSize: 20,
+                              onPressed: () async {
+                                await Order.finishDealreminder(
+                                  id: widget.order.id,
+                                ).then((value) {
+                                  Dialogs.materialDialog(
+                                    context: context,
+                                    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+                                    customView: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                                        child: Column(
+                                          children: [
+                                            const Text(
+                                              '已提醒',
+                                              style: TextStyle(
+                                                color: AppColor.primary,
+                                                fontSize: 20,
+                                              ),
                                             ),
+                                            // 调整标题和线之间的间距
+                                            const Divider(
+                                              color: AppColor.secondary,
+                                              thickness: 2,
+                                            ),
+                                            const SizedBox(
+                                              height: 20,
+                                            ),
+                                            Text(
+                                              '已聯絡發DEAL者確認完成任務!',
+                                              style: TextStyle(color: AppColor.paragraph),
+                                            ),
+                                          ],
+                                        )),
+                                    actions: [
+                                      OutlinedButton(
+                                        style: OutlinedButton.styleFrom(
+                                          minimumSize: Size(MediaQuery.of(context).size.width * 0.1, 30),
+                                          backgroundColor: AppColor.primary,
+                                        ),
+                                        onPressed: () {
+                                          Navigator.of(context).pop();
+                                        },
+                                        child: const Text(
+                                          '關閉',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 14,
                                           ),
-                                          // 调整标题和线之间的间距
-                                          const Divider(
-                                            color: AppColor.secondary,
-                                            thickness: 2,
-                                          ),
-                                          const SizedBox(
-                                            height: 20,
-                                          ),
-                                          Text(
-                                            '已聯絡發DEAL者確認完成任務!',
-                                            style: TextStyle(color: AppColor.paragraph),
-                                          ),
-                                        ],
-                                      )),
-                                  actions: [
-                                    OutlinedButton(
-                                      style: OutlinedButton.styleFrom(
-                                        minimumSize: Size(MediaQuery.of(context).size.width * 0.1, 30),
-                                        backgroundColor: AppColor.primary,
-                                      ),
-                                      onPressed: () {
-                                        Navigator.of(context).pop();
-                                      },
-                                      child: const Text(
-                                        '關閉',
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 14,
                                         ),
                                       ),
-                                    ),
-                                  ],
-                                );
+                                    ],
+                                  );
+                                });
                               },
                             ),
                           ),

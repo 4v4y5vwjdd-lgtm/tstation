@@ -400,22 +400,22 @@ class _HomeScreenState extends State<HomeScreen> {
               order: order,
               floatingButtonColor: !isOwner
                   ? isUserInApplication || isUserTwiceInCancel
-                      ? AppColor.paragraph.withOpacity(0.5)
+                      ? AppColor.paragraph.withOpacity(0.3)
                       : AppColor.primary
                   : null,
               floatingButtonText: !isOwner
                   ? isUserInApplication
                       ? Text(
                           L10n.of(context)!.applied,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: AppColor.paragraph.withOpacity(0.7),
                           ),
                         )
                       : isUserTwiceInCancel
-                          ? const Text(
+                          ? Text(
                               '無法申請',
                               style: TextStyle(
-                                color: Colors.white,
+                                color: AppColor.paragraph.withOpacity(0.7),
                               ),
                             )
                           : Text(

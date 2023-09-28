@@ -305,23 +305,27 @@ class _DealRecordState extends State<DealRecord> {
                               : Container(),
                         ),
                       ),
-                      const SizedBox(height: 23),
+                      widget.order.statusId == 14 && widget.order.reminded == 1 && widget.order.ownerId == user.id
+                          ? const SizedBox(height: 23)
+                          : Container(),
                       SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.58,
-                          child: widget.order.statusId == 14 && widget.order.reminded == 1
-                              ? const Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    Text(
-                                      '做者已完成',
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        color: AppColor.primary,
+                        width: MediaQuery.of(context).size.width * 0.58,
+                        child:
+                            widget.order.statusId == 14 && widget.order.reminded == 1 && widget.order.ownerId == user.id
+                                ? const Row(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      Text(
+                                        '做者已完成',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          color: AppColor.primary,
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                )
-                              : Container()),
+                                    ],
+                                  )
+                                : Container(),
+                      ),
                     ],
                   ),
                 ],

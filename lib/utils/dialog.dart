@@ -404,7 +404,7 @@ void viewApplicationDialog({
 
 void showImagesCarousel({
   required BuildContext context,
-  MapEntry<int, Uri?>? img,
+  MapEntry<int, Uri?>? initialImg,
   required List<Uri?> imageUrls,
 }) {
   final CarouselController carouselController = CarouselController();
@@ -442,9 +442,9 @@ void showImagesCarousel({
                     child: CarouselSlider(
                       carouselController: carouselController,
                       items: [
-                        for (var img in imageUrls)
+                        for (var url in imageUrls)
                           Image.network(
-                            img.toString(),
+                            url.toString(),
                             fit: BoxFit.contain,
                           ),
                       ],
@@ -453,7 +453,7 @@ void showImagesCarousel({
                             ? const AlwaysScrollableScrollPhysics()
                             : const NeverScrollableScrollPhysics(),
                         height: MediaQuery.of(context).size.height * 0.5,
-                        initialPage: img != null ? img.key : 0,
+                        initialPage: initialImg != null ? initialImg.key : 0,
                         viewportFraction: 1,
                       ),
                     ),

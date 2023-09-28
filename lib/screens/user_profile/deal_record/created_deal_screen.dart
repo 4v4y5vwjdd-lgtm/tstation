@@ -396,8 +396,8 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                     controller: _scrollController[1],
                                     itemCount: _deals[OrderStatus.dealerApply]!.length + 1,
                                     itemBuilder: (context, index) {
-                                      Order order = _deals[OrderStatus.dealerApply]![index];
                                       if (index < _deals[OrderStatus.dealerApply]!.length) {
+                                        Order order = _deals[OrderStatus.dealerApply]![index];
                                         return Column(
                                           children: [
                                             DealRecord(
