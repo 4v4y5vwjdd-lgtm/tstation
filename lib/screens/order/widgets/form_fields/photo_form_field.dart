@@ -41,12 +41,15 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
       pickerOptions: HLPickerOptions(
         maxSelectedAssets: widget.capacity - _selectedImages.length,
         mediaType: MediaType.image,
+        enablePreview: true,
       ),
       localized: LocalizedImagePicker(
         doneText: '完成',
         maxSelectedAssetsErrorText: '最多只能選擇3張照片',
         okText: '確定',
         defaultAlbumName: '最近',
+        tapHereToChangeText: '更改相簿',
+        cancelText: '取消',
       ),
     );
 

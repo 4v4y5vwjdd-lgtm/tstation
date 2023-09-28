@@ -10,10 +10,8 @@ dependencies:
   badges: ^3.1.1
   carousel_slider: ^4.2.1
   connectivity_plus: ^4.0.1
-  cupertino_icons: ^1.0.2
   email_validator: ^2.1.17
   expandable_page_view: ^1.0.17
-  flow_builder: ^0.0.9
   flutter: 
     sdk: flutter
   flutter_dotenv: ^5.0.2
@@ -21,26 +19,22 @@ dependencies:
     sdk: flutter
   flutter_native_splash: ^2.2.19
   flutter_pannable_rating_bar: ^2.7.2+1
-  flutter_rating_bar: ^4.0.1
   flutter_secure_storage: ^9.0.0
   flutter_test: 
     sdk: flutter
   fluttertoast: ^8.2.1
-  font_awesome_flutter: ^10.4.0
   geolocator: ^10.1.0
   get_it: ^7.2.0
   get_time_ago: ^1.2.5
   google_maps_flutter: ^2.3.0
   hl_image_picker: ^1.2.6
   http: ^0.13.6
-  image: ^4.0.17
   info_popup: ^3.0.5
   intl: any
   intl_phone_field: ^3.1.0
   loader_overlay: ^2.2.0
   logger: ^2.0.1
   material_dialogs: ^1.1.4
-  mime: ^1.0.4
   path_provider: ^2.0.15
   permission_handler: ^11.0.0
   requests: ^4.7.0
@@ -50,7 +44,6 @@ dependencies:
 
 dev_dependencies: 
   flutter_lints: ^2.0.0
-  google_maps_flutter_web: ^0.5.0+1
   import_sorter: any
   pubspec_dependency_sorter: ^1.0.4
   

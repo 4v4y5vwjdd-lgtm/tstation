@@ -271,7 +271,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                 ),
                                 borderRadius: BorderRadius.circular(5),
                               ),
-                              height: 100,
+                              height: 120,
                               child: GridView.count(
                                 primary: false,
                                 crossAxisCount: 3,
