@@ -383,6 +383,19 @@ class Order {
     return null;
   }
 
+  static Future<void> finishDealreminder({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/reminder/$id',
+    );
+    if (res.success) {
+      toast.success('已提醒');
+    } else {
+      toast.alert('糟糕!出現問題');
+    }
+  }
+
   static Future<Map<String, dynamic>?> reply({
     required int id,
     required int agree,

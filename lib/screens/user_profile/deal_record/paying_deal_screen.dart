@@ -71,7 +71,8 @@ class _PayingDealScreen extends State<PayingDealScreen> {
                 '提醒確認',
                 style: TextStyle(color: Colors.white),
               ),
-              onPressed: () {
+              onPressed: () async {
+                await Order.finishDealreminder(id: widget.order.id);
                 Dialogs.materialDialog(
                   context: context,
                   customViewPosition: CustomViewPosition.BEFORE_ACTION,
