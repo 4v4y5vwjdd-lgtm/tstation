@@ -57,12 +57,18 @@ class _TextRatingBarState extends State<TextRatingBar> {
                   enablePixelsCompensation: false,
                   items: List.generate(
                     5,
-                    (index) => const RatingWidget(
+                    (index) => RatingWidget(
                       selectedColor: AppColor.secondary,
                       unSelectedColor: Colors.grey,
-                      child: Icon(
-                        Icons.star,
-                        size: 20,
+                      child: ColorFiltered(
+                        colorFilter: const ColorFilter.mode(
+                          Colors.grey,
+                          BlendMode.srcIn,
+                        ),
+                        child: Image.asset(
+                          'assets/images/square-star.png',
+                          height: 18,
+                        ),
                       ),
                     ),
                   ),

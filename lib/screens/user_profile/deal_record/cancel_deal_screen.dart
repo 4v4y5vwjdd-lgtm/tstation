@@ -15,12 +15,18 @@ import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
 import 'accepted_deal_screen.dart';
+import 'created_deal_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
 class CancelDealScreen extends StatefulWidget {
   final Order order;
-  const CancelDealScreen({super.key, required this.order});
+  final bool isOwner;
+  const CancelDealScreen({
+    super.key,
+    required this.order,
+    required this.isOwner,
+  });
 
   @override
   State<CancelDealScreen> createState() => _CancelDealScreenState();
@@ -31,7 +37,6 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
   bool _textException = false;
   bool validateReason = true;
   int? paymentId;
-  String _inputText = '';
   final User _user = _getIt.get<User>();
 
   List<String> reasonText = [];
@@ -432,7 +437,6 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                         closeKeyboard();
                         setState(() {
                           validateReason = selectedReason.contains(true);
-                          _inputText = _controller.text;
                         });
                         if (!validateReason || _textException) {
                           return;
@@ -440,14 +444,16 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                         context.loaderOverlay.show();
                         await Order.cancelDeal(
                           id: widget.order.id,
-                          response: _inputText,
+                          response: _controller.text,
                           reasonId: json.encode(selectedReasonIds),
                         );
                         if (context.mounted) {
                           context.loaderOverlay.hide();
                           Navigator.of(context).pushReplacement(
                             MaterialPageRoute(
-                              builder: (context) => const AcceptedDealScreen(tabindex: 1),
+                              builder: (context) => widget.isOwner
+                                  ? const CreatedDealScreen(tabindex: 2)
+                                  : const AcceptedDealScreen(tabindex: 1),
                             ),
                           );
                         }

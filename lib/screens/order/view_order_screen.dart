@@ -431,7 +431,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           for (var img in widget.order.imageUrls.asMap().entries) ...[
                             GestureDetector(
                               onTap: () {
-                                showImagesCarousel(
+                                imageViewer(
                                   context: context,
                                   initialImg: img,
                                   imageUrls: widget.order.imageUrls,

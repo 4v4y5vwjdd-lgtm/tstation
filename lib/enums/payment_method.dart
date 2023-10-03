@@ -1,12 +1,12 @@
 enum PaymentGateway {
-  aliPay(0),
-  wechatPay(1);
+  aliPay(1),
+  wechatPay(2);
 
   static String? fieldNamefromId(int? id) {
     switch (id) {
-      case 0:
-        return '支付寳';
       case 1:
+        return '支付寳';
+      case 2:
         return '微信支付';
       case null:
         return null;

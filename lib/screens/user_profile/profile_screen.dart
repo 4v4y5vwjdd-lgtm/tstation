@@ -92,7 +92,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     width: MediaQuery.of(context).size.width * 0.28,
                     child: GestureDetector(
                       onTap: () {
-                        showImagesCarousel(
+                        imageViewer(
                           context: context,
                           imageUrls: [Uri.parse(_user.avatar)],
                         );

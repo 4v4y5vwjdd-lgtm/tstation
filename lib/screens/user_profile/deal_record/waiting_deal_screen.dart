@@ -81,7 +81,11 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
           onPressed: () {
             Navigator.of(context).pushReplacement(
               MaterialPageRoute(builder: (context) {
-                return widget.isOwner ? const CreatedDealScreen(tabindex: 2) : const AcceptedDealScreen(tabindex: 2);
+                return widget.isOwner
+                    ? const CreatedDealScreen(tabindex: 2)
+                    : widget.order.acceptStatusId == 21
+                        ? const AcceptedDealScreen(tabindex: 1)
+                        : const AcceptedDealScreen(tabindex: 2);
               }),
             );
           },
@@ -100,7 +104,11 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
         onWillPop: () async {
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(builder: (context) {
-              return widget.isOwner ? const CreatedDealScreen(tabindex: 2) : const AcceptedDealScreen(tabindex: 2);
+              return widget.isOwner
+                  ? const CreatedDealScreen(tabindex: 2)
+                  : widget.order.acceptStatusId == 21
+                      ? const AcceptedDealScreen(tabindex: 1)
+                      : const AcceptedDealScreen(tabindex: 2);
             }),
           );
           return true;
@@ -225,6 +233,73 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                       ],
                     ),
                   ),
+                  const SizedBox(
+                    height: 10,
+                  ),
+                  widget.order.evident != null
+                      ? Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: const Color.fromRGBO(255, 255, 255, 1),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.grey.withOpacity(0.18),
+                                spreadRadius: 1,
+                                blurRadius: 2,
+                                offset: const Offset(0, 0),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            children: [
+                              const Padding(
+                                padding: EdgeInsets.all(8.0),
+                                child: Text(
+                                  '完成照片',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    color: AppColor.primary,
+                                  ),
+                                ),
+                              ),
+                              Container(
+                                width: MediaQuery.of(context).size.width,
+                                height: 1.2,
+                                color: AppColor.secondary,
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 15),
+                                child: GestureDetector(
+                                  onTap: () {
+                                    imageViewer(
+                                      context: context,
+                                      imageUrls: [widget.order.evident],
+                                    );
+                                  },
+                                  child: Container(
+                                    height: 100,
+                                    width: 100,
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                        color: Colors.grey,
+                                        width: 1.0,
+                                      ),
+                                      borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                                      image: DecorationImage(
+                                        image: NetworkImage(widget.order.evident.toString()),
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              )
+                            ],
+                          ),
+                        )
+                      : Container(),
                   const SizedBox(
                     height: 10,
                   ),
@@ -438,7 +513,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                   label: Text(
                                     doerFinish != null
-                                        ? doerFinish!
+                                        ? (doerFinish! && widget.isOwner)
                                             ? '沒有完成'
                                             : '取消合作'
                                         : '',
@@ -454,7 +529,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                             children: [
                                               Text(
                                                 doerFinish != null
-                                                    ? doerFinish!
+                                                    ? (doerFinish! && widget.isOwner)
                                                         ? '提出沒有完成'
                                                         : '提出取消合作'
                                                     : '',
@@ -473,7 +548,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                               ),
                                               Text(
                                                 doerFinish != null
-                                                    ? doerFinish!
+                                                    ? (doerFinish! && widget.isOwner)
                                                         ? '確定提出沒有完成?'
                                                         : '確定要取消合作?\n\n取消合作將會記錄在你的個人評級檔案'
                                                     : '',
@@ -514,13 +589,16 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                               Navigator.of(context).push(
                                                 MaterialPageRoute(
                                                   builder: (context) => doerFinish != null
-                                                      ? doerFinish!
+                                                      ? (doerFinish! && widget.isOwner)
                                                           ? NotCompleteScreen(
                                                               order: widget.order,
                                                               partner: widget.partner,
                                                               paymentDetails: paymentDetails,
                                                             )
-                                                          : CancelDealScreen(order: widget.order)
+                                                          : CancelDealScreen(
+                                                              order: widget.order,
+                                                              isOwner: true,
+                                                            )
                                                       : Container(),
                                                 ),
                                               );

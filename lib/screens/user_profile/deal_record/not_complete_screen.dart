@@ -24,6 +24,21 @@ class NotCompleteScreen extends StatefulWidget {
 }
 
 class _NotCompleteScreenState extends State<NotCompleteScreen> {
+  final TextEditingController _controller = TextEditingController();
+  bool _textException = false;
+  bool validateReason = true;
+
+  List<String> reasonText = [
+    '做者失蹤',
+    '去錯地方',
+    '搞錯時間',
+    '買錯東西',
+    '中途放棄',
+  ];
+  List<int> reasonId = [];
+  late List<bool> selectedReason = List.generate(reasonText.length, (index) => false);
+  List<int> selectedReasonIds = [];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -187,6 +202,214 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                 ),
                 const SizedBox(
                   height: 10,
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: const Color.fromRGBO(255, 255, 255, 1),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withOpacity(0.18),
+                        spreadRadius: 1,
+                        blurRadius: 2,
+                        offset: const Offset(0, 0),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.all(8.0),
+                            child: Text(
+                              '取消原因',
+                              style: TextStyle(
+                                fontSize: 18,
+                                color: AppColor.primary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Container(
+                        width: MediaQuery.of(context).size.width * 0.9,
+                        height: 1.2,
+                        color: AppColor.secondary,
+                      ),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              margin: const EdgeInsets.only(bottom: 8),
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  color: validateReason ? Colors.transparent : const Color.fromARGB(255, 212, 58, 47),
+                                ),
+                                borderRadius: BorderRadius.circular(5),
+                              ),
+                              height: 120,
+                              child: GridView.count(
+                                primary: false,
+                                crossAxisCount: 3,
+                                mainAxisSpacing: 10,
+                                crossAxisSpacing: 10,
+                                childAspectRatio: (MediaQuery.of(context).size.width * 0.3) / 40,
+                                padding: EdgeInsets.zero,
+                                children: reasonText.map((text) {
+                                  int index = reasonText.indexOf(text);
+                                  return Container(
+                                    decoration: BoxDecoration(
+                                      color: selectedReason[index] ? AppColor.primary : Colors.white,
+                                      border: Border.all(color: AppColor.primary),
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    child: TextButton(
+                                      onPressed: () {
+                                        setState(() {
+                                          if (selectedReason[index]) {
+                                            selectedReasonIds.remove(reasonId[index]);
+                                          } else {
+                                            selectedReasonIds.add(reasonId[index]);
+                                          }
+                                          selectedReason[index] = !selectedReason[index];
+                                        });
+                                      },
+                                      child: Text(
+                                        text,
+                                        style: TextStyle(
+                                          color: selectedReason[index] ? Colors.white : AppColor.primary,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
+                              ),
+                            ),
+                            validateReason
+                                ? Container()
+                                : const Padding(
+                                    padding: EdgeInsets.only(bottom: 8.0),
+                                    child: Text(
+                                      '請選擇原因',
+                                      style: TextStyle(
+                                        color: Color.fromARGB(255, 212, 58, 47),
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ),
+                            Stack(
+                              children: [
+                                Container(
+                                  width: MediaQuery.of(context).size.width,
+                                  padding: EdgeInsets.only(
+                                    bottom: _textException ? 25 : 10,
+                                  ),
+
+                                  /// Custom validator for removing the message's default leading padding
+                                  /// See: https://stackoverflow.com/questions/71654017/flutter-is-it-possible-to-change-textformfield-errortext-padding
+                                  child: TextFormField(
+                                    validator: (value) {
+                                      _textException = false;
+                                      if (value!.length > 800) {
+                                        _textException = true;
+                                        return null;
+                                      }
+                                      return null;
+                                    },
+                                    textCapitalization: TextCapitalization.sentences,
+                                    controller: _controller,
+                                    maxLines: 5,
+                                    minLines: 5,
+                                    keyboardType: TextInputType.multiline,
+                                    decoration: InputDecoration(
+                                      contentPadding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 12,
+                                      ),
+                                      hintText: '詳細説明...',
+                                      hintStyle: TextStyle(
+                                        color: AppColor.paragraph.withOpacity(0.9),
+                                        fontSize: 14,
+                                      ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                          color: _textException ? const Color.fromARGB(255, 212, 58, 47) : Colors.grey,
+                                        ),
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                          width: 1.8,
+                                          color:
+                                              _textException ? const Color.fromARGB(255, 212, 58, 47) : AppColor.theme,
+                                        ),
+                                      ),
+                                    ),
+                                    style: const TextStyle(fontSize: 16),
+                                  ),
+                                ),
+                                _textException
+                                    ? const Positioned(
+                                        bottom: 0,
+                                        child: Text(
+                                          '説明不可多於800個字元',
+                                          style: TextStyle(
+                                            color: Color.fromARGB(255, 201, 55, 44),
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      )
+                                    : Container()
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(
+                  height: 16,
+                ),
+                SizedBox(
+                  width: 300,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 20),
+                    child: FloatingActionButton.extended(
+                      // Disable scaling animation
+                      heroTag: null,
+                      elevation: 0,
+                      backgroundColor: AppColor.primary.withOpacity(0.7),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                      label: const Text(
+                        '遞交',
+                        style: TextStyle(
+                          color: Colors.white,
+                        ),
+                      ),
+                      onPressed: () async {
+                        closeKeyboard();
+                        setState(() {
+                          validateReason = selectedReason.contains(true);
+                        });
+                        if (!validateReason || _textException) {
+                          return;
+                        }
+                      },
+                    ),
+                  ),
                 ),
               ],
             ),

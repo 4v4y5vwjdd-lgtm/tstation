@@ -1,7 +1,11 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:get_time_ago/get_time_ago.dart';
+import 'package:hl_image_picker/hl_image_picker.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
@@ -9,6 +13,7 @@ import 'package:material_dialogs/shared/types.dart';
 import '../../../models/order.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
+import '../enums/payment_method.dart';
 import '../l10n/l10n.dart';
 import '../screens/user_profile/deal_record/accept_application_screen.dart';
 import '../screens/user_profile/deal_record/created_deal_screen.dart';
@@ -402,7 +407,7 @@ void viewApplicationDialog({
   }
 }
 
-void showImagesCarousel({
+void imageViewer({
   required BuildContext context,
   MapEntry<int, Uri?>? initialImg,
   required List<Uri?> imageUrls,
@@ -629,11 +634,14 @@ void showDoerFinishDealDialog({
   final GlobalKey<FormState> formKey = GlobalKey();
   final GlobalKey<FormFieldState> toggleFieldKey = GlobalKey();
   bool validate = true;
+  File? image;
+  final picker = HLImagePicker();
+
   int paymentMethodId() {
     if (aliPay) {
-      return 0;
+      return PaymentGateway.aliPay.id;
     } else if (wechatPay) {
-      return 1;
+      return PaymentGateway.wechatPay.id;
     }
     return 0;
   }
@@ -657,26 +665,73 @@ void showDoerFinishDealDialog({
             color: AppColor.secondary,
             thickness: 2,
           ),
+          const SizedBox(
+            height: 10,
+          ),
           const Text(
             '可添加相片',
-            style: TextStyle(color: AppColor.primary),
+            style: TextStyle(
+              color: AppColor.primary,
+            ),
           ),
-          Container(
-            width: 70,
-            height: 70,
-            decoration: BoxDecoration(
-              shape: BoxShape.rectangle,
-              border: Border.all(
-                color: Colors.grey,
-                width: 1.0,
-              ),
-              borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-            ),
-            child: IconButton(
-              iconSize: 40,
-              icon: const Icon(Icons.image),
-              onPressed: () async {},
-            ),
+          const SizedBox(
+            height: 10,
+          ),
+          StatefulBuilder(
+            builder: (context, setState) {
+              void imageUpload(FormFieldState<File> state) async {
+                final images = await picker.openPicker(
+                  pickerOptions: HLPickerOptions(
+                    maxSelectedAssets: 1,
+                    mediaType: MediaType.image,
+                    enablePreview: true,
+                  ),
+                  localized: LocalizedImagePicker(
+                    doneText: '完成',
+                    maxSelectedAssetsErrorText: '最多只能選擇3張照片',
+                    okText: '確定',
+                    defaultAlbumName: '最近',
+                  ),
+                );
+
+                setState(() {
+                  image = File(images[0].path);
+                  state.didChange(image);
+                });
+              }
+
+              return FormField(builder: (FormFieldState<File> state) {
+                return GestureDetector(
+                  onTap: () async {
+                    imageUpload(state);
+                  },
+                  child: Container(
+                    width: 100,
+                    height: 100,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.rectangle,
+                      border: Border.all(
+                        color: Colors.grey,
+                        width: 1.0,
+                      ),
+                      borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                      image: image != null
+                          ? DecorationImage(
+                              image: FileImage(image!),
+                              fit: BoxFit.cover,
+                            )
+                          : null,
+                    ),
+                    child: image != null
+                        ? null
+                        : const Icon(
+                            Icons.image,
+                            size: 40,
+                          ),
+                  ),
+                );
+              });
+            },
           ),
           const SizedBox(
             height: 20,
@@ -767,7 +822,7 @@ void showDoerFinishDealDialog({
                             });
                           },
                           style: TextButton.styleFrom(
-                            padding: const EdgeInsets.fromLTRB(0, 15, 0, 10),
+                            padding: const EdgeInsets.fromLTRB(0, 10, 0, 10),
                             splashFactory: NoSplash.splashFactory,
                             foregroundColor: Colors.white,
                           ),
@@ -842,6 +897,7 @@ void showDoerFinishDealDialog({
                   }
                   await Order.doerFinishDeal(
                     id: id,
+                    image: image != null ? base64Encode(image!.readAsBytesSync()) : null,
                     receiveMethod: paymentMethodId(),
                   ).then((value) {
                     Navigator.of(context).popUntil(

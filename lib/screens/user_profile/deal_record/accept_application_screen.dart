@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../enums/payment_method.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
@@ -34,9 +35,9 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
 
   int paymentMethodId() {
     if (_aliPay) {
-      return 0;
+      return PaymentGateway.aliPay.id;
     } else if (_wechatPay) {
-      return 1;
+      return PaymentGateway.wechatPay.id;
     }
     return 0;
   }

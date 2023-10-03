@@ -36,6 +36,7 @@ class Order {
     required this.reminded,
     required this.imageNames,
     required this.imageUrls,
+    this.evident,
     required this.createTime,
     required this.updateTime,
   });
@@ -61,6 +62,7 @@ class Order {
   final bool? reminded;
   final List<String>? imageNames;
   final List<Uri?> imageUrls;
+  final Uri? evident;
   final DateTime createTime;
   final DateTime updateTime;
 
@@ -104,8 +106,30 @@ class Order {
           json['accept_status'] == null ? null : OrderStatus.getName(json['accept_status'], SupportedLocale.zhHk),
       details: json['details'],
       thumbUrl: json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
-      imageNames: json['images'] == null ? [] : (json['images'] as List).map((img) => img['name'].toString()).toList(),
-      imageUrls: json['images'] == null ? [] : (json['images'] as List).map((img) => Uri.tryParse(img['url'])).toList(),
+      imageNames: json['images'] == null || (json['images'] as List).isEmpty
+          ? []
+          : (json['images'] as List)
+              .map((img) => img['name'].toString())
+              .where((name) => !name.toLowerCase().startsWith('evident'))
+              .take(3)
+              .toList(),
+      imageUrls: json['images'] == null || (json['images'] as List).isEmpty
+          ? []
+          : (json['images'] as List)
+              .where((img) => !img['name'].toString().toLowerCase().startsWith('evident'))
+              .map((img) => Uri.tryParse(img['url']))
+              .take(3)
+              .toList(),
+      evident: json['images'] != null && (json['images'] as List).isNotEmpty
+          ? (json['images'] as List)
+              .map((img) => {
+                    'name': img['name'].toString(),
+                    'url': img['url'].toString(),
+                  })
+              .where((img) => img['name'].toString().toLowerCase().startsWith('evident'))
+              .map((img) => Uri.tryParse(img['url'] ?? '::Not valid URI::'))
+              .firstOrNull
+          : null,
       createTime: DateTime.parse(json['created_at']),
       updateTime: DateTime.parse(json['updated_at']),
       reminded: json['reminded'] == 1,
@@ -252,7 +276,7 @@ class Order {
       path: '/api/order/owner/$id',
     );
     if (res.success) {
-      return [Partner.fromJson(res.data!['owner'])];
+      return [Partner.fromJson(res.data!)];
     } else {
       toast.alert('無法取得記錄');
       return [];
@@ -297,7 +321,10 @@ class Order {
     required int id,
     required String password,
   }) async {
-    var res = await Api().post(path: '/api/order/finish', payload: {'id': id, 'password': password});
+    var res = await Api().post(path: '/api/order/finish', payload: {
+      'id': id,
+      'password': password,
+    });
     if (res.success) {
       toast.success('任務已完成');
     } else {
@@ -329,12 +356,14 @@ class Order {
   static Future<void> doerFinishDeal({
     required int id,
     required int receiveMethod,
+    String? image,
   }) async {
     var res = await Api().post(
       path: '/api/order/doerFinish',
       payload: {
         'id': id,
         'receive_method': receiveMethod,
+        'image': image,
       },
     );
     if (res.success) {

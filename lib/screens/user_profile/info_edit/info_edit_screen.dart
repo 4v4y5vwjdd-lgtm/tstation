@@ -179,22 +179,6 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                               ),
                             ),
                             onTap: () async {
-                              // final perms = {
-                              //   'storage': await requestStoragePerm(openSetting: false),
-                              //   'camera': await requestCameraPerm(openSetting: false)
-                              // };
-                              // const denieds = [
-                              //   PermissionStatus.denied,
-                              //   PermissionStatus.permanentlyDenied,
-                              // ];
-
-                              // for (var permission in perms.keys) {
-                              //   if (denieds.contains(perms[permission])) {
-                              //     toast.warn('${word.failObtain} $permission ${word.permission}');
-                              //     return;
-                              //   }
-                              // }
-                              // _selectPhoto(state);
                               _openPicker(state);
                             },
                           );

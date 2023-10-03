@@ -52,12 +52,19 @@ class _ReviewScreenState extends State<ReviewScreen> {
   String? receiveMethod;
   String? paymentTime;
   String? finishTime;
-  List<String> doerRatingTexts = [
-    '完成效率: ',
-    '態度友善: ',
-    '認真處理: ',
-    '能力勝任: ',
-  ];
+  late List<String> doerRatingTexts = widget.isOwner
+      ? [
+          '完成效率: ',
+          '態度友善: ',
+          '認真處理: ',
+          '能力勝任: ',
+        ]
+      : [
+          '付款速度: ',
+          '態度友善: ',
+          '描述相符: ',
+          '合作順利: ',
+        ];
   final User _user = _getIt.get<User>();
 
   void validateRating() {
@@ -512,7 +519,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                           if (!validate || _textExeption || !_formKey.currentState!.validate()) {
                             return;
                           }
-                          int ratingLevel = _good ? 2 : (_mid ? 1 : 0);
+                          String ratingLevel = _good ? 'good' : (_mid ? 'mid' : 'bad');
 
                           context.loaderOverlay.show();
                           var res = await Api().post(
@@ -534,7 +541,13 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
                             if (res.success) {
                               toast.success('已遞交評價');
-                              Navigator.of(context).pop();
+                              Navigator.of(context).pushReplacement(
+                                MaterialPageRoute(
+                                  builder: (context) => widget.isOwner
+                                      ? const CreatedDealScreen(tabindex: 3)
+                                      : const AcceptedDealScreen(tabindex: 3),
+                                ),
+                              );
                             } else {
                               toast.success('無法遞交評價');
                             }
