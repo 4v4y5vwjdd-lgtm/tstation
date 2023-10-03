@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:intl/intl.dart';
 import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
 import 'package:url_launcher/url_launcher.dart' as broswer;
@@ -20,6 +19,7 @@ import '../widgets/deal_record.dart';
 import 'accepted_deal_screen.dart';
 import 'cancel_deal_screen.dart';
 import 'created_deal_screen.dart';
+import 'not_complete_screen.dart';
 import 'partner_details_screen.dart';
 import 'review_screen.dart';
 
@@ -28,12 +28,14 @@ class WaitingDealScreen extends StatefulWidget {
   final Partner partner;
   final bool isOwner;
   final bool enableReminder;
+  final Map<String, dynamic> paymentDetails;
   const WaitingDealScreen({
     super.key,
     required this.order,
     required this.partner,
     required this.isOwner,
     this.enableReminder = false,
+    required this.paymentDetails,
   });
 
   @override
@@ -42,34 +44,22 @@ class WaitingDealScreen extends StatefulWidget {
 
 class _WaitingDealScreenState extends State<WaitingDealScreen> {
   final TextEditingController controller = TextEditingController();
-  Map<String, dynamic> paymentDetails = {};
   String? createdTime;
   int? paymentId;
   String? paymentMethod;
   String? receiveMethod;
   String? paymentTime;
+  bool? doerFinish;
 
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      paymentDetails = await Order.getDealPaymentDetails(id: widget.order.id);
-      createdTime = DateFormat('yyyy-MM-dd HH:mm:ss').format(
-        DateTime.parse(
-          getCurrentTimezone(
-            widget.order.createTime,
-          ),
-        ),
-      );
-      paymentId = paymentDetails['id'];
-      paymentMethod = PaymentGateway.fieldNamefromId(paymentDetails['payment_method']);
-      receiveMethod = PaymentGateway.fieldNamefromId(paymentDetails['receive_method']);
-      paymentTime = DateFormat('yyyy-MM-dd HH:mm:ss').format(
-        DateTime.parse(
-          getCurrentTimezone(
-            DateTime.parse(paymentDetails['created_at']),
-          ),
-        ),
-      );
+      createdTime = getCurrentTimezone(widget.order.createTime);
+      paymentId = widget.paymentDetails['id'];
+      paymentMethod = PaymentGateway.fieldNamefromId(widget.paymentDetails['payment_method']);
+      receiveMethod = PaymentGateway.fieldNamefromId(widget.paymentDetails['receive_method']);
+      paymentTime = getCurrentTimezone(DateTime.parse(widget.paymentDetails['created_at']));
+      doerFinish = widget.paymentDetails['finish_deal_at'] != null;
       setState(() {});
     });
     super.initState();
@@ -275,7 +265,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 5),
                           child: DealRecord(
                             order: widget.order,
-                            enableDate: false,
+                            disableDate: true,
                             onTap: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
@@ -446,9 +436,13 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   elevation: 0,
                                   backgroundColor: AppColor.error.withOpacity(0.9),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                                  label: const Text(
-                                    '取消合作',
-                                    style: TextStyle(color: Colors.white),
+                                  label: Text(
+                                    doerFinish != null
+                                        ? doerFinish!
+                                            ? '沒有完成'
+                                            : '取消合作'
+                                        : '',
+                                    style: const TextStyle(color: Colors.white),
                                   ),
                                   onPressed: () {
                                     Dialogs.materialDialog(
@@ -458,9 +452,13 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                           padding: const EdgeInsets.symmetric(horizontal: 20.0),
                                           child: Column(
                                             children: [
-                                              const Text(
-                                                '提出取消合作',
-                                                style: TextStyle(
+                                              Text(
+                                                doerFinish != null
+                                                    ? doerFinish!
+                                                        ? '提出沒有完成'
+                                                        : '提出取消合作'
+                                                    : '',
+                                                style: const TextStyle(
                                                   color: AppColor.primary,
                                                   fontSize: 17,
                                                 ),
@@ -474,7 +472,11 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                                 height: 20,
                                               ),
                                               Text(
-                                                '確定要取消合作?\n\n取消合作將會記錄在你的個人評級檔案',
+                                                doerFinish != null
+                                                    ? doerFinish!
+                                                        ? '確定提出沒有完成?'
+                                                        : '確定要取消合作?\n\n取消合作將會記錄在你的個人評級檔案'
+                                                    : '',
                                                 style: TextStyle(color: AppColor.paragraph),
                                                 textAlign: TextAlign.center,
                                               ),
@@ -504,12 +506,25 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                             minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
                                             backgroundColor: AppColor.secondary,
                                           ),
-                                          onPressed: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) => CancelDealScreen(order: widget.order),
-                                              ),
-                                            );
+                                          onPressed: () async {
+                                            Map<String, dynamic> paymentDetails =
+                                                await Order.getDealPaymentDetails(id: widget.order.id);
+                                            if (context.mounted) {
+                                              Navigator.of(context).pop();
+                                              Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (context) => doerFinish != null
+                                                      ? doerFinish!
+                                                          ? NotCompleteScreen(
+                                                              order: widget.order,
+                                                              partner: widget.partner,
+                                                              paymentDetails: paymentDetails,
+                                                            )
+                                                          : CancelDealScreen(order: widget.order)
+                                                      : Container(),
+                                                ),
+                                              );
+                                            }
                                           },
                                           child: Text(
                                             '是',
@@ -583,6 +598,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                                       builder: (context) => ReviewScreen(
                                                         order: widget.order,
                                                         partner: widget.partner,
+                                                        paymentDetails: widget.paymentDetails,
                                                         isOwner: widget.isOwner,
                                                       ),
                                                     ),
@@ -602,23 +618,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                                 ),
                                               ),
                                             ),
-                                            secondaryButton: OutlinedButton(
-                                              style: OutlinedButton.styleFrom(
-                                                minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
-                                                backgroundColor: Colors.transparent,
-                                                foregroundColor: AppColor.paragraph,
-                                              ),
-                                              onPressed: () {
-                                                Navigator.of(context).pop();
-                                              },
-                                              child: Text(
-                                                '關閉',
-                                                style: TextStyle(
-                                                  color: AppColor.paragraph,
-                                                  fontSize: 14,
-                                                ),
-                                              ),
-                                            ),
+                                            backButtonColor: Colors.transparent,
+                                            backButtonTextColor: AppColor.paragraph,
                                           );
                                         }
                                       : () {

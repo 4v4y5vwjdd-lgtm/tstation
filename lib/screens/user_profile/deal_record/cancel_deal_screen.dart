@@ -42,6 +42,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      context.loaderOverlay.show();
       for (var reason in (await Order.getCancellationReason(id: widget.order.id))) {
         reasonText.add(reason['name']['zh-Hant']);
         reasonId.add(reason['id']);
@@ -49,6 +50,9 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
       paymentId = (await Order.getDealPaymentDetails(id: widget.order.id))['id'];
       setState(() {});
       _controller = TextEditingController();
+      if (context.mounted) {
+        context.loaderOverlay.hide();
+      }
     });
 
     super.initState();
@@ -435,7 +439,10 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                         }
                         context.loaderOverlay.show();
                         await Order.cancelDeal(
-                            id: widget.order.id, response: _inputText, reasonId: jsonEncode(selectedReasonIds));
+                          id: widget.order.id,
+                          response: _inputText,
+                          reasonId: json.encode(selectedReasonIds),
+                        );
                         if (context.mounted) {
                           context.loaderOverlay.hide();
                           Navigator.of(context).pushReplacement(

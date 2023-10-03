@@ -11,6 +11,7 @@ import 'package:material_dialogs/shared/types.dart';
 import '../../../enums/order_status.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
+import '../../../models/partner.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -447,30 +448,28 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                     Order order = _deals[OrderStatus.doerProcessing]![index];
                                     return Column(
                                       children: [
-                                        FutureBuilder(
-                                            future: Order.fetchOwnerData(id: order.id),
-                                            builder: (context, snapshot) {
-                                              if (snapshot.hasData) {
-                                                return DealRecord(
-                                                  order: order,
-                                                  onTap: () {
-                                                    Navigator.of(context).push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) {
-                                                          return WaitingDealScreen(
-                                                            order: order,
-                                                            partner: snapshot.data![0],
-                                                            isOwner: false,
-                                                          );
-                                                        },
-                                                      ),
+                                        DealRecord(
+                                          order: order,
+                                          onTap: () async {
+                                            Map<String, dynamic> paymentDetails =
+                                                await Order.getDealPaymentDetails(id: order.id);
+                                            Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
+                                            if (context.mounted) {
+                                              Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (context) {
+                                                    return WaitingDealScreen(
+                                                      order: order,
+                                                      partner: partner,
+                                                      paymentDetails: paymentDetails,
+                                                      isOwner: false,
                                                     );
                                                   },
-                                                );
-                                              } else {
-                                                return Container();
-                                              }
-                                            }),
+                                                ),
+                                              );
+                                            }
+                                          },
+                                        ),
                                         index != _deals[OrderStatus.doerProcessing]!.length - 1 ||
                                                 _deals[OrderStatus.doerProcessing]!.length < 4
                                             ? const Divider(
@@ -513,31 +512,31 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                     Order order = _deals[OrderStatus.doerPaying]![index];
                                     return Column(
                                       children: [
-                                        FutureBuilder(
-                                            future: Order.fetchOwnerData(id: order.id),
-                                            builder: (context, snapshot) {
-                                              if (snapshot.hasData) {
-                                                return DealRecord(
-                                                  order: order,
-                                                  onTap: () {
-                                                    Navigator.of(context).push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) {
-                                                          return WaitingDealScreen(
-                                                            order: order,
-                                                            partner: snapshot.data![0],
-                                                            isOwner: false,
-                                                            enableReminder: true,
-                                                          );
-                                                        },
-                                                      ),
+                                        DealRecord(
+                                          order: order,
+                                          onTap: () async {
+                                            context.loaderOverlay.show();
+                                            Map<String, dynamic> paymentDetails =
+                                                await Order.getDealPaymentDetails(id: order.id);
+                                            Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
+                                            if (context.mounted) {
+                                              context.loaderOverlay.hide();
+                                              Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (context) {
+                                                    return WaitingDealScreen(
+                                                      order: order,
+                                                      partner: partner,
+                                                      paymentDetails: paymentDetails,
+                                                      isOwner: false,
+                                                      enableReminder: true,
                                                     );
                                                   },
-                                                );
-                                              } else {
-                                                return Container();
-                                              }
-                                            }),
+                                                ),
+                                              );
+                                            }
+                                          },
+                                        ),
                                         index != _deals[OrderStatus.doerPaying]!.length - 1 ||
                                                 _deals[OrderStatus.doerPaying]!.length < 4
                                             ? const Divider(
@@ -580,30 +579,28 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                     Order order = _deals[OrderStatus.doerRating]![index];
                                     return Column(
                                       children: [
-                                        FutureBuilder(
-                                            future: Order.fetchOwnerData(id: order.id),
-                                            builder: (context, snapshot) {
-                                              if (snapshot.hasData) {
-                                                return DealRecord(
-                                                  order: _deals[OrderStatus.doerRating]![index],
-                                                  onTap: () {
-                                                    Navigator.of(context).push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) {
-                                                          return ReviewScreen(
-                                                            order: order,
-                                                            partner: snapshot.data![0],
-                                                            isOwner: false,
-                                                          );
-                                                        },
-                                                      ),
+                                        DealRecord(
+                                          order: order,
+                                          onTap: () async {
+                                            Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
+                                            Map<String, dynamic> paymentDetails =
+                                                (await Order.getDealPaymentDetails(id: order.id));
+                                            if (context.mounted) {
+                                              Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (context) {
+                                                    return ReviewScreen(
+                                                      order: order,
+                                                      partner: partner,
+                                                      isOwner: false,
+                                                      paymentDetails: paymentDetails,
                                                     );
                                                   },
-                                                );
-                                              } else {
-                                                return Container();
-                                              }
-                                            }),
+                                                ),
+                                              );
+                                            }
+                                          },
+                                        ),
                                         index != _deals[OrderStatus.doerRating]!.length - 1 ||
                                                 _deals[OrderStatus.doerRating]!.length < 4
                                             ? const Divider(

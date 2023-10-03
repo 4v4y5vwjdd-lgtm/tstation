@@ -58,7 +58,7 @@ class Order {
   final int? acceptStatusId;
   final String? acceptStatusName;
   final Uri? thumbUrl;
-  final int? reminded;
+  final bool? reminded;
   final List<String>? imageNames;
   final List<Uri?> imageUrls;
   final DateTime createTime;
@@ -93,9 +93,9 @@ class Order {
       applicantsId: json['deal_applicants'] == null
           ? null
           : (json['deal_applicants'] as List).map((e) => Map<String, num>.from(e)).toList(),
-      cancelApplicantsId: json['cancel_application'] == null
+      cancelApplicantsId: json['cancel_applications'] == null
           ? null
-          : (json['cancel_application'] as List).map((e) => Map<String, num>.from(e)).toList(),
+          : (json['cancel_applications'] as List).map((e) => Map<String, num>.from(e)).toList(),
       finalApplicant: json['applicant_final_id'],
       statusId: json['status'] == null ? null : json['status']['id'],
       statusName: json['status'] == null ? null : OrderStatus.getName(json['status'], SupportedLocale.zhHk),
@@ -108,7 +108,7 @@ class Order {
       imageUrls: json['images'] == null ? [] : (json['images'] as List).map((img) => Uri.tryParse(img['url'])).toList(),
       createTime: DateTime.parse(json['created_at']),
       updateTime: DateTime.parse(json['updated_at']),
-      reminded: json['reminded'],
+      reminded: json['reminded'] == 1,
     );
   }
 
@@ -228,7 +228,7 @@ class Order {
     }
   }
 
-  static Future<List<List<Partner>>?> fetchApplicantsData({
+  static Future<List<List<Partner>>> fetchApplicantsData({
     required int id,
   }) async {
     var res = await Api().get(
@@ -242,7 +242,7 @@ class Order {
     } else {
       toast.alert('無法取得記錄');
     }
-    return null;
+    return [[]];
   }
 
   static Future<List<Partner>> fetchOwnerData({
@@ -252,7 +252,7 @@ class Order {
       path: '/api/order/owner/$id',
     );
     if (res.success) {
-      return [for (var user in res.data!['applicants']) Partner.fromJson(user)];
+      return [Partner.fromJson(res.data!['owner'])];
     } else {
       toast.alert('無法取得記錄');
       return [];

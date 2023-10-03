@@ -16,14 +16,16 @@ GetIt _getIt = GetIt.instance;
 class DealRecord extends StatefulWidget {
   final Order order;
   final bool enableApplicantCount;
-  final bool enableDate;
+  final bool disableDate;
+  final bool enableReminder;
   final String? displayStatus;
   final Function()? onTap;
   const DealRecord({
     super.key,
     required this.order,
     this.enableApplicantCount = false,
-    this.enableDate = true,
+    this.disableDate = false,
+    this.enableReminder = false,
     this.displayStatus,
     this.onTap,
   });
@@ -131,12 +133,12 @@ class _DealRecordState extends State<DealRecord> {
                           textBaseline: TextBaseline.alphabetic,
                           children: [
                             Text(
-                              widget.enableDate
-                                  ? GetTimeAgo.parse(
+                              widget.disableDate
+                                  ? ''
+                                  : GetTimeAgo.parse(
                                       widget.order.updateTime,
                                       pattern: 'yyyy-MM-dd',
-                                    )
-                                  : '',
+                                    ),
                               style: const TextStyle(
                                 fontSize: 10,
                               ),
@@ -305,26 +307,31 @@ class _DealRecordState extends State<DealRecord> {
                               : Container(),
                         ),
                       ),
-                      widget.order.statusId == 14 && widget.order.reminded == 1 && widget.order.ownerId == user.id
+                      widget.order.statusId == 14 &&
+                              (widget.order.reminded ?? false) &&
+                              widget.order.ownerId == user.id &&
+                              widget.enableReminder
                           ? const SizedBox(height: 23)
                           : Container(),
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.58,
-                        child:
-                            widget.order.statusId == 14 && widget.order.reminded == 1 && widget.order.ownerId == user.id
-                                ? const Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: [
-                                      Text(
-                                        '做者已完成',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          color: AppColor.primary,
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                : Container(),
+                        child: widget.order.statusId == 14 &&
+                                (widget.order.reminded ?? false) &&
+                                widget.order.ownerId == user.id &&
+                                widget.enableReminder
+                            ? const Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    '做者已完成',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: AppColor.primary,
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : Container(),
                       ),
                     ],
                   ),

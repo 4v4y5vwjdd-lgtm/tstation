@@ -508,7 +508,8 @@ void Function()? passwordDialog({
   required TextStyle titleStyle,
   required String? Function(String?)? validator,
   required ButtonStyleButton mainButton,
-  required ButtonStyleButton secondaryButton,
+  required Color backButtonTextColor,
+  required Color backButtonColor,
 }) {
   Dialogs.materialDialog(
     onClose: (value) {
@@ -559,7 +560,23 @@ void Function()? passwordDialog({
       ),
     ),
     actions: [
-      secondaryButton,
+      OutlinedButton(
+        style: OutlinedButton.styleFrom(
+          minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
+          backgroundColor: backButtonColor,
+          foregroundColor: backButtonTextColor,
+        ),
+        onPressed: () {
+          Navigator.of(context).pop();
+        },
+        child: Text(
+          '關閉',
+          style: TextStyle(
+            color: backButtonTextColor,
+            fontSize: 14,
+          ),
+        ),
+      ),
       mainButton,
     ],
   );

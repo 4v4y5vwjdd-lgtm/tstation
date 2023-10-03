@@ -13,6 +13,8 @@ import '../../../utils/misc.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
+import 'accepted_deal_screen.dart';
+import 'created_deal_screen.dart';
 import 'partner_details_screen.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -20,10 +22,18 @@ GetIt _getIt = GetIt.instance;
 class ReplyScreen extends StatefulWidget {
   final Order order;
   final Partner partner;
+  final Map<String, dynamic> paymentDetails;
+  final Map<String, dynamic>? cancelDetails;
+  final Order? cancelledOrder;
+  final bool isOwner;
   const ReplyScreen({
     super.key,
     required this.order,
     required this.partner,
+    required this.paymentDetails,
+    this.cancelDetails,
+    this.cancelledOrder,
+    required this.isOwner,
   });
 
   @override
@@ -34,30 +44,23 @@ class _ReplyScreenState extends State<ReplyScreen> {
   final TextEditingController _controller = TextEditingController();
   bool _textException = false;
   bool agree = true;
-  Map<String, dynamic> paymentDetails = {};
-  Map<String, dynamic>? cancelDetails = {};
   int? paymentId;
   String? paymentMethod;
   String? paymentTime;
   String? cancelTime;
   bool cancelledByUser = false;
   final User _user = _getIt.get<User>();
-  Order? _order;
 
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      cancelDetails = await Order.getCancelDetails(id: widget.order.id);
-      if (cancelDetails != null) {
-        paymentDetails = await Order.getDealPaymentDetails(id: cancelDetails!['deal_id']);
-        paymentDetails = await Order.getDealPaymentDetails(id: cancelDetails!['deal_id']);
-        _order = await Order.getDealById(id: cancelDetails!['deal_id']);
-        paymentId = paymentDetails['id'];
-        paymentMethod = PaymentGateway.fieldNamefromId(paymentDetails['payment_method']);
-        paymentTime = getCurrentTimezone(DateTime.parse(paymentDetails['created_at']));
-        cancelTime = getCurrentTimezone(DateTime.parse(cancelDetails!['created_at']));
-        cancelledByUser = cancelDetails!['cancel_user_id'] == _user.id;
+      if (widget.cancelDetails != null) {
+        paymentId = widget.paymentDetails['id'];
+        paymentMethod = PaymentGateway.fieldNamefromId(widget.paymentDetails['payment_method']);
+        paymentTime = getCurrentTimezone(DateTime.parse(widget.paymentDetails['created_at']));
+        cancelTime = getCurrentTimezone(DateTime.parse(widget.cancelDetails!['created_at']));
+        cancelledByUser = widget.cancelDetails!['cancel_user_id'] == _user.id;
       }
       setState(() {});
       if (context.mounted) {
@@ -75,7 +78,11 @@ class _ReplyScreenState extends State<ReplyScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () {
-            Navigator.of(context).pop();
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (context) {
+                return widget.isOwner ? const CreatedDealScreen(tabindex: 4) : const AcceptedDealScreen(tabindex: 4);
+              }),
+            );
           },
         ),
         title: const Text(
@@ -140,7 +147,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '交易編號: ${_order?.id ?? ''}',
+                                  '交易編號: ${widget.cancelledOrder?.id ?? ''}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -243,11 +250,11 @@ class _ReplyScreenState extends State<ReplyScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: DealRecord(
                           order: widget.order,
-                          enableDate: false,
+                          disableDate: true,
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) => ViewOrderScreen(order: _order ?? widget.order),
+                                builder: (context) => ViewOrderScreen(order: widget.cancelledOrder ?? widget.order),
                               ),
                             );
                           },
@@ -349,7 +356,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             ),
                             Row(
                               children: [
-                                for (var reason in cancelDetails?['reasons'])
+                                for (var reason in widget.cancelDetails?['reasons'])
                                   Text(
                                     '#${reason['name']['zh-Hant']}',
                                     style: TextStyle(
@@ -370,7 +377,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               ),
                             ),
                             Text(
-                              cancelDetails?['comment'] ?? '沒有詳細回應',
+                              widget.cancelDetails?['comment'] ?? '沒有詳細回應',
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.paragraph,

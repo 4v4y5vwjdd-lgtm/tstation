@@ -98,17 +98,22 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   dealId: widget.order.id,
                   applicantId: widget.partner.id,
                   paymentMethod: paymentMethodId(),
-                ).then((value) {
+                );
+                Map<String, dynamic> paymentDetails = await Order.getDealPaymentDetails(
+                  id: widget.order.id,
+                );
+                if (context.mounted) {
                   Navigator.of(context).pushReplacement(
                     MaterialPageRoute(
                       builder: (context) => WaitingDealScreen(
                         order: widget.order,
                         partner: widget.partner,
                         isOwner: true,
+                        paymentDetails: paymentDetails,
                       ),
                     ),
                   );
-                });
+                }
               },
               label: const Text(
                 '繼續',
@@ -166,7 +171,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                         child: DealRecord(
                           order: widget.order,
                           enableApplicantCount: false,
-                          enableDate: false,
+                          disableDate: true,
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
