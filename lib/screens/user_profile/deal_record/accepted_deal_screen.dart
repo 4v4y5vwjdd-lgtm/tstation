@@ -462,6 +462,7 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                                     return WaitingDealScreen(
                                                       order: order,
                                                       partner: partner,
+                                                      replyDetails: null,
                                                       paymentDetails: paymentDetails,
                                                       isOwner: false,
                                                     );
@@ -528,6 +529,7 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                                     return WaitingDealScreen(
                                                       order: order,
                                                       partner: partner,
+                                                      replyDetails: null,
                                                       paymentDetails: paymentDetails,
                                                       isOwner: false,
                                                       enableReminder: true,

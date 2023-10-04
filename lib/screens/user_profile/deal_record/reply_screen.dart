@@ -10,7 +10,6 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
-import '../../../utils/toast.dart' as toast;
 
 import 'accepted_deal_screen.dart';
 import 'created_deal_screen.dart';
@@ -56,7 +55,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
         paymentId = widget.paymentDetails['id'];
         paymentMethod = PaymentGateway.fieldNamefromId(widget.paymentDetails['payment_method']);
         paymentTime = getCurrentTimezone(DateTime.parse(widget.paymentDetails['created_at']));
-        finishTime = getCurrentTimezone(DateTime.parse(widget.paymentDetails['finish_deal_at']));
+        finishTime = widget.paymentDetails['finish_deal_at'] != null
+            ? getCurrentTimezone(DateTime.parse(widget.paymentDetails['finish_deal_at']))
+            : '';
         replyTime = getCurrentTimezone(DateTime.parse(widget.replyDetails!['created_at']));
         complainCount = widget.replyDetails!['count'].toString();
       }
@@ -331,14 +332,14 @@ class _ReplyScreenState extends State<ReplyScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Row(
+                      Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              '取消原因',
-                              style: TextStyle(
+                              widget.cancelledOrder == null ? '提出沒有完成 - ${complainCount ?? ''}次' : '取消原因',
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: AppColor.primary,
                               ),
@@ -359,45 +360,47 @@ class _ReplyScreenState extends State<ReplyScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  '提出 (${widget.isOwner ? '做者' : '出者'}): ',
-                                  style: const TextStyle(
-                                    color: AppColor.primary,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                TextButton(
-                                  style: TextButton.styleFrom(
-                                    padding: EdgeInsets.zero,
-                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                    minimumSize: const Size(0, 0),
-                                  ),
-                                  onPressed: () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (context) => PartnerDetailsScreen(partner: widget.partner),
+                            widget.cancelledOrder != null
+                                ? Row(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      Text(
+                                        '提出 (${widget.isOwner ? '做者' : '出者'}): ',
+                                        style: const TextStyle(
+                                          color: AppColor.primary,
+                                          fontSize: 14,
+                                        ),
                                       ),
-                                    );
-                                  },
-                                  child: Text(
-                                    widget.partner.username,
-                                    style: const TextStyle(
-                                      color: AppColor.primary,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                )
-                              ],
-                            ),
+                                      TextButton(
+                                        style: TextButton.styleFrom(
+                                          padding: EdgeInsets.zero,
+                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          minimumSize: const Size(0, 0),
+                                        ),
+                                        onPressed: () {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (context) => PartnerDetailsScreen(partner: widget.partner),
+                                            ),
+                                          );
+                                        },
+                                        child: Text(
+                                          widget.partner.username,
+                                          style: const TextStyle(
+                                            color: AppColor.primary,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      )
+                                    ],
+                                  )
+                                : Container(),
                             const SizedBox(
                               height: 10,
                             ),
-                            const Text(
-                              '原因: ',
-                              style: TextStyle(
+                            Text(
+                              '${widget.cancelledOrder != null ? '原因' : '提出理由'}: ',
+                              style: const TextStyle(
                                 fontSize: 14,
                                 color: AppColor.primary,
                               ),
@@ -447,6 +450,15 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 color: AppColor.primary,
                               ),
                             ),
+                            if (widget.cancelledOrder == null)
+                              Text(
+                                '*同意代表任務沒有完成因此不會獲得任務費',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColor.paragraph,
+                                  fontStyle: FontStyle.italic,
+                                ),
+                              ),
                             const SizedBox(
                               height: 10,
                             ),
@@ -591,7 +603,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                         }
                         context.loaderOverlay.show();
                         if (widget.cancelledOrder != null) {
-                          await Order.reply(
+                          await Order.replyToCancelled(
                             id: widget.cancelledOrder!.id,
                             agree: agree ? 1 : 0,
                             response: _controller.text,
@@ -600,8 +612,14 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             Navigator.of(context).pop();
                           });
                         } else {
-                          context.loaderOverlay.hide();
-                          toast.alert('Deal Not Found.');
+                          await Order.replyToNotCompleted(
+                            id: widget.order.id,
+                            agree: agree ? 1 : 0,
+                            response: _controller.text,
+                          ).then((value) {
+                            context.loaderOverlay.hide();
+                            Navigator.of(context).pop();
+                          });
                         }
                       },
                       label: const Text(

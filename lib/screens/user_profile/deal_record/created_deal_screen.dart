@@ -584,6 +584,8 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                 context.loaderOverlay.show();
                                                 Map<String, dynamic> paymentDetails =
                                                     await Order.getDealPaymentDetails(id: order.id);
+                                                Map<String, dynamic>? replyDetails =
+                                                    await Order.getDealReplyDetails(id: order.id);
                                                 Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
                                                 if (context.mounted) {
                                                   context.loaderOverlay.hide();
@@ -593,6 +595,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                         return WaitingDealScreen(
                                                           order: order,
                                                           paymentDetails: paymentDetails,
+                                                          replyDetails: replyDetails,
                                                           partner: partner,
                                                           isOwner: true,
                                                         );
@@ -720,15 +723,15 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                               order: _deals[OrderStatus.dealerReply]![index],
                                               onTap: () async {
                                                 context.loaderOverlay.show();
-                                                Map<String, dynamic>? cancelDetails =
+                                                Map<String, dynamic>? replyDetails =
                                                     await Order.getDealReplyDetails(id: order.id);
                                                 Map<String, dynamic> paymentDetails = {};
                                                 Order? cancelledOrder;
-                                                if (cancelDetails != null) {
+                                                if (replyDetails != null) {
                                                   paymentDetails =
-                                                      await Order.getDealPaymentDetails(id: cancelDetails['deal_id']);
+                                                      await Order.getDealPaymentDetails(id: replyDetails['deal_id']);
                                                   cancelledOrder =
-                                                      (await Order.getDealById(id: cancelDetails['deal_id']));
+                                                      (await Order.getDealById(id: replyDetails['deal_id']));
                                                 }
                                                 Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
                                                 if (context.mounted) {
@@ -739,7 +742,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                           order: order,
                                                           partner: partner,
                                                           paymentDetails: paymentDetails,
-                                                          replyDetails: cancelDetails,
+                                                          replyDetails: replyDetails,
                                                           cancelledOrder: cancelledOrder,
                                                           isOwner: true,
                                                         );
