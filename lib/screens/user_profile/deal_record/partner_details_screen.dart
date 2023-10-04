@@ -9,6 +9,7 @@ import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../styles/color.dart';
 import '../../../styles/text.dart';
+import '../../../utils/dialog.dart';
 import '../widgets/rating_bar.dart';
 
 class PartnerDetailsScreen extends StatefulWidget {
@@ -79,9 +80,17 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                   children: [
                     SizedBox(
                       width: MediaQuery.of(context).size.width * 0.28,
-                      child: CircleAvatar(
-                        radius: 50.0,
-                        backgroundImage: NetworkImage(widget.partner.avatar),
+                      child: GestureDetector(
+                        onTap: () {
+                          imageViewer(
+                            context: context,
+                            imageUrls: [Uri.parse(widget.partner.avatar)],
+                          );
+                        },
+                        child: CircleAvatar(
+                          radius: 50.0,
+                          backgroundImage: NetworkImage(widget.partner.avatar),
+                        ),
                       ),
                     ),
                     Container(

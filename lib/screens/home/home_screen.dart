@@ -67,8 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<double> calculateDistance(double lat1, double lon1, double lat2, double lon2) async {
     double distanceInMeters = Geolocator.distanceBetween(lat1, lon1, lat2, lon2);
-    double distanceInKm = double.parse((distanceInMeters / 1000).toStringAsFixed(3));
-    return distanceInKm;
+    return double.parse((distanceInMeters / 1000).toStringAsFixed(3));
   }
 
   bool isUserIdInApplicants(List<Map<String, num>>? applicantsId, int? userId) {

@@ -18,6 +18,7 @@ import '../../widgets/category/components/category_form_field.dart';
 import '../../widgets/category/components/category_option.dart';
 import '../../widgets/navigation.dart';
 
+import '../user_profile/deal_record/created_deal_screen.dart';
 import 'models/new_order.dart';
 import 'widgets/address_selection_button.dart';
 import 'widgets/form_fields/photo_form_field.dart';
@@ -204,6 +205,7 @@ class _OrderScreenState extends State<OrderScreen> {
                   child: FloatingActionButton.extended(
                     onPressed: () {
                       if (!_formKey.currentState!.validate()) return;
+                      context.loaderOverlay.show();
                       if (widget.order == null) {
                         Api()
                             .post(
@@ -237,7 +239,11 @@ class _OrderScreenState extends State<OrderScreen> {
                           context.loaderOverlay.hide();
 
                           if (res.success) {
-                            Navigator.of(context).pop();
+                            Navigator.of(context).pushReplacement(
+                              MaterialPageRoute(
+                                builder: (context) => const CreatedDealScreen(tabindex: 0),
+                              ),
+                            );
                           } else {
                             toast.warn(res.message);
                           }

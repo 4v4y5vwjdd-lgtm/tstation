@@ -33,7 +33,7 @@ class CancelDealScreen extends StatefulWidget {
 }
 
 class _CancelDealScreenState extends State<CancelDealScreen> {
-  TextEditingController _controller = TextEditingController();
+  final TextEditingController _controller = TextEditingController();
   bool _textException = false;
   bool validateReason = true;
   int? paymentId;
@@ -44,22 +44,36 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
   late List<bool> selectedReason = List.generate(reasonText.length, (index) => false);
   List<int> selectedReasonIds = [];
 
+  late DateTime _startTime;
+  final Duration minimumTime = const Duration(milliseconds: 700);
+  late Future<void> future;
+
+  Future<void> fetchReasons() async {
+    setState(() {
+      _startTime = DateTime.now();
+    });
+    reasonText.clear();
+    reasonId.clear();
+    for (var reason in (await Order.getCancellationReason(id: widget.order.id))) {
+      reasonText.add(reason['name']['zh-Hant']);
+      reasonId.add(reason['id']);
+    }
+    final elapsedTime = DateTime.now().difference(_startTime);
+    final remainingTime = minimumTime - elapsedTime;
+    if (remainingTime.isNegative) {
+      return;
+    } else {
+      await Future.delayed(remainingTime);
+      return;
+    }
+  }
+
   @override
   void initState() {
+    future = fetchReasons();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      context.loaderOverlay.show();
-      for (var reason in (await Order.getCancellationReason(id: widget.order.id))) {
-        reasonText.add(reason['name']['zh-Hant']);
-        reasonId.add(reason['id']);
-      }
       paymentId = (await Order.getDealPaymentDetails(id: widget.order.id))['id'];
-      setState(() {});
-      _controller = TextEditingController();
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
     });
-
     super.initState();
   }
 
@@ -281,43 +295,53 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                 borderRadius: BorderRadius.circular(5),
                               ),
                               height: 120,
-                              child: GridView.count(
-                                primary: false,
-                                crossAxisCount: 3,
-                                mainAxisSpacing: 10,
-                                crossAxisSpacing: 10,
-                                childAspectRatio: (MediaQuery.of(context).size.width * 0.3) / 40,
-                                padding: EdgeInsets.zero,
-                                children: reasonText.map((text) {
-                                  int index = reasonText.indexOf(text);
-                                  return Container(
-                                    decoration: BoxDecoration(
-                                      color: selectedReason[index] ? AppColor.primary : Colors.white,
-                                      border: Border.all(color: AppColor.primary),
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    child: TextButton(
-                                      onPressed: () {
-                                        setState(() {
-                                          if (selectedReason[index]) {
-                                            selectedReasonIds.remove(reasonId[index]);
-                                          } else {
-                                            selectedReasonIds.add(reasonId[index]);
-                                          }
-                                          selectedReason[index] = !selectedReason[index];
-                                        });
-                                      },
-                                      child: Text(
-                                        text,
-                                        style: TextStyle(
-                                          color: selectedReason[index] ? Colors.white : AppColor.primary,
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                }).toList(),
-                              ),
+                              child: FutureBuilder(
+                                  future: future,
+                                  builder: (context, snapshot) {
+                                    if (snapshot.connectionState == ConnectionState.done) {
+                                      return GridView.count(
+                                        primary: false,
+                                        crossAxisCount: 3,
+                                        mainAxisSpacing: 10,
+                                        crossAxisSpacing: 10,
+                                        childAspectRatio: (MediaQuery.of(context).size.width * 0.3) / 40,
+                                        padding: EdgeInsets.zero,
+                                        children: reasonText.map((text) {
+                                          int index = reasonText.indexOf(text);
+                                          return Container(
+                                            decoration: BoxDecoration(
+                                              color: selectedReason[index] ? AppColor.primary : Colors.white,
+                                              border: Border.all(color: AppColor.primary),
+                                              borderRadius: BorderRadius.circular(5),
+                                            ),
+                                            child: TextButton(
+                                              onPressed: () {
+                                                setState(() {
+                                                  if (selectedReason[index]) {
+                                                    selectedReasonIds.remove(reasonId[index]);
+                                                  } else {
+                                                    selectedReasonIds.add(reasonId[index]);
+                                                  }
+                                                  selectedReason[index] = !selectedReason[index];
+                                                });
+                                              },
+                                              child: Text(
+                                                text,
+                                                style: TextStyle(
+                                                  color: selectedReason[index] ? Colors.white : AppColor.primary,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        }).toList(),
+                                      );
+                                    } else {
+                                      return const Center(
+                                        child: CircularProgressIndicator.adaptive(),
+                                      );
+                                    }
+                                  }),
                             ),
                             validateReason
                                 ? Container()
@@ -444,7 +468,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                         context.loaderOverlay.show();
                         await Order.cancelDeal(
                           id: widget.order.id,
-                          response: _controller.text,
+                          comment: _controller.text == '' ? null : _controller.text,
                           reasonId: json.encode(selectedReasonIds),
                         );
                         if (context.mounted) {

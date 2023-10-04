@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
@@ -28,16 +31,40 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
   bool _textException = false;
   bool validateReason = true;
 
-  List<String> reasonText = [
-    '做者失蹤',
-    '去錯地方',
-    '搞錯時間',
-    '買錯東西',
-    '中途放棄',
-  ];
+  List<String> reasonText = [];
   List<int> reasonId = [];
   late List<bool> selectedReason = List.generate(reasonText.length, (index) => false);
   List<int> selectedReasonIds = [];
+
+  late DateTime _startTime;
+  final Duration minimumTime = const Duration(milliseconds: 700);
+  late Future<void> future;
+
+  Future<void> fetchReasons() async {
+    setState(() {
+      _startTime = DateTime.now();
+    });
+    reasonText.clear();
+    reasonId.clear();
+    for (var reason in (await Order.getNotCompletedReason())) {
+      reasonText.add(reason['name']['zh-Hant']);
+      reasonId.add(reason['id']);
+    }
+    final elapsedTime = DateTime.now().difference(_startTime);
+    final remainingTime = minimumTime - elapsedTime;
+    if (remainingTime.isNegative) {
+      return;
+    } else {
+      await Future.delayed(remainingTime);
+      return;
+    }
+  }
+
+  @override
+  void initState() {
+    future = fetchReasons();
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -227,7 +254,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                           Padding(
                             padding: EdgeInsets.all(8.0),
                             child: Text(
-                              '取消原因',
+                              '沒有完成理由',
                               style: TextStyle(
                                 fontSize: 18,
                                 color: AppColor.primary,
@@ -259,43 +286,56 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                                 borderRadius: BorderRadius.circular(5),
                               ),
                               height: 120,
-                              child: GridView.count(
-                                primary: false,
-                                crossAxisCount: 3,
-                                mainAxisSpacing: 10,
-                                crossAxisSpacing: 10,
-                                childAspectRatio: (MediaQuery.of(context).size.width * 0.3) / 40,
-                                padding: EdgeInsets.zero,
-                                children: reasonText.map((text) {
-                                  int index = reasonText.indexOf(text);
-                                  return Container(
-                                    decoration: BoxDecoration(
-                                      color: selectedReason[index] ? AppColor.primary : Colors.white,
-                                      border: Border.all(color: AppColor.primary),
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    child: TextButton(
-                                      onPressed: () {
-                                        setState(() {
-                                          if (selectedReason[index]) {
-                                            selectedReasonIds.remove(reasonId[index]);
-                                          } else {
-                                            selectedReasonIds.add(reasonId[index]);
-                                          }
-                                          selectedReason[index] = !selectedReason[index];
-                                        });
-                                      },
-                                      child: Text(
-                                        text,
-                                        style: TextStyle(
-                                          color: selectedReason[index] ? Colors.white : AppColor.primary,
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                }).toList(),
-                              ),
+
+                              /// Fix when loading is required,
+                              /// but the time is too quick for the animation of CircularProgressIndicator to be played out
+                              child: FutureBuilder(
+                                  future: future,
+                                  builder: (context, snapshot) {
+                                    if (snapshot.connectionState == ConnectionState.done) {
+                                      return GridView.count(
+                                        primary: false,
+                                        crossAxisCount: 3,
+                                        mainAxisSpacing: 10,
+                                        crossAxisSpacing: 10,
+                                        childAspectRatio: (MediaQuery.of(context).size.width * 0.3) / 40,
+                                        padding: EdgeInsets.zero,
+                                        children: reasonText.map((text) {
+                                          int index = reasonText.indexOf(text);
+                                          return Container(
+                                            decoration: BoxDecoration(
+                                              color: selectedReason[index] ? AppColor.primary : Colors.white,
+                                              border: Border.all(color: AppColor.primary),
+                                              borderRadius: BorderRadius.circular(5),
+                                            ),
+                                            child: TextButton(
+                                              onPressed: () {
+                                                setState(() {
+                                                  if (selectedReason[index]) {
+                                                    selectedReasonIds.remove(reasonId[index]);
+                                                  } else {
+                                                    selectedReasonIds.add(reasonId[index]);
+                                                  }
+                                                  selectedReason[index] = !selectedReason[index];
+                                                });
+                                              },
+                                              child: Text(
+                                                text,
+                                                style: TextStyle(
+                                                  color: selectedReason[index] ? Colors.white : AppColor.primary,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        }).toList(),
+                                      );
+                                    } else {
+                                      return const Center(
+                                        child: CircularProgressIndicator.adaptive(),
+                                      );
+                                    }
+                                  }),
                             ),
                             validateReason
                                 ? Container()
@@ -406,6 +446,16 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                         });
                         if (!validateReason || _textException) {
                           return;
+                        }
+                        context.loaderOverlay.show();
+                        await Order.notCompletedDeal(
+                          id: widget.order.id,
+                          comment: _controller.text == '' ? null : _controller.text,
+                          reasonId: json.encode(selectedReasonIds),
+                        );
+                        if (context.mounted) {
+                          context.loaderOverlay.hide();
+                          Navigator.of(context).pop();
                         }
                       },
                     ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
@@ -60,6 +61,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
       receiveMethod = PaymentGateway.fieldNamefromId(widget.paymentDetails['receive_method']);
       paymentTime = getCurrentTimezone(DateTime.parse(widget.paymentDetails['created_at']));
       doerFinish = widget.paymentDetails['finish_deal_at'] != null;
+      print(widget.paymentDetails['finish_deal_at']);
       setState(() {});
     });
     super.initState();
@@ -666,26 +668,34 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                                 if (!((formKey.currentState as FormState).validate())) {
                                                   return;
                                                 }
+                                                Map<String, dynamic> updatedPayment = {};
+                                                context.loaderOverlay.show();
                                                 await Order.finishDeal(
                                                   id: widget.order.id,
                                                   password: controller.text,
-                                                ).then((value) {
+                                                ).then((value) async {
+                                                  updatedPayment =
+                                                      (await Order.getDealPaymentDetails(id: widget.order.id));
+                                                  setState(() {});
+                                                }).then((value) {
                                                   Navigator.of(context).pop();
                                                   Navigator.of(context).push(
                                                     MaterialPageRoute(
                                                       builder: (context) => ReviewScreen(
                                                         order: widget.order,
                                                         partner: widget.partner,
-                                                        paymentDetails: widget.paymentDetails,
+                                                        paymentDetails: updatedPayment,
                                                         isOwner: widget.isOwner,
                                                       ),
                                                     ),
                                                   );
+                                                  context.loaderOverlay.hide();
                                                 }).catchError((error) {
                                                   setState(() {
                                                     errorMsg = error.toString().replaceFirst('Exception: ', '');
                                                   });
                                                   (formKey.currentState as FormState).validate();
+                                                  context.loaderOverlay.hide();
                                                 });
                                               },
                                               child: Text(

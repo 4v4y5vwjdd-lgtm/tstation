@@ -54,16 +54,16 @@ class _ReviewScreenState extends State<ReviewScreen> {
   String? finishTime;
   late List<String> doerRatingTexts = widget.isOwner
       ? [
-          '完成效率: ',
-          '態度友善: ',
-          '認真處理: ',
-          '能力勝任: ',
+          '完成效率',
+          '態度友善',
+          '認真處理',
+          '能力勝任',
         ]
       : [
-          '付款速度: ',
-          '態度友善: ',
-          '描述相符: ',
-          '合作順利: ',
+          '付款速度',
+          '態度友善',
+          '描述相符',
+          '合作順利',
         ];
   final User _user = _getIt.get<User>();
 

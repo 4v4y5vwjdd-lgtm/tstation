@@ -20,6 +20,7 @@ import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 
+import 'reply_screen.dart';
 import 'review_screen.dart';
 import 'waiting_deal_screen.dart';
 
@@ -643,18 +644,42 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                 itemCount: _deals[OrderStatus.doerReplying]!.length + 1,
                                 itemBuilder: (context, index) {
                                   if (index < _deals[OrderStatus.doerReplying]!.length) {
+                                    Order order = _deals[OrderStatus.doerReplying]![index];
                                     return Column(
                                       children: [
                                         DealRecord(
-                                          order: _deals[OrderStatus.doerReplying]![index],
-                                          onTap: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(builder: (context) {
-                                                return ViewOrderScreen(
-                                                  order: _deals[OrderStatus.doerReplying]![index],
-                                                );
-                                              }),
-                                            );
+                                          order: order,
+                                          onTap: () async {
+                                            context.loaderOverlay.show();
+                                            Map<String, dynamic>? replyDetails =
+                                                await Order.getDealReplyDetails(id: order.id);
+                                            Map<String, dynamic> paymentDetails = {};
+                                            Order? cancelledOrder;
+                                            if (replyDetails != null) {
+                                              paymentDetails =
+                                                  await Order.getDealPaymentDetails(id: replyDetails['deal_id']);
+                                              cancelledOrder = order.statusId == 19
+                                                  ? (await Order.getDealById(id: replyDetails['deal_id']))
+                                                  : null;
+                                            }
+                                            Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
+                                            if (context.mounted) {
+                                              Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (context) {
+                                                    return ReplyScreen(
+                                                      order: order,
+                                                      partner: partner,
+                                                      paymentDetails: paymentDetails,
+                                                      replyDetails: replyDetails,
+                                                      cancelledOrder: cancelledOrder,
+                                                      isOwner: false,
+                                                    );
+                                                  },
+                                                ),
+                                              );
+                                              context.loaderOverlay.hide();
+                                            }
                                           },
                                         ),
                                         index != _deals[OrderStatus.doerReplying]!.length - 1 ||

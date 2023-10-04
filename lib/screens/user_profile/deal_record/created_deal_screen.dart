@@ -655,6 +655,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                     (await Order.getDealPaymentDetails(id: order.id));
                                                 Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
                                                 if (context.mounted) {
+                                                  print(paymentDetails);
                                                   Navigator.of(context).push(
                                                     MaterialPageRoute(
                                                       builder: (context) {
@@ -721,7 +722,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                               onTap: () async {
                                                 context.loaderOverlay.show();
                                                 Map<String, dynamic>? cancelDetails =
-                                                    await Order.getCancelDetails(id: order.id);
+                                                    await Order.getDealReplyDetails(id: order.id);
                                                 Map<String, dynamic> paymentDetails = {};
                                                 Order? cancelledOrder;
                                                 if (cancelDetails != null) {
@@ -739,7 +740,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                           order: order,
                                                           partner: partner,
                                                           paymentDetails: paymentDetails,
-                                                          cancelDetails: cancelDetails,
+                                                          replyDetails: cancelDetails,
                                                           cancelledOrder: cancelledOrder,
                                                           isOwner: true,
                                                         );

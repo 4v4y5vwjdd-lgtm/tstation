@@ -150,7 +150,7 @@ class _DealRecordState extends State<DealRecord> {
                                       text: widget.order.statusId == 12 &&
                                               widget.order.applicantsId?.length != null &&
                                               widget.order.acceptStatusId == null
-                                          ? '待確認'
+                                          ? '待接受'
                                           : widget.displayStatus!.replaceAll(RegExp(r'\.'), ''),
                                       style: const TextStyle(
                                         color: AppColor.primary,

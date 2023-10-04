@@ -338,16 +338,33 @@ class Order {
 
   static Future<void> cancelDeal({
     required int id,
-    required String response,
+    String? comment,
     required String reasonId,
   }) async {
     var res = await Api().post(path: '/api/order/cancel', payload: {
       'id': id,
-      'response': response,
+      'comment': comment,
       'reason_id': reasonId,
     });
     if (res.success) {
       toast.success('已取消合作');
+    } else {
+      toast.alert('無法更新狀態');
+    }
+  }
+
+  static Future<void> notCompletedDeal({
+    required int id,
+    String? comment,
+    required String reasonId,
+  }) async {
+    var res = await Api().post(path: '/api/order/not-completed', payload: {
+      'id': id,
+      'comment': comment,
+      'reason_id': reasonId,
+    });
+    if (res.success) {
+      toast.success('已提出沒有完成');
     } else {
       toast.alert('無法更新狀態');
     }
@@ -390,7 +407,7 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      path: '/api/reply/reason/$id',
+      path: '/api/reply/reason/cancel/$id',
     );
     if (res.success) {
       return res.data!['reason'];
@@ -400,11 +417,23 @@ class Order {
     }
   }
 
-  static Future<Map<String, dynamic>?> getCancelDetails({
+  static Future<List<dynamic>> getNotCompletedReason() async {
+    var res = await Api().get(
+      path: '/api/reply/reason/not-completed',
+    );
+    if (res.success) {
+      return res.data!['reason'];
+    } else {
+      toast.alert('無法取得記錄');
+      return [];
+    }
+  }
+
+  static Future<Map<String, dynamic>?> getDealReplyDetails({
     required int id,
   }) async {
     var res = await Api().get(
-      path: '/api/order/cancel/$id',
+      path: '/api/order/reply/$id',
     );
     if (res.success) {
       return res.data!;
