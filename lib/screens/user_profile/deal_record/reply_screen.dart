@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../enums/payment_method.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
-import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
@@ -17,8 +15,6 @@ import '../../../utils/toast.dart' as toast;
 import 'accepted_deal_screen.dart';
 import 'created_deal_screen.dart';
 import 'partner_details_screen.dart';
-
-GetIt _getIt = GetIt.instance;
 
 class ReplyScreen extends StatefulWidget {
   final Order order;
@@ -51,7 +47,6 @@ class _ReplyScreenState extends State<ReplyScreen> {
   String? finishTime;
   String? replyTime;
   String? complainCount;
-  final User _user = _getIt.get<User>();
 
   @override
   void initState() {

@@ -61,7 +61,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
       receiveMethod = PaymentGateway.fieldNamefromId(widget.paymentDetails['receive_method']);
       paymentTime = getCurrentTimezone(DateTime.parse(widget.paymentDetails['created_at']));
       doerFinish = widget.paymentDetails['finish_deal_at'] != null;
-      print(widget.paymentDetails['finish_deal_at']);
       setState(() {});
     });
     super.initState();

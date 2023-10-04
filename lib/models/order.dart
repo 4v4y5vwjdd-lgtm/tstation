@@ -38,6 +38,7 @@ class Order {
     this.evident,
     required this.createTime,
     required this.updateTime,
+    required this.reminded,
   });
 
   final int id;
@@ -58,7 +59,7 @@ class Order {
   final int? acceptStatusId;
   final String? acceptStatusName;
   final Uri? thumbUrl;
-  final bool? reminded;
+  final bool reminded;
   final List<String>? imageNames;
   final List<Uri?> imageUrls;
   final Uri? evident;

@@ -655,7 +655,6 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                     (await Order.getDealPaymentDetails(id: order.id));
                                                 Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
                                                 if (context.mounted) {
-                                                  print(paymentDetails);
                                                   Navigator.of(context).push(
                                                     MaterialPageRoute(
                                                       builder: (context) {

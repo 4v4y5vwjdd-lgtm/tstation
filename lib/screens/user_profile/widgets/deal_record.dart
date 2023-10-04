@@ -308,7 +308,7 @@ class _DealRecordState extends State<DealRecord> {
                         ),
                       ),
                       widget.order.statusId == 14 &&
-                              (widget.order.reminded ?? false) &&
+                              widget.order.reminded &&
                               widget.order.ownerId == user.id &&
                               widget.enableReminder
                           ? const SizedBox(height: 23)
@@ -316,7 +316,7 @@ class _DealRecordState extends State<DealRecord> {
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.58,
                         child: widget.order.statusId == 14 &&
-                                (widget.order.reminded ?? false) &&
+                                widget.order.reminded &&
                                 widget.order.ownerId == user.id &&
                                 widget.enableReminder
                             ? const Row(

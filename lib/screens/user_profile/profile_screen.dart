@@ -12,7 +12,6 @@ import '../../models/order.dart';
 import '../../styles/color.dart';
 import '../../styles/text.dart';
 import '../../utils/dialog.dart';
-import '../../utils/dialog.dart';
 import '../../utils/fileio.dart';
 import '../../widgets/icon_text_button.dart';
 import '../order/order_screen.dart';
@@ -250,8 +249,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       label: Text(
                         word.create,
                         style: const TextStyle(
-                        word.create,
-                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 12,
                         ),
@@ -275,7 +272,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       ),
                       label: Text(
                         word.payment,
-                        style: const TextStyle(
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 13,
@@ -313,8 +309,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         size: 23,
                       ),
                       label: Text(
-                        word.setting,
-                        style: const TextStyle(
                         word.setting,
                         style: const TextStyle(
                           color: Colors.white,
