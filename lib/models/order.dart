@@ -33,7 +33,6 @@ class Order {
     this.acceptStatusId,
     this.acceptStatusName,
     this.thumbUrl,
-    required this.reminded,
     required this.imageNames,
     required this.imageUrls,
     this.evident,
@@ -473,7 +472,7 @@ class Order {
     if (res.success) {
       toast.success('已提醒');
     } else {
-      toast.alert('無法更新記錄');
+      toast.alert('糟糕!出現問題');
     }
   }
 

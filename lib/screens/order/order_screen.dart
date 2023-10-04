@@ -58,6 +58,7 @@ class _OrderScreenState extends State<OrderScreen> {
     _titleController.text = widget.order?.title ?? '';
     _priceController.text = widget.order?.price.toString() ?? '';
     _contentController.text = widget.order?.details ?? '';
+    _selectedAddress = widget.order?.address;
     super.initState();
   }
 
@@ -71,7 +72,7 @@ class _OrderScreenState extends State<OrderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final word = L10n.of(context);
+    final word = L10n.of(context)!;
     return Scaffold(
       appBar: AppBar(
         elevation: 0.0,
@@ -81,7 +82,10 @@ class _OrderScreenState extends State<OrderScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: Text(word!.createDeal, style: const TextStyle(fontSize: 18.0, color: Colors.white)),
+        title: Text(
+          widget.order != null ? '修改任務' : word.createDeal,
+          style: const TextStyle(fontSize: 18.0, color: Colors.white),
+        ),
       ),
       body: ScrollConfiguration(
         behavior: DisableScrollGlow(),

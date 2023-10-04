@@ -17,10 +17,12 @@ class AddressSelectionButton extends StatefulWidget {
     super.key,
     required this.order,
     this.onChanged,
+    required this.context,
   });
 
   final NewOrder order;
   final void Function(NewOrder order)? onChanged;
+  final BuildContext context;
 
   @override
   State<AddressSelectionButton> createState() => _AddressSelectionButtonState();
@@ -32,9 +34,25 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
   Address? _selectedAddress;
 
   NewOrder _getOrder() {
-    return widget.order.copyWith(
-      address: _selectedAddress,
-    );
+    if (_selectedAddress != null) {
+      return widget.order.copyWith(
+        address: Optional(_selectedAddress),
+      );
+    } else {
+      return widget.order.copyWith(
+        address: const Optional(null),
+      );
+    }
+  }
+
+  @override
+  void initState() {
+    _selectedAddress = widget.order.address;
+    _locationController.text = _getOrder().address?.name.get(
+              AppLocalization.currentLocale(widget.context),
+            ) ??
+        '';
+    super.initState();
   }
 
   @override
@@ -140,24 +158,6 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 ),
               ),
             ),
-            // Expanded(
-            //   child: Padding(
-            //     padding: const EdgeInsets.all(2.0),
-            //     child: OutlinedButton.icon(
-            //       style: const ButtonStyle(
-            //         side: MaterialStatePropertyAll(
-            //             BorderSide(color: AppColor.primary)),
-            //       ),
-            //       onPressed: () => _mapKey.currentState
-            //           ?.moveCurrentPosition(updateLocation: true),
-            //       icon: const Icon(Icons.location_on),
-            //       label: const Text(
-            //         '現在位置',
-            //         style: TextStyle(fontSize: 12.0),
-            //       ),
-            //     ),
-            //   ),
-            // ),
           ],
         ),
         if (_showCityDropDown)

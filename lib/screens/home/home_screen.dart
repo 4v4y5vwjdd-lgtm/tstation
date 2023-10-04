@@ -10,6 +10,7 @@ import '../../l10n/l10n.dart';
 import '../../models/order.dart';
 import '../../models/paginated_data.dart';
 import '../../models/user.dart';
+import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
@@ -52,14 +53,19 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<PaginatedData<List<Order>>?> _searchNextPage() async {
     _page++;
     PaginatedData<List<Order>>? response;
-
     try {
       response = await Order.search(query: {
         'limit': '10',
         'page': _page.toString(),
         'sort_time': 'DESC',
       });
+      if (context.mounted) {
+        context.loaderOverlay.hide();
+      }
     } catch (e) {
+      if (context.mounted) {
+        context.loaderOverlay.hide();
+      }
       toast.warn('沒有結果');
     }
     return response;
@@ -97,6 +103,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
             if (_response != null) _orders = response!.data;
           }));
+      if (context.mounted) {
+        context.loaderOverlay.hide();
+      }
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
@@ -184,7 +193,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               IconTextButton(
                                   onPress: () {
-                                    print(_orders);
+                                    // print(_orders);
                                   },
                                   image: Image.asset(
                                     'assets/images/btn/nearinfo.png',

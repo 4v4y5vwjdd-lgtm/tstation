@@ -483,7 +483,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                     ],
                   ),
                   const SizedBox(
-                    height: 10,
+                    height: 15,
                   ),
                   // Save changes
                   SizedBox(

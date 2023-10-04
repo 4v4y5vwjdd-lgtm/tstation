@@ -43,7 +43,6 @@ class _DealItemState extends State<DealItem> {
 
       setState(() {});
     });
-
     super.initState();
   }
 

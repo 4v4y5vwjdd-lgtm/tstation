@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:flutter_pannable_rating_bar/flutter_pannable_rating_bar.dart';
 
 import '../../../styles/color.dart';
