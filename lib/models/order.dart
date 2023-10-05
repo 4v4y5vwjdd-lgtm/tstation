@@ -265,8 +265,8 @@ class Order {
       ];
     } else {
       toast.alert('無法取得記錄');
+      return [[]];
     }
-    return [[]];
   }
 
   static Future<List<Partner>> fetchOwnerData({

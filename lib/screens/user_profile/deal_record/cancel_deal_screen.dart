@@ -151,7 +151,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '交易編號: ${paymentId ?? ''}',
+                                  '交易編號: ${widget.order.id}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,

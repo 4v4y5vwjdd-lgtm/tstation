@@ -224,6 +224,7 @@ void viewApplicationDialog({
                       foregroundColor: AppColor.paragraph,
                     ),
                     onPressed: () {
+                      print(snapshot);
                       closeKeyboard();
                       Navigator.of(context).pop();
                     },

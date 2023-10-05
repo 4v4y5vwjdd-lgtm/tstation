@@ -73,7 +73,13 @@ class _DealRecordState extends State<DealRecord> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SizedBox(
-              height: widget.order.applicantsId != null && widget.enableApplicantCount ? 165 : 150,
+              height: widget.enableApplicantCount ||
+                      (widget.order.statusId == 14 &&
+                          widget.order.reminded &&
+                          widget.order.ownerId == user.id &&
+                          widget.enableReminder)
+                  ? 165
+                  : 150,
               child: Row(
                 children: [
                   Column(
@@ -97,7 +103,13 @@ class _DealRecordState extends State<DealRecord> {
                         ),
                       ),
                       SizedBox(
-                        height: widget.order.applicantsId != null && widget.enableApplicantCount ? 13 : 8,
+                        height: widget.enableApplicantCount ||
+                                (widget.order.statusId == 14 &&
+                                    widget.order.reminded &&
+                                    widget.order.ownerId == user.id &&
+                                    widget.enableReminder)
+                            ? 13
+                            : 8,
                       ),
                       // Username
                       Row(
@@ -275,13 +287,13 @@ class _DealRecordState extends State<DealRecord> {
                           ],
                         ),
                       ),
-                      Expanded(
-                        child: SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.58,
-                          child: widget.order.applicantsId != null &&
-                                  widget.order.applicantsId!.isNotEmpty &&
-                                  widget.enableApplicantCount
-                              ? Row(
+                      widget.order.applicantsId != null &&
+                              widget.order.applicantsId!.isNotEmpty &&
+                              widget.enableApplicantCount
+                          ? Expanded(
+                              child: SizedBox(
+                                width: MediaQuery.of(context).size.width * 0.58,
+                                child: Row(
                                   mainAxisAlignment: MainAxisAlignment.end,
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
@@ -303,36 +315,27 @@ class _DealRecordState extends State<DealRecord> {
                                       ),
                                     ),
                                   ],
-                                )
-                              : Container(),
-                        ),
-                      ),
+                                ),
+                              ),
+                            )
+                          : Container(),
                       widget.order.statusId == 14 &&
                               widget.order.reminded &&
                               widget.order.ownerId == user.id &&
                               widget.enableReminder
-                          ? const SizedBox(height: 23)
+                          ? Container(
+                              padding: const EdgeInsets.only(top: 10),
+                              width: MediaQuery.of(context).size.width * 0.58,
+                              child: const Text(
+                                '做者已完成',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: AppColor.primary,
+                                ),
+                                textAlign: TextAlign.end,
+                              ),
+                            )
                           : Container(),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.58,
-                        child: widget.order.statusId == 14 &&
-                                widget.order.reminded &&
-                                widget.order.ownerId == user.id &&
-                                widget.enableReminder
-                            ? const Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  Text(
-                                    '做者已完成',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: AppColor.primary,
-                                    ),
-                                  ),
-                                ],
-                              )
-                            : Container(),
-                      ),
                     ],
                   ),
                 ],
