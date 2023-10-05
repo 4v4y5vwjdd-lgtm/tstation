@@ -399,12 +399,12 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                     itemBuilder: (context, index) {
                                       if (index < _deals[OrderStatus.dealerApply]!.length) {
                                         Order order = _deals[OrderStatus.dealerApply]![index];
+                                        bool applied = order.applicantsId != null && order.applicantsId!.isNotEmpty;
                                         return Column(
                                           children: [
                                             DealRecord(
                                               order: order,
                                               onTap: () {
-                                                bool applied = order.applicantsId != null;
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
                                                     builder: (context) {
@@ -528,7 +528,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                   ),
                                                 );
                                               },
-                                              enableApplicantCount: true,
+                                              enableApplicantCount: applied,
                                             ),
                                             index != _deals[OrderStatus.dealerApply]!.length - 1 ||
                                                     _deals[OrderStatus.dealerApply]!.length < 4
@@ -723,6 +723,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                 context.loaderOverlay.show();
                                                 Map<String, dynamic>? replyDetails =
                                                     await Order.getDealReplyDetails(id: order.id);
+                                                print(order.id);
                                                 Map<String, dynamic> paymentDetails = {};
                                                 Order? cancelledOrder;
                                                 if (replyDetails != null) {
