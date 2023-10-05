@@ -345,59 +345,59 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                                                     fontSize: 12,
                                                                   ),
                                                                 ),
-                                                                SizedBox(
-                                                                  height: 5,
-                                                                ),
-                                                                Text(
-                                                                  '同一任務最多只能申請兩次',
-                                                                  style: TextStyle(
-                                                                    color: AppColor.paragraph.withOpacity(0.7),
-                                                                    fontSize: 12,
-                                                                  ),
-                                                                ),
                                                               ],
                                                             )),
                                                         actions: [
-                                                          OutlinedButton(
-                                                            style: OutlinedButton.styleFrom(
-                                                              minimumSize:
-                                                                  Size(MediaQuery.of(context).size.width * 0.35, 35),
-                                                              backgroundColor: Colors.transparent,
-                                                            ),
-                                                            onPressed: () {
-                                                              Navigator.of(context).pop();
-                                                            },
-                                                            child: Text(
-                                                              '否',
-                                                              style: TextStyle(
-                                                                color: AppColor.paragraph,
-                                                                fontSize: 14,
+                                                          Row(
+                                                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                                            children: [
+                                                              SizedBox(
+                                                                width: MediaQuery.of(context).size.width * 0.32,
+                                                                height: 35,
+                                                                child: OutlinedButton(
+                                                                  style: OutlinedButton.styleFrom(
+                                                                    backgroundColor: Colors.transparent,
+                                                                  ),
+                                                                  onPressed: () {
+                                                                    Navigator.of(context).pop();
+                                                                  },
+                                                                  child: Text(
+                                                                    '否',
+                                                                    style: TextStyle(
+                                                                      color: AppColor.paragraph,
+                                                                      fontSize: 14,
+                                                                    ),
+                                                                  ),
+                                                                ),
                                                               ),
-                                                            ),
-                                                          ),
-                                                          ElevatedButton(
-                                                            style: ElevatedButton.styleFrom(
-                                                              elevation: 0,
-                                                              minimumSize:
-                                                                  Size(MediaQuery.of(context).size.width * 0.35, 35),
-                                                              backgroundColor: AppColor.secondary,
-                                                            ),
-                                                            onPressed: () async {
-                                                              await Order.cancelApplication(
-                                                                      id: _deals[OrderStatus.doerApplying]![index].id)
-                                                                  .then((value) {
-                                                                Navigator.of(context).popUntil(
-                                                                  (route) => route.isFirst,
-                                                                );
-                                                              });
-                                                            },
-                                                            child: Text(
-                                                              '是',
-                                                              style: TextStyle(
-                                                                color: AppColor.paragraph,
-                                                                fontSize: 14,
+                                                              SizedBox(
+                                                                width: MediaQuery.of(context).size.width * 0.32,
+                                                                height: 35,
+                                                                child: ElevatedButton(
+                                                                  style: ElevatedButton.styleFrom(
+                                                                    elevation: 0,
+                                                                    backgroundColor: AppColor.secondary,
+                                                                  ),
+                                                                  onPressed: () async {
+                                                                    await Order.cancelApplication(
+                                                                            id: _deals[OrderStatus.doerApplying]![index]
+                                                                                .id)
+                                                                        .then((value) {
+                                                                      Navigator.of(context).popUntil(
+                                                                        (route) => route.isFirst,
+                                                                      );
+                                                                    });
+                                                                  },
+                                                                  child: Text(
+                                                                    '是',
+                                                                    style: TextStyle(
+                                                                      color: AppColor.paragraph,
+                                                                      fontSize: 14,
+                                                                    ),
+                                                                  ),
+                                                                ),
                                                               ),
-                                                            ),
+                                                            ],
                                                           ),
                                                         ],
                                                       );

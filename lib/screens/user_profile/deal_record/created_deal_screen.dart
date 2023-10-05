@@ -444,8 +444,6 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                               mainButton: ElevatedButton(
                                                                 style: ElevatedButton.styleFrom(
                                                                   elevation: 0,
-                                                                  minimumSize: Size(
-                                                                      MediaQuery.of(context).size.width * 0.35, 35),
                                                                   backgroundColor: AppColor.error,
                                                                 ),
                                                                 onPressed: () async {

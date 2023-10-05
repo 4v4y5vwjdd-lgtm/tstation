@@ -242,7 +242,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                             ),
                                           ),
                                     const Text(
-                                      '如做DEAL者3天內還沒回應系統會為你自動確認任務沒有完成',
+                                      '如做DEAL者3天內沒有回應系統將會為你自動確認任務沒有完成',
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: AppColor.primary,
@@ -701,102 +701,210 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   ),
                                   onPressed: widget.order.acceptStatusId == 32
                                       ? null
-                                      : () {
-                                          Dialogs.materialDialog(
-                                            context: context,
-                                            customViewPosition: CustomViewPosition.BEFORE_ACTION,
-                                            customView: Padding(
-                                                padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                                                child: Column(
-                                                  children: [
-                                                    Text(
-                                                      doerFinish != null
-                                                          ? (doerFinish! && widget.isOwner)
-                                                              ? '提出沒有完成'
-                                                              : '提出取消合作'
-                                                          : '',
-                                                      style: const TextStyle(
-                                                        color: AppColor.primary,
-                                                        fontSize: 17,
+                                      : widget.replyDetails?['count'] != 2
+                                          ? () {
+                                              Dialogs.materialDialog(
+                                                context: context,
+                                                customViewPosition: CustomViewPosition.BEFORE_ACTION,
+                                                customView: Padding(
+                                                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                                                    child: Column(
+                                                      children: [
+                                                        Text(
+                                                          doerFinish != null
+                                                              ? (doerFinish! && widget.isOwner)
+                                                                  ? '提出沒有完成'
+                                                                  : '提出取消合作'
+                                                              : '',
+                                                          style: const TextStyle(
+                                                            color: AppColor.primary,
+                                                            fontSize: 17,
+                                                          ),
+                                                        ),
+                                                        // 调整标题和线之间的间距
+                                                        const Divider(
+                                                          color: AppColor.secondary,
+                                                          thickness: 2,
+                                                        ),
+                                                        const SizedBox(
+                                                          height: 20,
+                                                        ),
+                                                        Text(
+                                                          doerFinish != null
+                                                              ? (doerFinish! && widget.isOwner)
+                                                                  ? '確定提出沒有完成?'
+                                                                  : '確定要取消合作?'
+                                                              : '',
+                                                          style: TextStyle(color: AppColor.paragraph),
+                                                          textAlign: TextAlign.center,
+                                                        ),
+                                                        const SizedBox(
+                                                          height: 8,
+                                                        ),
+                                                        Text(
+                                                          doerFinish != null
+                                                              ? (doerFinish! && widget.isOwner)
+                                                                  ? '*沒有完成最多只能提出兩次'
+                                                                  : '*取消合作將會記錄在你的個人評級檔案'
+                                                              : '',
+                                                          style: TextStyle(
+                                                            color: AppColor.paragraph,
+                                                            fontSize: 12,
+                                                            fontStyle: FontStyle.italic,
+                                                          ),
+                                                          textAlign: TextAlign.center,
+                                                        ),
+                                                      ],
+                                                    )),
+                                                actions: [
+                                                  Row(
+                                                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                                    children: [
+                                                      SizedBox(
+                                                        width: MediaQuery.of(context).size.width * 0.32,
+                                                        height: 35,
+                                                        child: OutlinedButton(
+                                                          style: OutlinedButton.styleFrom(
+                                                            backgroundColor: Colors.transparent,
+                                                            foregroundColor: AppColor.paragraph,
+                                                          ),
+                                                          onPressed: () {
+                                                            Navigator.of(context).pop();
+                                                          },
+                                                          child: Text(
+                                                            '否',
+                                                            style: TextStyle(
+                                                              color: AppColor.paragraph,
+                                                              fontSize: 14,
+                                                            ),
+                                                          ),
+                                                        ),
                                                       ),
-                                                    ),
-                                                    // 调整标题和线之间的间距
-                                                    const Divider(
-                                                      color: AppColor.secondary,
-                                                      thickness: 2,
-                                                    ),
-                                                    const SizedBox(
-                                                      height: 20,
-                                                    ),
-                                                    Text(
-                                                      doerFinish != null
-                                                          ? (doerFinish! && widget.isOwner)
-                                                              ? '確定提出沒有完成?'
-                                                              : '確定要取消合作?\n\n取消合作將會記錄在你的個人評級檔案'
-                                                          : '',
-                                                      style: TextStyle(color: AppColor.paragraph),
-                                                      textAlign: TextAlign.center,
-                                                    ),
-                                                  ],
-                                                )),
-                                            actions: [
-                                              OutlinedButton(
-                                                style: OutlinedButton.styleFrom(
-                                                  minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
-                                                  backgroundColor: Colors.transparent,
-                                                  foregroundColor: AppColor.paragraph,
-                                                ),
-                                                onPressed: () {
-                                                  Navigator.of(context).pop();
-                                                },
-                                                child: Text(
-                                                  '否',
-                                                  style: TextStyle(
-                                                    color: AppColor.paragraph,
-                                                    fontSize: 14,
-                                                  ),
-                                                ),
-                                              ),
-                                              ElevatedButton(
-                                                style: ElevatedButton.styleFrom(
-                                                  elevation: 0,
-                                                  minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
-                                                  backgroundColor: AppColor.secondary,
-                                                ),
-                                                onPressed: () async {
-                                                  Map<String, dynamic> paymentDetails =
-                                                      await Order.getDealPaymentDetails(id: widget.order.id);
-                                                  if (context.mounted) {
-                                                    Navigator.of(context).pop();
-                                                    Navigator.of(context).push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) => doerFinish != null
-                                                            ? (doerFinish! && widget.isOwner)
-                                                                ? NotCompleteScreen(
-                                                                    order: widget.order,
-                                                                    partner: widget.partner,
-                                                                    paymentDetails: paymentDetails,
-                                                                  )
-                                                                : CancelDealScreen(
-                                                                    order: widget.order,
-                                                                    isOwner: true,
-                                                                  )
-                                                            : Container(),
+                                                      SizedBox(
+                                                        width: MediaQuery.of(context).size.width * 0.32,
+                                                        height: 35,
+                                                        child: ElevatedButton(
+                                                          style: ElevatedButton.styleFrom(
+                                                            elevation: 0,
+                                                            backgroundColor: AppColor.secondary,
+                                                          ),
+                                                          onPressed: () async {
+                                                            Map<String, dynamic> paymentDetails =
+                                                                await Order.getDealPaymentDetails(id: widget.order.id);
+                                                            if (context.mounted) {
+                                                              Navigator.of(context).pop();
+                                                              Navigator.of(context).push(
+                                                                MaterialPageRoute(
+                                                                  builder: (context) => doerFinish != null
+                                                                      ? (doerFinish! && widget.isOwner)
+                                                                          ? NotCompleteScreen(
+                                                                              order: widget.order,
+                                                                              partner: widget.partner,
+                                                                              paymentDetails: paymentDetails,
+                                                                            )
+                                                                          : CancelDealScreen(
+                                                                              order: widget.order,
+                                                                              isOwner: true,
+                                                                            )
+                                                                      : Container(),
+                                                                ),
+                                                              );
+                                                            }
+                                                          },
+                                                          child: Text(
+                                                            '是',
+                                                            style: TextStyle(
+                                                              color: AppColor.paragraph,
+                                                              fontSize: 14,
+                                                            ),
+                                                          ),
+                                                        ),
                                                       ),
-                                                    );
-                                                  }
-                                                },
-                                                child: Text(
-                                                  '是',
-                                                  style: TextStyle(
-                                                    color: AppColor.paragraph,
-                                                    fontSize: 14,
+                                                    ],
                                                   ),
-                                                ),
-                                              ),
-                                            ],
-                                          );
-                                        },
+                                                ],
+                                              );
+                                            }
+                                          : () {
+                                              Dialogs.materialDialog(
+                                                context: context,
+                                                customViewPosition: CustomViewPosition.BEFORE_ACTION,
+                                                customView: Padding(
+                                                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                                                    child: Column(
+                                                      children: [
+                                                        const Text(
+                                                          '提出取消合作',
+                                                          style: TextStyle(
+                                                            color: AppColor.primary,
+                                                            fontSize: 17,
+                                                          ),
+                                                        ),
+                                                        // 调整标题和线之间的间距
+                                                        const Divider(
+                                                          color: AppColor.secondary,
+                                                          thickness: 2,
+                                                        ),
+                                                        const SizedBox(
+                                                          height: 20,
+                                                        ),
+                                                        Text(
+                                                          '您已經提出兩次沒有完成，\n請聯絡客服處理本次投訴',
+                                                          style: TextStyle(color: AppColor.paragraph),
+                                                          textAlign: TextAlign.center,
+                                                        ),
+                                                        const SizedBox(
+                                                          height: 8,
+                                                        ),
+                                                      ],
+                                                    )),
+                                                actions: [
+                                                  Row(
+                                                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                                    children: [
+                                                      SizedBox(
+                                                        width: MediaQuery.of(context).size.width * 0.32,
+                                                        height: 35,
+                                                        child: OutlinedButton(
+                                                          style: OutlinedButton.styleFrom(
+                                                            backgroundColor: Colors.transparent,
+                                                            foregroundColor: AppColor.paragraph,
+                                                          ),
+                                                          onPressed: () {
+                                                            Navigator.of(context).pop();
+                                                          },
+                                                          child: Text(
+                                                            '返回',
+                                                            style: TextStyle(
+                                                              color: AppColor.paragraph,
+                                                              fontSize: 14,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      SizedBox(
+                                                        width: MediaQuery.of(context).size.width * 0.32,
+                                                        height: 35,
+                                                        child: ElevatedButton(
+                                                          style: ElevatedButton.styleFrom(
+                                                            elevation: 0,
+                                                            backgroundColor: AppColor.secondary,
+                                                          ),
+                                                          onPressed: () async {},
+                                                          child: Text(
+                                                            '聯絡客服',
+                                                            style: TextStyle(
+                                                              color: AppColor.paragraph,
+                                                              fontSize: 14,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  )
+                                                ],
+                                              );
+                                            },
                                 ),
                               ),
                             ),
@@ -839,7 +947,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                             mainButton: ElevatedButton(
                                               style: ElevatedButton.styleFrom(
                                                 elevation: 0,
-                                                minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
                                                 backgroundColor: AppColor.secondary,
                                               ),
                                               onPressed: () async {
