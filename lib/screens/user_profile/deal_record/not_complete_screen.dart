@@ -423,6 +423,17 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                 const SizedBox(
                   height: 16,
                 ),
+                Text(
+                  '*請與做者協商解決才提出沒有完成',
+                  style: TextStyle(
+                    color: AppColor.paragraph,
+                    fontSize: 12,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
                 SizedBox(
                   width: 300,
                   child: Padding(

@@ -432,10 +432,11 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        '請考慮才遞交，取消合作會記錄在你的個人評級檔案。',
+                        '*請考慮才遞交，取消合作會記錄在你的個人評級檔案',
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 12,
                           color: AppColor.paragraph,
+                          fontStyle: FontStyle.italic,
                         ),
                       ),
                     ],

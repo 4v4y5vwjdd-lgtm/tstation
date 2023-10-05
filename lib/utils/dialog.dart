@@ -565,24 +565,36 @@ void Function()? passwordDialog({
       ),
     ),
     actions: [
-      OutlinedButton(
-        style: OutlinedButton.styleFrom(
-          minimumSize: Size(MediaQuery.of(context).size.width * 0.35, 35),
-          backgroundColor: backButtonColor,
-          foregroundColor: backButtonTextColor,
-        ),
-        onPressed: () {
-          Navigator.of(context).pop();
-        },
-        child: Text(
-          '關閉',
-          style: TextStyle(
-            color: backButtonTextColor,
-            fontSize: 14,
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: backButtonColor,
+                foregroundColor: backButtonTextColor,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                '關閉',
+                style: TextStyle(
+                  color: backButtonTextColor,
+                  fontSize: 14,
+                ),
+              ),
+            ),
           ),
-        ),
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: mainButton,
+          ),
+        ],
       ),
-      mainButton,
     ],
   );
   return null;
@@ -859,10 +871,11 @@ void showDoerFinishDealDialog({
     ),
     actions: [
       Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           SizedBox(
             width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
             child: OutlinedButton(
               style: OutlinedButton.styleFrom(
                 backgroundColor: Colors.transparent,
@@ -883,6 +896,7 @@ void showDoerFinishDealDialog({
           StatefulBuilder(builder: (context, setState) {
             return SizedBox(
               width: MediaQuery.of(context).size.width * 0.32,
+              height: 35,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   elevation: 0,
