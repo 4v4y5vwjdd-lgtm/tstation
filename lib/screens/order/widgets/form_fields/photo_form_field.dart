@@ -17,6 +17,7 @@ class PhotoFormField extends StatefulWidget {
     this.capacity = 3,
     this.validator,
     this.onSaved,
+    this.onLoaded,
   });
 
   final double? boxWidth;
@@ -26,6 +27,7 @@ class PhotoFormField extends StatefulWidget {
   final int capacity;
   final String? Function(List<File>? images)? validator;
   final void Function(List<File>? images)? onSaved;
+  final void Function(bool isLoading)? onLoaded;
 
   @override
   State<PhotoFormField> createState() => _PhotoFormFieldState();
@@ -78,6 +80,7 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
       }
       setState(() {
         isLoading = false;
+        widget.onLoaded?.call(false);
       });
     });
     super.initState();

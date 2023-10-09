@@ -603,6 +603,7 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                           DealRecord(
                                             order: order,
                                             onTap: () async {
+                                              context.loaderOverlay.show();
                                               Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
                                               Map<String, dynamic> paymentDetails =
                                                   (await Order.getDealPaymentDetails(id: order.id));
@@ -619,6 +620,7 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                                     },
                                                   ),
                                                 );
+                                                context.loaderOverlay.hide();
                                               }
                                             },
                                           ),

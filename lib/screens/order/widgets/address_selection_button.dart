@@ -5,6 +5,7 @@ import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/address.dart';
 import '../../../models/optional.dart';
+import '../../../models/order_address.dart';
 import '../../../styles/color.dart';
 import '../../../utils/toast.dart' as toast;
 import '../../../widgets/toggle_formfield.dart';
@@ -14,16 +15,17 @@ import '../models/new_order.dart';
 import 'titled_form_field.dart';
 
 class AddressSelectionButton extends StatefulWidget {
+  final NewOrder order;
+  final void Function(NewOrder order)? onChanged;
+  final bool initMapAddress;
+  final BuildContext context;
   const AddressSelectionButton({
     super.key,
     required this.order,
     this.onChanged,
     required this.context,
+    required this.initMapAddress,
   });
-
-  final NewOrder order;
-  final void Function(NewOrder order)? onChanged;
-  final BuildContext context;
 
   @override
   State<AddressSelectionButton> createState() => _AddressSelectionButtonState();
@@ -35,15 +37,9 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
   Address? _selectedAddress;
 
   NewOrder _getOrder() {
-    if (_selectedAddress != null) {
-      return widget.order.copyWith(
-        address: Optional(_selectedAddress),
-      );
-    } else {
-      return widget.order.copyWith(
-        address: const Optional(null),
-      );
-    }
+    return widget.order.copyWith(
+      address: Optional(_selectedAddress),
+    );
   }
 
   @override
@@ -86,6 +82,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                     setState(() {
                       _selectedAddress = null;
                       _locationController.text = word.anyLocation;
+                      print(_getOrder());
                       widget.onChanged?.call(_getOrder());
 
                       _showCityDropDown = false;
@@ -219,7 +216,8 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
           spacing: 0.0,
           padding: const EdgeInsets.symmetric(vertical: 8.0),
         ),
-        if (_selectedAddress.runtimeType == MapAddress)
+        if (_selectedAddress.runtimeType == MapAddress ||
+            (_selectedAddress.runtimeType == OrderAddress && (_selectedAddress as OrderAddress).placeId != null))
           Padding(
             padding: const EdgeInsets.only(bottom: 8.0),
             child: ToggleFormField(
@@ -232,10 +230,17 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                   ),
                 ]),
               ),
-              initialValue: (_selectedAddress as MapAddress).radius != 0,
+              initialValue: _selectedAddress.runtimeType == OrderAddress
+                  ? ((_selectedAddress as OrderAddress).radius != 0)
+                  : ((_selectedAddress as MapAddress).radius != 0),
               onChanged: (value) {
-                _selectedAddress = (_selectedAddress as MapAddress).copyWith(radius: value! ? 800 : 0);
-                widget.onChanged?.call(_getOrder());
+                setState(() {
+                  _selectedAddress = _selectedAddress.runtimeType == OrderAddress
+                      ? (_selectedAddress as OrderAddress).copyWith(radius: value! ? 800 : 0)
+                      : (_selectedAddress as MapAddress).copyWith(radius: value! ? 800 : 0);
+                  widget.onChanged?.call(_getOrder());
+                  print(_getOrder());
+                });
               },
             ),
           ),
