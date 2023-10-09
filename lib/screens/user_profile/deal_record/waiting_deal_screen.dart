@@ -585,25 +585,31 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                           fontSize: 14,
                                         ),
                                       ),
-                                      TextButton(
-                                        onPressed: () {
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(
-                                              builder: (context) => PartnerDetailsScreen(partner: widget.partner),
+                                      SizedBox(
+                                        height: 26,
+                                        child: OutlinedButton(
+                                          onPressed: () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (context) => PartnerDetailsScreen(partner: widget.partner),
+                                              ),
+                                            );
+                                          },
+                                          style: OutlinedButton.styleFrom(
+                                            padding: const EdgeInsets.all(3.0),
+                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                            minimumSize: const Size(0, 0),
+                                            side: const BorderSide(
+                                              color: AppColor.primary,
                                             ),
-                                          );
-                                        },
-                                        style: TextButton.styleFrom(
-                                          padding: EdgeInsets.zero,
-                                          minimumSize: const Size(0, 0),
-                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                        ),
-                                        child: Text(
-                                          widget.partner.username,
-                                          style: const TextStyle(
-                                            color: AppColor.primary,
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w500,
+                                          ),
+                                          child: Text(
+                                            widget.partner.username,
+                                            style: const TextStyle(
+                                              color: AppColor.primary,
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w400,
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -627,7 +633,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                         ),
                                       ),
                                       UnderlineText(
-                                        text: widget.partner.phone,
+                                        text: widget.partner.phone!,
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,
@@ -640,20 +646,23 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                       SizedBox(
                                         height: 26,
                                         width: 70,
-                                        child: ElevatedButton(
+                                        child: OutlinedButton(
                                           onPressed: () {
                                             broswer.launchUrl(Uri.parse('tel://${widget.partner.phone}'));
                                           },
-                                          style: ElevatedButton.styleFrom(
-                                            elevation: 0,
-                                            padding: EdgeInsets.zero,
-                                            alignment: Alignment.center,
+                                          style: OutlinedButton.styleFrom(
+                                            padding: const EdgeInsets.all(3.0),
+                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                            minimumSize: const Size(0, 0),
+                                            side: const BorderSide(
+                                              color: AppColor.primary,
+                                            ),
                                           ),
                                           child: const Text(
                                             '立即致電',
                                             style: TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 12,
+                                              color: AppColor.primary,
+                                              fontSize: 13,
                                             ),
                                           ),
                                         ),

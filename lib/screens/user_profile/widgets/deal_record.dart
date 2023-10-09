@@ -54,7 +54,9 @@ class _DealRecordState extends State<DealRecord> {
           presetAddress = '未能顯示';
         }
       }
-      setState(() {});
+      if (mounted) {
+        setState(() {});
+      }
     });
 
     super.initState();

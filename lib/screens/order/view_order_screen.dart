@@ -103,13 +103,29 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                   children: [
                     Positioned.fill(
                       child: widget.order.thumbUrl != null
-                          ? Image.network(
-                              widget.order.thumbUrl.toString(),
-                              fit: BoxFit.cover,
+                          ? GestureDetector(
+                              onTap: () {
+                                imageViewer(
+                                  context: context,
+                                  imageUrls: [widget.order.thumbUrl],
+                                );
+                              },
+                              child: Image.network(
+                                widget.order.thumbUrl.toString(),
+                                fit: BoxFit.cover,
+                              ),
                             )
-                          : Image.asset(
-                              'assets/images/default_background.png',
-                              fit: BoxFit.cover,
+                          : GestureDetector(
+                              onTap: () {
+                                imageViewer(
+                                  context: context,
+                                  imageUrls: [widget.order.thumbUrl],
+                                );
+                              },
+                              child: Image.asset(
+                                'assets/images/default_background.png',
+                                fit: BoxFit.cover,
+                              ),
                             ),
                     ),
                     Positioned(
@@ -403,6 +419,12 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     width: 100,
                                     child: Image.network(
                                       img.value.toString(),
+                                      loadingBuilder: (context, child, loadingProgress) {
+                                        if (loadingProgress == null) return child;
+                                        return const Center(
+                                          child: CircularProgressIndicator(),
+                                        );
+                                      },
                                       fit: BoxFit.cover,
                                     ),
                                   ),

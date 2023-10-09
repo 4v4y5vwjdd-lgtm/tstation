@@ -440,7 +440,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           try {
                             mylat = await getLat();
                             mylng = await getLng();
-                          } catch (_) {
+                          } catch (error) {
+                            print(error);
                             if (context.mounted) {
                               context.loaderOverlay.hide();
                             }
@@ -448,7 +449,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           if (context.mounted) {
                             context.loaderOverlay.hide();
                           }
-                          if (order.address?.latitude != null) {
+                          if (order.address?.radius != 0) {
                             double distance = await calculateDistance(
                               mylat!,
                               mylng!,
@@ -457,19 +458,21 @@ class _HomeScreenState extends State<HomeScreen> {
                             );
                             double remainingDis = double.parse((distance - 0.8).toStringAsFixed(3));
                             if (distance > 0.08) {
-                              context.mounted
-                                  ? showDistanceLimitationDialog(
-                                      context: context,
-                                      remainingDis: remainingDis,
-                                    )
-                                  : await Order.applyDeal(id: order.id).then((value) {
-                                      Navigator.of(context).pushAndRemoveUntil(
-                                        MaterialPageRoute(
-                                          builder: (context) => DealAppLayout(index: 0),
-                                        ),
-                                        (route) => false,
-                                      );
-                                    });
+                              if (context.mounted) {
+                                showDistanceLimitationDialog(
+                                  context: context,
+                                  remainingDis: remainingDis,
+                                );
+                              }
+                            } else {
+                              await Order.applyDeal(id: order.id).then((value) {
+                                Navigator.of(context).pushAndRemoveUntil(
+                                  MaterialPageRoute(
+                                    builder: (context) => DealAppLayout(index: 0),
+                                  ),
+                                  (route) => false,
+                                );
+                              });
                             }
                           } else {
                             await Order.applyDeal(id: order.id).then((value) {

@@ -36,8 +36,9 @@ class PhotoSelectionDisplay extends StatelessWidget {
             borderRadius: const BorderRadius.all(Radius.circular(8.0)),
           ),
           child: ClipRRect(
-              borderRadius: BorderRadius.circular(7),
-              child: Image.file(image, fit: BoxFit.cover)),
+            borderRadius: BorderRadius.circular(7),
+            child: Image.file(image, fit: BoxFit.cover),
+          ),
         ),
         if (deletable)
           Positioned(

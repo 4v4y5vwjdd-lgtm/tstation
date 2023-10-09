@@ -723,7 +723,6 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                 context.loaderOverlay.show();
                                                 Map<String, dynamic>? replyDetails =
                                                     await Order.getDealReplyDetails(id: order.id);
-                                                print(order.id);
                                                 Map<String, dynamic> paymentDetails = {};
                                                 Order? cancelledOrder;
                                                 if (replyDetails != null) {

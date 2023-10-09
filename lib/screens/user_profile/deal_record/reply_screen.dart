@@ -371,24 +371,31 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                           fontSize: 14,
                                         ),
                                       ),
-                                      TextButton(
-                                        style: TextButton.styleFrom(
-                                          padding: EdgeInsets.zero,
-                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                          minimumSize: const Size(0, 0),
-                                        ),
-                                        onPressed: () {
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(
-                                              builder: (context) => PartnerDetailsScreen(partner: widget.partner),
+                                      SizedBox(
+                                        height: 26,
+                                        child: OutlinedButton(
+                                          style: OutlinedButton.styleFrom(
+                                            padding: const EdgeInsets.all(3.0),
+                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                            minimumSize: const Size(0, 0),
+                                            side: const BorderSide(
+                                              color: AppColor.primary,
                                             ),
-                                          );
-                                        },
-                                        child: Text(
-                                          widget.partner.username,
-                                          style: const TextStyle(
-                                            color: AppColor.primary,
-                                            fontSize: 14,
+                                          ),
+                                          onPressed: () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (context) => PartnerDetailsScreen(partner: widget.partner),
+                                              ),
+                                            );
+                                          },
+                                          child: Text(
+                                            widget.partner.username,
+                                            style: const TextStyle(
+                                              color: AppColor.primary,
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w400,
+                                            ),
                                           ),
                                         ),
                                       )
