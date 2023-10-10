@@ -49,23 +49,16 @@ class _ReplyScreenState extends State<ReplyScreen> {
 
   @override
   void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      context.loaderOverlay.show();
-      if (widget.replyDetails != null) {
-        paymentId = widget.paymentDetails['id'];
-        paymentMethod = PaymentGateway.fieldNamefromId(widget.paymentDetails['payment_method']);
-        paymentTime = getCurrentTimezone(DateTime.parse(widget.paymentDetails['created_at']));
-        finishTime = widget.paymentDetails['finish_deal_at'] != null
-            ? getCurrentTimezone(DateTime.parse(widget.paymentDetails['finish_deal_at']))
-            : '';
-        replyTime = getCurrentTimezone(DateTime.parse(widget.replyDetails!['created_at']));
-        complainCount = widget.replyDetails!['count'].toString();
-      }
-      setState(() {});
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
-    });
+    if (widget.replyDetails != null) {
+      paymentId = widget.paymentDetails['id'];
+      paymentMethod = PaymentGateway.fieldNamefromId(widget.paymentDetails['payment_method']);
+      paymentTime = getCurrentTimezone(DateTime.parse(widget.paymentDetails['created_at']));
+      finishTime = widget.paymentDetails['finish_deal_at'] != null
+          ? getCurrentTimezone(DateTime.parse(widget.paymentDetails['finish_deal_at']))
+          : '';
+      replyTime = getCurrentTimezone(DateTime.parse(widget.replyDetails!['created_at']));
+      complainCount = widget.replyDetails!['count'].toString();
+    }
     super.initState();
   }
 

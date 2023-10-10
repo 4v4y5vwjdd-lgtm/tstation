@@ -58,19 +58,16 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
   int? endTime;
   @override
   void initState() {
-    endTime = widget.order.updateTime.millisecondsSinceEpoch + 1800000;
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      createdTime = getCurrentTimezone(widget.order.createTime);
-      paymentId = widget.paymentDetails['id'];
-      paymentMethod = PaymentGateway.fieldNamefromId(widget.paymentDetails['payment_method']);
-      receiveMethod = PaymentGateway.fieldNamefromId(widget.paymentDetails['receive_method']);
-      paymentTime = getCurrentTimezone(DateTime.parse(widget.paymentDetails['created_at']));
-      doerFinish = widget.paymentDetails['finish_deal_at'] != null;
-      if (widget.replyDetails?.isNotEmpty ?? false) {
-        complainCount = widget.replyDetails!['count'].toString();
-      }
-      setState(() {});
-    });
+    endTime = DateTime.parse(widget.paymentDetails['created_at']).millisecondsSinceEpoch + 1800000;
+    createdTime = getCurrentTimezone(widget.order.createTime);
+    paymentId = widget.paymentDetails['id'];
+    paymentMethod = PaymentGateway.fieldNamefromId(widget.paymentDetails['payment_method']);
+    receiveMethod = PaymentGateway.fieldNamefromId(widget.paymentDetails['receive_method']);
+    paymentTime = getCurrentTimezone(DateTime.parse(widget.paymentDetails['created_at']));
+    doerFinish = widget.paymentDetails['finish_deal_at'] != null;
+    if (widget.replyDetails?.isNotEmpty ?? false) {
+      complainCount = widget.replyDetails!['count'].toString();
+    }
     super.initState();
   }
 
