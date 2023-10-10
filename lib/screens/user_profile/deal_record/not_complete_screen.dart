@@ -10,6 +10,7 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
+import 'waiting_deal_screen.dart';
 
 class NotCompleteScreen extends StatefulWidget {
   final Order order;
@@ -458,15 +459,31 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                         if (!validateReason || _textException) {
                           return;
                         }
+                        Order? newOrder;
+                        Map<String, dynamic>? replyDetails;
                         context.loaderOverlay.show();
                         await Order.notCompletedDeal(
                           id: widget.order.id,
                           comment: _controller.text == '' ? null : _controller.text,
                           reasonId: json.encode(selectedReasonIds),
-                        );
+                        ).then((value) async {
+                          newOrder = await Order.getDealById(id: widget.order.id);
+                          replyDetails = await Order.getDealReplyDetails(id: widget.order.id);
+                          setState(() {});
+                        });
                         if (context.mounted) {
                           context.loaderOverlay.hide();
-                          Navigator.of(context).pop();
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(
+                              builder: (context) => WaitingDealScreen(
+                                order: newOrder ?? widget.order,
+                                partner: widget.partner,
+                                isOwner: true,
+                                paymentDetails: widget.paymentDetails,
+                                replyDetails: replyDetails,
+                              ),
+                            ),
+                          );
                         }
                       },
                     ),

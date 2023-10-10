@@ -22,10 +22,10 @@ import '../styles/color.dart';
 void showPriceUpdateModal({
   required Order order,
   required num originalPrice,
+  required GlobalKey<FormState> formKey,
   required BuildContext context,
 }) async {
   num price = originalPrice;
-  final GlobalKey formKey = GlobalKey<FormState>();
   final TextEditingController priceController = TextEditingController();
   priceController.clear();
   showModalBottomSheet(
@@ -163,13 +163,11 @@ void showPriceUpdateModal({
                           await Order.priceUpdate(id: order.id, price: price as double);
                           if (context.mounted) {
                             context.loaderOverlay.hide();
-                            Navigator.of(context).pushAndRemoveUntil(
+                            Navigator.of(context).pushReplacement(
                               MaterialPageRoute(
                                 builder: (context) => const CreatedDealScreen(tabindex: 1),
                               ),
-                              (route) => false,
                             );
-                            priceController.dispose();
                           }
                         },
                         child: const Text(
@@ -196,16 +194,7 @@ void viewApplicationDialog({
   required Order order,
   required BuildContext context,
 }) async {
-  int applicantListLength;
-  if (order.applicantsId == null && order.cancelApplicantsId == null) {
-    applicantListLength = 0;
-  } else if (order.applicantsId == null) {
-    applicantListLength = order.cancelApplicantsId!.length;
-  } else if (order.cancelApplicantsId == null) {
-    applicantListLength = order.applicantsId!.length;
-  } else {
-    applicantListLength = order.applicantsId!.length + order.cancelApplicantsId!.length;
-  }
+  int applicantListLength = (order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0);
   if (context.mounted) {
     showDialog(
       context: context,
@@ -224,7 +213,6 @@ void viewApplicationDialog({
                       foregroundColor: AppColor.paragraph,
                     ),
                     onPressed: () {
-                      print(snapshot);
                       closeKeyboard();
                       Navigator.of(context).pop();
                     },

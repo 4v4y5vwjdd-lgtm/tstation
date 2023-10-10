@@ -70,6 +70,8 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
   late int _currentPage = widget.tabindex;
   late OrderStatus currentPageStatus = _getStatusFromIndex(_currentPage);
 
+  final GlobalKey formKey = GlobalKey<FormState>();
+
   Future<void> _fetchHistory(OrderStatus status) async {
     if (_isFetching) return;
     _isFetching = true;
@@ -420,7 +422,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                         floatingButtonAction: () async {
                                                           if (applied) {
                                                             String? errorMsg;
-                                                            final GlobalKey formKey = GlobalKey<FormState>();
+
                                                             final TextEditingController controller =
                                                                 TextEditingController();
                                                             passwordDialog(
@@ -517,6 +519,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                                 showPriceUpdateModal(
                                                                   order: order,
                                                                   originalPrice: order.price,
+                                                                  formKey: formKey as GlobalKey<FormState>,
                                                                   context: context,
                                                                 );
                                                               },
@@ -586,6 +589,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                     await Order.getDealReplyDetails(id: order.id);
                                                 Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
                                                 if (context.mounted) {
+                                                  print(replyDetails);
                                                   context.loaderOverlay.hide();
                                                   Navigator.of(context).push(
                                                     MaterialPageRoute(

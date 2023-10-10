@@ -509,9 +509,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                   ),
                 ),
               ],
-              SizedBox(
-                height: hasMainFloatingButton || hasSecondaryButton ? 60 : 30,
-              ),
               widget.btnDescription != null
                   ? Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -531,16 +528,15 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     )
                   : Container(),
               Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisAlignment: hasMainFloatingButton && hasSecondaryButton
                     ? MainAxisAlignment.spaceEvenly
                     : MainAxisAlignment.center,
                 children: [
                   hasMainFloatingButton
-                      ? SizedBox(
-                          width: hasSecondaryButton ? 150 : 300,
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 30),
+                          child: SizedBox(
+                            width: hasSecondaryButton ? 150 : 300,
                             child: FloatingActionButton.extended(
                               // Disable scaling animation
                               heroTag: null,
@@ -554,10 +550,10 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         )
                       : Container(),
                   hasSecondaryButton
-                      ? SizedBox(
-                          width: hasMainFloatingButton ? 150 : 300,
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 30),
+                          child: SizedBox(
+                            width: hasMainFloatingButton ? 150 : 300,
                             child: FloatingActionButton.extended(
                               // Disable scaling animation
                               heroTag: null,

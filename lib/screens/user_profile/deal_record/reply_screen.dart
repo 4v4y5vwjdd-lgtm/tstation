@@ -608,7 +608,13 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             response: _controller.text,
                           ).then((value) {
                             context.loaderOverlay.hide();
-                            Navigator.of(context).pop();
+                            Navigator.of(context).pushReplacement(
+                              MaterialPageRoute(
+                                builder: (context) => widget.isOwner
+                                    ? const CreatedDealScreen(tabindex: 4)
+                                    : const AcceptedDealScreen(tabindex: 4),
+                              ),
+                            );
                           });
                         } else {
                           await Order.replyToNotCompleted(
@@ -617,7 +623,13 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             response: _controller.text,
                           ).then((value) {
                             context.loaderOverlay.hide();
-                            Navigator.of(context).pop();
+                            Navigator.of(context).pushReplacement(
+                              MaterialPageRoute(
+                                builder: (context) => widget.isOwner
+                                    ? const CreatedDealScreen(tabindex: 4)
+                                    : const AcceptedDealScreen(tabindex: 4),
+                              ),
+                            );
                           });
                         }
                       },

@@ -73,6 +73,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
     future = fetchReasons();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       paymentId = (await Order.getDealPaymentDetails(id: widget.order.id))['id'];
+      setState(() {});
     });
     super.initState();
   }
