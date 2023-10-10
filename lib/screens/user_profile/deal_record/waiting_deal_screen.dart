@@ -227,29 +227,46 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   const SizedBox(
                                     height: 8,
                                   ),
-                                  if (widget.replyDetails?.isNotEmpty ?? false) ...[
-                                    widget.replyDetails?['agree'] == null
-                                        ? const Text(
-                                            '等候做DEAL者回應...',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: AppColor.primary,
+                                  if (widget.replyDetails?.isNotEmpty ?? true) ...[
+                                    if (widget.order.acceptStatusId != 22) ...[
+                                      widget.replyDetails?['agree'] == null
+                                          ? const Text(
+                                              '等候做DEAL者回應...',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: AppColor.primary,
+                                              ),
+                                            )
+                                          : const Text(
+                                              '如做DEAL者完成任務請按<確定完成>',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: AppColor.primary,
+                                              ),
                                             ),
-                                          )
-                                        : const Text(
-                                            '如做DEAL者完成任務請按<確定完成>',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: AppColor.primary,
-                                            ),
-                                          ),
-                                    const Text(
-                                      '如做DEAL者3天內沒有回應系統將會為你自動確認任務沒有完成',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColor.primary,
+                                      const Text(
+                                        '如做DEAL者3天內沒有回應系統將會為你自動確認任務沒有完成',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: AppColor.primary,
+                                        ),
                                       ),
-                                    ),
+                                    ] else ...[
+                                      const Text(
+                                        '等候發DEAL者確認...',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: AppColor.primary,
+                                        ),
+                                      ),
+                                      const Text(
+                                        '如發DEAL者3天內沒有確認系統將會為你自動確認任務完成',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: AppColor.primary,
+                                        ),
+                                      ),
+                                    ]
                                   ] else ...[
                                     Text(
                                       widget.isOwner ? '如做DEAL者完成任務請按<確定完成>' : '如完成任務請按<任務完成>',
@@ -1112,8 +1129,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     actions: [
                                       OutlinedButton(
                                         style: OutlinedButton.styleFrom(
-                                          minimumSize: Size(MediaQuery.of(context).size.width * 0.1, 30),
                                           backgroundColor: AppColor.primary,
+                                          fixedSize: const Size(75, 5),
                                         ),
                                         onPressed: () {
                                           Navigator.of(context).pop();
