@@ -22,10 +22,10 @@ import '../styles/color.dart';
 void showPriceUpdateModal({
   required Order order,
   required num originalPrice,
+  required GlobalKey<FormState> formKey,
   required BuildContext context,
 }) async {
   num price = originalPrice;
-  final GlobalKey formKey = GlobalKey<FormState>();
   final TextEditingController priceController = TextEditingController();
   priceController.clear();
   showModalBottomSheet(
@@ -163,13 +163,11 @@ void showPriceUpdateModal({
                           await Order.priceUpdate(id: order.id, price: price as double);
                           if (context.mounted) {
                             context.loaderOverlay.hide();
-                            Navigator.of(context).pushAndRemoveUntil(
+                            Navigator.of(context).pushReplacement(
                               MaterialPageRoute(
                                 builder: (context) => const CreatedDealScreen(tabindex: 1),
                               ),
-                              (route) => false,
                             );
-                            priceController.dispose();
                           }
                         },
                         child: const Text(

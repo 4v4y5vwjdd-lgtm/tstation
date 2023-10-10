@@ -189,6 +189,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
                   showPriceUpdateModal(
                     order: order,
                     originalPrice: order.price,
+                    formKey: GlobalKey<FormState>(),
                     context: context,
                   );
                 },
