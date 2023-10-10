@@ -224,8 +224,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   const SizedBox(
                                     height: 8,
                                   ),
-                                  if (widget.replyDetails?.isNotEmpty ?? true) ...[
-                                    if (widget.order.acceptStatusId != 22) ...[
+                                  if (widget.replyDetails != null && widget.replyDetails?.isNotEmpty == true) ...[
+                                    if (widget.isOwner) ...[
                                       widget.replyDetails?['agree'] == null
                                           ? const Text(
                                               '等候做DEAL者回應...',
@@ -265,16 +265,17 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                       ),
                                     ]
                                   ] else ...[
-                                    Text(
-                                      widget.isOwner ? '如做DEAL者完成任務請按<確定完成>' : '如完成任務請按<任務完成>',
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: AppColor.primary,
-                                      ),
-                                    ),
-                                    widget.isOwner
-                                        ? Container()
-                                        : DateTime.now().isBefore(DateTime.fromMillisecondsSinceEpoch(endTime!))
+                                    widget.order.acceptStatusId == 21
+                                        ? Text(
+                                            widget.isOwner ? '如做DEAL者完成任務請按<確定完成>' : '如完成任務請按<任務完成>',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: AppColor.primary,
+                                            ),
+                                          )
+                                        : Container(),
+                                    !widget.isOwner && widget.order.acceptStatusId == 21
+                                        ? DateTime.now().isBefore(DateTime.fromMillisecondsSinceEpoch(endTime!))
                                             ? Padding(
                                                 padding: const EdgeInsets.only(top: 4.0),
                                                 child: SizedBox(
@@ -289,7 +290,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                                   ),
                                                 ),
                                               )
-                                            : Container(),
+                                            : Container()
+                                        : Container(),
                                   ]
                                 ],
                               )
@@ -969,9 +971,11 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                       // Disable scaling animation
                                       heroTag: null,
                                       elevation: 0,
-                                      backgroundColor: time == null
+                                      backgroundColor: widget.isOwner
                                           ? AppColor.primary.withOpacity(0.7)
-                                          : AppColor.paragraph.withOpacity(0.3),
+                                          : time == null
+                                              ? AppColor.primary.withOpacity(0.7)
+                                              : AppColor.paragraph.withOpacity(0.3),
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                       label: Text(
                                         widget.isOwner
@@ -1062,7 +1066,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                                 backButtonTextColor: AppColor.paragraph,
                                               );
                                             }
-                                          : time == null
+                                          : time != null
                                               ? () {
                                                   showDoerFinishDealDialog(
                                                     context: context,

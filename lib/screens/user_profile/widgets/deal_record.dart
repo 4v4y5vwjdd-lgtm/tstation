@@ -69,76 +69,70 @@ class _DealRecordState extends State<DealRecord> {
       child: Container(
         alignment: Alignment.center,
         color: Colors.transparent,
-        height: 180,
+        height: 190,
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SizedBox(
-              height: widget.enableApplicantCount ||
-                      (widget.order.statusId == 14 &&
-                          widget.order.reminded &&
-                          widget.order.ownerId == user.id &&
-                          widget.enableReminder)
-                  ? 165
-                  : 150,
-              child: Row(
-                children: [
-                  Column(
-                    children: [
-                      // Image
-                      Container(
-                        height: 120,
-                        width: 120,
-                        decoration: BoxDecoration(
-                          image: DecorationImage(
-                            image: NetworkImage(
-                              widget.order.thumbUrl.toString(),
-                            ),
-                            fit: BoxFit.cover,
+            Row(
+              children: [
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Image
+                    Container(
+                      height: 120,
+                      width: 120,
+                      decoration: BoxDecoration(
+                        image: DecorationImage(
+                          image: NetworkImage(
+                            widget.order.thumbUrl.toString(),
                           ),
-                          borderRadius: BorderRadius.circular(5),
-                          border: Border.all(
-                            color: AppColor.paragraph.withOpacity(0.2),
-                            width: 1,
-                          ),
+                          fit: BoxFit.cover,
+                        ),
+                        borderRadius: BorderRadius.circular(5),
+                        border: Border.all(
+                          color: AppColor.paragraph.withOpacity(0.2),
+                          width: 1,
                         ),
                       ),
-                      SizedBox(
-                        height: widget.enableApplicantCount ||
-                                (widget.order.statusId == 14 &&
-                                    widget.order.reminded &&
-                                    widget.order.ownerId == user.id &&
-                                    widget.enableReminder)
-                            ? 13
-                            : 8,
-                      ),
-                      // Username
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.person_sharp,
+                    ),
+                    SizedBox(
+                      height: widget.enableApplicantCount ||
+                              (widget.order.statusId == 14 &&
+                                  widget.order.reminded &&
+                                  widget.order.ownerId == user.id &&
+                                  widget.enableReminder)
+                          ? 13
+                          : 8,
+                    ),
+                    // Username
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.person_sharp,
+                          color: AppColor.paragraph,
+                          size: 20,
+                        ),
+                        Text(
+                          widget.order.ownerUsername,
+                          style: TextStyle(
+                            fontSize: 12,
                             color: AppColor.paragraph,
-                            size: 20,
                           ),
-                          Text(
-                            widget.order.ownerUsername,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColor.paragraph,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(
-                    width: 8,
-                  ),
-                  // Date
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(
+                  width: 8,
+                ),
+                // Date
+                Padding(
+                  padding: const EdgeInsets.only(top: 8.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.58,
@@ -202,7 +196,7 @@ class _DealRecordState extends State<DealRecord> {
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.58,
                         child: Wrap(
-                          runSpacing: 5,
+                          runSpacing: 2.5,
                           spacing: 5,
                           children: [
                             for (var category in widget.order.categories) ...[
@@ -294,32 +288,30 @@ class _DealRecordState extends State<DealRecord> {
                       widget.order.applicantsId != null &&
                               widget.order.applicantsId!.isNotEmpty &&
                               widget.enableApplicantCount
-                          ? Expanded(
-                              child: SizedBox(
-                                width: MediaQuery.of(context).size.width * 0.58,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    Container(
-                                      width: 60,
-                                      height: 25,
-                                      margin: const EdgeInsets.only(bottom: 12),
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        color: AppColor.secondary,
-                                        borderRadius: BorderRadius.circular(5),
-                                      ),
-                                      child: Text(
-                                        '${widget.order.applicantsId!.length.toString()}個申請',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          color: AppColor.paragraph,
-                                        ),
+                          ? SizedBox(
+                              width: MediaQuery.of(context).size.width * 0.58,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Container(
+                                    width: 60,
+                                    height: 24,
+                                    margin: const EdgeInsets.only(top: 3),
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: AppColor.secondary,
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    child: Text(
+                                      '${widget.order.applicantsId!.length.toString()}個申請',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColor.paragraph,
                                       ),
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
                             )
                           : Container(),
@@ -333,7 +325,7 @@ class _DealRecordState extends State<DealRecord> {
                               child: const Text(
                                 '做者已完成',
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: 12,
                                   color: AppColor.primary,
                                 ),
                                 textAlign: TextAlign.end,
@@ -342,8 +334,8 @@ class _DealRecordState extends State<DealRecord> {
                           : Container(),
                     ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
         ),

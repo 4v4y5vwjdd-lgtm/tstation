@@ -265,139 +265,149 @@ class CompletedDealScreen extends StatelessWidget {
                           height: 1.2,
                           color: AppColor.secondary,
                         ),
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.55,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 5),
-                            child: Column(
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.all(10.0),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Image.asset(
-                                        score['rating'] == 'good'
-                                            ? 'assets/images/btn/king.png'
-                                            : score['rating'] == 'mid'
-                                                ? 'assets/images/btn/pro.png'
-                                                : 'assets/images/btn/new.png',
-                                        height: 35,
-                                      ),
-                                      Text(
-                                        score['rating'] == 'good'
-                                            ? '好評'
-                                            : score['rating'] == 'mid'
-                                                ? '中評'
-                                                : '差評',
-                                        style: const TextStyle(
-                                          color: AppColor.primary,
-                                        ),
-                                      ),
-                                    ],
+                        score['rating'] == null
+                            ? const SizedBox(
+                                height: 200,
+                                child: Center(
+                                  child: Text(
+                                    '等待做DEAL者評價...',
+                                    style: TextStyle(color: AppColor.primary),
                                   ),
                                 ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 4.0),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
+                              )
+                            : SizedBox(
+                                width: MediaQuery.of(context).size.width * 0.55,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 5),
+                                  child: Column(
                                     children: [
-                                      Text(
-                                        isOwner ? '做者: ' : '出者: ',
-                                        style: const TextStyle(
-                                          color: AppColor.primary,
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                      const SizedBox(
-                                        width: 5,
-                                      ),
-                                      SizedBox(
-                                        height: 26,
-                                        child: OutlinedButton(
-                                          onPressed: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) => PartnerDetailsScreen(partner: partner),
-                                              ),
-                                            );
-                                          },
-                                          style: OutlinedButton.styleFrom(
-                                              padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
-                                              minimumSize: const Size(0, 0),
-                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                              side: const BorderSide(
-                                                color: AppColor.primary,
-                                              )),
-                                          child: Text(
-                                            partner.username,
-                                            style: const TextStyle(
-                                              color: AppColor.primary,
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w400,
+                                      Padding(
+                                        padding: const EdgeInsets.all(10.0),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            Image.asset(
+                                              score['rating'] == 'good'
+                                                  ? 'assets/images/btn/king.png'
+                                                  : score['rating'] == 'mid'
+                                                      ? 'assets/images/btn/pro.png'
+                                                      : 'assets/images/btn/new.png',
+                                              height: 35,
                                             ),
-                                          ),
+                                            Text(
+                                              score['rating'] == 'good'
+                                                  ? '好評'
+                                                  : score['rating'] == 'mid'
+                                                      ? '中評'
+                                                      : '差評',
+                                              style: const TextStyle(
+                                                color: AppColor.primary,
+                                              ),
+                                            ),
+                                          ],
                                         ),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(vertical: 4.0),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            Text(
+                                              isOwner ? '做者: ' : '出者: ',
+                                              style: const TextStyle(
+                                                color: AppColor.primary,
+                                                fontSize: 13,
+                                              ),
+                                            ),
+                                            const SizedBox(
+                                              width: 5,
+                                            ),
+                                            SizedBox(
+                                              height: 26,
+                                              child: OutlinedButton(
+                                                onPressed: () {
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                      builder: (context) => PartnerDetailsScreen(partner: partner),
+                                                    ),
+                                                  );
+                                                },
+                                                style: OutlinedButton.styleFrom(
+                                                    padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
+                                                    minimumSize: const Size(0, 0),
+                                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                    side: const BorderSide(
+                                                      color: AppColor.primary,
+                                                    )),
+                                                child: Text(
+                                                  partner.username,
+                                                  style: const TextStyle(
+                                                    color: AppColor.primary,
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.w400,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(vertical: 6.0),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            const Text(
+                                              '評語: ',
+                                              style: TextStyle(
+                                                color: AppColor.primary,
+                                                fontSize: 13,
+                                              ),
+                                              strutStyle: StrutStyle(
+                                                height: 1.5,
+                                              ),
+                                            ),
+                                            const SizedBox(
+                                              width: 5,
+                                            ),
+                                            Text(
+                                              score['des'] ?? '沒有評語',
+                                              style: TextStyle(
+                                                color: AppColor.paragraph,
+                                                fontSize: 13,
+                                              ),
+                                              maxLines: 5,
+                                              strutStyle: const StrutStyle(
+                                                height: 1.5,
+                                              ),
+                                            )
+                                          ],
+                                        ),
+                                      ),
+                                      TextRatingBar(
+                                        text: '付款速度: ',
+                                        initialValue: score['criteria1'].toString(),
+                                        appendText: score['criteria1'].toStringAsFixed(1),
+                                      ),
+                                      TextRatingBar(
+                                        text: '態度友善: ',
+                                        initialValue: score['criteria2'].toString(),
+                                        appendText: score['criteria2'].toStringAsFixed(1),
+                                      ),
+                                      TextRatingBar(
+                                        text: '描述相符: ',
+                                        initialValue: score['criteria3'].toString(),
+                                        appendText: score['criteria3'].toStringAsFixed(1),
+                                      ),
+                                      TextRatingBar(
+                                        text: '合作順利: ',
+                                        initialValue: score['criteria4'].toString(),
+                                        appendText: score['criteria4'].toStringAsFixed(1),
                                       ),
                                     ],
                                   ),
                                 ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 6.0),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      const Text(
-                                        '評語: ',
-                                        style: TextStyle(
-                                          color: AppColor.primary,
-                                          fontSize: 13,
-                                        ),
-                                        strutStyle: StrutStyle(
-                                          height: 1.5,
-                                        ),
-                                      ),
-                                      const SizedBox(
-                                        width: 5,
-                                      ),
-                                      Text(
-                                        score['des'] ?? '沒有評語',
-                                        style: TextStyle(
-                                          color: AppColor.paragraph,
-                                          fontSize: 13,
-                                        ),
-                                        maxLines: 5,
-                                        strutStyle: const StrutStyle(
-                                          height: 1.5,
-                                        ),
-                                      )
-                                    ],
-                                  ),
-                                ),
-                                TextRatingBar(
-                                  text: '付款速度: ',
-                                  initialValue: score['criteria1'].toString(),
-                                  appendText: score['criteria1'].toStringAsFixed(1),
-                                ),
-                                TextRatingBar(
-                                  text: '態度友善: ',
-                                  initialValue: score['criteria2'].toString(),
-                                  appendText: score['criteria2'].toStringAsFixed(1),
-                                ),
-                                TextRatingBar(
-                                  text: '描述相符: ',
-                                  initialValue: score['criteria3'].toString(),
-                                  appendText: score['criteria3'].toStringAsFixed(1),
-                                ),
-                                TextRatingBar(
-                                  text: '合作順利: ',
-                                  initialValue: score['criteria4'].toString(),
-                                  appendText: score['criteria4'].toStringAsFixed(1),
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
+                              )
                       ],
                     ),
                   ),

@@ -194,16 +194,7 @@ void viewApplicationDialog({
   required Order order,
   required BuildContext context,
 }) async {
-  int applicantListLength;
-  if (order.applicantsId == null && order.cancelApplicantsId == null) {
-    applicantListLength = 0;
-  } else if (order.applicantsId == null) {
-    applicantListLength = order.cancelApplicantsId!.length;
-  } else if (order.cancelApplicantsId == null) {
-    applicantListLength = order.applicantsId!.length;
-  } else {
-    applicantListLength = order.applicantsId!.length + order.cancelApplicantsId!.length;
-  }
+  int applicantListLength = (order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0);
   if (context.mounted) {
     showDialog(
       context: context,
@@ -222,7 +213,6 @@ void viewApplicationDialog({
                       foregroundColor: AppColor.paragraph,
                     ),
                     onPressed: () {
-                      print(snapshot);
                       closeKeyboard();
                       Navigator.of(context).pop();
                     },
