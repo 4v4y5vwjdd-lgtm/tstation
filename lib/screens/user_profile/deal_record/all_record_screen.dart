@@ -1,6 +1,7 @@
-import 'package:deal/screens/user_profile/deal_record/created_deal_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:material_dialogs/dialogs.dart';
+import 'package:material_dialogs/shared/types.dart';
 
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
@@ -15,6 +16,7 @@ import '../../order/order_screen.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
+import 'created_deal_screen.dart';
 import 'reply_screen.dart';
 import 'review_screen.dart';
 import 'static_records/cancelled_deal_screen.dart';
@@ -246,6 +248,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
           isOwner: true,
         );
       case 17:
+      case 25:
         return ClosedDealScreen(order: order);
       case 18:
         if (context.mounted) {
@@ -286,6 +289,177 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
           replyDetails: replyDetails ?? {},
           partner: partner,
         );
+      case 20:
+        return ViewOrderScreen(
+          order: order,
+          floatingButtonText: const Text(
+            '取消申請',
+            style: TextStyle(color: Colors.white),
+          ),
+          floatingButtonAction: () {
+            Dialogs.materialDialog(
+              context: context,
+              customViewPosition: CustomViewPosition.BEFORE_ACTION,
+              customView: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: Column(
+                  children: [
+                    const Text(
+                      '取消申請',
+                      style: TextStyle(
+                        color: AppColor.primary,
+                        fontSize: 20,
+                      ),
+                    ),
+                    const Divider(
+                      color: AppColor.secondary,
+                      thickness: 2,
+                    ),
+                    const SizedBox(
+                      height: 20,
+                    ),
+                    Text(
+                      '確定要取消申請任務?',
+                      style: TextStyle(color: AppColor.paragraph),
+                    ),
+                    const SizedBox(
+                      height: 8,
+                    ),
+                    Text(
+                      '*同一任務最多只能申請兩次',
+                      style: TextStyle(
+                        color: AppColor.paragraph.withOpacity(0.7),
+                        fontSize: 12,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width * 0.32,
+                      height: 35,
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                        ),
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                        },
+                        child: Text(
+                          '否',
+                          style: TextStyle(
+                            color: AppColor.paragraph,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width * 0.32,
+                      height: 35,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          elevation: 0,
+                          backgroundColor: AppColor.secondary,
+                        ),
+                        onPressed: () async {
+                          await Order.cancelApplication(id: order.id).then((value) {
+                            Navigator.of(context).popUntil(
+                              (route) => route.isFirst,
+                            );
+                          });
+                        },
+                        child: Text(
+                          '是',
+                          style: TextStyle(
+                            color: AppColor.paragraph,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            );
+          },
+          floatingButtonColor: AppColor.primary,
+        );
+      case 21:
+        if (context.mounted) {
+          context.loaderOverlay.show();
+        }
+        Map<String, dynamic> paymentDetails = await Order.getDealPaymentDetails(id: order.id);
+        Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
+        if (context.mounted) {
+          context.loaderOverlay.hide();
+        }
+        return WaitingDealScreen(
+          order: order,
+          partner: partner,
+          replyDetails: null,
+          paymentDetails: paymentDetails,
+          isOwner: false,
+        );
+      case 22:
+        if (context.mounted) {
+          context.loaderOverlay.show();
+        }
+        Map<String, dynamic> paymentDetails = await Order.getDealPaymentDetails(id: order.id);
+        Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
+        if (context.mounted) {
+          context.loaderOverlay.hide();
+        }
+        return WaitingDealScreen(
+          order: order,
+          partner: partner,
+          replyDetails: null,
+          paymentDetails: paymentDetails,
+          isOwner: false,
+          enableReminder: true,
+        );
+      case 23:
+        if (context.mounted) {
+          context.loaderOverlay.show();
+        }
+        Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
+        Map<String, dynamic> paymentDetails = (await Order.getDealPaymentDetails(id: order.id));
+        if (context.mounted) {
+          context.loaderOverlay.hide();
+        }
+        return ReviewScreen(
+          order: order,
+          partner: partner,
+          isOwner: false,
+          paymentDetails: paymentDetails,
+        );
+      case 26:
+        if (context.mounted) {
+          context.loaderOverlay.show();
+        }
+        Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
+        Map<String, dynamic> paymentDetails = {};
+        Order? cancelledOrder;
+        if (replyDetails != null) {
+          paymentDetails = await Order.getDealPaymentDetails(id: replyDetails['deal_id']);
+          cancelledOrder = (await Order.getDealById(id: replyDetails['deal_id']));
+        }
+        Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
+        if (context.mounted) {
+          context.loaderOverlay.hide();
+        }
+        return CancelledDealScreen(
+          order: cancelledOrder,
+          paymentDetails: paymentDetails,
+          isOwner: false,
+          replyDetails: replyDetails ?? {},
+          partner: partner,
+        );
       case 28:
         if (context.mounted) {
           context.loaderOverlay.show();
@@ -303,6 +477,64 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
           paymentDetails: paymentDetails,
           isOwner: true,
           replyDetails: replyDetails ?? {},
+        );
+      case 29:
+        if (context.mounted) {
+          context.loaderOverlay.show();
+        }
+        Map<String, dynamic> paymentDetails = (await Order.getDealPaymentDetails(id: order.id));
+        Map<String, dynamic> score = (await Order.getReview(id: order.id));
+        Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
+        if (context.mounted) {
+          context.loaderOverlay.hide();
+        }
+        return CompletedDealScreen(
+          order: order,
+          partner: partner,
+          paymentDetails: paymentDetails,
+          score: score,
+          isOwner: false,
+        );
+      case 30:
+        if (context.mounted) {
+          context.loaderOverlay.show();
+        }
+        Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
+        Map<String, dynamic> paymentDetails = {};
+        if (replyDetails != null) {
+          paymentDetails = await Order.getDealPaymentDetails(id: replyDetails['deal_id']);
+        }
+        if (context.mounted) {
+          context.loaderOverlay.hide();
+        }
+        return FailedDealScreen(
+          order: order,
+          paymentDetails: paymentDetails,
+          isOwner: false,
+          replyDetails: replyDetails ?? {},
+        );
+      case 32:
+        if (context.mounted) {
+          context.loaderOverlay.show();
+        }
+        Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
+        Map<String, dynamic> paymentDetails = {};
+        Order? cancelledOrder;
+        if (replyDetails != null) {
+          paymentDetails = await Order.getDealPaymentDetails(id: replyDetails['deal_id']);
+          cancelledOrder = order.statusId == 19 ? (await Order.getDealById(id: replyDetails['deal_id'])) : null;
+        }
+        Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
+        if (context.mounted) {
+          context.loaderOverlay.hide();
+        }
+        return ReplyScreen(
+          order: order,
+          partner: partner,
+          paymentDetails: paymentDetails,
+          replyDetails: replyDetails,
+          cancelledOrder: cancelledOrder,
+          isOwner: false,
         );
       default:
         return Container();

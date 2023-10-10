@@ -362,7 +362,6 @@ class _ReplyScreenState extends State<ReplyScreen> {
                           children: [
                             widget.cancelledOrder != null
                                 ? Row(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
                                     children: [
                                       Text(
                                         '提出 (${widget.isOwner ? '做者' : '出者'}): ',
@@ -375,7 +374,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                         height: 26,
                                         child: OutlinedButton(
                                           style: OutlinedButton.styleFrom(
-                                            padding: const EdgeInsets.all(3.0),
+                                            padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
                                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                             minimumSize: const Size(0, 0),
                                             side: const BorderSide(

@@ -449,7 +449,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           if (context.mounted) {
                             context.loaderOverlay.hide();
                           }
-                          if (order.address?.radius != 0) {
+                          if (order.address != null && order.address?.radius != 0) {
                             double distance = await calculateDistance(
                               mylat!,
                               mylng!,

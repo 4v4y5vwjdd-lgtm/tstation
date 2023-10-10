@@ -470,10 +470,12 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                           DealRecord(
                                             order: order,
                                             onTap: () async {
+                                              context.loaderOverlay.show();
                                               Map<String, dynamic> paymentDetails =
                                                   await Order.getDealPaymentDetails(id: order.id);
                                               Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
                                               if (context.mounted) {
+                                                context.loaderOverlay.hide();
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
                                                     builder: (context) {

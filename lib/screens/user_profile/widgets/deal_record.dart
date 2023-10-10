@@ -144,7 +144,6 @@ class _DealRecordState extends State<DealRecord> {
                         width: MediaQuery.of(context).size.width * 0.58,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.end,
-                          textBaseline: TextBaseline.alphabetic,
                           children: [
                             Text(
                               widget.disableDate
@@ -155,6 +154,9 @@ class _DealRecordState extends State<DealRecord> {
                                     ),
                               style: const TextStyle(
                                 fontSize: 10,
+                              ),
+                              strutStyle: const StrutStyle(
+                                height: 1.5,
                               ),
                             ),
                             widget.displayStatus != null

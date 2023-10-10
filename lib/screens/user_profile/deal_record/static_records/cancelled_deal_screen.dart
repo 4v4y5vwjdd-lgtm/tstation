@@ -278,7 +278,7 @@ class CancelledDealScreen extends StatelessWidget {
                             height: 26,
                             child: OutlinedButton(
                               style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.all(3.0),
+                                padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 minimumSize: const Size(0, 0),
                                 side: const BorderSide(
@@ -380,7 +380,7 @@ class CancelledDealScreen extends StatelessWidget {
                             height: 26,
                             child: OutlinedButton(
                               style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.all(3.0),
+                                padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 minimumSize: const Size(0, 0),
                                 side: const BorderSide(
