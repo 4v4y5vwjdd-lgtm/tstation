@@ -35,6 +35,7 @@ dependencies:
   expandable_page_view: ^1.0.17
   flutter: 
     sdk: flutter
+  flutter_countdown_timer: ^4.1.0
   flutter_dotenv: ^5.0.2
   flutter_localizations: 
     sdk: flutter

@@ -317,6 +317,20 @@ class Order {
     }
   }
 
+  static Future<Map<String, dynamic>> getReview({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/review/$id',
+    );
+    if (res.success) {
+      return res.data!['review'];
+    } else {
+      toast.alert('無法取得記錄');
+      return {};
+    }
+  }
+
   static Future<void> finishDeal({
     required int id,
     required String password,

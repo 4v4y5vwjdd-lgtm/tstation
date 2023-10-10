@@ -134,10 +134,13 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 0.0, horizontal: 18.0),
                 width: double.infinity,
-                child: ElevatedButton(
+                child: FloatingActionButton.extended(
                   onPressed: _onScreenClose,
-                  style: TextButton.styleFrom(foregroundColor: Colors.black),
-                  child: const WhiteText('繼續'),
+                  heroTag: null,
+                  elevation: 0,
+                  backgroundColor: AppColor.primary.withOpacity(0.7),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                  label: const WhiteText('繼續'),
                 ),
               ),
             ),

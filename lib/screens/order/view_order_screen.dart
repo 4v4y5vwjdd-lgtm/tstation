@@ -21,6 +21,7 @@ class ViewOrderScreen extends StatefulWidget {
   final Text? secondaryButtonText;
   final Function()? secondaryButtonAction;
   final Color? secondaryButtonColor;
+  final String? btnDescription;
   const ViewOrderScreen({
     super.key,
     required this.order,
@@ -30,6 +31,7 @@ class ViewOrderScreen extends StatefulWidget {
     this.secondaryButtonText,
     this.secondaryButtonAction,
     this.secondaryButtonColor,
+    this.btnDescription,
   });
 
   @override
@@ -89,51 +91,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         centerTitle: true,
       ),
       resizeToAvoidBottomInset: false,
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: Align(
-        alignment: Alignment.bottomCenter,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          mainAxisAlignment:
-              hasMainFloatingButton && hasSecondaryButton ? MainAxisAlignment.spaceEvenly : MainAxisAlignment.center,
-          children: [
-            hasMainFloatingButton
-                ? SizedBox(
-                    width: hasSecondaryButton ? 150 : 300,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
-                      child: FloatingActionButton.extended(
-                        // Disable scaling animation
-                        heroTag: null,
-                        elevation: 0,
-                        backgroundColor: widget.floatingButtonColor ?? AppColor.primary.withOpacity(0.7),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                        label: widget.floatingButtonText ?? Container(),
-                        onPressed: widget.floatingButtonAction,
-                      ),
-                    ),
-                  )
-                : Container(),
-            hasSecondaryButton
-                ? SizedBox(
-                    width: hasMainFloatingButton ? 150 : 300,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
-                      child: FloatingActionButton.extended(
-                        // Disable scaling animation
-                        heroTag: null,
-                        elevation: 0,
-                        backgroundColor: widget.secondaryButtonColor ?? AppColor.primary.withOpacity(0.7),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                        label: widget.secondaryButtonText ?? Container(),
-                        onPressed: widget.secondaryButtonAction,
-                      ),
-                    ),
-                  )
-                : Container(),
-          ],
-        ),
-      ),
       body: ScrollConfiguration(
         behavior: DisableScrollGlow(),
         child: SingleChildScrollView(
@@ -146,13 +103,29 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                   children: [
                     Positioned.fill(
                       child: widget.order.thumbUrl != null
-                          ? Image.network(
-                              widget.order.thumbUrl.toString(),
-                              fit: BoxFit.cover,
+                          ? GestureDetector(
+                              onTap: () {
+                                imageViewer(
+                                  context: context,
+                                  imageUrls: [widget.order.thumbUrl],
+                                );
+                              },
+                              child: Image.network(
+                                widget.order.thumbUrl.toString(),
+                                fit: BoxFit.cover,
+                              ),
                             )
-                          : Image.asset(
-                              'assets/images/default_background.png',
-                              fit: BoxFit.cover,
+                          : GestureDetector(
+                              onTap: () {
+                                imageViewer(
+                                  context: context,
+                                  imageUrls: [widget.order.thumbUrl],
+                                );
+                              },
+                              child: Image.asset(
+                                'assets/images/default_background.png',
+                                fit: BoxFit.cover,
+                              ),
                             ),
                     ),
                     Positioned(
@@ -446,6 +419,12 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     width: 100,
                                     child: Image.network(
                                       img.value.toString(),
+                                      loadingBuilder: (context, child, loadingProgress) {
+                                        if (loadingProgress == null) return child;
+                                        return const Center(
+                                          child: CircularProgressIndicator(),
+                                        );
+                                      },
                                       fit: BoxFit.cover,
                                     ),
                                   ),
@@ -531,7 +510,67 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 ),
               ],
               SizedBox(
-                height: hasMainFloatingButton || hasSecondaryButton ? 100 : 30,
+                height: hasMainFloatingButton || hasSecondaryButton ? 60 : 30,
+              ),
+              widget.btnDescription != null
+                  ? Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+                          child: Text(
+                            widget.btnDescription!,
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 12,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  : Container(),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisAlignment: hasMainFloatingButton && hasSecondaryButton
+                    ? MainAxisAlignment.spaceEvenly
+                    : MainAxisAlignment.center,
+                children: [
+                  hasMainFloatingButton
+                      ? SizedBox(
+                          width: hasSecondaryButton ? 150 : 300,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
+                            child: FloatingActionButton.extended(
+                              // Disable scaling animation
+                              heroTag: null,
+                              elevation: 0,
+                              backgroundColor: widget.floatingButtonColor ?? AppColor.primary.withOpacity(0.7),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                              label: widget.floatingButtonText ?? Container(),
+                              onPressed: widget.floatingButtonAction,
+                            ),
+                          ),
+                        )
+                      : Container(),
+                  hasSecondaryButton
+                      ? SizedBox(
+                          width: hasMainFloatingButton ? 150 : 300,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
+                            child: FloatingActionButton.extended(
+                              // Disable scaling animation
+                              heroTag: null,
+                              elevation: 0,
+                              backgroundColor: widget.secondaryButtonColor ?? AppColor.primary.withOpacity(0.7),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                              label: widget.secondaryButtonText ?? Container(),
+                              onPressed: widget.secondaryButtonAction,
+                            ),
+                          ),
+                        )
+                      : Container(),
+                ],
               ),
             ],
           ),

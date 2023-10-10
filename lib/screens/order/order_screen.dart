@@ -41,6 +41,7 @@ class _OrderScreenState extends State<OrderScreen> {
   List<CategoryOption> _selectedCategories = [];
   List<File> _selectedImages = [];
   Address? _selectedAddress;
+  bool _isLoading = true;
 
   NewOrder _getOrder() {
     return NewOrder(
@@ -83,7 +84,7 @@ class _OrderScreenState extends State<OrderScreen> {
           },
         ),
         title: Text(
-          widget.order != null ? '修改任務' : word.createDeal,
+          widget.order != null ? '編輯任務' : word.createDeal,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
       ),
@@ -192,6 +193,11 @@ class _OrderScreenState extends State<OrderScreen> {
                     boxWidth: 120,
                     boxHeight: 120,
                     onChanged: (images) => _selectedImages = images,
+                    onLoaded: (isLoading) {
+                      setState(() {
+                        _isLoading = isLoading;
+                      });
+                    },
                   ),
                   padding: EdgeInsets.zero,
                 ),
@@ -204,66 +210,78 @@ class _OrderScreenState extends State<OrderScreen> {
                   onChanged: (order) {
                     _selectedAddress = order.address;
                   },
+                  initMapAddress: widget.order?.address?.placeId != null,
                 ),
                 SizedBox(
                   width: MediaQuery.of(context).size.width,
                   child: FloatingActionButton.extended(
-                    onPressed: () {
-                      if (!_formKey.currentState!.validate()) return;
-                      context.loaderOverlay.show();
-                      if (widget.order == null) {
-                        Api()
-                            .post(
-                          path: '/api/order',
-                          payload: _getOrder().toJson()..removeWhere((k, v) => v == null),
-                        )
-                            .then((res) {
-                          context.loaderOverlay.hide();
+                    onPressed: _isLoading
+                        ? null
+                        : () {
+                            if (!_formKey.currentState!.validate()) return;
+                            context.loaderOverlay.show();
+                            if (widget.order == null) {
+                              Api()
+                                  .post(
+                                path: '/api/order',
+                                payload: _getOrder().toJson()..removeWhere((k, v) => v == null),
+                              )
+                                  .then((res) {
+                                context.loaderOverlay.hide();
 
-                          if (res.success) {
-                            Navigator.of(context).pushAndRemoveUntil(
-                                MaterialPageRoute(
-                                  builder: (context) => DealAppLayout(index: 4),
-                                ),
-                                (route) => false);
-                          } else {
-                            toast.warn(res.message);
-                          }
-                        }).onError((error, stackTrace) {
-                          context.loaderOverlay.hide();
-                        });
-                      } else {
-                        var order = _getOrder().toJson()..removeWhere((k, v) => v == null);
-                        order['id'] = widget.order!.id;
-                        Api()
-                            .post(
-                          path: '/api/order/update',
-                          payload: order,
-                        )
-                            .then((res) {
-                          context.loaderOverlay.hide();
+                                if (res.success) {
+                                  Navigator.of(context).pushAndRemoveUntil(
+                                      MaterialPageRoute(
+                                        builder: (context) => DealAppLayout(index: 4),
+                                      ),
+                                      (route) => false);
+                                } else {
+                                  toast.warn(res.message);
+                                }
+                              }).onError((error, stackTrace) {
+                                context.loaderOverlay.hide();
+                              });
+                            } else {
+                              var order = _getOrder().toJson()..removeWhere((k, v) => v == null);
+                              order['id'] = widget.order!.id;
+                              Api()
+                                  .post(
+                                path: '/api/order/update',
+                                payload: order,
+                              )
+                                  .then((res) {
+                                context.loaderOverlay.hide();
 
-                          if (res.success) {
-                            Navigator.of(context).pushReplacement(
-                              MaterialPageRoute(
-                                builder: (context) => const CreatedDealScreen(tabindex: 0),
-                              ),
-                            );
-                          } else {
-                            toast.warn(res.message);
-                          }
-                        }).onError((error, stackTrace) {
-                          context.loaderOverlay.hide();
-                        });
-                      }
-                    },
+                                if (res.success) {
+                                  Navigator.of(context).pushReplacement(
+                                    MaterialPageRoute(
+                                      builder: (context) => const CreatedDealScreen(tabindex: 0),
+                                    ),
+                                  );
+                                } else {
+                                  toast.warn(res.message);
+                                }
+                              }).onError((error, stackTrace) {
+                                print(error.toString());
+                                context.loaderOverlay.hide();
+                              });
+                            }
+                          },
                     heroTag: null,
                     elevation: 0,
-                    backgroundColor: AppColor.primary.withOpacity(0.7),
+                    backgroundColor: _isLoading ? AppColor.primary.withOpacity(0.3) : AppColor.primary.withOpacity(0.7),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                    label: WhiteText(
-                      widget.order != null ? '保存更改' : word.submit,
-                    ),
+                    label: !_isLoading
+                        ? WhiteText(
+                            widget.order != null ? '保存更改' : word.submit,
+                          )
+                        : const Center(
+                            child: SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator.adaptive(),
+                            ),
+                          ),
                   ),
                 ),
                 const SizedBox(
