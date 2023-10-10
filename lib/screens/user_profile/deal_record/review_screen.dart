@@ -81,14 +81,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
   @override
   void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      paymentId = widget.paymentDetails['id'];
-      paymentMethod = PaymentGateway.fieldNamefromId(widget.paymentDetails['payment_method']);
-      receiveMethod = PaymentGateway.fieldNamefromId(widget.paymentDetails['receive_method']);
-      paymentTime = getCurrentTimezone(DateTime.parse(widget.paymentDetails['created_at']));
-      finishTime = getCurrentTimezone(DateTime.parse(widget.paymentDetails['finish_deal_at']));
-      setState(() {});
-    });
+    paymentId = widget.paymentDetails['id'];
+    paymentMethod = PaymentGateway.fieldNamefromId(widget.paymentDetails['payment_method']);
+    receiveMethod = PaymentGateway.fieldNamefromId(widget.paymentDetails['receive_method']);
+    paymentTime = getCurrentTimezone(DateTime.parse(widget.paymentDetails['created_at']));
+    finishTime = getCurrentTimezone(DateTime.parse(widget.paymentDetails['finish_deal_at']));
     super.initState();
   }
 
