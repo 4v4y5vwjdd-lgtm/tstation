@@ -27,22 +27,22 @@ import 'waiting_deal_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
-class CreatedDealScreen extends StatefulWidget {
-  final int tabindex;
-  const CreatedDealScreen({super.key, required this.tabindex});
+class PostDealRecordsScreen extends StatefulWidget {
+  final int tabIndex;
+  const PostDealRecordsScreen({super.key, required this.tabIndex});
 
   @override
-  State<CreatedDealScreen> createState() => _CreatedDealScreenState();
+  State<PostDealRecordsScreen> createState() => _PostDealRecordsScreenState();
 }
 
-class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTickerProviderStateMixin {
+class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with SingleTickerProviderStateMixin {
   late final TabController _tabController = TabController(
     length: 5,
     vsync: this,
-    initialIndex: widget.tabindex,
+    initialIndex: widget.tabIndex,
   );
   late final PageController _pageController = PageController(
-    initialPage: widget.tabindex,
+    initialPage: widget.tabIndex,
   );
 
   User user = _getIt.get<User>();
@@ -52,22 +52,22 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
   };
 
   final Map<OrderStatus, bool> _hasMore = Map.fromEntries(
-    OrderStatus.createStatuses.map((status) => MapEntry(status, true)),
+    OrderStatus.postStatuses.map((status) => MapEntry(status, true)),
   );
 
   final Map<OrderStatus, int> _page = Map.fromEntries(
-    OrderStatus.createStatuses.map((status) => MapEntry(status, 1)),
+    OrderStatus.postStatuses.map((status) => MapEntry(status, 1)),
   );
 
   OrderStatus _getStatusFromIndex(int index) {
-    return OrderStatus.createStatuses[index.clamp(0, OrderStatus.createStatuses.length - 1)];
+    return OrderStatus.postStatuses[index.clamp(0, OrderStatus.postStatuses.length - 1)];
   }
 
   bool _isLoading = true; // Init & refresh loading
   bool _isFetching = false; // Scroll fetching loading
   List<ScrollController> _scrollController = [];
 
-  late int _currentPage = widget.tabindex;
+  late int _currentPage = widget.tabIndex;
   late OrderStatus currentPageStatus = _getStatusFromIndex(_currentPage);
 
   final GlobalKey formKey = GlobalKey<FormState>();
@@ -77,6 +77,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
     _isFetching = true;
     try {
       PaginatedData<List<Order>>? record = await User.fetchUserDealHistory(
+        userId: user.id!,
         status: status,
         page: _page[status]!,
       );
@@ -230,8 +231,8 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                       });
                     },
                     controller: _tabController,
-                    isScrollable: true,
                     indicatorColor: AppColor.secondary,
+                    tabAlignment: TabAlignment.fill,
                     tabs: [
                       Tab(
                         child: Text(
@@ -348,7 +349,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                           Navigator.of(context).pushReplacement(
                                                             MaterialPageRoute(
                                                               builder: (context) =>
-                                                                  const CreatedDealScreen(tabindex: 1),
+                                                                  const PostDealRecordsScreen(tabIndex: 1),
                                                             ),
                                                           );
                                                         }
@@ -370,9 +371,9 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                         );
                                       } else {
                                         return _hasMore[OrderStatus.dealerPost] == true
-                                            ? const Padding(
-                                                padding: EdgeInsets.all(8.0),
-                                                child: Center(
+                                            ? SizedBox(
+                                                height: MediaQuery.of(context).size.height * 0.2,
+                                                child: const Center(
                                                   child: CircularProgressIndicator(),
                                                 ),
                                               )
@@ -492,7 +493,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                               Navigator.of(context).pushReplacement(
                                                                 MaterialPageRoute(
                                                                   builder: (context) =>
-                                                                      const CreatedDealScreen(tabindex: 0),
+                                                                      const PostDealRecordsScreen(tabIndex: 0),
                                                                 ),
                                                               );
                                                             }
@@ -545,9 +546,9 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                         );
                                       } else {
                                         return _hasMore[OrderStatus.dealerApply] == true
-                                            ? const Padding(
-                                                padding: EdgeInsets.all(8.0),
-                                                child: Center(
+                                            ? SizedBox(
+                                                height: MediaQuery.of(context).size.height * 0.2,
+                                                child: const Center(
                                                   child: CircularProgressIndicator(),
                                                 ),
                                               )
@@ -619,9 +620,9 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                         );
                                       } else {
                                         return _hasMore[OrderStatus.dealerWaiting] == true
-                                            ? const Padding(
-                                                padding: EdgeInsets.all(8.0),
-                                                child: Center(
+                                            ? SizedBox(
+                                                height: MediaQuery.of(context).size.height * 0.2,
+                                                child: const Center(
                                                   child: CircularProgressIndicator(),
                                                 ),
                                               )
@@ -688,9 +689,9 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                         );
                                       } else {
                                         return _hasMore[OrderStatus.dealerRate] == true
-                                            ? const Padding(
-                                                padding: EdgeInsets.all(8.0),
-                                                child: Center(
+                                            ? SizedBox(
+                                                height: MediaQuery.of(context).size.height * 0.2,
+                                                child: const Center(
                                                   child: CircularProgressIndicator(),
                                                 ),
                                               )
@@ -767,9 +768,9 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                         );
                                       } else {
                                         return _hasMore[OrderStatus.dealerReply] == true
-                                            ? const Padding(
-                                                padding: EdgeInsets.all(8.0),
-                                                child: Center(
+                                            ? SizedBox(
+                                                height: MediaQuery.of(context).size.height * 0.2,
+                                                child: const Center(
                                                   child: CircularProgressIndicator(),
                                                 ),
                                               )

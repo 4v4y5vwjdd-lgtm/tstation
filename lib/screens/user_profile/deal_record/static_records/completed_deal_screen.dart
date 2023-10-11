@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../enums/payment_method.dart';
 import '../../../../models/order.dart';
 import '../../../../models/partner.dart';
+import '../../../../models/review.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
@@ -15,28 +16,34 @@ import '../partner_details_screen.dart';
 class CompletedDealScreen extends StatelessWidget {
   final Order order;
   final Partner partner;
+  final Review? review;
   final Map<String, dynamic> paymentDetails;
-  final Map<String, dynamic> score;
-  final bool isOwner;
+  final bool? isOwner;
+  final bool? isPost;
   const CompletedDealScreen({
     super.key,
     required this.order,
     required this.partner,
+    required this.review,
     required this.paymentDetails,
     required this.isOwner,
-    required this.score,
+    this.isPost,
   });
 
   @override
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(
-            builder: (context) => DealAppLayout(index: 4),
-          ),
-          (route) => false,
-        );
+        if (isOwner == null) {
+          Navigator.of(context).pop();
+        } else {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (context) => DealAppLayout(index: 4),
+            ),
+            (route) => false,
+          );
+        }
         return true;
       },
       child: Scaffold(
@@ -45,16 +52,24 @@ class CompletedDealScreen extends StatelessWidget {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(
-                  builder: (context) => DealAppLayout(index: 4),
-                ),
-                (route) => false,
-              );
+              if (isOwner == null) {
+                Navigator.of(context).pop();
+              } else {
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder: (context) => DealAppLayout(index: 4),
+                  ),
+                  (route) => false,
+                );
+              }
             },
           ),
           title: Text(
-            isOwner ? '發Deal内容' : '做Deal内容',
+            isOwner != null
+                ? isOwner!
+                    ? '發Deal内容'
+                    : '做Deal内容'
+                : '做DEAL評級',
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,
@@ -128,38 +143,55 @@ class CompletedDealScreen extends StatelessWidget {
                                       fontSize: 14,
                                     ),
                                   ),
-                                  Text(
-                                    '${isOwner ? '付款' : '收款'}編號: ${paymentDetails['id'] ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
+                                  if (isOwner != null) ...[
+                                    Text(
+                                      '${isOwner! ? '付款' : '收款'}編號: ${paymentDetails['id'] ?? ''}',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                      ),
                                     ),
-                                  ),
-                                  Text(
-                                    isOwner
-                                        ? '付款方式: ${PaymentGateway.fieldNamefromId(paymentDetails['payment_method']) ?? ''}'
-                                        : '收款方式: ${PaymentGateway.fieldNamefromId(paymentDetails['receive_method']) ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
+                                    Text(
+                                      isOwner!
+                                          ? '付款方式: ${PaymentGateway.fieldNamefromId(paymentDetails['payment_method']) ?? ''}'
+                                          : '收款方式: ${PaymentGateway.fieldNamefromId(paymentDetails['receive_method']) ?? ''}',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                      ),
                                     ),
-                                  ),
-                                  Text(
-                                    isOwner
-                                        ? '付款時間: ${getCurrentTimezone(DateTime.parse(paymentDetails['created_at']))}'
-                                        : '收款時間: ${getCurrentTimezone(order.updateTime)}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
+                                    Text(
+                                      isOwner!
+                                          ? '付款時間: ${getCurrentTimezone(DateTime.parse(paymentDetails['created_at']))}'
+                                          : '收款時間: ${getCurrentTimezone(order.updateTime)}',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                      ),
                                     ),
-                                  ),
-                                  Text(
-                                    '${isOwner ? '做者完成' : '完成時間'}: ${getCurrentTimezone(DateTime.parse(paymentDetails['finish_deal_at']))}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
+                                    Text(
+                                      '${isOwner! ? '做者完成' : '完成時間'}: ${getCurrentTimezone(DateTime.parse(paymentDetails['finish_deal_at']))}',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                      ),
                                     ),
-                                  ),
+                                  ] else ...[
+                                    Text(
+                                      '開始時間: ${getCurrentTimezone(DateTime.parse(paymentDetails['created_at']))}',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    Text(
+                                      '完成時間: ${getCurrentTimezone(DateTime.parse(paymentDetails['finish_deal_at']))}',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ],
                                   Text(
                                     '確認時間: ${getCurrentTimezone(order.updateTime)}',
                                     style: TextStyle(
@@ -265,7 +297,7 @@ class CompletedDealScreen extends StatelessWidget {
                           height: 1.2,
                           color: AppColor.secondary,
                         ),
-                        score['rating'] == null
+                        review?.rating == null
                             ? const SizedBox(
                                 height: 200,
                                 child: Center(
@@ -287,17 +319,17 @@ class CompletedDealScreen extends StatelessWidget {
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
                                             Image.asset(
-                                              score['rating'] == 'good'
+                                              review?.rating == 'good'
                                                   ? 'assets/images/btn/king.png'
-                                                  : score['rating'] == 'mid'
+                                                  : review?.rating == 'mid'
                                                       ? 'assets/images/btn/pro.png'
                                                       : 'assets/images/btn/new.png',
                                               height: 35,
                                             ),
                                             Text(
-                                              score['rating'] == 'good'
+                                              review?.rating == 'good'
                                                   ? '好評'
-                                                  : score['rating'] == 'mid'
+                                                  : review?.rating == 'mid'
                                                       ? '中評'
                                                       : '差評',
                                               style: const TextStyle(
@@ -313,7 +345,13 @@ class CompletedDealScreen extends StatelessWidget {
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
                                             Text(
-                                              isOwner ? '做者: ' : '出者: ',
+                                              isOwner == null
+                                                  ? isPost!
+                                                      ? '做者: '
+                                                      : '出者: '
+                                                  : isOwner!
+                                                      ? '做者: '
+                                                      : '出者: ',
                                               style: const TextStyle(
                                                 color: AppColor.primary,
                                                 fontSize: 13,
@@ -371,7 +409,7 @@ class CompletedDealScreen extends StatelessWidget {
                                               width: 5,
                                             ),
                                             Text(
-                                              score['des'] ?? '沒有評語',
+                                              review?.description ?? '沒有評語',
                                               style: TextStyle(
                                                 color: AppColor.paragraph,
                                                 fontSize: 13,
@@ -386,23 +424,23 @@ class CompletedDealScreen extends StatelessWidget {
                                       ),
                                       TextRatingBar(
                                         text: '付款速度: ',
-                                        initialValue: score['criteria1'].toString(),
-                                        appendText: score['criteria1'].toStringAsFixed(1),
+                                        initialValue: review?.criteria![0].toString(),
+                                        appendText: review?.criteria![0].toStringAsFixed(1),
                                       ),
                                       TextRatingBar(
                                         text: '態度友善: ',
-                                        initialValue: score['criteria2'].toString(),
-                                        appendText: score['criteria2'].toStringAsFixed(1),
+                                        initialValue: review?.criteria![1].toString(),
+                                        appendText: review?.criteria![1].toStringAsFixed(1),
                                       ),
                                       TextRatingBar(
                                         text: '描述相符: ',
-                                        initialValue: score['criteria3'].toString(),
-                                        appendText: score['criteria3'].toStringAsFixed(1),
+                                        initialValue: review?.criteria![2].toString(),
+                                        appendText: review?.criteria![2].toStringAsFixed(1),
                                       ),
                                       TextRatingBar(
                                         text: '合作順利: ',
-                                        initialValue: score['criteria4'].toString(),
-                                        appendText: score['criteria4'].toStringAsFixed(1),
+                                        initialValue: review?.criteria![3].toString(),
+                                        appendText: review?.criteria![3].toStringAsFixed(1),
                                       ),
                                     ],
                                   ),

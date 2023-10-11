@@ -29,24 +29,20 @@ class PresetCitySelectionScreen extends StatefulWidget {
   final Function(List<PresetAddress> options)? onClosed;
 
   @override
-  State<PresetCitySelectionScreen> createState() =>
-      _PresetCitySelectionScreenState();
+  State<PresetCitySelectionScreen> createState() => _PresetCitySelectionScreenState();
 }
 
 class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
   final List<PresetAddress> _selectedOptions = [];
 
   Future<List<PresetAddress>> _fetchCity() {
-    return Api().get(
-        path: '/api/location/cities',
-        queries: {'region_id': widget.regionId.toString()}).then(
+    return Api().get(path: '/api/location/cities', queries: {'region_id': widget.regionId.toString()}).then(
       (res) {
         List<PresetAddress> options = [];
         for (Map<String, dynamic> city in res.data?['cities']) {
           options.add(
             PresetAddress(
-                name: Translation.fromFieldName('name', city)
-                    .get(SupportedLocale.zhHk),
+                name: Translation.fromFieldName('name', city).get(SupportedLocale.zhHk),
                 regionId: city['region_id'],
                 cityId: city['id']),
           );
@@ -74,12 +70,11 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
         appBar: AppBar(
           elevation: 0.0,
           leading: IconButton(
-            icon:
-                const Icon(Icons.arrow_back_ios_outlined, color: Colors.white),
+            icon: const Icon(Icons.arrow_back_ios_outlined, color: Colors.white),
             onPressed: () => Navigator.of(context).pop(),
           ),
           title: const Text(
-            '繼續',
+            '選擇區域',
             style: TextStyle(fontSize: 18.0, color: Colors.white),
           ),
         ),
@@ -97,8 +92,7 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
                     PresetCityOptionButton(
                       option: option,
                       isSelected: _selectedOptions.contains(option),
-                      canSelect: (isSelected) =>
-                          isSelected || _selectedOptions.length < widget.max,
+                      canSelect: (isSelected) => isSelected || _selectedOptions.length < widget.max,
                       onPressed: (isSelected, option) {
                         if (isSelected) {
                           _selectedOptions.add(option);

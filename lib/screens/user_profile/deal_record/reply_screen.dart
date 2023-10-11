@@ -11,8 +11,8 @@ import '../../../utils/misc.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
-import 'accepted_deal_screen.dart';
-import 'created_deal_screen.dart';
+import 'do_deal_records_screen.dart';
+import 'post_deal_records_screen.dart';
 import 'partner_details_screen.dart';
 
 class ReplyScreen extends StatefulWidget {
@@ -72,7 +72,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
           onPressed: () {
             Navigator.of(context).pushReplacement(
               MaterialPageRoute(builder: (context) {
-                return widget.isOwner ? const CreatedDealScreen(tabindex: 4) : const AcceptedDealScreen(tabindex: 4);
+                return widget.isOwner
+                    ? const PostDealRecordsScreen(tabIndex: 4)
+                    : const DoDealRecordsScreen(tabindex: 4);
               }),
             );
           },
@@ -611,8 +613,8 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             Navigator.of(context).pushReplacement(
                               MaterialPageRoute(
                                 builder: (context) => widget.isOwner
-                                    ? const CreatedDealScreen(tabindex: 4)
-                                    : const AcceptedDealScreen(tabindex: 4),
+                                    ? const PostDealRecordsScreen(tabIndex: 4)
+                                    : const DoDealRecordsScreen(tabindex: 4),
                               ),
                             );
                           });
@@ -626,8 +628,8 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             Navigator.of(context).pushReplacement(
                               MaterialPageRoute(
                                 builder: (context) => widget.isOwner
-                                    ? const CreatedDealScreen(tabindex: 4)
-                                    : const AcceptedDealScreen(tabindex: 4),
+                                    ? const PostDealRecordsScreen(tabIndex: 4)
+                                    : const DoDealRecordsScreen(tabindex: 4),
                               ),
                             );
                           });

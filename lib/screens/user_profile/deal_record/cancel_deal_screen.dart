@@ -14,8 +14,8 @@ import '../../../utils/misc.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
-import 'accepted_deal_screen.dart';
-import 'created_deal_screen.dart';
+import 'do_deal_records_screen.dart';
+import 'post_deal_records_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -478,8 +478,8 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                           Navigator.of(context).pushReplacement(
                             MaterialPageRoute(
                               builder: (context) => widget.isOwner
-                                  ? const CreatedDealScreen(tabindex: 2)
-                                  : const AcceptedDealScreen(tabindex: 1),
+                                  ? const PostDealRecordsScreen(tabIndex: 2)
+                                  : const DoDealRecordsScreen(tabindex: 1),
                             ),
                           );
                         }

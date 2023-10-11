@@ -16,22 +16,25 @@ GetIt _getIt = GetIt.instance;
 
 class CancelledDealScreen extends StatelessWidget {
   final Order? order;
-  final Partner partner;
-  final bool isOwner;
+  final Partner dealer;
+  final Partner doer;
+  final bool? isPost;
   final Map<String, dynamic> paymentDetails;
   final Map<String, dynamic> replyDetails;
   const CancelledDealScreen({
     super.key,
     required this.order,
-    required this.isOwner,
     required this.paymentDetails,
     required this.replyDetails,
-    required this.partner,
+    required this.dealer,
+    required this.doer,
+    this.isPost,
   });
 
   @override
   Widget build(BuildContext context) {
     final User user = _getIt.get<User>();
+    bool isOwner = user.id == order?.ownerId;
     return Scaffold(
       appBar: AppBar(
         elevation: 0.0,
@@ -116,7 +119,7 @@ class CancelledDealScreen extends StatelessWidget {
                                     fontSize: 14,
                                   ),
                                 ),
-                                if (isOwner) ...[
+                                if (isOwner && isPost == null) ...[
                                   Text(
                                     '付款編號: ${paymentDetails['id'] ?? ''}',
                                     style: TextStyle(
@@ -147,7 +150,7 @@ class CancelledDealScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  '提出取消: ${isOwner ? replyDetails['cancel_user_id'] == user.id ? '出者' : '做者' : replyDetails['cancel_user_id'] == user.id ? '做者' : '出者'}',
+                                  '提出取消: ${replyDetails['cancel_user_id'] == dealer.id ? '出者' : '做者'}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -268,7 +271,7 @@ class CancelledDealScreen extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            '提出 (${isOwner ? replyDetails['cancel_user_id'] == user.id ? '出者' : '做者' : replyDetails['cancel_user_id'] == user.id ? '做者' : '出者'}): ',
+                            '提出 (${replyDetails['cancel_user_id'] == dealer.id ? '出者' : '做者'}): ',
                             style: const TextStyle(
                               color: AppColor.primary,
                               fontSize: 14,
@@ -289,26 +292,13 @@ class CancelledDealScreen extends StatelessWidget {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (context) => PartnerDetailsScreen(
-                                      partner: replyDetails['cancel_user_id'] == user.id
-                                          ? Partner(
-                                              id: user.id!,
-                                              username: user.username,
-                                              lastname: user.lastname!,
-                                              title: user.title!,
-                                              dob: user.dob,
-                                              email: user.email,
-                                              phone: null,
-                                              description: user.description,
-                                              avatar: user.avatar,
-                                              applyTimestamp: null,
-                                            )
-                                          : partner,
+                                      partner: replyDetails['cancel_user_id'] == dealer.id ? doer : dealer,
                                     ),
                                   ),
                                 );
                               },
                               child: Text(
-                                replyDetails['cancel_user_id'] == user.id ? user.username : partner.username,
+                                replyDetails['cancel_user_id'] == dealer.id ? doer.username : dealer.username,
                                 style: const TextStyle(
                                   color: AppColor.primary,
                                   fontSize: 13,
@@ -370,7 +360,7 @@ class CancelledDealScreen extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            '回應 (${isOwner ? replyDetails['cancel_user_id'] == user.id ? '做者' : '出者' : replyDetails['cancel_user_id'] == user.id ? '出者' : '做者'}): ',
+                            '回應 (${replyDetails['cancel_user_id'] == dealer.id ? '做者' : '出者'}): ',
                             style: const TextStyle(
                               color: AppColor.primary,
                               fontSize: 14,
@@ -391,26 +381,13 @@ class CancelledDealScreen extends StatelessWidget {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (context) => PartnerDetailsScreen(
-                                      partner: replyDetails['cancel_user_id'] == user.id
-                                          ? partner
-                                          : Partner(
-                                              id: user.id!,
-                                              username: user.username,
-                                              lastname: user.lastname!,
-                                              title: user.title!,
-                                              dob: user.dob,
-                                              email: user.email,
-                                              phone: null,
-                                              description: user.description,
-                                              avatar: user.avatar,
-                                              applyTimestamp: null,
-                                            ),
+                                      partner: replyDetails['cancel_user_id'] == dealer.id ? dealer : doer,
                                     ),
                                   ),
                                 );
                               },
                               child: Text(
-                                replyDetails['cancel_user_id'] == user.id ? partner.username : user.username,
+                                replyDetails['cancel_user_id'] == dealer.id ? dealer.username : doer.username,
                                 style: const TextStyle(
                                   color: AppColor.primary,
                                   fontSize: 13,

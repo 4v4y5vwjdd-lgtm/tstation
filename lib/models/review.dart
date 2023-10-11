@@ -1,0 +1,64 @@
+import '../services/api.dart';
+import 'order.dart';
+import 'paginated_data.dart';
+
+class Review {
+  final int id;
+  final int dealId;
+  final int reviewerId;
+  final String reviewerName;
+  final int recipientId;
+  final String? rating;
+  final List<int>? criteria;
+  final String? description;
+  final DateTime createTime;
+  final DateTime updateTime;
+
+  const Review({
+    required this.id,
+    required this.dealId,
+    required this.reviewerId,
+    required this.reviewerName,
+    required this.recipientId,
+    required this.rating,
+    required this.criteria,
+    required this.description,
+    required this.createTime,
+    required this.updateTime,
+  });
+
+  static Review fromJson(Map<String, dynamic> json) {
+    return Review(
+      id: json['id'],
+      dealId: json['deal_id'],
+      reviewerId: json['reviewer_id'],
+      reviewerName: json['reviewer_name'],
+      recipientId: json['recipient_id'],
+      rating: json['rating'],
+      criteria: [json['criteria1'], json['criteria2'], json['criteria3'], json['criteria4']],
+      description: json['des'],
+      createTime: DateTime.parse(json['created_at']),
+      updateTime: DateTime.parse(json['updated_at']),
+    );
+  }
+
+  static Future<PaginatedData<List<Review>>> fetchPartnerReviews({
+    required int userId,
+    required bool isPost,
+    Map<String, String?>? query,
+  }) async {
+    var res = await Api().get(
+      path: '/api/review/${isPost ? 'post' : 'do'}/$userId',
+      queries: query,
+    );
+
+    return PaginatedData.fromDealResponse(
+      res.data!['reviews'],
+      [for (var review in res.data!['reviews']['data']) Review.fromJson(review)],
+    );
+  }
+
+  Future<Order?> whichDeal() async {
+    return (await Order.getDealById(id: dealId));
+  }
+}

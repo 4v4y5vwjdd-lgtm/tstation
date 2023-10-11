@@ -18,7 +18,7 @@ import '../../widgets/category/components/category_form_field.dart';
 import '../../widgets/category/components/category_option.dart';
 import '../../widgets/navigation.dart';
 
-import '../user_profile/deal_record/created_deal_screen.dart';
+import '../user_profile/deal_record/post_deal_records_screen.dart';
 import 'models/new_order.dart';
 import 'widgets/address_selection_button.dart';
 import 'widgets/form_fields/photo_form_field.dart';
@@ -255,7 +255,7 @@ class _OrderScreenState extends State<OrderScreen> {
                                 if (res.success) {
                                   Navigator.of(context).pushReplacement(
                                     MaterialPageRoute(
-                                      builder: (context) => const CreatedDealScreen(tabindex: 0),
+                                      builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
                                     ),
                                   );
                                 } else {

@@ -16,8 +16,8 @@ import '../../../widgets/horizontal_icon_text_button.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/rating_bar.dart';
-import 'accepted_deal_screen.dart';
-import 'created_deal_screen.dart';
+import 'do_deal_records_screen.dart';
+import 'post_deal_records_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -52,7 +52,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
   String? receiveMethod;
   String? paymentTime;
   String? finishTime;
-  late List<String> doerRatingTexts = widget.isOwner
+  late List<String> ratingTexts = widget.isOwner
       ? [
           '完成效率',
           '態度友善',
@@ -95,7 +95,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       onWillPop: () async {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (context) {
-            return widget.isOwner ? const CreatedDealScreen(tabindex: 3) : const AcceptedDealScreen(tabindex: 3);
+            return widget.isOwner ? const PostDealRecordsScreen(tabIndex: 3) : const DoDealRecordsScreen(tabindex: 3);
           }),
         );
         return true;
@@ -108,7 +108,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
             onPressed: () {
               Navigator.of(context).pushReplacement(
                 MaterialPageRoute(builder: (context) {
-                  return widget.isOwner ? const CreatedDealScreen(tabindex: 3) : const AcceptedDealScreen(tabindex: 3);
+                  return widget.isOwner
+                      ? const PostDealRecordsScreen(tabIndex: 3)
+                      : const DoDealRecordsScreen(tabindex: 3);
                 }),
               );
             },
@@ -389,10 +391,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                     height: 140,
                                     width: MediaQuery.of(context).size.width * 0.6,
                                     child: ListView.builder(
-                                      itemCount: doerRatingTexts.length,
+                                      itemCount: ratingTexts.length,
                                       itemBuilder: (context, index) {
                                         return TextRatingBar(
-                                          text: doerRatingTexts[index],
+                                          text: ratingTexts[index],
                                           onChanged: (value) {
                                             setState(() {
                                               ratings[index] = value;
@@ -541,8 +543,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
                               Navigator.of(context).pushReplacement(
                                 MaterialPageRoute(
                                   builder: (context) => widget.isOwner
-                                      ? const CreatedDealScreen(tabindex: 3)
-                                      : const AcceptedDealScreen(tabindex: 3),
+                                      ? const PostDealRecordsScreen(tabIndex: 3)
+                                      : const DoDealRecordsScreen(tabindex: 3),
                                 ),
                               );
                             } else {

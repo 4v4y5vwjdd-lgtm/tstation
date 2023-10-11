@@ -42,18 +42,19 @@ class _PresetCityOptionButtonState extends State<PresetCityOptionButton> {
         }
       },
       child: Container(
+        height: 50,
+        padding: const EdgeInsets.all(8),
         alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.all(18.0),
         decoration: BoxDecoration(
-          color: _isSelected ? AppColor.primary : Colors.white,
-          border: const Border(
-            bottom: BorderSide(width: 1.0, color: Colors.grey),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: AppColor.primary,
           ),
         ),
         child: Text(
           widget.option.name,
-          style:
-              TextStyle(color: _isSelected ? Colors.white : AppColor.primary),
+          style: TextStyle(color: _isSelected ? Colors.white : AppColor.primary),
         ),
       ),
     );

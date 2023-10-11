@@ -58,14 +58,12 @@ class _HomeScreenState extends State<HomeScreen> {
         'page': _page.toString(),
         'sort_time': 'DESC',
       });
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
     } catch (e) {
+      toast.warn('沒有結果');
+    } finally {
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
-      toast.warn('沒有結果');
     }
     return response;
   }
@@ -75,7 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return double.parse((distanceInMeters / 1000).toStringAsFixed(3));
   }
 
-  bool isUserIdInApplicants(List<Map<String, num>>? applicantsId, int? userId) {
+  bool isApplying(List<Map<String, num>>? applicantsId, int? userId) {
     if (applicantsId == null) {
       return false;
     }
@@ -83,7 +81,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return applicantsId.any((applicantId) => applicantId.containsValue(userId));
   }
 
-  bool isUserTwiceInCancelApplication(List<Map<String, num>>? cancelapplicantsId, int? userId) {
+  bool isCancelledDeal(List<Map<String, num>>? cancelapplicantsId, int? userId) {
     if (cancelapplicantsId == null) {
       return false;
     }
@@ -105,9 +103,6 @@ class _HomeScreenState extends State<HomeScreen> {
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
     });
 
     // Controller for fetching on scroll
@@ -117,6 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
       }
 
       if (_scrollController.position.maxScrollExtent == _scrollController.offset) {
+        context.loaderOverlay.show();
         _searchNextPage().then((response) {
           if (!mounted) return;
           setState(() {
@@ -181,11 +177,12 @@ class _HomeScreenState extends State<HomeScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
                               IconTextButton(
-                                  onPress: () async {},
-                                  image: Image.asset(
-                                    'assets/images/btn/nearmap.png',
-                                  ),
-                                  text: const Text('地圖顯示')),
+                                onPress: () async {},
+                                image: Image.asset(
+                                  'assets/images/btn/nearmap.png',
+                                ),
+                                text: const Text('地圖顯示'),
+                              ),
                               const VerticalDivider(
                                 thickness: 1.5,
                                 color: AppColor.secondary,
@@ -350,11 +347,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 bool isPriceUpdated = priceHistoryLength > 1 &&
                     _orders[index].priceHistory[priceHistoryLength - 2]['price']! < _orders[index].price;
                 bool isOwner = _orders[index].ownerId == _user.id;
-                bool isUserInApplication = isUserIdInApplicants(
+                bool apply = isApplying(
                   _orders[index].applicantsId,
                   _user.id,
                 );
-                bool isUserTwiceInCancel = isUserTwiceInCancelApplication(
+                bool cancelledDeal = isCancelledDeal(
                   _orders[index].cancelApplicantsId,
                   _user.id,
                 );
@@ -370,18 +367,18 @@ class _HomeScreenState extends State<HomeScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                         color: AppColor.secondary,
-                        child: buildDealItem(
+                        child: _dealItem(
                           _orders[index],
                           isOwner,
-                          isUserInApplication,
-                          isUserTwiceInCancel,
+                          apply,
+                          cancelledDeal,
                         ),
                       )
-                    : buildDealItem(
+                    : _dealItem(
                         _orders[index],
                         isOwner,
-                        isUserInApplication,
-                        isUserTwiceInCancel,
+                        apply,
+                        cancelledDeal,
                       );
               },
             )
@@ -391,11 +388,11 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget buildDealItem(
+  Widget _dealItem(
     Order order,
     bool isOwner,
-    bool isUserInApplication,
-    bool isUserTwiceInCancel,
+    bool applying,
+    bool cancelledDeal,
   ) {
     return DealItem(
       order: order,
@@ -406,19 +403,19 @@ class _HomeScreenState extends State<HomeScreen> {
             builder: (context) => ViewOrderScreen(
               order: order,
               floatingButtonColor: !isOwner
-                  ? isUserInApplication || isUserTwiceInCancel
+                  ? applying || cancelledDeal
                       ? AppColor.paragraph.withOpacity(0.3)
                       : AppColor.primary
                   : null,
               floatingButtonText: !isOwner
-                  ? isUserInApplication
+                  ? applying
                       ? Text(
                           L10n.of(context)!.applied,
                           style: TextStyle(
                             color: AppColor.paragraph.withOpacity(0.7),
                           ),
                         )
-                      : isUserTwiceInCancel
+                      : cancelledDeal
                           ? Text(
                               '無法申請',
                               style: TextStyle(
@@ -433,7 +430,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             )
                   : null,
               floatingButtonAction: !isOwner
-                  ? isUserInApplication || isUserTwiceInCancel
+                  ? applying || cancelledDeal
                       ? null
                       : () async {
                           context.loaderOverlay.show();
@@ -441,13 +438,11 @@ class _HomeScreenState extends State<HomeScreen> {
                             mylat = await getLat();
                             mylng = await getLng();
                           } catch (error) {
-                            print(error);
+                            toast.alert(error.toString());
+                          } finally {
                             if (context.mounted) {
                               context.loaderOverlay.hide();
                             }
-                          }
-                          if (context.mounted) {
-                            context.loaderOverlay.hide();
                           }
                           if (order.address != null && order.address?.radius != 0) {
                             double distance = await calculateDistance(
@@ -486,7 +481,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           }
                         }
                   : null,
-              btnDescription: isUserTwiceInCancel ? '*您已經取消申請過兩次 / 您或出Deal者曾經取消合作過該Deal' : null,
+              btnDescription: cancelledDeal ? '*您已經取消申請過兩次 / 您或出Deal者曾經取消合作過該Deal' : null,
             ),
           ),
         );

@@ -16,7 +16,7 @@ import '../../../utils/misc.dart';
 import '../enums/payment_method.dart';
 import '../l10n/l10n.dart';
 import '../screens/user_profile/deal_record/accept_application_screen.dart';
-import '../screens/user_profile/deal_record/created_deal_screen.dart';
+import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
 import '../styles/color.dart';
 
 void showPriceUpdateModal({
@@ -130,7 +130,7 @@ void showPriceUpdateModal({
                     children: [
                       OutlinedButton(
                         style: OutlinedButton.styleFrom(
-                          minimumSize: Size(MediaQuery.of(context).size.width * 0.42, 35),
+                          minimumSize: Size(MediaQuery.of(context).size.width * 0.42, 40),
                           backgroundColor: Colors.transparent,
                           foregroundColor: AppColor.paragraph,
                         ),
@@ -151,11 +151,12 @@ void showPriceUpdateModal({
                       ),
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          minimumSize: Size(MediaQuery.of(context).size.width * 0.42, 35),
+                          minimumSize: Size(MediaQuery.of(context).size.width * 0.42, 40),
                           elevation: 0,
                           backgroundColor: AppColor.primary,
                         ),
                         onPressed: () async {
+                          closeKeyboard();
                           if (!(formKey.currentState as FormState).validate()) {
                             return;
                           }
@@ -165,7 +166,7 @@ void showPriceUpdateModal({
                             context.loaderOverlay.hide();
                             Navigator.of(context).pushReplacement(
                               MaterialPageRoute(
-                                builder: (context) => const CreatedDealScreen(tabindex: 1),
+                                builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
                               ),
                             );
                           }

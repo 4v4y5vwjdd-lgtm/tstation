@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
@@ -6,6 +7,7 @@ import 'package:material_dialogs/shared/types.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/partner.dart';
+import '../../../models/review.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -16,7 +18,7 @@ import '../../order/order_screen.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
-import 'created_deal_screen.dart';
+import 'post_deal_records_screen.dart';
 import 'reply_screen.dart';
 import 'review_screen.dart';
 import 'static_records/cancelled_deal_screen.dart';
@@ -24,6 +26,8 @@ import 'static_records/closed_deal_screen.dart';
 import 'static_records/completed_deal_screen.dart';
 import 'static_records/failed_deal_screen.dart';
 import 'waiting_deal_screen.dart';
+
+GetIt _getIt = GetIt.instance;
 
 class AllRecordScreen extends StatefulWidget {
   final bool isCreatedDeals;
@@ -44,6 +48,8 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
   bool _isLoading = true; // Init & refresh loading
   bool _isFetching = false; // Scroll fetching loading
   final ScrollController _scrollController = ScrollController();
+
+  User user = _getIt.get<User>();
 
   Future<Widget> _pagePresetByStatus(Order order) async {
     int? statusId = widget.isCreatedDeals ? order.statusId : order.acceptStatusId;
@@ -77,7 +83,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
             if (context.mounted) {
               Navigator.of(context).pushReplacement(
                 MaterialPageRoute(
-                  builder: (context) => const CreatedDealScreen(tabindex: 1),
+                  builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
                 ),
               );
             }
@@ -162,7 +168,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
               if (context.mounted) {
                 Navigator.of(context).pushReplacement(
                   MaterialPageRoute(
-                    builder: (context) => const CreatedDealScreen(tabindex: 0),
+                    builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
                   ),
                 );
               }
@@ -256,7 +262,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
           context.loaderOverlay.show();
         }
         Map<String, dynamic> paymentDetails = (await Order.getDealPaymentDetails(id: order.id));
-        Map<String, dynamic> score = (await Order.getReview(id: order.id));
+        Review? review = (await Order.getReview(id: order.id));
         Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
         if (context.mounted) {
           context.loaderOverlay.hide();
@@ -265,8 +271,8 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
           order: order,
           partner: partner,
           paymentDetails: paymentDetails,
-          score: score,
-          isOwner: true,
+          review: review,
+          isOwner: false,
         );
       case 19:
         if (context.mounted) {
@@ -279,16 +285,17 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
           paymentDetails = await Order.getDealPaymentDetails(id: replyDetails['deal_id']);
           cancelledOrder = (await Order.getDealById(id: replyDetails['deal_id']));
         }
-        Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
+        Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
+        Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
         if (context.mounted) {
           context.loaderOverlay.hide();
         }
         return CancelledDealScreen(
           order: cancelledOrder,
           paymentDetails: paymentDetails,
-          isOwner: true,
           replyDetails: replyDetails ?? {},
-          partner: partner,
+          dealer: dealer,
+          doer: doer,
         );
       case 20:
         return ViewOrderScreen(
@@ -450,16 +457,17 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
           paymentDetails = await Order.getDealPaymentDetails(id: replyDetails['deal_id']);
           cancelledOrder = (await Order.getDealById(id: replyDetails['deal_id']));
         }
-        Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
+        Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
+        Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
         if (context.mounted) {
           context.loaderOverlay.hide();
         }
         return CancelledDealScreen(
           order: cancelledOrder,
           paymentDetails: paymentDetails,
-          isOwner: false,
           replyDetails: replyDetails ?? {},
-          partner: partner,
+          dealer: dealer,
+          doer: doer,
         );
       case 28:
         if (context.mounted) {
@@ -484,7 +492,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
           context.loaderOverlay.show();
         }
         Map<String, dynamic> paymentDetails = (await Order.getDealPaymentDetails(id: order.id));
-        Map<String, dynamic> score = (await Order.getReview(id: order.id));
+        Review? review = (await Order.getReview(id: order.id));
         Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
         if (context.mounted) {
           context.loaderOverlay.hide();
@@ -493,7 +501,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
           order: order,
           partner: partner,
           paymentDetails: paymentDetails,
-          score: score,
+          review: review,
           isOwner: false,
         );
       case 30:
@@ -548,8 +556,14 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
 
     try {
       PaginatedData<List<Order>>? record = widget.isCreatedDeals
-          ? await User.fetchUserDealHistory(page: _page)
-          : await User.fetchUserAcceptDealHistory(page: _page);
+          ? await User.fetchUserDealHistory(
+              page: _page,
+              userId: user.id!,
+            )
+          : await User.fetchUserAcceptDealHistory(
+              page: _page,
+              userId: user.id!,
+            );
       if (record!.data.isNotEmpty) {
         setState(() {
           if (!record.hasNextPage()) {
