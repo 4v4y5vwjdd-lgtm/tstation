@@ -22,6 +22,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
   final TextEditingController _phoneNumberController = TextEditingController();
   final TextEditingController _otpController = TextEditingController();
   String countryCode = '';
+  bool isUnique = true;
 
   @override
   Widget build(BuildContext context) {
@@ -61,9 +62,11 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                     initialCountryCode: 'HK',
                     controller: _phoneNumberController,
                     onChanged: (phone) {
-                      setState(() {
-                        countryCode = phone.countryCode.substring(1);
-                      });
+                      if (phone.isValidNumber()) {
+                        setState(() {
+                          countryCode = phone.countryCode.substring(1);
+                        });
+                      }
                     },
                     countries: AppLocalization.supportedCountries,
                   ),
@@ -76,6 +79,11 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                   child: OtpTextInputField(
                     controller: _otpController,
                     onRequestOtp: (startTimerCb) async {
+                      closeKeyboard();
+                      if (!(_formKey.currentState as FormState).validate()) {
+                        toast.warn('請輸入資料');
+                        return;
+                      }
                       var res = await Api().post(
                         path: '/api/auth/otp',
                         payload: {

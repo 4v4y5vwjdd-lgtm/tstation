@@ -604,6 +604,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                         }
                         context.loaderOverlay.show();
                         if (widget.cancelledOrder != null) {
+                          print(widget.cancelledOrder!.id);
                           await Order.replyToCancelled(
                             id: widget.cancelledOrder!.id,
                             agree: agree ? 1 : 0,

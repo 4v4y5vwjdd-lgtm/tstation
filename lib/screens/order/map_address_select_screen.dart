@@ -59,16 +59,16 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
     return Scaffold(
       appBar: AppBar(
         elevation: 0.0,
-        // leading: IconButton(
-        //   icon: const Icon(Icons.arrow_back_ios_outlined, color: Colors.white),
-        //   onPressed: _onScreenClose,
-        // ),
-        leading: Container(),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_outlined, color: Colors.white),
+          onPressed: () {
+            Navigator.of(context).pop();
+          },
+        ),
         title: const Text(
           '任務起點',
           style: TextStyle(fontSize: 18.0, color: Colors.white),
         ),
-        centerTitle: true,
       ),
       body: Stack(
         children: [

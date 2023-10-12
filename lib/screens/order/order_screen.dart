@@ -210,7 +210,6 @@ class _OrderScreenState extends State<OrderScreen> {
                   onChanged: (order) {
                     _selectedAddress = order.address;
                   },
-                  initMapAddress: widget.order?.address?.placeId != null,
                 ),
                 SizedBox(
                   width: MediaQuery.of(context).size.width,
@@ -244,6 +243,12 @@ class _OrderScreenState extends State<OrderScreen> {
                             } else {
                               var order = _getOrder().toJson()..removeWhere((k, v) => v == null);
                               order['id'] = widget.order!.id;
+                              if (order['address'] != null && order['address']['place_id'] != null) {
+                                order['address']['country_id'] = null;
+                                order['address']['province_id'] = null;
+                                order['address']['region_id'] = null;
+                                order['address']['city_id'] = null;
+                              }
                               Api()
                                   .post(
                                 path: '/api/order/update',

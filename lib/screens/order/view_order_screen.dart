@@ -509,63 +509,67 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                   ),
                 ),
               ],
-              widget.btnDescription != null
-                  ? Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-                          child: Text(
-                            widget.btnDescription!,
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 12,
-                              fontStyle: FontStyle.italic,
-                            ),
-                          ),
-                        ),
-                      ],
-                    )
-                  : Container(),
-              Row(
-                mainAxisAlignment: hasMainFloatingButton && hasSecondaryButton
-                    ? MainAxisAlignment.spaceEvenly
-                    : MainAxisAlignment.center,
+              Column(
                 children: [
-                  hasMainFloatingButton
-                      ? Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 30),
-                          child: SizedBox(
-                            width: hasSecondaryButton ? 150 : 300,
-                            child: FloatingActionButton.extended(
-                              // Disable scaling animation
-                              heroTag: null,
-                              elevation: 0,
-                              backgroundColor: widget.floatingButtonColor ?? AppColor.primary.withOpacity(0.7),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                              label: widget.floatingButtonText ?? Container(),
-                              onPressed: widget.floatingButtonAction,
+                  widget.btnDescription != null
+                      ? Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                              child: Text(
+                                widget.btnDescription!,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 12,
+                                  fontStyle: FontStyle.italic,
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         )
                       : Container(),
-                  hasSecondaryButton
-                      ? Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 30),
-                          child: SizedBox(
-                            width: hasMainFloatingButton ? 150 : 300,
-                            child: FloatingActionButton.extended(
-                              // Disable scaling animation
-                              heroTag: null,
-                              elevation: 0,
-                              backgroundColor: widget.secondaryButtonColor ?? AppColor.primary.withOpacity(0.7),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                              label: widget.secondaryButtonText ?? Container(),
-                              onPressed: widget.secondaryButtonAction,
-                            ),
-                          ),
-                        )
-                      : Container(),
+                  Row(
+                    mainAxisAlignment: hasMainFloatingButton && hasSecondaryButton
+                        ? MainAxisAlignment.spaceEvenly
+                        : MainAxisAlignment.center,
+                    children: [
+                      hasMainFloatingButton
+                          ? Padding(
+                              padding: const EdgeInsets.fromLTRB(0, 10, 0, 30),
+                              child: SizedBox(
+                                width: hasSecondaryButton ? 150 : 300,
+                                child: FloatingActionButton.extended(
+                                  // Disable scaling animation
+                                  heroTag: null,
+                                  elevation: 0,
+                                  backgroundColor: widget.floatingButtonColor ?? AppColor.primary.withOpacity(0.7),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                                  label: widget.floatingButtonText ?? Container(),
+                                  onPressed: widget.floatingButtonAction,
+                                ),
+                              ),
+                            )
+                          : Container(),
+                      hasSecondaryButton
+                          ? Padding(
+                              padding: const EdgeInsets.fromLTRB(0, 10, 0, 30),
+                              child: SizedBox(
+                                width: hasMainFloatingButton ? 150 : 300,
+                                child: FloatingActionButton.extended(
+                                  // Disable scaling animation
+                                  heroTag: null,
+                                  elevation: 0,
+                                  backgroundColor: widget.secondaryButtonColor ?? AppColor.primary.withOpacity(0.7),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                                  label: widget.secondaryButtonText ?? Container(),
+                                  onPressed: widget.secondaryButtonAction,
+                                ),
+                              ),
+                            )
+                          : Container(),
+                    ],
+                  ),
                 ],
               ),
             ],

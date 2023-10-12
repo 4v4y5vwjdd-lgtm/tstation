@@ -41,21 +41,29 @@ class _PresetCityOptionButtonState extends State<PresetCityOptionButton> {
           });
         }
       },
-      child: Container(
-        height: 50,
-        padding: const EdgeInsets.all(8),
-        alignment: Alignment.centerLeft,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: AppColor.primary,
+      style: TextButton.styleFrom(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(0, 0),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 25),
+            child: Text(
+              widget.option.name,
+              style: TextStyle(
+                color: _isSelected ? Colors.white : AppColor.primary,
+                fontSize: 16,
+              ),
+            ),
           ),
-        ),
-        child: Text(
-          widget.option.name,
-          style: TextStyle(color: _isSelected ? Colors.white : AppColor.primary),
-        ),
+          Divider(
+            height: 0,
+            color: AppColor.paragraph,
+          )
+        ],
       ),
     );
   }

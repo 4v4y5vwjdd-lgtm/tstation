@@ -17,14 +17,12 @@ import 'titled_form_field.dart';
 class AddressSelectionButton extends StatefulWidget {
   final NewOrder order;
   final void Function(NewOrder order)? onChanged;
-  final bool initMapAddress;
   final BuildContext context;
   const AddressSelectionButton({
     super.key,
+    required this.context,
     required this.order,
     this.onChanged,
-    required this.context,
-    required this.initMapAddress,
   });
 
   @override
@@ -82,7 +80,6 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                     setState(() {
                       _selectedAddress = null;
                       _locationController.text = word.anyLocation;
-                      print(_getOrder());
                       widget.onChanged?.call(_getOrder());
 
                       _showCityDropDown = false;
@@ -239,7 +236,6 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                       ? (_selectedAddress as OrderAddress).copyWith(radius: value! ? 800 : 0)
                       : (_selectedAddress as MapAddress).copyWith(radius: value! ? 800 : 0);
                   widget.onChanged?.call(_getOrder());
-                  print(_getOrder());
                 });
               },
             ),
