@@ -5,12 +5,16 @@ import 'package:loader_overlay/loader_overlay.dart';
 import '../../../enums/order_status.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
+import '../../../models/partner.dart';
+import '../../../models/review.dart';
 import '../../../models/user.dart';
 import '../../../utils/toast.dart' as toast;
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
+import 'static_records/cancelled_deal_screen.dart';
+import 'static_records/completed_deal_screen.dart';
 
 class PartnerPostDealScreen extends StatefulWidget {
   final int tabIndex;
@@ -258,11 +262,36 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                   itemCount: _deals[OrderStatus.dealerDone]!.length + 1,
                                   itemBuilder: (context, index) {
                                     if (index < _deals[OrderStatus.dealerDone]!.length) {
+                                      Order order = _deals[OrderStatus.dealerDone]![index];
                                       return Column(
                                         children: [
                                           DealRecord(
-                                            order: _deals[OrderStatus.dealerDone]![index],
-                                            onTap: () {},
+                                            order: order,
+                                            onTap: () async {
+                                              context.loaderOverlay.show();
+                                              Map<String, dynamic> paymentDetails =
+                                                  await Order.getDealPaymentDetails(id: order.id);
+                                              Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
+                                              Partner redirectTarget =
+                                                  (await Order.fetchApplicantsData(id: order.id))[0][0];
+                                              Review? review =
+                                                  await Order.getReview(userId: partner.id, dealId: order.id);
+                                              if (context.mounted) {
+                                                Navigator.of(context).push(
+                                                  MaterialPageRoute(
+                                                    builder: (context) => CompletedDealScreen(
+                                                      order: order,
+                                                      partner: partner,
+                                                      redirectTarget: redirectTarget,
+                                                      review: review,
+                                                      paymentDetails: paymentDetails,
+                                                      enablePaymentDetails: false,
+                                                    ),
+                                                  ),
+                                                );
+                                                context.loaderOverlay.hide();
+                                              }
+                                            },
                                           ),
                                           index != _deals[OrderStatus.dealerDone]!.length - 1 ||
                                                   _deals[OrderStatus.dealerDone]!.length < 4
@@ -311,7 +340,30 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                         children: [
                                           DealRecord(
                                             order: order,
-                                            onTap: () {},
+                                            onTap: () async {
+                                              context.loaderOverlay.show();
+                                              Map<String, dynamic> paymentDetails =
+                                                  await Order.getDealPaymentDetails(id: order.id);
+                                              Map<String, dynamic>? replyDetails =
+                                                  await Order.getDealReplyDetails(id: order.id);
+                                              Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
+                                              Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
+                                              if (context.mounted) {
+                                                Navigator.of(context).push(
+                                                  MaterialPageRoute(
+                                                    builder: (context) => CancelledDealScreen(
+                                                      order: order,
+                                                      paymentDetails: paymentDetails,
+                                                      replyDetails: replyDetails ?? {},
+                                                      dealer: dealer,
+                                                      doer: doer,
+                                                      enablePaymentDetails: false,
+                                                    ),
+                                                  ),
+                                                );
+                                                context.loaderOverlay.hide();
+                                              }
+                                            },
                                           ),
                                           index != _deals[OrderStatus.dealerCancelDealing]!.length - 1 ||
                                                   _deals[OrderStatus.dealerCancelDealing]!.length < 4

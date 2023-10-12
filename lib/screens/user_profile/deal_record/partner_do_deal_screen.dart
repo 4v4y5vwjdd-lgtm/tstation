@@ -15,6 +15,7 @@ import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 import 'static_records/cancelled_deal_screen.dart';
 import 'static_records/completed_deal_screen.dart';
+import 'static_records/failed_deal_screen.dart';
 
 class PartnerDoDealScreen extends StatefulWidget {
   final int tabIndex;
@@ -280,18 +281,20 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                               context.loaderOverlay.show();
                                               Map<String, dynamic> paymentDetails =
                                                   await Order.getDealPaymentDetails(id: order.id);
-                                              Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
-                                              Review? review = await Order.getReview(id: order.id);
+                                              Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
+                                              Partner redirectTarget = (await Order.fetchOwnerData(id: order.id))[0];
+                                              Review? review =
+                                                  await Order.getReview(userId: partner.id, dealId: order.id);
                                               if (context.mounted) {
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
                                                     builder: (context) => CompletedDealScreen(
                                                       order: order,
                                                       partner: partner,
+                                                      redirectTarget: redirectTarget,
                                                       review: review,
                                                       paymentDetails: paymentDetails,
-                                                      isOwner: null,
-                                                      isPost: false,
+                                                      enablePaymentDetails: false,
                                                     ),
                                                   ),
                                                 );
@@ -346,7 +349,26 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                         children: [
                                           DealRecord(
                                             order: order,
-                                            onTap: () {},
+                                            onTap: () async {
+                                              context.loaderOverlay.show();
+                                              Map<String, dynamic> paymentDetails =
+                                                  await Order.getDealPaymentDetails(id: order.id);
+                                              Map<String, dynamic>? replyDetails =
+                                                  await Order.getDealReplyDetails(id: order.id);
+                                              if (context.mounted) {
+                                                Navigator.of(context).push(
+                                                  MaterialPageRoute(
+                                                    builder: (context) => FailedDealScreen(
+                                                      order: order,
+                                                      paymentDetails: paymentDetails,
+                                                      replyDetails: replyDetails ?? {},
+                                                      isOwner: false,
+                                                    ),
+                                                  ),
+                                                );
+                                                context.loaderOverlay.hide();
+                                              }
+                                            },
                                           ),
                                           index != _deals[OrderStatus.doerFail]!.length - 1 ||
                                                   _deals[OrderStatus.doerFail]!.length < 4
@@ -412,7 +434,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                                       replyDetails: replyDetails ?? {},
                                                       dealer: dealer,
                                                       doer: doer,
-                                                      isPost: false,
+                                                      enablePaymentDetails: false,
                                                     ),
                                                   ),
                                                 );

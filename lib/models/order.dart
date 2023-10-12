@@ -319,17 +319,23 @@ class Order {
   }
 
   static Future<Review?> getReview({
-    required int id,
+    required int userId,
+    required int dealId,
   }) async {
     var res = await Api().get(
-      path: '/api/user/reviews/$id',
+      path: '/api/user/reviews/$userId/$dealId',
     );
     if (res.success) {
-      return Review.fromJson(res.data!['review']);
+      Map<String, dynamic>? review = res.data!['review'];
+      if (review == null) {
+        return null;
+      } else {
+        return Review.fromJson(res.data!['review']);
+      }
     } else {
       toast.alert('無法取得記錄');
-      return null;
     }
+    return null;
   }
 
   static Future<void> finishDeal({

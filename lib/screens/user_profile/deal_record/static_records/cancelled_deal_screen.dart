@@ -18,9 +18,9 @@ class CancelledDealScreen extends StatelessWidget {
   final Order? order;
   final Partner dealer;
   final Partner doer;
-  final bool? isPost;
   final Map<String, dynamic> paymentDetails;
   final Map<String, dynamic> replyDetails;
+  final bool enablePaymentDetails;
   const CancelledDealScreen({
     super.key,
     required this.order,
@@ -28,7 +28,7 @@ class CancelledDealScreen extends StatelessWidget {
     required this.replyDetails,
     required this.dealer,
     required this.doer,
-    this.isPost,
+    this.enablePaymentDetails = true,
   });
 
   @override
@@ -41,7 +41,7 @@ class CancelledDealScreen extends StatelessWidget {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () {
-            Navigator.of(context).popUntil((route) => route.isFirst);
+            Navigator.of(context).pop();
           },
         ),
         title: const Text(
@@ -119,7 +119,7 @@ class CancelledDealScreen extends StatelessWidget {
                                     fontSize: 14,
                                   ),
                                 ),
-                                if (isOwner && isPost == null) ...[
+                                if (isOwner && enablePaymentDetails) ...[
                                   Text(
                                     '付款編號: ${paymentDetails['id'] ?? ''}',
                                     style: TextStyle(
@@ -150,7 +150,7 @@ class CancelledDealScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  '提出取消: ${replyDetails['cancel_user_id'] == dealer.id ? '出者' : '做者'}',
+                                  '提出取消: ${replyDetails['cancel_user_id'] == dealer.id ? '發者' : '做者'}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -271,7 +271,7 @@ class CancelledDealScreen extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            '提出 (${replyDetails['cancel_user_id'] == dealer.id ? '出者' : '做者'}): ',
+                            '提出 (${replyDetails['cancel_user_id'] == dealer.id ? '發者' : '做者'}): ',
                             style: const TextStyle(
                               color: AppColor.primary,
                               fontSize: 14,
@@ -292,13 +292,13 @@ class CancelledDealScreen extends StatelessWidget {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (context) => PartnerDetailsScreen(
-                                      partner: replyDetails['cancel_user_id'] == dealer.id ? doer : dealer,
+                                      partner: replyDetails['cancel_user_id'] == dealer.id ? dealer : doer,
                                     ),
                                   ),
                                 );
                               },
                               child: Text(
-                                replyDetails['cancel_user_id'] == dealer.id ? doer.username : dealer.username,
+                                replyDetails['cancel_user_id'] == dealer.id ? dealer.username : doer.username,
                                 style: const TextStyle(
                                   color: AppColor.primary,
                                   fontSize: 13,
@@ -313,7 +313,7 @@ class CancelledDealScreen extends StatelessWidget {
                         height: 10,
                       ),
                       const Text(
-                        '原因',
+                        '原因: ',
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,
@@ -360,7 +360,7 @@ class CancelledDealScreen extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            '回應 (${replyDetails['cancel_user_id'] == dealer.id ? '做者' : '出者'}): ',
+                            '回應 (${replyDetails['cancel_user_id'] == dealer.id ? '做者' : '發者'}): ',
                             style: const TextStyle(
                               color: AppColor.primary,
                               fontSize: 14,
@@ -381,13 +381,13 @@ class CancelledDealScreen extends StatelessWidget {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (context) => PartnerDetailsScreen(
-                                      partner: replyDetails['cancel_user_id'] == dealer.id ? dealer : doer,
+                                      partner: replyDetails['cancel_user_id'] == dealer.id ? doer : dealer,
                                     ),
                                   ),
                                 );
                               },
                               child: Text(
-                                replyDetails['cancel_user_id'] == dealer.id ? dealer.username : doer.username,
+                                replyDetails['cancel_user_id'] == dealer.id ? doer.username : dealer.username,
                                 style: const TextStyle(
                                   color: AppColor.primary,
                                   fontSize: 13,
@@ -402,14 +402,18 @@ class CancelledDealScreen extends StatelessWidget {
                         height: 10,
                       ),
                       const Text(
-                        '回應',
+                        '回應: ',
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,
                         ),
                       ),
                       Text(
-                        replyDetails['agree'] == 0 ? '#不同意' : '#同意',
+                        replyDetails['agree'] == null
+                            ? '等待${replyDetails['cancel_user_id'] == dealer.id ? '做DEAL者' : '發DEAL者'}回應...'
+                            : replyDetails['agree'] == 0
+                                ? '#不同意'
+                                : '#同意',
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.paragraph,
@@ -426,7 +430,9 @@ class CancelledDealScreen extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        replyDetails['response'] ?? '沒有詳細回應',
+                        replyDetails['agree'] == null
+                            ? '等待${replyDetails['cancel_user_id'] == dealer.id ? '做DEAL者' : '發DEAL者'}回應...'
+                            : replyDetails['response'] ?? '沒有詳細回應',
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.paragraph,

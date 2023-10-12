@@ -262,7 +262,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
           context.loaderOverlay.show();
         }
         Map<String, dynamic> paymentDetails = (await Order.getDealPaymentDetails(id: order.id));
-        Review? review = (await Order.getReview(id: order.id));
+        Review? review = (await Order.getReview(userId: user.id!, dealId: order.id));
         Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
         if (context.mounted) {
           context.loaderOverlay.hide();
@@ -272,7 +272,6 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
           partner: partner,
           paymentDetails: paymentDetails,
           review: review,
-          isOwner: false,
         );
       case 19:
         if (context.mounted) {
@@ -492,7 +491,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
           context.loaderOverlay.show();
         }
         Map<String, dynamic> paymentDetails = (await Order.getDealPaymentDetails(id: order.id));
-        Review? review = (await Order.getReview(id: order.id));
+        Review? review = (await Order.getReview(userId: user.id!, dealId: order.id));
         Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
         if (context.mounted) {
           context.loaderOverlay.hide();
@@ -502,7 +501,6 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
           partner: partner,
           paymentDetails: paymentDetails,
           review: review,
-          isOwner: false,
         );
       case 30:
         if (context.mounted) {

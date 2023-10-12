@@ -186,7 +186,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                     ),
                                   ),
                                   Text(
-                                    '提出取消: ${widget.isOwner ? '做者' : '出者'}',
+                                    '提出取消: ${widget.isOwner ? '做者' : '發者'}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -359,7 +359,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 ? Row(
                                     children: [
                                       Text(
-                                        '提出 (${widget.isOwner ? '做者' : '出者'}): ',
+                                        '提出 (${widget.isOwner ? '做者' : '發者'}): ',
                                         style: const TextStyle(
                                           color: AppColor.primary,
                                           fontSize: 14,

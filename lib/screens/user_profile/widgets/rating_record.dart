@@ -69,8 +69,7 @@ class _RatingRecordState extends State<RatingRecord> {
                         partner: partner,
                         review: widget.review,
                         paymentDetails: paymentDetails!,
-                        isOwner: null,
-                        isPost: widget.isPost,
+                        enablePaymentDetails: false,
                       ),
                     ),
                   );

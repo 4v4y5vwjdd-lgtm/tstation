@@ -481,7 +481,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           }
                         }
                   : null,
-              btnDescription: cancelledDeal ? '*您已經取消申請過兩次 / 您或出Deal者曾經取消合作過該Deal' : null,
+              btnDescription: cancelledDeal ? '*您已經取消申請過兩次 / 您或發Deal者曾經取消合作過該Deal' : null,
             ),
           ),
         );
