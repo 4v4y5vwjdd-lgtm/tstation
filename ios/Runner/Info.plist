@@ -22,18 +22,22 @@
 		<string>????</string>
 		<key>CFBundleVersion</key>
 		<string>$(FLUTTER_BUILD_NUMBER)</string>
-		<key>NSPhotoLibraryAddUsageDescription</key>
-		<string>Access to photos of your device</string>
-		<key>NSCameraAddUsageDescription</key>
-		<string>Access to camera</string>
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
-		<key>NSCameraUsageDescription</key>
-		<string>Access to camera</string>
-		<key>NSMicrophoneUsageDescription</key>
-		<string>Example usage description</string>
 		<key>NSPhotoLibraryUsageDescription</key>
-		<string>Example usage description</string>
+		<string>This app requires access to the photo library</string>
+		<key>NSCameraUsageDescription</key>
+		<string>This app requires access to the camera</string>
+		<key>NSMicrophoneUsageDescription</key>
+		<string>This app requires access to the microphone</string>
+		<key>NSLocationWhenInUseUsageDescription</key>
+        <string>This app needs location when in use</string>
+        <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+        <string>Always and when in use!</string>
+        <key>NSLocationUsageDescription</key>
+        <string>Older devices need location.</string>
+        <key>NSLocationAlwaysUsageDescription</key>
+        <string>Can I have location always?</string>
 		<key>UILaunchStoryboardName</key>
 		<string>LaunchScreen</string>
 		<key>UIMainStoryboardFile</key>

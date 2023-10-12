@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:flutter_pannable_rating_bar/flutter_pannable_rating_bar.dart';
 
 import '../../../styles/color.dart';
@@ -54,15 +53,29 @@ class _TextRatingBarState extends State<TextRatingBar> {
                   rate: rating ?? 0.0,
                   valueTransformer:
                       widget.initialValue != null ? rawValueTransformer : (value) => value.round().toDouble(),
-                  enablePixelsCompensation: false,
+                  gestureType: GestureType.tapOnly,
                   items: List.generate(
                     5,
-                    (index) => const RatingWidget(
+                    (index) => RatingWidget(
                       selectedColor: AppColor.secondary,
                       unSelectedColor: Colors.grey,
-                      child: Icon(
-                        Icons.star,
-                        size: 20,
+                      child: TextButton(
+                        onPressed: null,
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(0, 0),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          padding: EdgeInsets.zero,
+                        ),
+                        child: ColorFiltered(
+                          colorFilter: const ColorFilter.mode(
+                            Colors.grey,
+                            BlendMode.srcIn,
+                          ),
+                          child: Image.asset(
+                            'assets/images/square-star.png',
+                            height: 20,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -76,7 +89,7 @@ class _TextRatingBarState extends State<TextRatingBar> {
                         },
                 ),
                 Text(
-                  widget.appendText ?? '',
+                  widget.appendText ?? (rating?.toStringAsFixed(1) ?? '0.0'),
                   style: TextStyle(
                     color: AppColor.paragraph.withOpacity(0.8),
                     fontSize: 13,

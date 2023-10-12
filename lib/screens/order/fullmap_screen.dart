@@ -33,7 +33,7 @@ class FullMapScreen extends StatefulWidget {
 }
 
 class OrderFullMapState extends State<FullMapScreen> {
-  Map<String, Marker> _markers = {};
+  final Map<String, Marker> _markers = {};
   late GoogleMapController _mapController;
 
   /// Whether the camera movement should be ignore (i.e. don't invoke `rGeocoding`)
@@ -117,13 +117,9 @@ class OrderFullMapState extends State<FullMapScreen> {
       body: Stack(
         children: [
           GoogleMap(
-            onMapCreated: (GoogleMapController controller) {
+            onMapCreated: (GoogleMapController controller) async {
               _mapController = controller;
-              _generateMarkers().then((markers) {
-                setState(() {
-                  _markers = markers;
-                });
-              });
+              await _generateMarkers();
             },
             compassEnabled: true,
             initialCameraPosition: CameraPosition(
@@ -225,7 +221,7 @@ class OrderFullMapState extends State<FullMapScreen> {
     );
   }
 
-  _generateMarkers() async {
+  Future<void> _generateMarkers() async {
     final currentposition = await getCurrentPosition();
     List<Map<String, dynamic>> data = [
       {

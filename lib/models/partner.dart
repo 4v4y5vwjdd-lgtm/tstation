@@ -1,13 +1,12 @@
-import '../../../utils/toast.dart' as toast;
 import '../services/api.dart';
-
 import 'user_title.dart';
+import '../../../utils/toast.dart' as toast;
 
 class Partner {
   final int id;
   final String username;
   final String avatar;
-  final String phone;
+  final String? phone;
   final UserTitle title;
   final String lastname;
   final int? applyTimestamp;

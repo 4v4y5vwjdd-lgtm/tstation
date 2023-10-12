@@ -7,6 +7,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 import '../../../enums/order_status.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
+import '../../../models/partner.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -68,6 +69,8 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
 
   late int _currentPage = widget.tabindex;
   late OrderStatus currentPageStatus = _getStatusFromIndex(_currentPage);
+
+  final GlobalKey formKey = GlobalKey<FormState>();
 
   Future<void> _fetchHistory(OrderStatus status) async {
     if (_isFetching) return;
@@ -397,13 +400,13 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                     itemCount: _deals[OrderStatus.dealerApply]!.length + 1,
                                     itemBuilder: (context, index) {
                                       if (index < _deals[OrderStatus.dealerApply]!.length) {
+                                        Order order = _deals[OrderStatus.dealerApply]![index];
+                                        bool applied = order.applicantsId != null && order.applicantsId!.isNotEmpty;
                                         return Column(
                                           children: [
                                             DealRecord(
-                                              order: _deals[OrderStatus.dealerApply]![index],
+                                              order: order,
                                               onTap: () {
-                                                Order order = _deals[OrderStatus.dealerApply]![index];
-                                                bool applied = order.applicantsId != null;
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
                                                     builder: (context) {
@@ -419,7 +422,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                         floatingButtonAction: () async {
                                                           if (applied) {
                                                             String? errorMsg;
-                                                            final GlobalKey formKey = GlobalKey<FormState>();
+
                                                             final TextEditingController controller =
                                                                 TextEditingController();
                                                             passwordDialog(
@@ -443,8 +446,6 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                               mainButton: ElevatedButton(
                                                                 style: ElevatedButton.styleFrom(
                                                                   elevation: 0,
-                                                                  minimumSize: Size(
-                                                                      MediaQuery.of(context).size.width * 0.35, 35),
                                                                   backgroundColor: AppColor.error,
                                                                 ),
                                                                 onPressed: () async {
@@ -461,7 +462,9 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                                     Navigator.of(context).pop();
                                                                     Navigator.of(context).pushReplacement(
                                                                       MaterialPageRoute(
-                                                                        builder: (context) => const AllRecordScreen(),
+                                                                        builder: (context) => const AllRecordScreen(
+                                                                          isCreatedDeals: true,
+                                                                        ),
                                                                       ),
                                                                     );
                                                                   }).catchError((error) {
@@ -480,24 +483,8 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                                   ),
                                                                 ),
                                                               ),
-                                                              secondaryButton: OutlinedButton(
-                                                                style: OutlinedButton.styleFrom(
-                                                                  minimumSize: Size(
-                                                                      MediaQuery.of(context).size.width * 0.35, 35),
-                                                                  backgroundColor: Colors.transparent,
-                                                                  foregroundColor: AppColor.paragraph,
-                                                                ),
-                                                                onPressed: () {
-                                                                  Navigator.of(context).pop();
-                                                                },
-                                                                child: Text(
-                                                                  '關閉',
-                                                                  style: TextStyle(
-                                                                    color: AppColor.paragraph,
-                                                                    fontSize: 14,
-                                                                  ),
-                                                                ),
-                                                              ),
+                                                              backButtonColor: Colors.transparent,
+                                                              backButtonTextColor: AppColor.paragraph,
                                                             );
                                                           } else {
                                                             await Order.unpublishDeal(id: order.id);
@@ -513,7 +500,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                         },
                                                         secondaryButtonText: applied
                                                             ? Text(
-                                                                '查看${order.applicantsId!.length}個申請',
+                                                                '查看${(order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0)}個申請',
                                                                 style: TextStyle(color: AppColor.paragraph),
                                                               )
                                                             : const Text(
@@ -532,6 +519,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                                 showPriceUpdateModal(
                                                                   order: order,
                                                                   originalPrice: order.price,
+                                                                  formKey: formKey as GlobalKey<FormState>,
                                                                   context: context,
                                                                 );
                                                               },
@@ -543,7 +531,7 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                                   ),
                                                 );
                                               },
-                                              enableApplicantCount: true,
+                                              enableApplicantCount: applied,
                                             ),
                                             index != _deals[OrderStatus.dealerApply]!.length - 1 ||
                                                     _deals[OrderStatus.dealerApply]!.length < 4
@@ -590,29 +578,35 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                         Order order = _deals[OrderStatus.dealerWaiting]![index];
                                         return Column(
                                           children: [
-                                            FutureBuilder(
-                                                future: Order.fetchApplicantsData(id: order.id),
-                                                builder: (context, snapshot) {
-                                                  if (snapshot.hasData) {
-                                                    return DealRecord(
-                                                      order: order,
-                                                      onTap: () {
-                                                        Navigator.of(context).push(
-                                                          MaterialPageRoute(
-                                                            builder: (context) {
-                                                              return WaitingDealScreen(
-                                                                order: order,
-                                                                partner: snapshot.data![0],
-                                                              );
-                                                            },
-                                                          ),
+                                            DealRecord(
+                                              order: order,
+                                              enableReminder: true,
+                                              onTap: () async {
+                                                context.loaderOverlay.show();
+                                                Map<String, dynamic> paymentDetails =
+                                                    await Order.getDealPaymentDetails(id: order.id);
+                                                Map<String, dynamic>? replyDetails =
+                                                    await Order.getDealReplyDetails(id: order.id);
+                                                Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
+                                                if (context.mounted) {
+                                                  print(replyDetails);
+                                                  context.loaderOverlay.hide();
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                      builder: (context) {
+                                                        return WaitingDealScreen(
+                                                          order: order,
+                                                          paymentDetails: paymentDetails,
+                                                          replyDetails: replyDetails,
+                                                          partner: partner,
+                                                          isOwner: true,
                                                         );
                                                       },
-                                                    );
-                                                  } else {
-                                                    return Container();
-                                                  }
-                                                }),
+                                                    ),
+                                                  );
+                                                }
+                                              },
+                                            ),
                                             index != _deals[OrderStatus.dealerWaiting]!.length - 1 ||
                                                     _deals[OrderStatus.dealerWaiting]!.length < 4
                                                 ? const Divider(
@@ -658,29 +652,30 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                         Order order = _deals[OrderStatus.dealerRate]![index];
                                         return Column(
                                           children: [
-                                            FutureBuilder(
-                                                future: Order.fetchApplicantsData(id: order.id),
-                                                builder: (context, snapshot) {
-                                                  if (snapshot.hasData) {
-                                                    return DealRecord(
-                                                      order: _deals[OrderStatus.dealerRate]![index],
-                                                      onTap: () {
-                                                        Navigator.of(context).push(
-                                                          MaterialPageRoute(
-                                                            builder: (context) {
-                                                              return ReviewScreen(
-                                                                order: order,
-                                                                partner: snapshot.data![0],
-                                                              );
-                                                            },
-                                                          ),
+                                            DealRecord(
+                                              order: order,
+                                              onTap: () async {
+                                                context.loaderOverlay.show();
+                                                Map<String, dynamic> paymentDetails =
+                                                    (await Order.getDealPaymentDetails(id: order.id));
+                                                Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
+                                                if (context.mounted) {
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                      builder: (context) {
+                                                        return ReviewScreen(
+                                                          order: order,
+                                                          partner: partner,
+                                                          paymentDetails: paymentDetails,
+                                                          isOwner: true,
                                                         );
                                                       },
-                                                    );
-                                                  } else {
-                                                    return Container();
-                                                  }
-                                                }),
+                                                    ),
+                                                  );
+                                                  context.loaderOverlay.hide();
+                                                }
+                                              },
+                                            ),
                                             index != _deals[OrderStatus.dealerRate]!.length - 1 ||
                                                     _deals[OrderStatus.dealerRate]!.length < 4
                                                 ? const Divider(
@@ -726,29 +721,40 @@ class _CreatedDealScreenState extends State<CreatedDealScreen> with SingleTicker
                                         Order order = _deals[OrderStatus.dealerReply]![index];
                                         return Column(
                                           children: [
-                                            FutureBuilder(
-                                                future: Order.fetchApplicantsData(id: order.id),
-                                                builder: (context, snapshot) {
-                                                  if (snapshot.hasData) {
-                                                    return DealRecord(
-                                                      order: _deals[OrderStatus.dealerReply]![index],
-                                                      onTap: () {
-                                                        Navigator.of(context).push(
-                                                          MaterialPageRoute(
-                                                            builder: (context) {
-                                                              return ReplyScreen(
-                                                                order: order,
-                                                                partner: snapshot.data![0],
-                                                              );
-                                                            },
-                                                          ),
+                                            DealRecord(
+                                              order: _deals[OrderStatus.dealerReply]![index],
+                                              onTap: () async {
+                                                context.loaderOverlay.show();
+                                                Map<String, dynamic>? replyDetails =
+                                                    await Order.getDealReplyDetails(id: order.id);
+                                                Map<String, dynamic> paymentDetails = {};
+                                                Order? cancelledOrder;
+                                                if (replyDetails != null) {
+                                                  paymentDetails =
+                                                      await Order.getDealPaymentDetails(id: replyDetails['deal_id']);
+                                                  cancelledOrder =
+                                                      (await Order.getDealById(id: replyDetails['deal_id']));
+                                                }
+                                                Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
+                                                if (context.mounted) {
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                      builder: (context) {
+                                                        return ReplyScreen(
+                                                          order: order,
+                                                          partner: partner,
+                                                          paymentDetails: paymentDetails,
+                                                          replyDetails: replyDetails,
+                                                          cancelledOrder: cancelledOrder,
+                                                          isOwner: true,
                                                         );
                                                       },
-                                                    );
-                                                  } else {
-                                                    return Container();
-                                                  }
-                                                }),
+                                                    ),
+                                                  );
+                                                  context.loaderOverlay.hide();
+                                                }
+                                              },
+                                            ),
                                             index != _deals[OrderStatus.dealerReply]!.length - 1 ||
                                                     _deals[OrderStatus.dealerReply]!.length < 4
                                                 ? const Divider(

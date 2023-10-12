@@ -33,11 +33,12 @@ class Order {
     this.acceptStatusId,
     this.acceptStatusName,
     this.thumbUrl,
-    required this.reminded,
     required this.imageNames,
     required this.imageUrls,
+    this.evident,
     required this.createTime,
     required this.updateTime,
+    required this.reminded,
   });
 
   final int id;
@@ -58,9 +59,10 @@ class Order {
   final int? acceptStatusId;
   final String? acceptStatusName;
   final Uri? thumbUrl;
-  final int? reminded;
+  final bool reminded;
   final List<String>? imageNames;
   final List<Uri?> imageUrls;
+  final Uri? evident;
   final DateTime createTime;
   final DateTime updateTime;
 
@@ -71,9 +73,7 @@ class Order {
       ownerUsername: json['user']['username'],
       title: json['title'],
       price: json['price'],
-      priceHistory: (json['price_history'] as List)
-          .map((e) => Map<String, num>.from(e))
-          .toList(),
+      priceHistory: (json['price_history'] as List).map((e) => Map<String, num>.from(e)).toList(),
       finalPrice: json['price_final'],
       categories: [
         ...[
@@ -91,45 +91,48 @@ class Order {
             )
         ]
       ],
-      address: json['address'] == null
-          ? null
-          : OrderAddress.fromJson(json['address']),
+      address: json['address'] == null ? null : OrderAddress.fromJson(json['address']),
       applicantsId: json['deal_applicants'] == null
           ? null
-          : (json['deal_applicants'] as List)
-              .map((e) => Map<String, num>.from(e))
-              .toList(),
-      cancelApplicantsId: json['cancel_application'] == null
+          : (json['deal_applicants'] as List).map((e) => Map<String, num>.from(e)).toList(),
+      cancelApplicantsId: json['cancel_applications'] == null
           ? null
-          : (json['cancel_application'] as List)
-              .map((e) => Map<String, num>.from(e))
-              .toList(),
+          : (json['cancel_applications'] as List).map((e) => Map<String, num>.from(e)).toList(),
       finalApplicant: json['applicant_final_id'],
       statusId: json['status'] == null ? null : json['status']['id'],
-      statusName: json['status'] == null
-          ? null
-          : OrderStatus.getName(json['status'], SupportedLocale.zhHk),
-      acceptStatusId:
-          json['accept_status'] == null ? null : json['accept_status']['id'],
-      acceptStatusName: json['accept_status'] == null
-          ? null
-          : OrderStatus.getName(json['accept_status'], SupportedLocale.zhHk),
+      statusName: json['status'] == null ? null : OrderStatus.getName(json['status'], SupportedLocale.zhHk),
+      acceptStatusId: json['accept_status'] == null ? null : json['accept_status']['id'],
+      acceptStatusName:
+          json['accept_status'] == null ? null : OrderStatus.getName(json['accept_status'], SupportedLocale.zhHk),
       details: json['details'],
-      thumbUrl:
-          json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
-      imageNames: json['images'] == null
+      thumbUrl: json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
+      imageNames: json['images'] == null || (json['images'] as List).isEmpty
           ? []
           : (json['images'] as List)
               .map((img) => img['name'].toString())
+              .where((name) => !name.toLowerCase().startsWith('evident'))
+              .take(3)
               .toList(),
-      imageUrls: json['images'] == null
+      imageUrls: json['images'] == null || (json['images'] as List).isEmpty
           ? []
           : (json['images'] as List)
+              .where((img) => !img['name'].toString().toLowerCase().startsWith('evident'))
               .map((img) => Uri.tryParse(img['url']))
+              .take(3)
               .toList(),
+      evident: json['images'] != null && (json['images'] as List).isNotEmpty
+          ? (json['images'] as List)
+              .map((img) => {
+                    'name': img['name'].toString(),
+                    'url': img['url'].toString(),
+                  })
+              .where((img) => img['name'].toString().toLowerCase().startsWith('evident'))
+              .map((img) => Uri.tryParse(img['url'] ?? '::Not valid URI::'))
+              .firstOrNull
+          : null,
       createTime: DateTime.parse(json['created_at']),
       updateTime: DateTime.parse(json['updated_at']),
-      reminded: json['reminded'],
+      reminded: json['reminded'] == 1,
     );
   }
 
@@ -147,8 +150,7 @@ class Order {
     return null;
   }
 
-  static Future<PaginatedData<List<Order>>> search(
-      {Map<String, String?>? query}) async {
+  static Future<PaginatedData<List<Order>>> search({Map<String, String?>? query}) async {
     var res = await Api().get(path: '/api/order', queries: query);
 
     return PaginatedData.fromDealResponse(
@@ -250,18 +252,21 @@ class Order {
     }
   }
 
-  static Future<List<Partner>?> fetchApplicantsData({
+  static Future<List<List<Partner>>> fetchApplicantsData({
     required int id,
   }) async {
     var res = await Api().get(
       path: '/api/order/applicants/$id',
     );
     if (res.success) {
-      return [for (var user in res.data!['applicants']) Partner.fromJson(user)];
+      return [
+        [for (var user in res.data!['applicants']) Partner.fromJson(user)],
+        [for (var user in res.data!['cancel']) Partner.fromJson(user)],
+      ];
     } else {
       toast.alert('無法取得記錄');
+      return [[]];
     }
-    return null;
   }
 
   static Future<List<Partner>> fetchOwnerData({
@@ -271,7 +276,7 @@ class Order {
       path: '/api/order/owner/$id',
     );
     if (res.success) {
-      return [for (var user in res.data!['applicants']) Partner.fromJson(user)];
+      return [Partner.fromJson(res.data!)];
     } else {
       toast.alert('無法取得記錄');
       return [];
@@ -312,13 +317,28 @@ class Order {
     }
   }
 
+  static Future<Map<String, dynamic>> getReview({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/review/$id',
+    );
+    if (res.success) {
+      return res.data!['review'];
+    } else {
+      toast.alert('無法取得記錄');
+      return {};
+    }
+  }
+
   static Future<void> finishDeal({
     required int id,
     required String password,
   }) async {
-    var res = await Api().get(
-      path: '/api/order/finish/$id',
-    );
+    var res = await Api().post(path: '/api/order/finish', payload: {
+      'id': id,
+      'password': password,
+    });
     if (res.success) {
       toast.success('任務已完成');
     } else {
@@ -332,11 +352,13 @@ class Order {
 
   static Future<void> cancelDeal({
     required int id,
-    required String response,
+    String? comment,
+    required String reasonId,
   }) async {
     var res = await Api().post(path: '/api/order/cancel', payload: {
       'id': id,
-      'response': response,
+      'comment': comment,
+      'reason_id': reasonId,
     });
     if (res.success) {
       toast.success('已取消合作');
@@ -345,11 +367,35 @@ class Order {
     }
   }
 
+  static Future<void> notCompletedDeal({
+    required int id,
+    String? comment,
+    required String reasonId,
+  }) async {
+    var res = await Api().post(path: '/api/order/not-completed', payload: {
+      'id': id,
+      'comment': comment,
+      'reason_id': reasonId,
+    });
+    if (res.success) {
+      toast.success('已提出沒有完成');
+    } else {
+      toast.alert('無法更新狀態');
+    }
+  }
+
   static Future<void> doerFinishDeal({
     required int id,
+    required int receiveMethod,
+    String? image,
   }) async {
-    var res = await Api().get(
-      path: '/api/order/doerFinish/$id',
+    var res = await Api().post(
+      path: '/api/order/doerFinish',
+      payload: {
+        'id': id,
+        'receive_method': receiveMethod,
+        'image': image,
+      },
     );
     if (res.success) {
       toast.success('已完成');
@@ -375,7 +421,7 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      path: '/api/reply/reason/$id',
+      path: '/api/reply/reason/cancel/$id',
     );
     if (res.success) {
       return res.data!['reason'];
@@ -385,14 +431,68 @@ class Order {
     }
   }
 
-  static Future<Map<String, dynamic>?> getCancelDetails({
+  static Future<List<dynamic>> getNotCompletedReason() async {
+    var res = await Api().get(
+      path: '/api/reply/reason/not-completed',
+    );
+    if (res.success) {
+      return res.data!['reason'];
+    } else {
+      toast.alert('無法取得記錄');
+      return [];
+    }
+  }
+
+  static Future<Map<String, dynamic>?> getDealReplyDetails({
     required int id,
   }) async {
     var res = await Api().get(
-      path: '/api/order/cancel/$id',
+      path: '/api/order/reply/$id',
     );
     if (res.success) {
       return res.data!;
+    } else {
+      toast.alert('無法取得記錄');
+      return null;
+    }
+  }
+
+  static Future<Map<String, dynamic>?> replyToCancelled({
+    required int id,
+    required int agree,
+    String? response,
+  }) async {
+    var res = await Api().post(
+      path: '/api/reply',
+      payload: {
+        'id': id,
+        'agree': agree,
+        'response': response,
+      },
+    );
+    if (res.success) {
+      toast.success('已回應');
+    } else {
+      toast.alert('無法取得記錄');
+    }
+    return null;
+  }
+
+  static Future<Map<String, dynamic>?> replyToNotCompleted({
+    required int id,
+    required int agree,
+    String? response,
+  }) async {
+    var res = await Api().post(
+      path: '/api/reply/not-completed',
+      payload: {
+        'id': id,
+        'agree': agree,
+        'response': response,
+      },
+    );
+    if (res.success) {
+      toast.success('已回應');
     } else {
       toast.alert('無法取得記錄');
     }
@@ -408,7 +508,7 @@ class Order {
     if (res.success) {
       toast.success('已提醒');
     } else {
-      toast.alert('無法更新記錄');
+      toast.alert('糟糕!出現問題');
     }
   }
 

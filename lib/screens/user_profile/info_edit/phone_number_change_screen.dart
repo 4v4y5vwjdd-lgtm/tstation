@@ -14,8 +14,7 @@ class PhoneNumberChangeScreen extends StatefulWidget {
   const PhoneNumberChangeScreen({super.key});
 
   @override
-  State<PhoneNumberChangeScreen> createState() =>
-      _PhoneNumberChangeScreenState();
+  State<PhoneNumberChangeScreen> createState() => _PhoneNumberChangeScreenState();
 }
 
 class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
@@ -96,11 +95,15 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                   ),
                 ),
                 const SizedBox(
-                  height: 20,
+                  height: 40,
                 ),
                 SizedBox(
                   width: MediaQuery.of(context).size.width,
-                  child: ElevatedButton(
+                  child: FloatingActionButton.extended(
+                    heroTag: null,
+                    elevation: 0,
+                    backgroundColor: AppColor.primary.withOpacity(0.7),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                     onPressed: () async {
                       closeKeyboard();
                       if (!(_formKey.currentState as FormState).validate()) {
@@ -129,7 +132,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                         }
                       }
                     },
-                    child: const Text(
+                    label: const Text(
                       '保存更改',
                       style: TextStyle(
                         color: Colors.white,

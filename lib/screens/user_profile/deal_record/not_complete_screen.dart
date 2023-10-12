@@ -1,51 +1,70 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
-import '../../../services/api.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
-import '../../../utils/toast.dart' as toast;
-import '../../../widgets/horizontal_icon_text_button.dart';
+import '../../../utils/misc.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
-import '../widgets/rating_bar.dart';
+import 'waiting_deal_screen.dart';
 
-class DoerReviewScreen extends StatefulWidget {
+class NotCompleteScreen extends StatefulWidget {
   final Order order;
   final Partner partner;
-  const DoerReviewScreen({
+  final Map<String, dynamic> paymentDetails;
+  const NotCompleteScreen({
     super.key,
     required this.order,
     required this.partner,
+    required this.paymentDetails,
   });
 
   @override
-  State<DoerReviewScreen> createState() => _DoerReviewScreenState();
+  State<NotCompleteScreen> createState() => _NotCompleteScreenState();
 }
 
-class _DoerReviewScreenState extends State<DoerReviewScreen> {
-  bool _textExeption = false;
+class _NotCompleteScreenState extends State<NotCompleteScreen> {
   final TextEditingController _controller = TextEditingController();
-  bool _good = true;
-  bool _mid = false;
-  bool _bad = false;
-  final GlobalKey<FormState> _formKey = GlobalKey();
-  bool validate = true;
-  List<double?> ratings = List<double?>.filled(4, null);
+  bool _textException = false;
+  bool validateReason = true;
 
-  void validateRating() {
-    if (ratings.where((element) => element == null).toList().isNotEmpty) {
-      setState(() {
-        validate = false;
-      });
+  List<String> reasonText = [];
+  List<int> reasonId = [];
+  late List<bool> selectedReason = List.generate(reasonText.length, (index) => false);
+  List<int> selectedReasonIds = [];
+
+  late DateTime _startTime;
+  final Duration minimumTime = const Duration(milliseconds: 700);
+  late Future<void> future;
+
+  Future<void> fetchReasons() async {
+    setState(() {
+      _startTime = DateTime.now();
+    });
+    reasonText.clear();
+    reasonId.clear();
+    for (var reason in (await Order.getNotCompletedReason())) {
+      reasonText.add(reason['name']['zh-Hant']);
+      reasonId.add(reason['id']);
+    }
+    final elapsedTime = DateTime.now().difference(_startTime);
+    final remainingTime = minimumTime - elapsedTime;
+    if (remainingTime.isNegative) {
+      return;
+    } else {
+      await Future.delayed(remainingTime);
       return;
     }
-    setState(() {
-      validate = true;
-    });
+  }
+
+  @override
+  void initState() {
+    future = fetchReasons();
+    super.initState();
   }
 
   @override
@@ -60,7 +79,7 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
           },
         ),
         title: const Text(
-          '做Deal内容',
+          '沒有完成',
           style: TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -96,7 +115,7 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                           Padding(
                             padding: EdgeInsets.all(8.0),
                             child: Text(
-                              '待評價',
+                              '提出沒有完成',
                               style: TextStyle(
                                 fontSize: 18,
                                 color: AppColor.primary,
@@ -121,56 +140,35 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '交易編號: 3',
+                                  '交易編號: ${widget.order.id}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '創建時間: ${DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.createTime)}',
+                                  '創建時間: ${getCurrentTimezone(widget.order.createTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '付款編號: 2',
+                                  '接受時間: ${getCurrentTimezone(DateTime.parse(widget.paymentDetails['created_at']))}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '付款方式: 支付寶',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  '付款時間: 2023-08-31 13:15:34',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  '做者完成: ${DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.updateTime)}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  '確認時間: ${DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.updateTime)}',
+                                  '做者完成: ${getCurrentTimezone(DateTime.parse(widget.paymentDetails['finish_deal_at']))}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                               ],
-                            ),
+                            )
                           ],
                         ),
                       ),
@@ -217,11 +215,11 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: DealRecord(
                           order: widget.order,
+                          disableDate: true,
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) =>
-                                    ViewOrderScreen(order: widget.order),
+                                builder: (context) => ViewOrderScreen(order: widget.order),
                               ),
                             );
                           },
@@ -251,14 +249,14 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                   ),
                   child: Column(
                     children: [
-                      Row(
+                      const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Padding(
-                            padding: const EdgeInsets.all(8.0),
+                            padding: EdgeInsets.all(8.0),
                             child: Text(
-                              '評價做DEAL者 - ${widget.partner.username}',
-                              style: const TextStyle(
+                              '沒有完成理由',
+                              style: TextStyle(
                                 fontSize: 18,
                                 color: AppColor.primary,
                               ),
@@ -277,182 +275,138 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                       Padding(
                         padding: const EdgeInsets.all(10),
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: [
-                                HorizontalIconTextButton(
-                                  image: 'assets/images/btn/king.png',
-                                  text: '好評',
-                                  isSelected: _good,
-                                  onTap: () {
-                                    setState(() {
-                                      _good = true;
-                                      _mid = false;
-                                      _bad = false;
-                                    });
-                                  },
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              margin: const EdgeInsets.only(bottom: 8),
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  color: validateReason ? Colors.transparent : const Color.fromARGB(255, 212, 58, 47),
                                 ),
-                                HorizontalIconTextButton(
-                                  image: 'assets/images/btn/pro.png',
-                                  text: '中評',
-                                  isSelected: _mid,
-                                  onTap: () {
-                                    setState(() {
-                                      _good = false;
-                                      _mid = true;
-                                      _bad = false;
-                                    });
-                                  },
-                                ),
-                                HorizontalIconTextButton(
-                                  image: 'assets/images/btn/new.png',
-                                  text: '差評',
-                                  isSelected: _bad,
-                                  onTap: () {
-                                    setState(() {
-                                      _good = false;
-                                      _mid = false;
-                                      _bad = true;
-                                    });
-                                  },
-                                ),
-                              ],
-                            ),
-                            Form(
-                              key: _formKey,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: validate
-                                        ? Colors.transparent
-                                        : const Color.fromARGB(
-                                            255, 212, 58, 47),
-                                  ),
-                                  borderRadius: BorderRadius.circular(5),
-                                ),
-                                child: Column(
-                                  children: [
-                                    TextRatingBar(
-                                      text: '完成效率: ',
-                                      onChanged: (value) {
-                                        setState(() {
-                                          ratings[0] = value;
-                                        });
-                                      },
-                                    ),
-                                    TextRatingBar(
-                                      text: '態度友善: ',
-                                      onChanged: (value) {
-                                        setState(() {
-                                          ratings[1] = value;
-                                        });
-                                      },
-                                    ),
-                                    TextRatingBar(
-                                      text: '認真處理: ',
-                                      onChanged: (value) {
-                                        setState(() {
-                                          ratings[2] = value;
-                                        });
-                                      },
-                                    ),
-                                    TextRatingBar(
-                                      text: '能力勝任: ',
-                                      onChanged: (value) {
-                                        setState(() {
-                                          ratings[3] = value;
-                                        });
-                                      },
-                                    ),
-                                  ],
-                                ),
+                                borderRadius: BorderRadius.circular(5),
                               ),
+                              height: 120,
+
+                              /// Fix when loading is required,
+                              /// but the time is too quick for the animation of CircularProgressIndicator to be played out
+                              child: FutureBuilder(
+                                  future: future,
+                                  builder: (context, snapshot) {
+                                    if (snapshot.connectionState == ConnectionState.done) {
+                                      return GridView.count(
+                                        primary: false,
+                                        crossAxisCount: 3,
+                                        mainAxisSpacing: 10,
+                                        crossAxisSpacing: 10,
+                                        childAspectRatio: (MediaQuery.of(context).size.width * 0.3) / 40,
+                                        padding: EdgeInsets.zero,
+                                        children: reasonText.map((text) {
+                                          int index = reasonText.indexOf(text);
+                                          return Container(
+                                            decoration: BoxDecoration(
+                                              color: selectedReason[index] ? AppColor.primary : Colors.white,
+                                              border: Border.all(color: AppColor.primary),
+                                              borderRadius: BorderRadius.circular(5),
+                                            ),
+                                            child: TextButton(
+                                              onPressed: () {
+                                                setState(() {
+                                                  if (selectedReason[index]) {
+                                                    selectedReasonIds.remove(reasonId[index]);
+                                                  } else {
+                                                    selectedReasonIds.add(reasonId[index]);
+                                                  }
+                                                  selectedReason[index] = !selectedReason[index];
+                                                });
+                                              },
+                                              child: Text(
+                                                text,
+                                                style: TextStyle(
+                                                  color: selectedReason[index] ? Colors.white : AppColor.primary,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        }).toList(),
+                                      );
+                                    } else {
+                                      return const Center(
+                                        child: CircularProgressIndicator.adaptive(),
+                                      );
+                                    }
+                                  }),
                             ),
-                            !validate
-                                ? const Padding(
-                                    padding: EdgeInsets.only(top: 10),
+                            validateReason
+                                ? Container()
+                                : const Padding(
+                                    padding: EdgeInsets.only(bottom: 8.0),
                                     child: Text(
-                                      '請選擇評分',
+                                      '請選擇原因',
                                       style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w500,
                                         color: Color.fromARGB(255, 212, 58, 47),
+                                        fontSize: 13,
                                       ),
                                     ),
-                                  )
-                                : Container(),
-                            const SizedBox(
-                              height: 10,
-                            ),
+                                  ),
                             Stack(
                               children: [
                                 Container(
                                   width: MediaQuery.of(context).size.width,
                                   padding: EdgeInsets.only(
-                                    bottom: _textExeption ? 25 : 10,
+                                    bottom: _textException ? 25 : 10,
                                   ),
 
                                   /// Custom validator for removing the message's default leading padding
                                   /// See: https://stackoverflow.com/questions/71654017/flutter-is-it-possible-to-change-textformfield-errortext-padding
                                   child: TextFormField(
-                                    autovalidateMode: AutovalidateMode.always,
                                     validator: (value) {
-                                      _textExeption = false;
+                                      _textException = false;
                                       if (value!.length > 800) {
-                                        _textExeption = true;
+                                        _textException = true;
                                         return null;
                                       }
                                       return null;
                                     },
-                                    textCapitalization:
-                                        TextCapitalization.sentences,
+                                    textCapitalization: TextCapitalization.sentences,
                                     controller: _controller,
                                     maxLines: 5,
                                     minLines: 5,
                                     keyboardType: TextInputType.multiline,
                                     decoration: InputDecoration(
-                                      contentPadding:
-                                          const EdgeInsets.symmetric(
+                                      contentPadding: const EdgeInsets.symmetric(
                                         horizontal: 10,
                                         vertical: 12,
                                       ),
-                                      hintText: '寫下評語...',
+                                      hintText: '詳細説明...',
                                       hintStyle: TextStyle(
-                                        color:
-                                            AppColor.paragraph.withOpacity(0.9),
+                                        color: AppColor.paragraph.withOpacity(0.9),
                                         fontSize: 14,
                                       ),
                                       enabledBorder: OutlineInputBorder(
                                         borderSide: BorderSide(
-                                          color: _textExeption
-                                              ? const Color.fromARGB(
-                                                  255, 212, 58, 47)
-                                              : Colors.grey,
+                                          color: _textException ? const Color.fromARGB(255, 212, 58, 47) : Colors.grey,
                                         ),
                                       ),
                                       focusedBorder: OutlineInputBorder(
                                         borderSide: BorderSide(
                                           width: 1.8,
-                                          color: _textExeption
-                                              ? const Color.fromARGB(
-                                                  255, 212, 58, 47)
-                                              : AppColor.theme,
+                                          color:
+                                              _textException ? const Color.fromARGB(255, 212, 58, 47) : AppColor.theme,
                                         ),
                                       ),
                                     ),
                                     style: const TextStyle(fontSize: 16),
                                   ),
                                 ),
-                                _textExeption
+                                _textException
                                     ? const Positioned(
                                         bottom: 0,
                                         child: Text(
-                                          '評語不可多於800個字元',
+                                          '説明不可多於800個字元',
                                           style: TextStyle(
-                                            color: Color.fromARGB(
-                                                255, 201, 55, 44),
+                                            color: Color.fromARGB(255, 201, 55, 44),
                                             fontSize: 13,
                                             fontWeight: FontWeight.w500,
                                           ),
@@ -468,6 +422,17 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                   ),
                 ),
                 const SizedBox(
+                  height: 16,
+                ),
+                Text(
+                  '*請與做者協商解決才提出沒有完成',
+                  style: TextStyle(
+                    color: AppColor.paragraph,
+                    fontSize: 12,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+                const SizedBox(
                   height: 10,
                 ),
                 SizedBox(
@@ -479,8 +444,7 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                       heroTag: null,
                       elevation: 0,
                       backgroundColor: AppColor.primary.withOpacity(0.7),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(5)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                       label: const Text(
                         '遞交',
                         style: TextStyle(
@@ -488,44 +452,38 @@ class _DoerReviewScreenState extends State<DoerReviewScreen> {
                         ),
                       ),
                       onPressed: () async {
-                        validateRating();
-                        if (!validate ||
-                            _textExeption ||
-                            !_formKey.currentState!.validate()) {
+                        closeKeyboard();
+                        setState(() {
+                          validateReason = selectedReason.contains(true);
+                        });
+                        if (!validateReason || _textException) {
                           return;
                         }
-                        String ratingLevel;
-                        if (_good) {
-                          ratingLevel = 'good';
-                        } else if (_mid) {
-                          ratingLevel = 'mid';
-                        } else {
-                          ratingLevel = 'bad';
-                        }
-
+                        Order? newOrder;
+                        Map<String, dynamic>? replyDetails;
                         context.loaderOverlay.show();
-                        var res = await Api().post(
-                          path: '/api/review',
-                          payload: {
-                            'deal_id': widget.order.id,
-                            'user_id': widget.partner.id,
-                            'rating': ratingLevel,
-                            'criteria1': ratings[0],
-                            'criteria2': ratings[1],
-                            'criteria3': ratings[2],
-                            'criteria4': ratings[3],
-                            'des': _controller.text,
-                          },
-                        );
+                        await Order.notCompletedDeal(
+                          id: widget.order.id,
+                          comment: _controller.text == '' ? null : _controller.text,
+                          reasonId: json.encode(selectedReasonIds),
+                        ).then((value) async {
+                          newOrder = await Order.getDealById(id: widget.order.id);
+                          replyDetails = await Order.getDealReplyDetails(id: widget.order.id);
+                          setState(() {});
+                        });
                         if (context.mounted) {
                           context.loaderOverlay.hide();
-
-                          if (res.success) {
-                            toast.success('已遞交評價');
-                            Navigator.of(context).pop();
-                          } else {
-                            toast.success('無法遞交評價');
-                          }
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(
+                              builder: (context) => WaitingDealScreen(
+                                order: newOrder ?? widget.order,
+                                partner: widget.partner,
+                                isOwner: true,
+                                paymentDetails: widget.paymentDetails,
+                                replyDetails: replyDetails,
+                              ),
+                            ),
+                          );
                         }
                       },
                     ),

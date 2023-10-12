@@ -1,7 +1,11 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:get_time_ago/get_time_ago.dart';
+import 'package:hl_image_picker/hl_image_picker.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
@@ -9,6 +13,7 @@ import 'package:material_dialogs/shared/types.dart';
 import '../../../models/order.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
+import '../enums/payment_method.dart';
 import '../l10n/l10n.dart';
 import '../screens/user_profile/deal_record/accept_application_screen.dart';
 import '../screens/user_profile/deal_record/created_deal_screen.dart';
@@ -17,10 +22,10 @@ import '../styles/color.dart';
 void showPriceUpdateModal({
   required Order order,
   required num originalPrice,
+  required GlobalKey<FormState> formKey,
   required BuildContext context,
 }) async {
   num price = originalPrice;
-  final GlobalKey formKey = GlobalKey<FormState>();
   final TextEditingController priceController = TextEditingController();
   priceController.clear();
   showModalBottomSheet(
@@ -158,13 +163,11 @@ void showPriceUpdateModal({
                           await Order.priceUpdate(id: order.id, price: price as double);
                           if (context.mounted) {
                             context.loaderOverlay.hide();
-                            Navigator.of(context).pushAndRemoveUntil(
+                            Navigator.of(context).pushReplacement(
                               MaterialPageRoute(
                                 builder: (context) => const CreatedDealScreen(tabindex: 1),
                               ),
-                              (route) => false,
                             );
-                            priceController.dispose();
                           }
                         },
                         child: const Text(
@@ -191,6 +194,7 @@ void viewApplicationDialog({
   required Order order,
   required BuildContext context,
 }) async {
+  int applicantListLength = (order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0);
   if (context.mounted) {
     showDialog(
       context: context,
@@ -227,7 +231,7 @@ void viewApplicationDialog({
                       height: 15,
                     ),
                     Text(
-                      '總共${order.applicantsId?.length}個申請',
+                      '總共$applicantListLength個申請',
                       style: const TextStyle(
                         color: AppColor.primary,
                         fontSize: 18,
@@ -254,14 +258,14 @@ void viewApplicationDialog({
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                for (int i = 0; i < snapshot.data!.length; i++)
+                                for (int i = 0; i < snapshot.data![0].length; i++)
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text(
                                         GetTimeAgo.parse(
                                           DateTime.fromMillisecondsSinceEpoch(
-                                            snapshot.data![i].applyTimestamp! * 1000,
+                                            snapshot.data![0][i].applyTimestamp! * 1000,
                                           ),
                                           pattern: 'yyyy-MM-dd',
                                         ),
@@ -279,7 +283,7 @@ void viewApplicationDialog({
                                             color: AppColor.paragraph,
                                           ),
                                           Text(
-                                            snapshot.data![i].username,
+                                            snapshot.data![0][i].username,
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 13,
@@ -294,7 +298,7 @@ void viewApplicationDialog({
                                             MaterialPageRoute(
                                               builder: (context) => AcceptApplicationScreen(
                                                 order: order,
-                                                partner: snapshot.data![i],
+                                                partner: snapshot.data![0][i],
                                               ),
                                             ),
                                           );
@@ -310,6 +314,60 @@ void viewApplicationDialog({
                                         ),
                                         child: Text(
                                           '接受申請',
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                for (int i = 0; i < snapshot.data![1].length; i++)
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        GetTimeAgo.parse(
+                                          DateTime.fromMillisecondsSinceEpoch(
+                                            snapshot.data![1][i].applyTimestamp! * 1000,
+                                          ),
+                                          pattern: 'yyyy-MM-dd',
+                                        ),
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 13,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                      Row(
+                                        children: [
+                                          Icon(
+                                            Icons.person,
+                                            size: 18,
+                                            color: AppColor.paragraph,
+                                          ),
+                                          Text(
+                                            snapshot.data![1][i].username,
+                                            style: TextStyle(
+                                              color: AppColor.paragraph,
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      ElevatedButton(
+                                        onPressed: null,
+                                        style: ElevatedButton.styleFrom(
+                                          elevation: 0,
+                                          backgroundColor: AppColor.paragraph.withOpacity(0.5),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(5),
+                                          ),
+                                          padding: EdgeInsets.zero,
+                                          fixedSize: const Size(75, 5),
+                                        ),
+                                        child: Text(
+                                          '已取消',
                                           style: TextStyle(
                                             color: AppColor.paragraph,
                                             fontSize: 13,
@@ -338,9 +396,9 @@ void viewApplicationDialog({
   }
 }
 
-void showImagesCarousel({
+void imageViewer({
   required BuildContext context,
-  MapEntry<int, Uri?>? img,
+  MapEntry<int, Uri?>? initialImg,
   required List<Uri?> imageUrls,
 }) {
   final CarouselController carouselController = CarouselController();
@@ -378,9 +436,9 @@ void showImagesCarousel({
                     child: CarouselSlider(
                       carouselController: carouselController,
                       items: [
-                        for (var img in imageUrls)
+                        for (var url in imageUrls)
                           Image.network(
-                            img.toString(),
+                            url.toString(),
                             fit: BoxFit.contain,
                           ),
                       ],
@@ -389,7 +447,7 @@ void showImagesCarousel({
                             ? const AlwaysScrollableScrollPhysics()
                             : const NeverScrollableScrollPhysics(),
                         height: MediaQuery.of(context).size.height * 0.5,
-                        initialPage: img != null ? img.key : 0,
+                        initialPage: initialImg != null ? initialImg.key : 0,
                         viewportFraction: 1,
                       ),
                     ),
@@ -444,7 +502,8 @@ void Function()? passwordDialog({
   required TextStyle titleStyle,
   required String? Function(String?)? validator,
   required ButtonStyleButton mainButton,
-  required ButtonStyleButton secondaryButton,
+  required Color backButtonTextColor,
+  required Color backButtonColor,
 }) {
   Dialogs.materialDialog(
     onClose: (value) {
@@ -495,8 +554,36 @@ void Function()? passwordDialog({
       ),
     ),
     actions: [
-      secondaryButton,
-      mainButton,
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: backButtonColor,
+                foregroundColor: backButtonTextColor,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                '關閉',
+                style: TextStyle(
+                  color: backButtonTextColor,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: mainButton,
+          ),
+        ],
+      ),
     ],
   );
   return null;
@@ -534,6 +621,304 @@ void showDistanceLimitationDialog({
             fontSize: 13,
           ),
         ),
+      ),
+    ],
+  );
+}
+
+void showDoerFinishDealDialog({
+  required BuildContext context,
+  required int id,
+}) {
+  bool aliPay = false;
+  bool wechatPay = false;
+  final GlobalKey<FormState> formKey = GlobalKey();
+  final GlobalKey<FormFieldState> toggleFieldKey = GlobalKey();
+  bool validate = true;
+  File? image;
+  final picker = HLImagePicker();
+
+  int paymentMethodId() {
+    if (aliPay) {
+      return PaymentGateway.aliPay.id;
+    } else if (wechatPay) {
+      return PaymentGateway.wechatPay.id;
+    }
+    return 0;
+  }
+
+  Dialogs.materialDialog(
+    context: context,
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    customView: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+      child: Column(
+        children: [
+          const Text(
+            '任務完成',
+            style: TextStyle(
+              color: AppColor.primary,
+              fontSize: 17,
+            ),
+          ),
+          // 调整标题和线之间的间距
+          const Divider(
+            color: AppColor.secondary,
+            thickness: 2,
+          ),
+          const SizedBox(
+            height: 10,
+          ),
+          const Text(
+            '可添加相片',
+            style: TextStyle(
+              color: AppColor.primary,
+            ),
+          ),
+          const SizedBox(
+            height: 10,
+          ),
+          StatefulBuilder(
+            builder: (context, setState) {
+              void imageUpload(FormFieldState<File> state) async {
+                final images = await picker.openPicker(
+                  pickerOptions: HLPickerOptions(
+                    maxSelectedAssets: 1,
+                    mediaType: MediaType.image,
+                    enablePreview: true,
+                  ),
+                  localized: LocalizedImagePicker(
+                    doneText: '完成',
+                    maxSelectedAssetsErrorText: '最多只能選擇3張照片',
+                    okText: '確定',
+                    defaultAlbumName: '最近',
+                  ),
+                );
+
+                setState(() {
+                  image = File(images[0].path);
+                  state.didChange(image);
+                });
+              }
+
+              return FormField(builder: (FormFieldState<File> state) {
+                return GestureDetector(
+                  onTap: () async {
+                    imageUpload(state);
+                  },
+                  child: Container(
+                    width: 100,
+                    height: 100,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.rectangle,
+                      border: Border.all(
+                        color: Colors.grey,
+                        width: 1.0,
+                      ),
+                      borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                      image: image != null
+                          ? DecorationImage(
+                              image: FileImage(image!),
+                              fit: BoxFit.cover,
+                            )
+                          : null,
+                    ),
+                    child: image != null
+                        ? null
+                        : const Icon(
+                            Icons.image,
+                            size: 40,
+                          ),
+                  ),
+                );
+              });
+            },
+          ),
+          const SizedBox(
+            height: 20,
+          ),
+          const Text(
+            '請選擇收款方式',
+            style: TextStyle(color: AppColor.primary),
+          ),
+          StatefulBuilder(builder: (context, setState) {
+            return Form(
+              key: formKey,
+              child: FormField(
+                key: toggleFieldKey,
+                initialValue: false,
+                validator: (value) {
+                  if (value == false) {
+                    return '請選擇收款方式';
+                  }
+                  return null;
+                },
+                builder: (FormFieldState<bool> field) {
+                  return InputDecorator(
+                    decoration: InputDecoration(
+                      isCollapsed: true,
+                      border: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      error: !validate
+                          ? Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              child: Center(
+                                child: Text(
+                                  field.errorText ?? '',
+                                  style: const TextStyle(
+                                    color: Colors.red,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : null,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        TextButton(
+                          onPressed: () {
+                            setState(() {
+                              validate = true;
+                              wechatPay = false;
+                              aliPay = true;
+                              field.didChange(true);
+                            });
+                          },
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            splashFactory: NoSplash.splashFactory,
+                            foregroundColor: Colors.white,
+                          ),
+                          child: Container(
+                            height: 100,
+                            width: 115,
+                            padding: const EdgeInsets.all(5),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(5),
+                              border: Border.all(
+                                color: !validate
+                                    ? Colors.red
+                                    : aliPay
+                                        ? AppColor.primary
+                                        : AppColor.paragraph.withOpacity(0.2),
+                                width: 1,
+                              ),
+                            ),
+                            child: Image.asset(
+                              'assets/images/alipay.png',
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            setState(() {
+                              validate = true;
+                              aliPay = false;
+                              wechatPay = true;
+                              field.didChange(true);
+                            });
+                          },
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.fromLTRB(0, 10, 0, 10),
+                            splashFactory: NoSplash.splashFactory,
+                            foregroundColor: Colors.white,
+                          ),
+                          child: Container(
+                            height: 100,
+                            width: 115,
+                            padding: const EdgeInsets.all(5),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(5),
+                              border: Border.all(
+                                color: !validate
+                                    ? Colors.red
+                                    : wechatPay
+                                        ? AppColor.primary
+                                        : AppColor.paragraph.withOpacity(0.2),
+                                width: 1,
+                              ),
+                            ),
+                            child: Image.asset(
+                              'assets/images/wechatpay.jpg',
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            );
+          })
+        ],
+      ),
+    ),
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: AppColor.paragraph,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                '關閉',
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          StatefulBuilder(builder: (context, setState) {
+            return SizedBox(
+              width: MediaQuery.of(context).size.width * 0.32,
+              height: 35,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  elevation: 0,
+                  backgroundColor: AppColor.secondary,
+                ),
+                onPressed: () async {
+                  if (!formKey.currentState!.validate()) {
+                    setState(() {
+                      validate = false;
+                    });
+                    return;
+                  }
+                  await Order.doerFinishDeal(
+                    id: id,
+                    image: image != null ? base64Encode(image!.readAsBytesSync()) : null,
+                    receiveMethod: paymentMethodId(),
+                  ).then((value) {
+                    Navigator.of(context).popUntil(
+                      (route) => route.isFirst,
+                    );
+                  });
+                },
+                child: Text(
+                  '確定完成',
+                  style: TextStyle(
+                    color: AppColor.paragraph,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+            );
+          }),
+        ],
       ),
     ],
   );

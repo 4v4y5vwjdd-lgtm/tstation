@@ -9,12 +9,16 @@ import '../../l10n/l10n.dart';
 import '../../models/address.dart';
 import '../../models/order.dart';
 import '../../services/api.dart';
+import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
+import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../utils/validation.dart';
 import '../../widgets/category/components/category_form_field.dart';
 import '../../widgets/category/components/category_option.dart';
+import '../../widgets/navigation.dart';
 
+import '../user_profile/deal_record/created_deal_screen.dart';
 import 'models/new_order.dart';
 import 'widgets/address_selection_button.dart';
 import 'widgets/form_fields/photo_form_field.dart';
@@ -37,6 +41,7 @@ class _OrderScreenState extends State<OrderScreen> {
   List<CategoryOption> _selectedCategories = [];
   List<File> _selectedImages = [];
   Address? _selectedAddress;
+  bool _isLoading = true;
 
   NewOrder _getOrder() {
     return NewOrder(
@@ -54,6 +59,7 @@ class _OrderScreenState extends State<OrderScreen> {
     _titleController.text = widget.order?.title ?? '';
     _priceController.text = widget.order?.price.toString() ?? '';
     _contentController.text = widget.order?.details ?? '';
+    _selectedAddress = widget.order?.address;
     super.initState();
   }
 
@@ -67,7 +73,7 @@ class _OrderScreenState extends State<OrderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final word = L10n.of(context);
+    final word = L10n.of(context)!;
     return Scaffold(
       appBar: AppBar(
         elevation: 0.0,
@@ -77,156 +83,212 @@ class _OrderScreenState extends State<OrderScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: Text(word!.createDeal,
-            style: const TextStyle(fontSize: 18.0, color: Colors.white)),
+        title: Text(
+          widget.order != null ? '編輯任務' : word.createDeal,
+          style: const TextStyle(fontSize: 18.0, color: Colors.white),
+        ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 18.0),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TitledTextFormField(
-                title: Text(word.title),
-                field: TextFormField(
-                  maxLength: 30,
-                  controller: _titleController,
-                  textInputAction: TextInputAction.done,
-                  onChanged: (_) => setState(() {
-                    // to update the counterText
-                  }),
-                  decoration: OlDealInputDecoration(
-                    counterText: '${_titleController.text.length} / 30',
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(
-                      vertical: 10.0,
-                      horizontal: 10.0,
+      body: ScrollConfiguration(
+        behavior: DisableScrollGlow(),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 18.0),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TitledTextFormField(
+                  title: Text(word.title),
+                  field: TextFormField(
+                    maxLength: 30,
+                    controller: _titleController,
+                    textInputAction: TextInputAction.done,
+                    onChanged: (_) => setState(() {
+                      // to update the counterText
+                    }),
+                    decoration: OlDealInputDecoration(
+                      counterText: '${_titleController.text.length} / 30',
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        vertical: 10.0,
+                        horizontal: 10.0,
+                      ),
                     ),
-                  ),
-                  validator: (String? value) {
-                    if (value == null || value.trim().length < 5) {
-                      return word.orderTitleAlert;
-                    }
-                    return null;
-                  },
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 6.0),
-              ),
-              TitledTextFormField(
-                title: Text(word.price),
-                field: TextFormField(
-                  controller: _priceController,
-                  keyboardType: TextInputType.number,
-                  textInputAction: TextInputAction.done,
-                  decoration: const OlDealInputDecoration(
-                    label: Text('港幣 HKD'),
-                    isDense: true,
-                    contentPadding: EdgeInsets.symmetric(
-                      vertical: 10.0,
-                      horizontal: 10.0,
-                    ),
-                  ),
-                  validator: (String? value) {
-                    if (value == '') {
-                      return word.required;
-                    } else if (!isNumeric(value)) {
-                      return word.inputNumber;
-                    }
-                    return null;
-                  },
-                ),
-                padding: const EdgeInsets.only(bottom: 6),
-              ),
-              TitledTextFormField(
-                title: Text(word.category),
-                field: CategoryFormField(
-                  initialValues: widget.order?.categories,
-                  capacity: 5,
-                  boxHeight: 38,
-                  onChanged: (categories) => _selectedCategories = categories,
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 6.0),
-              ),
-              TitledTextFormField(
-                title: Text(word.content),
-                field: TextFormField(
-                  maxLength: 500,
-                  controller: _contentController,
-                  textInputAction: TextInputAction.done,
-                  onChanged: (_) => setState(() {
-                    // to update the counterText
-                  }),
-                  maxLines: null,
-                  keyboardType: TextInputType.multiline,
-                  decoration: OlDealInputDecoration(
-                    counterText: '${_contentController.text.length} / 500',
-                    contentPadding: const EdgeInsets.symmetric(
-                      vertical: 13.0,
-                      horizontal: 10.0,
-                    ),
-                  ),
-                  minLines: 3,
-                  validator: (String? value) => null,
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 6.0),
-              ),
-              TitledTextFormField(
-                title: Text(word.photo),
-                field: PhotoFormField(
-                  initialValues: widget.order?.imageUrls != null
-                      ? {
-                          'imageUrls': widget.order?.imageUrls,
-                          'imageNames': widget.order?.imageNames,
-                        }
-                      : null,
-                  boxWidth: 120,
-                  boxHeight: 120,
-                  onChanged: (images) => _selectedImages = images,
-                ),
-                padding: EdgeInsets.zero,
-              ),
-              const SizedBox(
-                height: 5,
-              ),
-              AddressSelectionButton(
-                order: _getOrder(),
-                onChanged: (order) {
-                  _selectedAddress = order.address;
-                },
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    if (!_formKey.currentState!.validate()) return;
-                    if (widget.order != null) {
-                      return;
-                    }
-
-                    Api()
-                        .post(
-                            path: '/api/order',
-                            payload: _getOrder().toJson()
-                              ..removeWhere((k, v) => v == null))
-                        .then((res) {
-                      context.loaderOverlay.hide();
-
-                      if (res.success) {
-                        Navigator.of(context)
-                            .popUntil((route) => route.isFirst);
-                      } else {
-                        toast.warn(res.message);
+                    validator: (String? value) {
+                      if (value == null || value.trim().length < 5) {
+                        return word.orderTitleAlert;
                       }
-                    }).onError((error, stackTrace) {
-                      context.loaderOverlay.hide();
-                    });
-                  },
-                  child: WhiteText(word.submit),
+                      return null;
+                    },
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 6.0),
                 ),
-              )
-            ],
+                TitledTextFormField(
+                  title: Text(word.price),
+                  field: TextFormField(
+                    controller: _priceController,
+                    keyboardType: TextInputType.number,
+                    textInputAction: TextInputAction.done,
+                    decoration: const OlDealInputDecoration(
+                      label: Text('港幣 HKD'),
+                      isDense: true,
+                      contentPadding: EdgeInsets.symmetric(
+                        vertical: 10.0,
+                        horizontal: 10.0,
+                      ),
+                    ),
+                    validator: (String? value) {
+                      if (value == '') {
+                        return word.required;
+                      } else if (!isNumeric(value)) {
+                        return word.inputNumber;
+                      }
+                      return null;
+                    },
+                  ),
+                  padding: const EdgeInsets.only(bottom: 6),
+                ),
+                TitledTextFormField(
+                  title: Text(word.category),
+                  field: CategoryFormField(
+                    initialValues: widget.order?.categories,
+                    capacity: 5,
+                    boxHeight: 38,
+                    onChanged: (categories) => _selectedCategories = categories,
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 6.0),
+                ),
+                TitledTextFormField(
+                  title: Text(word.content),
+                  field: TextFormField(
+                    maxLength: 500,
+                    controller: _contentController,
+                    textInputAction: TextInputAction.done,
+                    onChanged: (_) => setState(() {
+                      // to update the counterText
+                    }),
+                    maxLines: null,
+                    keyboardType: TextInputType.multiline,
+                    decoration: OlDealInputDecoration(
+                      counterText: '${_contentController.text.length} / 500',
+                      contentPadding: const EdgeInsets.symmetric(
+                        vertical: 13.0,
+                        horizontal: 10.0,
+                      ),
+                    ),
+                    minLines: 3,
+                    validator: (String? value) => null,
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 6.0),
+                ),
+                TitledTextFormField(
+                  title: Text(word.photo),
+                  field: PhotoFormField(
+                    initialValues: widget.order?.imageUrls != null
+                        ? {
+                            'imageUrls': widget.order?.imageUrls,
+                            'imageNames': widget.order?.imageNames,
+                          }
+                        : null,
+                    boxWidth: 120,
+                    boxHeight: 120,
+                    onChanged: (images) => _selectedImages = images,
+                    onLoaded: (isLoading) {
+                      setState(() {
+                        _isLoading = isLoading;
+                      });
+                    },
+                  ),
+                  padding: EdgeInsets.zero,
+                ),
+                const SizedBox(
+                  height: 5,
+                ),
+                AddressSelectionButton(
+                  context: context,
+                  order: _getOrder(),
+                  onChanged: (order) {
+                    _selectedAddress = order.address;
+                  },
+                  initMapAddress: widget.order?.address?.placeId != null,
+                ),
+                SizedBox(
+                  width: MediaQuery.of(context).size.width,
+                  child: FloatingActionButton.extended(
+                    onPressed: _isLoading
+                        ? null
+                        : () {
+                            if (!_formKey.currentState!.validate()) return;
+                            context.loaderOverlay.show();
+                            if (widget.order == null) {
+                              Api()
+                                  .post(
+                                path: '/api/order',
+                                payload: _getOrder().toJson()..removeWhere((k, v) => v == null),
+                              )
+                                  .then((res) {
+                                context.loaderOverlay.hide();
+
+                                if (res.success) {
+                                  Navigator.of(context).pushAndRemoveUntil(
+                                      MaterialPageRoute(
+                                        builder: (context) => DealAppLayout(index: 4),
+                                      ),
+                                      (route) => false);
+                                } else {
+                                  toast.warn(res.message);
+                                }
+                              }).onError((error, stackTrace) {
+                                context.loaderOverlay.hide();
+                              });
+                            } else {
+                              var order = _getOrder().toJson()..removeWhere((k, v) => v == null);
+                              order['id'] = widget.order!.id;
+                              Api()
+                                  .post(
+                                path: '/api/order/update',
+                                payload: order,
+                              )
+                                  .then((res) {
+                                context.loaderOverlay.hide();
+
+                                if (res.success) {
+                                  Navigator.of(context).pushReplacement(
+                                    MaterialPageRoute(
+                                      builder: (context) => const CreatedDealScreen(tabindex: 0),
+                                    ),
+                                  );
+                                } else {
+                                  toast.warn(res.message);
+                                }
+                              }).onError((error, stackTrace) {
+                                print(error.toString());
+                                context.loaderOverlay.hide();
+                              });
+                            }
+                          },
+                    heroTag: null,
+                    elevation: 0,
+                    backgroundColor: _isLoading ? AppColor.primary.withOpacity(0.3) : AppColor.primary.withOpacity(0.7),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                    label: !_isLoading
+                        ? WhiteText(
+                            widget.order != null ? '保存更改' : word.submit,
+                          )
+                        : const Center(
+                            child: SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator.adaptive(),
+                            ),
+                          ),
+                  ),
+                ),
+                const SizedBox(
+                  height: 15,
+                ),
+              ],
+            ),
           ),
         ),
       ),

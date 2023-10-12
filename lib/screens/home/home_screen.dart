@@ -13,6 +13,7 @@ import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
+import '../../utils/dialog.dart';
 import '../../utils/location.dart';
 import '../../widgets/icon_text_button.dart';
 import '../../widgets/navigation.dart';
@@ -48,30 +49,30 @@ class _HomeScreenState extends State<HomeScreen> {
   PaginatedData<List<Order>>? _response;
   late double? mylat;
   late double? mylng;
-
   Future<PaginatedData<List<Order>>?> _searchNextPage() async {
     _page++;
     PaginatedData<List<Order>>? response;
-
     try {
       response = await Order.search(query: {
         'limit': '10',
         'page': _page.toString(),
         'sort_time': 'DESC',
       });
+      if (context.mounted) {
+        context.loaderOverlay.hide();
+      }
     } catch (e) {
+      if (context.mounted) {
+        context.loaderOverlay.hide();
+      }
       toast.warn('沒有結果');
     }
     return response;
   }
 
-  Future<double> calculateDistance(
-      double lat1, double lon1, double lat2, double lon2) async {
-    double distanceInMeters =
-        Geolocator.distanceBetween(lat1, lon1, lat2, lon2);
-    double distanceInKm =
-        double.parse((distanceInMeters / 1000).toStringAsFixed(3));
-    return distanceInKm;
+  Future<double> calculateDistance(double lat1, double lon1, double lat2, double lon2) async {
+    double distanceInMeters = Geolocator.distanceBetween(lat1, lon1, lat2, lon2);
+    return double.parse((distanceInMeters / 1000).toStringAsFixed(3));
   }
 
   bool isUserIdInApplicants(List<Map<String, num>>? applicantsId, int? userId) {
@@ -79,34 +80,18 @@ class _HomeScreenState extends State<HomeScreen> {
       return false;
     }
 
-    for (var applicantId in applicantsId) {
-      if (applicantId.containsValue(userId)) {
-        return true;
-      }
-    }
-
-    return false;
+    return applicantsId.any((applicantId) => applicantId.containsValue(userId));
   }
 
-  bool isUserTwiceInCancelApplication(
-      List<Map<String, num>>? cancelapplicantsId, int? userId) {
-    int count = 0;
+  bool isUserTwiceInCancelApplication(List<Map<String, num>>? cancelapplicantsId, int? userId) {
     if (cancelapplicantsId == null) {
       return false;
     }
 
-    for (var cancelapplicantId in cancelapplicantsId) {
-      if (cancelapplicantId.containsKey('id') &&
-          cancelapplicantId['id'] == userId) {
-        count++;
-      }
-    }
-
-    if (count >= 2) {
-      return true;
-    }
-
-    return false;
+    int count = cancelapplicantsId
+        .where((cancelapplicantId) => cancelapplicantId.containsKey('id') && cancelapplicantId['id'] == userId)
+        .length;
+    return count >= 2;
   }
 
   @override
@@ -120,17 +105,18 @@ class _HomeScreenState extends State<HomeScreen> {
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
+      if (context.mounted) {
+        context.loaderOverlay.hide();
+      }
     });
 
     // Controller for fetching on scroll
     _scrollController.addListener(() {
-      if (_response == null ||
-          (_response != null && !_response!.hasNextPage())) {
+      if (_response == null || (_response != null && !_response!.hasNextPage())) {
         return;
       }
 
-      if (_scrollController.position.maxScrollExtent ==
-          _scrollController.offset) {
+      if (_scrollController.position.maxScrollExtent == _scrollController.offset) {
         _searchNextPage().then((response) {
           if (!mounted) return;
           setState(() {
@@ -147,8 +133,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).toString();
-    final word = L10n.of(context);
     return ScrollConfiguration(
       behavior: DisableScrollGlow(),
       child: SingleChildScrollView(
@@ -197,7 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
                               IconTextButton(
-                                  onPress: () {},
+                                  onPress: () async {},
                                   image: Image.asset(
                                     'assets/images/btn/nearmap.png',
                                   ),
@@ -208,7 +192,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               IconTextButton(
                                   onPress: () {
-                                    print(_orders);
+                                    // print(_orders);
                                   },
                                   image: Image.asset(
                                     'assets/images/btn/nearinfo.png',
@@ -246,8 +230,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           onPressed: () {},
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.white,
-                            fixedSize: Size(
-                                MediaQuery.of(context).size.width * 0.3, 30),
+                            fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -269,8 +252,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           onPressed: () {},
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.white,
-                            fixedSize: Size(
-                                MediaQuery.of(context).size.width * 0.3, 30),
+                            fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -290,8 +272,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           onPressed: () {},
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.white,
-                            fixedSize: Size(
-                                MediaQuery.of(context).size.width * 0.3, 30),
+                            fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -367,395 +348,149 @@ class _HomeScreenState extends State<HomeScreen> {
               itemBuilder: (context, index) {
                 int priceHistoryLength = _orders[index].priceHistory.length;
                 bool isPriceUpdated = priceHistoryLength > 1 &&
-                    _orders[index].priceHistory[priceHistoryLength - 2]
-                            ['price']! <
-                        _orders[index].price;
+                    _orders[index].priceHistory[priceHistoryLength - 2]['price']! < _orders[index].price;
                 bool isOwner = _orders[index].ownerId == _user.id;
-
-                bool isUserInApp =
-                    isUserIdInApplicants(_orders[index].applicantsId, _user.id);
-
+                bool isUserInApplication = isUserIdInApplicants(
+                  _orders[index].applicantsId,
+                  _user.id,
+                );
                 bool isUserTwiceInCancel = isUserTwiceInCancelApplication(
-                    _orders[index].cancelApplicantsId, _user.id);
+                  _orders[index].cancelApplicantsId,
+                  _user.id,
+                );
 
                 return isPriceUpdated
                     ? Ribbon(
                         farLength: 48,
                         nearLength: 0,
-                        title: word!.extra,
+                        title: L10n.of(context)!.extra,
                         titleStyle: TextStyle(
                           fontSize: 12,
                           color: AppColor.paragraph,
                           fontWeight: FontWeight.bold,
                         ),
                         color: AppColor.secondary,
-                        child: DealItem(
-                          order: _orders[index],
-                          isLast: index == _orders.length - 1,
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => ViewOrderScreen(
-                                  order: _orders[index],
-                                  floatingButtonColor: isUserTwiceInCancel
-                                      ? AppColor.paragraph
-                                      : AppColor.primary,
-                                  floatingButtonText: !isOwner
-                                      ? isUserInApp
-                                          ? Text(
-                                              word.applied,
-                                              style: const TextStyle(
-                                                  color: Colors.white),
-                                            )
-                                          : isUserTwiceInCancel
-                                              ? const Text(
-                                                  '無法申請',
-                                                  style: TextStyle(
-                                                      color: Colors.white),
-                                                )
-                                              : Text(
-                                                  word.apply,
-                                                  style: const TextStyle(
-                                                      color: Colors.white),
-                                                )
-                                      : null,
-                                  floatingButtonAction: !isOwner
-                                      ? isUserInApp
-                                          ? null
-                                          : isUserTwiceInCancel
-                                              ? null
-                                              : () async {
-                                                  context.loaderOverlay.show();
-                                                  try {
-                                                    mylat = await getLat();
-                                                    mylng = await getLng();
-                                                  } catch (_) {
-                                                    if (context.mounted) {
-                                                      context.loaderOverlay
-                                                          .hide();
-                                                    }
-                                                  }
-                                                  if (context.mounted) {
-                                                    context.loaderOverlay
-                                                        .hide();
-                                                  }
-                                                  if (_orders[index]
-                                                          .address
-                                                          ?.latitude !=
-                                                      null) {
-                                                    double distance =
-                                                        await calculateDistance(
-                                                            mylat!,
-                                                            mylng!,
-                                                            _orders[index]
-                                                                .address!
-                                                                .latitude!,
-                                                            _orders[index]
-                                                                .address!
-                                                                .longitude!);
-                                                    double remainingDis =
-                                                        double.parse((distance -
-                                                                0.8)
-                                                            .toStringAsFixed(
-                                                                3));
-                                                    distance > 0.08
-                                                        ? showDialog(
-                                                            context: context,
-                                                            builder:
-                                                                (BuildContext
-                                                                    context) {
-                                                              return AlertDialog(
-                                                                title:
-                                                                    Container(
-                                                                  decoration:
-                                                                      const BoxDecoration(
-                                                                    border:
-                                                                        Border(
-                                                                      bottom:
-                                                                          BorderSide(
-                                                                        color: Colors
-                                                                            .yellow,
-                                                                        width:
-                                                                            2.0,
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                  child: Text(
-                                                                    word.apply800Alert,
-                                                                    textAlign:
-                                                                        TextAlign
-                                                                            .center,
-                                                                    style:
-                                                                        const TextStyle(
-                                                                      color: AppColor
-                                                                          .primary,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                content: Text(
-                                                                  '$remainingDis Km ${word.enter800Area}',
-                                                                  textAlign:
-                                                                      TextAlign
-                                                                          .center,
-                                                                ),
-                                                                actions: [
-                                                                  Center(
-                                                                    child:
-                                                                        Container(
-                                                                      decoration:
-                                                                          BoxDecoration(
-                                                                        color: AppColor
-                                                                            .primary,
-                                                                        borderRadius:
-                                                                            BorderRadius.circular(10.0),
-                                                                      ),
-                                                                      child:
-                                                                          TextButton(
-                                                                        child:
-                                                                            Text(
-                                                                          word.close,
-                                                                          textAlign:
-                                                                              TextAlign.center,
-                                                                          style:
-                                                                              const TextStyle(color: Colors.white),
-                                                                        ),
-                                                                        onPressed:
-                                                                            () {
-                                                                          Navigator.of(context)
-                                                                              .pop();
-                                                                        },
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ],
-                                                              );
-                                                            },
-                                                          )
-                                                        : await Order.applyDeal(
-                                                                id: _orders[
-                                                                        index]
-                                                                    .id)
-                                                            .then((value) {
-                                                            Navigator.of(
-                                                                    context)
-                                                                .pushAndRemoveUntil(
-                                                              MaterialPageRoute(
-                                                                builder: (context) =>
-                                                                    DealAppLayout(
-                                                                        index:
-                                                                            0),
-                                                              ),
-                                                              (route) => false,
-                                                            );
-                                                          });
-                                                  } else {
-                                                    await Order.applyDeal(
-                                                            id: _orders[index]
-                                                                .id)
-                                                        .then((value) {
-                                                      Navigator.of(context)
-                                                          .pushAndRemoveUntil(
-                                                        MaterialPageRoute(
-                                                          builder: (context) =>
-                                                              DealAppLayout(
-                                                                  index: 0),
-                                                        ),
-                                                        (route) => false,
-                                                      );
-                                                    });
-                                                  }
-                                                }
-                                      : null,
-                                ),
-                              ),
-                            );
-                          },
+                        child: buildDealItem(
+                          _orders[index],
+                          isOwner,
+                          isUserInApplication,
+                          isUserTwiceInCancel,
                         ),
                       )
-                    : DealItem(
-                        order: _orders[index],
-                        isLast: index == _orders.length - 1,
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => ViewOrderScreen(
-                                order: _orders[index],
-                                floatingButtonColor: !isOwner
-                                    ? isUserTwiceInCancel
-                                        ? AppColor.paragraph
-                                        : null
-                                    : null,
-                                floatingButtonText: !isOwner
-                                    ? isUserInApp
-                                        ? Text(
-                                            word!.applied,
-                                            style: const TextStyle(
-                                                color: Colors.white),
-                                          )
-                                        : isUserTwiceInCancel
-                                            ? const Text(
-                                                '無法申請',
-                                                style: TextStyle(
-                                                    color: Colors.white),
-                                              )
-                                            : Text(
-                                                word!.apply,
-                                                style: const TextStyle(
-                                                    color: Colors.white),
-                                              )
-                                    : null,
-                                floatingButtonAction: !isOwner
-                                    ? isUserInApp
-                                        ? null
-                                        : isUserTwiceInCancel
-                                            ? null
-                                            : () async {
-                                                context.loaderOverlay.show();
-                                                try {
-                                                  mylat = await getLat();
-                                                  mylng = await getLng();
-                                                } catch (_) {
-                                                  if (context.mounted) {
-                                                    context.loaderOverlay
-                                                        .hide();
-                                                  }
-                                                }
-                                                if (context.mounted) {
-                                                  context.loaderOverlay.hide();
-                                                }
-                                                if (_orders[index]
-                                                        .address
-                                                        ?.latitude !=
-                                                    null) {
-                                                  double distance =
-                                                      await calculateDistance(
-                                                          mylat!,
-                                                          mylng!,
-                                                          _orders[index]
-                                                              .address!
-                                                              .latitude!,
-                                                          _orders[index]
-                                                              .address!
-                                                              .longitude!);
-                                                  double remainingDis =
-                                                      double.parse((distance -
-                                                              0.8)
-                                                          .toStringAsFixed(3));
-                                                  distance > 0.08
-                                                      ? showDialog(
-                                                          context: context,
-                                                          builder: (BuildContext
-                                                              context) {
-                                                            return AlertDialog(
-                                                              title: Container(
-                                                                decoration:
-                                                                    const BoxDecoration(
-                                                                  border:
-                                                                      Border(
-                                                                    bottom:
-                                                                        BorderSide(
-                                                                      color: Colors
-                                                                          .yellow,
-                                                                      width:
-                                                                          2.0,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                child: Text(
-                                                                  word!
-                                                                      .apply800Alert,
-                                                                  textAlign:
-                                                                      TextAlign
-                                                                          .center,
-                                                                  style:
-                                                                      const TextStyle(
-                                                                    color: AppColor
-                                                                        .primary,
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                              content: Text(
-                                                                '$remainingDis Km ${word.enter800Area}',
-                                                                textAlign:
-                                                                    TextAlign
-                                                                        .center,
-                                                              ),
-                                                              actions: [
-                                                                Center(
-                                                                  child:
-                                                                      Container(
-                                                                    decoration:
-                                                                        BoxDecoration(
-                                                                      color: AppColor
-                                                                          .primary,
-                                                                      borderRadius:
-                                                                          BorderRadius.circular(
-                                                                              10.0),
-                                                                    ),
-                                                                    child:
-                                                                        TextButton(
-                                                                      child:
-                                                                          Text(
-                                                                        word.close,
-                                                                        textAlign:
-                                                                            TextAlign.center,
-                                                                        style: const TextStyle(
-                                                                            color:
-                                                                                Colors.white),
-                                                                      ),
-                                                                      onPressed:
-                                                                          () {
-                                                                        Navigator.of(context)
-                                                                            .pop();
-                                                                      },
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ],
-                                                            );
-                                                          },
-                                                        )
-                                                      : await Order.applyDeal(
-                                                              id: _orders[index]
-                                                                  .id)
-                                                          .then((value) {
-                                                          Navigator.of(context)
-                                                              .pushAndRemoveUntil(
-                                                            MaterialPageRoute(
-                                                              builder: (context) =>
-                                                                  DealAppLayout(
-                                                                      index: 0),
-                                                            ),
-                                                            (route) => false,
-                                                          );
-                                                        });
-                                                } else {
-                                                  await Order.applyDeal(
-                                                          id: _orders[index].id)
-                                                      .then((value) {
-                                                    Navigator.of(context)
-                                                        .pushAndRemoveUntil(
-                                                      MaterialPageRoute(
-                                                        builder: (context) =>
-                                                            DealAppLayout(
-                                                                index: 0),
-                                                      ),
-                                                      (route) => false,
-                                                    );
-                                                  });
-                                                }
-                                              }
-                                    : null,
-                              ),
-                            ),
-                          );
-                        },
+                    : buildDealItem(
+                        _orders[index],
+                        isOwner,
+                        isUserInApplication,
+                        isUserTwiceInCancel,
                       );
               },
             )
           ],
         ),
       ),
+    );
+  }
+
+  Widget buildDealItem(
+    Order order,
+    bool isOwner,
+    bool isUserInApplication,
+    bool isUserTwiceInCancel,
+  ) {
+    return DealItem(
+      order: order,
+      isLast: order == _orders.last,
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => ViewOrderScreen(
+              order: order,
+              floatingButtonColor: !isOwner
+                  ? isUserInApplication || isUserTwiceInCancel
+                      ? AppColor.paragraph.withOpacity(0.3)
+                      : AppColor.primary
+                  : null,
+              floatingButtonText: !isOwner
+                  ? isUserInApplication
+                      ? Text(
+                          L10n.of(context)!.applied,
+                          style: TextStyle(
+                            color: AppColor.paragraph.withOpacity(0.7),
+                          ),
+                        )
+                      : isUserTwiceInCancel
+                          ? Text(
+                              '無法申請',
+                              style: TextStyle(
+                                color: AppColor.paragraph.withOpacity(0.7),
+                              ),
+                            )
+                          : Text(
+                              L10n.of(context)!.apply,
+                              style: const TextStyle(
+                                color: Colors.white,
+                              ),
+                            )
+                  : null,
+              floatingButtonAction: !isOwner
+                  ? isUserInApplication || isUserTwiceInCancel
+                      ? null
+                      : () async {
+                          context.loaderOverlay.show();
+                          try {
+                            mylat = await getLat();
+                            mylng = await getLng();
+                          } catch (error) {
+                            print(error);
+                            if (context.mounted) {
+                              context.loaderOverlay.hide();
+                            }
+                          }
+                          if (context.mounted) {
+                            context.loaderOverlay.hide();
+                          }
+                          if (order.address != null && order.address?.radius != 0) {
+                            double distance = await calculateDistance(
+                              mylat!,
+                              mylng!,
+                              order.address!.latitude!,
+                              order.address!.longitude!,
+                            );
+                            double remainingDis = double.parse((distance - 0.8).toStringAsFixed(3));
+                            if (distance > 0.08) {
+                              if (context.mounted) {
+                                showDistanceLimitationDialog(
+                                  context: context,
+                                  remainingDis: remainingDis,
+                                );
+                              }
+                            } else {
+                              await Order.applyDeal(id: order.id).then((value) {
+                                Navigator.of(context).pushAndRemoveUntil(
+                                  MaterialPageRoute(
+                                    builder: (context) => DealAppLayout(index: 0),
+                                  ),
+                                  (route) => false,
+                                );
+                              });
+                            }
+                          } else {
+                            await Order.applyDeal(id: order.id).then((value) {
+                              Navigator.of(context).pushAndRemoveUntil(
+                                MaterialPageRoute(
+                                  builder: (context) => DealAppLayout(index: 0),
+                                ),
+                                (route) => false,
+                              );
+                            });
+                          }
+                        }
+                  : null,
+              btnDescription: isUserTwiceInCancel ? '*您已經取消申請過兩次 / 您或出Deal者曾經取消合作過該Deal' : null,
+            ),
+          ),
+        );
+      },
     );
   }
 }
