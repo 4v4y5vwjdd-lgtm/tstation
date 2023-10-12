@@ -524,7 +524,11 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         }
 
                         if (!res.success) {
-                          toast.alert(res.message);
+                          if (res.message == 'Field: username, Rule: Unique') {
+                            toast.alert('用戶名稱已被使用');
+                          } else if (res.message == 'Field: email, Rule: Unique') {
+                            toast.alert('電郵地址已被使用');
+                          }
                         } else {
                           toast.success(word.userProfUpdated);
                           await user.fetchUserData();

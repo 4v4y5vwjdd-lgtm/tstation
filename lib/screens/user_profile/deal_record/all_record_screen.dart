@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_dialogs/dialogs.dart';
@@ -18,6 +19,7 @@ import '../../order/order_screen.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
+
 import 'post_deal_records_screen.dart';
 import 'reply_screen.dart';
 import 'review_screen.dart';
@@ -642,7 +644,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
           child: SingleChildScrollView(
             child: !_isLoading
                 ? _order.isNotEmpty
-                    ? RefreshIndicator(
+                    ? RefreshIndicator.adaptive(
                         onRefresh: _refresh,
                         child: SizedBox(
                           width: MediaQuery.of(context).size.width,
@@ -685,7 +687,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
                                     ? const Padding(
                                         padding: EdgeInsets.all(8.0),
                                         child: Center(
-                                          child: CircularProgressIndicator(),
+                                          child: CircularProgressIndicator.adaptive(),
                                         ),
                                       )
                                     : Container();

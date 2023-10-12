@@ -374,7 +374,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                             ? SizedBox(
                                                 height: MediaQuery.of(context).size.height * 0.2,
                                                 child: const Center(
-                                                  child: CircularProgressIndicator(),
+                                                  child: CircularProgressIndicator.adaptive(),
                                                 ),
                                               )
                                             : Container();
@@ -549,7 +549,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                             ? SizedBox(
                                                 height: MediaQuery.of(context).size.height * 0.2,
                                                 child: const Center(
-                                                  child: CircularProgressIndicator(),
+                                                  child: CircularProgressIndicator.adaptive(),
                                                 ),
                                               )
                                             : Container();
@@ -623,7 +623,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                             ? SizedBox(
                                                 height: MediaQuery.of(context).size.height * 0.2,
                                                 child: const Center(
-                                                  child: CircularProgressIndicator(),
+                                                  child: CircularProgressIndicator.adaptive(),
                                                 ),
                                               )
                                             : Container();
@@ -692,7 +692,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                             ? SizedBox(
                                                 height: MediaQuery.of(context).size.height * 0.2,
                                                 child: const Center(
-                                                  child: CircularProgressIndicator(),
+                                                  child: CircularProgressIndicator.adaptive(),
                                                 ),
                                               )
                                             : Container();
@@ -771,7 +771,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                             ? SizedBox(
                                                 height: MediaQuery.of(context).size.height * 0.2,
                                                 child: const Center(
-                                                  child: CircularProgressIndicator(),
+                                                  child: CircularProgressIndicator.adaptive(),
                                                 ),
                                               )
                                             : Container();

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../enums/supported_locale.dart';
-
 import '../../models/address.dart';
 import '../../models/translation.dart';
 import '../../services/api.dart';
@@ -106,7 +105,7 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
                 ],
               );
             } else {
-              return const CircularProgressIndicator();
+              return const CircularProgressIndicator.adaptive();
             }
           },
         ));

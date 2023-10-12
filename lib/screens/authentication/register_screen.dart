@@ -4,17 +4,16 @@ import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
-import '../../styles/color.dart';
-import '../../utils/misc.dart';
-import 'register_pwd_screen.dart';
-
 import '../../config/definition.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
+import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
+import '../../utils/misc.dart';
 import '../../utils/toast.dart' as toast;
 
+import 'register_pwd_screen.dart';
 import 'widgets/otp_text_form_field.dart';
 import 'widgets/terms_form_field.dart';
 
@@ -100,6 +99,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       Padding(
                         padding: const EdgeInsets.all(8.0),
                         child: OtpTextInputField(
+                          enabled: true,
                           onRequestOtp: (startTimerCb) async {
                             closeKeyboard();
 

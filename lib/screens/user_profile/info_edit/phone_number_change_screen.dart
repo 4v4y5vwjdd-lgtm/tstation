@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'package:intl_phone_field/intl_phone_field.dart';
 
+import '../../../config/definition.dart';
+import '../../../services/api.dart';
 import '../../../styles/color.dart';
 import '../../../utils/misc.dart';
-import '../../authentication/widgets/otp_text_form_field.dart';
-import '../../../services/api.dart';
 import '../../../utils/toast.dart' as toast;
-
-import '../../../config/definition.dart';
+import '../../authentication/widgets/otp_text_form_field.dart';
 
 class PhoneNumberChangeScreen extends StatefulWidget {
   const PhoneNumberChangeScreen({super.key});
@@ -22,7 +21,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
   final TextEditingController _phoneNumberController = TextEditingController();
   final TextEditingController _otpController = TextEditingController();
   String countryCode = '';
-  bool isUnique = true;
+  bool isValid = false;
 
   @override
   Widget build(BuildContext context) {
@@ -61,12 +60,32 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                     invalidNumberMessage: '電話號碼錯誤',
                     initialCountryCode: 'HK',
                     controller: _phoneNumberController,
-                    onChanged: (phone) {
-                      if (phone.isValidNumber()) {
-                        setState(() {
-                          countryCode = phone.countryCode.substring(1);
-                        });
-                      }
+                    onChanged: (phone) async {
+                      setState(() {
+                        countryCode = phone.countryCode.substring(1);
+                        isValid = false;
+                      });
+                      try {
+                        phone.isValidNumber();
+                        var res = await Api().post(
+                          path: '/api/user/phone',
+                          payload: {
+                            'phone': {
+                              'country': countryCode,
+                              'number': _phoneNumberController.text,
+                            },
+                          },
+                        );
+                        if (res.success) {
+                          setState(() {
+                            isValid = true;
+                          });
+                        } else {
+                          if (res.message == 'Duplicate phone number') {
+                            toast.alert('該電話號碼已被使用');
+                          }
+                        }
+                      } catch (_) {}
                     },
                     countries: AppLocalization.supportedCountries,
                   ),
@@ -74,32 +93,36 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                 const SizedBox(
                   height: 12,
                 ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width,
-                  child: OtpTextInputField(
-                    controller: _otpController,
-                    onRequestOtp: (startTimerCb) async {
-                      closeKeyboard();
-                      if (!(_formKey.currentState as FormState).validate()) {
-                        toast.warn('請輸入資料');
-                        return;
-                      }
-                      var res = await Api().post(
-                        path: '/api/auth/otp',
-                        payload: {
-                          'phone': {
-                            'country': countryCode,
-                            'number': _phoneNumberController.text,
-                          },
+                GestureDetector(
+                  onTap: isValid
+                      ? null
+                      : () {
+                          toast.warn('請輸入正確的電話號碼');
                         },
-                      );
+                  child: SizedBox(
+                    width: MediaQuery.of(context).size.width,
+                    child: OtpTextInputField(
+                      controller: _otpController,
+                      enabled: isValid,
+                      onRequestOtp: (startTimerCb) async {
+                        closeKeyboard();
+                        var res = await Api().post(
+                          path: '/api/auth/otp',
+                          payload: {
+                            'phone': {
+                              'country': countryCode,
+                              'number': _phoneNumberController.text,
+                            },
+                          },
+                        );
 
-                      if (!res.success) {
-                        toast.alert('請檢查電話是否已輸入正確');
-                      } else {
-                        startTimerCb();
-                      }
-                    },
+                        if (!res.success) {
+                          toast.alert('請檢查電話是否已輸入正確');
+                        } else {
+                          startTimerCb();
+                        }
+                      },
+                    ),
                   ),
                 ),
                 const SizedBox(

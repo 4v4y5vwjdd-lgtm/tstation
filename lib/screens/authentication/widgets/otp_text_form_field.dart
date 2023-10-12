@@ -11,6 +11,7 @@ class OtpTextInputField extends StatefulWidget {
     required this.onRequestOtp,
     this.controller,
     this.retryTime = 30,
+    required this.enabled,
   });
 
   /// A callback function that will be invoked when user press the request OTP button.
@@ -24,6 +25,7 @@ class OtpTextInputField extends StatefulWidget {
   /// Set to 0 to disable the time restriction between each request.
   final int retryTime;
   final TextEditingController? controller;
+  final bool enabled;
 
   @override
   State<OtpTextInputField> createState() => _OtpTextInputFieldState();
@@ -58,6 +60,7 @@ class _OtpTextInputFieldState extends State<OtpTextInputField> {
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      enabled: widget.enabled,
       keyboardType: TextInputType.number,
       controller: widget.controller,
       validator: (value) => value == '' ? '必須填寫' : null,
@@ -65,16 +68,18 @@ class _OtpTextInputFieldState extends State<OtpTextInputField> {
         floatingLabelBehavior: FloatingLabelBehavior.always,
         labelText: '驗證碼',
         labelStyle: TextStyle(
-          color: AppColor.theme,
+          color: widget.enabled ? AppColor.theme : AppColor.theme.withOpacity(0.5),
           fontSize: 16,
         ),
         suffixIcon: TextButton(
-          onPressed: () async {
-            if (_isTimerActivated()) {
-              return;
-            }
-            widget.onRequestOtp(_startTimer);
-          },
+          onPressed: widget.enabled
+              ? () async {
+                  if (_isTimerActivated()) {
+                    return;
+                  }
+                  widget.onRequestOtp(_startTimer);
+                }
+              : null,
           style: const ButtonStyle(splashFactory: NoSplash.splashFactory),
           child: _isTimerActivated()
               ? Text(

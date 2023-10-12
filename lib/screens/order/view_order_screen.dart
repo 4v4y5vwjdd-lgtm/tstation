@@ -422,7 +422,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       loadingBuilder: (context, child, loadingProgress) {
                                         if (loadingProgress == null) return child;
                                         return const Center(
-                                          child: CircularProgressIndicator(),
+                                          child: CircularProgressIndicator.adaptive(),
                                         );
                                       },
                                       fit: BoxFit.cover,

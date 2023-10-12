@@ -317,7 +317,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                           ? SizedBox(
                                               height: MediaQuery.of(context).size.height * 0.2,
                                               child: const Center(
-                                                child: CircularProgressIndicator(),
+                                                child: CircularProgressIndicator.adaptive(),
                                               ),
                                             )
                                           : Container();
@@ -385,7 +385,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                           ? SizedBox(
                                               height: MediaQuery.of(context).size.height * 0.2,
                                               child: const Center(
-                                                child: CircularProgressIndicator(),
+                                                child: CircularProgressIndicator.adaptive(),
                                               ),
                                             )
                                           : Container();
@@ -457,7 +457,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                           ? SizedBox(
                                               height: MediaQuery.of(context).size.height * 0.2,
                                               child: const Center(
-                                                child: CircularProgressIndicator(),
+                                                child: CircularProgressIndicator.adaptive(),
                                               ),
                                             )
                                           : Container();
