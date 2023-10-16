@@ -16,8 +16,8 @@ import '../../utils/fileio.dart';
 import '../../widgets/icon_text_button.dart';
 import '../order/order_screen.dart';
 
-import 'deal_record/do_deal_records_screen.dart';
 import 'deal_record/all_record_screen.dart';
+import 'deal_record/do_deal_records_screen.dart';
 import 'deal_record/post_deal_records_screen.dart';
 import 'info_edit/info_edit_screen.dart';
 import 'payment_record/payment_history_screen.dart';
@@ -164,7 +164,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         const SizedBox(
                           height: 3,
                         ),
-                        _user.description == null
+                        _user.description == null || (_user.description?.isEmpty ?? true)
                             ? Container()
                             : InfoPopupWidget(
                                 onControllerCreated: (controller) {

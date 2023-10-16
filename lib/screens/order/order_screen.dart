@@ -267,7 +267,6 @@ class _OrderScreenState extends State<OrderScreen> {
                                   toast.warn(res.message);
                                 }
                               }).onError((error, stackTrace) {
-                                print(error.toString());
                                 context.loaderOverlay.hide();
                               });
                             }

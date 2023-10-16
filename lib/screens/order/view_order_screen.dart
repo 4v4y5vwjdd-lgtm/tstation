@@ -5,11 +5,13 @@ import 'package:get_time_ago/get_time_ago.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
 import '../../models/order.dart';
+import '../../models/partner.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../utils/dialog.dart';
 import '../../utils/price_estimate.dart';
+import '../user_profile/deal_record/partner_details_screen.dart';
 
 import 'widgets/view_order_map/view_order_map.dart';
 
@@ -333,25 +335,44 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         color: AppColor.primary,
                         borderRadius: BorderRadius.circular(5),
                       ),
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 4,
-                        horizontal: 8,
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.person_sharp,
-                            color: Colors.white,
-                            size: 18,
+                      child: TextButton(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 4,
+                            horizontal: 8,
                           ),
-                          Text(
-                            widget.order.ownerUsername,
-                            style: const TextStyle(
+                          splashFactory: NoSplash.splashFactory,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          foregroundColor: Colors.transparent,
+                          minimumSize: const Size(0, 0),
+                        ),
+                        onPressed: () async {
+                          Partner partner = (await Order.fetchOwnerData(id: widget.order.id))[0];
+                          if (context.mounted) {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => PartnerDetailsScreen(partner: partner),
+                              ),
+                            );
+                          }
+                        },
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.person_sharp,
                               color: Colors.white,
-                              fontSize: 12,
+                              size: 18,
                             ),
-                          ),
-                        ],
+                            Text(
+                              widget.order.ownerUsername,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],

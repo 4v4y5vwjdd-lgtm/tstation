@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../enums/sorting_order.dart';
-
 import '../styles/color.dart';
 
 class SortingOptionButton extends StatelessWidget {
@@ -23,12 +22,12 @@ class SortingOptionButton extends StatelessWidget {
       case SortingOrder.ascending:
         return const Icon(
           Icons.arrow_upward,
-          size: 15,
+          size: 14,
         );
       case SortingOrder.descending:
         return const Icon(
           Icons.arrow_downward,
-          size: 15,
+          size: 14,
         );
     }
   }
@@ -41,8 +40,7 @@ class SortingOptionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return OutlinedButton(
       onPressed: () {
-        onPressed?.call(
-            SortingOrder.values[(SortingOrder.values.indexOf(value) + 1) % 3]);
+        onPressed?.call(SortingOrder.values[(SortingOrder.values.indexOf(value) + 1) % 3]);
       },
       style: ButtonStyle(
           side: const MaterialStatePropertyAll(
@@ -52,16 +50,19 @@ class SortingOptionButton extends StatelessWidget {
               style: BorderStyle.solid,
             ),
           ),
-          backgroundColor: _isOrdringNone()
-              ? null
-              : const MaterialStatePropertyAll(AppColor.primary),
+          backgroundColor: _isOrdringNone() ? null : const MaterialStatePropertyAll(AppColor.primary),
           foregroundColor: _isOrdringNone()
               ? const MaterialStatePropertyAll(AppColor.primary)
               : const MaterialStatePropertyAll(Colors.white)),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(text),
+          Text(
+            text,
+            style: const TextStyle(
+              fontSize: 13,
+            ),
+          ),
           if (!_isOrdringNone()) _getIcon()!,
         ],
       ),

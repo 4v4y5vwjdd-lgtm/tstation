@@ -1,22 +1,31 @@
 import 'package:flutter/material.dart';
 
+import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
+import 'package:ribbon_widget/ribbon_widget.dart';
 
 import '../../enums/sorting_order.dart';
+import '../../l10n/l10n.dart';
 import '../../models/optional.dart';
 import '../../models/order.dart';
 import '../../models/paginated_data.dart';
 import '../../models/search_query.dart';
+import '../../models/user.dart';
 import '../../styles/color.dart';
+import '../../utils/dialog.dart';
 import '../../utils/location.dart';
 import '../../utils/toast.dart' as toast;
+import '../../widgets/navigation.dart';
+import '../authentication/authentication_screen.dart';
 import '../home/widgets/deal_item.dart';
 import '../order/view_order_screen.dart';
 
 import 'enums/sporting_option.dart';
 import 'widgets/sorting_button_group.dart';
+
+GetIt _getIt = GetIt.instance;
 
 class SearchResultScreen extends StatefulWidget {
   const SearchResultScreen({
@@ -26,15 +35,27 @@ class SearchResultScreen extends StatefulWidget {
   });
 
   final SearchQuery query;
-  final void Function(SortingOption option, SortingOrder ordering)?
-      onQueryChanged;
+  final void Function(SortingOption option, SortingOrder ordering)? onQueryChanged;
 
   @override
   State<SearchResultScreen> createState() => _SearchResultScreenState();
 }
 
 class _SearchResultScreenState extends State<SearchResultScreen> {
+  double? myLat;
+  double? myLng;
   final _scrollController = ScrollController();
+  final User _user = _getIt.get<User>();
+
+  Future<double?> getLat() async {
+    final position = await getCurrentPosition();
+    return position?.latitude;
+  }
+
+  Future<double?> getLng() async {
+    final position = await getCurrentPosition();
+    return position?.longitude;
+  }
 
   int _page = 1;
   List<Order> _orders = [];
@@ -51,23 +72,43 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
     return count;
   }
 
+  Future<double> calculateDistance(double lat1, double lon1, double lat2, double lon2) async {
+    double distanceInMeters = Geolocator.distanceBetween(lat1, lon1, lat2, lon2);
+    return double.parse((distanceInMeters / 1000).toStringAsFixed(3));
+  }
+
+  bool isApplying(List<Map<String, num>>? applicantsId, int? userId) {
+    if (applicantsId == null) {
+      return false;
+    }
+
+    return applicantsId.any((applicantId) => applicantId.containsValue(userId));
+  }
+
+  bool isCancelledDeal(List<Map<String, num>>? cancelapplicantsId, int? userId) {
+    if (cancelapplicantsId == null) {
+      return false;
+    }
+
+    int count = cancelapplicantsId
+        .where((cancelapplicantId) => cancelapplicantId.containsKey('id') && cancelapplicantId['id'] == userId)
+        .length;
+    return count >= 2;
+  }
+
   Future<PaginatedData<List<Order>>?> _search({int? page}) async {
     context.loaderOverlay.show();
     PaginatedData<List<Order>>? response;
 
     try {
       if (_query.sortingOptions![SortingOption.distance] != SortingOrder.none) {
-        _query =
-            _query.copyWith(position: Optional(await getCurrentPosition()));
+        _query = _query.copyWith(position: Optional(await getCurrentPosition()));
       }
 
-      response = await Order.search(
-          query: _query.toQuery()
-            ..addAll({'limit': '5', 'page': (page ?? _page).toString()}));
+      response =
+          await Order.search(query: _query.toQuery()..addAll({'limit': '5', 'page': (page ?? _page).toString()}));
     } catch (e, s) {
-      GetIt.instance
-          .get<Logger>()
-          .e('Failed to search.', error: e, stackTrace: s);
+      GetIt.instance.get<Logger>().e('Failed to search.', error: e, stackTrace: s);
       toast.warn('未能搜尋');
     } finally {
       if (mounted) context.loaderOverlay.hide();
@@ -96,13 +137,11 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
         }));
 
     _scrollController.addListener(() {
-      if (_response == null ||
-          (_response != null && !_response!.hasNextPage())) {
+      if (_response == null || (_response != null && !_response!.hasNextPage())) {
         return;
       }
 
-      if (_scrollController.position.maxScrollExtent ==
-          _scrollController.offset) {
+      if (_scrollController.position.maxScrollExtent == _scrollController.offset) {
         _searchNextPage().then((response) {
           if (!mounted) return;
           setState(() {
@@ -158,7 +197,12 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                           ),
                         ),
                         onPressed: () => Navigator.of(context).pop(),
-                        child: Text('篩選 ${_filterCount()}'),
+                        child: Text(
+                          '篩選 ${_filterCount()}',
+                          style: const TextStyle(
+                            fontSize: 13,
+                          ),
+                        ),
                       ),
                     ),
                     SizedBox(
@@ -167,10 +211,8 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                         values: _query.sortingOptions!,
                         onChanged: (option, ordering) {
                           widget.onQueryChanged?.call(option, ordering);
-                          for (SortingOption key
-                              in _query.sortingOptions!.keys) {
-                            _query.sortingOptions![key] =
-                                option == key ? ordering : SortingOrder.none;
+                          for (SortingOption key in _query.sortingOptions!.keys) {
+                            _query.sortingOptions![key] = option == key ? ordering : SortingOrder.none;
                           }
 
                           _searchFirstPage().then((response) {
@@ -179,8 +221,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                             if (!mounted) return;
                             if (_response == null) return;
                             setState(() {
-                              _scrollController.jumpTo(
-                                  _scrollController.position.minScrollExtent);
+                              _scrollController.jumpTo(_scrollController.position.minScrollExtent);
                               _orders = _response!.data;
                             });
                           });
@@ -203,26 +244,158 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                       controller: _scrollController,
                       itemCount: _orders.length,
                       itemBuilder: (context, index) {
-                        return DealItem(
-                          order: _orders[index],
-                          isLast: index == _orders.length - 1,
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => ViewOrderScreen(
-                                  order: _orders[index],
-                                  // floatingButtonLabel: '提出申請',
-                                ),
-                              ),
-                            );
-                          },
+                        int priceHistoryLength = _orders[index].priceHistory.length;
+                        bool isPriceUpdated = priceHistoryLength > 1 &&
+                            _orders[index].priceHistory[priceHistoryLength - 2]['price']! < _orders[index].price;
+                        bool isOwner = _orders[index].ownerId == _user.id;
+                        bool apply = isApplying(
+                          _orders[index].applicantsId,
+                          _user.id,
                         );
+                        bool cancelledDeal = isCancelledDeal(
+                          _orders[index].cancelApplicantsId,
+                          _user.id,
+                        );
+                        return isPriceUpdated
+                            ? Ribbon(
+                                farLength: 48,
+                                nearLength: 0,
+                                title: L10n.of(context)!.extra,
+                                titleStyle: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColor.paragraph,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                color: AppColor.secondary,
+                                child: _dealItem(
+                                  _orders[index],
+                                  isOwner,
+                                  apply,
+                                  cancelledDeal,
+                                ),
+                              )
+                            : _dealItem(
+                                _orders[index],
+                                isOwner,
+                                apply,
+                                cancelledDeal,
+                              );
                       },
                     ),
                   ),
                 ),
               ],
             ),
+    );
+  }
+
+  Widget _dealItem(
+    Order order,
+    bool isOwner,
+    bool applying,
+    bool cancelledDeal,
+  ) {
+    return DealItem(
+      order: order,
+      isLast: order == _orders.last,
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => ViewOrderScreen(
+              order: order,
+              floatingButtonColor: !isOwner
+                  ? applying || cancelledDeal
+                      ? AppColor.paragraph.withOpacity(0.3)
+                      : AppColor.primary
+                  : null,
+              floatingButtonText: !isOwner
+                  ? applying
+                      ? Text(
+                          L10n.of(context)!.applied,
+                          style: TextStyle(
+                            color: AppColor.paragraph.withOpacity(0.7),
+                          ),
+                        )
+                      : cancelledDeal
+                          ? Text(
+                              '無法申請',
+                              style: TextStyle(
+                                color: AppColor.paragraph.withOpacity(0.7),
+                              ),
+                            )
+                          : Text(
+                              L10n.of(context)!.apply,
+                              style: const TextStyle(
+                                color: Colors.white,
+                              ),
+                            )
+                  : null,
+              floatingButtonAction: !isOwner
+                  ? applying || cancelledDeal
+                      ? null
+                      : () async {
+                          if (!_user.isLoggedIn) {
+                            toast.warn('您尚未登入');
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => const AuthenticationScreen(),
+                              ),
+                            );
+                            return;
+                          }
+                          context.loaderOverlay.show();
+                          try {
+                            myLat = await getLat();
+                            myLng = await getLng();
+                          } catch (error) {
+                            toast.alert(error.toString());
+                          } finally {
+                            if (context.mounted) {
+                              context.loaderOverlay.hide();
+                            }
+                          }
+                          if (order.address != null && order.address?.radius != 0) {
+                            double distance = await calculateDistance(
+                              myLat!,
+                              myLng!,
+                              order.address!.latitude!,
+                              order.address!.longitude!,
+                            );
+                            double remainingDis = double.parse((distance - 0.8).toStringAsFixed(3));
+                            if (distance > 0.08) {
+                              if (context.mounted) {
+                                showDistanceLimitationDialog(
+                                  context: context,
+                                  remainingDis: remainingDis,
+                                );
+                              }
+                            } else {
+                              await Order.applyDeal(id: order.id).then((value) {
+                                Navigator.of(context).pushAndRemoveUntil(
+                                  MaterialPageRoute(
+                                    builder: (context) => DealAppLayout(index: 0),
+                                  ),
+                                  (route) => false,
+                                );
+                              });
+                            }
+                          } else {
+                            await Order.applyDeal(id: order.id).then((value) {
+                              Navigator.of(context).pushAndRemoveUntil(
+                                MaterialPageRoute(
+                                  builder: (context) => DealAppLayout(index: 0),
+                                ),
+                                (route) => false,
+                              );
+                            });
+                          }
+                        }
+                  : null,
+              btnDescription: cancelledDeal ? '*您已經取消申請過兩次 / 您或發Deal者曾經取消合作過該Deal' : null,
+            ),
+          ),
+        );
+      },
     );
   }
 }

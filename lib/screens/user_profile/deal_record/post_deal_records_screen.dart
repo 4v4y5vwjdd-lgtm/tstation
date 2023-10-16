@@ -590,7 +590,6 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                     await Order.getDealReplyDetails(id: order.id);
                                                 Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
                                                 if (context.mounted) {
-                                                  print(replyDetails);
                                                   context.loaderOverlay.hide();
                                                   Navigator.of(context).push(
                                                     MaterialPageRoute(

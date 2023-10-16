@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/review.dart';
@@ -197,14 +199,17 @@ class _RatingRecordState extends State<RatingRecord> {
                           height: 1.5,
                         ),
                       ),
-                      Text(
-                        widget.review.description ?? '沒有評語',
-                        style: TextStyle(
-                          color: AppColor.paragraph,
-                          fontSize: 13,
-                        ),
-                        strutStyle: const StrutStyle(
-                          height: 1.5,
+                      Expanded(
+                        child: Text(
+                          widget.review.description ?? '沒有評語',
+                          style: TextStyle(
+                            color: AppColor.paragraph,
+                            fontSize: 13,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                          strutStyle: const StrutStyle(
+                            height: 1.5,
+                          ),
                         ),
                       )
                     ],

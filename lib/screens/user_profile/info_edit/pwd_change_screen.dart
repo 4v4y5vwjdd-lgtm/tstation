@@ -84,12 +84,11 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                   child: TextFormField(
                     controller: _newPwdController,
                     validator: (value) {
-                      if (value == null || value.length < 6) {
+                      if (value == null || value.isEmpty || value.length < 6) {
                         return '密碼需爲至少6位的英文字母、數字、或特殊符號組合';
                       }
                       return null;
                     },
-                    autovalidateMode: AutovalidateMode.onUserInteraction,
                     obscureText: isObsure[1],
                     decoration: InputDecoration(
                       floatingLabelBehavior: FloatingLabelBehavior.always,
@@ -121,12 +120,11 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                   child: TextFormField(
                     controller: _confirmPwdController,
                     validator: (value) {
-                      if (value == null || value != _newPwdController.text) {
+                      if (value == null || value.isEmpty || value != _newPwdController.text) {
                         return '密碼不一致';
                       }
                       return null;
                     },
-                    autovalidateMode: AutovalidateMode.onUserInteraction,
                     obscureText: isObsure[2],
                     decoration: InputDecoration(
                       floatingLabelBehavior: FloatingLabelBehavior.always,
@@ -163,11 +161,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                     onPressed: () async {
                       closeKeyboard();
                       if (!(_formKey.currentState as FormState).validate()) {
-                        toast.warn('請輸入資料');
-                        return;
-                      }
-                      if (_newPwdController.text != _confirmPwdController.text) {
-                        toast.alert('密碼不一致');
+                        toast.warn('請確保資料正確');
                         return;
                       }
                       var res = await Api().put(

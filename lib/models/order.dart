@@ -479,7 +479,6 @@ class Order {
     );
     if (res.success) {
       toast.success('已回應');
-      print(res.data);
     } else {
       toast.alert('無法取得記錄');
     }

@@ -36,6 +36,8 @@ class User {
   String? description;
   String avatar = '';
   String avatarFileName = '';
+  String phoneCountryCode = '';
+  String phoneNumber = '';
 
   String? _token;
   late bool _loggedIn;
@@ -69,6 +71,8 @@ class User {
       title = UserTitle.fromJson(userData['title']);
       dob = userData['dob'];
       email = userData['email'];
+      phoneCountryCode = userData['phone']['country'];
+      phoneNumber = userData['phone']['number'];
       description = userData['des'];
       avatarFileName = userData['photo'];
       avatar = userData['photo_url'];

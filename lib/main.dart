@@ -13,6 +13,7 @@ import 'config/definition.dart';
 import 'config/routes.dart';
 import 'l10n/l10n.dart';
 import 'models/user.dart';
+import 'services/api.dart';
 import 'services/local_storage.dart';
 import 'styles/color.dart';
 import 'styles/scroll_behavior.dart';
@@ -28,8 +29,7 @@ Future<void> main() async {
   await dotenv.load(fileName: '.env');
 
   _getIt.registerSingleton<Logger>(Logger(
-    printer:
-        PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
+    printer: PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
   ));
   _getIt.registerSingleton<Logger>(
     Logger(printer: PrettyPrinter(methodCount: 0, errorMethodCount: 0)),
@@ -66,14 +66,27 @@ class _DealAppState extends State<DealApp> {
     }
   }
 
+  final user = _getIt.get<User>();
+
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       netutils.isOnline().then((isOnline) {
         if (!isOnline) toast.alert('未連接網路', length: Toast.LENGTH_LONG);
       });
-      if (_getIt.get<User>().isLoggedIn) {
-        await _getIt.get<User>().fetchUserData();
+      if (user.isLoggedIn) {
+        await user.fetchUserData();
+        await Api().post(
+          path: '/api/auth/check-registration',
+          payload: {
+            'country': _getIt.get<User>().phoneCountryCode,
+            'number': _getIt.get<User>().phoneNumber,
+          },
+        ).then((res) {
+          if (!res.data!['is_registered']) {
+            user.logout();
+          }
+        });
       }
       GetTimeAgo.setDefaultLocale('zh_tr');
 

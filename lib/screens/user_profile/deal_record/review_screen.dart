@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
 
+import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../enums/payment_method.dart';
@@ -9,6 +9,7 @@ import '../../../models/partner.dart';
 import '../../../models/user.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
+import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart' as toast;
@@ -16,6 +17,7 @@ import '../../../widgets/horizontal_icon_text_button.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/rating_bar.dart';
+
 import 'do_deal_records_screen.dart';
 import 'post_deal_records_screen.dart';
 
@@ -39,7 +41,6 @@ class ReviewScreen extends StatefulWidget {
 }
 
 class _ReviewScreenState extends State<ReviewScreen> {
-  bool _textExeption = false;
   final TextEditingController _controller = TextEditingController();
   bool _good = true;
   bool _mid = false;
@@ -422,71 +423,31 @@ class _ReviewScreenState extends State<ReviewScreen> {
                               const SizedBox(
                                 height: 10,
                               ),
-                              Stack(
-                                children: [
-                                  Container(
-                                    width: MediaQuery.of(context).size.width,
-                                    padding: EdgeInsets.only(
-                                      bottom: _textExeption ? 25 : 10,
-                                    ),
-
-                                    /// Custom validator for removing the message's default leading padding
-                                    /// See: https://stackoverflow.com/questions/71654017/flutter-is-it-possible-to-change-textformfield-errortext-padding
-                                    child: TextFormField(
-                                      autovalidateMode: AutovalidateMode.always,
-                                      validator: (value) {
-                                        _textExeption = false;
-                                        if (value!.length > 800) {
-                                          _textExeption = true;
-                                          return null;
-                                        }
-                                        return null;
-                                      },
-                                      textCapitalization: TextCapitalization.sentences,
-                                      controller: _controller,
-                                      maxLines: 5,
-                                      minLines: 5,
-                                      keyboardType: TextInputType.multiline,
-                                      decoration: InputDecoration(
-                                        contentPadding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 12,
-                                        ),
-                                        hintText: '寫下評語...',
-                                        hintStyle: TextStyle(
-                                          color: AppColor.paragraph.withOpacity(0.9),
-                                          fontSize: 14,
-                                        ),
-                                        enabledBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            color: _textExeption ? const Color.fromARGB(255, 212, 58, 47) : Colors.grey,
-                                          ),
-                                        ),
-                                        focusedBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            width: 1.8,
-                                            color:
-                                                _textExeption ? const Color.fromARGB(255, 212, 58, 47) : AppColor.theme,
-                                          ),
-                                        ),
-                                      ),
-                                      style: const TextStyle(fontSize: 16),
-                                    ),
+                              TextFormField(
+                                maxLength: 800,
+                                controller: _controller,
+                                textInputAction: TextInputAction.done,
+                                onChanged: (_) => setState(() {
+                                  // to update the counterText
+                                }),
+                                maxLines: 5,
+                                keyboardType: TextInputType.multiline,
+                                decoration: OlDealInputDecoration(
+                                  counterText: '${_controller.text.length} / 800',
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    vertical: 10.0,
+                                    horizontal: 10.0,
                                   ),
-                                  _textExeption
-                                      ? const Positioned(
-                                          bottom: 0,
-                                          child: Text(
-                                            '評語不可多於800個字元',
-                                            style: TextStyle(
-                                              color: Color.fromARGB(255, 201, 55, 44),
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        )
-                                      : Container()
-                                ],
+                                  hintText: '寫下評語...',
+                                  hintStyle: const TextStyle(
+                                    fontSize: 15,
+                                  ),
+                                ),
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                ),
+                                minLines: 5,
+                                validator: (String? value) => null,
                               ),
                             ],
                           ),
@@ -515,7 +476,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                         ),
                         onPressed: () async {
                           validateRating();
-                          if (!validate || _textExeption || !_formKey.currentState!.validate()) {
+                          if (!validate || !_formKey.currentState!.validate()) {
                             return;
                           }
                           String ratingLevel = _good ? 'good' : (_mid ? 'mid' : 'bad');

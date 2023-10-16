@@ -5,6 +5,7 @@ import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
 import '../../config/definition.dart';
+import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
@@ -155,7 +156,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             );
 
                             if (!res.success) {
-                              toast.alert(res.message);
+                              if (res.message == 'incorrect OTP' && context.mounted) {
+                                toast.alert(L10n.of(context)!.incorrectOtp);
+                              }
                             } else {
                               getIt.get<User>().login(token: res.data!['token']);
 

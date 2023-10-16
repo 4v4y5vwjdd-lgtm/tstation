@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:ribbon_widget/ribbon_widget.dart';
@@ -14,24 +13,13 @@ import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../utils/dialog.dart';
-import '../../utils/location.dart';
 import '../../widgets/icon_text_button.dart';
-import '../../widgets/navigation.dart';
+import '../authentication/authentication_screen.dart';
 import '../order/view_order_screen.dart';
 
 import 'widgets/deal_item.dart';
 
 GetIt _getIt = GetIt.instance;
-
-Future<double?> getLat() async {
-  final position = await getCurrentPosition();
-  return position?.latitude;
-}
-
-Future<double?> getLng() async {
-  final position = await getCurrentPosition();
-  return position?.longitude;
-}
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -47,8 +35,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _page = 0;
   List<Order> _orders = [];
   PaginatedData<List<Order>>? _response;
-  late double? mylat;
-  late double? mylng;
+
   Future<PaginatedData<List<Order>>?> _searchNextPage() async {
     _page++;
     PaginatedData<List<Order>>? response;
@@ -66,11 +53,6 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     }
     return response;
-  }
-
-  Future<double> calculateDistance(double lat1, double lon1, double lat2, double lon2) async {
-    double distanceInMeters = Geolocator.distanceBetween(lat1, lon1, lat2, lon2);
-    return double.parse((distanceInMeters / 1000).toStringAsFixed(3));
   }
 
   bool isApplying(List<Map<String, num>>? applicantsId, int? userId) {
@@ -433,52 +415,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   ? applying || cancelledDeal
                       ? null
                       : () async {
-                          context.loaderOverlay.show();
-                          try {
-                            mylat = await getLat();
-                            mylng = await getLng();
-                          } catch (error) {
-                            toast.alert(error.toString());
-                          } finally {
-                            if (context.mounted) {
-                              context.loaderOverlay.hide();
-                            }
-                          }
-                          if (order.address != null && order.address?.radius != 0) {
-                            double distance = await calculateDistance(
-                              mylat!,
-                              mylng!,
-                              order.address!.latitude!,
-                              order.address!.longitude!,
+                          if (!_user.isLoggedIn) {
+                            toast.warn('您尚未登入');
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => const AuthenticationScreen(),
+                              ),
                             );
-                            double remainingDis = double.parse((distance - 0.8).toStringAsFixed(3));
-                            if (distance > 0.08) {
-                              if (context.mounted) {
-                                showDistanceLimitationDialog(
-                                  context: context,
-                                  remainingDis: remainingDis,
-                                );
-                              }
-                            } else {
-                              await Order.applyDeal(id: order.id).then((value) {
-                                Navigator.of(context).pushAndRemoveUntil(
-                                  MaterialPageRoute(
-                                    builder: (context) => DealAppLayout(index: 0),
-                                  ),
-                                  (route) => false,
-                                );
-                              });
-                            }
-                          } else {
-                            await Order.applyDeal(id: order.id).then((value) {
-                              Navigator.of(context).pushAndRemoveUntil(
-                                MaterialPageRoute(
-                                  builder: (context) => DealAppLayout(index: 0),
-                                ),
-                                (route) => false,
-                              );
-                            });
+                            return;
                           }
+                          applyConfirmationDialog(
+                            context: context,
+                            order: order,
+                          );
                         }
                   : null,
               btnDescription: cancelledDeal ? '*您已經取消申請過兩次 / 您或發Deal者曾經取消合作過該Deal' : null,

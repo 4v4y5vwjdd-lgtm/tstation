@@ -76,5 +76,6 @@
     "en":"英文",
     "zhCH":"简体中文",
     "zhHk":"繁体中文",
-    "applied":"已申请"
+    "applied":"已申请",
+    "incorrectOtp":"验证码错误"
 }

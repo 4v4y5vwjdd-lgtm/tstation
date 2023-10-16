@@ -237,4 +237,7 @@ class L10nEn extends L10n {
 
   @override
   String get applied => 'Applied';
+
+  @override
+  String get incorrectOtp => 'Incorrect OTP';
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 
 import '../../../../models/order.dart';
@@ -18,7 +19,7 @@ class ClosedDealScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final User _user = _getIt.get<User>();
+    final User user = _getIt.get<User>();
     return WillPopScope(
       onWillPop: () async {
         Navigator.of(context).pushAndRemoveUntil(
@@ -44,7 +45,7 @@ class ClosedDealScreen extends StatelessWidget {
             },
           ),
           title: Text(
-            order.ownerId == _user.id ? '發Deal内容' : '做Deal内容',
+            order.ownerId == user.id ? '發Deal内容' : '做Deal内容',
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,

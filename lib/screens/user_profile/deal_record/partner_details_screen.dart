@@ -40,7 +40,6 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
       if (context.mounted) context.loaderOverlay.hide();
       setState(() {
         isFetching = false;
-        print(count);
       });
     });
     super.initState();

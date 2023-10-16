@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
+import 'package:material_dialogs/dialogs.dart';
 
 import '../../../../enums/payment_method.dart';
 import '../../../../models/order.dart';
@@ -394,15 +396,50 @@ class CompletedDealScreen extends StatelessWidget {
                                           const SizedBox(
                                             width: 5,
                                           ),
-                                          Text(
-                                            review?.description ?? '沒有評語',
-                                            style: TextStyle(
-                                              color: AppColor.paragraph,
-                                              fontSize: 13,
+                                          Container(
+                                            constraints: BoxConstraints(
+                                              maxWidth: MediaQuery.of(context).size.width * 0.45,
                                             ),
-                                            maxLines: 5,
-                                            strutStyle: const StrutStyle(
-                                              height: 1.5,
+                                            child: GestureDetector(
+                                              onTap: () {
+                                                Dialogs.materialDialog(
+                                                  context: context,
+                                                  customView: Padding(
+                                                    padding: const EdgeInsets.fromLTRB(15, 20, 15, 0),
+                                                    child: Column(
+                                                      children: [
+                                                        const Text(
+                                                          '評語',
+                                                          style: TextStyle(
+                                                            color: AppColor.primary,
+                                                            fontSize: 18,
+                                                          ),
+                                                        ),
+                                                        const Divider(
+                                                          thickness: 1.2,
+                                                          color: AppColor.secondary,
+                                                        ),
+                                                        const SizedBox(
+                                                          height: 10,
+                                                        ),
+                                                        Text(review?.description ?? '沒有評語'),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                              child: Text(
+                                                review?.description ?? '沒有評語',
+                                                style: TextStyle(
+                                                  color: AppColor.paragraph,
+                                                  fontSize: 13,
+                                                ),
+                                                maxLines: 5,
+                                                overflow: TextOverflow.ellipsis,
+                                                strutStyle: const StrutStyle(
+                                                  height: 1.5,
+                                                ),
+                                              ),
                                             ),
                                           )
                                         ],
