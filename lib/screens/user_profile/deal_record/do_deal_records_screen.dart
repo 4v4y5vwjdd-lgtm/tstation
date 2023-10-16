@@ -159,7 +159,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
     for (var controller in _scrollController) {
       // Controller for fetching on scroll
       controller.addListener(() async {
-        if (controller.position.maxScrollExtent == controller.offset) {
+        if (controller.position.extentAfter < 300) {
           await _fetchHistory(currentPageStatus);
         }
       });
@@ -439,7 +439,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                     } else {
                                       return _hasMore[OrderStatus.doerApplying] == true
                                           ? const Padding(
-                                              padding: EdgeInsets.all(8.0),
+                                              padding: EdgeInsets.all(10.0),
                                               child: Center(
                                                 child: CircularProgressIndicator.adaptive(),
                                               ),
@@ -506,7 +506,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                     } else {
                                       return _hasMore[OrderStatus.doerProcessing] == true
                                           ? const Padding(
-                                              padding: EdgeInsets.all(8.0),
+                                              padding: EdgeInsets.all(10.0),
                                               child: Center(
                                                 child: CircularProgressIndicator.adaptive(),
                                               ),
@@ -574,7 +574,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                     } else {
                                       return _hasMore[OrderStatus.doerPaying] == true
                                           ? const Padding(
-                                              padding: EdgeInsets.all(8.0),
+                                              padding: EdgeInsets.all(10.0),
                                               child: Center(
                                                 child: CircularProgressIndicator.adaptive(),
                                               ),
@@ -640,7 +640,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                     } else {
                                       return _hasMore[OrderStatus.doerRating] == true
                                           ? const Padding(
-                                              padding: EdgeInsets.all(8.0),
+                                              padding: EdgeInsets.all(10.0),
                                               child: Center(
                                                 child: CircularProgressIndicator.adaptive(),
                                               ),
@@ -720,7 +720,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                     } else {
                                       return _hasMore[OrderStatus.doerReplying] == true
                                           ? const Padding(
-                                              padding: EdgeInsets.all(8.0),
+                                              padding: EdgeInsets.all(10.0),
                                               child: Center(
                                                 child: CircularProgressIndicator.adaptive(),
                                               ),

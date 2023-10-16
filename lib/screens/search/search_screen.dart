@@ -8,7 +8,6 @@ import '../../models/search_query.dart';
 import '../../screens/search/widgets/titled_range_slider.dart';
 import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
-import '../../styles/text.dart';
 import '../../widgets/place_search_box.dart';
 import '../../widgets/toggle_formfield.dart';
 import '../order/widgets/titled_form_field.dart';
@@ -31,8 +30,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   void _updateSortingOption(SortingOption option, SortingOrder ordering) {
     for (SortingOption key in _query.sortingOptions!.keys) {
-      _query.sortingOptions![key] =
-          option == key ? ordering : SortingOrder.none;
+      _query.sortingOptions![key] = option == key ? ordering : SortingOrder.none;
     }
   }
 
@@ -40,8 +38,7 @@ class _SearchScreenState extends State<SearchScreen> {
   void initState() {
     _query = SearchQuery(
       radius: 0,
-      sortingOptions: Map.fromIterable(SortingOption.values,
-          value: (e) => SortingOrder.none),
+      sortingOptions: Map.fromIterable(SortingOption.values, value: (e) => SortingOrder.none),
     );
     super.initState();
   }
@@ -113,8 +110,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
                 initialValue: _query.radius! > 0,
                 onChanged: (value) {
-                  _query =
-                      _query.copyWith(radius: Optional(value! ? 800.0 : 0.0));
+                  _query = _query.copyWith(radius: Optional(value! ? 800.0 : 0.0));
                 },
               ),
             ],
@@ -128,8 +124,7 @@ class _SearchScreenState extends State<SearchScreen> {
             field: CategoryFormField(
               capacity: 5,
               boxHeight: 38,
-              onChanged: (categories) =>
-                  _query = _query.copyWith(categories: Optional(categories)),
+              onChanged: (categories) => _query = _query.copyWith(categories: Optional(categories)),
             ),
           ),
           const Divider(
@@ -140,8 +135,7 @@ class _SearchScreenState extends State<SearchScreen> {
             const RangeValues(0.0, 1000.0),
             title: '任務費 ',
             upperCap: 1000.0,
-            onChanged: (range) =>
-                _query = _query.copyWith(priceRange: Optional(range)),
+            onChanged: (range) => _query = _query.copyWith(priceRange: Optional(range)),
           ),
           const Divider(
             thickness: 1.1,
@@ -165,9 +159,12 @@ class _SearchScreenState extends State<SearchScreen> {
             height: 20,
           ),
           SizedBox(
-            height: 40.0,
-            width: double.infinity,
-            child: ElevatedButton(
+            width: MediaQuery.of(context).size.width,
+            child: FloatingActionButton.extended(
+              heroTag: null,
+              elevation: 0,
+              backgroundColor: AppColor.primary.withOpacity(0.7),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
               onPressed: () async {
                 Navigator.of(context).push(MaterialPageRoute(
                   builder: (context) {
@@ -187,7 +184,12 @@ class _SearchScreenState extends State<SearchScreen> {
                   },
                 ));
               },
-              child: const WhiteText('搜尋'),
+              label: const Text(
+                '搜尋',
+                style: TextStyle(
+                  color: Colors.white,
+                ),
+              ),
             ),
           ),
         ],

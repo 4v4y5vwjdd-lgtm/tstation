@@ -464,6 +464,20 @@ class Order {
     }
   }
 
+  static Future<Map<String, dynamic>?> getDeclinedDetails({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/declined/$id',
+    );
+    if (res.success) {
+      return res.data!['declined'];
+    } else {
+      toast.alert('無法取得記錄');
+      return null;
+    }
+  }
+
   static Future<Map<String, dynamic>?> replyToCancelled({
     required int id,
     required int agree,

@@ -159,7 +159,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
     for (var controller in _scrollController) {
       // Controller for fetching on scroll
       controller.addListener(() async {
-        if (controller.position.maxScrollExtent == controller.offset) {
+        if (controller.position.extentAfter < 300) {
           await _fetchHistory(currentPageStatus);
         }
       });
@@ -371,9 +371,9 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                         );
                                       } else {
                                         return _hasMore[OrderStatus.dealerPost] == true
-                                            ? SizedBox(
-                                                height: MediaQuery.of(context).size.height * 0.2,
-                                                child: const Center(
+                                            ? const Padding(
+                                                padding: EdgeInsets.all(10.0),
+                                                child: Center(
                                                   child: CircularProgressIndicator.adaptive(),
                                                 ),
                                               )
@@ -546,9 +546,9 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                         );
                                       } else {
                                         return _hasMore[OrderStatus.dealerApply] == true
-                                            ? SizedBox(
-                                                height: MediaQuery.of(context).size.height * 0.2,
-                                                child: const Center(
+                                            ? const Padding(
+                                                padding: EdgeInsets.all(10.0),
+                                                child: Center(
                                                   child: CircularProgressIndicator.adaptive(),
                                                 ),
                                               )
@@ -619,9 +619,9 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                         );
                                       } else {
                                         return _hasMore[OrderStatus.dealerWaiting] == true
-                                            ? SizedBox(
-                                                height: MediaQuery.of(context).size.height * 0.2,
-                                                child: const Center(
+                                            ? const Padding(
+                                                padding: EdgeInsets.all(10.0),
+                                                child: Center(
                                                   child: CircularProgressIndicator.adaptive(),
                                                 ),
                                               )
@@ -688,9 +688,9 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                         );
                                       } else {
                                         return _hasMore[OrderStatus.dealerRate] == true
-                                            ? SizedBox(
-                                                height: MediaQuery.of(context).size.height * 0.2,
-                                                child: const Center(
+                                            ? const Padding(
+                                                padding: EdgeInsets.all(10.0),
+                                                child: Center(
                                                   child: CircularProgressIndicator.adaptive(),
                                                 ),
                                               )
@@ -767,9 +767,9 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                         );
                                       } else {
                                         return _hasMore[OrderStatus.dealerReply] == true
-                                            ? SizedBox(
-                                                height: MediaQuery.of(context).size.height * 0.2,
-                                                child: const Center(
+                                            ? const Padding(
+                                                padding: EdgeInsets.all(10.0),
+                                                child: Center(
                                                   child: CircularProgressIndicator.adaptive(),
                                                 ),
                                               )

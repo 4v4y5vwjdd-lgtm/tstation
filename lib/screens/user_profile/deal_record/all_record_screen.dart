@@ -258,7 +258,11 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
         );
       case 17:
       case 25:
-        return ClosedDealScreen(order: order);
+        Map<String, dynamic>? declinedDetails = await Order.getDeclinedDetails(id: order.id);
+        return ClosedDealScreen(
+          order: order,
+          declinedDetails: declinedDetails,
+        );
       case 18:
         if (context.mounted) {
           context.loaderOverlay.show();
@@ -608,7 +612,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
     });
 
     _scrollController.addListener(() async {
-      if (_scrollController.position.maxScrollExtent == _scrollController.offset) {
+      if (_scrollController.position.extentAfter < 300) {
         await _fetchHistory();
       }
     });
@@ -685,7 +689,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
                               } else {
                                 return _hasMore == true
                                     ? const Padding(
-                                        padding: EdgeInsets.all(8.0),
+                                        padding: EdgeInsets.all(20.0),
                                         child: Center(
                                           child: CircularProgressIndicator.adaptive(),
                                         ),

@@ -1,4 +1,5 @@
 import '../services/api.dart';
+
 import 'order.dart';
 import 'paginated_data.dart';
 
@@ -58,7 +59,7 @@ class Review {
     );
   }
 
-  Future<Order?> whichDeal() async {
+  Future<Order?> deal() async {
     return (await Order.getDealById(id: dealId));
   }
 }

@@ -117,6 +117,20 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
     return response;
   }
 
+  Future<void> _refresh() async {
+    setState(() {
+      _orders.clear();
+      _page = 0;
+      _searchNextPage().then(
+        (response) => setState(() {
+          _response = response;
+
+          if (_response != null) _orders = response!.data;
+        }),
+      );
+    });
+  }
+
   Future<PaginatedData<List<Order>>?> _searchNextPage() {
     _page++;
     return _search();
@@ -240,47 +254,50 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                   child: Scrollbar(
                     controller: _scrollController,
                     interactive: true,
-                    child: ListView.builder(
-                      controller: _scrollController,
-                      itemCount: _orders.length,
-                      itemBuilder: (context, index) {
-                        int priceHistoryLength = _orders[index].priceHistory.length;
-                        bool isPriceUpdated = priceHistoryLength > 1 &&
-                            _orders[index].priceHistory[priceHistoryLength - 2]['price']! < _orders[index].price;
-                        bool isOwner = _orders[index].ownerId == _user.id;
-                        bool apply = isApplying(
-                          _orders[index].applicantsId,
-                          _user.id,
-                        );
-                        bool cancelledDeal = isCancelledDeal(
-                          _orders[index].cancelApplicantsId,
-                          _user.id,
-                        );
-                        return isPriceUpdated
-                            ? Ribbon(
-                                farLength: 48,
-                                nearLength: 0,
-                                title: L10n.of(context)!.extra,
-                                titleStyle: TextStyle(
-                                  fontSize: 12,
-                                  color: AppColor.paragraph,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                                color: AppColor.secondary,
-                                child: _dealItem(
+                    child: RefreshIndicator(
+                      onRefresh: _refresh,
+                      child: ListView.builder(
+                        controller: _scrollController,
+                        itemCount: _orders.length,
+                        itemBuilder: (context, index) {
+                          int priceHistoryLength = _orders[index].priceHistory.length;
+                          bool isPriceUpdated = priceHistoryLength > 1 &&
+                              _orders[index].priceHistory[priceHistoryLength - 2]['price']! < _orders[index].price;
+                          bool isOwner = _orders[index].ownerId == _user.id;
+                          bool apply = isApplying(
+                            _orders[index].applicantsId,
+                            _user.id,
+                          );
+                          bool cancelledDeal = isCancelledDeal(
+                            _orders[index].cancelApplicantsId,
+                            _user.id,
+                          );
+                          return isPriceUpdated
+                              ? Ribbon(
+                                  farLength: 48,
+                                  nearLength: 0,
+                                  title: L10n.of(context)!.extra,
+                                  titleStyle: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColor.paragraph,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                  color: AppColor.secondary,
+                                  child: _dealItem(
+                                    _orders[index],
+                                    isOwner,
+                                    apply,
+                                    cancelledDeal,
+                                  ),
+                                )
+                              : _dealItem(
                                   _orders[index],
                                   isOwner,
                                   apply,
                                   cancelledDeal,
-                                ),
-                              )
-                            : _dealItem(
-                                _orders[index],
-                                isOwner,
-                                apply,
-                                cancelledDeal,
-                              );
-                      },
+                                );
+                        },
+                      ),
                     ),
                   ),
                 ),

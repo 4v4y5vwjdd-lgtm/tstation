@@ -473,7 +473,7 @@ void imageViewer({
       actions: [
         TextButton(
           style: TextButton.styleFrom(
-            padding: const EdgeInsets.only(right: 6),
+            padding: const EdgeInsets.only(right: 5),
             splashFactory: NoSplash.splashFactory,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             foregroundColor: Colors.transparent,
