@@ -10,18 +10,22 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../../models/address.dart';
 import '../../../../models/order.dart';
 import '../../../../services/google_map_api.dart';
-import '../../../../utils/location.dart';
 import '../../../../styles/color.dart';
+import '../../../../utils/location.dart';
 import '../../../../utils/toast.dart' as toast;
 import '../../../../widgets/place_search_box.dart';
 import '../../fullmap_screen.dart';
 
 class ViewOrderMap extends StatefulWidget {
-  const ViewOrderMap({super.key, this.onAddressChanged, this.searchBox, required this.order});
+  const ViewOrderMap({
+    super.key,
+    this.onAddressChanged,
+    this.searchBox,
+    required this.order,
+  });
   final Order order;
 
   final void Function(Address address)? onAddressChanged;
-
   final PlaceSearchBox? searchBox;
 
   @override
@@ -114,9 +118,10 @@ class OrderMapState extends State<ViewOrderMap> {
         Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (context) => FullMapScreen(
-                    order: widget.order,
-                  )),
+            builder: (context) => FullMapScreen(
+              order: widget.order,
+            ),
+          ),
         );
       },
       child: Stack(
@@ -170,16 +175,18 @@ class OrderMapState extends State<ViewOrderMap> {
                   borderRadius: const BorderRadius.all(Radius.circular(8.0)),
                 ),
                 child: IconButton(
-                    icon: const Icon(Icons.zoom_out_map),
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => FullMapScreen(
-                                  order: widget.order,
-                                )),
-                      );
-                    }),
+                  icon: const Icon(Icons.zoom_out_map),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => FullMapScreen(
+                          order: widget.order,
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
           ),
