@@ -354,7 +354,6 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                             TextFormField(
                               maxLength: 800,
                               controller: _controller,
-                              textInputAction: TextInputAction.done,
                               onChanged: (_) => setState(() {
                                 // to update the counterText
                               }),

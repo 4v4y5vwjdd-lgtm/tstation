@@ -520,7 +520,6 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             TextFormField(
                               maxLength: 800,
                               controller: _controller,
-                              textInputAction: TextInputAction.done,
                               onChanged: (_) => setState(() {
                                 // to update the counterText
                               }),

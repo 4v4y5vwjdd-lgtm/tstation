@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-
 import '../../../styles/color.dart';
+
 import 'category_option.dart';
 
 class CategorySelectionDisplay extends StatelessWidget {
@@ -42,7 +42,7 @@ class CategorySelectionDisplay extends StatelessWidget {
         if (deletable)
           Positioned(
             top: -5.0,
-            right: -20.0,
+            right: -22.0,
             child: ElevatedButton(
               onPressed: () => onDeleted?.call(this),
               style: ElevatedButton.styleFrom(
@@ -54,7 +54,7 @@ class CategorySelectionDisplay extends StatelessWidget {
               ),
               child: const Icon(
                 Icons.close,
-                color: Colors.grey,
+                color: AppColor.primary,
                 size: 14.0,
               ),
             ),

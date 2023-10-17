@@ -112,8 +112,10 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(
-                  height: 200,
+                  height: 230,
+                  width: MediaQuery.of(context).size.width,
                   child: Stack(
+                    alignment: Alignment.bottomLeft,
                     children: [
                       Positioned.fill(
                         child: widget.order.thumbUrl != null
@@ -142,23 +144,19 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 ),
                               ),
                       ),
-                      Positioned(
-                        bottom: 0,
-                        left: 0,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: AppColor.primary.withOpacity(0.8),
-                            borderRadius: const BorderRadius.only(
-                              topRight: Radius.circular(5),
-                            ),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: AppColor.primary.withOpacity(0.8),
+                          borderRadius: const BorderRadius.only(
+                            topRight: Radius.circular(5),
                           ),
-                          padding: const EdgeInsets.all(8),
-                          child: Text(
-                            widget.order.title,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
-                            ),
+                        ),
+                        padding: const EdgeInsets.all(8),
+                        child: Text(
+                          widget.order.title,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 20,
                           ),
                         ),
                       )

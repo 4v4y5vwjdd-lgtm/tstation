@@ -2,19 +2,23 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:intl_phone_field/countries.dart' as intl_phone;
+import 'package:intl_phone_field/countries.dart';
 
 import '../enums/supported_locale.dart';
+import '../services/api.dart';
 
 class AppLocalization {
   static const SupportedLocale defaultLocale = SupportedLocale.zhHk;
 
-  static final intl_phone.Country defaultCountry =
-      intl_phone.countries.where((e) => e.dialCode == '852').first;
+  static final intl_phone.Country defaultCountry = intl_phone.countries.where((e) => e.dialCode == '852').first;
 
-  static final List<intl_phone.Country> supportedCountries = intl_phone
-      .countries
-      .where((e) => ['852', '86'].contains(e.dialCode))
-      .toList();
+  static Future<List<Country>> getSupportedCountries() async {
+    List countryCodes =
+        ((await Api().get(path: '/api/location/countries')).data!['countries']).map((e) => e['dialing_code']).toList();
+    return intl_phone.countries.where((e) => countryCodes.contains(e.dialCode)).toList();
+  }
+
+  static List<Country>? supportedCountries;
 
   static SupportedLocale currentLocale(BuildContext context) {
     switch (Localizations.localeOf(context).toString()) {
@@ -32,7 +36,6 @@ class AppLocalization {
 
 class AppConnectivity {
   /// URL `host name` of the API server
-  static final String appHost = dotenv.env['ENV'] == 'production'
-      ? dotenv.env['APP_HOST']!
-      : dotenv.env['APP_DEV_HOST']!;
+  static final String appHost =
+      dotenv.env['ENV'] == 'production' ? dotenv.env['APP_HOST']! : dotenv.env['APP_DEV_HOST']!;
 }

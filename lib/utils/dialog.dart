@@ -416,7 +416,7 @@ void imageViewer({
     builder: (context) => AlertDialog(
       backgroundColor: Colors.transparent,
       shadowColor: Colors.transparent,
-      insetPadding: const EdgeInsets.only(top: 15),
+      insetPadding: const EdgeInsets.only(top: 50),
       contentPadding: EdgeInsets.zero,
       alignment: Alignment.center,
       content: Row(
@@ -469,11 +469,11 @@ void imageViewer({
         ],
       ),
       actionsAlignment: MainAxisAlignment.center,
-      actionsPadding: const EdgeInsets.only(top: 15),
+      actionsPadding: const EdgeInsets.only(top: 50),
       actions: [
         TextButton(
           style: TextButton.styleFrom(
-            padding: const EdgeInsets.only(right: 5),
+            padding: const EdgeInsets.only(right: 5.5),
             splashFactory: NoSplash.splashFactory,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             foregroundColor: Colors.transparent,

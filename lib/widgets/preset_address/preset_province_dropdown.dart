@@ -101,7 +101,10 @@ class _PresetProvinceDropdownState extends State<PresetProvinceDropdown> {
                   ),
                 ));
               },
-              icon: const Icon(Icons.arrow_drop_down),
+              icon: const Icon(
+                Icons.keyboard_arrow_down_outlined,
+                size: 20,
+              ),
               label: widget.showCount && _getSelectedCount(region['id']) > 0
                   ? Text('${region['name']['zh-Hant']} (${_getSelectedCount(region['id'])})')
                   : Text(region['name']['zh-Hant']),

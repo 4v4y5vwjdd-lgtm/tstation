@@ -36,6 +36,7 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   MapAddress? _selectedAddress;
+  bool isVisible = true;
 
   NewOrder _getOrder() {
     return widget.order.copyWith(
@@ -56,98 +57,113 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        elevation: 0.0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_outlined, color: Colors.white),
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
+    return WillPopScope(
+      onWillPop: () async {
+        setState(() {
+          isVisible = false;
+        });
+        Navigator.of(context).pop();
+        return true;
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          elevation: 0.0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_outlined, color: Colors.white),
+            onPressed: () {
+              setState(() {
+                isVisible = false;
+              });
+              _onScreenClose();
+            },
+          ),
+          title: const Text(
+            '任務起點',
+            style: TextStyle(fontSize: 18.0, color: Colors.white),
+          ),
         ),
-        title: const Text(
-          '任務起點',
-          style: TextStyle(fontSize: 18.0, color: Colors.white),
-        ),
-      ),
-      body: Stack(
-        children: [
-          SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 18.0),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    height: 450,
-                    width: MediaQuery.of(context).size.width,
-                    child: OrderMap(
-                      key: _mapKey,
-                      searchBox: PlaceSearchBox(
-                          textEditingController: _searchController,
-                          focusNode: _searchFocusNode,
-                          minListHeight: 50.0,
-                          maxListHeight: 150.0,
-                          backgroundColor: Colors.white.withAlpha(224),
-                          onSelected: (address) {
-                            _mapKey.currentState?.moveCamera(false, address.latitude, address.longitude, 16.0);
+        body: Stack(
+          children: [
+            SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 18.0),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Visibility(
+                      visible: isVisible,
+                      child: SizedBox(
+                        height: 450,
+                        width: MediaQuery.of(context).size.width,
+                        child: OrderMap(
+                          key: _mapKey,
+                          searchBox: PlaceSearchBox(
+                              textEditingController: _searchController,
+                              focusNode: _searchFocusNode,
+                              minListHeight: 50.0,
+                              maxListHeight: 150.0,
+                              backgroundColor: Colors.white.withAlpha(224),
+                              onSelected: (address) {
+                                _mapKey.currentState?.moveCamera(false, address.latitude, address.longitude, 16.0);
+                                _selectedAddress = address;
+                                _locationController.text = address.name;
+                              }),
+                          onAddressChanged: (address) {
+                            _msgLog.d(address.toString());
                             _selectedAddress = address;
                             _locationController.text = address.name;
-                          }),
-                      onAddressChanged: (address) {
-                        _msgLog.d(address.toString());
-                        _selectedAddress = address;
-                        _locationController.text = address.name;
 
-                        // keep "已選地點" and search box text in sync
-                        _searchController.text = address.name;
-                      },
+                            // keep "已選地點" and search box text in sync
+                            _searchController.text = address.name;
+                          },
+                        ),
+                      ),
                     ),
-                  ),
-                  TitledTextFormField(
-                    title: const Text('已選地點'),
-                    field: TextFormField(
-                      style: const TextStyle(color: AppColor.primary),
-                      decoration: const InputDecoration(
-                          isDense: true,
-                          border: InputBorder.none,
-                          errorBorder: UnderlineInputBorder(),
-                          hintText: '尚未選擇任務地址',
-                          hintStyle: TextStyle(color: Colors.grey)),
-                      readOnly: true,
-                      enabled: true,
-                      controller: _locationController,
-                      autovalidateMode: AutovalidateMode.onUserInteraction,
-                      validator: (value) => value == '' ? '必填' : null,
+                    TitledTextFormField(
+                      title: const Text('已選地點'),
+                      field: TextFormField(
+                        style: const TextStyle(color: AppColor.primary),
+                        decoration: const InputDecoration(
+                            isDense: true,
+                            border: InputBorder.none,
+                            errorBorder: UnderlineInputBorder(),
+                            hintText: '尚未選擇任務地址',
+                            hintStyle: TextStyle(color: Colors.grey)),
+                        readOnly: true,
+                        enabled: true,
+                        controller: _locationController,
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        validator: (value) => value == '' ? '必填' : null,
+                      ),
+                      spacing: 0.0,
+                      padding: const EdgeInsets.symmetric(vertical: 8.0),
                     ),
-                    spacing: 0.0,
-                    padding: const EdgeInsets.symmetric(vertical: 8.0),
-                  ),
-                  const SizedBox(height: 45.0) // Add space for sticky button
-                ],
-              ),
-            ),
-          ),
-          Positioned.fill(
-            bottom: 0.0,
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 0.0, horizontal: 18.0),
-                width: double.infinity,
-                child: FloatingActionButton.extended(
-                  onPressed: _onScreenClose,
-                  heroTag: null,
-                  elevation: 0,
-                  backgroundColor: AppColor.primary.withOpacity(0.7),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                  label: const WhiteText('繼續'),
+                    const SizedBox(height: 45.0) // Add space for sticky button
+                  ],
                 ),
               ),
             ),
-          ),
-        ],
+            Positioned.fill(
+              bottom: 0.0,
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 0.0, horizontal: 18.0),
+                  width: double.infinity,
+                  child: FloatingActionButton.extended(
+                    onPressed: _onScreenClose,
+                    heroTag: null,
+                    elevation: 0,
+                    backgroundColor: AppColor.primary.withOpacity(0.7),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                    label: const WhiteText('繼續'),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

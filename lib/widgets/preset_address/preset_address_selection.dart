@@ -18,7 +18,7 @@ class _PresetAddressSelectionState extends State<PresetAddressSelection> {
     List regions = (await Api().get(path: '/api/location/cities')).data!['city'];
     Map<String, List<PresetAddress>> options = {};
 
-    for (Map region in regions) {
+    for (Map<String, dynamic> region in regions) {
       options[region['name']['en']] = ((region['cities'] as List).map((e) {
         return PresetAddress(name: e['name']['zh-Hant'], cityId: e['id']);
       }).toList());

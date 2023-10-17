@@ -258,7 +258,13 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
         );
       case 17:
       case 25:
+        if (context.mounted) {
+          context.loaderOverlay.show();
+        }
         Map<String, dynamic>? declinedDetails = await Order.getDeclinedDetails(id: order.id);
+        if (context.mounted) {
+          context.loaderOverlay.hide();
+        }
         return ClosedDealScreen(
           order: order,
           declinedDetails: declinedDetails,

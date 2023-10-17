@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -420,7 +419,6 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                       TextFormField(
                         maxLength: 800,
                         controller: _descriptionController,
-                        textInputAction: TextInputAction.done,
                         onChanged: (_) => setState(() {
                           // to update the counterText
                         }),

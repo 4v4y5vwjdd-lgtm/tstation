@@ -426,7 +426,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
                               TextFormField(
                                 maxLength: 800,
                                 controller: _controller,
-                                textInputAction: TextInputAction.done,
                                 onChanged: (_) => setState(() {
                                   // to update the counterText
                                 }),

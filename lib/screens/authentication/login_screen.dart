@@ -33,7 +33,6 @@ enum _LoginMode {
 
 class LoginScreen extends StatefulWidget {
   final PhoneNumber phoneNumber;
-
   const LoginScreen({super.key, required this.phoneNumber});
 
   @override

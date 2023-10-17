@@ -22,8 +22,10 @@ GetIt getIt = GetIt.instance;
 
 class RegisterScreen extends StatefulWidget {
   final PhoneNumber phoneNumber;
-
-  const RegisterScreen({super.key, required this.phoneNumber});
+  const RegisterScreen({
+    super.key,
+    required this.phoneNumber,
+  });
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();

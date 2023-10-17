@@ -56,6 +56,24 @@ class User {
     _lstorage.delete(key: 'userToken');
   }
 
+  static Future<void> initialize() async {
+    final user = GetIt.instance.get<User>();
+    if (user.isLoggedIn) {
+      await user.fetchUserData();
+      await Api().post(
+        path: '/api/auth/check-registration',
+        payload: {
+          'country': user.phoneCountryCode,
+          'number': user.phoneNumber,
+        },
+      ).then((res) {
+        if (!res.data!['is_registered']) {
+          user.logout();
+        }
+      });
+    }
+  }
+
   Future<void> fetchUserData() async {
     try {
       var res = await Api().get(

@@ -52,9 +52,15 @@ class PhotoSelectionDisplay extends StatelessWidget {
                 shadowColor: Colors.transparent.withOpacity(0.1),
                 shape: const CircleBorder(),
               ),
-              child: const Icon(
-                Icons.cancel_outlined,
-                color: AppColor.secondary,
+              child: ColorFiltered(
+                colorFilter: const ColorFilter.mode(
+                  AppColor.primary,
+                  BlendMode.srcIn,
+                ),
+                child: Image.asset(
+                  'assets/images/btn/cancel-outlined-2.png',
+                  height: 20,
+                ),
               ),
             ),
           ),
