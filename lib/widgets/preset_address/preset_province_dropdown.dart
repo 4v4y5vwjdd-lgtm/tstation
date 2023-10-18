@@ -55,7 +55,7 @@ class _PresetProvinceDropdownState extends State<PresetProvinceDropdown> {
 
         try {
           setState(() {
-            _regions = (res.data!['regions'] as List).cast<Map<String, dynamic>>();
+            _regions = (res.data!['location'] as List).cast<Map<String, dynamic>>();
           });
         } on (NoSuchMethodError, TypeError) {
           _logger.e('Province query result dose not contains Hong Kong.');

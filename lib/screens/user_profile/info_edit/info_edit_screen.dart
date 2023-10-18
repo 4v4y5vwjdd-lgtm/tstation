@@ -50,6 +50,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
   bool _newAvatar = false;
   late bool _isMale;
   final _picker = HLImagePicker();
+  Map<String, dynamic>? errorMessage;
 
   void _openPicker(FormFieldState<File> state) async {
     final images = await _picker.openPicker(
@@ -71,6 +72,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
 
     setState(() {
       _image = File(images[0].path);
+      errorMessage?['photo'] = null;
       _newAvatar = true;
       state.didChange(_image);
     });
@@ -162,9 +164,18 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                               padding: const EdgeInsets.fromLTRB(22, 15, 0, 0),
                               child: Row(
                                 children: [
-                                  CircleAvatar(
-                                    radius: MediaQuery.of(context).size.width * 0.15,
-                                    backgroundImage: FileImage(_image!),
+                                  Container(
+                                    decoration: errorMessage?['photo'] != null
+                                        ? BoxDecoration(
+                                            border: Border.all(
+                                              color: AppColor.error,
+                                            ),
+                                          )
+                                        : null,
+                                    child: CircleAvatar(
+                                      radius: MediaQuery.of(context).size.width * 0.15,
+                                      backgroundImage: FileImage(_image!),
+                                    ),
                                   ),
                                   Padding(
                                     padding: const EdgeInsets.fromLTRB(0, 95, 0, 0),
@@ -203,9 +214,13 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                 }
                                 return null;
                               },
+                              onChanged: (value) {
+                                errorMessage?['username'] = null;
+                              },
                               controller: _usernameController,
                               autovalidateMode: AutovalidateMode.onUserInteraction,
                               decoration: InputDecoration(
+                                errorText: errorMessage?['username'],
                                 contentPadding: EdgeInsets.zero,
                                 floatingLabelBehavior: FloatingLabelBehavior.always,
                                 labelText: word.username,
@@ -221,6 +236,22 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                       )
                     ],
                   ),
+                  errorMessage?['photo'] != null
+                      ? Row(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8.0),
+                              child: Text(
+                                errorMessage?['photo'],
+                                style: const TextStyle(
+                                  color: AppColor.error,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      : Container(),
                   const SizedBox(
                     height: 12,
                   ),
@@ -380,10 +411,14 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         }
                         return null;
                       },
+                      onChanged: (value) {
+                        errorMessage?['email'] = null;
+                      },
                       autovalidateMode: AutovalidateMode.onUserInteraction,
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
+                        errorText: errorMessage?['email'],
                         contentPadding: EdgeInsets.zero,
                         floatingLabelBehavior: FloatingLabelBehavior.always,
                         labelText: word.email,
@@ -481,11 +516,9 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         }
 
                         if (!res.success) {
-                          if (res.message == 'Field: username, Rule: Unique') {
-                            toast.alert('用戶名稱已被使用');
-                          } else if (res.message == 'Field: email, Rule: Unique') {
-                            toast.alert('電郵地址已被使用');
-                          }
+                          setState(() {
+                            errorMessage = formatErrorMap(res.validationErrors());
+                          });
                         } else {
                           toast.success(word.userProfUpdated);
                           await user.fetchUserData();

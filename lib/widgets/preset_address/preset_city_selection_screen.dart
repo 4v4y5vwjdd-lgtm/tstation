@@ -38,7 +38,7 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
     return Api().get(path: '/api/location/cities', queries: {'region_id': widget.regionId.toString()}).then(
       (res) {
         List<PresetAddress> options = [];
-        for (Map<String, dynamic> city in res.data?['cities']) {
+        for (Map<String, dynamic> city in res.data?['location']) {
           options.add(
             PresetAddress(
                 name: Translation.fromFieldName('name', city).get(SupportedLocale.zhHk),

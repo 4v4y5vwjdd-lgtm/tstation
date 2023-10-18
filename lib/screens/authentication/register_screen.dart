@@ -96,13 +96,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             contentPadding: EdgeInsets.only(bottom: 16.0),
                           ),
                           onChanged: (phone) => _phoneNumber = phone,
-                          countries: AppLocalization.supportedCountries,
+                          // countries: AppLocalization.supportedCountries,
                         ),
                       ),
                       Padding(
                         padding: const EdgeInsets.all(8.0),
                         child: OtpTextInputField(
-                          enabled: true,
                           onRequestOtp: (startTimerCb) async {
                             closeKeyboard();
 

@@ -109,7 +109,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             contentPadding: EdgeInsets.only(bottom: 16.0),
                           ),
                           onChanged: (phone) => _phoneNumber = phone,
-                          countries: AppLocalization.supportedCountries,
+                          // countries: AppLocalization.supportedCountries,
                         ),
                       ),
                       // Password / OTP
@@ -142,7 +142,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           : Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: OtpTextInputField(
-                                enabled: true,
                                 onRequestOtp: (startTimerCb) async {
                                   closeKeyboard();
 

@@ -15,7 +15,7 @@ class PresetAddressSelection extends StatefulWidget {
 
 class _PresetAddressSelectionState extends State<PresetAddressSelection> {
   Future<Widget> _locationOptions() async {
-    List regions = (await Api().get(path: '/api/location/cities')).data!['city'];
+    List regions = (await Api().get(path: '/api/location/cities')).data!['location'];
     Map<String, List<PresetAddress>> options = {};
 
     for (Map<String, dynamic> region in regions) {

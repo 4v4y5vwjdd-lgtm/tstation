@@ -128,7 +128,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                                 countryCode: country.dialCode,
                                 number: _phoneNumber.number);
                           },
-                          countries: AppLocalization.supportedCountries,
+                          // countries: AppLocalization.supportedCountries,
                         ),
                       ),
                       Row(
