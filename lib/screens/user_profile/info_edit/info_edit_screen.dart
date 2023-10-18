@@ -50,7 +50,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
   bool _newAvatar = false;
   late bool _isMale;
   final _picker = HLImagePicker();
-  Map<String, dynamic>? errorMessage;
+  Map<String, dynamic>? errorMsg;
 
   void _openPicker(FormFieldState<File> state) async {
     final images = await _picker.openPicker(
@@ -72,7 +72,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
 
     setState(() {
       _image = File(images[0].path);
-      errorMessage?['photo'] = null;
+      errorMsg?['photo'] = null;
       _newAvatar = true;
       state.didChange(_image);
     });
@@ -165,7 +165,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                               child: Row(
                                 children: [
                                   Container(
-                                    decoration: errorMessage?['photo'] != null
+                                    decoration: errorMsg?['photo'] != null
                                         ? BoxDecoration(
                                             border: Border.all(
                                               color: AppColor.error,
@@ -215,12 +215,15 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                 return null;
                               },
                               onChanged: (value) {
-                                errorMessage?['username'] = null;
+                                setState(() {
+                                  errorMsg?['username'] = null;
+                                });
                               },
                               controller: _usernameController,
                               autovalidateMode: AutovalidateMode.onUserInteraction,
                               decoration: InputDecoration(
-                                errorText: errorMessage?['username'],
+                                errorText: errorMsg?['username'],
+                                errorMaxLines: 2,
                                 contentPadding: EdgeInsets.zero,
                                 floatingLabelBehavior: FloatingLabelBehavior.always,
                                 labelText: word.username,
@@ -236,13 +239,13 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                       )
                     ],
                   ),
-                  errorMessage?['photo'] != null
+                  errorMsg?['photo'] != null
                       ? Row(
                           children: [
                             Padding(
                               padding: const EdgeInsets.only(top: 8.0),
                               child: Text(
-                                errorMessage?['photo'],
+                                errorMsg?['photo'],
                                 style: const TextStyle(
                                   color: AppColor.error,
                                   fontSize: 12,
@@ -412,13 +415,15 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         return null;
                       },
                       onChanged: (value) {
-                        errorMessage?['email'] = null;
+                        setState(() {
+                          errorMsg?['email'] = null;
+                        });
                       },
                       autovalidateMode: AutovalidateMode.onUserInteraction,
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
-                        errorText: errorMessage?['email'],
+                        errorText: errorMsg?['email'],
                         contentPadding: EdgeInsets.zero,
                         floatingLabelBehavior: FloatingLabelBehavior.always,
                         labelText: word.email,
@@ -517,7 +522,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
 
                         if (!res.success) {
                           setState(() {
-                            errorMessage = formatErrorMap(res.validationErrors());
+                            errorMsg = formatErrorMap(res.validationErrors());
                           });
                         } else {
                           toast.success(word.userProfUpdated);
