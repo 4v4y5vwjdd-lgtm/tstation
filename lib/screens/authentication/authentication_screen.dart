@@ -10,13 +10,15 @@ import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/toast.dart' as toast;
-
 import '../../widgets/navigation.dart';
+
 import 'login_screen.dart';
 import 'register_screen.dart';
 
 class AuthenticationScreen extends StatefulWidget {
-  const AuthenticationScreen({super.key});
+  const AuthenticationScreen({
+    super.key,
+  });
 
   @override
   State<AuthenticationScreen> createState() => _AuthenticationScreenState();
@@ -47,14 +49,18 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
         Navigator.push(
           context,
           MaterialPageRoute<void>(
-            builder: (BuildContext context) => LoginScreen(phoneNumber: phoneNumber),
+            builder: (BuildContext context) => LoginScreen(
+              phoneNumber: phoneNumber,
+            ),
           ),
         );
       } else {
         Navigator.push(
           context,
           MaterialPageRoute<void>(
-            builder: (BuildContext context) => RegisterScreen(phoneNumber: _phoneNumber),
+            builder: (BuildContext context) => RegisterScreen(
+              phoneNumber: _phoneNumber,
+            ),
           ),
         );
       }
@@ -122,7 +128,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                                 countryCode: country.dialCode,
                                 number: _phoneNumber.number);
                           },
-                          countries: AppLocalization.supportedCountries,
+                          // countries: AppLocalization.supportedCountries,
                         ),
                       ),
                       Row(

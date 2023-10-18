@@ -18,9 +18,9 @@ import '../../../utils/misc.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
-import 'accepted_deal_screen.dart';
+import 'do_deal_records_screen.dart';
 import 'cancel_deal_screen.dart';
-import 'created_deal_screen.dart';
+import 'post_deal_records_screen.dart';
 import 'not_complete_screen.dart';
 import 'partner_details_screen.dart';
 import 'review_screen.dart';
@@ -88,10 +88,10 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
             Navigator.of(context).pushReplacement(
               MaterialPageRoute(builder: (context) {
                 return widget.isOwner
-                    ? const CreatedDealScreen(tabindex: 2)
+                    ? const PostDealRecordsScreen(tabIndex: 2)
                     : widget.order.acceptStatusId == 21
-                        ? const AcceptedDealScreen(tabindex: 1)
-                        : const AcceptedDealScreen(tabindex: 2);
+                        ? const DoDealRecordsScreen(tabindex: 1)
+                        : const DoDealRecordsScreen(tabindex: 2);
               }),
             );
           },
@@ -111,10 +111,10 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(builder: (context) {
               return widget.isOwner
-                  ? const CreatedDealScreen(tabindex: 2)
+                  ? const PostDealRecordsScreen(tabIndex: 2)
                   : widget.order.acceptStatusId == 21
-                      ? const AcceptedDealScreen(tabindex: 1)
-                      : const AcceptedDealScreen(tabindex: 2);
+                      ? const DoDealRecordsScreen(tabindex: 1)
+                      : const DoDealRecordsScreen(tabindex: 2);
             }),
           );
           return true;

@@ -11,6 +11,9 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../styles/text.dart';
 import '../../../utils/dialog.dart';
 import '../widgets/rating_bar.dart';
+import 'partner_do_deal_screen.dart';
+import 'partner_post_deal_screen.dart';
+import 'rating_records_screen.dart';
 
 class PartnerDetailsScreen extends StatefulWidget {
   final Partner partner;
@@ -257,7 +260,17 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 textAlign: TextAlign.center,
                               ),
                               TextButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => RatingRecordsScreen(
+                                        tabIndex: 0,
+                                        userId: widget.partner.id,
+                                        isPost: true,
+                                      ),
+                                    ),
+                                  );
+                                },
                                 child: Column(
                                   children: [
                                     Row(
@@ -290,7 +303,17 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 color: AppColor.secondary,
                               ),
                               TextButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => RatingRecordsScreen(
+                                        tabIndex: 1,
+                                        userId: widget.partner.id,
+                                        isPost: true,
+                                      ),
+                                    ),
+                                  );
+                                },
                                 child: Column(
                                   children: [
                                     Row(
@@ -323,7 +346,17 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 color: AppColor.secondary,
                               ),
                               TextButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => RatingRecordsScreen(
+                                        tabIndex: 2,
+                                        userId: widget.partner.id,
+                                        isPost: true,
+                                      ),
+                                    ),
+                                  );
+                                },
                                 child: Column(
                                   children: [
                                     Row(
@@ -400,12 +433,21 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 borderRadius: BorderRadius.circular(5),
                               ),
                               child: TextButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => PartnerPostDealScreen(
+                                        tabIndex: 0,
+                                        partnerId: widget.partner.id,
+                                      ),
+                                    ),
+                                  );
+                                },
                                 style: TextButton.styleFrom(
                                   padding: EdgeInsets.zero,
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                child: const Text('完結任務 0'),
+                                child: Text('完結任務 ${count['dealer_done'] ?? 0}'),
                               ),
                             ),
                             Container(
@@ -418,12 +460,21 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 borderRadius: BorderRadius.circular(5),
                               ),
                               child: TextButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => PartnerPostDealScreen(
+                                        tabIndex: 1,
+                                        partnerId: widget.partner.id,
+                                      ),
+                                    ),
+                                  );
+                                },
                                 style: TextButton.styleFrom(
                                   padding: EdgeInsets.zero,
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                child: const Text('取消合作 0'),
+                                child: Text('取消合作 ${count['dealer_cancel_dealing'] ?? 0}'),
                               ),
                             )
                           ],
@@ -445,7 +496,17 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 textAlign: TextAlign.center,
                               ),
                               TextButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => RatingRecordsScreen(
+                                        tabIndex: 0,
+                                        userId: widget.partner.id,
+                                        isPost: false,
+                                      ),
+                                    ),
+                                  );
+                                },
                                 child: Column(
                                   children: [
                                     Row(
@@ -478,7 +539,17 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 color: AppColor.secondary,
                               ),
                               TextButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => RatingRecordsScreen(
+                                        tabIndex: 1,
+                                        userId: widget.partner.id,
+                                        isPost: false,
+                                      ),
+                                    ),
+                                  );
+                                },
                                 child: Column(
                                   children: [
                                     Row(
@@ -511,7 +582,17 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 color: AppColor.secondary,
                               ),
                               TextButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => RatingRecordsScreen(
+                                        tabIndex: 2,
+                                        userId: widget.partner.id,
+                                        isPost: false,
+                                      ),
+                                    ),
+                                  );
+                                },
                                 child: Column(
                                   children: [
                                     Row(
@@ -588,12 +669,21 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 borderRadius: BorderRadius.circular(5),
                               ),
                               child: TextButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => PartnerDoDealScreen(
+                                        tabIndex: 0,
+                                        partnerId: widget.partner.id,
+                                      ),
+                                    ),
+                                  );
+                                },
                                 style: TextButton.styleFrom(
                                   padding: EdgeInsets.zero,
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                child: const Text('任務完成 0'),
+                                child: Text('任務完成 ${count['doer_done'] ?? 0}'),
                               ),
                             ),
                             Container(
@@ -606,12 +696,21 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 borderRadius: BorderRadius.circular(5),
                               ),
                               child: TextButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => PartnerDoDealScreen(
+                                        tabIndex: 1,
+                                        partnerId: widget.partner.id,
+                                      ),
+                                    ),
+                                  );
+                                },
                                 style: TextButton.styleFrom(
                                   padding: EdgeInsets.zero,
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                child: const Text('任務失敗 0'),
+                                child: Text('任務失敗 ${count['doer_fail'] ?? 0}'),
                               ),
                             ),
                             Container(
@@ -624,12 +723,21 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 borderRadius: BorderRadius.circular(5),
                               ),
                               child: TextButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => PartnerDoDealScreen(
+                                        tabIndex: 2,
+                                        partnerId: widget.partner.id,
+                                      ),
+                                    ),
+                                  );
+                                },
                                 style: TextButton.styleFrom(
                                   padding: EdgeInsets.zero,
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                child: const Text('取消合作 0'),
+                                child: Text('取消合作 ${count['doer_cancel_dealing'] ?? 0}'),
                               ),
                             )
                           ],

@@ -36,6 +36,8 @@ class User {
   String? description;
   String avatar = '';
   String avatarFileName = '';
+  String phoneCountryCode = '';
+  String phoneNumber = '';
 
   String? _token;
   late bool _loggedIn;
@@ -54,6 +56,24 @@ class User {
     _lstorage.delete(key: 'userToken');
   }
 
+  static Future<void> initialize() async {
+    final user = GetIt.instance.get<User>();
+    if (user.isLoggedIn) {
+      await user.fetchUserData();
+      await Api().post(
+        path: '/api/auth/check-registration',
+        payload: {
+          'country': user.phoneCountryCode,
+          'number': user.phoneNumber,
+        },
+      ).then((res) {
+        if (!res.data!['is_registered']) {
+          user.logout();
+        }
+      });
+    }
+  }
+
   Future<void> fetchUserData() async {
     try {
       var res = await Api().get(
@@ -69,6 +89,8 @@ class User {
       title = UserTitle.fromJson(userData['title']);
       dob = userData['dob'];
       email = userData['email'];
+      phoneCountryCode = userData['phone']['country'];
+      phoneNumber = userData['phone']['number'];
       description = userData['des'];
       avatarFileName = userData['photo'];
       avatar = userData['photo_url'];
@@ -78,12 +100,14 @@ class User {
   }
 
   static Future<PaginatedData<List<Order>>?> fetchUserDealHistory({
+    required int userId,
     OrderStatus? status,
     required int page,
   }) async {
     var res = await Api().get(
       path: '/api/user/orders',
       queries: {
+        'user_id': userId.toString(),
         'status_id': status?.id.toString(),
         'page': page.toString(),
       },
@@ -100,6 +124,7 @@ class User {
   }
 
   static Future<PaginatedData<List<Order>>?> fetchUserAcceptDealHistory({
+    required int userId,
     OrderStatus? acceptStatus,
     required int page,
   }) async {
@@ -107,9 +132,11 @@ class User {
       path: '/api/user/orders/accept',
       queries: acceptStatus == null
           ? {
+              'user_id': userId.toString(),
               'page': page.toString(),
             }
           : {
+              'user_id': userId.toString(),
               'accept_status_id': acceptStatus.id.toString(),
               'page': page.toString(),
             },

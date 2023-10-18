@@ -10,6 +10,7 @@ import 'category.dart';
 import 'order_address.dart';
 import 'paginated_data.dart';
 import 'partner.dart';
+import 'review.dart';
 
 /// A dataclass representing table "deals"/deal JSON response.
 @immutable
@@ -317,18 +318,24 @@ class Order {
     }
   }
 
-  static Future<Map<String, dynamic>> getReview({
-    required int id,
+  static Future<Review?> getReview({
+    required int userId,
+    required int dealId,
   }) async {
     var res = await Api().get(
-      path: '/api/review/$id',
+      path: '/api/user/reviews/$userId/$dealId',
     );
     if (res.success) {
-      return res.data!['review'];
+      Map<String, dynamic>? review = res.data!['review'];
+      if (review == null) {
+        return null;
+      } else {
+        return Review.fromJson(res.data!['review']);
+      }
     } else {
       toast.alert('無法取得記錄');
-      return {};
     }
+    return null;
   }
 
   static Future<void> finishDeal({
@@ -451,6 +458,20 @@ class Order {
     );
     if (res.success) {
       return res.data!;
+    } else {
+      toast.alert('無法取得記錄');
+      return null;
+    }
+  }
+
+  static Future<Map<String, dynamic>?> getDeclinedDetails({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/declined/$id',
+    );
+    if (res.success) {
+      return res.data!['declined'];
     } else {
       toast.alert('無法取得記錄');
       return null;

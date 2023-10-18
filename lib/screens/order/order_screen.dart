@@ -17,8 +17,8 @@ import '../../utils/validation.dart';
 import '../../widgets/category/components/category_form_field.dart';
 import '../../widgets/category/components/category_option.dart';
 import '../../widgets/navigation.dart';
+import '../user_profile/deal_record/post_deal_records_screen.dart';
 
-import '../user_profile/deal_record/created_deal_screen.dart';
 import 'models/new_order.dart';
 import 'widgets/address_selection_button.dart';
 import 'widgets/form_fields/photo_form_field.dart';
@@ -102,6 +102,7 @@ class _OrderScreenState extends State<OrderScreen> {
                   field: TextFormField(
                     maxLength: 30,
                     controller: _titleController,
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
                     textInputAction: TextInputAction.done,
                     onChanged: (_) => setState(() {
                       // to update the counterText
@@ -128,6 +129,7 @@ class _OrderScreenState extends State<OrderScreen> {
                   field: TextFormField(
                     controller: _priceController,
                     keyboardType: TextInputType.number,
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
                     textInputAction: TextInputAction.done,
                     decoration: const OlDealInputDecoration(
                       label: Text('港幣 HKD'),
@@ -163,11 +165,10 @@ class _OrderScreenState extends State<OrderScreen> {
                   field: TextFormField(
                     maxLength: 500,
                     controller: _contentController,
-                    textInputAction: TextInputAction.done,
                     onChanged: (_) => setState(() {
                       // to update the counterText
                     }),
-                    maxLines: null,
+                    maxLines: 5,
                     keyboardType: TextInputType.multiline,
                     decoration: OlDealInputDecoration(
                       counterText: '${_contentController.text.length} / 500',
@@ -176,7 +177,7 @@ class _OrderScreenState extends State<OrderScreen> {
                         horizontal: 10.0,
                       ),
                     ),
-                    minLines: 3,
+                    minLines: 5,
                     validator: (String? value) => null,
                   ),
                   padding: const EdgeInsets.symmetric(vertical: 6.0),
@@ -210,7 +211,6 @@ class _OrderScreenState extends State<OrderScreen> {
                   onChanged: (order) {
                     _selectedAddress = order.address;
                   },
-                  initMapAddress: widget.order?.address?.placeId != null,
                 ),
                 SizedBox(
                   width: MediaQuery.of(context).size.width,
@@ -244,6 +244,12 @@ class _OrderScreenState extends State<OrderScreen> {
                             } else {
                               var order = _getOrder().toJson()..removeWhere((k, v) => v == null);
                               order['id'] = widget.order!.id;
+                              if (order['address'] != null && order['address']['place_id'] != null) {
+                                order['address']['country_id'] = null;
+                                order['address']['province_id'] = null;
+                                order['address']['region_id'] = null;
+                                order['address']['city_id'] = null;
+                              }
                               Api()
                                   .post(
                                 path: '/api/order/update',
@@ -255,14 +261,13 @@ class _OrderScreenState extends State<OrderScreen> {
                                 if (res.success) {
                                   Navigator.of(context).pushReplacement(
                                     MaterialPageRoute(
-                                      builder: (context) => const CreatedDealScreen(tabindex: 0),
+                                      builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
                                     ),
                                   );
                                 } else {
                                   toast.warn(res.message);
                                 }
                               }).onError((error, stackTrace) {
-                                print(error.toString());
                                 context.loaderOverlay.hide();
                               });
                             }

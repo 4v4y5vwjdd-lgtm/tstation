@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../models/user.dart';
-import '../../styles/color.dart';
-import '../../widgets/navigation.dart';
-
 import '../../services/api.dart';
+import '../../styles/color.dart';
+import '../../utils/misc.dart';
 import '../../utils/toast.dart' as toast;
+import '../../widgets/navigation.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -56,8 +56,8 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                   child: TextFormField(
                     controller: _pwdController,
                     validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return '必須填寫';
+                      if (value == null || value.isEmpty || value.length < 6) {
+                        return '密碼需爲至少6位的英文字母、數字、或特殊符號組合';
                       }
                       return null;
                     },
@@ -92,8 +92,8 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                   child: TextFormField(
                     controller: _confirmPwdController,
                     validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return '必須填寫';
+                      if (value == null || value.isEmpty || value != _pwdController.text) {
+                        return '密碼不一致';
                       }
                       return null;
                     },
@@ -125,10 +125,15 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                 ),
                 SizedBox(
                   width: MediaQuery.of(context).size.width,
-                  child: ElevatedButton(
+                  child: FloatingActionButton.extended(
+                    heroTag: null,
+                    elevation: 0,
+                    backgroundColor: AppColor.primary.withOpacity(0.7),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                     onPressed: () async {
+                      closeKeyboard();
                       if (!(_formKey.currentState as FormState).validate()) {
-                        toast.warn('請輸入資料');
+                        toast.warn('請確保資料正確');
                         return;
                       }
                       var res = await Api().put(
@@ -158,7 +163,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                         });
                       }
                     },
-                    child: const Text(
+                    label: const Text(
                       '確認',
                       style: TextStyle(
                         color: Colors.white,

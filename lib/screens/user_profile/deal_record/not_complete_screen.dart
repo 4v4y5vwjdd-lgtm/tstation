@@ -1,15 +1,18 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../styles/color.dart';
+import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
+
 import 'waiting_deal_screen.dart';
 
 class NotCompleteScreen extends StatefulWidget {
@@ -29,7 +32,6 @@ class NotCompleteScreen extends StatefulWidget {
 
 class _NotCompleteScreenState extends State<NotCompleteScreen> {
   final TextEditingController _controller = TextEditingController();
-  bool _textException = false;
   bool validateReason = true;
 
   List<String> reasonText = [];
@@ -279,7 +281,6 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                           children: [
                             Container(
                               padding: const EdgeInsets.all(8),
-                              margin: const EdgeInsets.only(bottom: 8),
                               decoration: BoxDecoration(
                                 border: Border.all(
                                   color: validateReason ? Colors.transparent : const Color.fromARGB(255, 212, 58, 47),
@@ -350,70 +351,30 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                                       ),
                                     ),
                                   ),
-                            Stack(
-                              children: [
-                                Container(
-                                  width: MediaQuery.of(context).size.width,
-                                  padding: EdgeInsets.only(
-                                    bottom: _textException ? 25 : 10,
-                                  ),
-
-                                  /// Custom validator for removing the message's default leading padding
-                                  /// See: https://stackoverflow.com/questions/71654017/flutter-is-it-possible-to-change-textformfield-errortext-padding
-                                  child: TextFormField(
-                                    validator: (value) {
-                                      _textException = false;
-                                      if (value!.length > 800) {
-                                        _textException = true;
-                                        return null;
-                                      }
-                                      return null;
-                                    },
-                                    textCapitalization: TextCapitalization.sentences,
-                                    controller: _controller,
-                                    maxLines: 5,
-                                    minLines: 5,
-                                    keyboardType: TextInputType.multiline,
-                                    decoration: InputDecoration(
-                                      contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 12,
-                                      ),
-                                      hintText: '詳細説明...',
-                                      hintStyle: TextStyle(
-                                        color: AppColor.paragraph.withOpacity(0.9),
-                                        fontSize: 14,
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderSide: BorderSide(
-                                          color: _textException ? const Color.fromARGB(255, 212, 58, 47) : Colors.grey,
-                                        ),
-                                      ),
-                                      focusedBorder: OutlineInputBorder(
-                                        borderSide: BorderSide(
-                                          width: 1.8,
-                                          color:
-                                              _textException ? const Color.fromARGB(255, 212, 58, 47) : AppColor.theme,
-                                        ),
-                                      ),
-                                    ),
-                                    style: const TextStyle(fontSize: 16),
-                                  ),
+                            TextFormField(
+                              maxLength: 800,
+                              controller: _controller,
+                              onChanged: (_) => setState(() {
+                                // to update the counterText
+                              }),
+                              maxLines: 5,
+                              keyboardType: TextInputType.multiline,
+                              decoration: OlDealInputDecoration(
+                                counterText: '${_controller.text.length} / 800',
+                                contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 10.0,
+                                  horizontal: 10.0,
                                 ),
-                                _textException
-                                    ? const Positioned(
-                                        bottom: 0,
-                                        child: Text(
-                                          '説明不可多於800個字元',
-                                          style: TextStyle(
-                                            color: Color.fromARGB(255, 201, 55, 44),
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      )
-                                    : Container()
-                              ],
+                                hintText: '詳細説明...',
+                                hintStyle: const TextStyle(
+                                  fontSize: 15,
+                                ),
+                              ),
+                              style: const TextStyle(
+                                fontSize: 15,
+                              ),
+                              minLines: 5,
+                              validator: (String? value) => null,
                             ),
                           ],
                         ),
@@ -456,7 +417,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                         setState(() {
                           validateReason = selectedReason.contains(true);
                         });
-                        if (!validateReason || _textException) {
+                        if (!validateReason) {
                           return;
                         }
                         Order? newOrder;

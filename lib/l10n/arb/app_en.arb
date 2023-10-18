@@ -79,5 +79,6 @@
   "en":"English",
   "zhCH":"Simpified chinese",
   "zhHk":"Tranditional Chinese",
-  "applied":"Applied"
+  "applied":"Applied",
+  "incorrectOtp":"Incorrect OTP" 
 }

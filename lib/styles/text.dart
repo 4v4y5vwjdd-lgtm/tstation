@@ -24,39 +24,45 @@ class UnderlineText extends StatefulWidget {
   final Color color;
 
   const UnderlineText({
-    super.key,
+    Key? key,
     required this.text,
     required this.style,
     required this.color,
-  });
+  }) : super(key: key);
 
   @override
   State<UnderlineText> createState() => _UnderlineTextState();
 }
 
 class _UnderlineTextState extends State<UnderlineText> {
-  final _textKey = GlobalKey();
-
-  Map<String, double> _getTextSize(GlobalKey key) {
-    final RenderBox? renderBox =
-        key.currentContext?.findRenderObject() as RenderBox?;
-    return {
-      'width': renderBox?.size.width ?? 0.0,
-      'height': renderBox?.size.height ?? 0.0,
-    };
-  }
+  final GlobalKey _textKey = GlobalKey();
+  double _textWidth = 0.0;
+  double _textHeight = 0.0;
 
   @override
   void initState() {
-    // Calculate height and width after the widget is fully rendered
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        setState(() {
-          _getTextSize(_textKey);
-        });
-      }
+      _updateTextSize();
     });
     super.initState();
+  }
+
+  @override
+  void didUpdateWidget(UnderlineText oldWidget) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _updateTextSize();
+    });
+    super.didUpdateWidget(oldWidget);
+  }
+
+  void _updateTextSize() {
+    final RenderBox? renderBox = _textKey.currentContext?.findRenderObject() as RenderBox?;
+    if (renderBox != null && renderBox.hasSize) {
+      setState(() {
+        _textWidth = renderBox.size.width;
+        _textHeight = renderBox.size.height;
+      });
+    }
   }
 
   @override
@@ -72,10 +78,10 @@ class _UnderlineTextState extends State<UnderlineText> {
         Transform.translate(
           offset: Offset(
             0,
-            _getTextSize(_textKey)['height']! + 0.5,
+            _textHeight + 0.5,
           ),
           child: Container(
-            width: _getTextSize(_textKey)['width']!,
+            width: _textWidth,
             height: MediaQuery.of(context).size.width * 0.004,
             color: widget.color,
           ),

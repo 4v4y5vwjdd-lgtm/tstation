@@ -15,11 +15,10 @@ class PresetAddressSelection extends StatefulWidget {
 
 class _PresetAddressSelectionState extends State<PresetAddressSelection> {
   Future<Widget> _locationOptions() async {
-    List regions =
-        (await Api().get(path: '/api/location/cities')).data!['city'];
+    List regions = (await Api().get(path: '/api/location/cities')).data!['location'];
     Map<String, List<PresetAddress>> options = {};
 
-    for (Map region in regions) {
+    for (Map<String, dynamic> region in regions) {
       options[region['name']['en']] = ((region['cities'] as List).map((e) {
         return PresetAddress(name: e['name']['zh-Hant'], cityId: e['id']);
       }).toList());
@@ -32,9 +31,7 @@ class _PresetAddressSelectionState extends State<PresetAddressSelection> {
           Padding(
             padding: const EdgeInsets.all(4.0),
             child: DropdownButton<String>(
-              hint: Text(regions
-                  .where((e) => e['name']['en'] == region)
-                  .first['name']['zh-Hant']),
+              hint: Text(regions.where((e) => e['name']['en'] == region).first['name']['zh-Hant']),
               elevation: 0,
               iconEnabledColor: AppColor.primary,
               style: const TextStyle(color: AppColor.primary),
@@ -45,13 +42,9 @@ class _PresetAddressSelectionState extends State<PresetAddressSelection> {
               borderRadius: BorderRadius.circular(5.0),
               focusColor: Colors.transparent,
               // value: options[region]!.first.name,
-              items: options[region]!
-                  .map((e) => DropdownMenuItem<String>(
-                      value: e.name, child: Text(e.name)))
-                  .toList(),
+              items: options[region]!.map((e) => DropdownMenuItem<String>(value: e.name, child: Text(e.name))).toList(),
               onChanged: (value) {
-                widget.onSelected?.call(
-                    options[region]!.firstWhere((el) => value == el.name));
+                widget.onSelected?.call(options[region]!.firstWhere((el) => value == el.name));
               },
             ),
           )
@@ -70,7 +63,7 @@ class _PresetAddressSelectionState extends State<PresetAddressSelection> {
           }
           return snapshot.data!;
         } else {
-          return const CircularProgressIndicator();
+          return const CircularProgressIndicator.adaptive();
         }
       },
     );

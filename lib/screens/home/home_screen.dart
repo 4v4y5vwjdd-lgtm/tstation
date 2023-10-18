@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:ribbon_widget/ribbon_widget.dart';
 
 import '../../../utils/toast.dart' as toast;
+import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
 import '../../models/order.dart';
 import '../../models/paginated_data.dart';
@@ -14,24 +14,13 @@ import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../utils/dialog.dart';
-import '../../utils/location.dart';
 import '../../widgets/icon_text_button.dart';
-import '../../widgets/navigation.dart';
+import '../authentication/authentication_screen.dart';
 import '../order/view_order_screen.dart';
 
 import 'widgets/deal_item.dart';
 
 GetIt _getIt = GetIt.instance;
-
-Future<double?> getLat() async {
-  final position = await getCurrentPosition();
-  return position?.latitude;
-}
-
-Future<double?> getLng() async {
-  final position = await getCurrentPosition();
-  return position?.longitude;
-}
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -47,8 +36,21 @@ class _HomeScreenState extends State<HomeScreen> {
   int _page = 0;
   List<Order> _orders = [];
   PaginatedData<List<Order>>? _response;
-  late double? mylat;
-  late double? mylng;
+
+  Future<void> _refresh() async {
+    setState(() {
+      _orders.clear();
+      _page = 0;
+      _searchNextPage().then(
+        (response) => setState(() {
+          _response = response;
+
+          if (_response != null) _orders = response!.data;
+        }),
+      );
+    });
+  }
+
   Future<PaginatedData<List<Order>>?> _searchNextPage() async {
     _page++;
     PaginatedData<List<Order>>? response;
@@ -58,24 +60,17 @@ class _HomeScreenState extends State<HomeScreen> {
         'page': _page.toString(),
         'sort_time': 'DESC',
       });
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
     } catch (e) {
+      toast.warn('沒有結果');
+    } finally {
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
-      toast.warn('沒有結果');
     }
     return response;
   }
 
-  Future<double> calculateDistance(double lat1, double lon1, double lat2, double lon2) async {
-    double distanceInMeters = Geolocator.distanceBetween(lat1, lon1, lat2, lon2);
-    return double.parse((distanceInMeters / 1000).toStringAsFixed(3));
-  }
-
-  bool isUserIdInApplicants(List<Map<String, num>>? applicantsId, int? userId) {
+  bool isApplying(List<Map<String, num>>? applicantsId, int? userId) {
     if (applicantsId == null) {
       return false;
     }
@@ -83,7 +78,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return applicantsId.any((applicantId) => applicantId.containsValue(userId));
   }
 
-  bool isUserTwiceInCancelApplication(List<Map<String, num>>? cancelapplicantsId, int? userId) {
+  bool isCancelledDeal(List<Map<String, num>>? cancelapplicantsId, int? userId) {
     if (cancelapplicantsId == null) {
       return false;
     }
@@ -97,17 +92,18 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      _searchNextPage().then((response) => setState(() {
-            _response = response;
+      _searchNextPage().then(
+        (response) => setState(() {
+          _response = response;
 
-            if (_response != null) _orders = response!.data;
-          }));
+          if (_response != null) _orders = response!.data;
+        }),
+      );
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
+      AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
+      print(Api().defaultHeaders);
     });
 
     // Controller for fetching on scroll
@@ -117,6 +113,7 @@ class _HomeScreenState extends State<HomeScreen> {
       }
 
       if (_scrollController.position.maxScrollExtent == _scrollController.offset) {
+        context.loaderOverlay.show();
         _searchNextPage().then((response) {
           if (!mounted) return;
           setState(() {
@@ -133,269 +130,273 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ScrollConfiguration(
-      behavior: DisableScrollGlow(),
-      child: SingleChildScrollView(
-        controller: _scrollController,
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 0, 0, 0),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Row(
-                        children: [
-                          Column(
-                            children: [
-                              Text(
-                                '附近',
-                                style: TextStyle(color: AppColor.paragraph),
-                              ),
-                              Text(
-                                'ORDER',
-                                style: TextStyle(color: AppColor.paragraph),
-                              ),
-                            ],
-                          ),
-                          const Icon(
-                            Icons.arrow_forward_ios,
-                            color: Colors.yellow,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(0, 5, 0, 0),
+    return RefreshIndicator(
+      onRefresh: _refresh,
+      child: ScrollConfiguration(
+        behavior: DisableScrollGlow(),
+        child: SingleChildScrollView(
+          controller: _scrollController,
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 0, 0, 0),
                     child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        IntrinsicHeight(
-                          // VerticalDivider needs a IntrinsicHeight to properly display the divider bar
-                          // see: https://stackoverflow.com/a/49388387
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              IconTextButton(
+                        Row(
+                          children: [
+                            Column(
+                              children: [
+                                Text(
+                                  '附近',
+                                  style: TextStyle(color: AppColor.paragraph),
+                                ),
+                                Text(
+                                  'ORDER',
+                                  style: TextStyle(color: AppColor.paragraph),
+                                ),
+                              ],
+                            ),
+                            const Icon(
+                              Icons.arrow_forward_ios,
+                              color: Colors.yellow,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(0, 5, 0, 0),
+                      child: Column(
+                        children: [
+                          IntrinsicHeight(
+                            // VerticalDivider needs a IntrinsicHeight to properly display the divider bar
+                            // see: https://stackoverflow.com/a/49388387
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                IconTextButton(
                                   onPress: () async {},
                                   image: Image.asset(
                                     'assets/images/btn/nearmap.png',
                                   ),
-                                  text: const Text('地圖顯示')),
-                              const VerticalDivider(
-                                thickness: 1.5,
-                                color: AppColor.secondary,
-                              ),
-                              IconTextButton(
-                                  onPress: () {
-                                    // print(_orders);
-                                  },
-                                  image: Image.asset(
-                                    'assets/images/btn/nearinfo.png',
-                                  ),
-                                  text: const Text('資料顯示')),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Container(
-              color: AppColor.primary,
-              child: Column(
-                children: [
-                  const Align(
-                    alignment: Alignment.centerLeft,
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(10, 5, 0, 0),
-                      child: WhiteText(
-                        '快速搜尋',
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 5.0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        ElevatedButton(
-                          onPressed: () {},
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                'assets/images/btn/search.png',
-                                height: 25,
-                              ),
-                              const Text(
-                                '搜尋',
-                                style: TextStyle(
-                                  color: AppColor.primary,
+                                  text: const Text('地圖顯示'),
                                 ),
-                              ),
-                            ],
+                                const VerticalDivider(
+                                  thickness: 1.5,
+                                  color: AppColor.secondary,
+                                ),
+                                IconTextButton(
+                                    onPress: () {
+                                      // print(_orders);
+                                    },
+                                    image: Image.asset(
+                                      'assets/images/btn/nearinfo.png',
+                                    ),
+                                    text: const Text('資料顯示')),
+                              ],
+                            ),
                           ),
-                        ),
-                        ElevatedButton(
-                          onPressed: () {},
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                'assets/images/btn/cat.png',
-                                height: 25,
-                              ),
-                              const Text(
-                                '類別',
-                                style: TextStyle(color: AppColor.primary),
-                              ),
-                            ],
-                          ),
-                        ),
-                        ElevatedButton(
-                          onPressed: () {},
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                'assets/images/btn/area.png',
-                                height: 25,
-                              ),
-                              const Text(
-                                '區域',
-                                style: TextStyle(color: AppColor.primary),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 5),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(8, 0, 0, 0),
-                  child: Column(
+              const SizedBox(height: 10),
+              Container(
+                color: AppColor.primary,
+                child: Column(
+                  children: [
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(10, 5, 0, 0),
+                        child: WhiteText(
+                          '快速搜尋',
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 5.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          ElevatedButton(
+                            onPressed: () {},
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/images/btn/search.png',
+                                  height: 25,
+                                ),
+                                const Text(
+                                  '搜尋',
+                                  style: TextStyle(
+                                    color: AppColor.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          ElevatedButton(
+                            onPressed: () {},
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/images/btn/cat.png',
+                                  height: 25,
+                                ),
+                                const Text(
+                                  '類別',
+                                  style: TextStyle(color: AppColor.primary),
+                                ),
+                              ],
+                            ),
+                          ),
+                          ElevatedButton(
+                            onPressed: () {},
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/images/btn/area.png',
+                                  height: 25,
+                                ),
+                                const Text(
+                                  '區域',
+                                  style: TextStyle(color: AppColor.primary),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 5),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(8, 0, 0, 0),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.watch_later_outlined,
+                              color: Colors.yellow,
+                            ),
+                            Text('最新', style: TextStyle(color: AppColor.primary)),
+                          ],
+                        )
+                      ],
+                    ),
+                  ),
+                  Column(
                     children: [
                       Row(
                         children: [
-                          Icon(
-                            Icons.watch_later_outlined,
-                            color: Colors.yellow,
+                          TextButton(
+                            onPressed: () {},
+                            child: Row(
+                              children: [
+                                const GreyText('更多'),
+                                Icon(
+                                  Icons.arrow_forward_ios,
+                                  color: AppColor.paragraph,
+                                  size: 12,
+                                ),
+                              ],
+                            ),
                           ),
-                          Text('最新', style: TextStyle(color: AppColor.primary)),
                         ],
-                      )
+                      ),
                     ],
-                  ),
-                ),
-                Column(
-                  children: [
-                    Row(
-                      children: [
-                        TextButton(
-                          onPressed: () {},
-                          child: Row(
-                            children: [
-                              const GreyText('更多'),
-                              Icon(
-                                Icons.arrow_forward_ios,
-                                color: AppColor.paragraph,
-                                size: 12,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                )
-              ],
-            ),
-            const Divider(
-              thickness: 1.2,
-              height: 0,
-            ),
-            ListView.builder(
-              shrinkWrap: true,
-              primary: false,
-              itemCount: _orders.length,
-              itemBuilder: (context, index) {
-                int priceHistoryLength = _orders[index].priceHistory.length;
-                bool isPriceUpdated = priceHistoryLength > 1 &&
-                    _orders[index].priceHistory[priceHistoryLength - 2]['price']! < _orders[index].price;
-                bool isOwner = _orders[index].ownerId == _user.id;
-                bool isUserInApplication = isUserIdInApplicants(
-                  _orders[index].applicantsId,
-                  _user.id,
-                );
-                bool isUserTwiceInCancel = isUserTwiceInCancelApplication(
-                  _orders[index].cancelApplicantsId,
-                  _user.id,
-                );
+                  )
+                ],
+              ),
+              const Divider(
+                thickness: 1.2,
+                height: 0,
+              ),
+              ListView.builder(
+                shrinkWrap: true,
+                primary: false,
+                itemCount: _orders.length,
+                itemBuilder: (context, index) {
+                  int priceHistoryLength = _orders[index].priceHistory.length;
+                  bool isPriceUpdated = priceHistoryLength > 1 &&
+                      _orders[index].priceHistory[priceHistoryLength - 2]['price']! < _orders[index].price;
+                  bool isOwner = _orders[index].ownerId == _user.id;
+                  bool apply = isApplying(
+                    _orders[index].applicantsId,
+                    _user.id,
+                  );
+                  bool cancelledDeal = isCancelledDeal(
+                    _orders[index].cancelApplicantsId,
+                    _user.id,
+                  );
 
-                return isPriceUpdated
-                    ? Ribbon(
-                        farLength: 48,
-                        nearLength: 0,
-                        title: L10n.of(context)!.extra,
-                        titleStyle: TextStyle(
-                          fontSize: 12,
-                          color: AppColor.paragraph,
-                          fontWeight: FontWeight.bold,
-                        ),
-                        color: AppColor.secondary,
-                        child: buildDealItem(
+                  return isPriceUpdated
+                      ? Ribbon(
+                          farLength: 48,
+                          nearLength: 0,
+                          title: L10n.of(context)!.extra,
+                          titleStyle: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.paragraph,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          color: AppColor.secondary,
+                          child: _dealItem(
+                            _orders[index],
+                            isOwner,
+                            apply,
+                            cancelledDeal,
+                          ),
+                        )
+                      : _dealItem(
                           _orders[index],
                           isOwner,
-                          isUserInApplication,
-                          isUserTwiceInCancel,
-                        ),
-                      )
-                    : buildDealItem(
-                        _orders[index],
-                        isOwner,
-                        isUserInApplication,
-                        isUserTwiceInCancel,
-                      );
-              },
-            )
-          ],
+                          apply,
+                          cancelledDeal,
+                        );
+                },
+              )
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget buildDealItem(
+  Widget _dealItem(
     Order order,
     bool isOwner,
-    bool isUserInApplication,
-    bool isUserTwiceInCancel,
+    bool applying,
+    bool cancelledDeal,
   ) {
     return DealItem(
       order: order,
@@ -406,19 +407,19 @@ class _HomeScreenState extends State<HomeScreen> {
             builder: (context) => ViewOrderScreen(
               order: order,
               floatingButtonColor: !isOwner
-                  ? isUserInApplication || isUserTwiceInCancel
+                  ? applying || cancelledDeal
                       ? AppColor.paragraph.withOpacity(0.3)
                       : AppColor.primary
                   : null,
               floatingButtonText: !isOwner
-                  ? isUserInApplication
+                  ? applying
                       ? Text(
                           L10n.of(context)!.applied,
                           style: TextStyle(
                             color: AppColor.paragraph.withOpacity(0.7),
                           ),
                         )
-                      : isUserTwiceInCancel
+                      : cancelledDeal
                           ? Text(
                               '無法申請',
                               style: TextStyle(
@@ -433,60 +434,25 @@ class _HomeScreenState extends State<HomeScreen> {
                             )
                   : null,
               floatingButtonAction: !isOwner
-                  ? isUserInApplication || isUserTwiceInCancel
+                  ? applying || cancelledDeal
                       ? null
                       : () async {
-                          context.loaderOverlay.show();
-                          try {
-                            mylat = await getLat();
-                            mylng = await getLng();
-                          } catch (error) {
-                            print(error);
-                            if (context.mounted) {
-                              context.loaderOverlay.hide();
-                            }
-                          }
-                          if (context.mounted) {
-                            context.loaderOverlay.hide();
-                          }
-                          if (order.address != null && order.address?.radius != 0) {
-                            double distance = await calculateDistance(
-                              mylat!,
-                              mylng!,
-                              order.address!.latitude!,
-                              order.address!.longitude!,
+                          if (!_user.isLoggedIn) {
+                            toast.warn('您尚未登入');
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => const AuthenticationScreen(),
+                              ),
                             );
-                            double remainingDis = double.parse((distance - 0.8).toStringAsFixed(3));
-                            if (distance > 0.08) {
-                              if (context.mounted) {
-                                showDistanceLimitationDialog(
-                                  context: context,
-                                  remainingDis: remainingDis,
-                                );
-                              }
-                            } else {
-                              await Order.applyDeal(id: order.id).then((value) {
-                                Navigator.of(context).pushAndRemoveUntil(
-                                  MaterialPageRoute(
-                                    builder: (context) => DealAppLayout(index: 0),
-                                  ),
-                                  (route) => false,
-                                );
-                              });
-                            }
-                          } else {
-                            await Order.applyDeal(id: order.id).then((value) {
-                              Navigator.of(context).pushAndRemoveUntil(
-                                MaterialPageRoute(
-                                  builder: (context) => DealAppLayout(index: 0),
-                                ),
-                                (route) => false,
-                              );
-                            });
+                            return;
                           }
+                          applyConfirmationDialog(
+                            context: context,
+                            order: order,
+                          );
                         }
                   : null,
-              btnDescription: isUserTwiceInCancel ? '*您已經取消申請過兩次 / 您或出Deal者曾經取消合作過該Deal' : null,
+              btnDescription: cancelledDeal ? '*您已經取消申請過兩次 / 您或發Deal者曾經取消合作過該Deal' : null,
             ),
           ),
         );

@@ -6,14 +6,15 @@ import '../../../enums/payment_method.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../styles/color.dart';
+import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
-import 'accepted_deal_screen.dart';
-import 'created_deal_screen.dart';
+import 'do_deal_records_screen.dart';
 import 'partner_details_screen.dart';
+import 'post_deal_records_screen.dart';
 
 class ReplyScreen extends StatefulWidget {
   final Order order;
@@ -38,7 +39,6 @@ class ReplyScreen extends StatefulWidget {
 
 class _ReplyScreenState extends State<ReplyScreen> {
   final TextEditingController _controller = TextEditingController();
-  bool _textException = false;
   bool agree = true;
   int? paymentId;
   String? paymentMethod;
@@ -72,7 +72,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
           onPressed: () {
             Navigator.of(context).pushReplacement(
               MaterialPageRoute(builder: (context) {
-                return widget.isOwner ? const CreatedDealScreen(tabindex: 4) : const AcceptedDealScreen(tabindex: 4);
+                return widget.isOwner
+                    ? const PostDealRecordsScreen(tabIndex: 4)
+                    : const DoDealRecordsScreen(tabindex: 4);
               }),
             );
           },
@@ -184,7 +186,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                     ),
                                   ),
                                   Text(
-                                    '提出取消: ${widget.isOwner ? '做者' : '出者'}',
+                                    '提出取消: ${widget.isOwner ? '做者' : '發者'}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -357,7 +359,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 ? Row(
                                     children: [
                                       Text(
-                                        '提出 (${widget.isOwner ? '做者' : '出者'}): ',
+                                        '提出 (${widget.isOwner ? '做者' : '發者'}): ',
                                         style: const TextStyle(
                                           color: AppColor.primary,
                                           fontSize: 14,
@@ -515,70 +517,30 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             const SizedBox(
                               height: 10,
                             ),
-                            Stack(
-                              children: [
-                                Container(
-                                  width: MediaQuery.of(context).size.width,
-                                  padding: EdgeInsets.only(
-                                    bottom: _textException ? 25 : 10,
-                                  ),
-
-                                  /// Custom validator for removing the message's default leading padding
-                                  /// See: https://stackoverflow.com/questions/71654017/flutter-is-it-possible-to-change-textformfield-errortext-padding
-                                  child: TextFormField(
-                                    autovalidateMode: AutovalidateMode.always,
-                                    validator: (value) {
-                                      _textException = false;
-                                      if (value!.length > 800) {
-                                        _textException = true;
-                                      }
-                                      return null;
-                                    },
-                                    textCapitalization: TextCapitalization.sentences,
-                                    controller: _controller,
-                                    maxLines: 5,
-                                    minLines: 5,
-                                    keyboardType: TextInputType.multiline,
-                                    decoration: InputDecoration(
-                                      contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 12,
-                                      ),
-                                      hintText: '詳細回應...',
-                                      hintStyle: TextStyle(
-                                        color: AppColor.paragraph.withOpacity(0.9),
-                                        fontSize: 14,
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderSide: BorderSide(
-                                          color: _textException ? const Color.fromARGB(255, 212, 58, 47) : Colors.grey,
-                                        ),
-                                      ),
-                                      focusedBorder: OutlineInputBorder(
-                                        borderSide: BorderSide(
-                                          width: 1.8,
-                                          color:
-                                              _textException ? const Color.fromARGB(255, 212, 58, 47) : AppColor.theme,
-                                        ),
-                                      ),
-                                    ),
-                                    style: const TextStyle(fontSize: 16),
-                                  ),
+                            TextFormField(
+                              maxLength: 800,
+                              controller: _controller,
+                              onChanged: (_) => setState(() {
+                                // to update the counterText
+                              }),
+                              maxLines: 5,
+                              keyboardType: TextInputType.multiline,
+                              decoration: OlDealInputDecoration(
+                                counterText: '${_controller.text.length} / 800',
+                                contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 10.0,
+                                  horizontal: 10.0,
                                 ),
-                                _textException
-                                    ? const Positioned(
-                                        bottom: 0,
-                                        child: Text(
-                                          '説明不可多於800個字元',
-                                          style: TextStyle(
-                                            color: Color.fromARGB(255, 201, 55, 44),
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      )
-                                    : Container()
-                              ],
+                                hintText: '詳細回應...',
+                                hintStyle: const TextStyle(
+                                  fontSize: 15,
+                                ),
+                              ),
+                              style: const TextStyle(
+                                fontSize: 15,
+                              ),
+                              minLines: 5,
+                              validator: (String? value) => null,
                             ),
                           ],
                         ),
@@ -597,9 +559,6 @@ class _ReplyScreenState extends State<ReplyScreen> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                       onPressed: () async {
                         setState(() {});
-                        if (_textException) {
-                          return;
-                        }
                         context.loaderOverlay.show();
                         if (widget.cancelledOrder != null) {
                           await Order.replyToCancelled(
@@ -611,8 +570,8 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             Navigator.of(context).pushReplacement(
                               MaterialPageRoute(
                                 builder: (context) => widget.isOwner
-                                    ? const CreatedDealScreen(tabindex: 4)
-                                    : const AcceptedDealScreen(tabindex: 4),
+                                    ? const PostDealRecordsScreen(tabIndex: 4)
+                                    : const DoDealRecordsScreen(tabindex: 4),
                               ),
                             );
                           });
@@ -626,8 +585,8 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             Navigator.of(context).pushReplacement(
                               MaterialPageRoute(
                                 builder: (context) => widget.isOwner
-                                    ? const CreatedDealScreen(tabindex: 4)
-                                    : const AcceptedDealScreen(tabindex: 4),
+                                    ? const PostDealRecordsScreen(tabIndex: 4)
+                                    : const DoDealRecordsScreen(tabindex: 4),
                               ),
                             );
                           });

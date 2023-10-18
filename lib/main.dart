@@ -13,6 +13,7 @@ import 'config/definition.dart';
 import 'config/routes.dart';
 import 'l10n/l10n.dart';
 import 'models/user.dart';
+import 'services/api.dart';
 import 'services/local_storage.dart';
 import 'styles/color.dart';
 import 'styles/scroll_behavior.dart';
@@ -28,8 +29,7 @@ Future<void> main() async {
   await dotenv.load(fileName: '.env');
 
   _getIt.registerSingleton<Logger>(Logger(
-    printer:
-        PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
+    printer: PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
   ));
   _getIt.registerSingleton<Logger>(
     Logger(printer: PrettyPrinter(methodCount: 0, errorMethodCount: 0)),
@@ -72,10 +72,9 @@ class _DealAppState extends State<DealApp> {
       netutils.isOnline().then((isOnline) {
         if (!isOnline) toast.alert('未連接網路', length: Toast.LENGTH_LONG);
       });
-      if (_getIt.get<User>().isLoggedIn) {
-        await _getIt.get<User>().fetchUserData();
-      }
       GetTimeAgo.setDefaultLocale('zh_tr');
+      AppLocalization.supportedCountries = await AppLocalization.getSupportedCountries();
+      await User.initialize();
 
       FlutterNativeSplash.remove();
     });

@@ -27,15 +27,15 @@ import 'waiting_deal_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
-class AcceptedDealScreen extends StatefulWidget {
+class DoDealRecordsScreen extends StatefulWidget {
   final int tabindex;
-  const AcceptedDealScreen({super.key, required this.tabindex});
+  const DoDealRecordsScreen({super.key, required this.tabindex});
 
   @override
-  State<AcceptedDealScreen> createState() => _AcceptedDealScreenState();
+  State<DoDealRecordsScreen> createState() => _DoDealRecordsScreenState();
 }
 
-class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTickerProviderStateMixin {
+class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTickerProviderStateMixin {
   late final TabController _tabController = TabController(
     length: 5,
     vsync: this,
@@ -50,15 +50,15 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
   };
 
   final Map<OrderStatus, bool> _hasMore = Map.fromEntries(
-    OrderStatus.acceptStatuses.map((status) => MapEntry(status, true)),
+    OrderStatus.doStatuses.map((status) => MapEntry(status, true)),
   );
 
   final Map<OrderStatus, int> _page = Map.fromEntries(
-    OrderStatus.acceptStatuses.map((status) => MapEntry(status, 1)),
+    OrderStatus.doStatuses.map((status) => MapEntry(status, 1)),
   );
 
   OrderStatus _getStatusFromIndex(int index) {
-    return OrderStatus.acceptStatuses[index.clamp(0, OrderStatus.acceptStatuses.length - 1)];
+    return OrderStatus.doStatuses[index.clamp(0, OrderStatus.doStatuses.length - 1)];
   }
 
   bool _isLoading = true; // Init & refresh loading
@@ -77,6 +77,7 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
     _isFetching = true;
 
     PaginatedData<List<Order>>? record = await User.fetchUserAcceptDealHistory(
+      userId: user.id!,
       acceptStatus: status,
       page: _page[status]!,
     );
@@ -158,7 +159,7 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
     for (var controller in _scrollController) {
       // Controller for fetching on scroll
       controller.addListener(() async {
-        if (controller.position.maxScrollExtent == controller.offset) {
+        if (controller.position.extentAfter < 300) {
           await _fetchHistory(currentPageStatus);
         }
       });
@@ -219,8 +220,8 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                 color: Colors.grey.shade100,
                 child: TabBar(
                   controller: _tabController,
-                  isScrollable: true,
                   indicatorColor: AppColor.secondary,
+                  tabAlignment: TabAlignment.fill,
                   onTap: (value) {
                     setState(() {
                       _currentPage = value;
@@ -438,9 +439,9 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                     } else {
                                       return _hasMore[OrderStatus.doerApplying] == true
                                           ? const Padding(
-                                              padding: EdgeInsets.all(8.0),
+                                              padding: EdgeInsets.all(10.0),
                                               child: Center(
-                                                child: CircularProgressIndicator(),
+                                                child: CircularProgressIndicator.adaptive(),
                                               ),
                                             )
                                           : Container();
@@ -505,9 +506,9 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                     } else {
                                       return _hasMore[OrderStatus.doerProcessing] == true
                                           ? const Padding(
-                                              padding: EdgeInsets.all(8.0),
+                                              padding: EdgeInsets.all(10.0),
                                               child: Center(
-                                                child: CircularProgressIndicator(),
+                                                child: CircularProgressIndicator.adaptive(),
                                               ),
                                             )
                                           : Container();
@@ -573,9 +574,9 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                     } else {
                                       return _hasMore[OrderStatus.doerPaying] == true
                                           ? const Padding(
-                                              padding: EdgeInsets.all(8.0),
+                                              padding: EdgeInsets.all(10.0),
                                               child: Center(
-                                                child: CircularProgressIndicator(),
+                                                child: CircularProgressIndicator.adaptive(),
                                               ),
                                             )
                                           : Container();
@@ -639,9 +640,9 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                     } else {
                                       return _hasMore[OrderStatus.doerRating] == true
                                           ? const Padding(
-                                              padding: EdgeInsets.all(8.0),
+                                              padding: EdgeInsets.all(10.0),
                                               child: Center(
-                                                child: CircularProgressIndicator(),
+                                                child: CircularProgressIndicator.adaptive(),
                                               ),
                                             )
                                           : Container();
@@ -719,9 +720,9 @@ class _AcceptedDealScreenState extends State<AcceptedDealScreen> with SingleTick
                                     } else {
                                       return _hasMore[OrderStatus.doerReplying] == true
                                           ? const Padding(
-                                              padding: EdgeInsets.all(8.0),
+                                              padding: EdgeInsets.all(10.0),
                                               child: Center(
-                                                child: CircularProgressIndicator(),
+                                                child: CircularProgressIndicator.adaptive(),
                                               ),
                                             )
                                           : Container();

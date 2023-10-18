@@ -57,7 +57,7 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
                     },
                     child: Container(
                       alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(horizontal: 18.0),
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
                       child: Text(
                         e.name.get(SupportedLocale.zhHk),
                       ),
@@ -120,16 +120,17 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              height: widget.boxHeight,
-              child: ListView(
-                shrinkWrap: true,
-                scrollDirection: Axis.horizontal,
+              width: MediaQuery.of(context).size.width,
+              child: Wrap(
+                runSpacing: 5,
+                spacing: 5,
                 children: [
-                  for (var categoryBox in _categoryBoxes)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2.0),
-                      child: categoryBox,
-                    ),
+                  ..._categoryBoxes.map((categoryBox) {
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [categoryBox],
+                    );
+                  }).toList(),
                   if (_categoryBoxes.length < widget.capacity)
                     Container(
                       width: widget.boxWidth,

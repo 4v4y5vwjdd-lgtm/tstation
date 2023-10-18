@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -14,6 +13,7 @@ import '../../../l10n/l10n.dart';
 import '../../../models/user.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
+import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart' as toast;
@@ -49,8 +49,8 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
   String? _imageUpload;
   bool _newAvatar = false;
   late bool _isMale;
-  bool _desExeption = false;
   final _picker = HLImagePicker();
+  Map<String, dynamic>? errorMsg;
 
   void _openPicker(FormFieldState<File> state) async {
     final images = await _picker.openPicker(
@@ -72,6 +72,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
 
     setState(() {
       _image = File(images[0].path);
+      errorMsg?['photo'] = null;
       _newAvatar = true;
       state.didChange(_image);
     });
@@ -163,9 +164,18 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                               padding: const EdgeInsets.fromLTRB(22, 15, 0, 0),
                               child: Row(
                                 children: [
-                                  CircleAvatar(
-                                    radius: MediaQuery.of(context).size.width * 0.15,
-                                    backgroundImage: FileImage(_image!),
+                                  Container(
+                                    decoration: errorMsg?['photo'] != null
+                                        ? BoxDecoration(
+                                            border: Border.all(
+                                              color: AppColor.error,
+                                            ),
+                                          )
+                                        : null,
+                                    child: CircleAvatar(
+                                      radius: MediaQuery.of(context).size.width * 0.15,
+                                      backgroundImage: FileImage(_image!),
+                                    ),
                                   ),
                                   Padding(
                                     padding: const EdgeInsets.fromLTRB(0, 95, 0, 0),
@@ -204,9 +214,16 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                 }
                                 return null;
                               },
+                              onChanged: (value) {
+                                setState(() {
+                                  errorMsg?['username'] = null;
+                                });
+                              },
                               controller: _usernameController,
                               autovalidateMode: AutovalidateMode.onUserInteraction,
                               decoration: InputDecoration(
+                                errorText: errorMsg?['username'],
+                                errorMaxLines: 2,
                                 contentPadding: EdgeInsets.zero,
                                 floatingLabelBehavior: FloatingLabelBehavior.always,
                                 labelText: word.username,
@@ -222,6 +239,22 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                       )
                     ],
                   ),
+                  errorMsg?['photo'] != null
+                      ? Row(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8.0),
+                              child: Text(
+                                errorMsg?['photo'],
+                                style: const TextStyle(
+                                  color: AppColor.error,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      : Container(),
                   const SizedBox(
                     height: 12,
                   ),
@@ -381,10 +414,16 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         }
                         return null;
                       },
+                      onChanged: (value) {
+                        setState(() {
+                          errorMsg?['email'] = null;
+                        });
+                      },
                       autovalidateMode: AutovalidateMode.onUserInteraction,
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
+                        errorText: errorMsg?['email'],
                         contentPadding: EdgeInsets.zero,
                         floatingLabelBehavior: FloatingLabelBehavior.always,
                         labelText: word.email,
@@ -417,68 +456,26 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           ),
                         ],
                       ),
-                      Stack(
-                        children: [
-                          Container(
-                            width: MediaQuery.of(context).size.width,
-                            padding: EdgeInsets.only(
-                              bottom: _desExeption ? 25 : 10,
-                            ),
-
-                            /// Custom validator for removing the message's default leading padding
-                            /// See: https://stackoverflow.com/questions/71654017/flutter-is-it-possible-to-change-textformfield-errortext-padding
-                            child: TextFormField(
-                              validator: (value) {
-                                setState(() {
-                                  _desExeption = false;
-                                });
-                                if (value!.length > 800) {
-                                  setState(() {
-                                    _desExeption = true;
-                                  });
-                                  return null;
-                                }
-                                return null;
-                              },
-                              textCapitalization: TextCapitalization.sentences,
-                              controller: _descriptionController,
-                              maxLines: 5,
-                              minLines: 5,
-                              keyboardType: TextInputType.multiline,
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 12,
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: _desExeption ? const Color.fromARGB(255, 212, 58, 47) : Colors.grey,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    width: 1.8,
-                                    color: _desExeption ? const Color.fromARGB(255, 212, 58, 47) : AppColor.theme,
-                                  ),
-                                ),
-                              ),
-                              style: const TextStyle(fontSize: 16),
-                            ),
+                      TextFormField(
+                        maxLength: 800,
+                        controller: _descriptionController,
+                        onChanged: (_) => setState(() {
+                          // to update the counterText
+                        }),
+                        maxLines: 5,
+                        keyboardType: TextInputType.multiline,
+                        decoration: OlDealInputDecoration(
+                          counterText: '${_descriptionController.text.length} / 800',
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 10.0,
+                            horizontal: 10.0,
                           ),
-                          _desExeption
-                              ? Positioned(
-                                  bottom: 0,
-                                  child: Text(
-                                    word.des800Char,
-                                    style: const TextStyle(
-                                      color: Color.fromARGB(255, 201, 55, 44),
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                )
-                              : Container()
-                        ],
+                        ),
+                        style: const TextStyle(
+                          fontSize: 16,
+                        ),
+                        minLines: 5,
+                        validator: (String? value) => null,
                       ),
                     ],
                   ),
@@ -495,7 +492,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                       onPressed: () async {
                         closeKeyboard();
-                        if (!(_formKey.currentState as FormState).validate() || _desExeption) {
+                        if (!(_formKey.currentState as FormState).validate()) {
                           return;
                         }
                         _imageUpload = _newAvatar ? base64Encode(_image!.readAsBytesSync()) : null;
@@ -524,7 +521,9 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         }
 
                         if (!res.success) {
-                          toast.alert(res.message);
+                          setState(() {
+                            errorMsg = formatErrorMap(res.validationErrors());
+                          });
                         } else {
                           toast.success(word.userProfUpdated);
                           await user.fetchUserData();

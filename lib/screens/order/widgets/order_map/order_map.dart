@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
 import '../../../../models/address.dart';
@@ -38,11 +39,16 @@ class OrderMapState extends State<OrderMap> {
   bool _ignoreCameraMove = false;
   LatLng _cameraLatLnt = const LatLng(22.3027, 114.1772);
 
-  Future<void> moveCurrentPosition({required bool updateLocation}) async {
+  Future<void> moveCurrentPosition({
+    required bool updateLocation,
+    required BuildContext context,
+  }) async {
     await getCurrentPosition().then((position) {
       if (position == null) return;
       moveCamera(updateLocation, position.latitude, position.longitude, 16.0);
+      context.loaderOverlay.hide();
     }).onError((error, stackTrace) {
+      context.loaderOverlay.hide();
       toast.info(error.toString());
       if (kDebugMode) {
         // fake position for debuging
@@ -64,12 +70,10 @@ class OrderMapState extends State<OrderMap> {
   /// As place search will trigger camera movement which then trigger the
   /// invocation of `onAddressChanged`, this function will update the state's internal varible(s)
   /// to prevent incorrect address updates.
-  Future<void> moveCamera(
-      bool updateLocation, double lat, double long, double zoom) async {
+  Future<void> moveCamera(bool updateLocation, double lat, double long, double zoom) async {
     _ignoreCameraMove = !updateLocation;
 
-    await _mapController
-        .moveCamera(CameraUpdate.newLatLngZoom(LatLng(lat, long), zoom));
+    await _mapController.moveCamera(CameraUpdate.newLatLngZoom(LatLng(lat, long), zoom));
 
     // NOTE: Awaiting `moveCamera()` DOES NOT guarantee `_onCameraIdle` is invoked.
     // NOTE: I.e. `_onCameraIdle()` could be invoked after this function call.
@@ -92,14 +96,13 @@ class OrderMapState extends State<OrderMap> {
 
   @override
   void initState() {
-    _ignoreCameraMove =
-        true; // ignore the GoogleMap.initialCameraPosition movement
-
+    _ignoreCameraMove = true; // ignore the GoogleMap.initialCameraPosition movement
+    context.loaderOverlay.show();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Although the state and the widget is already built, but _mapController may not been returned from GoogleMap widget.
       // Need to add delays to wait for the initialization.
       Timer(const Duration(milliseconds: 1000), () {
-        moveCurrentPosition(updateLocation: false);
+        moveCurrentPosition(updateLocation: false, context: context);
       });
     });
 
@@ -163,7 +166,7 @@ class OrderMapState extends State<OrderMap> {
               child: IconButton(
                   icon: const Icon(Icons.location_on),
                   onPressed: () async {
-                    await moveCurrentPosition(updateLocation: true);
+                    await moveCurrentPosition(updateLocation: true, context: context);
                   }),
             ),
           ),

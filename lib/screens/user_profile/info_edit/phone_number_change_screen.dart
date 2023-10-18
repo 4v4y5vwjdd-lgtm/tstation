@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
 import 'package:intl_phone_field/intl_phone_field.dart';
-
-import '../../../styles/color.dart';
-import '../../../utils/misc.dart';
-import '../../authentication/widgets/otp_text_form_field.dart';
-import '../../../services/api.dart';
-import '../../../utils/toast.dart' as toast;
+import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../config/definition.dart';
+import '../../../services/api.dart';
+import '../../../styles/color.dart';
+import '../../../utils/misc.dart';
+import '../../../utils/toast.dart' as toast;
+import '../../authentication/widgets/otp_text_form_field.dart';
 
 class PhoneNumberChangeScreen extends StatefulWidget {
   const PhoneNumberChangeScreen({super.key});
@@ -22,6 +22,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
   final TextEditingController _phoneNumberController = TextEditingController();
   final TextEditingController _otpController = TextEditingController();
   String countryCode = '';
+  Map<String, dynamic>? errorMsg;
 
   @override
   Widget build(BuildContext context) {
@@ -57,14 +58,19 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                 SizedBox(
                   width: MediaQuery.of(context).size.width,
                   child: IntlPhoneField(
-                    invalidNumberMessage: '電話號碼錯誤',
                     initialCountryCode: 'HK',
                     controller: _phoneNumberController,
-                    onChanged: (phone) {
+                    invalidNumberMessage: '電話號碼錯誤',
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                    onChanged: (phone) async {
                       setState(() {
                         countryCode = phone.countryCode.substring(1);
+                        errorMsg?['phone_'] = null;
                       });
                     },
+                    decoration: InputDecoration(
+                      errorText: errorMsg?['phone_'],
+                    ),
                     countries: AppLocalization.supportedCountries,
                   ),
                 ),
@@ -75,7 +81,14 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                   width: MediaQuery.of(context).size.width,
                   child: OtpTextInputField(
                     controller: _otpController,
+                    errorMsg: errorMsg?['otp'],
+                    onChange: () {
+                      setState(() {
+                        errorMsg?['otp'] = null;
+                      });
+                    },
                     onRequestOtp: (startTimerCb) async {
+                      closeKeyboard();
                       var res = await Api().post(
                         path: '/api/auth/otp',
                         payload: {
@@ -87,7 +100,9 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                       );
 
                       if (!res.success) {
-                        toast.alert('請檢查電話是否已輸入正確');
+                        setState(() {
+                          errorMsg?['otp'] = res.message;
+                        });
                       } else {
                         startTimerCb();
                       }
@@ -110,6 +125,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                         toast.warn('請輸入資料');
                         return;
                       }
+                      context.loaderOverlay.show();
                       var res = await Api().put(
                         path: '/api/user',
                         payload: {
@@ -121,8 +137,11 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                         },
                         headers: Api().defaultHeaders,
                       );
+                      if (context.mounted) context.loaderOverlay.hide();
                       if (!res.success) {
-                        toast.alert(res.message);
+                        setState(() {
+                          errorMsg = formatErrorMap(res.validationErrors());
+                        });
                       } else {
                         toast.success('已更新電話號碼');
                         if (context.mounted) {

@@ -33,7 +33,6 @@ enum _LoginMode {
 
 class LoginScreen extends StatefulWidget {
   final PhoneNumber phoneNumber;
-
   const LoginScreen({super.key, required this.phoneNumber});
 
   @override
@@ -110,7 +109,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             contentPadding: EdgeInsets.only(bottom: 16.0),
                           ),
                           onChanged: (phone) => _phoneNumber = phone,
-                          countries: AppLocalization.supportedCountries,
+                          // countries: AppLocalization.supportedCountries,
                         ),
                       ),
                       // Password / OTP
