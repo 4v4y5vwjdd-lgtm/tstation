@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 
+import '../config/definition.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/user.dart';
@@ -74,8 +75,10 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
                                 child: Text(word.en),
                                 onPressed: () {
                                   DealApp.setLocale(context, const Locale('en'));
+                                  AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
                                   Navigator.of(context).pop();
                                   Navigator.of(context).pop();
+                                  print(AppLocalization.currentLocale?.locale.toString());
                                   setState(() {});
                                 },
                               ),
@@ -83,6 +86,7 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
                                 child: Text(word.zhCH),
                                 onPressed: () {
                                   DealApp.setLocale(context, const Locale('zh'));
+                                  AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
                                   Navigator.of(context).pop();
                                   Navigator.of(context).pop();
                                   setState(() {});
@@ -92,6 +96,7 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
                                 child: Text(word.zhHk),
                                 onPressed: () {
                                   DealApp.setLocale(context, const Locale('zh', 'HK'));
+                                  AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
                                   Navigator.of(context).pop();
                                   Navigator.of(context).pop();
                                   setState(() {});
