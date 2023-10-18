@@ -5,6 +5,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:ribbon_widget/ribbon_widget.dart';
 
 import '../../../utils/toast.dart' as toast;
+import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
 import '../../models/order.dart';
 import '../../models/paginated_data.dart';
@@ -101,6 +102,8 @@ class _HomeScreenState extends State<HomeScreen> {
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
+      AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
+      print(Api().defaultHeaders);
     });
 
     // Controller for fetching on scroll

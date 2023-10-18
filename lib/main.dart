@@ -13,6 +13,7 @@ import 'config/definition.dart';
 import 'config/routes.dart';
 import 'l10n/l10n.dart';
 import 'models/user.dart';
+import 'services/api.dart';
 import 'services/local_storage.dart';
 import 'styles/color.dart';
 import 'styles/scroll_behavior.dart';

@@ -9,6 +9,7 @@ import '../services/api.dart';
 
 class AppLocalization {
   static const SupportedLocale defaultLocale = SupportedLocale.zhHk;
+  static SupportedLocale? currentLocale;
 
   static final intl_phone.Country defaultCountry = intl_phone.countries.where((e) => e.dialCode == '852').first;
 
@@ -20,7 +21,7 @@ class AppLocalization {
 
   static List<Country>? supportedCountries;
 
-  static SupportedLocale currentLocale(BuildContext context) {
+  static SupportedLocale getCurrentLocale(BuildContext context) {
     switch (Localizations.localeOf(context).toString()) {
       case 'en':
         return SupportedLocale.en;
