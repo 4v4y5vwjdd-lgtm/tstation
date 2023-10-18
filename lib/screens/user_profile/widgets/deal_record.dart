@@ -47,9 +47,6 @@ class _DealRecordState extends State<DealRecord> {
           presetAddress = (await widget.order.address!.getApproximateAddress()).name.get(
                 context.mounted ? AppLocalization.currentLocale! : SupportedLocale.en,
               );
-          presetAddress = (await widget.order.address!.getApproximateAddress()).name.get(
-                context.mounted ? AppLocalization.currentLocale(context) : SupportedLocale.en,
-              );
         } catch (e) {
           presetAddress = '未能顯示';
         }

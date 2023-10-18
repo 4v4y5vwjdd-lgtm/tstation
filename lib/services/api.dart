@@ -1,15 +1,11 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
-
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 import 'package:requests/requests.dart';
 
 import '../../config/definition.dart';
-import '../l10n/l10n.dart';
 import '../models/user.dart';
 
 class Api {
@@ -26,7 +22,7 @@ class Api {
         'Access-Control-Allow-Origin': '*',
         'Authorization': 'Bearer ${user.token}',
         'Content-type': 'application/json',
-        'Accept-Language': AppLocalization.currentLocale!.locale.toString(),
+        'Accept-Language': (AppLocalization.currentLocale?.locale).toString(),
       };
 
   final String pathPrefix;
