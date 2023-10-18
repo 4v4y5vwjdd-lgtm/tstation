@@ -97,13 +97,13 @@ class OrderAddress extends Address {
       id: id ?? this.id,
       placeId: placeId ?? this.placeId,
       fullAddress: fullAddress ?? this.fullAddress,
-      latitude: latitude ?? this.latitude,
-      longitude: longitude ?? this.longitude,
-      countryId: countryId ?? this.countryId,
-      provinceId: provinceId ?? this.provinceId,
-      regionId: regionId ?? this.regionId,
-      cityId: cityId ?? this.cityId,
-      radius: radius ?? this.radius,
+      latitude: latitude,
+      longitude: longitude,
+      countryId: countryId,
+      provinceId: provinceId,
+      regionId: regionId,
+      cityId: cityId,
+      radius: radius,
     );
   }
 

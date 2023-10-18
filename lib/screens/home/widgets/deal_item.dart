@@ -36,7 +36,9 @@ class _DealItemState extends State<DealItem> {
           presetAddress = (await widget.order.address!.getApproximateAddress()).name.zhHk!;
         }
       } catch (e) {
-        presetAddress = L10n.of(context)!.failDisplay;
+        if (context.mounted) {
+          presetAddress = L10n.of(context)!.failDisplay;
+        }
       }
 
       setState(() {});
@@ -59,14 +61,14 @@ class _DealItemState extends State<DealItem> {
                 Column(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
                       child: SizedBox(
                         child: Row(
                           children: [
                             Text(
                               GetTimeAgo.parse(widget.order.createTime, pattern: 'yyyy-MM-dd'),
                               style: const TextStyle(
-                                fontSize: 15,
+                                fontSize: 10,
                               ),
                               textAlign: TextAlign.end,
                             ),
@@ -181,115 +183,96 @@ class _DealItemState extends State<DealItem> {
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-                  child: IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(
-                          width: 110,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.center,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.28,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const SizedBox(
-                                height: 5,
+                              Icon(
+                                Icons.person_sharp,
+                                color: AppColor.paragraph,
+                                size: 20,
                               ),
-                              //username
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.person_sharp,
-                                    color: AppColor.paragraph,
-                                    size: 20,
-                                  ),
-                                  Text(
-                                    widget.order.ownerUsername,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: AppColor.paragraph,
-                                    ),
-                                  ),
-                                ],
+                              Text(
+                                widget.order.ownerUsername,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColor.paragraph,
+                                ),
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(
-                          width: 8,
-                        ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      ),
+                      const SizedBox(
+                        width: 8,
+                      ),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.63,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            // Hashtags
-                            SizedBox(
-                              width: MediaQuery.of(context).size.width * 0.6,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  // Location
-                                  Column(
-                                    children: [
-                                      Row(
-                                        children: [
-                                          // No circle dot icon in flutter default library
-                                          if (widget.order.address?.radius != 0 && widget.order.address != null) ...[
-                                            ColorFiltered(
-                                              colorFilter: const ColorFilter.mode(
-                                                AppColor.secondary,
-                                                BlendMode.srcIn,
-                                              ),
-                                              child: Image.asset(
-                                                'assets/images/circle-dot.png',
-                                                height: 12,
-                                              ),
-                                            ),
-                                          ] else ...[
-                                            const Icon(
-                                              Icons.location_pin,
-                                              color: AppColor.secondary,
-                                              size: 14,
-                                            ),
-                                          ],
-
-                                          const SizedBox(
-                                            width: 2,
-                                          ),
-                                          Padding(
-                                            padding: const EdgeInsets.only(bottom: 2),
-                                            child: SizedBox(
-                                              width: MediaQuery.of(context).size.width * 0.25,
-                                              child: Text(
-                                                presetAddress,
-                                                style: const TextStyle(
-                                                  fontSize: 14,
-                                                  color: AppColor.primary,
-                                                ),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                softWrap: false,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                  // Price
-                                  UnderlineText(
-                                    text: priceEstimate(widget.order.price, context),
-                                    style: const TextStyle(
-                                      fontSize: 20,
-                                      color: AppColor.primary,
+                            // Location
+                            Row(
+                              children: [
+                                // No circle dot icon in flutter default library
+                                if (widget.order.address?.radius != 0 && widget.order.address != null) ...[
+                                  ColorFiltered(
+                                    colorFilter: const ColorFilter.mode(
+                                      AppColor.secondary,
+                                      BlendMode.srcIn,
                                     ),
+                                    child: Image.asset(
+                                      'assets/images/circle-dot.png',
+                                      height: 12,
+                                    ),
+                                  ),
+                                ] else ...[
+                                  const Icon(
+                                    Icons.location_pin,
                                     color: AppColor.secondary,
-                                  )
+                                    size: 14,
+                                  ),
                                 ],
+                                const SizedBox(
+                                  width: 2,
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 2),
+                                  child: SizedBox(
+                                    width: MediaQuery.of(context).size.width * 0.25,
+                                    child: Text(
+                                      presetAddress,
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        color: AppColor.primary,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      softWrap: false,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            // Price
+                            UnderlineText(
+                              text: priceEstimate(widget.order.price, context),
+                              style: const TextStyle(
+                                fontSize: 20,
+                                color: AppColor.primary,
                               ),
+                              color: AppColor.secondary,
                             )
                           ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ],

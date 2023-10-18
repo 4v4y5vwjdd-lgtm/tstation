@@ -10,19 +10,22 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../../models/address.dart';
 import '../../../../models/order.dart';
 import '../../../../services/google_map_api.dart';
-import '../../../../utils/location.dart';
 import '../../../../styles/color.dart';
+import '../../../../utils/location.dart';
 import '../../../../utils/toast.dart' as toast;
 import '../../../../widgets/place_search_box.dart';
 import '../../fullmap_screen.dart';
 
 class ViewOrderMap extends StatefulWidget {
-  const ViewOrderMap(
-      {super.key, this.onAddressChanged, this.searchBox, required this.order});
+  const ViewOrderMap({
+    super.key,
+    this.onAddressChanged,
+    this.searchBox,
+    required this.order,
+  });
   final Order order;
 
   final void Function(Address address)? onAddressChanged;
-
   final PlaceSearchBox? searchBox;
 
   @override
@@ -63,12 +66,10 @@ class OrderMapState extends State<ViewOrderMap> {
   /// As place search will trigger camera movement which then trigger the
   /// invocation of `onAddressChanged`, this function will update the state's internal varible(s)
   /// to prevent incorrect address updates.
-  Future<void> moveCamera(
-      bool updateLocation, double lat, double long, double zoom) async {
+  Future<void> moveCamera(bool updateLocation, double lat, double long, double zoom) async {
     _ignoreCameraMove = !updateLocation;
 
-    await _mapController
-        .moveCamera(CameraUpdate.newLatLngZoom(LatLng(lat, long), zoom));
+    await _mapController.moveCamera(CameraUpdate.newLatLngZoom(LatLng(lat, long), zoom));
 
     // NOTE: Awaiting `moveCamera()` DOES NOT guarantee `_onCameraIdle` is invoked.
     // NOTE: I.e. `_onCameraIdle()` could be invoked after this function call.
@@ -91,15 +92,13 @@ class OrderMapState extends State<ViewOrderMap> {
 
   @override
   void initState() {
-    _ignoreCameraMove =
-        false; // ignore the GoogleMap.initialCameraPosition movement
+    _ignoreCameraMove = false; // ignore the GoogleMap.initialCameraPosition movement
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Although the state and the widget is already built, but _mapController may not been returned from GoogleMap widget.
       // Need to add delays to wait for the initialization.
       Timer(const Duration(milliseconds: 500), () {
-        moveCamera(false, widget.order.address!.latitude!,
-            widget.order.address!.longitude!, 15.0);
+        moveCamera(false, widget.order.address!.latitude!, widget.order.address!.longitude!, 15.0);
       });
     });
 
@@ -119,9 +118,10 @@ class OrderMapState extends State<ViewOrderMap> {
         Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (context) => FullMapScreen(
-                    order: widget.order,
-                  )),
+            builder: (context) => FullMapScreen(
+              order: widget.order,
+            ),
+          ),
         );
       },
       child: Stack(
@@ -130,15 +130,16 @@ class OrderMapState extends State<ViewOrderMap> {
             onMapCreated: (GoogleMapController controller) {
               _mapController = controller;
               _generateMarkers().then((markers) {
-                setState(() {
-                  _markers = markers;
-                });
+                if (mounted) {
+                  setState(() {
+                    _markers = markers;
+                  });
+                }
               });
             },
             compassEnabled: true,
             initialCameraPosition: CameraPosition(
-              target: LatLng(widget.order.address!.latitude!,
-                  widget.order.address!.longitude!),
+              target: LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
               zoom: 15.0,
             ),
             myLocationEnabled: false,
@@ -149,8 +150,7 @@ class OrderMapState extends State<ViewOrderMap> {
             circles: {
               Circle(
                 circleId: const CircleId('1'),
-                center: LatLng(widget.order.address!.latitude!,
-                    widget.order.address!.longitude!),
+                center: LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
                 radius: widget.order.address!.radius!.toDouble(),
                 strokeWidth: 2,
                 strokeColor: AppColor.primary,
@@ -175,16 +175,18 @@ class OrderMapState extends State<ViewOrderMap> {
                   borderRadius: const BorderRadius.all(Radius.circular(8.0)),
                 ),
                 child: IconButton(
-                    icon: const Icon(Icons.zoom_out_map),
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => FullMapScreen(
-                                  order: widget.order,
-                                )),
-                      );
-                    }),
+                  icon: const Icon(Icons.zoom_out_map),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => FullMapScreen(
+                          order: widget.order,
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -199,15 +201,13 @@ class OrderMapState extends State<ViewOrderMap> {
     List<Map<String, dynamic>> data = [
       {
         'id': '1',
-        'position': LatLng(
-            widget.order.address!.latitude!, widget.order.address!.longitude!),
+        'position': LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
         'assetPath': 'assets/images/dealicon.png',
         'infoWindow': InfoWindow(title: '\$${widget.order.price.toString()}')
       },
       {
         'id': '2',
-        'position':
-            LatLng(currentposition!.latitude, currentposition.longitude),
+        'position': LatLng(currentposition!.latitude, currentposition.longitude),
         'assetPath': 'assets/images/myicon.png',
         'infoWindow': const InfoWindow(title: 'Your location')
       },
@@ -218,8 +218,7 @@ class OrderMapState extends State<ViewOrderMap> {
         markerId: MarkerId(i.toString()),
         position: data[i]['position'],
         infoWindow: data[i]['infoWindow'],
-        icon: BitmapDescriptor.fromBytes(
-            await getBytesFromAsset(data[i]['assetPath'], 80)),
+        icon: BitmapDescriptor.fromBytes(await getBytesFromAsset(data[i]['assetPath'], 80)),
       );
     }
     return markers;
@@ -227,11 +226,8 @@ class OrderMapState extends State<ViewOrderMap> {
 
   Future<Uint8List> getBytesFromAsset(String path, int width) async {
     ByteData data = await rootBundle.load(path);
-    ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List(),
-        targetWidth: width);
+    ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List(), targetWidth: width);
     ui.FrameInfo fi = await codec.getNextFrame();
-    return (await fi.image.toByteData(format: ui.ImageByteFormat.png))!
-        .buffer
-        .asUint8List();
+    return (await fi.image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
   }
 }

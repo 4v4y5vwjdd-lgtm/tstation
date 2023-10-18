@@ -36,8 +36,9 @@ class PhotoSelectionDisplay extends StatelessWidget {
             borderRadius: const BorderRadius.all(Radius.circular(8.0)),
           ),
           child: ClipRRect(
-              borderRadius: BorderRadius.circular(7),
-              child: Image.file(image, fit: BoxFit.cover)),
+            borderRadius: BorderRadius.circular(7),
+            child: Image.file(image, fit: BoxFit.cover),
+          ),
         ),
         if (deletable)
           Positioned(
@@ -51,9 +52,15 @@ class PhotoSelectionDisplay extends StatelessWidget {
                 shadowColor: Colors.transparent.withOpacity(0.1),
                 shape: const CircleBorder(),
               ),
-              child: const Icon(
-                Icons.cancel_outlined,
-                color: AppColor.secondary,
+              child: ColorFiltered(
+                colorFilter: const ColorFilter.mode(
+                  AppColor.primary,
+                  BlendMode.srcIn,
+                ),
+                child: Image.asset(
+                  'assets/images/btn/cancel-outlined-2.png',
+                  height: 20,
+                ),
               ),
             ),
           ),

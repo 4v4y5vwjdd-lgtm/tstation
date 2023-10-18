@@ -55,7 +55,7 @@ class IconTextButton extends StatelessWidget {
                     frameBuilder: null,
                     loadingBuilder: (context, child, loadingProgress) {
                       if (loadingProgress == null) return child;
-                      return const CircularProgressIndicator();
+                      return const CircularProgressIndicator.adaptive();
                     },
                     errorBuilder: (context, error, stackTrace) {
                       return Image.asset(

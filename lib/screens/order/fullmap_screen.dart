@@ -33,8 +33,9 @@ class FullMapScreen extends StatefulWidget {
 }
 
 class OrderFullMapState extends State<FullMapScreen> {
-  Map<String, Marker> _markers = {};
+  final Map<String, Marker> _markers = {};
   late GoogleMapController _mapController;
+  bool isVisible = true;
 
   /// Whether the camera movement should be ignore (i.e. don't invoke `rGeocoding`)
   bool _ignoreCameraMove = false;
@@ -113,119 +114,131 @@ class OrderFullMapState extends State<FullMapScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        children: [
-          GoogleMap(
-            onMapCreated: (GoogleMapController controller) {
-              _mapController = controller;
-              _generateMarkers().then((markers) {
-                setState(() {
-                  _markers = markers;
-                });
-              });
-            },
-            compassEnabled: true,
-            initialCameraPosition: CameraPosition(
-              target: LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
-              zoom: 15.0,
-            ),
-            myLocationEnabled: false,
-            myLocationButtonEnabled: false,
-            zoomControlsEnabled: true,
-            scrollGesturesEnabled: true,
-            markers: _markers.values.toSet(),
-            circles: {
-              Circle(
-                circleId: const CircleId('1'),
-                center: LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
-                radius: widget.order.address!.radius!.toDouble(),
-                strokeWidth: 2,
-                strokeColor: AppColor.primary,
-                fillColor: AppColor.primary.withOpacity(0.2),
-              )
-            },
-            gestureRecognizers: {
-              Factory<OneSequenceGestureRecognizer>(
-                () => EagerGestureRecognizer(),
-              ),
-            },
-            onCameraMove: (position) {
-              _cameraLatLnt = position.target;
-            },
-            onCameraIdle: _onCameraIdle,
-          ),
-          Positioned(
-            top: MediaQuery.of(context).size.height * 0.825,
-            right: 10.0,
-            child: Align(
-              alignment: Alignment.topRight,
-              child: Container(
-                height: 40.0,
-                width: 40.0,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.8),
-                  borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+    return WillPopScope(
+      onWillPop: () async {
+        setState(() {
+          isVisible = false;
+        });
+        Navigator.of(context).pop();
+        return true;
+      },
+      child: Visibility(
+        visible: isVisible,
+        child: Scaffold(
+          body: Stack(
+            children: [
+              GoogleMap(
+                onMapCreated: (GoogleMapController controller) async {
+                  _mapController = controller;
+                  await _generateMarkers();
+                },
+                compassEnabled: true,
+                initialCameraPosition: CameraPosition(
+                  target: LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
+                  zoom: 15.0,
                 ),
-                child: IconButton(
-                    icon: const Icon(Icons.person),
-                    onPressed: () async {
-                      await moveCurrentPosition(updateLocation: false);
-                    }),
+                myLocationEnabled: false,
+                myLocationButtonEnabled: false,
+                zoomControlsEnabled: true,
+                scrollGesturesEnabled: true,
+                markers: _markers.values.toSet(),
+                circles: {
+                  Circle(
+                    circleId: const CircleId('1'),
+                    center: LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
+                    radius: widget.order.address!.radius!.toDouble(),
+                    strokeWidth: 2,
+                    strokeColor: AppColor.primary,
+                    fillColor: AppColor.primary.withOpacity(0.2),
+                  )
+                },
+                gestureRecognizers: {
+                  Factory<OneSequenceGestureRecognizer>(
+                    () => EagerGestureRecognizer(),
+                  ),
+                },
+                onCameraMove: (position) {
+                  _cameraLatLnt = position.target;
+                },
+                onCameraIdle: _onCameraIdle,
               ),
-            ),
-          ),
-          Positioned(
-            top: MediaQuery.of(context).size.height * 0.77,
-            right: 10.0,
-            child: Align(
-              alignment: Alignment.topRight,
-              child: Container(
-                height: 40.0,
-                width: 40.0,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.8),
-                  borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-                ),
-                child: IconButton(
-                  icon: const Icon(Icons.location_on),
-                  onPressed: () {
-                    _mapController.animateCamera(
-                      CameraUpdate.newLatLng(
-                        LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
-                      ),
-                    );
-                  },
+              Positioned(
+                top: MediaQuery.of(context).size.height * 0.825,
+                right: 10.0,
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: Container(
+                    height: 40.0,
+                    width: 40.0,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.8),
+                      borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                    ),
+                    child: IconButton(
+                        icon: const Icon(Icons.person),
+                        onPressed: () async {
+                          await moveCurrentPosition(updateLocation: false);
+                        }),
+                  ),
                 ),
               ),
-            ),
-          ),
-          Positioned.fill(
-            top: 70.0,
-            right: 10.0,
-            child: Align(
-              alignment: Alignment.topRight,
-              child: Container(
-                height: 40.0,
-                width: 40.0,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.8),
-                  borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+              Positioned(
+                top: MediaQuery.of(context).size.height * 0.77,
+                right: 10.0,
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: Container(
+                    height: 40.0,
+                    width: 40.0,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.8),
+                      borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                    ),
+                    child: IconButton(
+                      icon: const Icon(Icons.location_on),
+                      onPressed: () {
+                        _mapController.animateCamera(
+                          CameraUpdate.newLatLng(
+                            LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
                 ),
-                child: IconButton(
-                    icon: const Icon(Icons.zoom_in_map),
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    }),
               ),
-            ),
+              Positioned.fill(
+                top: 70.0,
+                right: 10.0,
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: Container(
+                    height: 40.0,
+                    width: 40.0,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.8),
+                      borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                    ),
+                    child: IconButton(
+                      icon: const Icon(Icons.zoom_in_map),
+                      onPressed: () {
+                        setState(() {
+                          isVisible = false;
+                        });
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
-  _generateMarkers() async {
+  Future<void> _generateMarkers() async {
     final currentposition = await getCurrentPosition();
     List<Map<String, dynamic>> data = [
       {

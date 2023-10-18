@@ -133,9 +133,16 @@ class Api {
                 'Query: ${queries.toString()}\n'
                 'Payload: ${payload.toString()}');
             if (dealResponse.data?['errors'] != null) {
-              _msgLogger.d(
-                'Validation Error: \n>\t${dealResponse.validationErrors().join('\n>\t')}',
-              );
+              final validationErrors = dealResponse.validationErrors();
+              final errorMessages = validationErrors.values
+                  .map(
+                    (errorList) => errorList.join(', '),
+                  )
+                  .join(
+                    '\n>\t',
+                  );
+              final errorMessage = 'Validation Error:\n>\t$errorMessages';
+              _msgLogger.d(errorMessage);
             }
             _logger.w('Failed request: ${dealResponse.message}');
           }
@@ -172,15 +179,16 @@ class DealResponse {
   late ResponseInfo details;
 
   Map<String, dynamic> toJson() {
-    return {'success': success, 'message': message, 'data': json.encode(data), 'responseDetails': details.toJson()};
+    return {
+      'success': success,
+      'message': message,
+      'data': json.encode(data),
+      'responseDetails': details.toJson(),
+    };
   }
 
-  List<String> validationErrors() {
-    List<String> messages = [];
-    for (List errors in ((data?['errors'] ?? {}) as Map).values) {
-      errors.cast<String>().forEach(messages.add);
-    }
-    return messages;
+  Map<String, dynamic> validationErrors() {
+    return data?['errors'] ?? {};
   }
 
   @override

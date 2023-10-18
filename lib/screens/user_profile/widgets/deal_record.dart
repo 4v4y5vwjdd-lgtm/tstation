@@ -16,14 +16,16 @@ GetIt _getIt = GetIt.instance;
 class DealRecord extends StatefulWidget {
   final Order order;
   final bool enableApplicantCount;
-  final bool enableDate;
+  final bool disableDate;
+  final bool enableReminder;
   final String? displayStatus;
   final Function()? onTap;
   const DealRecord({
     super.key,
     required this.order,
     this.enableApplicantCount = false,
-    this.enableDate = true,
+    this.disableDate = false,
+    this.enableReminder = false,
     this.displayStatus,
     this.onTap,
   });
@@ -45,11 +47,16 @@ class _DealRecordState extends State<DealRecord> {
           presetAddress = (await widget.order.address!.getApproximateAddress()).name.get(
                 context.mounted ? AppLocalization.currentLocale! : SupportedLocale.en,
               );
+          presetAddress = (await widget.order.address!.getApproximateAddress()).name.get(
+                context.mounted ? AppLocalization.currentLocale(context) : SupportedLocale.en,
+              );
         } catch (e) {
           presetAddress = '未能顯示';
         }
       }
-      setState(() {});
+      if (mounted) {
+        setState(() {});
+      }
     });
 
     super.initState();
@@ -62,80 +69,88 @@ class _DealRecordState extends State<DealRecord> {
       child: Container(
         alignment: Alignment.center,
         color: Colors.transparent,
-        height: 180,
+        height: 190,
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SizedBox(
-              height: widget.order.applicantsId != null && widget.enableApplicantCount ? 165 : 150,
-              child: Row(
-                children: [
-                  Column(
-                    children: [
-                      // Image
-                      Container(
-                        height: 120,
-                        width: 120,
-                        decoration: BoxDecoration(
-                          image: DecorationImage(
-                            image: NetworkImage(
-                              widget.order.thumbUrl.toString(),
-                            ),
-                            fit: BoxFit.cover,
+            Row(
+              children: [
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Image
+                    Container(
+                      height: 120,
+                      width: 120,
+                      decoration: BoxDecoration(
+                        image: DecorationImage(
+                          image: NetworkImage(
+                            widget.order.thumbUrl.toString(),
                           ),
-                          borderRadius: BorderRadius.circular(5),
-                          border: Border.all(
-                            color: AppColor.paragraph.withOpacity(0.2),
-                            width: 1,
-                          ),
+                          fit: BoxFit.cover,
+                        ),
+                        borderRadius: BorderRadius.circular(5),
+                        border: Border.all(
+                          color: AppColor.paragraph.withOpacity(0.2),
+                          width: 1,
                         ),
                       ),
-                      SizedBox(
-                        height: widget.order.applicantsId != null && widget.enableApplicantCount ? 13 : 8,
-                      ),
-                      // Username
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.person_sharp,
+                    ),
+                    SizedBox(
+                      height: widget.enableApplicantCount ||
+                              (widget.order.statusId == 14 &&
+                                  widget.order.reminded &&
+                                  widget.order.ownerId == user.id &&
+                                  widget.enableReminder)
+                          ? 13
+                          : 8,
+                    ),
+                    // Username
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.person_sharp,
+                          color: AppColor.paragraph,
+                          size: 20,
+                        ),
+                        Text(
+                          widget.order.ownerUsername,
+                          style: TextStyle(
+                            fontSize: 12,
                             color: AppColor.paragraph,
-                            size: 20,
                           ),
-                          Text(
-                            widget.order.ownerUsername,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColor.paragraph,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(
-                    width: 8,
-                  ),
-                  // Date
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(
+                  width: 8,
+                ),
+                // Date
+                Padding(
+                  padding: const EdgeInsets.only(top: 8.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.58,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.end,
-                          textBaseline: TextBaseline.alphabetic,
                           children: [
                             Text(
-                              widget.enableDate
-                                  ? GetTimeAgo.parse(
+                              widget.disableDate
+                                  ? ''
+                                  : GetTimeAgo.parse(
                                       widget.order.updateTime,
                                       pattern: 'yyyy-MM-dd',
-                                    )
-                                  : '',
+                                    ),
                               style: const TextStyle(
                                 fontSize: 10,
+                              ),
+                              strutStyle: const StrutStyle(
+                                height: 1.5,
                               ),
                             ),
                             widget.displayStatus != null
@@ -145,7 +160,7 @@ class _DealRecordState extends State<DealRecord> {
                                       text: widget.order.statusId == 12 &&
                                               widget.order.applicantsId?.length != null &&
                                               widget.order.acceptStatusId == null
-                                          ? '待確認'
+                                          ? '待接受'
                                           : widget.displayStatus!.replaceAll(RegExp(r'\.'), ''),
                                       style: const TextStyle(
                                         color: AppColor.primary,
@@ -181,7 +196,7 @@ class _DealRecordState extends State<DealRecord> {
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.58,
                         child: Wrap(
-                          runSpacing: 5,
+                          runSpacing: 2.5,
                           spacing: 5,
                           children: [
                             for (var category in widget.order.categories) ...[
@@ -270,42 +285,57 @@ class _DealRecordState extends State<DealRecord> {
                           ],
                         ),
                       ),
-                      Expanded(
-                        child: SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.58,
-                          child: widget.order.applicantsId != null &&
-                                  widget.order.applicantsId!.isNotEmpty &&
-                                  widget.enableApplicantCount
-                              ? Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    Container(
-                                      width: 60,
-                                      height: 25,
-                                      margin: const EdgeInsets.only(bottom: 12),
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        color: AppColor.secondary,
-                                        borderRadius: BorderRadius.circular(5),
-                                      ),
-                                      child: Text(
-                                        '${widget.order.applicantsId!.length.toString()}個申請',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          color: AppColor.paragraph,
-                                        ),
+                      widget.order.applicantsId != null &&
+                              widget.order.applicantsId!.isNotEmpty &&
+                              widget.enableApplicantCount
+                          ? SizedBox(
+                              width: MediaQuery.of(context).size.width * 0.58,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Container(
+                                    width: 60,
+                                    height: 24,
+                                    margin: const EdgeInsets.only(top: 3),
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: AppColor.secondary,
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    child: Text(
+                                      '${widget.order.applicantsId!.length.toString()}個申請',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColor.paragraph,
                                       ),
                                     ),
-                                  ],
-                                )
-                              : Container(),
-                        ),
-                      ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : Container(),
+                      widget.order.statusId == 14 &&
+                              widget.order.reminded &&
+                              widget.order.ownerId == user.id &&
+                              widget.enableReminder
+                          ? Container(
+                              padding: const EdgeInsets.only(top: 10),
+                              width: MediaQuery.of(context).size.width * 0.58,
+                              child: const Text(
+                                '做者已完成',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColor.primary,
+                                ),
+                                textAlign: TextAlign.end,
+                              ),
+                            )
+                          : Container(),
                     ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
         ),

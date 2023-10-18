@@ -6,7 +6,7 @@ class Partner {
   final int id;
   final String username;
   final String avatar;
-  final String phone;
+  final String? phone;
   final UserTitle title;
   final String lastname;
   final int? applyTimestamp;

@@ -26,13 +26,9 @@ class TermsCheckboxFormField extends StatelessWidget {
                   ..onTap = () async {
                     if (!await url_launch.launchUrl(
                       // DEBUG: fake url
-                      Uri(
-                          scheme: 'https',
-                          host: 'www.cylog.org',
-                          path: 'headers/'),
+                      Uri(scheme: 'https', host: 'www.cylog.org', path: 'headers/'),
                       mode: url_launch.LaunchMode.inAppWebView,
                     )) {
-                      // TODO: handle open failure
                       return;
                     }
                   })

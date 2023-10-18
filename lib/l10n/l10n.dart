@@ -561,6 +561,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Applied'**
   String get applied;
+
+  /// No description provided for @incorrectOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect OTP'**
+  String get incorrectOtp;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

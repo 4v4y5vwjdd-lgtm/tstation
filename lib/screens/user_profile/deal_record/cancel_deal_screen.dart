@@ -9,28 +9,34 @@ import 'package:loader_overlay/loader_overlay.dart';
 import '../../../models/order.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
+import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
-import 'accepted_deal_screen.dart';
+import 'do_deal_records_screen.dart';
+import 'post_deal_records_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
 class CancelDealScreen extends StatefulWidget {
   final Order order;
-  const CancelDealScreen({super.key, required this.order});
+  final bool isOwner;
+  const CancelDealScreen({
+    super.key,
+    required this.order,
+    required this.isOwner,
+  });
 
   @override
   State<CancelDealScreen> createState() => _CancelDealScreenState();
 }
 
 class _CancelDealScreenState extends State<CancelDealScreen> {
-  TextEditingController _controller = TextEditingController();
-  bool _textException = false;
+  final TextEditingController _controller = TextEditingController();
   bool validateReason = true;
-  String _inputText = '';
+  int? paymentId;
   final User _user = _getIt.get<User>();
 
   List<String> reasonText = [];
@@ -38,17 +44,37 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
   late List<bool> selectedReason = List.generate(reasonText.length, (index) => false);
   List<int> selectedReasonIds = [];
 
+  late DateTime _startTime;
+  final Duration minimumTime = const Duration(milliseconds: 700);
+  late Future<void> future;
+
+  Future<void> fetchReasons() async {
+    setState(() {
+      _startTime = DateTime.now();
+    });
+    reasonText.clear();
+    reasonId.clear();
+    for (var reason in (await Order.getCancellationReason(id: widget.order.id))) {
+      reasonText.add(reason['name']['zh-Hant']);
+      reasonId.add(reason['id']);
+    }
+    final elapsedTime = DateTime.now().difference(_startTime);
+    final remainingTime = minimumTime - elapsedTime;
+    if (remainingTime.isNegative) {
+      return;
+    } else {
+      await Future.delayed(remainingTime);
+      return;
+    }
+  }
+
   @override
   void initState() {
+    future = fetchReasons();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      for (var reason in (await Order.getCancellationReason(id: widget.order.id))) {
-        reasonText.add(reason['name']['zh-Hant'] ?? '');
-        reasonId.add(reason['id']);
-      }
+      paymentId = (await Order.getDealPaymentDetails(id: widget.order.id))['id'];
       setState(() {});
-      _controller = TextEditingController();
     });
-
     super.initState();
   }
 
@@ -126,7 +152,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '交易編號: 3',
+                                  '交易編號: ${widget.order.id}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -150,7 +176,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                           color: AppColor.primary,
                                         ),
                                       )
-                                    : const Text(''),
+                                    : Container(),
                               ],
                             ),
                           ],
@@ -262,51 +288,60 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                           children: [
                             Container(
                               padding: const EdgeInsets.all(8),
-                              margin: const EdgeInsets.only(bottom: 8),
                               decoration: BoxDecoration(
                                 border: Border.all(
                                   color: validateReason ? Colors.transparent : const Color.fromARGB(255, 212, 58, 47),
                                 ),
                                 borderRadius: BorderRadius.circular(5),
                               ),
-                              height: 100,
-                              child: GridView.count(
-                                primary: false,
-                                crossAxisCount: 3,
-                                mainAxisSpacing: 10,
-                                crossAxisSpacing: 10,
-                                childAspectRatio: (MediaQuery.of(context).size.width * 0.3) / 40,
-                                padding: EdgeInsets.zero,
-                                children: reasonText.map((text) {
-                                  int index = reasonText.indexOf(text);
-                                  return Container(
-                                    decoration: BoxDecoration(
-                                      color: selectedReason[index] ? AppColor.primary : Colors.white,
-                                      border: Border.all(color: AppColor.primary),
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    child: TextButton(
-                                      onPressed: () {
-                                        setState(() {
-                                          if (selectedReason[index]) {
-                                            selectedReasonIds.remove(reasonId[index]);
-                                          } else {
-                                            selectedReasonIds.add(reasonId[index]);
-                                          }
-                                          selectedReason[index] = !selectedReason[index];
-                                        });
-                                      },
-                                      child: Text(
-                                        text,
-                                        style: TextStyle(
-                                          color: selectedReason[index] ? Colors.white : AppColor.primary,
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                }).toList(),
-                              ),
+                              height: 120,
+                              child: FutureBuilder(
+                                  future: future,
+                                  builder: (context, snapshot) {
+                                    if (snapshot.connectionState == ConnectionState.done) {
+                                      return GridView.count(
+                                        primary: false,
+                                        crossAxisCount: 3,
+                                        mainAxisSpacing: 10,
+                                        crossAxisSpacing: 10,
+                                        childAspectRatio: (MediaQuery.of(context).size.width * 0.3) / 40,
+                                        padding: EdgeInsets.zero,
+                                        children: reasonText.map((text) {
+                                          int index = reasonText.indexOf(text);
+                                          return Container(
+                                            decoration: BoxDecoration(
+                                              color: selectedReason[index] ? AppColor.primary : Colors.white,
+                                              border: Border.all(color: AppColor.primary),
+                                              borderRadius: BorderRadius.circular(5),
+                                            ),
+                                            child: TextButton(
+                                              onPressed: () {
+                                                setState(() {
+                                                  if (selectedReason[index]) {
+                                                    selectedReasonIds.remove(reasonId[index]);
+                                                  } else {
+                                                    selectedReasonIds.add(reasonId[index]);
+                                                  }
+                                                  selectedReason[index] = !selectedReason[index];
+                                                });
+                                              },
+                                              child: Text(
+                                                text,
+                                                style: TextStyle(
+                                                  color: selectedReason[index] ? Colors.white : AppColor.primary,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        }).toList(),
+                                      );
+                                    } else {
+                                      return const Center(
+                                        child: CircularProgressIndicator.adaptive(),
+                                      );
+                                    }
+                                  }),
                             ),
                             validateReason
                                 ? Container()
@@ -320,70 +355,30 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                       ),
                                     ),
                                   ),
-                            Stack(
-                              children: [
-                                Container(
-                                  width: MediaQuery.of(context).size.width,
-                                  padding: EdgeInsets.only(
-                                    bottom: _textException ? 25 : 10,
-                                  ),
-
-                                  /// Custom validator for removing the message's default leading padding
-                                  /// See: https://stackoverflow.com/questions/71654017/flutter-is-it-possible-to-change-textformfield-errortext-padding
-                                  child: TextFormField(
-                                    validator: (value) {
-                                      _textException = false;
-                                      if (value!.length > 800) {
-                                        _textException = true;
-                                        return null;
-                                      }
-                                      return null;
-                                    },
-                                    textCapitalization: TextCapitalization.sentences,
-                                    controller: _controller,
-                                    maxLines: 5,
-                                    minLines: 5,
-                                    keyboardType: TextInputType.multiline,
-                                    decoration: InputDecoration(
-                                      contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 12,
-                                      ),
-                                      hintText: '詳細説明...',
-                                      hintStyle: TextStyle(
-                                        color: AppColor.paragraph.withOpacity(0.9),
-                                        fontSize: 14,
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderSide: BorderSide(
-                                          color: _textException ? const Color.fromARGB(255, 212, 58, 47) : Colors.grey,
-                                        ),
-                                      ),
-                                      focusedBorder: OutlineInputBorder(
-                                        borderSide: BorderSide(
-                                          width: 1.8,
-                                          color:
-                                              _textException ? const Color.fromARGB(255, 212, 58, 47) : AppColor.theme,
-                                        ),
-                                      ),
-                                    ),
-                                    style: const TextStyle(fontSize: 16),
-                                  ),
+                            TextFormField(
+                              maxLength: 800,
+                              controller: _controller,
+                              onChanged: (_) => setState(() {
+                                // to update the counterText
+                              }),
+                              maxLines: 5,
+                              keyboardType: TextInputType.multiline,
+                              decoration: OlDealInputDecoration(
+                                counterText: '${_controller.text.length} / 800',
+                                contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 10.0,
+                                  horizontal: 10.0,
                                 ),
-                                _textException
-                                    ? const Positioned(
-                                        bottom: 0,
-                                        child: Text(
-                                          '説明不可多於800個字元',
-                                          style: TextStyle(
-                                            color: Color.fromARGB(255, 201, 55, 44),
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      )
-                                    : Container()
-                              ],
+                                hintText: '詳細説明...',
+                                hintStyle: const TextStyle(
+                                  fontSize: 15,
+                                ),
+                              ),
+                              style: const TextStyle(
+                                fontSize: 15,
+                              ),
+                              minLines: 5,
+                              validator: (String? value) => null,
                             ),
                           ],
                         ),
@@ -397,10 +392,11 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        '請考慮才遞交，取消合作會記錄在你的個人評級檔案。',
+                        '*請考慮才遞交，取消合作會記錄在你的個人評級檔案',
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 12,
                           color: AppColor.paragraph,
+                          fontStyle: FontStyle.italic,
                         ),
                       ),
                     ],
@@ -426,19 +422,23 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                         closeKeyboard();
                         setState(() {
                           validateReason = selectedReason.contains(true);
-                          _inputText = _controller.text;
                         });
-                        if (!validateReason || _textException) {
+                        if (!validateReason) {
                           return;
                         }
                         context.loaderOverlay.show();
                         await Order.cancelDeal(
-                            id: widget.order.id, response: _inputText, reasonId: jsonEncode(selectedReasonIds));
+                          id: widget.order.id,
+                          comment: _controller.text == '' ? null : _controller.text,
+                          reasonId: json.encode(selectedReasonIds),
+                        );
                         if (context.mounted) {
                           context.loaderOverlay.hide();
                           Navigator.of(context).pushReplacement(
                             MaterialPageRoute(
-                              builder: (context) => const AcceptedDealScreen(tabindex: 1),
+                              builder: (context) => widget.isOwner
+                                  ? const PostDealRecordsScreen(tabIndex: 2)
+                                  : const DoDealRecordsScreen(tabindex: 1),
                             ),
                           );
                         }

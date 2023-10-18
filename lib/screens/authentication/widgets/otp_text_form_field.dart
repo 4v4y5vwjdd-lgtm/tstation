@@ -11,6 +11,8 @@ class OtpTextInputField extends StatefulWidget {
     required this.onRequestOtp,
     this.controller,
     this.retryTime = 30,
+    this.errorMsg,
+    this.onChange,
   });
 
   /// A callback function that will be invoked when user press the request OTP button.
@@ -24,6 +26,8 @@ class OtpTextInputField extends StatefulWidget {
   /// Set to 0 to disable the time restriction between each request.
   final int retryTime;
   final TextEditingController? controller;
+  final String? errorMsg;
+  final void Function()? onChange;
 
   @override
   State<OtpTextInputField> createState() => _OtpTextInputFieldState();
@@ -61,6 +65,9 @@ class _OtpTextInputFieldState extends State<OtpTextInputField> {
       keyboardType: TextInputType.number,
       controller: widget.controller,
       validator: (value) => value == '' ? '必須填寫' : null,
+      onChanged: (value) {
+        widget.onChange?.call();
+      },
       decoration: InputDecoration(
         floatingLabelBehavior: FloatingLabelBehavior.always,
         labelText: '驗證碼',
@@ -68,6 +75,7 @@ class _OtpTextInputFieldState extends State<OtpTextInputField> {
           color: AppColor.theme,
           fontSize: 16,
         ),
+        errorText: widget.errorMsg,
         suffixIcon: TextButton(
           onPressed: () async {
             if (_isTimerActivated()) {

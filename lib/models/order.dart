@@ -10,6 +10,7 @@ import 'category.dart';
 import 'order_address.dart';
 import 'paginated_data.dart';
 import 'partner.dart';
+import 'review.dart';
 
 /// A dataclass representing table "deals"/deal JSON response.
 @immutable
@@ -35,8 +36,10 @@ class Order {
     this.thumbUrl,
     required this.imageNames,
     required this.imageUrls,
+    this.evident,
     required this.createTime,
     required this.updateTime,
+    required this.reminded,
   });
 
   final int id;
@@ -57,8 +60,10 @@ class Order {
   final int? acceptStatusId;
   final String? acceptStatusName;
   final Uri? thumbUrl;
+  final bool reminded;
   final List<String>? imageNames;
   final List<Uri?> imageUrls;
+  final Uri? evident;
   final DateTime createTime;
   final DateTime updateTime;
 
@@ -91,9 +96,9 @@ class Order {
       applicantsId: json['deal_applicants'] == null
           ? null
           : (json['deal_applicants'] as List).map((e) => Map<String, num>.from(e)).toList(),
-      cancelApplicantsId: json['cancel_application'] == null
+      cancelApplicantsId: json['cancel_applications'] == null
           ? null
-          : (json['cancel_application'] as List).map((e) => Map<String, num>.from(e)).toList(),
+          : (json['cancel_applications'] as List).map((e) => Map<String, num>.from(e)).toList(),
       finalApplicant: json['applicant_final_id'],
       statusId: json['status'] == null ? null : json['status']['id'],
       statusName: json['status'] == null ? null : OrderStatus.getName(json['status'], SupportedLocale.zhHk),
@@ -102,10 +107,33 @@ class Order {
           json['accept_status'] == null ? null : OrderStatus.getName(json['accept_status'], SupportedLocale.zhHk),
       details: json['details'],
       thumbUrl: json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
-      imageNames: json['images'] == null ? [] : (json['images'] as List).map((img) => img['name'].toString()).toList(),
-      imageUrls: json['images'] == null ? [] : (json['images'] as List).map((img) => Uri.tryParse(img['url'])).toList(),
+      imageNames: json['images'] == null || (json['images'] as List).isEmpty
+          ? []
+          : (json['images'] as List)
+              .map((img) => img['name'].toString())
+              .where((name) => !name.toLowerCase().startsWith('evident'))
+              .take(3)
+              .toList(),
+      imageUrls: json['images'] == null || (json['images'] as List).isEmpty
+          ? []
+          : (json['images'] as List)
+              .where((img) => !img['name'].toString().toLowerCase().startsWith('evident'))
+              .map((img) => Uri.tryParse(img['url']))
+              .take(3)
+              .toList(),
+      evident: json['images'] != null && (json['images'] as List).isNotEmpty
+          ? (json['images'] as List)
+              .map((img) => {
+                    'name': img['name'].toString(),
+                    'url': img['url'].toString(),
+                  })
+              .where((img) => img['name'].toString().toLowerCase().startsWith('evident'))
+              .map((img) => Uri.tryParse(img['url'] ?? '::Not valid URI::'))
+              .firstOrNull
+          : null,
       createTime: DateTime.parse(json['created_at']),
       updateTime: DateTime.parse(json['updated_at']),
+      reminded: json['reminded'] == 1,
     );
   }
 
@@ -225,7 +253,7 @@ class Order {
     }
   }
 
-  static Future<List<List<Partner>>?> fetchApplicantsData({
+  static Future<List<List<Partner>>> fetchApplicantsData({
     required int id,
   }) async {
     var res = await Api().get(
@@ -238,8 +266,8 @@ class Order {
       ];
     } else {
       toast.alert('無法取得記錄');
+      return [[]];
     }
-    return null;
   }
 
   static Future<List<Partner>> fetchOwnerData({
@@ -249,7 +277,7 @@ class Order {
       path: '/api/order/owner/$id',
     );
     if (res.success) {
-      return [for (var user in res.data!['applicants']) Partner.fromJson(user)];
+      return [Partner.fromJson(res.data!)];
     } else {
       toast.alert('無法取得記錄');
       return [];
@@ -290,17 +318,34 @@ class Order {
     }
   }
 
+  static Future<Review?> getReview({
+    required int userId,
+    required int dealId,
+  }) async {
+    var res = await Api().get(
+      path: '/api/user/reviews/$userId/$dealId',
+    );
+    if (res.success) {
+      Map<String, dynamic>? review = res.data!['review'];
+      if (review == null) {
+        return null;
+      } else {
+        return Review.fromJson(res.data!['review']);
+      }
+    } else {
+      toast.alert('無法取得記錄');
+    }
+    return null;
+  }
+
   static Future<void> finishDeal({
     required int id,
     required String password,
   }) async {
-    var res = await Api().post(
-      path: '/api/order/finish',
-      payload: {
-        'id': id,
-        'password': password,
-      },
-    );
+    var res = await Api().post(path: '/api/order/finish', payload: {
+      'id': id,
+      'password': password,
+    });
     if (res.success) {
       toast.success('任務已完成');
     } else {
@@ -314,12 +359,12 @@ class Order {
 
   static Future<void> cancelDeal({
     required int id,
-    required String response,
+    String? comment,
     required String reasonId,
   }) async {
     var res = await Api().post(path: '/api/order/cancel', payload: {
       'id': id,
-      'response': response,
+      'comment': comment,
       'reason_id': reasonId,
     });
     if (res.success) {
@@ -329,11 +374,35 @@ class Order {
     }
   }
 
+  static Future<void> notCompletedDeal({
+    required int id,
+    String? comment,
+    required String reasonId,
+  }) async {
+    var res = await Api().post(path: '/api/order/not-completed', payload: {
+      'id': id,
+      'comment': comment,
+      'reason_id': reasonId,
+    });
+    if (res.success) {
+      toast.success('已提出沒有完成');
+    } else {
+      toast.alert('無法更新狀態');
+    }
+  }
+
   static Future<void> doerFinishDeal({
     required int id,
+    required int receiveMethod,
+    String? image,
   }) async {
-    var res = await Api().get(
-      path: '/api/order/doerFinish/$id',
+    var res = await Api().post(
+      path: '/api/order/doerFinish',
+      payload: {
+        'id': id,
+        'receive_method': receiveMethod,
+        'image': image,
+      },
     );
     if (res.success) {
       toast.success('已完成');
@@ -359,7 +428,7 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      path: '/api/reply/reason/$id',
+      path: '/api/reply/reason/cancel/$id',
     );
     if (res.success) {
       return res.data!['reason'];
@@ -369,34 +438,47 @@ class Order {
     }
   }
 
-  static Future<Map<String, dynamic>?> getCancelDetails({
+  static Future<List<dynamic>> getNotCompletedReason() async {
+    var res = await Api().get(
+      path: '/api/reply/reason/not-completed',
+    );
+    if (res.success) {
+      return res.data!['reason'];
+    } else {
+      toast.alert('無法取得記錄');
+      return [];
+    }
+  }
+
+  static Future<Map<String, dynamic>?> getDealReplyDetails({
     required int id,
   }) async {
     var res = await Api().get(
-      path: '/api/order/cancel/$id',
+      path: '/api/order/reply/$id',
     );
     if (res.success) {
       return res.data!;
     } else {
       toast.alert('無法取得記錄');
+      return null;
     }
-    return null;
   }
 
-  static Future<void> finishDealreminder({
+  static Future<Map<String, dynamic>?> getDeclinedDetails({
     required int id,
   }) async {
     var res = await Api().get(
-      path: '/api/order/reminder/$id',
+      path: '/api/order/declined/$id',
     );
     if (res.success) {
-      toast.success('已提醒');
+      return res.data!['declined'];
     } else {
-      toast.alert('糟糕!出現問題');
+      toast.alert('無法取得記錄');
+      return null;
     }
   }
 
-  static Future<Map<String, dynamic>?> reply({
+  static Future<Map<String, dynamic>?> replyToCancelled({
     required int id,
     required int agree,
     String? response,
@@ -415,6 +497,40 @@ class Order {
       toast.alert('無法取得記錄');
     }
     return null;
+  }
+
+  static Future<Map<String, dynamic>?> replyToNotCompleted({
+    required int id,
+    required int agree,
+    String? response,
+  }) async {
+    var res = await Api().post(
+      path: '/api/reply/not-completed',
+      payload: {
+        'id': id,
+        'agree': agree,
+        'response': response,
+      },
+    );
+    if (res.success) {
+      toast.success('已回應');
+    } else {
+      toast.alert('無法取得記錄');
+    }
+    return null;
+  }
+
+  static Future<void> finishDealreminder({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/reminder/$id',
+    );
+    if (res.success) {
+      toast.success('已提醒');
+    } else {
+      toast.alert('糟糕!出現問題');
+    }
   }
 
   @override

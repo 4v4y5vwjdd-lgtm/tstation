@@ -1,29 +1,36 @@
 import 'package:flutter/material.dart';
 
-import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../enums/payment_method.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
-import '../../../models/user.dart';
 import '../../../styles/color.dart';
+import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../order/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
+import 'do_deal_records_screen.dart';
 import 'partner_details_screen.dart';
-
-GetIt _getIt = GetIt.instance;
+import 'post_deal_records_screen.dart';
 
 class ReplyScreen extends StatefulWidget {
   final Order order;
   final Partner partner;
+  final Map<String, dynamic> paymentDetails;
+  final Map<String, dynamic>? replyDetails;
+  final Order? cancelledOrder;
+  final bool isOwner;
   const ReplyScreen({
     super.key,
     required this.order,
     required this.partner,
+    required this.paymentDetails,
+    this.replyDetails,
+    this.cancelledOrder,
+    required this.isOwner,
   });
 
   @override
@@ -32,38 +39,26 @@ class ReplyScreen extends StatefulWidget {
 
 class _ReplyScreenState extends State<ReplyScreen> {
   final TextEditingController _controller = TextEditingController();
-  bool _textException = false;
   bool agree = true;
-  Map<String, dynamic> paymentDetails = {};
-  Map<String, dynamic>? cancelDetails = {};
   int? paymentId;
   String? paymentMethod;
   String? paymentTime;
-  String? cancelTime;
-  bool cancelledByUser = false;
-  final User _user = _getIt.get<User>();
-  Order? _order;
+  String? finishTime;
+  String? replyTime;
+  String? complainCount;
 
   @override
   void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      context.loaderOverlay.show();
-      cancelDetails = await Order.getCancelDetails(id: widget.order.id);
-      if (cancelDetails != null) {
-        paymentDetails = await Order.getDealPaymentDetails(id: cancelDetails!['deal_id']);
-        paymentDetails = await Order.getDealPaymentDetails(id: cancelDetails!['deal_id']);
-        _order = await Order.getDealById(id: cancelDetails!['deal_id']);
-        paymentId = paymentDetails['id'];
-        paymentMethod = PaymentMethod.fieldNamefromId(paymentDetails['payment_method']);
-        paymentTime = getCurrentTimezone(DateTime.parse(paymentDetails['created_at']));
-        cancelTime = getCurrentTimezone(DateTime.parse(cancelDetails!['created_at']));
-        cancelledByUser = cancelDetails!['cancel_user_id'] == _user.id;
-      }
-      setState(() {});
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
-    });
+    if (widget.replyDetails != null) {
+      paymentId = widget.paymentDetails['id'];
+      paymentMethod = PaymentGateway.fieldNamefromId(widget.paymentDetails['payment_method']);
+      paymentTime = getCurrentTimezone(DateTime.parse(widget.paymentDetails['created_at']));
+      finishTime = widget.paymentDetails['finish_deal_at'] != null
+          ? getCurrentTimezone(DateTime.parse(widget.paymentDetails['finish_deal_at']))
+          : '';
+      replyTime = getCurrentTimezone(DateTime.parse(widget.replyDetails!['created_at']));
+      complainCount = widget.replyDetails!['count'].toString();
+    }
     super.initState();
   }
 
@@ -75,7 +70,13 @@ class _ReplyScreenState extends State<ReplyScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () {
-            Navigator.of(context).pop();
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (context) {
+                return widget.isOwner
+                    ? const PostDealRecordsScreen(tabIndex: 4)
+                    : const DoDealRecordsScreen(tabindex: 4);
+              }),
+            );
           },
         ),
         title: const Text(
@@ -109,14 +110,14 @@ class _ReplyScreenState extends State<ReplyScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Row(
+                      Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              '取消合作',
-                              style: TextStyle(
+                              widget.cancelledOrder == null ? '沒有完成' : '取消合作',
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: AppColor.primary,
                               ),
@@ -140,7 +141,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '交易編號: ${_order?.id ?? ''}',
+                                  '交易編號: ${widget.cancelledOrder?.id ?? widget.order.id}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -153,48 +154,97 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                     fontSize: 14,
                                   ),
                                 ),
-                                Text(
-                                  '付款編號: ${paymentId ?? ''}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
+                                if (widget.cancelledOrder != null) ...[
+                                  if (widget.isOwner) ...[
+                                    Text(
+                                      '付款編號: ${paymentId ?? ''}',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    Text(
+                                      '付款方式: ${paymentMethod ?? ''}',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    Text(
+                                      '付款時間: ${paymentTime ?? ''}',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ],
+                                  Text(
+                                    '取消合作: ${replyTime ?? ''}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  '付款方式: ${paymentMethod ?? ''}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
+                                  Text(
+                                    '提出取消: ${widget.isOwner ? '做者' : '發者'}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  '付款時間: ${paymentTime ?? ''}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
+                                  widget.isOwner
+                                      ? const Text(
+                                          '系統已為你把任務轉為<待申請>',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: AppColor.primary,
+                                          ),
+                                        )
+                                      : Container(),
+                                ] else ...[
+                                  Text(
+                                    '開始時間: ${paymentTime ?? ''}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  '取消合作: ${cancelTime ?? ''}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
+                                  Text(
+                                    '完成時間: ${finishTime ?? ''}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  '提出取消: ${cancelledByUser ? '出者' : '做者'}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
+                                  Text(
+                                    '收款方式: ${paymentMethod ?? ''}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                    ),
                                   ),
-                                ),
-                                const Text(
-                                  '系統已為你把任務轉為<待申請>',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: AppColor.primary,
+                                  Text(
+                                    '提出沒有完成: ${replyTime ?? ''}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                    ),
                                   ),
-                                ),
+                                  Text(
+                                    '提出沒有完成次數: ${complainCount ?? ''}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  const Text(
+                                    '3天內未能作出回應系統會自動確認任務沒有完成!',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: AppColor.primary,
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ],
@@ -243,11 +293,11 @@ class _ReplyScreenState extends State<ReplyScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: DealRecord(
                           order: widget.order,
-                          enableDate: false,
+                          disableDate: true,
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) => ViewOrderScreen(order: _order ?? widget.order),
+                                builder: (context) => ViewOrderScreen(order: widget.cancelledOrder ?? widget.order),
                               ),
                             );
                           },
@@ -277,14 +327,14 @@ class _ReplyScreenState extends State<ReplyScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Row(
+                      Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              '取消原因',
-                              style: TextStyle(
+                              widget.cancelledOrder == null ? '提出沒有完成 - ${complainCount ?? ''}次' : '取消原因',
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: AppColor.primary,
                               ),
@@ -305,62 +355,75 @@ class _ReplyScreenState extends State<ReplyScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                Text(
-                                  '提出 (${cancelledByUser ? '出者' : '做者'}): ',
-                                  style: const TextStyle(
-                                    color: AppColor.primary,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                TextButton(
-                                  style: TextButton.styleFrom(
-                                    padding: EdgeInsets.zero,
-                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                    minimumSize: const Size(0, 0),
-                                  ),
-                                  onPressed: () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (context) => PartnerDetailsScreen(partner: widget.partner),
+                            widget.cancelledOrder != null
+                                ? Row(
+                                    children: [
+                                      Text(
+                                        '提出 (${widget.isOwner ? '做者' : '發者'}): ',
+                                        style: const TextStyle(
+                                          color: AppColor.primary,
+                                          fontSize: 14,
+                                        ),
                                       ),
-                                    );
-                                  },
-                                  child: Text(
-                                    widget.partner.username,
-                                    style: const TextStyle(
-                                      color: AppColor.primary,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                )
-                              ],
-                            ),
+                                      SizedBox(
+                                        height: 26,
+                                        child: OutlinedButton(
+                                          style: OutlinedButton.styleFrom(
+                                            padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
+                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                            minimumSize: const Size(0, 0),
+                                            side: const BorderSide(
+                                              color: AppColor.primary,
+                                            ),
+                                          ),
+                                          onPressed: () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (context) => PartnerDetailsScreen(partner: widget.partner),
+                                              ),
+                                            );
+                                          },
+                                          child: Text(
+                                            widget.partner.username,
+                                            style: const TextStyle(
+                                              color: AppColor.primary,
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                    ],
+                                  )
+                                : Container(),
                             const SizedBox(
                               height: 10,
                             ),
-                            const Text(
-                              '原因: ',
-                              style: TextStyle(
+                            Text(
+                              '${widget.cancelledOrder != null ? '原因' : '提出理由'}: ',
+                              style: const TextStyle(
                                 fontSize: 14,
                                 color: AppColor.primary,
                               ),
                             ),
-                            cancelDetails?['reason'] != null
-                                ? Row(
-                                    children: [
-                                      for (var reason in cancelDetails!['reasons'])
-                                        Text(
-                                          '#${reason['name']['zh-Hant']}',
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            color: AppColor.paragraph,
-                                          ),
-                                        ),
-                                    ],
-                                  )
-                                : Container(),
+                            SizedBox(
+                              width: MediaQuery.of(context).size.width,
+                              child: Wrap(
+                                runSpacing: 5,
+                                spacing: 5,
+                                children: [
+                                  for (var reason in widget.replyDetails?['reasons']) ...[
+                                    Text(
+                                      '#${reason['name']['zh-Hant']}',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: AppColor.paragraph,
+                                      ),
+                                    ),
+                                  ]
+                                ],
+                              ),
+                            ),
                             const SizedBox(
                               height: 10,
                             ),
@@ -372,7 +435,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               ),
                             ),
                             Text(
-                              cancelDetails?['comment'] ?? '沒有詳細回應',
+                              widget.replyDetails?['comment'] ?? '沒有詳細回應',
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.paragraph,
@@ -388,6 +451,15 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 color: AppColor.primary,
                               ),
                             ),
+                            if (widget.cancelledOrder == null)
+                              Text(
+                                '*同意代表任務沒有完成因此不會獲得任務費',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColor.paragraph,
+                                  fontStyle: FontStyle.italic,
+                                ),
+                              ),
                             const SizedBox(
                               height: 10,
                             ),
@@ -445,70 +517,30 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             const SizedBox(
                               height: 10,
                             ),
-                            Stack(
-                              children: [
-                                Container(
-                                  width: MediaQuery.of(context).size.width,
-                                  padding: EdgeInsets.only(
-                                    bottom: _textException ? 25 : 10,
-                                  ),
-
-                                  /// Custom validator for removing the message's default leading padding
-                                  /// See: https://stackoverflow.com/questions/71654017/flutter-is-it-possible-to-change-textformfield-errortext-padding
-                                  child: TextFormField(
-                                    autovalidateMode: AutovalidateMode.always,
-                                    validator: (value) {
-                                      _textException = false;
-                                      if (value!.length > 800) {
-                                        _textException = true;
-                                      }
-                                      return null;
-                                    },
-                                    textCapitalization: TextCapitalization.sentences,
-                                    controller: _controller,
-                                    maxLines: 5,
-                                    minLines: 5,
-                                    keyboardType: TextInputType.multiline,
-                                    decoration: InputDecoration(
-                                      contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 12,
-                                      ),
-                                      hintText: '詳細回應...',
-                                      hintStyle: TextStyle(
-                                        color: AppColor.paragraph.withOpacity(0.9),
-                                        fontSize: 14,
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderSide: BorderSide(
-                                          color: _textException ? const Color.fromARGB(255, 212, 58, 47) : Colors.grey,
-                                        ),
-                                      ),
-                                      focusedBorder: OutlineInputBorder(
-                                        borderSide: BorderSide(
-                                          width: 1.8,
-                                          color:
-                                              _textException ? const Color.fromARGB(255, 212, 58, 47) : AppColor.theme,
-                                        ),
-                                      ),
-                                    ),
-                                    style: const TextStyle(fontSize: 16),
-                                  ),
+                            TextFormField(
+                              maxLength: 800,
+                              controller: _controller,
+                              onChanged: (_) => setState(() {
+                                // to update the counterText
+                              }),
+                              maxLines: 5,
+                              keyboardType: TextInputType.multiline,
+                              decoration: OlDealInputDecoration(
+                                counterText: '${_controller.text.length} / 800',
+                                contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 10.0,
+                                  horizontal: 10.0,
                                 ),
-                                _textException
-                                    ? const Positioned(
-                                        bottom: 0,
-                                        child: Text(
-                                          '説明不可多於800個字元',
-                                          style: TextStyle(
-                                            color: Color.fromARGB(255, 201, 55, 44),
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      )
-                                    : Container()
-                              ],
+                                hintText: '詳細回應...',
+                                hintStyle: const TextStyle(
+                                  fontSize: 15,
+                                ),
+                              ),
+                              style: const TextStyle(
+                                fontSize: 15,
+                              ),
+                              minLines: 5,
+                              validator: (String? value) => null,
                             ),
                           ],
                         ),
@@ -527,18 +559,38 @@ class _ReplyScreenState extends State<ReplyScreen> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                       onPressed: () async {
                         setState(() {});
-                        if (_textException) {
-                          return;
-                        }
                         context.loaderOverlay.show();
-                        await Order.reply(
-                          id: widget.order.id,
-                          agree: agree ? 1 : 0,
-                          response: _controller.text,
-                        ).then((value) {
-                          context.loaderOverlay.hide();
-                          Navigator.of(context).pop();
-                        });
+                        if (widget.cancelledOrder != null) {
+                          await Order.replyToCancelled(
+                            id: widget.cancelledOrder!.id,
+                            agree: agree ? 1 : 0,
+                            response: _controller.text,
+                          ).then((value) {
+                            context.loaderOverlay.hide();
+                            Navigator.of(context).pushReplacement(
+                              MaterialPageRoute(
+                                builder: (context) => widget.isOwner
+                                    ? const PostDealRecordsScreen(tabIndex: 4)
+                                    : const DoDealRecordsScreen(tabindex: 4),
+                              ),
+                            );
+                          });
+                        } else {
+                          await Order.replyToNotCompleted(
+                            id: widget.order.id,
+                            agree: agree ? 1 : 0,
+                            response: _controller.text,
+                          ).then((value) {
+                            context.loaderOverlay.hide();
+                            Navigator.of(context).pushReplacement(
+                              MaterialPageRoute(
+                                builder: (context) => widget.isOwner
+                                    ? const PostDealRecordsScreen(tabIndex: 4)
+                                    : const DoDealRecordsScreen(tabindex: 4),
+                              ),
+                            );
+                          });
+                        }
                       },
                       label: const Text(
                         '遞交',

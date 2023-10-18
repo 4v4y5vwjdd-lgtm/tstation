@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../enums/payment_method.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
@@ -34,9 +35,9 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
 
   int paymentMethodId() {
     if (_aliPay) {
-      return 0;
+      return PaymentGateway.aliPay.id;
     } else if (_wechatPay) {
-      return 1;
+      return PaymentGateway.wechatPay.id;
     }
     return 0;
   }
@@ -98,17 +99,24 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   dealId: widget.order.id,
                   applicantId: widget.partner.id,
                   paymentMethod: paymentMethodId(),
-                ).then((value) {
+                );
+                Map<String, dynamic> paymentDetails = await Order.getDealPaymentDetails(
+                  id: widget.order.id,
+                );
+                Order? newOrder = await Order.getDealById(id: widget.order.id);
+                if (context.mounted) {
                   Navigator.of(context).pushReplacement(
                     MaterialPageRoute(
                       builder: (context) => WaitingDealScreen(
-                        order: widget.order,
+                        order: newOrder ?? widget.order,
                         partner: widget.partner,
                         isOwner: true,
+                        paymentDetails: paymentDetails,
+                        replyDetails: null,
                       ),
                     ),
                   );
-                });
+                }
               },
               label: const Text(
                 '繼續',
@@ -166,7 +174,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                         child: DealRecord(
                           order: widget.order,
                           enableApplicantCount: false,
-                          enableDate: false,
+                          disableDate: true,
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(

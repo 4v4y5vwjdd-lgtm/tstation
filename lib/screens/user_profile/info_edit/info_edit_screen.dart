@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -6,19 +5,18 @@ import 'package:flutter/material.dart';
 
 import 'package:email_validator/email_validator.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hl_image_picker/hl_image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../models/user.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
+import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
-import '../../../utils/permission.dart';
 import '../../../utils/toast.dart' as toast;
-import '../../../widgets/image_source_dialog.dart';
 import '../../../widgets/navigation.dart';
 
 import 'phone_number_change_screen.dart';
@@ -51,30 +49,33 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
   String? _imageUpload;
   bool _newAvatar = false;
   late bool _isMale;
-  bool _desExeption = false;
+  final _picker = HLImagePicker();
+  Map<String, dynamic>? errorMessage;
 
-  void _selectPhoto(FormFieldState<File> state) {
-    showDialog<String>(
-      context: context,
-      builder: (BuildContext context) {
-        return ImageSourceDialog(
-          onSelected: (images) {
-            if (context.mounted) {
-              Navigator.of(context).pop();
-            }
-
-            images.then((imageFiles) {
-              setState(() {
-                _image = imageFiles![0];
-                _newAvatar = true;
-                state.didChange(_image);
-              });
-            });
-          },
-          count: 1,
-        );
-      },
+  void _openPicker(FormFieldState<File> state) async {
+    final images = await _picker.openPicker(
+      pickerOptions: HLPickerOptions(
+        maxSelectedAssets: 1,
+        mediaType: MediaType.image,
+      ),
+      cropping: true,
+      cropOptions: HLCropOptions(
+        croppingStyle: CroppingStyle.circular,
+      ),
+      localized: LocalizedImagePicker(
+        doneText: '完成',
+        maxSelectedAssetsErrorText: '最多只能選擇3張照片',
+        okText: '確定',
+        defaultAlbumName: '最近',
+      ),
     );
+
+    setState(() {
+      _image = File(images[0].path);
+      errorMessage?['photo'] = null;
+      _newAvatar = true;
+      state.didChange(_image);
+    });
   }
 
   User user = _getIt.get<User>();
@@ -163,9 +164,18 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                               padding: const EdgeInsets.fromLTRB(22, 15, 0, 0),
                               child: Row(
                                 children: [
-                                  CircleAvatar(
-                                    radius: MediaQuery.of(context).size.width * 0.15,
-                                    backgroundImage: FileImage(_image!),
+                                  Container(
+                                    decoration: errorMessage?['photo'] != null
+                                        ? BoxDecoration(
+                                            border: Border.all(
+                                              color: AppColor.error,
+                                            ),
+                                          )
+                                        : null,
+                                    child: CircleAvatar(
+                                      radius: MediaQuery.of(context).size.width * 0.15,
+                                      backgroundImage: FileImage(_image!),
+                                    ),
                                   ),
                                   Padding(
                                     padding: const EdgeInsets.fromLTRB(0, 95, 0, 0),
@@ -179,22 +189,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                               ),
                             ),
                             onTap: () async {
-                              final perms = {
-                                'storage': await requestStoragePerm(openSetting: false),
-                                'camera': await requestCameraPerm(openSetting: false)
-                              };
-                              const denieds = [
-                                PermissionStatus.denied,
-                                PermissionStatus.permanentlyDenied,
-                              ];
-
-                              for (var permission in perms.keys) {
-                                if (denieds.contains(perms[permission])) {
-                                  toast.warn('${word.failObtain} $permission ${word.permission}');
-                                  return;
-                                }
-                              }
-                              _selectPhoto(state);
+                              _openPicker(state);
                             },
                           );
                         },
@@ -219,9 +214,13 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                 }
                                 return null;
                               },
+                              onChanged: (value) {
+                                errorMessage?['username'] = null;
+                              },
                               controller: _usernameController,
                               autovalidateMode: AutovalidateMode.onUserInteraction,
                               decoration: InputDecoration(
+                                errorText: errorMessage?['username'],
                                 contentPadding: EdgeInsets.zero,
                                 floatingLabelBehavior: FloatingLabelBehavior.always,
                                 labelText: word.username,
@@ -237,6 +236,22 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                       )
                     ],
                   ),
+                  errorMessage?['photo'] != null
+                      ? Row(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8.0),
+                              child: Text(
+                                errorMessage?['photo'],
+                                style: const TextStyle(
+                                  color: AppColor.error,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      : Container(),
                   const SizedBox(
                     height: 12,
                   ),
@@ -396,10 +411,14 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         }
                         return null;
                       },
+                      onChanged: (value) {
+                        errorMessage?['email'] = null;
+                      },
                       autovalidateMode: AutovalidateMode.onUserInteraction,
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
+                        errorText: errorMessage?['email'],
                         contentPadding: EdgeInsets.zero,
                         floatingLabelBehavior: FloatingLabelBehavior.always,
                         labelText: word.email,
@@ -432,68 +451,26 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           ),
                         ],
                       ),
-                      Stack(
-                        children: [
-                          Container(
-                            width: MediaQuery.of(context).size.width,
-                            padding: EdgeInsets.only(
-                              bottom: _desExeption ? 25 : 10,
-                            ),
-
-                            /// Custom validator for removing the message's default leading padding
-                            /// See: https://stackoverflow.com/questions/71654017/flutter-is-it-possible-to-change-textformfield-errortext-padding
-                            child: TextFormField(
-                              validator: (value) {
-                                setState(() {
-                                  _desExeption = false;
-                                });
-                                if (value!.length > 800) {
-                                  setState(() {
-                                    _desExeption = true;
-                                  });
-                                  return null;
-                                }
-                                return null;
-                              },
-                              textCapitalization: TextCapitalization.sentences,
-                              controller: _descriptionController,
-                              maxLines: 5,
-                              minLines: 5,
-                              keyboardType: TextInputType.multiline,
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 12,
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: _desExeption ? const Color.fromARGB(255, 212, 58, 47) : Colors.grey,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    width: 1.8,
-                                    color: _desExeption ? const Color.fromARGB(255, 212, 58, 47) : AppColor.theme,
-                                  ),
-                                ),
-                              ),
-                              style: const TextStyle(fontSize: 16),
-                            ),
+                      TextFormField(
+                        maxLength: 800,
+                        controller: _descriptionController,
+                        onChanged: (_) => setState(() {
+                          // to update the counterText
+                        }),
+                        maxLines: 5,
+                        keyboardType: TextInputType.multiline,
+                        decoration: OlDealInputDecoration(
+                          counterText: '${_descriptionController.text.length} / 800',
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 10.0,
+                            horizontal: 10.0,
                           ),
-                          _desExeption
-                              ? Positioned(
-                                  bottom: 0,
-                                  child: Text(
-                                    word.des800Char,
-                                    style: const TextStyle(
-                                      color: Color.fromARGB(255, 201, 55, 44),
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                )
-                              : Container()
-                        ],
+                        ),
+                        style: const TextStyle(
+                          fontSize: 16,
+                        ),
+                        minLines: 5,
+                        validator: (String? value) => null,
                       ),
                     ],
                   ),
@@ -504,9 +481,13 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                   SizedBox(
                     width: MediaQuery.of(context).size.width,
                     child: FloatingActionButton.extended(
+                      heroTag: null,
+                      elevation: 0,
+                      backgroundColor: AppColor.primary.withOpacity(0.7),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                       onPressed: () async {
                         closeKeyboard();
-                        if (!(_formKey.currentState as FormState).validate() || _desExeption) {
+                        if (!(_formKey.currentState as FormState).validate()) {
                           return;
                         }
                         _imageUpload = _newAvatar ? base64Encode(_image!.readAsBytesSync()) : null;
@@ -535,7 +516,9 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         }
 
                         if (!res.success) {
-                          toast.alert(res.message);
+                          setState(() {
+                            errorMessage = formatErrorMap(res.validationErrors());
+                          });
                         } else {
                           toast.success(word.userProfUpdated);
                           await user.fetchUserData();
@@ -551,10 +534,6 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           }
                         }
                       },
-                      heroTag: null,
-                      elevation: 0,
-                      backgroundColor: AppColor.primary.withOpacity(0.7),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                       label: Text(
                         word.save,
                         style: const TextStyle(
@@ -572,6 +551,10 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.45,
                         child: FloatingActionButton.extended(
+                          heroTag: null,
+                          elevation: 0,
+                          backgroundColor: AppColor.primary.withOpacity(0.7),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                           onPressed: () {
                             Navigator.push(
                               context,
@@ -582,10 +565,6 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                               ),
                             );
                           },
-                          heroTag: null,
-                          elevation: 0,
-                          backgroundColor: AppColor.primary.withOpacity(0.7),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                           label: Text(
                             word.changePhoneNo,
                             style: const TextStyle(
@@ -597,6 +576,10 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.45,
                         child: FloatingActionButton.extended(
+                          heroTag: null,
+                          elevation: 0,
+                          backgroundColor: AppColor.primary.withOpacity(0.7),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                           onPressed: () {
                             Navigator.push(
                               context,
@@ -607,10 +590,6 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                               ),
                             );
                           },
-                          heroTag: null,
-                          elevation: 0,
-                          backgroundColor: AppColor.primary.withOpacity(0.7),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                           label: Text(
                             word.changePw,
                             style: const TextStyle(

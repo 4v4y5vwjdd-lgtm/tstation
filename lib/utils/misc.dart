@@ -11,3 +11,15 @@ String getCurrentTimezone(DateTime time) {
   timezone.TZDateTime finalTime = timezone.TZDateTime.from(time, hk);
   return DateFormat('yyyy-MM-dd HH:mm:ss').format(finalTime);
 }
+
+Map<String, dynamic> formatErrorMap(Map<String, dynamic> errors) {
+  final formattedMap = <String, dynamic>{};
+  errors.forEach((k, v) {
+    if (v is List) {
+      formattedMap[k] = v.join('; ');
+    } else {
+      formattedMap[k] = v;
+    }
+  });
+  return formattedMap;
+}

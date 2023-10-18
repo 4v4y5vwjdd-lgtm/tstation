@@ -16,9 +16,9 @@ import '../../utils/fileio.dart';
 import '../../widgets/icon_text_button.dart';
 import '../order/order_screen.dart';
 
-import 'deal_record/accepted_deal_screen.dart';
 import 'deal_record/all_record_screen.dart';
-import 'deal_record/created_deal_screen.dart';
+import 'deal_record/do_deal_records_screen.dart';
+import 'deal_record/post_deal_records_screen.dart';
 import 'info_edit/info_edit_screen.dart';
 import 'payment_record/payment_history_screen.dart';
 
@@ -32,7 +32,7 @@ class UserProfileScreen extends StatefulWidget {
 }
 
 class _UserProfileScreenState extends State<UserProfileScreen> {
-  late final InfoPopupController? _controller;
+  InfoPopupController? _controller;
 
   final User _user = _getIt.get<User>();
   Map<String, dynamic> _counts = {};
@@ -91,15 +91,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             children: [
               Row(
                 children: [
-                  GestureDetector(
-                    onTap: () {
-                      showImagesCarousel(
-                        context: context,
-                        imageUrls: [Uri.parse(_user.avatar)],
-                      );
-                    },
-                    child: SizedBox(
-                      width: MediaQuery.of(context).size.width * 0.28,
+                  SizedBox(
+                    width: MediaQuery.of(context).size.width * 0.28,
+                    child: GestureDetector(
+                      onTap: () {
+                        imageViewer(
+                          context: context,
+                          imageUrls: [Uri.parse(_user.avatar)],
+                        );
+                      },
                       child: CircleAvatar(
                         radius: 50.0,
                         backgroundImage: NetworkImage(_user.avatar),
@@ -129,7 +129,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Text(
                               '${DateTime.now().year - int.parse(_user.dob.substring(0, _user.dob.indexOf("-")))}${word!.age}',
                             ),
-                            const SizedBox(width: 5),
+                            const SizedBox(width: 10),
                             Text(
                               _user.title?.name.get(SupportedLocale.zhHk) ?? '',
                             ),
@@ -164,7 +164,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         const SizedBox(
                           height: 3,
                         ),
-                        _user.description == null
+                        _user.description == null || (_user.description?.isEmpty ?? true)
                             ? Container()
                             : InfoPopupWidget(
                                 onControllerCreated: (controller) {
@@ -231,7 +231,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     width: MediaQuery.of(context).size.width * 0.28,
                     child: ElevatedButton.icon(
                       onPressed: () {
-                        print(_user.token);
                         Navigator.of(context)
                             .push(
                           MaterialPageRoute(
@@ -243,15 +242,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         });
                       },
                       icon: const Icon(
-                        Icons.abc,
+                        Icons.edit_document,
                         color: Colors.white,
-                        size: 18,
+                        size: 23,
                       ),
                       label: Text(
                         word.create,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 13,
+                          fontSize: 12,
                         ),
                       ),
                     ),
@@ -269,7 +268,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       icon: const Icon(
                         Icons.attach_money,
                         color: Colors.white,
-                        size: 18,
+                        size: 23,
                       ),
                       label: Text(
                         word.payment,
@@ -307,13 +306,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       icon: const Icon(
                         Icons.settings,
                         color: Colors.white,
-                        size: 18,
+                        size: 23,
                       ),
                       label: Text(
                         word.setting,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 13,
+                          fontSize: 12,
                         ),
                       ),
                     ),
@@ -404,8 +403,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const CreatedDealScreen(
-                                    tabindex: 0,
+                                  builder: (context) => const PostDealRecordsScreen(
+                                    tabIndex: 0,
                                   ),
                                 ),
                               )
@@ -431,8 +430,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const CreatedDealScreen(
-                                    tabindex: 1,
+                                  builder: (context) => const PostDealRecordsScreen(
+                                    tabIndex: 1,
                                   ),
                                 ),
                               )
@@ -458,8 +457,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const CreatedDealScreen(
-                                    tabindex: 2,
+                                  builder: (context) => const PostDealRecordsScreen(
+                                    tabIndex: 2,
                                   ),
                                 ),
                               )
@@ -485,8 +484,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const CreatedDealScreen(
-                                    tabindex: 3,
+                                  builder: (context) => const PostDealRecordsScreen(
+                                    tabIndex: 3,
                                   ),
                                 ),
                               )
@@ -512,8 +511,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const CreatedDealScreen(
-                                    tabindex: 4,
+                                  builder: (context) => const PostDealRecordsScreen(
+                                    tabIndex: 4,
                                   ),
                                 ),
                               )
@@ -607,7 +606,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const AcceptedDealScreen(
+                                  builder: (context) => const DoDealRecordsScreen(
                                     tabindex: 0,
                                   ),
                                 ),
@@ -634,7 +633,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const AcceptedDealScreen(
+                                  builder: (context) => const DoDealRecordsScreen(
                                     tabindex: 1,
                                   ),
                                 ),
@@ -661,7 +660,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const AcceptedDealScreen(
+                                  builder: (context) => const DoDealRecordsScreen(
                                     tabindex: 2,
                                   ),
                                 ),
@@ -688,7 +687,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const AcceptedDealScreen(
+                                  builder: (context) => const DoDealRecordsScreen(
                                     tabindex: 3,
                                   ),
                                 ),
@@ -715,7 +714,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Navigator.of(context)
                                   .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const AcceptedDealScreen(
+                                  builder: (context) => const DoDealRecordsScreen(
                                     tabindex: 4,
                                   ),
                                 ),

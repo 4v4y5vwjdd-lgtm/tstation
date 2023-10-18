@@ -3,16 +3,13 @@ import 'package:flutter/material.dart';
 import '../../models/category.dart';
 
 import '../../styles/color.dart';
+import '../../styles/scroll_behavior.dart';
 import 'components/category_option.dart';
 import 'components/category_option_button.dart';
 
 class CategorySelectionScreen extends StatefulWidget {
   const CategorySelectionScreen(
-      {super.key,
-      required this.max,
-      required this.initialOptions,
-      this.onChanged,
-      this.onClosed});
+      {super.key, required this.max, required this.initialOptions, this.onChanged, this.onClosed});
 
   /// Maximum amount of selection
   final int max;
@@ -21,15 +18,13 @@ class CategorySelectionScreen extends StatefulWidget {
   final void Function(List<CategoryOption> selectedOptions)? onClosed;
 
   @override
-  State<CategorySelectionScreen> createState() =>
-      _CategorySelectionScreenState();
+  State<CategorySelectionScreen> createState() => _CategorySelectionScreenState();
 }
 
 class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
   late final List<CategoryOption> _selectedOptions;
 
-  bool _isOptionSelectable(bool isSelected) =>
-      isSelected || _selectedOptions.length < widget.max;
+  bool _isOptionSelectable(bool isSelected) => isSelected || _selectedOptions.length < widget.max;
 
   void _optionOnPressed(bool isSelected, CategoryOption option) {
     if (isSelected) {
@@ -57,15 +52,15 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColor.primary,
         elevation: 0.0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: AppColor.primary),
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: const Text(
           '選擇分類',
-          style: TextStyle(fontSize: 16.0, color: AppColor.hint),
+          style: TextStyle(fontSize: 18.0, color: Colors.white),
         ),
       ),
       body: Padding(
@@ -81,61 +76,61 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
               // return snapshot.data!;
               return Stack(
                 children: [
-                  ListView(
-                    padding: const EdgeInsets.only(
-                      bottom: 55.0,
-                    ), // spacing for the floating button
-                    children: [
-                      Text(
-                        '可選最多${widget.max}個類別',
-                        style: const TextStyle(color: AppColor.hint),
-                      ),
-                      for (MainCategory category in snapshot.data ?? [])
-                        Wrap(
-                          children: [
-                            SizedBox(
-                              height: 35.0,
-                              child: CategoryOptionButton(
-                                option: CategoryOption.fromCategory(category),
-                                canSelect: _isOptionSelectable,
-                                onPressed: _optionOnPressed,
-                                isSelected: _selectedOptions
-                                    .where((e) => e.type == category.type)
-                                    .where((e) => e.id == category.id)
-                                    .isNotEmpty,
-                              ),
-                            ),
-                            for (SubCategory subcategory
-                                in category.subcategories ?? [])
+                  ScrollConfiguration(
+                    behavior: DisableScrollGlow(),
+                    child: ListView(
+                      padding: const EdgeInsets.only(
+                        bottom: 55.0,
+                      ), // spacing for the floating button
+                      children: [
+                        Text(
+                          '可選最多${widget.max}個類別',
+                          style: const TextStyle(color: AppColor.hint),
+                        ),
+                        for (MainCategory category in snapshot.data ?? [])
+                          Wrap(
+                            children: [
                               SizedBox(
                                 height: 35.0,
                                 child: CategoryOptionButton(
-                                  option: CategoryOption.fromSubcategory(
-                                      subcategory),
+                                  option: CategoryOption.fromCategory(category),
                                   canSelect: _isOptionSelectable,
                                   onPressed: _optionOnPressed,
                                   isSelected: _selectedOptions
-                                      .where((e) => e.type == subcategory.type)
-                                      .where((e) => e.id == subcategory.id)
+                                      .where((e) => e.type == category.type)
+                                      .where((e) => e.id == category.id)
                                       .isNotEmpty,
                                 ),
                               ),
-                          ],
-                        ),
-                    ],
+                              for (SubCategory subcategory in category.subcategories ?? [])
+                                SizedBox(
+                                  height: 35.0,
+                                  child: CategoryOptionButton(
+                                    option: CategoryOption.fromSubcategory(subcategory),
+                                    canSelect: _isOptionSelectable,
+                                    onPressed: _optionOnPressed,
+                                    isSelected: _selectedOptions
+                                        .where((e) => e.type == subcategory.type)
+                                        .where((e) => e.id == subcategory.id)
+                                        .isNotEmpty,
+                                  ),
+                                ),
+                            ],
+                          ),
+                      ],
+                    ),
                   ),
                   Align(
                     alignment: Alignment.bottomCenter,
                     child: SizedBox(
                       width: MediaQuery.of(context).size.width * 0.8,
-                      child: ElevatedButton(
-                        style: ButtonStyle(
-                          backgroundColor: MaterialStatePropertyAll(
-                            AppColor.primary.withAlpha(168),
-                          ),
-                        ),
+                      child: FloatingActionButton.extended(
+                        heroTag: null,
+                        elevation: 0,
+                        backgroundColor: AppColor.primary.withOpacity(0.7),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                         onPressed: () => Navigator.of(context).pop(),
-                        child: const Text(
+                        label: const Text(
                           '繼續',
                           style: TextStyle(color: Colors.white),
                         ),
@@ -148,7 +143,7 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
               return Container(
                 height: MediaQuery.sizeOf(context).height,
                 alignment: Alignment.center,
-                child: const CircularProgressIndicator(),
+                child: const CircularProgressIndicator.adaptive(),
               );
             }
           },
