@@ -1,17 +1,20 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
+
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 import 'package:requests/requests.dart';
 
 import '../../config/definition.dart';
+import '../l10n/l10n.dart';
 import '../models/user.dart';
 
 class Api {
   final Logger _logger = GetIt.instance.get<Logger>();
-  final Logger _msgLogger =
-      GetIt.instance.get<Logger>(instanceName: 'msgLogger');
+  final Logger _msgLogger = GetIt.instance.get<Logger>(instanceName: 'msgLogger');
 
   Api({String? host, this.pathPrefix = ''}) {
     if (host != null) this.host = host;
@@ -23,6 +26,7 @@ class Api {
         'Access-Control-Allow-Origin': '*',
         'Authorization': 'Bearer ${user.token}',
         'Content-type': 'application/json',
+        'Accept-Language': AppLocalization.currentLocale!.locale.toString(),
       };
 
   final String pathPrefix;
@@ -35,8 +39,7 @@ class Api {
     Map<String, String>? headers,
     Map<String, String?>? queries,
   }) {
-    return request(
-        method: 'get', path: path, headers: headers, queries: queries);
+    return request(method: 'get', path: path, headers: headers, queries: queries);
   }
 
   Future<DealResponse> post({
@@ -45,12 +48,7 @@ class Api {
     Map<String, dynamic>? queries,
     Map<String, dynamic>? payload,
   }) {
-    return request(
-        method: 'post',
-        path: path,
-        headers: headers,
-        queries: queries,
-        payload: payload);
+    return request(method: 'post', path: path, headers: headers, queries: queries, payload: payload);
   }
 
   Future<DealResponse> put({
@@ -59,12 +57,7 @@ class Api {
     Map<String, dynamic>? queries,
     Map<String, dynamic>? payload,
   }) {
-    return request(
-        method: 'put',
-        path: path,
-        headers: headers,
-        queries: queries,
-        payload: payload);
+    return request(method: 'put', path: path, headers: headers, queries: queries, payload: payload);
   }
 
   Future<DealResponse> delete({
@@ -73,12 +66,7 @@ class Api {
     Map<String, dynamic>? queries,
     Map<String, dynamic>? payload,
   }) {
-    return request(
-        method: 'delete',
-        path: path,
-        headers: headers,
-        queries: queries,
-        payload: payload);
+    return request(method: 'delete', path: path, headers: headers, queries: queries, payload: payload);
   }
 
   /// Make a **JSON [method] request** to `/[path]?[queries]`.
@@ -129,24 +117,21 @@ class Api {
         );
         break;
       default:
-        throw UnsupportedError(
-            'Request method is not supported: ${method.toLowerCase()}.');
+        throw UnsupportedError('Request method is not supported: ${method.toLowerCase()}.');
     }
 
     return request.then(
       (response) {
-        if (response.contentType != null &&
-            response.contentType!.contains('application/json')) {
+        if (response.contentType != null && response.contentType!.contains('application/json')) {
           var dealResponse = DealResponse.fromJson(
             response.json() as Map<String, dynamic>,
             ResponseInfo.fromResponse(response),
           );
 
           if (!dealResponse.success) {
-            _logger
-                .d('Unsuccess \'$method\' request to \'${uri.toString()}\'.\n'
-                    'Query: ${queries.toString()}\n'
-                    'Payload: ${payload.toString()}');
+            _logger.d('Unsuccess \'$method\' request to \'${uri.toString()}\'.\n'
+                'Query: ${queries.toString()}\n'
+                'Payload: ${payload.toString()}');
             if (dealResponse.data?['errors'] != null) {
               _msgLogger.d(
                 'Validation Error: \n>\t${dealResponse.validationErrors().join('\n>\t')}',
@@ -157,13 +142,11 @@ class Api {
           return dealResponse;
         }
 
-        throw UnsupportedError(
-            'Response content type \'${response.contentType}\' is not supported'
+        throw UnsupportedError('Response content type \'${response.contentType}\' is not supported'
             'with the request: ${response.request}');
       },
     ).onError((error, stackTrace) {
-      _logger.e('Failed to make the request.',
-          error: error, stackTrace: stackTrace);
+      _logger.e('Failed to make the request.', error: error, stackTrace: stackTrace);
       throw error as Exception;
     });
   }
@@ -189,12 +172,7 @@ class DealResponse {
   late ResponseInfo details;
 
   Map<String, dynamic> toJson() {
-    return {
-      'success': success,
-      'message': message,
-      'data': json.encode(data),
-      'responseDetails': details.toJson()
-    };
+    return {'success': success, 'message': message, 'data': json.encode(data), 'responseDetails': details.toJson()};
   }
 
   List<String> validationErrors() {
@@ -231,11 +209,7 @@ class ResponseInfo {
   final Map<String, String>? headers;
 
   Map<String, dynamic> toJson() {
-    return {
-      'status': status,
-      'contentLength': contentLength,
-      'headers': headers
-    };
+    return {'status': status, 'contentLength': contentLength, 'headers': headers};
   }
 
   @override

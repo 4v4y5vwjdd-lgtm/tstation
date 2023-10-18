@@ -51,7 +51,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
   void initState() {
     _selectedAddress = widget.order.address;
     _locationController.text = _getOrder().address?.name.get(
-              AppLocalization.currentLocale(widget.context),
+              AppLocalization.currentLocale,
             ) ??
         '';
     super.initState();
