@@ -103,7 +103,6 @@ class _HomeScreenState extends State<HomeScreen> {
         context.loaderOverlay.hide();
       }
       AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
-      print(Api().defaultHeaders);
     });
 
     // Controller for fetching on scroll
