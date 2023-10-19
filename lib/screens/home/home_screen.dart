@@ -190,9 +190,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   color: AppColor.secondary,
                                 ),
                                 IconTextButton(
-                                    onPress: () async {
-                                      print(await Order.fetchApplicantsData(id: 3848));
-                                    },
+                                    onPress: () async {},
                                     image: Image.asset(
                                       'assets/images/btn/nearinfo.png',
                                     ),
@@ -451,7 +449,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           );
                         }
                   : null,
-              btnDescription: cancelledDeal ? '*您已經取消申請過兩次 / 您或發Deal者曾經取消合作過該Deal' : null,
+              btnDescription: cancelledDeal ? '*您已經取消申請過兩次 / 您或發DEAL者曾經取消合作過該DEAL:' : null,
             ),
           ),
         );

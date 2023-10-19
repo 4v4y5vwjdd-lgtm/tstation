@@ -411,7 +411,7 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      path: '/api/order/cancelApplication/$id',
+      path: '/api/order/do/cancel-application/$id',
     );
     if (res.success) {
       toast.success('已取消申請');
@@ -520,7 +520,7 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      path: '/api/order/reminder/$id',
+      path: '/api/order/do/reminder/$id',
     );
     if (res.success) {
       toast.success('已提醒');

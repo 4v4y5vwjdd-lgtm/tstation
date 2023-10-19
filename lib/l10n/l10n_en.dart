@@ -239,5 +239,5 @@ class L10nEn extends L10n {
   String get applied => 'Applied';
 
   @override
-  String get incorrectOtp => 'Incorrect OTP';
+  String get searchCountry => 'Search Country';
 }

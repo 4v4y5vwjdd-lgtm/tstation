@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:intl_phone_field/country_picker_dialog.dart';
 
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../config/definition.dart';
+import '../../../l10n/l10n.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
 import '../../../utils/misc.dart';
@@ -60,6 +62,11 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                   child: IntlPhoneField(
                     initialCountryCode: 'HK',
                     controller: _phoneNumberController,
+                    pickerDialogStyle: PickerDialogStyle(
+                      searchFieldInputDecoration: InputDecoration(
+                        labelText: L10n.of(context)!.searchCountry,
+                      ),
+                    ),
                     invalidNumberMessage: '電話號碼錯誤',
                     autovalidateMode: AutovalidateMode.onUserInteraction,
                     onChanged: (phone) async {

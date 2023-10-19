@@ -70,13 +70,12 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
 
   @override
   Widget build(BuildContext context) {
-    final word = L10n.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 8.0),
-          child: Text(word!.chooseLocation),
+          child: Text(L10n.of(context)!.chooseLocation),
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -97,14 +96,14 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                       isAddress = false;
 
                       _selectedAddress = null;
-                      _locationController.text = isAny ? word.anyLocation : '';
+                      _locationController.text = isAny ? L10n.of(context)!.anyLocation : '';
                       widget.onChanged?.call(_getOrder());
 
                       _showCityDropDown = false;
                     });
                   },
                   child: Text(
-                    word.anyLocation,
+                    L10n.of(context)!.anyLocation,
                     style: TextStyle(
                       color: isAny ? Colors.white : AppColor.primary,
                       fontSize: 14.0,
@@ -134,7 +133,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                     });
                   },
                   child: Text(
-                    word.region,
+                    L10n.of(context)!.region,
                     style: TextStyle(
                       color: isCity ? Colors.white : AppColor.primary,
                       fontSize: 14.0,
@@ -189,7 +188,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                     size: 18,
                   ),
                   label: Text(
-                    word.mapSearch,
+                    L10n.of(context)!.mapSearch,
                     style: TextStyle(
                       color: isAddress ? Colors.white : AppColor.primary,
                       fontSize: 14.0,
@@ -211,7 +210,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
               onChanged: (address) {
                 textSearch(address.first.name).then((addresses) {
                   if (addresses.isEmpty) {
-                    toast.warn(word.addressNotFound);
+                    toast.warn(L10n.of(context)!.addressNotFound);
                     return;
                   }
 
@@ -226,14 +225,14 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                     widget.onChanged?.call(_getOrder());
                   });
                 }).onError((error, stackTrace) {
-                  toast.warn(word.addressNotFound);
+                  toast.warn(L10n.of(context)!.addressNotFound);
                 });
               },
             ),
           ),
         if (!isAny) ...[
           TitledTextFormField(
-            title: Text(word.selectedLocation),
+            title: Text(L10n.of(context)!.selectedLocation),
             field: TextFormField(
               style: const TextStyle(
                 color: AppColor.primary,
@@ -246,7 +245,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 errorBorder: const UnderlineInputBorder(
                   borderSide: BorderSide(color: Colors.red),
                 ),
-                hintText: word.locNotYetSelected,
+                hintText: L10n.of(context)!.locNotYetSelected,
                 hintStyle: const TextStyle(
                   color: Colors.grey,
                   fontSize: 14,
@@ -255,7 +254,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
               readOnly: true,
               enabled: true,
               controller: _locationController,
-              validator: (value) => value == '' ? word.required : null,
+              validator: (value) => value == '' ? L10n.of(context)!.required : null,
             ),
             spacing: 0.0,
             padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -272,9 +271,9 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
             child: ToggleFormField(
               title: Text.rich(
                 TextSpan(children: [
-                  TextSpan(text: word.specifyRange),
+                  TextSpan(text: L10n.of(context)!.specifyRange),
                   TextSpan(
-                    text: '\n${word.mapRange800}',
+                    text: '\n${L10n.of(context)!.mapRange800}',
                     style: const TextStyle(color: AppColor.hint, fontSize: 11),
                   ),
                 ]),

@@ -644,7 +644,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
             },
           ),
           title: Text(
-            widget.isCreatedDeals ? '發Deal' : '做Deal',
+            widget.isCreatedDeals ? '發DEAL' : '做DEAL',
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,

@@ -562,11 +562,11 @@ abstract class L10n {
   /// **'Applied'**
   String get applied;
 
-  /// No description provided for @incorrectOtp.
+  /// No description provided for @searchCountry.
   ///
   /// In en, this message translates to:
-  /// **'Incorrect OTP'**
-  String get incorrectOtp;
+  /// **'Search Country'**
+  String get searchCountry;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

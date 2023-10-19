@@ -34,7 +34,7 @@ class ClosedDealScreen extends StatelessWidget {
           },
         ),
         title: Text(
-          order.ownerId == user.id ? '發Deal内容' : '做Deal内容',
+          order.ownerId == user.id ? '發DEAL内容' : '做DEAL内容',
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,

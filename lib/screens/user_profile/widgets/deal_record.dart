@@ -9,7 +9,7 @@ import '../../../models/order.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/text.dart';
-import '../../../utils/price_estimate.dart';
+import '../../../utils/misc.dart';
 
 GetIt _getIt = GetIt.instance;
 

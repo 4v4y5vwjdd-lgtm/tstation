@@ -97,7 +97,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
           },
         ),
         title: Text(
-          widget.isOwner ? '發Deal内容' : '做Deal内容',
+          widget.isOwner ? '發DEAL内容' : '做DEAL内容',
           style: const TextStyle(
             fontSize: 18.0,
             color: Colors.white,

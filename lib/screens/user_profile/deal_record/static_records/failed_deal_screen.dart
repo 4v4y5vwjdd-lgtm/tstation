@@ -33,7 +33,7 @@ class FailedDealScreen extends StatelessWidget {
           },
         ),
         title: const Text(
-          '發Deal内容',
+          '發DEAL内容',
           style: TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -295,7 +295,7 @@ class FailedDealScreen extends StatelessWidget {
                         height: 10,
                       ),
                       const Text(
-                        '做Deal者: ',
+                        '做DEAL者: ',
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,

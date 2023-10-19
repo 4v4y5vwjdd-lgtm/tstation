@@ -213,7 +213,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                       const Padding(
                         padding: EdgeInsets.all(10),
                         child: Text(
-                          '你選的做Deal者',
+                          '你選的做DEAL者',
                           style: TextStyle(
                             fontSize: 18,
                             color: AppColor.primary,
