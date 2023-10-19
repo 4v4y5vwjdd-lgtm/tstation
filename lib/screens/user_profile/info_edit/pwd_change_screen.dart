@@ -19,6 +19,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
   final TextEditingController _oldPwdController = TextEditingController();
   final TextEditingController _newPwdController = TextEditingController();
   final TextEditingController _confirmPwdController = TextEditingController();
+  Map<String, dynamic>? errorMsg;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -53,10 +54,16 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                       }
                       return null;
                     },
+                    onChanged: (value) {
+                      setState(() {
+                        errorMsg?['old_password'] = null;
+                      });
+                    },
                     obscureText: isObsure[0],
                     decoration: InputDecoration(
                       floatingLabelBehavior: FloatingLabelBehavior.always,
                       labelText: '現有密碼',
+                      errorText: errorMsg?['old_password'],
                       labelStyle: TextStyle(
                         color: AppColor.theme,
                         fontSize: 16,
@@ -174,7 +181,9 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                         headers: Api().defaultHeaders,
                       );
                       if (!res.success) {
-                        toast.alert('請確保資料正確');
+                        setState(() {
+                          errorMsg = formatErrorMap(res.validationErrors());
+                        });
                       } else {
                         toast.success('已更改密碼');
                         if (context.mounted) {

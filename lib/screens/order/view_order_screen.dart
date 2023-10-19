@@ -10,7 +10,7 @@ import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../utils/dialog.dart';
-import '../../utils/price_estimate.dart';
+import '../../utils/misc.dart';
 import '../user_profile/deal_record/partner_details_screen.dart';
 
 import 'widgets/view_order_map/view_order_map.dart';
@@ -74,7 +74,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final word = L10n.of(context);
     return WillPopScope(
       onWillPop: () async {
         setState(() {
@@ -184,7 +183,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     widget.order.priceHistory[priceHistoryLength - 2]['price']! < widget.order.price
                                 ? [
                                     Text(
-                                      word!.taskFee,
+                                      L10n.of(context)!.taskFee,
                                       style: TextStyle(color: AppColor.paragraph),
                                       strutStyle: const StrutStyle(
                                         height: 1.4,
@@ -228,7 +227,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   ]
                                 : [
                                     Text(
-                                      word!.taskFee,
+                                      L10n.of(context)!.taskFee,
                                       style: TextStyle(color: AppColor.paragraph, fontSize: 16),
                                     ),
                                     const SizedBox(
@@ -397,7 +396,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            word.content,
+                            L10n.of(context)!.content,
                             style: TextStyle(
                               fontSize: 16,
                               color: AppColor.paragraph,
@@ -417,7 +416,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             ),
                           ] else ...[
                             Text(
-                              word.notProvided,
+                              L10n.of(context)!.notProvided,
                               style: const TextStyle(color: AppColor.primary),
                             ),
                           ]
@@ -477,7 +476,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             mainAxisAlignment: MainAxisAlignment.start,
                             children: [
                               Text(
-                                word.location,
+                                L10n.of(context)!.location,
                                 style: TextStyle(
                                   fontSize: 16,
                                   color: AppColor.paragraph,
@@ -515,7 +514,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               width: 5,
                             ),
                             Text(
-                              word.blueCircle,
+                              L10n.of(context)!.blueCircle,
                               style: TextStyle(color: AppColor.paragraph),
                             ),
                           ],
@@ -524,7 +523,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     : Container(),
                 if (widget.order.address?.latitude != null && widget.order.address?.longitude != null) ...[
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+                    padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
                     child: SizedBox(
                       height: 300,
                       width: MediaQuery.of(context).size.width,
@@ -550,7 +549,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Padding(
-                                padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                                padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
                                 child: Text(
                                   widget.btnDescription!,
                                   style: TextStyle(

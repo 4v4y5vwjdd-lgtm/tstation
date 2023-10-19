@@ -32,6 +32,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
   );
 
   final _formKey = GlobalKey<FormState>();
+  Map<String, dynamic>? errorMsg;
 
   Future<void> _proceed(PhoneNumber phoneNumber) async {
     Api().post(
@@ -116,12 +117,19 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                         padding: const EdgeInsets.all(8.0),
                         child: IntlPhoneField(
                           autofocus: true,
+                          invalidNumberMessage: '電話號碼錯誤',
                           initialCountryCode: AppLocalization.defaultCountry.code,
-                          decoration: const UlDealInputDecoration(
-                            label: Text('電話號碼'),
-                            contentPadding: EdgeInsets.only(bottom: 16.0),
+                          decoration: UlDealInputDecoration(
+                            label: const Text('電話號碼'),
+                            errorText: errorMsg?['phone'],
+                            contentPadding: const EdgeInsets.only(bottom: 16.0),
                           ),
-                          onChanged: (phone) => _phoneNumber = phone,
+                          onChanged: (phone) {
+                            setState(() {
+                              _phoneNumber = phone;
+                              errorMsg?['phone'] = null;
+                            });
+                          },
                           onCountryChanged: (country) {
                             _phoneNumber = PhoneNumber(
                                 countryISOCode: country.code,
@@ -145,7 +153,10 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                   onPressed: () {
                                     if (_phoneNumber.number.isEmpty) {
-                                      toast.warn('請先輸入電話號碼');
+                                      toast.alert('請先輸入電話號碼');
+                                      setState(() {
+                                        errorMsg?['phone'] = '請先輸入電話號碼';
+                                      });
                                       return;
                                     } else if (!_formKey.currentState!.validate()) {
                                       return;

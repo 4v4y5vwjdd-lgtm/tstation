@@ -78,7 +78,7 @@
   "logout":"Logout",
   "en":"English",
   "zhCH":"Simpified chinese",
-  "zhHk":"Tranditional Chinese",
+  "zhHk":"Traditional Chinese",
   "applied":"Applied",
-  "incorrectOtp":"Incorrect OTP" 
+  "searchCountry": "Search Country" 
 }

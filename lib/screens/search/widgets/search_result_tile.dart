@@ -6,7 +6,7 @@ import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
 import '../../../styles/color.dart';
 import '../../../styles/text.dart';
-import '../../../utils/price_estimate.dart';
+import '../../../utils/misc.dart';
 
 class SearchResultTile extends StatelessWidget {
   const SearchResultTile({super.key, required this.order});
@@ -115,9 +115,7 @@ class SearchResultTile extends StatelessWidget {
                                     ),
                                   ),
                                   TextSpan(
-                                    text: order.address?.fullAddress
-                                            .get(SupportedLocale.zhHk) ??
-                                        '任何地方',
+                                    text: order.address?.fullAddress.get(SupportedLocale.zhHk) ?? '任何地方',
                                     style: const TextStyle(
                                       color: AppColor.primary,
                                       fontSize: 11,

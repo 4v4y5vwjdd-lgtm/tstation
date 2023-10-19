@@ -239,7 +239,7 @@ class L10nZh extends L10n {
   String get applied => '已申请';
 
   @override
-  String get incorrectOtp => '验证码错误';
+  String get searchCountry => '搜寻国家';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -481,5 +481,5 @@ class L10nZhHk extends L10nZh {
   String get applied => '已申請';
 
   @override
-  String get incorrectOtp => '驗證碼錯誤';
+  String get searchCountry => '搜尋國家';
 }

@@ -73,7 +73,6 @@ class _OrderScreenState extends State<OrderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final word = L10n.of(context)!;
     return Scaffold(
       appBar: AppBar(
         elevation: 0.0,
@@ -84,7 +83,7 @@ class _OrderScreenState extends State<OrderScreen> {
           },
         ),
         title: Text(
-          widget.order != null ? '編輯任務' : word.createDeal,
+          widget.order != null ? '編輯任務' : L10n.of(context)!.createDeal,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
       ),
@@ -98,7 +97,7 @@ class _OrderScreenState extends State<OrderScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TitledTextFormField(
-                  title: Text(word.title),
+                  title: Text(L10n.of(context)!.title),
                   field: TextFormField(
                     maxLength: 30,
                     controller: _titleController,
@@ -117,7 +116,7 @@ class _OrderScreenState extends State<OrderScreen> {
                     ),
                     validator: (String? value) {
                       if (value == null || value.trim().length < 5) {
-                        return word.orderTitleAlert;
+                        return L10n.of(context)!.orderTitleAlert;
                       }
                       return null;
                     },
@@ -125,7 +124,7 @@ class _OrderScreenState extends State<OrderScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 6.0),
                 ),
                 TitledTextFormField(
-                  title: Text(word.price),
+                  title: Text(L10n.of(context)!.price),
                   field: TextFormField(
                     controller: _priceController,
                     keyboardType: TextInputType.number,
@@ -141,9 +140,9 @@ class _OrderScreenState extends State<OrderScreen> {
                     ),
                     validator: (String? value) {
                       if (value == '') {
-                        return word.required;
+                        return L10n.of(context)!.required;
                       } else if (!isNumeric(value)) {
-                        return word.inputNumber;
+                        return L10n.of(context)!.inputNumber;
                       }
                       return null;
                     },
@@ -151,7 +150,7 @@ class _OrderScreenState extends State<OrderScreen> {
                   padding: const EdgeInsets.only(bottom: 6),
                 ),
                 TitledTextFormField(
-                  title: Text(word.category),
+                  title: Text(L10n.of(context)!.category),
                   field: CategoryFormField(
                     initialValues: widget.order?.categories,
                     capacity: 5,
@@ -161,7 +160,7 @@ class _OrderScreenState extends State<OrderScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 6.0),
                 ),
                 TitledTextFormField(
-                  title: Text(word.content),
+                  title: Text(L10n.of(context)!.content),
                   field: TextFormField(
                     maxLength: 500,
                     controller: _contentController,
@@ -183,7 +182,7 @@ class _OrderScreenState extends State<OrderScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 6.0),
                 ),
                 TitledTextFormField(
-                  title: Text(word.photo),
+                  title: Text(L10n.of(context)!.photo),
                   field: PhotoFormField(
                     initialValues: widget.order?.imageUrls != null
                         ? {
@@ -278,7 +277,7 @@ class _OrderScreenState extends State<OrderScreen> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                     label: !_isLoading
                         ? WhiteText(
-                            widget.order != null ? '保存更改' : word.submit,
+                            widget.order != null ? '保存更改' : L10n.of(context)!.submit,
                           )
                         : const Center(
                             child: SizedBox(

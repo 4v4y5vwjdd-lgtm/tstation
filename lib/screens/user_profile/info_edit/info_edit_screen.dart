@@ -129,7 +129,6 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final word = L10n.of(context);
     return Scaffold(
       appBar: AppBar(
         elevation: 0.0,
@@ -140,7 +139,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
           },
         ),
         title: Text(
-          word!.accSettings,
+          L10n.of(context)!.accSettings,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
       ),
@@ -207,10 +206,10 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                             child: TextFormField(
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
-                                  return word.required;
+                                  return L10n.of(context)!.required;
                                 }
                                 if (value.length > 15) {
-                                  return word.username15Char;
+                                  return L10n.of(context)!.username15Char;
                                 }
                                 return null;
                               },
@@ -226,7 +225,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                                 errorMaxLines: 2,
                                 contentPadding: EdgeInsets.zero,
                                 floatingLabelBehavior: FloatingLabelBehavior.always,
-                                labelText: word.username,
+                                labelText: L10n.of(context)!.username,
                                 labelStyle: TextStyle(
                                   color: AppColor.theme,
                                   fontSize: 16,
@@ -268,7 +267,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         child: TextFormField(
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return word.username;
+                              return L10n.of(context)!.username;
                             }
                             return null;
                           },
@@ -276,7 +275,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           decoration: InputDecoration(
                             contentPadding: EdgeInsets.zero,
                             floatingLabelBehavior: FloatingLabelBehavior.always,
-                            labelText: word.birth,
+                            labelText: L10n.of(context)!.birth,
                             labelStyle: TextStyle(
                               color: AppColor.theme,
                               fontSize: 16,
@@ -306,7 +305,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                             }
                           },
                           child: Text(
-                            word.mr,
+                            L10n.of(context)!.mr,
                             style: TextStyle(
                               color: _isMale ? AppColor.theme : Colors.grey,
                             ),
@@ -330,7 +329,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                             }
                           },
                           child: Text(
-                            word.miss,
+                            L10n.of(context)!.miss,
                             style: TextStyle(
                               color: !_isMale ? AppColor.theme : Colors.grey,
                             ),
@@ -352,7 +351,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         child: TextFormField(
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return word.required;
+                              return L10n.of(context)!.required;
                             }
                             return null;
                           },
@@ -362,7 +361,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           decoration: InputDecoration(
                             contentPadding: EdgeInsets.zero,
                             floatingLabelBehavior: FloatingLabelBehavior.always,
-                            labelText: word.lastname,
+                            labelText: L10n.of(context)!.lastname,
                             labelStyle: TextStyle(
                               color: AppColor.theme,
                               fontSize: 16,
@@ -377,7 +376,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         child: TextFormField(
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return word.required;
+                              return L10n.of(context)!.required;
                             }
                             return null;
                           },
@@ -387,7 +386,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           decoration: InputDecoration(
                             contentPadding: EdgeInsets.zero,
                             floatingLabelBehavior: FloatingLabelBehavior.always,
-                            labelText: word.firstname,
+                            labelText: L10n.of(context)!.firstname,
                             labelStyle: TextStyle(
                               color: AppColor.theme,
                               fontSize: 16,
@@ -407,10 +406,10 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                     child: TextFormField(
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return word.required;
+                          return L10n.of(context)!.required;
                         }
                         if (!EmailValidator.validate(value)) {
-                          return word.validEmail;
+                          return L10n.of(context)!.validEmail;
                         }
                         return null;
                       },
@@ -426,7 +425,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         errorText: errorMsg?['email'],
                         contentPadding: EdgeInsets.zero,
                         floatingLabelBehavior: FloatingLabelBehavior.always,
-                        labelText: word.email,
+                        labelText: L10n.of(context)!.email,
                         labelStyle: TextStyle(
                           color: AppColor.theme,
                           fontSize: 16,
@@ -447,7 +446,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           Container(
                             margin: const EdgeInsets.only(bottom: 8),
                             child: Text(
-                              word.des,
+                              L10n.of(context)!.des,
                               style: TextStyle(
                                 color: AppColor.theme,
                                 fontSize: 12,
@@ -525,9 +524,9 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                             errorMsg = formatErrorMap(res.validationErrors());
                           });
                         } else {
-                          toast.success(word.userProfUpdated);
                           await user.fetchUserData();
                           if (context.mounted) {
+                            toast.success(L10n.of(context)!.userProfUpdated);
                             Navigator.of(context).pushAndRemoveUntil(
                               MaterialPageRoute(
                                 builder: (context) {
@@ -540,7 +539,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         }
                       },
                       label: Text(
-                        word.save,
+                        L10n.of(context)!.save,
                         style: const TextStyle(
                           color: Colors.white,
                         ),
@@ -571,7 +570,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                             );
                           },
                           label: Text(
-                            word.changePhoneNo,
+                            L10n.of(context)!.changePhoneNo,
                             style: const TextStyle(
                               color: Colors.white,
                             ),
@@ -596,7 +595,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                             );
                           },
                           label: Text(
-                            word.changePw,
+                            L10n.of(context)!.changePw,
                             style: const TextStyle(
                               color: Colors.white,
                             ),

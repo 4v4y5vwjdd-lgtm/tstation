@@ -7,7 +7,7 @@ import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../styles/color.dart';
 import '../../../styles/text.dart';
-import '../../../utils/price_estimate.dart';
+import '../../../utils/misc.dart';
 
 class DealItem extends StatefulWidget {
   final Order order;

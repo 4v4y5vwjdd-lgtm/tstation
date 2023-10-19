@@ -60,9 +60,7 @@ class _DealAppState extends State<DealApp> {
   Locale _locale = AppLocalization.defaultLocale.locale;
 
   void setLocale(Locale value) {
-    if (mounted) {
-      setState(() => _locale = value);
-    }
+    setState(() => _locale = value);
   }
 
   @override

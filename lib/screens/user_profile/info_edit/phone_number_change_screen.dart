@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:intl_phone_field/country_picker_dialog.dart';
 
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../config/definition.dart';
+import '../../../l10n/l10n.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
 import '../../../utils/misc.dart';
@@ -21,7 +23,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
   final GlobalKey _formKey = GlobalKey<FormState>();
   final TextEditingController _phoneNumberController = TextEditingController();
   final TextEditingController _otpController = TextEditingController();
-  String countryCode = '';
+  String countryCode = AppLocalization.defaultCountry.dialCode;
   Map<String, dynamic>? errorMsg;
 
   @override
@@ -60,16 +62,22 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                   child: IntlPhoneField(
                     initialCountryCode: 'HK',
                     controller: _phoneNumberController,
+                    pickerDialogStyle: PickerDialogStyle(
+                      searchFieldInputDecoration: InputDecoration(
+                        labelText: L10n.of(context)!.searchCountry,
+                      ),
+                    ),
                     invalidNumberMessage: '電話號碼錯誤',
                     autovalidateMode: AutovalidateMode.onUserInteraction,
                     onChanged: (phone) async {
                       setState(() {
                         countryCode = phone.countryCode.substring(1);
                         errorMsg?['phone_'] = null;
+                        errorMsg?['phone.number'] = null;
                       });
                     },
                     decoration: InputDecoration(
-                      errorText: errorMsg?['phone_'],
+                      errorText: errorMsg?['phone_'] ?? errorMsg?['phone.number'],
                     ),
                     countries: AppLocalization.supportedCountries,
                   ),
@@ -101,7 +109,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
 
                       if (!res.success) {
                         setState(() {
-                          errorMsg?['otp'] = res.message;
+                          errorMsg = formatErrorMap(res.validationErrors());
                         });
                       } else {
                         startTimerCb();

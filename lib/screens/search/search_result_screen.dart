@@ -408,7 +408,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                           }
                         }
                   : null,
-              btnDescription: cancelledDeal ? '*您已經取消申請過兩次 / 您或發Deal者曾經取消合作過該Deal' : null,
+              btnDescription: cancelledDeal ? '*您已經取消申請過兩次 / 您或發DEAL者曾經取消合作過該DEAL' : null,
             ),
           ),
         );

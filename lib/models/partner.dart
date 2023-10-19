@@ -32,7 +32,7 @@ class Partner {
     return Partner(
       id: userData['id'],
       username: userData['username'],
-      lastname: userData['lastname'],
+      lastname: userData['lastname'] ?? userData['username'],
       title: UserTitle.fromJson(userData['title']),
       dob: userData['dob'],
       email: userData['email'],

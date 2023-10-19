@@ -74,7 +74,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final word = L10n.of(context);
     // Dismiss popup when tap anywhere on screen other than the popup content
     return GestureDetector(
       onTap: () {
@@ -127,7 +126,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         Row(
                           children: [
                             Text(
-                              '${DateTime.now().year - int.parse(_user.dob.substring(0, _user.dob.indexOf("-")))}${word!.age}',
+                              '${DateTime.now().year - int.parse(_user.dob.substring(0, _user.dob.indexOf("-")))}${L10n.of(context)!.age}',
                             ),
                             const SizedBox(width: 10),
                             Text(
@@ -247,7 +246,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         size: 23,
                       ),
                       label: Text(
-                        word.create,
+                        L10n.of(context)!.create,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 12,
@@ -271,7 +270,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         size: 23,
                       ),
                       label: Text(
-                        word.payment,
+                        L10n.of(context)!.payment,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 13,
@@ -309,7 +308,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         size: 23,
                       ),
                       label: Text(
-                        word.setting,
+                        L10n.of(context)!.setting,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 12,
@@ -347,7 +346,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           Padding(
                             padding: EdgeInsets.zero,
                             child: UnderlineText(
-                              text: word.create,
+                              text: L10n.of(context)!.create,
                               style: TextStyle(
                                 color: AppColor.theme,
                                 fontSize: 19,
@@ -381,7 +380,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 }
                               },
                               child: Text(
-                                word.allRecords,
+                                L10n.of(context)!.allRecords,
                                 style: TextStyle(
                                   color: AppColor.paragraph,
                                   fontSize: 13,
@@ -414,7 +413,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             },
                             image: Image.asset('assets/images/btn/applying.png'),
                             text: Text(
-                              word.pPost,
+                              L10n.of(context)!.pPost,
                               style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -441,7 +440,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             },
                             image: Image.asset('assets/images/btn/apply.png'),
                             text: Text(
-                              word.pApply,
+                              L10n.of(context)!.pApply,
                               style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -468,7 +467,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             },
                             image: Image.asset('assets/images/btn/complete.png'),
                             text: Text(
-                              word.pComplete,
+                              L10n.of(context)!.pComplete,
                               style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -495,7 +494,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             },
                             image: Image.asset('assets/images/btn/comment.png'),
                             text: Text(
-                              word.pRate,
+                              L10n.of(context)!.pRate,
                               style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -522,7 +521,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             },
                             image: Image.asset('assets/images/btn/reply.png'),
                             text: Text(
-                              word.pReply,
+                              L10n.of(context)!.pReply,
                               style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -562,7 +561,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           UnderlineText(
-                            text: word.accept,
+                            text: L10n.of(context)!.accept,
                             style: TextStyle(
                               color: AppColor.theme,
                               fontSize: 19,
@@ -585,7 +584,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               });
                             },
                             child: Text(
-                              word.allRecords,
+                              L10n.of(context)!.allRecords,
                               style: TextStyle(
                                 color: AppColor.paragraph,
                                 fontSize: 13,
@@ -617,7 +616,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             },
                             image: Image.asset('assets/images/btn/applying.png'),
                             text: Text(
-                              word.applying,
+                              L10n.of(context)!.applying,
                               style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -644,7 +643,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             },
                             image: Image.asset('assets/images/btn/doing.png'),
                             text: Text(
-                              word.processing,
+                              L10n.of(context)!.processing,
                               style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -671,7 +670,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             },
                             image: Image.asset('assets/images/btn/pay.png'),
                             text: Text(
-                              word.waitingPayment,
+                              L10n.of(context)!.waitingPayment,
                               style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 11,
@@ -698,7 +697,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             },
                             image: Image.asset('assets/images/btn/comment.png'),
                             text: Text(
-                              word.pRate,
+                              L10n.of(context)!.pRate,
                               style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -725,7 +724,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             },
                             image: Image.asset('assets/images/btn/reply.png'),
                             text: Text(
-                              word.pReply,
+                              L10n.of(context)!.pReply,
                               style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,

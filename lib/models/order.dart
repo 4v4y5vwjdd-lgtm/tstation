@@ -178,7 +178,7 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      path: '/api/order/publish/$id',
+      path: '/api/order/toggle-publish/$id',
     );
     if (res.success) {
       toast.success('已成功刊登');
@@ -191,7 +191,7 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      path: '/api/order/unpublish/$id',
+      path: '/api/order/toggle-publish/$id',
     );
     if (res.success) {
       toast.success('已取消刊登');
@@ -222,7 +222,7 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      path: '/api/order/apply/$id',
+      path: '/api/order/do/apply/$id',
     );
     if (res.success) {
       toast.success('已提出申請');
@@ -245,11 +245,7 @@ class Order {
     if (res.success) {
       toast.success('已關閉任務');
     } else {
-      if (res.message == 'Wrong Credentials') {
-        throw Exception('密碼錯誤');
-      } else {
-        throw Exception('無法關閉任務');
-      }
+      throw Exception(res.message);
     }
   }
 
@@ -415,7 +411,7 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      path: '/api/order/cancelApplication/$id',
+      path: '/api/order/do/cancel-application/$id',
     );
     if (res.success) {
       toast.success('已取消申請');
@@ -524,7 +520,7 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      path: '/api/order/reminder/$id',
+      path: '/api/order/do/reminder/$id',
     );
     if (res.success) {
       toast.success('已提醒');

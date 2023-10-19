@@ -25,7 +25,7 @@ void info(
 /// Style: yellow brackground and white text
 void warn(
   String message, {
-  Toast? length = Toast.LENGTH_LONG,
+  Toast? length = Toast.LENGTH_SHORT,
   ToastGravity? position = ToastGravity.BOTTOM,
 }) {
   Fluttertoast.showToast(
@@ -44,7 +44,7 @@ void warn(
 /// Style: red brackground and white text
 void alert(
   String message, {
-  Toast? length = Toast.LENGTH_LONG,
+  Toast? length = Toast.LENGTH_SHORT,
   ToastGravity? position = ToastGravity.BOTTOM,
 }) {
   Fluttertoast.showToast(
@@ -63,7 +63,7 @@ void alert(
 /// Style: green brackground and white text
 void success(
   String message, {
-  Toast? length = Toast.LENGTH_LONG,
+  Toast? length = Toast.LENGTH_SHORT,
   ToastGravity? position = ToastGravity.BOTTOM,
 }) {
   Fluttertoast.showToast(

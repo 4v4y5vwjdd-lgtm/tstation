@@ -233,11 +233,11 @@ class L10nEn extends L10n {
   String get zhCH => 'Simpified chinese';
 
   @override
-  String get zhHk => 'Tranditional Chinese';
+  String get zhHk => 'Traditional Chinese';
 
   @override
   String get applied => 'Applied';
 
   @override
-  String get incorrectOtp => 'Incorrect OTP';
+  String get searchCountry => 'Search Country';
 }
