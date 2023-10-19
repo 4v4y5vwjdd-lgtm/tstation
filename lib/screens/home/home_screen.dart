@@ -190,8 +190,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                   color: AppColor.secondary,
                                 ),
                                 IconTextButton(
-                                    onPress: () {
-                                      // print(_orders);
+                                    onPress: () async {
+                                      print(await Order.fetchApplicantsData(id: 3848));
                                     },
                                     image: Image.asset(
                                       'assets/images/btn/nearinfo.png',

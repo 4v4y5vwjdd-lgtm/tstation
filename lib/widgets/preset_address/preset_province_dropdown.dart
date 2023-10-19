@@ -68,7 +68,7 @@ class _PresetProvinceDropdownState extends State<PresetProvinceDropdown> {
 
   @override
   Widget build(BuildContext context) {
-    if (_regions == null) return const CircularProgressIndicator.adaptive();
+    if (_regions == null) return const Center(child: CircularProgressIndicator.adaptive());
 
     return ListView(
       scrollDirection: Axis.horizontal,

@@ -164,6 +164,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                                   _selectedAddress = order.address;
                                   _locationController.text = order.address?.name ?? '';
                                   widget.onChanged?.call(_getOrder());
+
                                   isAny = false;
                                   isCity = false;
                                   isAddress = _selectedAddress != null;

@@ -78,7 +78,6 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
                                   AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
                                   Navigator.of(context).pop();
                                   Navigator.of(context).pop();
-                                  print(AppLocalization.currentLocale?.locale.toString());
                                   setState(() {});
                                 },
                               ),

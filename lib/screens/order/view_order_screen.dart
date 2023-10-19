@@ -524,7 +524,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     : Container(),
                 if (widget.order.address?.latitude != null && widget.order.address?.longitude != null) ...[
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+                    padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
                     child: SizedBox(
                       height: 300,
                       width: MediaQuery.of(context).size.width,
@@ -550,7 +550,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Padding(
-                                padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                                padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
                                 child: Text(
                                   widget.btnDescription!,
                                   style: TextStyle(

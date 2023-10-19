@@ -21,7 +21,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
   final GlobalKey _formKey = GlobalKey<FormState>();
   final TextEditingController _phoneNumberController = TextEditingController();
   final TextEditingController _otpController = TextEditingController();
-  String countryCode = '';
+  String countryCode = AppLocalization.defaultCountry.dialCode;
   Map<String, dynamic>? errorMsg;
 
   @override
@@ -66,10 +66,11 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                       setState(() {
                         countryCode = phone.countryCode.substring(1);
                         errorMsg?['phone_'] = null;
+                        errorMsg?['phone.number'] = null;
                       });
                     },
                     decoration: InputDecoration(
-                      errorText: errorMsg?['phone_'],
+                      errorText: errorMsg?['phone_'] ?? errorMsg?['phone.number'],
                     ),
                     countries: AppLocalization.supportedCountries,
                   ),
@@ -101,7 +102,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
 
                       if (!res.success) {
                         setState(() {
-                          errorMsg?['otp'] = res.message;
+                          errorMsg = formatErrorMap(res.validationErrors());
                         });
                       } else {
                         startTimerCb();

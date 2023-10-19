@@ -4,7 +4,6 @@ import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
-import '../../config/definition.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
@@ -47,6 +46,8 @@ class _LoginScreenState extends State<LoginScreen> {
   late PhoneNumber _phoneNumber;
   final TextEditingController _passwdController = TextEditingController();
   final TextEditingController _otpController = TextEditingController();
+
+  Map<String, dynamic>? errorMsg;
 
   @override
   void initState() {
@@ -119,11 +120,17 @@ class _LoginScreenState extends State<LoginScreen> {
                               child: TextFormField(
                                 controller: _passwdController,
                                 obscureText: _passwdObscure,
+                                onChanged: (value) {
+                                  setState(() {
+                                    errorMsg?['password'] = null;
+                                  });
+                                },
                                 decoration: InputDecoration(
                                   floatingLabelBehavior: FloatingLabelBehavior.always,
                                   labelStyle: TextStyle(
                                     color: AppColor.theme,
                                   ),
+                                  errorText: errorMsg?['password'],
                                   label: const Text('密碼'),
                                   suffixIcon: IconButton(
                                     icon: _passwdObscure
@@ -142,6 +149,12 @@ class _LoginScreenState extends State<LoginScreen> {
                           : Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: OtpTextInputField(
+                                errorMsg: errorMsg?['otp'],
+                                onChange: () {
+                                  setState(() {
+                                    errorMsg?['otp'] = null;
+                                  });
+                                },
                                 onRequestOtp: (startTimerCb) async {
                                   closeKeyboard();
 
@@ -201,7 +214,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             );
 
                             if (!res.success) {
-                              toast.alert(res.message);
+                              setState(() {
+                                errorMsg = formatErrorMap(res.validationErrors());
+                              });
                             } else {
                               _getIt.get<User>().login(token: res.data!['token']);
                               _getIt.get<User>().fetchUserData().then((_) {

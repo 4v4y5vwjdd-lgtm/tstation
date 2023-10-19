@@ -4,8 +4,6 @@ import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
-import '../../config/definition.dart';
-import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
@@ -36,6 +34,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   late PhoneNumber _phoneNumber;
   late final TextEditingController _otpController = TextEditingController();
+
+  Map<String, dynamic>? errorMsg;
 
   @override
   void initState() {
@@ -102,6 +102,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       Padding(
                         padding: const EdgeInsets.all(8.0),
                         child: OtpTextInputField(
+                          errorMsg: errorMsg?['otp'],
+                          onChange: () {
+                            setState(() {
+                              errorMsg?['otp'] = null;
+                            });
+                          },
                           onRequestOtp: (startTimerCb) async {
                             closeKeyboard();
 
@@ -157,9 +163,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             );
 
                             if (!res.success) {
-                              if (res.message == 'incorrect OTP' && context.mounted) {
-                                toast.alert(L10n.of(context)!.incorrectOtp);
-                              }
+                              setState(() {
+                                errorMsg = formatErrorMap(res.validationErrors());
+                              });
                             } else {
                               getIt.get<User>().login(token: res.data!['token']);
 
