@@ -553,7 +553,7 @@ abstract class L10n {
   /// No description provided for @zhHk.
   ///
   /// In en, this message translates to:
-  /// **'Tranditional Chinese'**
+  /// **'Traditional Chinese'**
   String get zhHk;
 
   /// No description provided for @applied.
