@@ -256,17 +256,17 @@ abstract class L10n {
   /// **'Extra'**
   String get extra;
 
-  /// No description provided for @tenThou.
+  /// No description provided for @tenK.
   ///
   /// In en, this message translates to:
-  /// **'Ten Thou'**
-  String get tenThou;
+  /// **'10 K'**
+  String get tenK;
 
-  /// No description provided for @thousand.
+  /// No description provided for @k.
   ///
   /// In en, this message translates to:
   /// **'k'**
-  String get thousand;
+  String get k;
 
   /// No description provided for @locNotYetSelected.
   ///

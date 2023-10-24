@@ -1062,8 +1062,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                                     ),
                                                   ),
                                                 ),
-                                                backButtonColor: Colors.transparent,
-                                                backButtonTextColor: AppColor.paragraph,
                                               );
                                             }
                                           : time != null

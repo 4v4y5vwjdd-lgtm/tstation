@@ -262,7 +262,11 @@ class _DealItemState extends State<DealItem> {
                             ),
                             // Price
                             UnderlineText(
-                              text: priceEstimate(widget.order.price, context),
+                              text: priceEstimate(
+                                price: widget.order.price,
+                                locale: Localizations.localeOf(context).toString(),
+                                context: context,
+                              ),
                               style: const TextStyle(
                                 fontSize: 20,
                                 color: AppColor.primary,

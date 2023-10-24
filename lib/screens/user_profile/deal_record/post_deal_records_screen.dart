@@ -485,8 +485,6 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                   ),
                                                                 ),
                                                               ),
-                                                              backButtonColor: Colors.transparent,
-                                                              backButtonTextColor: AppColor.paragraph,
                                                             );
                                                           } else {
                                                             await Order.unpublishDeal(id: order.id);

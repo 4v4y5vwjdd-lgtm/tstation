@@ -8,11 +8,15 @@ void closeKeyboard() {
   FocusManager.instance.primaryFocus?.unfocus();
 }
 
-String priceEstimate(num price, BuildContext context) {
-  if (Localizations.localeOf(context).toString() == 'en') {
+String priceEstimate({
+  required num price,
+  required String locale,
+  required BuildContext context,
+}) {
+  if (locale == 'en') {
     int k = price ~/ 1000;
     if (k >= 1) {
-      return '${L10n.of(context)!.around}$k${L10n.of(context)!.thousand}';
+      return '${L10n.of(context)!.around}$k${L10n.of(context)!.k}';
     } else {
       return '\$$price';
     }
@@ -21,12 +25,12 @@ String priceEstimate(num price, BuildContext context) {
     int tenK = price ~/ 10000;
     if (tenK >= 1) {
       if (k >= 1) {
-        return '${L10n.of(context)!.around}$tenK${L10n.of(context)!.tenThou}$k${L10n.of(context)!.thousand}';
+        return '${L10n.of(context)!.around}$tenK${L10n.of(context)!.tenK}$k${L10n.of(context)!.k}';
       } else {
-        return '${L10n.of(context)!.around}$tenK${L10n.of(context)!.tenThou}';
+        return '${L10n.of(context)!.around}$tenK${L10n.of(context)!.tenK}';
       }
     } else if (k >= 1) {
-      return '${L10n.of(context)!.around}$k${L10n.of(context)!.thousand}';
+      return '${L10n.of(context)!.around}$k${L10n.of(context)!.k}';
     } else {
       return '\$$price';
     }

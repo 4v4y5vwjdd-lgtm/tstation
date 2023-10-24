@@ -128,7 +128,11 @@ class SearchResultTile extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.only(left: 5.0),
                             child: UnderlineText(
-                              text: priceEstimate(order.price, context),
+                              text: priceEstimate(
+                                price: order.price,
+                                locale: Localizations.localeOf(context).toString(),
+                                context: context,
+                              ),
                               style: const TextStyle(
                                 color: AppColor.primary,
                                 fontSize: 20,

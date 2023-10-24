@@ -217,7 +217,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     ),
                                     widget.order.price > 1000
                                         ? Text(
-                                            priceEstimate(widget.order.price, context),
+                                            priceEstimate(
+                                              price: widget.order.price,
+                                              locale: Localizations.localeOf(context).toString(),
+                                              context: context,
+                                            ),
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 12,
@@ -246,7 +250,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     ),
                                     widget.order.price > 1000
                                         ? Text(
-                                            priceEstimate(widget.order.price, context),
+                                            priceEstimate(
+                                              price: widget.order.price,
+                                              locale: Localizations.localeOf(context).toString(),
+                                              context: context,
+                                            ),
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 12,

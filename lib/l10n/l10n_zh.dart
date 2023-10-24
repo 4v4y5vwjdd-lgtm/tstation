@@ -86,10 +86,10 @@ class L10nZh extends L10n {
   String get extra => '加码';
 
   @override
-  String get tenThou => '万';
+  String get tenK => '万';
 
   @override
-  String get thousand => '千';
+  String get k => '千';
 
   @override
   String get locNotYetSelected => '尚未选择任务地点';
@@ -328,10 +328,10 @@ class L10nZhHk extends L10nZh {
   String get extra => '加碼';
 
   @override
-  String get tenThou => '萬';
+  String get tenK => '萬';
 
   @override
-  String get thousand => '千';
+  String get k => '千';
 
   @override
   String get locNotYetSelected => '尚未選擇任務地點';

@@ -138,8 +138,6 @@ Future<Widget> pagePresetByStatus({
                     ),
                   ),
                 ),
-                backButtonColor: Colors.transparent,
-                backButtonTextColor: AppColor.paragraph,
               );
             } else {
               await Order.unpublishDeal(id: order.id);

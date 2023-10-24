@@ -86,10 +86,10 @@ class L10nEn extends L10n {
   String get extra => 'Extra';
 
   @override
-  String get tenThou => 'Ten Thou';
+  String get tenK => '10 K';
 
   @override
-  String get thousand => 'k';
+  String get k => 'k';
 
   @override
   String get locNotYetSelected => 'Location Not Yet Selected';

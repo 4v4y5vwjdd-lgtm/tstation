@@ -445,22 +445,25 @@ void imageViewer({
       contentPadding: EdgeInsets.zero,
       alignment: Alignment.center,
       content: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          IconButton(
-            splashColor: const Color.fromARGB(0, 17, 10, 10),
-            onPressed: numberOfImg > 1
-                ? () {
-                    carouselController.previousPage();
-                  }
-                : null,
-            icon: Icon(
-              Icons.arrow_back_ios,
-              color: numberOfImg > 1 ? Colors.white : Colors.transparent,
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.12,
+            child: IconButton(
+              splashColor: const Color.fromARGB(0, 17, 10, 10),
+              onPressed: numberOfImg > 1
+                  ? () {
+                      carouselController.previousPage();
+                    }
+                  : null,
+              icon: Icon(
+                Icons.arrow_back_ios,
+                color: numberOfImg > 1 ? Colors.white : Colors.transparent,
+              ),
             ),
           ),
           SizedBox(
-            width: MediaQuery.of(context).size.width * 0.72,
+            width: MediaQuery.of(context).size.width * 0.70,
             child: CarouselSlider(
               carouselController: carouselController,
               items: [
@@ -479,16 +482,19 @@ void imageViewer({
               ),
             ),
           ),
-          IconButton(
-            splashColor: Colors.transparent,
-            onPressed: numberOfImg > 1
-                ? () {
-                    carouselController.nextPage();
-                  }
-                : null,
-            icon: Icon(
-              Icons.arrow_forward_ios,
-              color: numberOfImg > 1 ? Colors.white : Colors.transparent,
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.12,
+            child: IconButton(
+              splashColor: Colors.transparent,
+              onPressed: numberOfImg > 1
+                  ? () {
+                      carouselController.nextPage();
+                    }
+                  : null,
+              icon: Icon(
+                Icons.arrow_forward_ios,
+                color: numberOfImg > 1 ? Colors.white : Colors.transparent,
+              ),
             ),
           ),
         ],
@@ -498,7 +504,6 @@ void imageViewer({
       actions: [
         TextButton(
           style: TextButton.styleFrom(
-            padding: const EdgeInsets.only(right: 5.5),
             splashFactory: NoSplash.splashFactory,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             foregroundColor: Colors.transparent,
@@ -531,8 +536,6 @@ void Function()? passwordDialog({
   required TextStyle titleStyle,
   required String? Function(String?)? validator,
   required ButtonStyleButton mainButton,
-  required Color backButtonTextColor,
-  required Color backButtonColor,
 }) {
   Dialogs.materialDialog(
     context: context,
@@ -580,8 +583,8 @@ void Function()? passwordDialog({
             height: 35,
             child: OutlinedButton(
               style: OutlinedButton.styleFrom(
-                backgroundColor: backButtonColor,
-                foregroundColor: backButtonTextColor,
+                backgroundColor: Colors.transparent,
+                foregroundColor: AppColor.paragraph,
               ),
               onPressed: () {
                 Navigator.of(context).pop();
@@ -589,7 +592,7 @@ void Function()? passwordDialog({
               child: Text(
                 '關閉',
                 style: TextStyle(
-                  color: backButtonTextColor,
+                  color: AppColor.paragraph,
                   fontSize: 14,
                 ),
               ),
@@ -609,7 +612,7 @@ void Function()? passwordDialog({
 
 void showDistanceLimitationDialog({
   required BuildContext context,
-  required double remainingDis,
+  required double remainingDistance,
 }) {
   Dialogs.materialDialog(
     context: context,
@@ -633,7 +636,7 @@ void showDistanceLimitationDialog({
             height: 10,
           ),
           Text(
-            '${remainingDis.abs()} Km ${L10n.of(context)!.enter800Area}',
+            '${remainingDistance.abs()} Km ${L10n.of(context)!.enter800Area}',
             style: TextStyle(
               color: AppColor.paragraph,
             ),
@@ -1012,7 +1015,7 @@ void applyConfirmationDialog({
         ).then((value) {
           showDistanceLimitationDialog(
             context: context,
-            remainingDis: remainingDis,
+            remainingDistance: remainingDis,
           );
         });
       }
