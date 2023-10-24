@@ -8,6 +8,7 @@ import '../../../enums/order_status.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/partner.dart';
+import '../../../models/payment.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -584,8 +585,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                               enableReminder: true,
                                               onTap: () async {
                                                 context.loaderOverlay.show();
-                                                Map<String, dynamic> paymentDetails =
-                                                    await Order.getDealPaymentDetails(id: order.id);
+                                                Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
                                                 Map<String, dynamic>? replyDetails =
                                                     await Order.getDealReplyDetails(id: order.id);
                                                 Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
@@ -596,7 +596,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                       builder: (context) {
                                                         return WaitingDealScreen(
                                                           order: order,
-                                                          paymentDetails: paymentDetails,
+                                                          payment: payment,
                                                           replyDetails: replyDetails,
                                                           partner: partner,
                                                           isOwner: true,
@@ -656,8 +656,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                               order: order,
                                               onTap: () async {
                                                 context.loaderOverlay.show();
-                                                Map<String, dynamic> paymentDetails =
-                                                    (await Order.getDealPaymentDetails(id: order.id));
+                                                Payment? payment = (await Payment.fetchPaymentDetails(id: order.id));
                                                 Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
                                                 if (context.mounted) {
                                                   Navigator.of(context).push(
@@ -666,7 +665,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                         return ReviewScreen(
                                                           order: order,
                                                           partner: partner,
-                                                          paymentDetails: paymentDetails,
+                                                          payment: payment,
                                                           isOwner: true,
                                                         );
                                                       },
@@ -727,11 +726,11 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                 context.loaderOverlay.show();
                                                 Map<String, dynamic>? replyDetails =
                                                     await Order.getDealReplyDetails(id: order.id);
-                                                Map<String, dynamic> paymentDetails = {};
+                                                Payment? payment;
                                                 Order? cancelledOrder;
                                                 if (replyDetails != null) {
-                                                  paymentDetails =
-                                                      await Order.getDealPaymentDetails(id: replyDetails['deal_id']);
+                                                  payment =
+                                                      await Payment.fetchPaymentDetails(id: replyDetails['deal_id']);
                                                   cancelledOrder =
                                                       (await Order.getDealById(id: replyDetails['deal_id']));
                                                 }
@@ -743,7 +742,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                         return ReplyScreen(
                                                           order: order,
                                                           partner: partner,
-                                                          paymentDetails: paymentDetails,
+                                                          payment: payment,
                                                           replyDetails: replyDetails,
                                                           cancelledOrder: cancelledOrder,
                                                           isOwner: true,

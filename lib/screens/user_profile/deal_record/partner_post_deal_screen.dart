@@ -6,6 +6,7 @@ import '../../../enums/order_status.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/partner.dart';
+import '../../../models/payment.dart';
 import '../../../models/review.dart';
 import '../../../models/user.dart';
 import '../../../utils/toast.dart' as toast;
@@ -269,8 +270,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                             order: order,
                                             onTap: () async {
                                               context.loaderOverlay.show();
-                                              Map<String, dynamic> paymentDetails =
-                                                  await Order.getDealPaymentDetails(id: order.id);
+                                              Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
                                               Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
                                               Partner redirectTarget =
                                                   (await Order.fetchApplicantsData(id: order.id))[0][0];
@@ -284,7 +284,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                                       partner: partner,
                                                       redirectTarget: redirectTarget,
                                                       review: review,
-                                                      paymentDetails: paymentDetails,
+                                                      payment: payment,
                                                       enablePaymentDetails: false,
                                                     ),
                                                   ),
@@ -342,8 +342,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                             order: order,
                                             onTap: () async {
                                               context.loaderOverlay.show();
-                                              Map<String, dynamic> paymentDetails =
-                                                  await Order.getDealPaymentDetails(id: order.id);
+                                              Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
                                               Map<String, dynamic>? replyDetails =
                                                   await Order.getDealReplyDetails(id: order.id);
                                               Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
@@ -353,7 +352,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                                   MaterialPageRoute(
                                                     builder: (context) => CancelledDealScreen(
                                                       order: order,
-                                                      paymentDetails: paymentDetails,
+                                                      payment: payment,
                                                       replyDetails: replyDetails ?? {},
                                                       dealer: dealer,
                                                       doer: doer,

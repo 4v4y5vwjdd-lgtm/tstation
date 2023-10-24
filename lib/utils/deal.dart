@@ -5,6 +5,7 @@ import 'package:material_dialogs/shared/types.dart';
 
 import '../models/order.dart';
 import '../models/partner.dart';
+import '../models/payment.dart';
 import '../models/review.dart';
 import '../models/user.dart';
 import '../screens/order/order_screen.dart';
@@ -181,7 +182,7 @@ Future<Widget> pagePresetByStatus({
       });
     case 14:
       context.loaderOverlay.show();
-      Map<String, dynamic> paymentDetails = await Order.getDealPaymentDetails(id: order.id);
+      Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
       Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
       Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
       if (context.mounted) {
@@ -189,7 +190,7 @@ Future<Widget> pagePresetByStatus({
       }
       return WaitingDealScreen(
         order: order,
-        paymentDetails: paymentDetails,
+        payment: payment,
         replyDetails: replyDetails,
         partner: partner,
         isOwner: true,
@@ -198,7 +199,7 @@ Future<Widget> pagePresetByStatus({
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Map<String, dynamic> paymentDetails = (await Order.getDealPaymentDetails(id: order.id));
+      Payment? payment = (await Payment.fetchPaymentDetails(id: order.id));
       Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
       if (context.mounted) {
         context.loaderOverlay.hide();
@@ -206,7 +207,7 @@ Future<Widget> pagePresetByStatus({
       return ReviewScreen(
         order: order,
         partner: partner,
-        paymentDetails: paymentDetails,
+        payment: payment,
         isOwner: true,
       );
     case 16:
@@ -214,10 +215,10 @@ Future<Widget> pagePresetByStatus({
         context.loaderOverlay.show();
       }
       Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
-      Map<String, dynamic> paymentDetails = {};
+      Payment? payment;
       Order? cancelledOrder;
       if (replyDetails != null) {
-        paymentDetails = await Order.getDealPaymentDetails(id: replyDetails['deal_id']);
+        payment = await Payment.fetchPaymentDetails(id: replyDetails['deal_id']);
         cancelledOrder = (await Order.getDealById(id: replyDetails['deal_id']));
       }
       Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
@@ -227,7 +228,7 @@ Future<Widget> pagePresetByStatus({
       return ReplyScreen(
         order: order,
         partner: partner,
-        paymentDetails: paymentDetails,
+        payment: payment,
         replyDetails: replyDetails,
         cancelledOrder: cancelledOrder,
         isOwner: true,
@@ -249,7 +250,7 @@ Future<Widget> pagePresetByStatus({
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Map<String, dynamic> paymentDetails = (await Order.getDealPaymentDetails(id: order.id));
+      Payment? payment = (await Payment.fetchPaymentDetails(id: order.id));
       Review? review = (await Order.getReview(userId: user.id!, dealId: order.id));
       Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
       if (context.mounted) {
@@ -258,7 +259,7 @@ Future<Widget> pagePresetByStatus({
       return CompletedDealScreen(
         order: order,
         partner: partner,
-        paymentDetails: paymentDetails,
+        payment: payment,
         review: review,
       );
     case 19:
@@ -266,10 +267,10 @@ Future<Widget> pagePresetByStatus({
         context.loaderOverlay.show();
       }
       Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
-      Map<String, dynamic> paymentDetails = {};
+      Payment? payment;
       Order? cancelledOrder;
       if (replyDetails != null) {
-        paymentDetails = await Order.getDealPaymentDetails(id: replyDetails['deal_id']);
+        payment = await Payment.fetchPaymentDetails(id: replyDetails['deal_id']);
         cancelledOrder = (await Order.getDealById(id: replyDetails['deal_id']));
       }
       Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
@@ -279,7 +280,7 @@ Future<Widget> pagePresetByStatus({
       }
       return CancelledDealScreen(
         order: cancelledOrder,
-        paymentDetails: paymentDetails,
+        payment: payment,
         replyDetails: replyDetails ?? {},
         dealer: dealer,
         doer: doer,
@@ -389,7 +390,7 @@ Future<Widget> pagePresetByStatus({
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Map<String, dynamic> paymentDetails = await Order.getDealPaymentDetails(id: order.id);
+      Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
       Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
       if (context.mounted) {
         context.loaderOverlay.hide();
@@ -398,14 +399,14 @@ Future<Widget> pagePresetByStatus({
         order: order,
         partner: partner,
         replyDetails: null,
-        paymentDetails: paymentDetails,
+        payment: payment,
         isOwner: false,
       );
     case 22:
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Map<String, dynamic> paymentDetails = await Order.getDealPaymentDetails(id: order.id);
+      Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
       Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
       if (context.mounted) {
         context.loaderOverlay.hide();
@@ -414,7 +415,7 @@ Future<Widget> pagePresetByStatus({
         order: order,
         partner: partner,
         replyDetails: null,
-        paymentDetails: paymentDetails,
+        payment: payment,
         isOwner: false,
         enableReminder: true,
       );
@@ -423,7 +424,7 @@ Future<Widget> pagePresetByStatus({
         context.loaderOverlay.show();
       }
       Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
-      Map<String, dynamic> paymentDetails = (await Order.getDealPaymentDetails(id: order.id));
+      Payment? payment = (await Payment.fetchPaymentDetails(id: order.id));
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
@@ -431,17 +432,17 @@ Future<Widget> pagePresetByStatus({
         order: order,
         partner: partner,
         isOwner: false,
-        paymentDetails: paymentDetails,
+        payment: payment,
       );
     case 26:
       if (context.mounted) {
         context.loaderOverlay.show();
       }
       Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
-      Map<String, dynamic> paymentDetails = {};
+      Payment? payment;
       Order? cancelledOrder;
       if (replyDetails != null) {
-        paymentDetails = await Order.getDealPaymentDetails(id: replyDetails['deal_id']);
+        payment = await Payment.fetchPaymentDetails(id: replyDetails['deal_id']);
         cancelledOrder = (await Order.getDealById(id: replyDetails['deal_id']));
       }
       Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
@@ -451,7 +452,7 @@ Future<Widget> pagePresetByStatus({
       }
       return CancelledDealScreen(
         order: cancelledOrder,
-        paymentDetails: paymentDetails,
+        payment: payment,
         replyDetails: replyDetails ?? {},
         dealer: dealer,
         doer: doer,
@@ -461,16 +462,16 @@ Future<Widget> pagePresetByStatus({
         context.loaderOverlay.show();
       }
       Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
-      Map<String, dynamic> paymentDetails = {};
+      Payment? payment;
       if (replyDetails != null) {
-        paymentDetails = await Order.getDealPaymentDetails(id: replyDetails['deal_id']);
+        payment = await Payment.fetchPaymentDetails(id: replyDetails['deal_id']);
       }
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
       return FailedDealScreen(
         order: order,
-        paymentDetails: paymentDetails,
+        payment: payment,
         isOwner: true,
         replyDetails: replyDetails ?? {},
       );
@@ -478,7 +479,7 @@ Future<Widget> pagePresetByStatus({
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Map<String, dynamic> paymentDetails = (await Order.getDealPaymentDetails(id: order.id));
+      Payment? payment = (await Payment.fetchPaymentDetails(id: order.id));
       Review? review = (await Order.getReview(userId: user.id!, dealId: order.id));
       Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
       if (context.mounted) {
@@ -487,7 +488,7 @@ Future<Widget> pagePresetByStatus({
       return CompletedDealScreen(
         order: order,
         partner: partner,
-        paymentDetails: paymentDetails,
+        payment: payment,
         review: review,
       );
     case 30:
@@ -495,16 +496,16 @@ Future<Widget> pagePresetByStatus({
         context.loaderOverlay.show();
       }
       Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
-      Map<String, dynamic> paymentDetails = {};
+      Payment? payment;
       if (replyDetails != null) {
-        paymentDetails = await Order.getDealPaymentDetails(id: replyDetails['deal_id']);
+        payment = await Payment.fetchPaymentDetails(id: replyDetails['deal_id']);
       }
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
       return FailedDealScreen(
         order: order,
-        paymentDetails: paymentDetails,
+        payment: payment,
         isOwner: false,
         replyDetails: replyDetails ?? {},
       );
@@ -513,10 +514,10 @@ Future<Widget> pagePresetByStatus({
         context.loaderOverlay.show();
       }
       Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
-      Map<String, dynamic> paymentDetails = {};
+      Payment? payment;
       Order? cancelledOrder;
       if (replyDetails != null) {
-        paymentDetails = await Order.getDealPaymentDetails(id: replyDetails['deal_id']);
+        payment = await Payment.fetchPaymentDetails(id: replyDetails['deal_id']);
         cancelledOrder = order.statusId == 19 ? (await Order.getDealById(id: replyDetails['deal_id'])) : null;
       }
       Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
@@ -526,7 +527,7 @@ Future<Widget> pagePresetByStatus({
       return ReplyScreen(
         order: order,
         partner: partner,
-        paymentDetails: paymentDetails,
+        payment: payment,
         replyDetails: replyDetails,
         cancelledOrder: cancelledOrder,
         isOwner: false,

@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../models/order.dart';
+import '../../../models/payment.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
@@ -72,7 +73,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
   void initState() {
     future = fetchReasons();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      paymentId = (await Order.getDealPaymentDetails(id: widget.order.id))['id'];
+      paymentId = (await Payment.fetchPaymentDetails(id: widget.order.id))?.id;
       setState(() {});
     });
     super.initState();

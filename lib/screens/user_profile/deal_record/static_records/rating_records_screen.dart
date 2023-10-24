@@ -2,13 +2,13 @@ import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
-import '../../../models/paginated_data.dart';
-import '../../../models/review.dart';
-import '../../../styles/color.dart';
-import '../../../styles/scroll_behavior.dart';
-import '../../../utils/toast.dart' as toast;
-import '../widgets/no_record.dart';
-import '../widgets/rating_record.dart';
+import '../../../../models/paginated_data.dart';
+import '../../../../models/review.dart';
+import '../../../../styles/color.dart';
+import '../../../../styles/scroll_behavior.dart';
+import '../../../../utils/toast.dart' as toast;
+import '../../widgets/no_record.dart';
+import '../../widgets/rating_record.dart';
 
 class RatingRecordsScreen extends StatefulWidget {
   final int tabIndex;

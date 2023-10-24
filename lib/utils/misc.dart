@@ -33,7 +33,8 @@ String priceEstimate(num price, BuildContext context) {
   }
 }
 
-String getCurrentTimezone(DateTime time) {
+String? getCurrentTimezone(DateTime? time) {
+  if (time == null) return null;
   timezone.Location hk = timezone.getLocation('Asia/Hong_Kong');
   timezone.TZDateTime finalTime = timezone.TZDateTime.from(time, hk);
   return DateFormat('yyyy-MM-dd HH:mm:ss').format(finalTime);

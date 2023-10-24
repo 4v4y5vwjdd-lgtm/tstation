@@ -300,20 +300,6 @@ class Order {
     }
   }
 
-  static Future<Map<String, dynamic>> getDealPaymentDetails({
-    required int id,
-  }) async {
-    var res = await Api().get(
-      path: '/api/order/payment/$id',
-    );
-    if (res.success) {
-      return res.data!;
-    } else {
-      toast.alert('無法取得記錄');
-      return {};
-    }
-  }
-
   static Future<Review?> getReview({
     required int userId,
     required int dealId,

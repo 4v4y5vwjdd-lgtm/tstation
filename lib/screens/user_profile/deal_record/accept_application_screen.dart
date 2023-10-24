@@ -4,6 +4,7 @@ import '../../../enums/payment_method.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
+import '../../../models/payment.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../order/view_order_screen.dart';
@@ -100,7 +101,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   applicantId: widget.partner.id,
                   paymentMethod: paymentMethodId(),
                 );
-                Map<String, dynamic> paymentDetails = await Order.getDealPaymentDetails(
+                Payment? payment = await Payment.fetchPaymentDetails(
                   id: widget.order.id,
                 );
                 Order? newOrder = await Order.getDealById(id: widget.order.id);
@@ -111,7 +112,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                         order: newOrder ?? widget.order,
                         partner: widget.partner,
                         isOwner: true,
-                        paymentDetails: paymentDetails,
+                        payment: payment,
                         replyDetails: null,
                       ),
                     ),

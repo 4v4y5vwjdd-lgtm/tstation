@@ -535,17 +535,6 @@ void Function()? passwordDialog({
   required Color backButtonColor,
 }) {
   Dialogs.materialDialog(
-    onClose: (value) {
-      Future.delayed(
-        const Duration(
-          milliseconds: 50,
-        ),
-      ).then(
-        (value) {
-          controller.dispose();
-        },
-      );
-    },
     context: context,
     title: title,
     titleStyle: titleStyle,

@@ -12,7 +12,7 @@ import '../../../styles/text.dart';
 import '../../../utils/dialog.dart';
 import 'partner_do_deal_screen.dart';
 import 'partner_post_deal_screen.dart';
-import 'rating_records_screen.dart';
+import 'static_records/rating_records_screen.dart';
 
 class PartnerDetailsScreen extends StatefulWidget {
   final Partner partner;

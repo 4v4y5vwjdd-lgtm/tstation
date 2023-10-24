@@ -1,0 +1,56 @@
+import '../enums/payment_method.dart';
+import '../services/api.dart';
+import '../utils/misc.dart';
+import '../../../utils/toast.dart' as toast;
+
+class Payment {
+  final int id;
+  final int dealId;
+  final int dealerId;
+  final int doerId;
+  final String? paymentMethod;
+  final String? receiveMethod;
+  final String? paymentTime;
+  final String? finishTime;
+  final String? confirmTime;
+
+  Payment({
+    required this.id,
+    required this.dealId,
+    required this.dealerId,
+    required this.doerId,
+    required this.paymentMethod,
+    required this.receiveMethod,
+    required this.paymentTime,
+    required this.finishTime,
+    required this.confirmTime,
+  });
+
+  static Payment fromJson(Map<String, dynamic> json) {
+    return Payment(
+      id: json['id'],
+      dealId: json['deal_id'],
+      dealerId: json['dealer_id'],
+      doerId: json['doer_id'],
+      paymentMethod: PaymentGateway.fromId(json['payment_method']),
+      receiveMethod: PaymentGateway.fromId(json['receive_method']),
+      paymentTime: getCurrentTimezone(DateTime.tryParse(json['created_at'] ?? '')),
+      finishTime: getCurrentTimezone(DateTime.tryParse(json['finish_deal_at'] ?? '')),
+      confirmTime: getCurrentTimezone(DateTime.tryParse(json['confirmed_at'] ?? '')),
+    );
+  }
+
+  static Future<Payment?> fetchPaymentDetails({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/payment/$id',
+    );
+    if (res.success) {
+      return fromJson(res.data!);
+    } else {
+      toast.alert('無法取得記錄');
+      return null;
+    }
+  }
+}

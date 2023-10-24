@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
 
-import '../../../enums/payment_method.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
+import '../../../models/payment.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -19,7 +19,7 @@ import 'post_deal_records_screen.dart';
 class ReplyScreen extends StatefulWidget {
   final Order order;
   final Partner partner;
-  final Map<String, dynamic> paymentDetails;
+  final Payment? payment;
   final Map<String, dynamic>? replyDetails;
   final Order? cancelledOrder;
   final bool isOwner;
@@ -27,7 +27,7 @@ class ReplyScreen extends StatefulWidget {
     super.key,
     required this.order,
     required this.partner,
-    required this.paymentDetails,
+    required this.payment,
     this.replyDetails,
     this.cancelledOrder,
     required this.isOwner,
@@ -50,12 +50,10 @@ class _ReplyScreenState extends State<ReplyScreen> {
   @override
   void initState() {
     if (widget.replyDetails != null) {
-      paymentId = widget.paymentDetails['id'];
-      paymentMethod = PaymentGateway.fieldNamefromId(widget.paymentDetails['payment_method']);
-      paymentTime = getCurrentTimezone(DateTime.parse(widget.paymentDetails['created_at']));
-      finishTime = widget.paymentDetails['finish_deal_at'] != null
-          ? getCurrentTimezone(DateTime.parse(widget.paymentDetails['finish_deal_at']))
-          : '';
+      paymentId = widget.payment?.id;
+      paymentMethod = widget.payment?.paymentMethod;
+      paymentTime = widget.payment?.paymentTime;
+      finishTime = widget.payment?.finishTime;
       replyTime = getCurrentTimezone(DateTime.parse(widget.replyDetails!['created_at']));
       complainCount = widget.replyDetails!['count'].toString();
     }

@@ -6,6 +6,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
+import '../../../models/payment.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -18,12 +19,12 @@ import 'waiting_deal_screen.dart';
 class NotCompleteScreen extends StatefulWidget {
   final Order order;
   final Partner partner;
-  final Map<String, dynamic> paymentDetails;
+  final Payment? payment;
   const NotCompleteScreen({
     super.key,
     required this.order,
     required this.partner,
-    required this.paymentDetails,
+    required this.payment,
   });
 
   @override
@@ -156,14 +157,14 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                                   ),
                                 ),
                                 Text(
-                                  '接受時間: ${getCurrentTimezone(DateTime.parse(widget.paymentDetails['created_at']))}',
+                                  '接受時間: ${widget.payment?.paymentTime ?? ''}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '做者完成: ${getCurrentTimezone(DateTime.parse(widget.paymentDetails['finish_deal_at']))}',
+                                  '做者完成: ${widget.payment?.finishTime ?? ''}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -440,7 +441,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                                 order: newOrder ?? widget.order,
                                 partner: widget.partner,
                                 isOwner: true,
-                                paymentDetails: widget.paymentDetails,
+                                payment: widget.payment,
                                 replyDetails: replyDetails,
                               ),
                             ),

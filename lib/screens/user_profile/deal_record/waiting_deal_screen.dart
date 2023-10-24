@@ -6,10 +6,10 @@ import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
 import 'package:url_launcher/url_launcher.dart' as broswer;
 
-import '../../../enums/payment_method.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
+import '../../../models/payment.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../styles/text.dart';
@@ -30,7 +30,7 @@ class WaitingDealScreen extends StatefulWidget {
   final Partner partner;
   final bool isOwner;
   final bool enableReminder;
-  final Map<String, dynamic> paymentDetails;
+  final Payment? payment;
   final Map<String, dynamic>? replyDetails;
   const WaitingDealScreen({
     super.key,
@@ -38,7 +38,7 @@ class WaitingDealScreen extends StatefulWidget {
     required this.partner,
     required this.isOwner,
     this.enableReminder = false,
-    required this.paymentDetails,
+    required this.payment,
     required this.replyDetails,
   });
 
@@ -58,13 +58,13 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
   int? endTime;
   @override
   void initState() {
-    endTime = DateTime.parse(widget.paymentDetails['created_at']).millisecondsSinceEpoch + 1800000;
+    endTime = (DateTime.tryParse(widget.payment!.paymentTime!)!.millisecondsSinceEpoch + 1800000);
     createdTime = getCurrentTimezone(widget.order.createTime);
-    paymentId = widget.paymentDetails['id'];
-    paymentMethod = PaymentGateway.fieldNamefromId(widget.paymentDetails['payment_method']);
-    receiveMethod = PaymentGateway.fieldNamefromId(widget.paymentDetails['receive_method']);
-    paymentTime = getCurrentTimezone(DateTime.parse(widget.paymentDetails['created_at']));
-    doerFinish = widget.paymentDetails['finish_deal_at'] != null;
+    paymentId = widget.payment?.id;
+    paymentMethod = widget.payment?.paymentMethod;
+    receiveMethod = widget.payment?.receiveMethod;
+    paymentTime = widget.payment?.paymentTime;
+    doerFinish = widget.payment?.finishTime != null;
     if (widget.replyDetails?.isNotEmpty ?? false) {
       complainCount = widget.replyDetails!['count'].toString();
     }
@@ -841,8 +841,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                                             backgroundColor: AppColor.secondary,
                                                           ),
                                                           onPressed: () async {
-                                                            Map<String, dynamic> paymentDetails =
-                                                                await Order.getDealPaymentDetails(id: widget.order.id);
+                                                            Payment? payment =
+                                                                await Payment.fetchPaymentDetails(id: widget.order.id);
                                                             if (context.mounted) {
                                                               Navigator.of(context).pop();
                                                               Navigator.of(context).push(
@@ -852,7 +852,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                                                           ? NotCompleteScreen(
                                                                               order: widget.order,
                                                                               partner: widget.partner,
-                                                                              paymentDetails: paymentDetails,
+                                                                              payment: payment,
                                                                             )
                                                                           : CancelDealScreen(
                                                                               order: widget.order,
@@ -1024,14 +1024,14 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                                     if (!((formKey.currentState as FormState).validate())) {
                                                       return;
                                                     }
-                                                    Map<String, dynamic> updatedPayment = {};
+                                                    Payment? updatedPayment;
                                                     context.loaderOverlay.show();
                                                     await Order.finishDeal(
                                                       id: widget.order.id,
                                                       password: controller.text,
                                                     ).then((value) async {
                                                       updatedPayment =
-                                                          (await Order.getDealPaymentDetails(id: widget.order.id));
+                                                          (await Payment.fetchPaymentDetails(id: widget.order.id));
                                                       setState(() {});
                                                     }).then((value) {
                                                       Navigator.of(context).pop();
@@ -1040,7 +1040,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                                           builder: (context) => ReviewScreen(
                                                             order: widget.order,
                                                             partner: widget.partner,
-                                                            paymentDetails: updatedPayment,
+                                                            payment: updatedPayment,
                                                             isOwner: widget.isOwner,
                                                           ),
                                                         ),

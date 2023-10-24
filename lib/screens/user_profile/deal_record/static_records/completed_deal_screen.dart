@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_dialogs/dialogs.dart';
 
-import '../../../../enums/payment_method.dart';
 import '../../../../models/order.dart';
 import '../../../../models/partner.dart';
+import '../../../../models/payment.dart';
 import '../../../../models/review.dart';
 import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
@@ -23,7 +23,7 @@ class CompletedDealScreen extends StatelessWidget {
   final Partner partner;
   final Partner? redirectTarget;
   final Review? review;
-  final Map<String, dynamic> paymentDetails;
+  final Payment? payment;
   final bool enablePaymentDetails;
   const CompletedDealScreen({
     super.key,
@@ -31,7 +31,7 @@ class CompletedDealScreen extends StatelessWidget {
     required this.partner,
     this.redirectTarget,
     required this.review,
-    required this.paymentDetails,
+    required this.payment,
     this.enablePaymentDetails = true,
   });
 
@@ -132,7 +132,7 @@ class CompletedDealScreen extends StatelessWidget {
                                 ),
                                 if (enablePaymentDetails) ...[
                                   Text(
-                                    '${isOwner ? '付款' : '收款'}編號: ${paymentDetails['id'] ?? ''}',
+                                    '${isOwner ? '付款' : '收款'}編號: ${payment?.id ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -140,8 +140,8 @@ class CompletedDealScreen extends StatelessWidget {
                                   ),
                                   Text(
                                     isOwner
-                                        ? '付款方式: ${PaymentGateway.fieldNamefromId(paymentDetails['payment_method']) ?? ''}'
-                                        : '收款方式: ${PaymentGateway.fieldNamefromId(paymentDetails['receive_method']) ?? ''}',
+                                        ? '付款方式: ${payment?.paymentMethod ?? ''}'
+                                        : '收款方式: ${payment?.receiveMethod ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -149,15 +149,15 @@ class CompletedDealScreen extends StatelessWidget {
                                   ),
                                   Text(
                                     isOwner
-                                        ? '付款時間: ${getCurrentTimezone(DateTime.parse(paymentDetails['created_at']))}'
-                                        : '收款時間: ${getCurrentTimezone(order.updateTime)}',
+                                        ? '付款時間: ${payment?.paymentTime ?? ''}'
+                                        : '收款時間: ${payment?.finishTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '${isOwner ? '做者完成' : '完成時間'}: ${getCurrentTimezone(DateTime.parse(paymentDetails['finish_deal_at']))}',
+                                    '${isOwner ? '做者完成' : '完成時間'}: ${payment?.finishTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -165,14 +165,14 @@ class CompletedDealScreen extends StatelessWidget {
                                   ),
                                 ] else ...[
                                   Text(
-                                    '開始時間: ${getCurrentTimezone(DateTime.parse(paymentDetails['created_at']))}',
+                                    '開始時間: ${payment?.paymentTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '完成時間: ${getCurrentTimezone(DateTime.parse(paymentDetails['finish_deal_at']))}',
+                                    '完成時間: ${payment?.finishTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -180,7 +180,7 @@ class CompletedDealScreen extends StatelessWidget {
                                   ),
                                 ],
                                 Text(
-                                  '確認時間: ${getCurrentTimezone(order.updateTime)}',
+                                  '確認時間: ${payment?.confirmTime ?? ''}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,

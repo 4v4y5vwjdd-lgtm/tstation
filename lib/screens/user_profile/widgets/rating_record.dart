@@ -5,6 +5,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
+import '../../../models/payment.dart';
 import '../../../models/review.dart';
 import '../../../styles/color.dart';
 import '../../../styles/text.dart';
@@ -37,7 +38,7 @@ class _RatingRecordState extends State<RatingRecord> {
           '認真處理',
           '能力勝任',
         ];
-  Map<String, dynamic>? paymentDetails;
+  Payment? payment;
   Future? future;
   late Partner partner;
 
@@ -45,7 +46,7 @@ class _RatingRecordState extends State<RatingRecord> {
   void initState() {
     future = widget.review.deal();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      paymentDetails = await Order.getDealPaymentDetails(id: widget.review.dealId);
+      payment = await Payment.fetchPaymentDetails(id: widget.review.dealId);
       setState(() {});
     });
     super.initState();
@@ -70,7 +71,7 @@ class _RatingRecordState extends State<RatingRecord> {
                       order: snapshot.data!,
                       partner: partner,
                       review: widget.review,
-                      paymentDetails: paymentDetails!,
+                      payment: payment,
                       enablePaymentDetails: false,
                     ),
                   ),
