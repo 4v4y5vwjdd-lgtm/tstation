@@ -66,7 +66,7 @@ class _DealRecordState extends State<DealRecord> {
       child: Container(
         alignment: Alignment.center,
         color: Colors.transparent,
-        height: 190,
+        height: 185,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -93,14 +93,8 @@ class _DealRecordState extends State<DealRecord> {
                         ),
                       ),
                     ),
-                    SizedBox(
-                      height: widget.enableApplicantCount ||
-                              (widget.order.statusId == 14 &&
-                                  widget.order.reminded &&
-                                  widget.order.ownerId == user.id &&
-                                  widget.enableReminder)
-                          ? 13
-                          : 8,
+                    const SizedBox(
+                      height: 13,
                     ),
                     // Username
                     Row(
@@ -156,7 +150,7 @@ class _DealRecordState extends State<DealRecord> {
                                     child: UnderlineText(
                                       text: widget.order.statusId == 12 &&
                                               widget.order.applicantsId?.length != null &&
-                                              widget.order.acceptStatusId == null
+                                              widget.order.applicantsId!.isNotEmpty
                                           ? '待接受'
                                           : widget.displayStatus!.replaceAll(RegExp(r'\.'), ''),
                                       style: const TextStyle(

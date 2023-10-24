@@ -13,6 +13,7 @@ import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
+import '../../utils/deal.dart';
 import '../../utils/dialog.dart';
 import '../../widgets/icon_text_button.dart';
 import '../authentication/authentication_screen.dart';
@@ -190,11 +191,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                   color: AppColor.secondary,
                                 ),
                                 IconTextButton(
-                                    onPress: () async {},
-                                    image: Image.asset(
-                                      'assets/images/btn/nearinfo.png',
-                                    ),
-                                    text: const Text('資料顯示')),
+                                  onPress: () async {},
+                                  image: Image.asset(
+                                    'assets/images/btn/nearinfo.png',
+                                  ),
+                                  text: const Text('資料顯示'),
+                                ),
                               ],
                             ),
                           ),
@@ -356,104 +358,100 @@ class _HomeScreenState extends State<HomeScreen> {
                     _user.id,
                   );
 
-                  return isPriceUpdated
-                      ? Ribbon(
-                          farLength: 48,
-                          nearLength: 0,
-                          title: L10n.of(context)!.extra,
-                          titleStyle: TextStyle(
-                            fontSize: 12,
-                            color: AppColor.paragraph,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          color: AppColor.secondary,
-                          child: _dealItem(
-                            _orders[index],
-                            isOwner,
-                            apply,
-                            cancelledDeal,
-                          ),
-                        )
-                      : _dealItem(
-                          _orders[index],
-                          isOwner,
-                          apply,
-                          cancelledDeal,
-                        );
+                  return Ribbon(
+                    /// Small length to minimize Ribbon size to make it seems like that it is not rendered,
+                    /// as the plugin does not include option to hide itself
+                    farLength: isPriceUpdated ? 48 : 0.1,
+                    nearLength: 0,
+                    title: isPriceUpdated ? L10n.of(context)!.extra : '',
+                    titleStyle: TextStyle(
+                      fontSize: 12,
+                      color: AppColor.paragraph,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    color: AppColor.secondary,
+                    child: DealItem(
+                      order: _orders[index],
+                      isLast: _orders[index] == _orders.last,
+                      onTap: isOwner
+                          ? () async {
+                              await pagePresetByStatus(
+                                order: _orders[index],
+                                user: _user,
+                                isCreatedDeals: true,
+                                context: context,
+                              ).then((page) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => page,
+                                  ),
+                                );
+                              });
+                            }
+                          : () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => ViewOrderScreen(
+                                    order: _orders[index],
+                                    floatingButtonColor: !isOwner
+                                        ? apply || cancelledDeal
+                                            ? AppColor.paragraph.withOpacity(0.3)
+                                            : AppColor.primary
+                                        : null,
+                                    floatingButtonText: !isOwner
+                                        ? apply
+                                            ? Text(
+                                                L10n.of(context)!.applied,
+                                                style: TextStyle(
+                                                  color: AppColor.paragraph.withOpacity(0.7),
+                                                ),
+                                              )
+                                            : cancelledDeal
+                                                ? Text(
+                                                    '無法申請',
+                                                    style: TextStyle(
+                                                      color: AppColor.paragraph.withOpacity(0.7),
+                                                    ),
+                                                  )
+                                                : Text(
+                                                    L10n.of(context)!.apply,
+                                                    style: const TextStyle(
+                                                      color: Colors.white,
+                                                    ),
+                                                  )
+                                        : null,
+                                    floatingButtonAction: !isOwner
+                                        ? apply || cancelledDeal
+                                            ? null
+                                            : () async {
+                                                if (!_user.isLoggedIn) {
+                                                  toast.warn('您尚未登入');
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                      builder: (context) => const AuthenticationScreen(),
+                                                    ),
+                                                  );
+                                                  return;
+                                                }
+                                                applyConfirmationDialog(
+                                                  context: context,
+                                                  order: _orders[index],
+                                                );
+                                              }
+                                        : null,
+                                    btnDescription: cancelledDeal ? '*您已經取消申請過兩次 / 您或發DEAL者曾經取消合作過該DEAL:' : null,
+                                  ),
+                                ),
+                              );
+                            },
+                    ),
+                  );
                 },
               )
             ],
           ),
         ),
       ),
-    );
-  }
-
-  Widget _dealItem(
-    Order order,
-    bool isOwner,
-    bool applying,
-    bool cancelledDeal,
-  ) {
-    return DealItem(
-      order: order,
-      isLast: order == _orders.last,
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => ViewOrderScreen(
-              order: order,
-              floatingButtonColor: !isOwner
-                  ? applying || cancelledDeal
-                      ? AppColor.paragraph.withOpacity(0.3)
-                      : AppColor.primary
-                  : null,
-              floatingButtonText: !isOwner
-                  ? applying
-                      ? Text(
-                          L10n.of(context)!.applied,
-                          style: TextStyle(
-                            color: AppColor.paragraph.withOpacity(0.7),
-                          ),
-                        )
-                      : cancelledDeal
-                          ? Text(
-                              '無法申請',
-                              style: TextStyle(
-                                color: AppColor.paragraph.withOpacity(0.7),
-                              ),
-                            )
-                          : Text(
-                              L10n.of(context)!.apply,
-                              style: const TextStyle(
-                                color: Colors.white,
-                              ),
-                            )
-                  : null,
-              floatingButtonAction: !isOwner
-                  ? applying || cancelledDeal
-                      ? null
-                      : () async {
-                          if (!_user.isLoggedIn) {
-                            toast.warn('您尚未登入');
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => const AuthenticationScreen(),
-                              ),
-                            );
-                            return;
-                          }
-                          applyConfirmationDialog(
-                            context: context,
-                            order: order,
-                          );
-                        }
-                  : null,
-              btnDescription: cancelledDeal ? '*您已經取消申請過兩次 / 您或發DEAL者曾經取消合作過該DEAL:' : null,
-            ),
-          ),
-        );
-      },
     );
   }
 }

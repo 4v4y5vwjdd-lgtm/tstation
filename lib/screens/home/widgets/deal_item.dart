@@ -66,7 +66,7 @@ class _DealItemState extends State<DealItem> {
                         child: Row(
                           children: [
                             Text(
-                              GetTimeAgo.parse(widget.order.createTime, pattern: 'yyyy-MM-dd'),
+                              GetTimeAgo.parse(widget.order.updateTime, pattern: 'yyyy-MM-dd'),
                               style: const TextStyle(
                                 fontSize: 10,
                               ),

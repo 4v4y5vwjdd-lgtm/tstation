@@ -10,7 +10,6 @@ import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../styles/text.dart';
 import '../../../utils/dialog.dart';
-import '../widgets/rating_bar.dart';
 import 'partner_do_deal_screen.dart';
 import 'partner_post_deal_screen.dart';
 import 'rating_records_screen.dart';
@@ -153,7 +152,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                             const SizedBox(
                               height: 3,
                             ),
-                            widget.partner.description == null
+                            widget.partner.description == null || (widget.partner.description?.isEmpty ?? true)
                                 ? Container()
                                 : InfoPopupWidget(
                                     onControllerCreated: (controller) {
@@ -393,28 +392,36 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                         SizedBox(
                           width: MediaQuery.of(context).size.width,
                           child: !isFetching
-                              ? Column(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
+                              ? Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                   children: [
-                                    TextRatingBar(
-                                      text: '付款速度',
-                                      initialValue: score['create']['c1'],
-                                      appendText: score['create']['c1'].toString(),
+                                    Text(
+                                      '付款速度 ${score['create']['c1']}',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColor.paragraph,
+                                      ),
                                     ),
-                                    TextRatingBar(
-                                      text: '態度友善',
-                                      initialValue: score['create']['c2'],
-                                      appendText: score['create']['c2'].toString(),
+                                    Text(
+                                      '態度友善 ${score['create']['c2']}',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColor.paragraph,
+                                      ),
                                     ),
-                                    TextRatingBar(
-                                      text: '描述相符',
-                                      initialValue: score['create']['c3'],
-                                      appendText: score['create']['c3'].toString(),
+                                    Text(
+                                      '描述相符 ${score['create']['c3']}',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColor.paragraph,
+                                      ),
                                     ),
-                                    TextRatingBar(
-                                      text: '合作順利',
-                                      initialValue: score['create']['c4'],
-                                      appendText: score['create']['c4'].toString(),
+                                    Text(
+                                      '合作順利 ${score['create']['c4']}',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColor.paragraph,
+                                      ),
                                     ),
                                   ],
                                 )
@@ -629,28 +636,36 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                         SizedBox(
                           width: MediaQuery.of(context).size.width,
                           child: !isFetching
-                              ? Column(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
+                              ? Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                   children: [
-                                    TextRatingBar(
-                                      text: '完成效率',
-                                      initialValue: score['accept']['c1'],
-                                      appendText: score['accept']['c1'].toString(),
+                                    Text(
+                                      '完成效率 ${score['accept']['c1']}',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColor.paragraph,
+                                      ),
                                     ),
-                                    TextRatingBar(
-                                      text: '態度友善',
-                                      initialValue: score['accept']['c2'],
-                                      appendText: score['accept']['c2'].toString(),
+                                    Text(
+                                      '態度友善 ${score['accept']['c2']}',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColor.paragraph,
+                                      ),
                                     ),
-                                    TextRatingBar(
-                                      text: '認真處理',
-                                      initialValue: score['accept']['c3'],
-                                      appendText: score['accept']['c3'].toString(),
+                                    Text(
+                                      '認真處理 ${score['accept']['c3']}',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColor.paragraph,
+                                      ),
                                     ),
-                                    TextRatingBar(
-                                      text: '能力勝任',
-                                      initialValue: score['accept']['c4'],
-                                      appendText: score['accept']['c4'].toString(),
+                                    Text(
+                                      '能力勝任 ${score['accept']['c4']}',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColor.paragraph,
+                                      ),
                                     ),
                                   ],
                                 )

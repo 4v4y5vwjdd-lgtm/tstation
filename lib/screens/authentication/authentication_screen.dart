@@ -32,7 +32,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
   );
 
   final _formKey = GlobalKey<FormState>();
-  Map<String, dynamic>? errorMsg;
+  Map<String, dynamic>? errorMsg = {};
 
   Future<void> _proceed(PhoneNumber phoneNumber) async {
     Api().post(
@@ -132,9 +132,10 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                           },
                           onCountryChanged: (country) {
                             _phoneNumber = PhoneNumber(
-                                countryISOCode: country.code,
-                                countryCode: country.dialCode,
-                                number: _phoneNumber.number);
+                              countryISOCode: country.code,
+                              countryCode: country.dialCode,
+                              number: _phoneNumber.number,
+                            );
                           },
                           // countries: AppLocalization.supportedCountries,
                         ),

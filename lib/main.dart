@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -39,7 +41,6 @@ Future<void> main() async {
     await User.fromLocal(lstorage: _getIt.get<LocalStorage>()),
   );
   tz.initializeTimeZones();
-
   runApp(const DealApp());
 }
 
@@ -82,6 +83,9 @@ class _DealAppState extends State<DealApp> {
   Widget build(BuildContext context) {
     return GlobalLoaderOverlay(
       overlayColor: Colors.grey.withOpacity(0.5),
+      overlayWidget: const Center(
+        child: CircularProgressIndicator.adaptive(),
+      ),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'UdealIdeal',
