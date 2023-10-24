@@ -14,6 +14,7 @@ import '../../models/paginated_data.dart';
 import '../../models/search_query.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
+import '../../styles/scroll_behavior.dart';
 import '../../utils/deal.dart';
 import '../../utils/dialog.dart';
 import '../../utils/location.dart';
@@ -254,114 +255,117 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                   child: Scrollbar(
                     controller: _scrollController,
                     interactive: true,
-                    child: RefreshIndicator(
-                      onRefresh: _refresh,
-                      child: ListView.builder(
-                        controller: _scrollController,
-                        itemCount: _orders.length,
-                        itemBuilder: (context, index) {
-                          int priceHistoryLength = _orders[index].priceHistory.length;
-                          bool isPriceUpdated = priceHistoryLength > 1 &&
-                              _orders[index].priceHistory[priceHistoryLength - 2]['price']! < _orders[index].price;
-                          bool isOwner = _orders[index].ownerId == _user.id;
-                          bool apply = isApplying(
-                            _orders[index].applicantsId,
-                            _user.id,
-                          );
-                          bool cancelledDeal = isCancelledDeal(
-                            _orders[index].cancelApplicantsId,
-                            _user.id,
-                          );
-                          return Ribbon(
-                            /// Small length to minimize Ribbon size to make it seems like that it is not rendered,
-                            /// as the plugin does not include option to hide itself
-                            farLength: isPriceUpdated ? 48 : 0.1,
-                            nearLength: 0,
-                            title: isPriceUpdated ? L10n.of(context)!.extra : '',
-                            titleStyle: TextStyle(
-                              fontSize: 12,
-                              color: AppColor.paragraph,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            color: AppColor.secondary,
-                            child: DealItem(
-                              order: _orders[index],
-                              isLast: _orders[index] == _orders.last,
-                              onTap: isOwner
-                                  ? () async {
-                                      await pagePresetByStatus(
-                                        order: _orders[index],
-                                        user: _user,
-                                        isCreatedDeals: true,
-                                        context: context,
-                                      ).then((page) {
+                    child: ScrollConfiguration(
+                      behavior: DisableScrollGlow(),
+                      child: RefreshIndicator(
+                        onRefresh: _refresh,
+                        child: ListView.builder(
+                          controller: _scrollController,
+                          itemCount: _orders.length,
+                          itemBuilder: (context, index) {
+                            int priceHistoryLength = _orders[index].priceHistory.length;
+                            bool isPriceUpdated = priceHistoryLength > 1 &&
+                                _orders[index].priceHistory[priceHistoryLength - 2]['price']! < _orders[index].price;
+                            bool isOwner = _orders[index].ownerId == _user.id;
+                            bool apply = isApplying(
+                              _orders[index].applicantsId,
+                              _user.id,
+                            );
+                            bool cancelledDeal = isCancelledDeal(
+                              _orders[index].cancelApplicantsId,
+                              _user.id,
+                            );
+                            return Ribbon(
+                              /// Small length to minimize Ribbon size to make it seems like it is not rendered,
+                              /// as the plugin does not include option to hide itself
+                              farLength: isPriceUpdated ? 48 : 0.1,
+                              nearLength: 0,
+                              title: isPriceUpdated ? L10n.of(context)!.extra : '',
+                              titleStyle: TextStyle(
+                                fontSize: 12,
+                                color: AppColor.paragraph,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              color: AppColor.secondary,
+                              child: DealItem(
+                                order: _orders[index],
+                                isLast: _orders[index] == _orders.last,
+                                onTap: isOwner
+                                    ? () async {
+                                        await pagePresetByStatus(
+                                          order: _orders[index],
+                                          user: _user,
+                                          isCreatedDeals: true,
+                                          context: context,
+                                        ).then((page) {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (context) => page,
+                                            ),
+                                          );
+                                        });
+                                      }
+                                    : () {
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
-                                            builder: (context) => page,
+                                            builder: (context) => ViewOrderScreen(
+                                              order: _orders[index],
+                                              floatingButtonColor: !isOwner
+                                                  ? apply || cancelledDeal
+                                                      ? AppColor.paragraph.withOpacity(0.3)
+                                                      : AppColor.primary
+                                                  : null,
+                                              floatingButtonText: !isOwner
+                                                  ? apply
+                                                      ? Text(
+                                                          L10n.of(context)!.applied,
+                                                          style: TextStyle(
+                                                            color: AppColor.paragraph.withOpacity(0.7),
+                                                          ),
+                                                        )
+                                                      : cancelledDeal
+                                                          ? Text(
+                                                              '無法申請',
+                                                              style: TextStyle(
+                                                                color: AppColor.paragraph.withOpacity(0.7),
+                                                              ),
+                                                            )
+                                                          : Text(
+                                                              L10n.of(context)!.apply,
+                                                              style: const TextStyle(
+                                                                color: Colors.white,
+                                                              ),
+                                                            )
+                                                  : null,
+                                              floatingButtonAction: !isOwner
+                                                  ? apply || cancelledDeal
+                                                      ? null
+                                                      : () async {
+                                                          if (!_user.isLoggedIn) {
+                                                            toast.warn('您尚未登入');
+                                                            Navigator.of(context).push(
+                                                              MaterialPageRoute(
+                                                                builder: (context) => const AuthenticationScreen(),
+                                                              ),
+                                                            );
+                                                            return;
+                                                          }
+                                                          applyConfirmationDialog(
+                                                            context: context,
+                                                            order: _orders[index],
+                                                          );
+                                                        }
+                                                  : null,
+                                              btnDescription:
+                                                  cancelledDeal ? '*您已經取消申請過兩次 / 您或發DEAL者曾經取消合作過該DEAL:' : null,
+                                            ),
                                           ),
                                         );
-                                      });
-                                    }
-                                  : () {
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder: (context) => ViewOrderScreen(
-                                            order: _orders[index],
-                                            floatingButtonColor: !isOwner
-                                                ? apply || cancelledDeal
-                                                    ? AppColor.paragraph.withOpacity(0.3)
-                                                    : AppColor.primary
-                                                : null,
-                                            floatingButtonText: !isOwner
-                                                ? apply
-                                                    ? Text(
-                                                        L10n.of(context)!.applied,
-                                                        style: TextStyle(
-                                                          color: AppColor.paragraph.withOpacity(0.7),
-                                                        ),
-                                                      )
-                                                    : cancelledDeal
-                                                        ? Text(
-                                                            '無法申請',
-                                                            style: TextStyle(
-                                                              color: AppColor.paragraph.withOpacity(0.7),
-                                                            ),
-                                                          )
-                                                        : Text(
-                                                            L10n.of(context)!.apply,
-                                                            style: const TextStyle(
-                                                              color: Colors.white,
-                                                            ),
-                                                          )
-                                                : null,
-                                            floatingButtonAction: !isOwner
-                                                ? apply || cancelledDeal
-                                                    ? null
-                                                    : () async {
-                                                        if (!_user.isLoggedIn) {
-                                                          toast.warn('您尚未登入');
-                                                          Navigator.of(context).push(
-                                                            MaterialPageRoute(
-                                                              builder: (context) => const AuthenticationScreen(),
-                                                            ),
-                                                          );
-                                                          return;
-                                                        }
-                                                        applyConfirmationDialog(
-                                                          context: context,
-                                                          order: _orders[index],
-                                                        );
-                                                      }
-                                                : null,
-                                            btnDescription:
-                                                cancelledDeal ? '*您已經取消申請過兩次 / 您或發DEAL者曾經取消合作過該DEAL:' : null,
-                                          ),
-                                        ),
-                                      );
-                                    },
-                            ),
-                          );
-                        },
+                                      },
+                              ),
+                            );
+                          },
+                        ),
                       ),
                     ),
                   ),
