@@ -295,7 +295,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) => ViewOrderScreen(order: widget.cancelledOrder ?? widget.order),
+                                builder: (context) => ViewOrderScreen(
+                                  order: widget.cancelledOrder ?? widget.order,
+                                ),
                               ),
                             );
                           },

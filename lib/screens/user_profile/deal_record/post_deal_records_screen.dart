@@ -322,6 +322,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                   MaterialPageRoute(builder: (context) {
                                                     return ViewOrderScreen(
                                                       order: _deals[OrderStatus.dealerPost]![index],
+                                                      canEdit: true,
                                                       floatingButtonText: Text(
                                                         '更改資料',
                                                         style: TextStyle(

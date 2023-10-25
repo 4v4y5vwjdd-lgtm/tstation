@@ -200,6 +200,19 @@ class Order {
     }
   }
 
+  static Future<void> delete({
+    required int id,
+  }) async {
+    var res = await Api().delete(
+      path: '/api/order/delete/$id',
+    );
+    if (res.success) {
+      toast.success('已刪除DEAL');
+    } else {
+      toast.alert('無法刪除DEAL');
+    }
+  }
+
   static Future<void> priceUpdate({
     required int id,
     required double price,

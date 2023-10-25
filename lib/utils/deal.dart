@@ -26,7 +26,7 @@ import 'misc.dart';
 Future<Widget> pagePresetByStatus({
   required Order order,
   required User user,
-  required isCreatedDeals,
+  required bool isCreatedDeals,
   required BuildContext context,
 }) async {
   int? statusId = isCreatedDeals ? order.statusId : order.acceptStatusId;

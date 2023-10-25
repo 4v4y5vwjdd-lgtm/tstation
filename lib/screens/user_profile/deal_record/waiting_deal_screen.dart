@@ -559,7 +559,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                             onTap: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (context) => ViewOrderScreen(order: widget.order),
+                                  builder: (context) => ViewOrderScreen(
+                                    order: widget.order,
+                                  ),
                                 ),
                               );
                             },

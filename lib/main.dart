@@ -83,8 +83,11 @@ class _DealAppState extends State<DealApp> {
   Widget build(BuildContext context) {
     return GlobalLoaderOverlay(
       overlayColor: Colors.grey.withOpacity(0.5),
+      useDefaultLoading: false,
       overlayWidget: const Center(
-        child: CircularProgressIndicator.adaptive(),
+        child: CircularProgressIndicator.adaptive(
+          valueColor: AlwaysStoppedAnimation<Color>(AppColor.primary),
+        ),
       ),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

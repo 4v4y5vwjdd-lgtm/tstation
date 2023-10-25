@@ -229,7 +229,9 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) => ViewOrderScreen(order: widget.order),
+                                builder: (context) => ViewOrderScreen(
+                                  order: widget.order,
+                                ),
                               ),
                             );
                           },

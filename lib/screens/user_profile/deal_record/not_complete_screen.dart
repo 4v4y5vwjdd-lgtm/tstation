@@ -222,7 +222,9 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) => ViewOrderScreen(order: widget.order),
+                                builder: (context) => ViewOrderScreen(
+                                  order: widget.order,
+                                ),
                               ),
                             );
                           },

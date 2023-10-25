@@ -22,11 +22,13 @@ class OrderMap extends StatefulWidget {
     super.key,
     this.onAddressChanged,
     this.searchBox,
+    this.initialValue,
   });
 
   final void Function(MapAddress address)? onAddressChanged;
 
   final PlaceSearchBox? searchBox;
+  final LatLng? initialValue;
 
   @override
   State<OrderMap> createState() => OrderMapState();
@@ -46,6 +48,7 @@ class OrderMapState extends State<OrderMap> {
     await getCurrentPosition().then((position) {
       if (position == null) return;
       moveCamera(updateLocation, position.latitude, position.longitude, 16.0);
+
       context.loaderOverlay.hide();
     }).onError((error, stackTrace) {
       context.loaderOverlay.hide();
@@ -72,8 +75,9 @@ class OrderMapState extends State<OrderMap> {
   /// to prevent incorrect address updates.
   Future<void> moveCamera(bool updateLocation, double lat, double long, double zoom) async {
     _ignoreCameraMove = !updateLocation;
-
-    await _mapController.moveCamera(CameraUpdate.newLatLngZoom(LatLng(lat, long), zoom));
+    await _mapController.moveCamera(CameraUpdate.newLatLngZoom(LatLng(lat, long), zoom)).then((value) {
+      _cameraLatLnt = LatLng(lat, long);
+    });
 
     // NOTE: Awaiting `moveCamera()` DOES NOT guarantee `_onCameraIdle` is invoked.
     // NOTE: I.e. `_onCameraIdle()` could be invoked after this function call.
@@ -89,7 +93,10 @@ class OrderMapState extends State<OrderMap> {
       return;
     }
 
-    rGeocoding(_cameraLatLnt).then((codings) {
+    rGeocoding(
+      _cameraLatLnt,
+      language: Localizations.localeOf(context).toString(),
+    ).then((codings) {
       widget.onAddressChanged?.call(codings.first);
     });
   }
@@ -97,13 +104,15 @@ class OrderMapState extends State<OrderMap> {
   @override
   void initState() {
     _ignoreCameraMove = true; // ignore the GoogleMap.initialCameraPosition movement
-    context.loaderOverlay.show();
+    // context.loaderOverlay.show();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Although the state and the widget is already built, but _mapController may not been returned from GoogleMap widget.
       // Need to add delays to wait for the initialization.
-      Timer(const Duration(milliseconds: 1000), () {
-        moveCurrentPosition(updateLocation: false, context: context);
-      });
+      if (widget.initialValue != null) {
+        Timer(const Duration(milliseconds: 500), () {
+          moveCamera(true, widget.initialValue!.latitude, widget.initialValue!.longitude, 16.0);
+        });
+      }
     });
 
     super.initState();
@@ -164,10 +173,12 @@ class OrderMapState extends State<OrderMap> {
                 borderRadius: const BorderRadius.all(Radius.circular(8.0)),
               ),
               child: IconButton(
-                  icon: const Icon(Icons.location_on),
-                  onPressed: () async {
-                    await moveCurrentPosition(updateLocation: true, context: context);
-                  }),
+                icon: const Icon(Icons.person),
+                onPressed: () async {
+                  context.loaderOverlay.show();
+                  await moveCurrentPosition(updateLocation: true, context: context);
+                },
+              ),
             ),
           ),
         ),

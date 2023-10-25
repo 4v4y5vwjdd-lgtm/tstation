@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:logger/logger.dart';
 
 import '../../../widgets/place_search_box.dart';
@@ -20,10 +21,12 @@ class MapAddressSelectScreen extends StatefulWidget {
     super.key,
     required this.order,
     this.onClosed,
+    this.initialValue,
   });
 
   final NewOrder order;
   final void Function(NewOrder order)? onClosed;
+  final LatLng? initialValue;
 
   @override
   State<MapAddressSelectScreen> createState() => _MapAddressSelectScreenState();
@@ -62,7 +65,7 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
         setState(() {
           isVisible = false;
         });
-        Navigator.of(context).pop();
+        _onScreenClose();
         return true;
       },
       child: Scaffold(
@@ -98,6 +101,7 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
                         width: MediaQuery.of(context).size.width,
                         child: OrderMap(
                           key: _mapKey,
+                          initialValue: widget.initialValue,
                           searchBox: PlaceSearchBox(
                               textEditingController: _searchController,
                               focusNode: _searchFocusNode,

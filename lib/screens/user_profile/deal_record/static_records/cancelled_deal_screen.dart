@@ -209,7 +209,9 @@ class CancelledDealScreen extends StatelessWidget {
                                 onTap: () {
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
-                                      builder: (context) => ViewOrderScreen(order: order!),
+                                      builder: (context) => ViewOrderScreen(
+                                        order: order!,
+                                      ),
                                     ),
                                   );
                                 },

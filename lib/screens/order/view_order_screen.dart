@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:get_time_ago/get_time_ago.dart';
+import 'package:material_dialogs/dialogs.dart';
 
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
@@ -13,6 +14,8 @@ import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../user_profile/deal_record/partner_details_screen.dart';
 
+import '../user_profile/deal_record/post_deal_records_screen.dart';
+import 'order_screen.dart';
 import 'widgets/view_order_map/view_order_map.dart';
 
 class ViewOrderScreen extends StatefulWidget {
@@ -24,6 +27,7 @@ class ViewOrderScreen extends StatefulWidget {
   final Function()? secondaryButtonAction;
   final Color? secondaryButtonColor;
   final String? btnDescription;
+  final bool canEdit;
   const ViewOrderScreen({
     super.key,
     required this.order,
@@ -34,6 +38,7 @@ class ViewOrderScreen extends StatefulWidget {
     this.secondaryButtonAction,
     this.secondaryButtonColor,
     this.btnDescription,
+    this.canEdit = false,
   });
 
   @override
@@ -84,6 +89,142 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
+          actions: widget.canEdit
+              ? <Widget>[
+                  PopupMenuButton<int>(
+                    icon: const Icon(
+                      Icons.more_vert,
+                      color: Colors.white,
+                    ),
+                    position: PopupMenuPosition.under,
+                    onSelected: (value) {
+                      switch (value) {
+                        case 0:
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => OrderScreen(
+                                order: widget.order,
+                              ),
+                            ),
+                          );
+                          return;
+                        case 1:
+                          Dialogs.materialDialog(
+                            context: context,
+                            title: '刪除任務',
+                            msg: '確定刪除任務?',
+                            actions: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                children: [
+                                  SizedBox(
+                                    width: MediaQuery.of(context).size.width * 0.32,
+                                    height: 35,
+                                    child: OutlinedButton(
+                                      style: OutlinedButton.styleFrom(
+                                        backgroundColor: Colors.transparent,
+                                        foregroundColor: AppColor.paragraph,
+                                      ),
+                                      onPressed: () {
+                                        Navigator.of(context).pop();
+                                      },
+                                      child: Text(
+                                        '取消',
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: MediaQuery.of(context).size.width * 0.32,
+                                    height: 35,
+                                    child: ElevatedButton(
+                                      style: ElevatedButton.styleFrom(
+                                        elevation: 0,
+                                        backgroundColor: AppColor.error,
+                                      ),
+                                      onPressed: () async {
+                                        await Order.delete(
+                                          id: widget.order.id,
+                                        ).then((value) {
+                                          Navigator.of(context).pop();
+                                          Navigator.of(context).pushReplacement(
+                                            MaterialPageRoute(
+                                              builder: (context) => const PostDealRecordsScreen(
+                                                tabIndex: 0,
+                                              ),
+                                            ),
+                                          );
+                                        });
+                                      },
+                                      child: const Text(
+                                        '確定',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          );
+                          return;
+                        default:
+                          return;
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      const PopupMenuItem<int>(
+                        value: 0,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.edit_document,
+                              color: AppColor.primary,
+                            ),
+                            SizedBox(
+                              width: 8,
+                            ),
+                            Text(
+                              '更改任務',
+                              style: TextStyle(
+                                color: AppColor.primary,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const PopupMenuItem<int>(
+                        value: 1,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.cancel_outlined,
+                              color: AppColor.error,
+                            ),
+                            SizedBox(
+                              width: 8,
+                            ),
+                            Text(
+                              '刪除任務',
+                              style: TextStyle(
+                                color: AppColor.error,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ]
+              : null,
           leading: IconButton(
             icon: const Icon(
               Icons.arrow_back_ios,
@@ -584,6 +725,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     // Disable scaling animation
                                     heroTag: null,
                                     elevation: 0,
+                                    highlightElevation: 0,
                                     backgroundColor: widget.floatingButtonColor ?? AppColor.primary.withOpacity(0.7),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                     label: widget.floatingButtonText ?? Container(),
@@ -601,6 +743,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     // Disable scaling animation
                                     heroTag: null,
                                     elevation: 0,
+                                    highlightElevation: 0,
                                     backgroundColor: widget.secondaryButtonColor ?? AppColor.primary.withOpacity(0.7),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                     label: widget.secondaryButtonText ?? Container(),
