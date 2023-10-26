@@ -6,6 +6,7 @@ import '../../../enums/order_status.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/partner.dart';
+import '../../../models/payment.dart';
 import '../../../models/review.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
@@ -279,8 +280,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                             order: order,
                                             onTap: () async {
                                               context.loaderOverlay.show();
-                                              Map<String, dynamic> paymentDetails =
-                                                  await Order.getDealPaymentDetails(id: order.id);
+                                              Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
                                               Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
                                               Partner redirectTarget = (await Order.fetchOwnerData(id: order.id))[0];
                                               Review? review =
@@ -293,7 +293,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                                       partner: partner,
                                                       redirectTarget: redirectTarget,
                                                       review: review,
-                                                      paymentDetails: paymentDetails,
+                                                      payment: payment,
                                                       enablePaymentDetails: false,
                                                     ),
                                                   ),
@@ -351,8 +351,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                             order: order,
                                             onTap: () async {
                                               context.loaderOverlay.show();
-                                              Map<String, dynamic> paymentDetails =
-                                                  await Order.getDealPaymentDetails(id: order.id);
+                                              Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
                                               Map<String, dynamic>? replyDetails =
                                                   await Order.getDealReplyDetails(id: order.id);
                                               if (context.mounted) {
@@ -360,7 +359,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                                   MaterialPageRoute(
                                                     builder: (context) => FailedDealScreen(
                                                       order: order,
-                                                      paymentDetails: paymentDetails,
+                                                      payment: payment,
                                                       replyDetails: replyDetails ?? {},
                                                       isOwner: false,
                                                     ),
@@ -419,8 +418,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                             order: order,
                                             onTap: () async {
                                               context.loaderOverlay.show();
-                                              Map<String, dynamic> paymentDetails =
-                                                  await Order.getDealPaymentDetails(id: order.id);
+                                              Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
                                               Map<String, dynamic>? replyDetails =
                                                   await Order.getDealReplyDetails(id: order.id);
                                               Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
@@ -430,7 +428,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                                   MaterialPageRoute(
                                                     builder: (context) => CancelledDealScreen(
                                                       order: order,
-                                                      paymentDetails: paymentDetails,
+                                                      payment: payment,
                                                       replyDetails: replyDetails ?? {},
                                                       dealer: dealer,
                                                       doer: doer,

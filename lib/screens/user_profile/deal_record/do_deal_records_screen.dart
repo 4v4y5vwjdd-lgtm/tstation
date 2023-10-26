@@ -12,12 +12,13 @@ import '../../../enums/order_status.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/partner.dart';
+import '../../../models/payment.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/toast.dart' as toast;
 import '../../../widgets/navigation.dart';
-import '../../order/view_order_screen.dart';
+import 'view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 
@@ -472,8 +473,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                             order: order,
                                             onTap: () async {
                                               context.loaderOverlay.show();
-                                              Map<String, dynamic> paymentDetails =
-                                                  await Order.getDealPaymentDetails(id: order.id);
+                                              Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
                                               Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
                                               if (context.mounted) {
                                                 context.loaderOverlay.hide();
@@ -484,7 +484,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                         order: order,
                                                         partner: partner,
                                                         replyDetails: null,
-                                                        paymentDetails: paymentDetails,
+                                                        payment: payment,
                                                         isOwner: false,
                                                       );
                                                     },
@@ -539,8 +539,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                             order: order,
                                             onTap: () async {
                                               context.loaderOverlay.show();
-                                              Map<String, dynamic> paymentDetails =
-                                                  await Order.getDealPaymentDetails(id: order.id);
+                                              Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
                                               Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
                                               if (context.mounted) {
                                                 context.loaderOverlay.hide();
@@ -551,7 +550,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                         order: order,
                                                         partner: partner,
                                                         replyDetails: null,
-                                                        paymentDetails: paymentDetails,
+                                                        payment: payment,
                                                         isOwner: false,
                                                         enableReminder: true,
                                                       );
@@ -608,8 +607,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                             onTap: () async {
                                               context.loaderOverlay.show();
                                               Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
-                                              Map<String, dynamic> paymentDetails =
-                                                  (await Order.getDealPaymentDetails(id: order.id));
+                                              Payment? payment = (await Payment.fetchPaymentDetails(id: order.id));
                                               if (context.mounted) {
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
@@ -618,7 +616,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                         order: order,
                                                         partner: partner,
                                                         isOwner: false,
-                                                        paymentDetails: paymentDetails,
+                                                        payment: payment,
                                                       );
                                                     },
                                                   ),
@@ -678,11 +676,11 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                               context.loaderOverlay.show();
                                               Map<String, dynamic>? replyDetails =
                                                   await Order.getDealReplyDetails(id: order.id);
-                                              Map<String, dynamic> paymentDetails = {};
+                                              Payment? payment;
                                               Order? cancelledOrder;
                                               if (replyDetails != null) {
-                                                paymentDetails =
-                                                    await Order.getDealPaymentDetails(id: replyDetails['deal_id']);
+                                                payment =
+                                                    await Payment.fetchPaymentDetails(id: replyDetails['deal_id']);
                                                 cancelledOrder = order.statusId == 19
                                                     ? (await Order.getDealById(id: replyDetails['deal_id']))
                                                     : null;
@@ -695,7 +693,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                       return ReplyScreen(
                                                         order: order,
                                                         partner: partner,
-                                                        paymentDetails: paymentDetails,
+                                                        payment: payment,
                                                         replyDetails: replyDetails,
                                                         cancelledOrder: cancelledOrder,
                                                         isOwner: false,

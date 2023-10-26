@@ -42,7 +42,10 @@ class PlaceSearchBox extends StatelessWidget {
     return LayoutBuilder(builder: (context, constraints) {
       return RawAutocomplete<MapAddress>(
         optionsBuilder: (TextEditingValue textEditingValue) {
-          return textSearch(textEditingValue.text).onError(
+          return textSearch(
+            textEditingValue.text,
+            language: Localizations.localeOf(context).toString(),
+          ).onError(
             (error, stackTrace) {
               if (error.runtimeType is TypeError) {
                 // map key does not exists
@@ -77,8 +80,7 @@ class PlaceSearchBox extends StatelessWidget {
                       vertical: 6.0,
                       horizontal: 15.0,
                     ),
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(5.0)),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(5.0)),
                     suffixIcon: IconButton(
                         icon: const Icon(Icons.close),
                         onPressed: () {
@@ -96,9 +98,8 @@ class PlaceSearchBox extends StatelessWidget {
             ),
           );
         },
-        optionsViewBuilder: (BuildContext context,
-            AutocompleteOnSelected<MapAddress> onSelected,
-            Iterable<MapAddress> options) {
+        optionsViewBuilder:
+            (BuildContext context, AutocompleteOnSelected<MapAddress> onSelected, Iterable<MapAddress> options) {
           return Align(
             alignment: Alignment.topLeft,
             child: ConstrainedBox(

@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
-import '../../../enums/payment_method.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
+import '../../../models/payment.dart';
 import '../../../models/user.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
@@ -14,7 +14,7 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart' as toast;
 import '../../../widgets/horizontal_icon_text_button.dart';
-import '../../order/view_order_screen.dart';
+import 'view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/rating_bar.dart';
 
@@ -26,13 +26,13 @@ GetIt _getIt = GetIt.instance;
 class ReviewScreen extends StatefulWidget {
   final Order order;
   final Partner partner;
-  final Map<String, dynamic> paymentDetails;
+  final Payment? payment;
   final bool isOwner;
   const ReviewScreen({
     super.key,
     required this.order,
     required this.partner,
-    required this.paymentDetails,
+    required this.payment,
     required this.isOwner,
   });
 
@@ -48,11 +48,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey();
   bool validate = true;
   List<double?> ratings = List<double?>.filled(4, null);
-  int? paymentId;
-  String? paymentMethod;
-  String? receiveMethod;
-  String? paymentTime;
-  String? finishTime;
   late List<String> ratingTexts = widget.isOwner
       ? [
           '完成效率',
@@ -81,16 +76,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
   }
 
   @override
-  void initState() {
-    paymentId = widget.paymentDetails['id'];
-    paymentMethod = PaymentGateway.fieldNamefromId(widget.paymentDetails['payment_method']);
-    receiveMethod = PaymentGateway.fieldNamefromId(widget.paymentDetails['receive_method']);
-    paymentTime = getCurrentTimezone(DateTime.parse(widget.paymentDetails['created_at']));
-    finishTime = getCurrentTimezone(DateTime.parse(widget.paymentDetails['finish_deal_at']));
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
@@ -116,9 +101,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
               );
             },
           ),
-          title: const Text(
-            '發Deal内容',
-            style: TextStyle(fontSize: 18.0, color: Colors.white),
+          title: Text(
+            widget.isOwner ? '發DEAL内容' : '做DEAL内容',
+            style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,
         ),
@@ -192,14 +177,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                     ),
                                   ),
                                   Text(
-                                    '${widget.isOwner ? '付款' : '收款'}編號: ${paymentId ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    widget.isOwner ? '付款方式: ${paymentMethod ?? ''}' : '收款方式: ${receiveMethod ?? ''}',
+                                    '${widget.isOwner ? '付款' : '收款'}編號: ${widget.payment?.id ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -207,22 +185,31 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   ),
                                   Text(
                                     widget.isOwner
-                                        ? '付款時間: ${paymentTime ?? ''}'
-                                        : '收款時間: ${getCurrentTimezone(widget.order.updateTime)}',
+                                        ? '付款方式: ${widget.payment?.paymentMethod ?? ''}'
+                                        : '收款方式: ${widget.payment?.receiveMethod ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '做者完成: ${finishTime ?? ''}',
+                                    widget.isOwner
+                                        ? '付款時間: ${widget.payment?.paymentTime ?? ''}'
+                                        : '收款時間: ${widget.payment?.confirmTime}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '確認時間: ${getCurrentTimezone(widget.order.updateTime)}',
+                                    '做者完成: ${widget.payment?.finishTime ?? ''}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    '確認時間: ${widget.payment?.confirmTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -280,7 +267,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
                             onTap: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (context) => ViewOrderScreen(order: widget.order),
+                                  builder: (context) => ViewOrderScreen(
+                                    order: widget.order,
+                                  ),
                                 ),
                               );
                             },

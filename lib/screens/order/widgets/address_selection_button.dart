@@ -152,35 +152,33 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                     splashFactory: NoSplash.splashFactory,
                   ),
                   onPressed: () {
-                    if (!isAddress) {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) {
-                            return MapAddressSelectScreen(
-                              order: _getOrder(),
-                              onClosed: (order) {
-                                setState(() {
-                                  _selectedAddress = order.address;
-                                  _locationController.text = order.address?.name ?? '';
-                                  widget.onChanged?.call(_getOrder());
+                    setState(() {
+                      _locationController.text = '';
+                      _selectedAddress = null;
+                    });
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) {
+                          return MapAddressSelectScreen(
+                            order: _getOrder(),
+                            // TODO: move camera to initial value
+                            initialValue: null,
+                            onClosed: (order) {
+                              setState(() {
+                                _selectedAddress = order.address;
+                                _locationController.text = order.address?.name ?? '';
+                                widget.onChanged?.call(_getOrder());
 
-                                  isAny = false;
-                                  isCity = false;
-                                  isAddress = _selectedAddress != null;
-                                  _showCityDropDown = false;
-                                });
-                              },
-                            );
-                          },
-                        ),
-                      );
-                    } else {
-                      setState(() {
-                        _locationController.text = '';
-                        _selectedAddress = null;
-                        isAddress = false;
-                      });
-                    }
+                                isAny = false;
+                                isCity = false;
+                                isAddress = _selectedAddress != null;
+                                _showCityDropDown = false;
+                              });
+                            },
+                          );
+                        },
+                      ),
+                    );
                   },
                   icon: Icon(
                     color: isAddress ? Colors.white : AppColor.primary,

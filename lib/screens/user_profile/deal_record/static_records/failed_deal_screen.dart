@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
 
-import '../../../../enums/payment_method.dart';
 import '../../../../models/order.dart';
+import '../../../../models/payment.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
-import '../../../order/view_order_screen.dart';
+import '../view_order_screen.dart';
 import '../../widgets/deal_record.dart';
 
 class FailedDealScreen extends StatelessWidget {
   final Order? order;
   final bool isOwner;
-  final Map<String, dynamic> paymentDetails;
+  final Payment? payment;
   final Map<String, dynamic> replyDetails;
   const FailedDealScreen({
     super.key,
     this.order,
     required this.isOwner,
-    required this.paymentDetails,
+    required this.payment,
     required this.replyDetails,
   });
 
@@ -109,21 +109,21 @@ class FailedDealScreen extends StatelessWidget {
                                 ),
                                 if (isOwner) ...[
                                   Text(
-                                    '付款編號: ${paymentDetails['id'] ?? ''}',
+                                    '付款編號: ${payment?.id ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '付款方式: ${PaymentGateway.fieldNamefromId(paymentDetails['payment_method']) ?? ''}',
+                                    '付款方式: ${payment?.paymentMethod ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '付款時間: ${getCurrentTimezone(DateTime.parse(paymentDetails['created_at']))}',
+                                    '付款時間: ${payment?.paymentTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -190,7 +190,9 @@ class FailedDealScreen extends StatelessWidget {
                                 onTap: () {
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
-                                      builder: (context) => ViewOrderScreen(order: order!),
+                                      builder: (context) => ViewOrderScreen(
+                                        order: order!,
+                                      ),
                                     ),
                                   );
                                 },

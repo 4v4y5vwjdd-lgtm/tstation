@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -39,7 +41,6 @@ Future<void> main() async {
     await User.fromLocal(lstorage: _getIt.get<LocalStorage>()),
   );
   tz.initializeTimeZones();
-
   runApp(const DealApp());
 }
 
@@ -69,7 +70,6 @@ class _DealAppState extends State<DealApp> {
       netutils.isOnline().then((isOnline) {
         if (!isOnline) toast.alert('未連接網路', length: Toast.LENGTH_LONG);
       });
-      GetTimeAgo.setDefaultLocale('zh_tr');
       AppLocalization.supportedCountries = await AppLocalization.getSupportedCountries();
       await User.initialize();
 
@@ -82,6 +82,12 @@ class _DealAppState extends State<DealApp> {
   Widget build(BuildContext context) {
     return GlobalLoaderOverlay(
       overlayColor: Colors.grey.withOpacity(0.5),
+      useDefaultLoading: false,
+      overlayWidget: const Center(
+        child: CircularProgressIndicator.adaptive(
+          valueColor: AlwaysStoppedAnimation<Color>(AppColor.primary),
+        ),
+      ),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'UdealIdeal',

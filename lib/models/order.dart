@@ -200,6 +200,19 @@ class Order {
     }
   }
 
+  static Future<void> delete({
+    required int id,
+  }) async {
+    var res = await Api().delete(
+      path: '/api/order/delete/$id',
+    );
+    if (res.success) {
+      toast.success('已刪除DEAL');
+    } else {
+      toast.alert('無法刪除DEAL');
+    }
+  }
+
   static Future<void> priceUpdate({
     required int id,
     required double price,
@@ -297,20 +310,6 @@ class Order {
       toast.success('已更新狀態');
     } else {
       toast.alert('無法更新狀態');
-    }
-  }
-
-  static Future<Map<String, dynamic>> getDealPaymentDetails({
-    required int id,
-  }) async {
-    var res = await Api().get(
-      path: '/api/order/payment/$id',
-    );
-    if (res.success) {
-      return res.data!;
-    } else {
-      toast.alert('無法取得記錄');
-      return {};
     }
   }
 

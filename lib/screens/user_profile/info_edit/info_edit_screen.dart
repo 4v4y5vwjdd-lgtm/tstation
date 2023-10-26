@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -487,6 +488,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                     child: FloatingActionButton.extended(
                       heroTag: null,
                       elevation: 0,
+                      highlightElevation: 0,
                       backgroundColor: AppColor.primary.withOpacity(0.7),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                       onPressed: () async {
@@ -557,6 +559,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         child: FloatingActionButton.extended(
                           heroTag: null,
                           elevation: 0,
+                          highlightElevation: 0,
                           backgroundColor: AppColor.primary.withOpacity(0.7),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                           onPressed: () {
@@ -582,6 +585,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         child: FloatingActionButton.extended(
                           heroTag: null,
                           elevation: 0,
+                          highlightElevation: 0,
                           backgroundColor: AppColor.primary.withOpacity(0.7),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                           onPressed: () {

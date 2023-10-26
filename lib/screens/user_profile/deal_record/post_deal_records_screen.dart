@@ -8,6 +8,7 @@ import '../../../enums/order_status.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/partner.dart';
+import '../../../models/payment.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -16,7 +17,7 @@ import '../../../utils/misc.dart';
 import '../../../utils/toast.dart' as toast;
 import '../../../widgets/navigation.dart';
 import '../../order/order_screen.dart';
-import '../../order/view_order_screen.dart';
+import 'view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 
@@ -321,6 +322,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                   MaterialPageRoute(builder: (context) {
                                                     return ViewOrderScreen(
                                                       order: _deals[OrderStatus.dealerPost]![index],
+                                                      canDelete: true,
                                                       floatingButtonText: Text(
                                                         '更改資料',
                                                         style: TextStyle(
@@ -354,6 +356,11 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                           );
                                                         }
                                                       },
+                                                      popupButtonColors: const [AppColor.primary, AppColor.primary],
+                                                      popupButtonIcons: const [
+                                                        Icons.edit_document,
+                                                        Icons.check_circle_outline_outlined
+                                                      ],
                                                     );
                                                   }),
                                                 );
@@ -484,8 +491,6 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                   ),
                                                                 ),
                                                               ),
-                                                              backButtonColor: Colors.transparent,
-                                                              backButtonTextColor: AppColor.paragraph,
                                                             );
                                                           } else {
                                                             await Order.unpublishDeal(id: order.id);
@@ -527,6 +532,12 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                         secondaryButtonColor: applied
                                                             ? AppColor.secondary.withOpacity(0.7)
                                                             : AppColor.primary.withOpacity(0.7),
+                                                        popupButtonColors: const [AppColor.error, AppColor.primary],
+                                                        popupButtonIcons: [
+                                                          Icons.cancel_outlined,
+                                                          applied ? Icons.search_rounded : Icons.add_box_outlined,
+                                                        ],
+                                                        reversePopup: true,
                                                       );
                                                     },
                                                   ),
@@ -584,8 +595,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                               enableReminder: true,
                                               onTap: () async {
                                                 context.loaderOverlay.show();
-                                                Map<String, dynamic> paymentDetails =
-                                                    await Order.getDealPaymentDetails(id: order.id);
+                                                Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
                                                 Map<String, dynamic>? replyDetails =
                                                     await Order.getDealReplyDetails(id: order.id);
                                                 Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
@@ -596,7 +606,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                       builder: (context) {
                                                         return WaitingDealScreen(
                                                           order: order,
-                                                          paymentDetails: paymentDetails,
+                                                          payment: payment,
                                                           replyDetails: replyDetails,
                                                           partner: partner,
                                                           isOwner: true,
@@ -656,8 +666,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                               order: order,
                                               onTap: () async {
                                                 context.loaderOverlay.show();
-                                                Map<String, dynamic> paymentDetails =
-                                                    (await Order.getDealPaymentDetails(id: order.id));
+                                                Payment? payment = (await Payment.fetchPaymentDetails(id: order.id));
                                                 Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
                                                 if (context.mounted) {
                                                   Navigator.of(context).push(
@@ -666,7 +675,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                         return ReviewScreen(
                                                           order: order,
                                                           partner: partner,
-                                                          paymentDetails: paymentDetails,
+                                                          payment: payment,
                                                           isOwner: true,
                                                         );
                                                       },
@@ -727,11 +736,11 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                 context.loaderOverlay.show();
                                                 Map<String, dynamic>? replyDetails =
                                                     await Order.getDealReplyDetails(id: order.id);
-                                                Map<String, dynamic> paymentDetails = {};
+                                                Payment? payment;
                                                 Order? cancelledOrder;
                                                 if (replyDetails != null) {
-                                                  paymentDetails =
-                                                      await Order.getDealPaymentDetails(id: replyDetails['deal_id']);
+                                                  payment =
+                                                      await Payment.fetchPaymentDetails(id: replyDetails['deal_id']);
                                                   cancelledOrder =
                                                       (await Order.getDealById(id: replyDetails['deal_id']));
                                                 }
@@ -743,7 +752,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                         return ReplyScreen(
                                                           order: order,
                                                           partner: partner,
-                                                          paymentDetails: paymentDetails,
+                                                          payment: payment,
                                                           replyDetails: replyDetails,
                                                           cancelledOrder: cancelledOrder,
                                                           isOwner: true,

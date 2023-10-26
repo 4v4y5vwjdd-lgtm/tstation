@@ -5,10 +5,12 @@ import 'package:get_time_ago/get_time_ago.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/text.dart';
+import '../../../utils/deal.dart';
 import '../../../utils/misc.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -39,16 +41,19 @@ class _DealRecordState extends State<DealRecord> {
   String presetAddress = '';
   @override
   void initState() {
+    GetTimeAgo.setDefaultLocale(
+      AppLocalization.currentLocale == SupportedLocale.en
+          ? 'en'
+          : AppLocalization.currentLocale == SupportedLocale.zhCn
+              ? 'zh'
+              : 'zh_tr',
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (widget.order.address == null) {
-        presetAddress = '任何位置';
-      } else {
-        try {
-          presetAddress = (await widget.order.address!.getApproximateAddress()).name.get(
-                context.mounted ? AppLocalization.currentLocale! : SupportedLocale.en,
-              );
-        } catch (e) {
-          presetAddress = '未能顯示';
+      try {
+        presetAddress = await getApproxLocByLang(widget.order, context);
+      } catch (e) {
+        if (context.mounted) {
+          presetAddress = L10n.of(context)!.failDisplay;
         }
       }
       if (mounted) {
@@ -66,7 +71,7 @@ class _DealRecordState extends State<DealRecord> {
       child: Container(
         alignment: Alignment.center,
         color: Colors.transparent,
-        height: 190,
+        height: 185,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -93,14 +98,8 @@ class _DealRecordState extends State<DealRecord> {
                         ),
                       ),
                     ),
-                    SizedBox(
-                      height: widget.enableApplicantCount ||
-                              (widget.order.statusId == 14 &&
-                                  widget.order.reminded &&
-                                  widget.order.ownerId == user.id &&
-                                  widget.enableReminder)
-                          ? 13
-                          : 8,
+                    const SizedBox(
+                      height: 13,
                     ),
                     // Username
                     Row(
@@ -156,7 +155,7 @@ class _DealRecordState extends State<DealRecord> {
                                     child: UnderlineText(
                                       text: widget.order.statusId == 12 &&
                                               widget.order.applicantsId?.length != null &&
-                                              widget.order.acceptStatusId == null
+                                              widget.order.applicantsId!.isNotEmpty
                                           ? '待接受'
                                           : widget.displayStatus!.replaceAll(RegExp(r'\.'), ''),
                                       style: const TextStyle(
@@ -271,7 +270,11 @@ class _DealRecordState extends State<DealRecord> {
                             // Price
                             Expanded(
                               child: Text(
-                                priceEstimate(widget.order.price, context),
+                                priceEstimate(
+                                  price: widget.order.price,
+                                  locale: Localizations.localeOf(context).toString(),
+                                  context: context,
+                                ),
                                 style: TextStyle(
                                   fontSize: 15,
                                   color: AppColor.paragraph,

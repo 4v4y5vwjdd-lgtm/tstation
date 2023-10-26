@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import 'package:get_time_ago/get_time_ago.dart';
 
+import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../styles/color.dart';
 import '../../../styles/text.dart';
+import '../../../utils/deal.dart';
 import '../../../utils/misc.dart';
 
 class DealItem extends StatefulWidget {
@@ -28,13 +30,16 @@ class _DealItemState extends State<DealItem> {
   String presetAddress = '';
   @override
   void initState() {
+    GetTimeAgo.setDefaultLocale(
+      AppLocalization.currentLocale == SupportedLocale.en
+          ? 'en'
+          : AppLocalization.currentLocale == SupportedLocale.zhCn
+              ? 'zh'
+              : 'zh_tr',
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
-        if (widget.order.address == null) {
-          presetAddress = L10n.of(context)!.anyLocation;
-        } else {
-          presetAddress = (await widget.order.address!.getApproximateAddress()).name.zhHk!;
-        }
+        presetAddress = await getApproxLocByLang(widget.order, context);
       } catch (e) {
         if (context.mounted) {
           presetAddress = L10n.of(context)!.failDisplay;
@@ -66,7 +71,7 @@ class _DealItemState extends State<DealItem> {
                         child: Row(
                           children: [
                             Text(
-                              GetTimeAgo.parse(widget.order.createTime, pattern: 'yyyy-MM-dd'),
+                              GetTimeAgo.parse(widget.order.updateTime, pattern: 'yyyy-MM-dd'),
                               style: const TextStyle(
                                 fontSize: 10,
                               ),
@@ -262,7 +267,11 @@ class _DealItemState extends State<DealItem> {
                             ),
                             // Price
                             UnderlineText(
-                              text: priceEstimate(widget.order.price, context),
+                              text: priceEstimate(
+                                price: widget.order.price,
+                                locale: Localizations.localeOf(context).toString(),
+                                context: context,
+                              ),
                               style: const TextStyle(
                                 fontSize: 20,
                                 color: AppColor.primary,

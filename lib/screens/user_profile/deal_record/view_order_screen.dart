@@ -2,18 +2,20 @@ import 'package:flutter/material.dart';
 
 import 'package:get_time_ago/get_time_ago.dart';
 
-import '../../enums/supported_locale.dart';
-import '../../l10n/l10n.dart';
-import '../../models/order.dart';
-import '../../models/partner.dart';
-import '../../styles/color.dart';
-import '../../styles/scroll_behavior.dart';
-import '../../styles/text.dart';
-import '../../utils/dialog.dart';
-import '../../utils/misc.dart';
-import '../user_profile/deal_record/partner_details_screen.dart';
-
-import 'widgets/view_order_map/view_order_map.dart';
+import '../../../config/definition.dart';
+import '../../../enums/supported_locale.dart';
+import '../../../l10n/l10n.dart';
+import '../../../models/order.dart';
+import '../../../models/partner.dart';
+import '../../../styles/color.dart';
+import '../../../styles/scroll_behavior.dart';
+import '../../../styles/text.dart';
+import '../../../utils/deal.dart';
+import '../../../utils/dialog.dart';
+import '../../../utils/misc.dart';
+import '../../../widgets/popup_menu.dart';
+import 'partner_details_screen.dart';
+import '../../order/widgets/view_order_map/view_order_map.dart';
 
 class ViewOrderScreen extends StatefulWidget {
   final Order order;
@@ -24,6 +26,10 @@ class ViewOrderScreen extends StatefulWidget {
   final Function()? secondaryButtonAction;
   final Color? secondaryButtonColor;
   final String? btnDescription;
+  final List<Color>? popupButtonColors;
+  final List<IconData>? popupButtonIcons;
+  final bool canDelete;
+  final bool reversePopup;
   const ViewOrderScreen({
     super.key,
     required this.order,
@@ -34,6 +40,10 @@ class ViewOrderScreen extends StatefulWidget {
     this.secondaryButtonAction,
     this.secondaryButtonColor,
     this.btnDescription,
+    this.canDelete = false,
+    this.popupButtonColors,
+    this.popupButtonIcons,
+    this.reversePopup = false,
   });
 
   @override
@@ -51,19 +61,105 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
       widget.floatingButtonColor != null || widget.floatingButtonText != null || widget.floatingButtonAction != null;
   String presetAddress = '';
   bool mapVisible = true;
+  List<PopupMenuItem> popupMenuButtons = [];
 
   @override
   void initState() {
+    popupMenuButtons = [
+      PopupMenuItem(
+        value: 0,
+        onTap: () {
+          widget.floatingButtonAction?.call();
+        },
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              widget.popupButtonIcons?[0],
+              color: widget.popupButtonColors?[0],
+            ),
+            const SizedBox(
+              width: 8,
+            ),
+            Text(
+              widget.floatingButtonText?.data ?? '',
+              style: TextStyle(
+                color: widget.popupButtonColors?[0],
+                fontSize: 15,
+              ),
+            ),
+          ],
+        ),
+      ),
+      if (widget.secondaryButtonText != null)
+        PopupMenuItem(
+          value: 1,
+          onTap: () {
+            widget.secondaryButtonAction?.call();
+          },
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                widget.popupButtonIcons?[1],
+                color: widget.popupButtonColors?[1],
+              ),
+              const SizedBox(
+                width: 8,
+              ),
+              Text(
+                widget.secondaryButtonText?.data ?? '',
+                style: TextStyle(
+                  color: widget.popupButtonColors?[1],
+                  fontSize: 15,
+                ),
+              ),
+            ],
+          ),
+        ),
+      if (widget.canDelete)
+        PopupMenuItem(
+          value: 2,
+          onTap: () {
+            deleteDealDialog(
+              order: widget.order,
+              context: context,
+            );
+          },
+          child: const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.cancel_outlined,
+                color: AppColor.error,
+              ),
+              SizedBox(
+                width: 8,
+              ),
+              Text(
+                '刪除任務',
+                style: TextStyle(
+                  color: AppColor.error,
+                  fontSize: 15,
+                ),
+              ),
+            ],
+          ),
+        ),
+    ];
+    GetTimeAgo.setDefaultLocale(
+      AppLocalization.currentLocale == SupportedLocale.en
+          ? 'en'
+          : AppLocalization.currentLocale == SupportedLocale.zhCn
+              ? 'zh'
+              : 'zh_tr',
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (widget.order.address == null) {
-        presetAddress = L10n.of(context)!.anyLocation;
-      } else {
-        try {
-          presetAddress = (await widget.order.address!.getApproximateAddress()).name.zhHk!;
-        } catch (_) {
-          if (context.mounted) {
-            presetAddress = L10n.of(context)!.failDisplay;
-          }
+      try {
+        presetAddress = await getApproxLocByLang(widget.order, context);
+      } catch (e) {
+        if (context.mounted) {
+          presetAddress = L10n.of(context)!.failDisplay;
         }
       }
       setState(() {});
@@ -84,6 +180,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
+          actions: <Widget>[
+            PopupMenu(
+              items: widget.reversePopup ? popupMenuButtons.reversed.toList() : popupMenuButtons,
+            ),
+          ],
           leading: IconButton(
             icon: const Icon(
               Icons.arrow_back_ios,
@@ -217,7 +318,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     ),
                                     widget.order.price > 1000
                                         ? Text(
-                                            priceEstimate(widget.order.price, context),
+                                            priceEstimate(
+                                              price: widget.order.price,
+                                              locale: Localizations.localeOf(context).toString(),
+                                              context: context,
+                                            ),
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 12,
@@ -246,7 +351,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     ),
                                     widget.order.price > 1000
                                         ? Text(
-                                            priceEstimate(widget.order.price, context),
+                                            priceEstimate(
+                                              price: widget.order.price,
+                                              locale: Localizations.localeOf(context).toString(),
+                                              context: context,
+                                            ),
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 12,
@@ -273,13 +382,15 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       color: Colors.grey,
                                       size: 17,
                                     ),
-                                    Text(
-                                      presetAddress,
-                                      style: const TextStyle(
-                                        color: AppColor.primary,
-                                        fontSize: 14,
+                                    Expanded(
+                                      child: Text(
+                                        presetAddress,
+                                        style: const TextStyle(
+                                          color: AppColor.primary,
+                                          fontSize: 14,
+                                        ),
+                                        textAlign: TextAlign.end,
                                       ),
-                                      textAlign: TextAlign.end,
                                     ),
                                   ],
                                 ),
@@ -513,9 +624,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             const SizedBox(
                               width: 5,
                             ),
-                            Text(
-                              L10n.of(context)!.blueCircle,
-                              style: TextStyle(color: AppColor.paragraph),
+                            Expanded(
+                              child: Text(
+                                L10n.of(context)!.blueCircle,
+                                style: TextStyle(color: AppColor.paragraph),
+                              ),
                             ),
                           ],
                         ),
@@ -576,6 +689,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     // Disable scaling animation
                                     heroTag: null,
                                     elevation: 0,
+                                    highlightElevation: 0,
                                     backgroundColor: widget.floatingButtonColor ?? AppColor.primary.withOpacity(0.7),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                     label: widget.floatingButtonText ?? Container(),
@@ -593,6 +707,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     // Disable scaling animation
                                     heroTag: null,
                                     elevation: 0,
+                                    highlightElevation: 0,
                                     backgroundColor: widget.secondaryButtonColor ?? AppColor.primary.withOpacity(0.7),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                     label: widget.secondaryButtonText ?? Container(),

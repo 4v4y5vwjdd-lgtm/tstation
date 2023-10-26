@@ -7,12 +7,13 @@ import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../models/order.dart';
+import '../../../models/payment.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
-import '../../order/view_order_screen.dart';
+import 'view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
 import 'do_deal_records_screen.dart';
@@ -72,7 +73,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
   void initState() {
     future = fetchReasons();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      paymentId = (await Order.getDealPaymentDetails(id: widget.order.id))['id'];
+      paymentId = (await Payment.fetchPaymentDetails(id: widget.order.id))?.id;
       setState(() {});
     });
     super.initState();
@@ -228,7 +229,9 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) => ViewOrderScreen(order: widget.order),
+                                builder: (context) => ViewOrderScreen(
+                                  order: widget.order,
+                                ),
                               ),
                             );
                           },
