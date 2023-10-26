@@ -3,13 +3,16 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
 
+import '../config/definition.dart';
+import '../enums/supported_locale.dart';
+import '../l10n/l10n.dart';
 import '../models/order.dart';
 import '../models/partner.dart';
 import '../models/payment.dart';
 import '../models/review.dart';
 import '../models/user.dart';
 import '../screens/order/order_screen.dart';
-import '../screens/order/view_order_screen.dart';
+import '../screens/user_profile/deal_record/view_order_screen.dart';
 import '../screens/user_profile/deal_record/all_record_screen.dart';
 import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
 import '../screens/user_profile/deal_record/reply_screen.dart';
@@ -532,5 +535,19 @@ Future<Widget> pagePresetByStatus({
       );
     default:
       return Container();
+  }
+}
+
+Future<String> getApproxLocByLang(Order order, BuildContext context) async {
+  if (order.address == null) {
+    return L10n.of(context)!.anyLocation;
+  } else {
+    final address = await order.address?.getApproximateAddress();
+    final languageVariants = {
+      SupportedLocale.en: [address?.name.en, address?.name.zhHk, address?.name.zhCn],
+      SupportedLocale.zhCn: [address?.name.zhCn, address?.name.zhHk, address?.name.en],
+      SupportedLocale.zhHk: [address?.name.zhHk, address?.name.zhCn, address?.name.en],
+    };
+    return languageVariants[AppLocalization.currentLocale]!.firstWhere((variant) => variant != null)!;
   }
 }

@@ -15,9 +15,15 @@ import '../../../models/order.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart' as toast;
+import '../config/definition.dart';
 import '../enums/payment_method.dart';
+import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
+import '../models/partner.dart';
+import '../models/payment.dart';
 import '../screens/user_profile/deal_record/accept_application_screen.dart';
+import '../screens/user_profile/deal_record/cancel_deal_screen.dart';
+import '../screens/user_profile/deal_record/not_complete_screen.dart';
 import '../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
 import '../styles/color.dart';
@@ -195,6 +201,13 @@ void viewApplicationDialog({
   required Order order,
   required BuildContext context,
 }) async {
+  GetTimeAgo.setDefaultLocale(
+    AppLocalization.currentLocale == SupportedLocale.en
+        ? 'en'
+        : AppLocalization.currentLocale == SupportedLocale.zhCn
+            ? 'zh'
+            : 'zh_tr',
+  );
   int applicantListLength = (order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0);
   if (context.mounted) {
     showDialog(
@@ -1201,4 +1214,336 @@ void applyConfirmationDialog({
       );
     }
   }
+}
+
+void deleteDealDialog({
+  required Order order,
+  required BuildContext context,
+}) {
+  Dialogs.materialDialog(
+    context: context,
+    title: '刪除任務',
+    msg: '確定刪除任務?',
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: AppColor.paragraph,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                '取消',
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: AppColor.error,
+              ),
+              onPressed: () async {
+                await Order.delete(
+                  id: order.id,
+                ).then((value) {
+                  Navigator.of(context).pop();
+                  Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(
+                      builder: (context) => const PostDealRecordsScreen(
+                        tabIndex: 0,
+                      ),
+                    ),
+                  );
+                });
+              },
+              child: const Text(
+                '確定',
+                style: TextStyle(
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+}
+
+void notCompleteDialog({
+  required Order order,
+  required Partner partner,
+  required bool isOwner,
+  required bool? doerFinish,
+  required BuildContext context,
+}) {
+  Dialogs.materialDialog(
+    context: context,
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    customView: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+        child: Column(
+          children: [
+            Text(
+              doerFinish != null
+                  ? (doerFinish && isOwner)
+                      ? '提出沒有完成'
+                      : '提出取消合作'
+                  : '',
+              style: const TextStyle(
+                color: AppColor.primary,
+                fontSize: 17,
+              ),
+            ),
+            // 调整标题和线之间的间距
+            const Divider(
+              color: AppColor.secondary,
+              thickness: 2,
+            ),
+            const SizedBox(
+              height: 20,
+            ),
+            Text(
+              doerFinish != null
+                  ? (doerFinish && isOwner)
+                      ? '確定提出沒有完成?'
+                      : '確定要取消合作?'
+                  : '',
+              style: TextStyle(color: AppColor.paragraph),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(
+              height: 8,
+            ),
+            Text(
+              doerFinish != null
+                  ? (doerFinish && isOwner)
+                      ? '*沒有完成最多只能提出兩次'
+                      : '*取消合作將會記錄在你的個人評級檔案'
+                  : '',
+              style: TextStyle(
+                color: AppColor.paragraph,
+                fontSize: 12,
+                fontStyle: FontStyle.italic,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        )),
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: AppColor.paragraph,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                '否',
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: AppColor.secondary,
+              ),
+              onPressed: () async {
+                Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
+                if (context.mounted) {
+                  Navigator.of(context).pop();
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => doerFinish != null
+                          ? (doerFinish && isOwner)
+                              ? NotCompleteScreen(
+                                  order: order,
+                                  partner: partner,
+                                  payment: payment,
+                                )
+                              : CancelDealScreen(
+                                  order: order,
+                                  isOwner: true,
+                                )
+                          : Container(),
+                    ),
+                  );
+                }
+              },
+              child: Text(
+                '是',
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+}
+
+void maxNotCompleteCountDialog({
+  required BuildContext context,
+}) {
+  Dialogs.materialDialog(
+    context: context,
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    customView: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+        child: Column(
+          children: [
+            const Text(
+              '提出取消合作',
+              style: TextStyle(
+                color: AppColor.primary,
+                fontSize: 17,
+              ),
+            ),
+            // 调整标题和线之间的间距
+            const Divider(
+              color: AppColor.secondary,
+              thickness: 2,
+            ),
+            const SizedBox(
+              height: 20,
+            ),
+            Text(
+              '您已經提出兩次沒有完成，\n請聯絡客服處理本次投訴',
+              style: TextStyle(color: AppColor.paragraph),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(
+              height: 8,
+            ),
+          ],
+        )),
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: AppColor.paragraph,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                '返回',
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: AppColor.secondary,
+              ),
+              onPressed: () async {},
+              child: Text(
+                '聯絡客服',
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+        ],
+      )
+    ],
+  );
+}
+
+void remindedDialog({
+  required BuildContext context,
+}) {
+  Dialogs.materialDialog(
+    context: context,
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    customView: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+        child: Column(
+          children: [
+            const Text(
+              '已提醒',
+              style: TextStyle(
+                color: AppColor.primary,
+                fontSize: 20,
+              ),
+            ),
+            // 调整标题和线之间的间距
+            const Divider(
+              color: AppColor.secondary,
+              thickness: 2,
+            ),
+            const SizedBox(
+              height: 20,
+            ),
+            Text(
+              '已聯絡發DEAL者確認完成任務!',
+              style: TextStyle(color: AppColor.paragraph),
+            ),
+          ],
+        )),
+    actions: [
+      OutlinedButton(
+        style: OutlinedButton.styleFrom(
+          backgroundColor: AppColor.primary,
+          fixedSize: const Size(75, 5),
+        ),
+        onPressed: () {
+          Navigator.of(context).pop();
+        },
+        child: const Text(
+          '關閉',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 14,
+          ),
+        ),
+      ),
+    ],
+  );
 }

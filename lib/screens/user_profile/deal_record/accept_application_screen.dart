@@ -7,7 +7,7 @@ import '../../../models/partner.dart';
 import '../../../models/payment.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
-import '../../order/view_order_screen.dart';
+import 'view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
 import 'partner_details_screen.dart';

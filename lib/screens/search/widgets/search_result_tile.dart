@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:get_time_ago/get_time_ago.dart';
 
+import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
 import '../../../styles/color.dart';
@@ -15,6 +16,13 @@ class SearchResultTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    GetTimeAgo.setDefaultLocale(
+      AppLocalization.currentLocale == SupportedLocale.en
+          ? 'en'
+          : AppLocalization.currentLocale == SupportedLocale.zhCn
+              ? 'zh'
+              : 'zh_tr',
+    );
     return Container(
       width: MediaQuery.of(context).size.width,
       padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),

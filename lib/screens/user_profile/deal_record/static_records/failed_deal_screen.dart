@@ -5,7 +5,7 @@ import '../../../../models/payment.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
-import '../../../order/view_order_screen.dart';
+import '../view_order_screen.dart';
 import '../../widgets/deal_record.dart';
 
 class FailedDealScreen extends StatelessWidget {

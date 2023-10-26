@@ -17,7 +17,7 @@ import '../../../utils/misc.dart';
 import '../../../utils/toast.dart' as toast;
 import '../../../widgets/navigation.dart';
 import '../../order/order_screen.dart';
-import '../../order/view_order_screen.dart';
+import 'view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 
@@ -322,7 +322,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                   MaterialPageRoute(builder: (context) {
                                                     return ViewOrderScreen(
                                                       order: _deals[OrderStatus.dealerPost]![index],
-                                                      canEdit: true,
+                                                      canDelete: true,
                                                       floatingButtonText: Text(
                                                         '更改資料',
                                                         style: TextStyle(
@@ -356,6 +356,11 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                           );
                                                         }
                                                       },
+                                                      popupButtonColors: const [AppColor.primary, AppColor.primary],
+                                                      popupButtonIcons: const [
+                                                        Icons.edit_document,
+                                                        Icons.check_circle_outline_outlined
+                                                      ],
                                                     );
                                                   }),
                                                 );
@@ -527,6 +532,12 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                         secondaryButtonColor: applied
                                                             ? AppColor.secondary.withOpacity(0.7)
                                                             : AppColor.primary.withOpacity(0.7),
+                                                        popupButtonColors: const [AppColor.error, AppColor.primary],
+                                                        popupButtonIcons: [
+                                                          Icons.cancel_outlined,
+                                                          applied ? Icons.search_rounded : Icons.add_box_outlined,
+                                                        ],
+                                                        reversePopup: true,
                                                       );
                                                     },
                                                   ),

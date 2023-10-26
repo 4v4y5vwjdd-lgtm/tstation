@@ -21,7 +21,7 @@ import '../../utils/location.dart';
 import '../../utils/toast.dart' as toast;
 import '../authentication/authentication_screen.dart';
 import '../home/widgets/deal_item.dart';
-import '../order/view_order_screen.dart';
+import '../user_profile/deal_record/view_order_screen.dart';
 
 import 'enums/sporting_option.dart';
 import 'widgets/sorting_button_group.dart';

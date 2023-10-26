@@ -5,10 +5,12 @@ import 'package:get_time_ago/get_time_ago.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/text.dart';
+import '../../../utils/deal.dart';
 import '../../../utils/misc.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -39,16 +41,19 @@ class _DealRecordState extends State<DealRecord> {
   String presetAddress = '';
   @override
   void initState() {
+    GetTimeAgo.setDefaultLocale(
+      AppLocalization.currentLocale == SupportedLocale.en
+          ? 'en'
+          : AppLocalization.currentLocale == SupportedLocale.zhCn
+              ? 'zh'
+              : 'zh_tr',
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (widget.order.address == null) {
-        presetAddress = '任何位置';
-      } else {
-        try {
-          presetAddress = (await widget.order.address!.getApproximateAddress()).name.get(
-                context.mounted ? AppLocalization.currentLocale! : SupportedLocale.en,
-              );
-        } catch (e) {
-          presetAddress = '未能顯示';
+      try {
+        presetAddress = await getApproxLocByLang(widget.order, context);
+      } catch (e) {
+        if (context.mounted) {
+          presetAddress = L10n.of(context)!.failDisplay;
         }
       }
       if (mounted) {

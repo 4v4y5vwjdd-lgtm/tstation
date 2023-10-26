@@ -115,7 +115,7 @@ abstract class L10n {
   /// No description provided for @blueCircle.
   ///
   /// In en, this message translates to:
-  /// **'This task must be within the blue circle on the map to apply for it'**
+  /// **'You must be within the blue circle on the map to apply for this deal'**
   String get blueCircle;
 
   /// No description provided for @location.

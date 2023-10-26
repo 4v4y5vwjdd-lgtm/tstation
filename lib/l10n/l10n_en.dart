@@ -14,7 +14,7 @@ class L10nEn extends L10n {
   String get taskFee => 'Task Fee';
 
   @override
-  String get blueCircle => 'This task must be within the blue circle on the map to apply for it';
+  String get blueCircle => 'You must be within the blue circle on the map to apply for this deal';
 
   @override
   String get location => 'Location';

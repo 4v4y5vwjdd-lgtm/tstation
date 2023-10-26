@@ -14,7 +14,7 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart' as toast;
 import '../../../widgets/horizontal_icon_text_button.dart';
-import '../../order/view_order_screen.dart';
+import 'view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/rating_bar.dart';
 
@@ -101,9 +101,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
               );
             },
           ),
-          title: const Text(
-            '發Deal内容',
-            style: TextStyle(fontSize: 18.0, color: Colors.white),
+          title: Text(
+            widget.isOwner ? '發DEAL内容' : '做DEAL内容',
+            style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,
         ),

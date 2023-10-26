@@ -17,7 +17,7 @@ import '../../utils/deal.dart';
 import '../../utils/dialog.dart';
 import '../../widgets/icon_text_button.dart';
 import '../authentication/authentication_screen.dart';
-import '../order/view_order_screen.dart';
+import '../user_profile/deal_record/view_order_screen.dart';
 
 import 'widgets/deal_item.dart';
 
