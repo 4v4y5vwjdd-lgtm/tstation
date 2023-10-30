@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:get_time_ago/get_time_ago.dart';
+import 'package:timeago/timeago.dart' as timeago;
 import 'package:hl_image_picker/hl_image_picker.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_dialogs/dialogs.dart';
@@ -201,13 +201,6 @@ void viewApplicationDialog({
   required Order order,
   required BuildContext context,
 }) async {
-  GetTimeAgo.setDefaultLocale(
-    AppLocalization.currentLocale == SupportedLocale.en
-        ? 'en'
-        : AppLocalization.currentLocale == SupportedLocale.zhCn
-            ? 'zh'
-            : 'zh_tr',
-  );
   int applicantListLength = (order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0);
   if (context.mounted) {
     showDialog(
@@ -279,11 +272,15 @@ void viewApplicationDialog({
                                       SizedBox(
                                         width: 66,
                                         child: Text(
-                                          GetTimeAgo.parse(
+                                          timeago.format(
                                             DateTime.fromMillisecondsSinceEpoch(
                                               snapshot.data![0][i].applyTimestamp! * 1000,
                                             ),
-                                            pattern: 'yyyy-MM-dd',
+                                            locale: AppLocalization.currentLocale == SupportedLocale.en
+                                                ? 'en'
+                                                : AppLocalization.currentLocale == SupportedLocale.zhCn
+                                                    ? 'zh_CN'
+                                                    : 'zh',
                                           ),
                                           style: TextStyle(
                                             color: AppColor.paragraph,
@@ -358,11 +355,15 @@ void viewApplicationDialog({
                                       SizedBox(
                                         width: 66,
                                         child: Text(
-                                          GetTimeAgo.parse(
+                                          timeago.format(
                                             DateTime.fromMillisecondsSinceEpoch(
                                               snapshot.data![1][i].applyTimestamp! * 1000,
                                             ),
-                                            pattern: 'yyyy-MM-dd',
+                                            locale: AppLocalization.currentLocale == SupportedLocale.en
+                                                ? 'en'
+                                                : AppLocalization.currentLocale == SupportedLocale.zhCn
+                                                    ? 'zh_CN'
+                                                    : 'zh',
                                           ),
                                           style: TextStyle(
                                             color: AppColor.paragraph,

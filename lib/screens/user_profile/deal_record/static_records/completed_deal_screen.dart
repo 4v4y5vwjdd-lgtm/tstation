@@ -124,7 +124,7 @@ class CompletedDealScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  '創建時間: ${getCurrentTimezone(order.createTime)}',
+                                  '創建時間: ${localTimezone(order.createTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,

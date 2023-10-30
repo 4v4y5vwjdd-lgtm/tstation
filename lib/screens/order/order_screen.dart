@@ -12,7 +12,6 @@ import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/scroll_behavior.dart';
-import '../../styles/text.dart';
 import '../../utils/validation.dart';
 import '../../widgets/category/components/category_form_field.dart';
 import '../../widgets/category/components/category_option.dart';
@@ -219,6 +218,9 @@ class _OrderScreenState extends State<OrderScreen> {
                         : () {
                             if (!_formKey.currentState!.validate()) return;
                             context.loaderOverlay.show();
+                            setState(() {
+                              _isLoading = true;
+                            });
                             if (widget.order == null) {
                               Api()
                                   .post(
@@ -226,14 +228,14 @@ class _OrderScreenState extends State<OrderScreen> {
                                 payload: _getOrder().toJson()..removeWhere((k, v) => v == null),
                               )
                                   .then((res) {
-                                context.loaderOverlay.hide();
-
                                 if (res.success) {
                                   Navigator.of(context).pushAndRemoveUntil(
-                                      MaterialPageRoute(
-                                        builder: (context) => DealAppLayout(index: 4),
-                                      ),
-                                      (route) => false);
+                                    MaterialPageRoute(
+                                      builder: (context) => DealAppLayout(index: 4),
+                                    ),
+                                    (route) => false,
+                                  );
+                                  context.loaderOverlay.hide();
                                 } else {
                                   toast.warn(res.message);
                                 }
@@ -255,14 +257,13 @@ class _OrderScreenState extends State<OrderScreen> {
                                 payload: order,
                               )
                                   .then((res) {
-                                context.loaderOverlay.hide();
-
                                 if (res.success) {
                                   Navigator.of(context).pushReplacement(
                                     MaterialPageRoute(
                                       builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
                                     ),
                                   );
+                                  context.loaderOverlay.hide();
                                 } else {
                                   toast.warn(res.message);
                                 }
@@ -275,17 +276,12 @@ class _OrderScreenState extends State<OrderScreen> {
                     elevation: 0,
                     backgroundColor: _isLoading ? AppColor.primary.withOpacity(0.3) : AppColor.primary.withOpacity(0.7),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                    label: !_isLoading
-                        ? WhiteText(
-                            widget.order != null ? '保存更改' : L10n.of(context)!.submit,
-                          )
-                        : const Center(
-                            child: SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator.adaptive(),
-                            ),
-                          ),
+                    label: Text(
+                      widget.order != null ? '保存更改' : L10n.of(context)!.submit,
+                      style: TextStyle(
+                        color: _isLoading ? Colors.white.withOpacity(0.7) : Colors.white,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(

@@ -170,7 +170,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                     ),
                                   ),
                                   Text(
-                                    '創建時間: ${getCurrentTimezone(widget.order.createTime)}',
+                                    '創建時間: ${localTimezone(widget.order.createTime)}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,

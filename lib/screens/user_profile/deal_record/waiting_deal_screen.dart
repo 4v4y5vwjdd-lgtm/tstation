@@ -59,7 +59,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
   @override
   void initState() {
     endTime = (DateTime.tryParse(widget.payment!.paymentTime!)!.millisecondsSinceEpoch + 1800000);
-    createdTime = getCurrentTimezone(widget.order.createTime);
+    createdTime = localTimezone(widget.order.createTime);
     paymentId = widget.payment?.id;
     paymentMethod = widget.payment?.paymentMethod;
     receiveMethod = widget.payment?.receiveMethod;

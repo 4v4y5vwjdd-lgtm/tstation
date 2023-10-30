@@ -34,9 +34,9 @@ class Payment {
       doerId: json['doer_id'],
       paymentMethod: PaymentGateway.fromId(json['payment_method']),
       receiveMethod: PaymentGateway.fromId(json['receive_method']),
-      paymentTime: getCurrentTimezone(DateTime.tryParse(json['created_at'] ?? '')),
-      finishTime: getCurrentTimezone(DateTime.tryParse(json['finish_deal_at'] ?? '')),
-      confirmTime: getCurrentTimezone(DateTime.tryParse(json['confirmed_at'] ?? '')),
+      paymentTime: localTimezone(DateTime.tryParse(json['created_at'] ?? '')),
+      finishTime: localTimezone(DateTime.tryParse(json['finish_deal_at'] ?? '')),
+      confirmTime: localTimezone(DateTime.tryParse(json['confirmed_at'] ?? '')),
     );
   }
 

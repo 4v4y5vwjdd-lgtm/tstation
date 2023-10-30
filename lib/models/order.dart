@@ -6,6 +6,7 @@ import '../enums/order_status.dart';
 import '../enums/supported_locale.dart';
 import '../services/api.dart';
 
+import '../utils/misc.dart';
 import 'category.dart';
 import 'order_address.dart';
 import 'paginated_data.dart';
@@ -131,8 +132,8 @@ class Order {
               .map((img) => Uri.tryParse(img['url'] ?? '::Not valid URI::'))
               .firstOrNull
           : null,
-      createTime: DateTime.parse(json['created_at']),
-      updateTime: DateTime.parse(json['updated_at']),
+      createTime: toUtc(json['created_at']),
+      updateTime: toUtc(json['updated_at']),
       reminded: json['reminded'] == 1,
     );
   }

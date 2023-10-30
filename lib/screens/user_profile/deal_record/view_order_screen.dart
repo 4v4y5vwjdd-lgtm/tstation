@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
-import 'package:get_time_ago/get_time_ago.dart';
+import 'package:timeago/timeago.dart' as timeago;
 
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
@@ -147,13 +148,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           ),
         ),
     ];
-    GetTimeAgo.setDefaultLocale(
-      AppLocalization.currentLocale == SupportedLocale.en
-          ? 'en'
-          : AppLocalization.currentLocale == SupportedLocale.zhCn
-              ? 'zh'
-              : 'zh_tr',
-    );
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
         presetAddress = await getApproxLocByLang(widget.order, context);
@@ -373,33 +367,41 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              SizedBox(
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    const Icon(
-                                      Icons.location_on,
-                                      color: Colors.grey,
-                                      size: 17,
-                                    ),
-                                    Expanded(
-                                      child: Text(
-                                        presetAddress,
-                                        style: const TextStyle(
-                                          color: AppColor.primary,
-                                          fontSize: 14,
-                                        ),
-                                        textAlign: TextAlign.end,
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  const Icon(
+                                    Icons.location_on,
+                                    color: Colors.grey,
+                                    size: 17,
+                                  ),
+                                  Flexible(
+                                    child: Text(
+                                      presetAddress,
+                                      style: const TextStyle(
+                                        color: AppColor.primary,
+                                        fontSize: 14,
                                       ),
+                                      maxLines: 2,
+                                      textAlign: TextAlign.end,
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
                               const SizedBox(
                                 height: 5,
                               ),
                               Text(
-                                GetTimeAgo.parse(widget.order.createTime, pattern: 'yyyy-MM-dd'),
+                                DateTime.now().difference(widget.order.updateTime) >= const Duration(days: 7)
+                                    ? DateFormat('yyyy-MM-dd').format(widget.order.updateTime)
+                                    : timeago.format(
+                                        widget.order.updateTime,
+                                        locale: AppLocalization.currentLocale == SupportedLocale.en
+                                            ? 'en'
+                                            : AppLocalization.currentLocale == SupportedLocale.zhCn
+                                                ? 'zh_CN'
+                                                : 'zh',
+                                      ),
                                 style: const TextStyle(
                                   fontSize: 10,
                                 ),

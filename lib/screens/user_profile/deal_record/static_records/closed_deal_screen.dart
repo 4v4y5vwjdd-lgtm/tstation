@@ -95,7 +95,7 @@ class ClosedDealScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '關閉時間: ${getCurrentTimezone(order.updateTime)}',
+                                  '關閉時間: ${localTimezone(order.updateTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,

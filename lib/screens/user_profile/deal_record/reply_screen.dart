@@ -54,7 +54,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
       paymentMethod = widget.payment?.paymentMethod;
       paymentTime = widget.payment?.paymentTime;
       finishTime = widget.payment?.finishTime;
-      replyTime = getCurrentTimezone(DateTime.parse(widget.replyDetails!['created_at']));
+      replyTime = localTimezone(DateTime.parse(widget.replyDetails!['created_at']));
       complainCount = widget.replyDetails!['count'].toString();
     }
     super.initState();
@@ -146,7 +146,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                   ),
                                 ),
                                 Text(
-                                  '創建時間: ${getCurrentTimezone(widget.order.createTime)}',
+                                  '創建時間: ${localTimezone(widget.order.createTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
