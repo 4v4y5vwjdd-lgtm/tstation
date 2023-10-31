@@ -54,7 +54,6 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
         defaultAlbumName: '最近',
         tapHereToChangeText: '更改相簿',
         cancelText: '取消',
-        cropTitleText: '裁剪',
       ),
     );
 
@@ -65,6 +64,9 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
           maxSizeOutput: MaxSizeOutput(maxWidth: 800, maxHeight: 800),
           aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
           compressQuality: 1,
+        ),
+        localized: LocalizedImageCropper(
+          cropTitleText: '裁剪',
         ),
       );
       _selectedImages.add(File(i.path));

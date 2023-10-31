@@ -47,7 +47,7 @@ class MapAddress extends Address {
     return MapAddress(
       name: json['name'] ?? json['formatted_address'],
       formattedAddress: json['formatted_address'],
-      googleMapId: json['google_map_id'],
+      googleMapId: json['place_id'],
       latitude: json['geometry']['location']['lat'],
       longitude: json['geometry']['location']['lng'],
       radius: 0,
@@ -66,7 +66,7 @@ class MapAddress extends Address {
     return MapAddress(
       name: name ?? this.name,
       formattedAddress: formattedAddress ?? this.formattedAddress,
-      googleMapId: placeId ?? this.googleMapId,
+      googleMapId: placeId ?? googleMapId,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
       radius: radius ?? this.radius,

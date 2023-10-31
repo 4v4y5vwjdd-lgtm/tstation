@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../../services/google_map_api.dart';
 import '../../../../widgets/preset_address/preset_province_dropdown.dart';
 import '../../../config/definition.dart';
@@ -36,6 +37,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
   bool isAny = false;
   bool isCity = false;
   bool isAddress = false;
+  LatLng? mapAddressCoordinate;
 
   NewOrder _getOrder() {
     return widget.order.copyWith(
@@ -46,6 +48,9 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
   @override
   void initState() {
     _selectedAddress = widget.order.address;
+    mapAddressCoordinate = LatLng.fromJson(
+      [(widget.order.address as OrderAddress).latitude!, (widget.order.address as OrderAddress).longitude!],
+    );
     if (_selectedAddress == null) {
       isAny = true;
     } else {
@@ -161,8 +166,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                         builder: (context) {
                           return MapAddressSelectScreen(
                             order: _getOrder(),
-                            // TODO: move camera to initial value
-                            initialValue: null,
+                            initialValue: mapAddressCoordinate,
                             onClosed: (order) {
                               setState(() {
                                 _selectedAddress = order.address;

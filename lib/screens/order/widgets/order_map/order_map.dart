@@ -109,7 +109,7 @@ class OrderMapState extends State<OrderMap> {
       // Although the state and the widget is already built, but _mapController may not been returned from GoogleMap widget.
       // Need to add delays to wait for the initialization.
       if (widget.initialValue != null) {
-        Timer(const Duration(milliseconds: 500), () {
+        Timer(const Duration(milliseconds: 750), () {
           moveCamera(true, widget.initialValue!.latitude, widget.initialValue!.longitude, 16.0);
         });
       }

@@ -95,7 +95,7 @@ class OrderAddress extends Address {
   }) {
     return OrderAddress(
       id: id ?? this.id,
-      googleMapId: placeId ?? this.googleMapId,
+      googleMapId: placeId ?? googleMapId,
       fullAddress: fullAddress ?? this.fullAddress,
       latitude: latitude,
       longitude: longitude,

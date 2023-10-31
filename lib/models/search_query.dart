@@ -60,7 +60,7 @@ class SearchQuery {
   }) {
     return SearchQuery(
       position: position == null ? this.position : position.value,
-      googleMapId: placeId == null ? this.googleMapId : placeId.value,
+      googleMapId: placeId == null ? googleMapId : placeId.value,
       sortingOptions: sortingOptions == null ? this.sortingOptions : sortingOptions.value,
       categories: categories == null ? this.categories : categories.value,
       priceRange: priceRange == null ? this.priceRange : priceRange.value,
