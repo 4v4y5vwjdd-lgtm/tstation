@@ -48,9 +48,11 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
   @override
   void initState() {
     _selectedAddress = widget.order.address;
-    mapAddressCoordinate = LatLng.fromJson(
-      [(widget.order.address as OrderAddress).latitude!, (widget.order.address as OrderAddress).longitude!],
-    );
+    mapAddressCoordinate = widget.order.address != null
+        ? LatLng.fromJson(
+            [(widget.order.address as OrderAddress).latitude!, (widget.order.address as OrderAddress).longitude!],
+          )
+        : null;
     if (_selectedAddress == null) {
       isAny = true;
     } else {

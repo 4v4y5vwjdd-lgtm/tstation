@@ -58,18 +58,7 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
     );
 
     for (var img in images) {
-      var i = await _picker.openCropper(
-        img.path,
-        cropOptions: HLCropOptions(
-          maxSizeOutput: MaxSizeOutput(maxWidth: 800, maxHeight: 800),
-          aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
-          compressQuality: 1,
-        ),
-        localized: LocalizedImageCropper(
-          cropTitleText: '裁剪',
-        ),
-      );
-      _selectedImages.add(File(i.path));
+      _selectedImages.add(File(img.path));
     }
     setState(() {
       widget.onChanged?.call(_selectedImages);
