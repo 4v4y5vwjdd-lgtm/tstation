@@ -131,7 +131,9 @@ class _DealItemState extends State<DealItem> {
                                 decoration: BoxDecoration(
                                   image: DecorationImage(
                                     image: NetworkImage(
-                                      widget.order.thumbUrl.toString(),
+                                      widget.order.thumbUrls.isEmpty
+                                          ? widget.order.imageUrls[0].toString()
+                                          : widget.order.thumbUrls[0].toString(),
                                     ),
                                     fit: BoxFit.cover,
                                   ),

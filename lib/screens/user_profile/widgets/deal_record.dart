@@ -80,9 +80,13 @@ class _DealRecordState extends State<DealRecord> {
                       width: 120,
                       decoration: BoxDecoration(
                         image: DecorationImage(
-                          image: NetworkImage(
-                            widget.order.thumbUrl.toString(),
-                          ),
+                          image: widget.order.imageUrls.isEmpty
+                              ? const AssetImage('assets/images/default_post_icon.png')
+                              : NetworkImage(
+                                  widget.order.thumbUrls.isEmpty
+                                      ? widget.order.imageUrls[0].toString()
+                                      : widget.order.thumbUrls[0].toString(),
+                                ) as ImageProvider,
                           fit: BoxFit.cover,
                         ),
                         borderRadius: BorderRadius.circular(5),

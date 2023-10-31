@@ -49,9 +49,9 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
     if (_selectedAddress == null) {
       isAny = true;
     } else {
-      if ((_selectedAddress as OrderAddress).cityId != null && (_selectedAddress as OrderAddress).placeId == null) {
+      if ((_selectedAddress as OrderAddress).cityId != null && (_selectedAddress as OrderAddress).googleMapId == null) {
         isCity = true;
-      } else if ((_selectedAddress as OrderAddress).placeId != null) {
+      } else if ((_selectedAddress as OrderAddress).googleMapId != null) {
         isAddress = true;
       }
     }
@@ -263,7 +263,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
           ),
         ],
         if (_selectedAddress.runtimeType == MapAddress ||
-            (_selectedAddress.runtimeType == OrderAddress && (_selectedAddress as OrderAddress).placeId != null))
+            (_selectedAddress.runtimeType == OrderAddress && (_selectedAddress as OrderAddress).googleMapId != null))
           Padding(
             padding: const EdgeInsets.only(bottom: 8.0),
             child: ToggleFormField(

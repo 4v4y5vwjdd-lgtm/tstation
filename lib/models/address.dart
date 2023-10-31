@@ -29,7 +29,7 @@ class MapAddress extends Address {
   MapAddress({
     required this.name,
     required this.formattedAddress,
-    required this.placeId,
+    required this.googleMapId,
     required this.latitude,
     required this.longitude,
     required this.radius,
@@ -38,7 +38,7 @@ class MapAddress extends Address {
   @override
   final String name;
   final String formattedAddress;
-  final String placeId;
+  final String googleMapId;
   final double latitude;
   final double longitude;
   final int radius;
@@ -47,7 +47,7 @@ class MapAddress extends Address {
     return MapAddress(
       name: json['name'] ?? json['formatted_address'],
       formattedAddress: json['formatted_address'],
-      placeId: json['place_id'],
+      googleMapId: json['google_map_id'],
       latitude: json['geometry']['location']['lat'],
       longitude: json['geometry']['location']['lng'],
       radius: 0,
@@ -66,7 +66,7 @@ class MapAddress extends Address {
     return MapAddress(
       name: name ?? this.name,
       formattedAddress: formattedAddress ?? this.formattedAddress,
-      placeId: placeId ?? this.placeId,
+      googleMapId: placeId ?? this.googleMapId,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
       radius: radius ?? this.radius,
@@ -78,7 +78,7 @@ class MapAddress extends Address {
     return {
       'name': name,
       'formatted_address': formattedAddress,
-      'place_id': placeId,
+      'google_map_id': googleMapId,
       'latitude': latitude,
       'longitude': longitude,
       'radius': radius
@@ -88,7 +88,7 @@ class MapAddress extends Address {
   @override
   String toString() {
     return '$runtimeType'
-        '(name: "$name", placeId: $placeId, latitude: $latitude, longitude: $longitude, '
+        '(name: "$name", placeId: $googleMapId, latitude: $latitude, longitude: $longitude, '
         'radius: $radius)';
   }
 
@@ -98,13 +98,13 @@ class MapAddress extends Address {
       return false;
     }
     return other is MapAddress &&
-        other.placeId == placeId &&
+        other.googleMapId == googleMapId &&
         other.latitude == latitude &&
         other.longitude == longitude;
   }
 
   @override
-  int get hashCode => Object.hash(placeId, latitude, longitude);
+  int get hashCode => Object.hash(googleMapId, latitude, longitude);
 }
 
 @immutable

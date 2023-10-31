@@ -55,13 +55,12 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<PaginatedData<List<Order>>?> _searchNextPage() async {
     _page++;
     PaginatedData<List<Order>>? response;
-    try {
-      response = await Order.search(query: {
-        'limit': '10',
-        'page': _page.toString(),
-        'sort_time': 'DESC',
-      });
-    } catch (e) {
+    response = await Order.search(query: {
+      'limit': '10',
+      'page': _page.toString(),
+      'sort_time': 'DESC',
+    });
+    try {} catch (e) {
       toast.warn('沒有結果');
     } finally {
       if (context.mounted) {

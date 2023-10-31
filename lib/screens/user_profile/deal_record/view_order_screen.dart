@@ -212,31 +212,29 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     alignment: Alignment.bottomLeft,
                     children: [
                       Positioned.fill(
-                        child: widget.order.thumbUrl != null
-                            ? GestureDetector(
-                                onTap: () {
-                                  imageViewer(
-                                    context: context,
-                                    imageUrls: [widget.order.thumbUrl],
-                                  );
-                                },
-                                child: Image.network(
-                                  widget.order.thumbUrl.toString(),
+                        child: GestureDetector(
+                          onTap: () {
+                            imageViewer(
+                              context: context,
+                              imageUrls: widget.order.thumbUrls.isNotEmpty
+                                  ? [widget.order.thumbUrls[0]]
+                                  : widget.order.imageUrls.isNotEmpty
+                                      ? [widget.order.imageUrls[0]]
+                                      : null,
+                            );
+                          },
+                          child: widget.order.thumbUrls.isNotEmpty
+                              ? Image.network(
+                                  widget.order.thumbUrls[0].toString(),
                                   fit: BoxFit.cover,
-                                ),
-                              )
-                            : GestureDetector(
-                                onTap: () {
-                                  imageViewer(
-                                    context: context,
-                                    imageUrls: [widget.order.thumbUrl],
-                                  );
-                                },
-                                child: Image.asset(
-                                  'assets/images/default_background.png',
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
+                                )
+                              : widget.order.imageUrls.isNotEmpty
+                                  ? Image.network(
+                                      widget.order.imageUrls[0].toString(),
+                                      fit: BoxFit.cover,
+                                    )
+                                  : Image.asset('assets/images/default_post_icon.png'),
+                        ),
                       ),
                       Container(
                         decoration: BoxDecoration(
@@ -561,7 +559,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       height: 100,
                                       width: 100,
                                       child: Image.network(
-                                        img.value.toString(),
+                                        widget.order.thumbUrls.isEmpty || widget.order.thumbUrls == []
+                                            ? img.value.toString()
+                                            : widget.order.thumbUrls[img.key].toString(),
                                         loadingBuilder: (context, child, loadingProgress) {
                                           if (loadingProgress == null) return child;
                                           return const Center(

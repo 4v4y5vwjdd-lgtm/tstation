@@ -61,6 +61,9 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
       ),
       cropping: true,
       cropOptions: HLCropOptions(
+        maxSizeOutput: MaxSizeOutput(maxWidth: 500, maxHeight: 500),
+        aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+        compressQuality: 1,
         croppingStyle: CroppingStyle.circular,
       ),
       localized: LocalizedImagePicker(

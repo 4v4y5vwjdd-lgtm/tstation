@@ -8,7 +8,7 @@ import 'translation.dart';
 /// A dataclass representing table "deal_address".
 class OrderAddress extends Address {
   final int id;
-  final String? placeId;
+  final String? googleMapId;
   final Translation fullAddress;
   final double? latitude;
   final double? longitude;
@@ -20,7 +20,7 @@ class OrderAddress extends Address {
 
   OrderAddress({
     required this.id,
-    this.placeId,
+    this.googleMapId,
     required this.fullAddress,
     this.latitude,
     this.longitude,
@@ -34,7 +34,7 @@ class OrderAddress extends Address {
   static OrderAddress fromJson(Map<String, dynamic> json) {
     return OrderAddress(
       id: json['id'],
-      placeId: json['place_id'],
+      googleMapId: json['google_map_id'],
       fullAddress: Translation(
         'full_address',
         en: json['full_address_en'],
@@ -95,7 +95,7 @@ class OrderAddress extends Address {
   }) {
     return OrderAddress(
       id: id ?? this.id,
-      placeId: placeId ?? this.placeId,
+      googleMapId: placeId ?? this.googleMapId,
       fullAddress: fullAddress ?? this.fullAddress,
       latitude: latitude,
       longitude: longitude,
@@ -114,7 +114,7 @@ class OrderAddress extends Address {
   Map<String, dynamic> toJson({bool removeNull = true}) {
     return {
       'id': id,
-      'place_id': placeId,
+      'google_map_id': googleMapId,
       'country_id': countryId,
       'province_id': provinceId,
       'region_id': regionId,
@@ -126,7 +126,7 @@ class OrderAddress extends Address {
   @override
   String toString() {
     return '$runtimeType'
-        '(id: $id, placeId: $placeId, fullAddress: $fullAddress, latitude: $latitude, longitude: $longitude, '
+        '(id: $id, placeId: $googleMapId, fullAddress: $fullAddress, latitude: $latitude, longitude: $longitude, '
         'countryId: $countryId, provinceId: $provinceId, regionId: $regionId, cityId: $cityId, radius: $radius)';
   }
 
@@ -137,7 +137,7 @@ class OrderAddress extends Address {
     }
     return other is OrderAddress &&
         other.id == id &&
-        other.placeId == placeId &&
+        other.googleMapId == googleMapId &&
         other.fullAddress == fullAddress &&
         other.latitude == latitude &&
         other.longitude == longitude &&
@@ -151,7 +151,7 @@ class OrderAddress extends Address {
   @override
   int get hashCode => Object.hash(
         id,
-        placeId,
+        googleMapId,
         fullAddress,
         latitude,
         longitude,

@@ -318,6 +318,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                             DealRecord(
                                               order: _deals[OrderStatus.dealerPost]![index],
                                               onTap: () {
+                                                print(_deals[OrderStatus.dealerPost]![index].thumbUrls);
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(builder: (context) {
                                                     return ViewOrderScreen(

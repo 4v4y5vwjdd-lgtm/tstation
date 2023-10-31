@@ -12,11 +12,13 @@ class PhotoSelectionDisplay extends StatelessWidget {
     this.deletable = true,
     this.onRemoved,
     required this.image,
+    this.thumbnail,
   });
 
   final double? width;
   final double? height;
   final File image;
+  final Uri? thumbnail;
   final bool deletable;
   final void Function(File image)? onRemoved;
 
@@ -37,7 +39,9 @@ class PhotoSelectionDisplay extends StatelessWidget {
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(7),
-            child: Image.file(image, fit: BoxFit.cover),
+            child: thumbnail != null
+                ? Image.network(thumbnail.toString(), fit: BoxFit.cover)
+                : Image.file(image, fit: BoxFit.cover),
           ),
         ),
         if (deletable)

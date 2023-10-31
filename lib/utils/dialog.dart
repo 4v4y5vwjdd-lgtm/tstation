@@ -444,102 +444,111 @@ void viewApplicationDialog({
 void imageViewer({
   required BuildContext context,
   MapEntry<int, Uri?>? initialImg,
-  required List<Uri?> imageUrls,
+  required List<Uri?>? imageUrls,
 }) {
   final CarouselController carouselController = CarouselController();
-  int numberOfImg = imageUrls.length;
-  showDialog(
-    context: context,
-    barrierDismissible: false,
-    useSafeArea: false,
-    builder: (context) => AlertDialog(
-      backgroundColor: Colors.transparent,
-      shadowColor: Colors.transparent,
-      insetPadding: const EdgeInsets.only(top: 50),
-      contentPadding: EdgeInsets.zero,
-      alignment: Alignment.center,
-      content: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          SizedBox(
-            width: MediaQuery.of(context).size.width * 0.12,
-            child: IconButton(
-              splashColor: const Color.fromARGB(0, 17, 10, 10),
-              onPressed: numberOfImg > 1
-                  ? () {
-                      carouselController.previousPage();
-                    }
-                  : null,
-              icon: Icon(
-                Icons.arrow_back_ios,
-                color: numberOfImg > 1 ? Colors.white : Colors.transparent,
-              ),
-            ),
-          ),
-          SizedBox(
-            width: MediaQuery.of(context).size.width * 0.70,
-            child: CarouselSlider(
-              carouselController: carouselController,
-              items: [
-                for (var url in imageUrls)
-                  Image.network(
-                    url.toString(),
-                    fit: BoxFit.contain,
+  int numberOfImg = imageUrls?.length ?? 0;
+  numberOfImg > 0
+      ? showDialog(
+          context: context,
+          barrierDismissible: false,
+          useSafeArea: false,
+          builder: (context) => AlertDialog(
+            backgroundColor: Colors.transparent,
+            shadowColor: Colors.transparent,
+            insetPadding: const EdgeInsets.only(top: 50),
+            contentPadding: EdgeInsets.zero,
+            alignment: Alignment.center,
+            content: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                SizedBox(
+                  width: MediaQuery.of(context).size.width * 0.12,
+                  child: IconButton(
+                    splashColor: const Color.fromARGB(0, 17, 10, 10),
+                    onPressed: numberOfImg > 1
+                        ? () {
+                            carouselController.previousPage();
+                          }
+                        : null,
+                    icon: Icon(
+                      Icons.arrow_back_ios,
+                      color: numberOfImg > 1 ? Colors.white : Colors.transparent,
+                    ),
                   ),
+                ),
+                SizedBox(
+                  width: MediaQuery.of(context).size.width * 0.70,
+                  child: CarouselSlider(
+                    carouselController: carouselController,
+                    items: [
+                      for (var url in imageUrls!)
+                        Image.network(
+                          url.toString(),
+                          fit: BoxFit.contain,
+                          loadingBuilder: (context, child, loadingProgress) {
+                            if (loadingProgress == null) return child;
+                            return const Center(
+                              child: CircularProgressIndicator.adaptive(),
+                            );
+                          },
+                        ),
+                    ],
+                    options: CarouselOptions(
+                      scrollPhysics: numberOfImg > 1
+                          ? const AlwaysScrollableScrollPhysics()
+                          : const NeverScrollableScrollPhysics(),
+                      height: MediaQuery.of(context).size.height * 0.45,
+                      initialPage: initialImg != null ? initialImg.key : 0,
+                      viewportFraction: 1,
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  width: MediaQuery.of(context).size.width * 0.12,
+                  child: IconButton(
+                    splashColor: Colors.transparent,
+                    onPressed: numberOfImg > 1
+                        ? () {
+                            carouselController.nextPage();
+                          }
+                        : null,
+                    icon: Icon(
+                      Icons.arrow_forward_ios,
+                      color: numberOfImg > 1 ? Colors.white : Colors.transparent,
+                    ),
+                  ),
+                ),
               ],
-              options: CarouselOptions(
-                scrollPhysics:
-                    numberOfImg > 1 ? const AlwaysScrollableScrollPhysics() : const NeverScrollableScrollPhysics(),
-                height: MediaQuery.of(context).size.height * 0.45,
-                initialPage: initialImg != null ? initialImg.key : 0,
-                viewportFraction: 1,
+            ),
+            actionsAlignment: MainAxisAlignment.center,
+            actionsPadding: const EdgeInsets.only(top: 50),
+            actions: [
+              TextButton(
+                style: TextButton.styleFrom(
+                  splashFactory: NoSplash.splashFactory,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  foregroundColor: Colors.transparent,
+                  minimumSize: const Size(0, 0),
+                ),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: ColorFiltered(
+                  colorFilter: const ColorFilter.mode(
+                    Colors.white,
+                    BlendMode.srcIn,
+                  ),
+                  child: Image.asset(
+                    'assets/images/btn/cancel-outlined.png',
+                    height: 40,
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
-          SizedBox(
-            width: MediaQuery.of(context).size.width * 0.12,
-            child: IconButton(
-              splashColor: Colors.transparent,
-              onPressed: numberOfImg > 1
-                  ? () {
-                      carouselController.nextPage();
-                    }
-                  : null,
-              icon: Icon(
-                Icons.arrow_forward_ios,
-                color: numberOfImg > 1 ? Colors.white : Colors.transparent,
-              ),
-            ),
-          ),
-        ],
-      ),
-      actionsAlignment: MainAxisAlignment.center,
-      actionsPadding: const EdgeInsets.only(top: 50),
-      actions: [
-        TextButton(
-          style: TextButton.styleFrom(
-            splashFactory: NoSplash.splashFactory,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            foregroundColor: Colors.transparent,
-            minimumSize: const Size(0, 0),
-          ),
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
-          child: ColorFiltered(
-            colorFilter: const ColorFilter.mode(
-              Colors.white,
-              BlendMode.srcIn,
-            ),
-            child: Image.asset(
-              'assets/images/btn/cancel-outlined.png',
-              height: 40,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
+        )
+      : null;
 }
 
 void Function()? passwordDialog({

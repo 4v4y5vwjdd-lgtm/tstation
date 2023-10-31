@@ -183,6 +183,7 @@ class _OrderScreenState extends State<OrderScreen> {
                 TitledTextFormField(
                   title: Text(L10n.of(context)!.photo),
                   field: PhotoFormField(
+                    thumbnails: (widget.order?.thumbUrls.isNotEmpty ?? false) ? widget.order?.thumbUrls : null,
                     initialValues: widget.order?.imageUrls != null
                         ? {
                             'imageUrls': widget.order?.imageUrls,
@@ -245,7 +246,7 @@ class _OrderScreenState extends State<OrderScreen> {
                             } else {
                               var order = _getOrder().toJson()..removeWhere((k, v) => v == null);
                               order['id'] = widget.order!.id;
-                              if (order['address'] != null && order['address']['place_id'] != null) {
+                              if (order['address'] != null && order['address']['google_map_id'] != null) {
                                 order['address']['country_id'] = null;
                                 order['address']['province_id'] = null;
                                 order['address']['region_id'] = null;
