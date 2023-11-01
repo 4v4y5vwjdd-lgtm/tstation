@@ -21,7 +21,7 @@ import '../../utils/location.dart';
 import '../../utils/toast.dart' as toast;
 import '../authentication/authentication_screen.dart';
 import '../home/widgets/deal_item.dart';
-import '../user_profile/deal_record/view_order_screen.dart';
+import '../../widgets/screen/view_order_screen.dart';
 
 import 'enums/sporting_option.dart';
 import 'widgets/sorting_button_group.dart';
@@ -66,7 +66,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
   int _filterCount() {
     var count = 0;
     if (_query.keyword != null && _query.keyword!.isNotEmpty) count += 1;
-    if (_query.placeId != null && _query.placeId!.isNotEmpty) count += 1;
+    if (_query.googleMapId != null && _query.googleMapId!.isNotEmpty) count += 1;
     if (_query.radius != null && _query.radius! > 0) count += 1;
     if (_query.priceRange != null) count += 1;
     if (_query.categories != null && _query.categories!.isNotEmpty) count += 1;

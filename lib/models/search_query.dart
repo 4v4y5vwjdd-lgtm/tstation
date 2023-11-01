@@ -11,7 +11,7 @@ import 'optional.dart';
 
 class SearchQuery {
   final Position? position;
-  final String? placeId;
+  final String? googleMapId;
   Map<SortingOption, SortingOrder>? sortingOptions;
   final List<CategoryOption>? categories;
   final RangeValues? priceRange;
@@ -20,7 +20,7 @@ class SearchQuery {
   final OrderStatus? status;
 
   SearchQuery({
-    this.placeId,
+    this.googleMapId,
     this.sortingOptions,
     this.categories,
     this.priceRange,
@@ -34,7 +34,7 @@ class SearchQuery {
     return {
       'pos_lat': position?.latitude.toString(),
       'pos_lng': position?.longitude.toString(),
-      'place_id': placeId,
+      'google_map_id': googleMapId,
       'sort_price': sortingOptions?[SortingOption.price]?.queryText,
       'sort_distance': sortingOptions?[SortingOption.distance]?.queryText,
       'sort_time': sortingOptions?[SortingOption.time]?.queryText,
@@ -44,12 +44,8 @@ class SearchQuery {
       'keywords': keyword,
       'status': status?.id.toString()
     }
-      ..addEntries({
-        for (var e in categories ?? [])
-          'categories[]': '${e.type.queryText},${e.id}'
-      }.entries)
-      ..removeWhere(
-          (key, value) => value == null || value.isEmpty || value == 'NONE');
+      ..addEntries({for (var e in categories ?? []) 'categories[]': '${e.type.queryText},${e.id}'}.entries)
+      ..removeWhere((key, value) => value == null || value.isEmpty || value == 'NONE');
   }
 
   SearchQuery copyWith({
@@ -64,9 +60,8 @@ class SearchQuery {
   }) {
     return SearchQuery(
       position: position == null ? this.position : position.value,
-      placeId: placeId == null ? this.placeId : placeId.value,
-      sortingOptions:
-          sortingOptions == null ? this.sortingOptions : sortingOptions.value,
+      googleMapId: placeId == null ? googleMapId : placeId.value,
+      sortingOptions: sortingOptions == null ? this.sortingOptions : sortingOptions.value,
       categories: categories == null ? this.categories : categories.value,
       priceRange: priceRange == null ? this.priceRange : priceRange.value,
       radius: radius == null ? this.radius : radius.value,

@@ -3,32 +3,31 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get_it/get_it.dart';
-import 'package:get_time_ago/get_time_ago.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:timezone/data/latest.dart' as tz;
+import 'package:timeago/timeago.dart' as timeago;
 
 import 'config/definition.dart';
+import 'config/package.dart';
 import 'config/routes.dart';
 import 'l10n/l10n.dart';
 import 'models/user.dart';
 import 'services/local_storage.dart';
 import 'styles/color.dart';
 import 'styles/scroll_behavior.dart';
-import 'utils/network.dart' as netutils;
-import 'utils/toast.dart' as toast;
+import 'package:fluttertoast/fluttertoast.dart';
+import '../utils/network.dart' as netutils;
+import '../utils/toast.dart' as toast;
+import 'widgets/custom_splash_screen.dart';
 import 'widgets/navigation.dart';
 
 GetIt _getIt = GetIt.instance;
 
 Future<void> main() async {
-  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
-  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+  WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: '.env');
-
   _getIt.registerSingleton<Logger>(Logger(
     printer: PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
   ));
@@ -40,7 +39,6 @@ Future<void> main() async {
   _getIt.registerSingleton<User>(
     await User.fromLocal(lstorage: _getIt.get<LocalStorage>()),
   );
-  tz.initializeTimeZones();
   runApp(const DealApp());
 }
 
@@ -64,18 +62,15 @@ class _DealAppState extends State<DealApp> {
     setState(() => _locale = value);
   }
 
-  @override
-  void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      netutils.isOnline().then((isOnline) {
-        if (!isOnline) toast.alert('未連接網路', length: Toast.LENGTH_LONG);
-      });
-      AppLocalization.supportedCountries = await AppLocalization.getSupportedCountries();
-      await User.initialize();
-
-      FlutterNativeSplash.remove();
+  Future<void> initialize() async {
+    tz.initializeTimeZones();
+    timeago.setLocaleMessages('zh_CN', CustomZhMessages());
+    timeago.setLocaleMessages('zh', CustomZhHKMessages());
+    netutils.isOnline().then((isOnline) {
+      if (!isOnline) toast.alert('未連接網路', length: Toast.LENGTH_LONG);
     });
-    super.initState();
+    AppLocalization.supportedCountries = await AppLocalization.getSupportedCountries();
+    await User.initialize();
   }
 
   @override
@@ -98,7 +93,24 @@ class _DealAppState extends State<DealApp> {
           primarySwatch: AppColor.theme,
           useMaterial3: false,
         ),
-        home: DealAppLayout(index: 0),
+        home: CustomSplashScreen(
+          logo: Image.asset(
+            'assets/images/icon_200.png',
+            height: 100,
+          ),
+          loadingIndicator: const Padding(
+            padding: EdgeInsets.only(top: 20.0),
+            child: SizedBox(
+              width: 35,
+              height: 35,
+              child: CircularProgressIndicator.adaptive(
+                valueColor: AlwaysStoppedAnimation<Color>(AppColor.primary),
+              ),
+            ),
+          ),
+          future: initialize(),
+          done: DealAppLayout(index: 0),
+        ),
         routes: routes,
         scrollBehavior: const CustomScrollBehavior(),
       ),

@@ -7,7 +7,7 @@ import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
-import '../view_order_screen.dart';
+import '../../../../widgets/screen/view_order_screen.dart';
 import '../../widgets/deal_record.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -95,7 +95,7 @@ class ClosedDealScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '關閉時間: ${getCurrentTimezone(order.updateTime)}',
+                                  '關閉時間: ${localTimezone(order.updateTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,

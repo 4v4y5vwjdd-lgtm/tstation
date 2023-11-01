@@ -1,21 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
-import 'package:get_time_ago/get_time_ago.dart';
+import 'package:timeago/timeago.dart' as timeago;
 
-import '../../../config/definition.dart';
-import '../../../enums/supported_locale.dart';
-import '../../../l10n/l10n.dart';
-import '../../../models/order.dart';
-import '../../../models/partner.dart';
-import '../../../styles/color.dart';
-import '../../../styles/scroll_behavior.dart';
-import '../../../styles/text.dart';
-import '../../../utils/deal.dart';
-import '../../../utils/dialog.dart';
-import '../../../utils/misc.dart';
-import '../../../widgets/popup_menu.dart';
-import 'partner_details_screen.dart';
-import '../../order/widgets/view_order_map/view_order_map.dart';
+import '../../config/definition.dart';
+import '../../enums/supported_locale.dart';
+import '../../l10n/l10n.dart';
+import '../../models/order.dart';
+import '../../models/partner.dart';
+import '../../styles/color.dart';
+import '../../styles/scroll_behavior.dart';
+import '../../styles/text.dart';
+import '../../utils/deal.dart';
+import '../../utils/dialog.dart';
+import '../../utils/misc.dart';
+import '../popup_menu.dart';
+import '../../screens/user_profile/deal_record/partner_details_screen.dart';
+import '../../screens/order/widgets/view_order_map/view_order_map.dart';
 
 class ViewOrderScreen extends StatefulWidget {
   final Order order;
@@ -147,13 +148,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           ),
         ),
     ];
-    GetTimeAgo.setDefaultLocale(
-      AppLocalization.currentLocale == SupportedLocale.en
-          ? 'en'
-          : AppLocalization.currentLocale == SupportedLocale.zhCn
-              ? 'zh'
-              : 'zh_tr',
-    );
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
         presetAddress = await getApproxLocByLang(widget.order, context);
@@ -218,31 +212,20 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     alignment: Alignment.bottomLeft,
                     children: [
                       Positioned.fill(
-                        child: widget.order.thumbUrl != null
-                            ? GestureDetector(
-                                onTap: () {
-                                  imageViewer(
-                                    context: context,
-                                    imageUrls: [widget.order.thumbUrl],
-                                  );
-                                },
-                                child: Image.network(
-                                  widget.order.thumbUrl.toString(),
+                        child: GestureDetector(
+                          onTap: () {
+                            imageViewer(
+                              context: context,
+                              imageUrls: widget.order.imageUrls.isNotEmpty ? [widget.order.imageUrls[0]] : null,
+                            );
+                          },
+                          child: widget.order.imageUrls.isNotEmpty
+                              ? Image.network(
+                                  widget.order.imageUrls[0].toString(),
                                   fit: BoxFit.cover,
-                                ),
-                              )
-                            : GestureDetector(
-                                onTap: () {
-                                  imageViewer(
-                                    context: context,
-                                    imageUrls: [widget.order.thumbUrl],
-                                  );
-                                },
-                                child: Image.asset(
-                                  'assets/images/default_background.png',
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
+                                )
+                              : Image.asset('assets/images/default_post_icon.png'),
+                        ),
                       ),
                       Container(
                         decoration: BoxDecoration(
@@ -373,33 +356,41 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              SizedBox(
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    const Icon(
-                                      Icons.location_on,
-                                      color: Colors.grey,
-                                      size: 17,
-                                    ),
-                                    Expanded(
-                                      child: Text(
-                                        presetAddress,
-                                        style: const TextStyle(
-                                          color: AppColor.primary,
-                                          fontSize: 14,
-                                        ),
-                                        textAlign: TextAlign.end,
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  const Icon(
+                                    Icons.location_on,
+                                    color: Colors.grey,
+                                    size: 17,
+                                  ),
+                                  Flexible(
+                                    child: Text(
+                                      presetAddress,
+                                      style: const TextStyle(
+                                        color: AppColor.primary,
+                                        fontSize: 14,
                                       ),
+                                      maxLines: 2,
+                                      textAlign: TextAlign.end,
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
                               const SizedBox(
                                 height: 5,
                               ),
                               Text(
-                                GetTimeAgo.parse(widget.order.createTime, pattern: 'yyyy-MM-dd'),
+                                DateTime.now().difference(widget.order.updateTime) >= const Duration(days: 7)
+                                    ? DateFormat('yyyy-MM-dd').format(widget.order.updateTime)
+                                    : timeago.format(
+                                        widget.order.updateTime,
+                                        locale: AppLocalization.currentLocale == SupportedLocale.en
+                                            ? 'en'
+                                            : AppLocalization.currentLocale == SupportedLocale.zhCn
+                                                ? 'zh_CN'
+                                                : 'zh',
+                                      ),
                                 style: const TextStyle(
                                   fontSize: 10,
                                 ),
@@ -559,7 +550,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       height: 100,
                                       width: 100,
                                       child: Image.network(
-                                        img.value.toString(),
+                                        widget.order.thumbUrls.isEmpty || widget.order.thumbUrls == []
+                                            ? img.value.toString()
+                                            : widget.order.thumbUrls[img.key].toString(),
                                         loadingBuilder: (context, child, loadingProgress) {
                                           if (loadingProgress == null) return child;
                                           return const Center(

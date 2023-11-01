@@ -18,11 +18,13 @@ class PhotoFormField extends StatefulWidget {
     this.validator,
     this.onSaved,
     this.onLoaded,
+    this.thumbnails,
   });
 
   final double? boxWidth;
   final double? boxHeight;
   final Map<String, dynamic>? initialValues;
+  final List<Uri?>? thumbnails;
   final void Function(List<File> images)? onChanged;
   final int capacity;
   final String? Function(List<File>? images)? validator;
@@ -55,17 +57,20 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
       ),
     );
 
+    for (var img in images) {
+      _selectedImages.add(File(img.path));
+    }
     setState(() {
-      for (var img in images) {
-        _selectedImages.add(File(img.path));
-      }
       widget.onChanged?.call(_selectedImages);
       state.didChange(_selectedImages);
     });
   }
 
+  List<Uri?>? thumbnails;
+
   @override
   void initState() {
+    thumbnails = widget.thumbnails ?? [];
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (widget.initialValues != null) {
         for (int i = 0; i < widget.initialValues!['imageUrls'].length; i++) {
@@ -105,8 +110,15 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
                           width: widget.boxWidth,
                           height: widget.boxHeight,
                           image: image,
+                          thumbnail: _selectedImages.indexOf(image) >= thumbnails!.length
+                              ? null
+                              : thumbnails?[_selectedImages.indexOf(image)],
                           onRemoved: (image) => setState(() {
+                            int index = _selectedImages.indexOf(image);
                             _selectedImages.remove(image);
+                            if (thumbnails?.isNotEmpty ?? false) {
+                              thumbnails?.removeAt(index);
+                            }
 
                             widget.onChanged?.call(_selectedImages);
                             state.didChange(_selectedImages);

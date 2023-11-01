@@ -14,7 +14,7 @@ import '../../../styles/text.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../widgets/popup_menu.dart';
-import 'view_order_screen.dart';
+import '../../../widgets/screen/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
 import 'do_deal_records_screen.dart';
@@ -59,7 +59,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
   @override
   void initState() {
     endTime = (DateTime.tryParse(widget.payment!.paymentTime!)!.millisecondsSinceEpoch + 1800000);
-    createdTime = getCurrentTimezone(widget.order.createTime);
+    createdTime = localTimezone(widget.order.createTime);
     paymentId = widget.payment?.id;
     paymentMethod = widget.payment?.paymentMethod;
     receiveMethod = widget.payment?.receiveMethod;

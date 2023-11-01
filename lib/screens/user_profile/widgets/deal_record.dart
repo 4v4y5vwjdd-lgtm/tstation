@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
-import 'package:get_time_ago/get_time_ago.dart';
+import 'package:intl/intl.dart';
+import 'package:timeago/timeago.dart' as timeago;
 
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
@@ -41,13 +42,6 @@ class _DealRecordState extends State<DealRecord> {
   String presetAddress = '';
   @override
   void initState() {
-    GetTimeAgo.setDefaultLocale(
-      AppLocalization.currentLocale == SupportedLocale.en
-          ? 'en'
-          : AppLocalization.currentLocale == SupportedLocale.zhCn
-              ? 'zh'
-              : 'zh_tr',
-    );
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
         presetAddress = await getApproxLocByLang(widget.order, context);
@@ -86,9 +80,13 @@ class _DealRecordState extends State<DealRecord> {
                       width: 120,
                       decoration: BoxDecoration(
                         image: DecorationImage(
-                          image: NetworkImage(
-                            widget.order.thumbUrl.toString(),
-                          ),
+                          image: widget.order.imageUrls.isEmpty
+                              ? const AssetImage('assets/images/default_post_icon.png')
+                              : NetworkImage(
+                                  widget.order.thumbUrls.isEmpty
+                                      ? widget.order.imageUrls[0].toString()
+                                      : widget.order.thumbUrls[0].toString(),
+                                ) as ImageProvider,
                           fit: BoxFit.cover,
                         ),
                         borderRadius: BorderRadius.circular(5),
@@ -138,10 +136,16 @@ class _DealRecordState extends State<DealRecord> {
                             Text(
                               widget.disableDate
                                   ? ''
-                                  : GetTimeAgo.parse(
-                                      widget.order.updateTime,
-                                      pattern: 'yyyy-MM-dd',
-                                    ),
+                                  : DateTime.now().difference(widget.order.updateTime) >= const Duration(days: 7)
+                                      ? DateFormat('yyyy-MM-dd').format(widget.order.updateTime)
+                                      : timeago.format(
+                                          widget.order.updateTime,
+                                          locale: AppLocalization.currentLocale == SupportedLocale.en
+                                              ? 'en'
+                                              : AppLocalization.currentLocale == SupportedLocale.zhCn
+                                                  ? 'zh_CN'
+                                                  : 'zh',
+                                        ),
                               style: const TextStyle(
                                 fontSize: 10,
                               ),

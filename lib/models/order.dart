@@ -6,6 +6,7 @@ import '../enums/order_status.dart';
 import '../enums/supported_locale.dart';
 import '../services/api.dart';
 
+import '../utils/misc.dart';
 import 'category.dart';
 import 'order_address.dart';
 import 'paginated_data.dart';
@@ -33,7 +34,8 @@ class Order {
     this.statusName,
     this.acceptStatusId,
     this.acceptStatusName,
-    this.thumbUrl,
+    required this.thumbUrls,
+    required this.thumbNames,
     required this.imageNames,
     required this.imageUrls,
     this.evident,
@@ -59,7 +61,8 @@ class Order {
   final String? statusName;
   final int? acceptStatusId;
   final String? acceptStatusName;
-  final Uri? thumbUrl;
+  final List<String>? thumbNames;
+  final List<Uri?> thumbUrls;
   final bool reminded;
   final List<String>? imageNames;
   final List<Uri?> imageUrls;
@@ -106,20 +109,23 @@ class Order {
       acceptStatusName:
           json['accept_status'] == null ? null : OrderStatus.getName(json['accept_status'], SupportedLocale.zhHk),
       details: json['details'],
-      thumbUrl: json['thumb'] == null ? null : Uri.tryParse(json['thumb']['url']),
+      thumbUrls: (json['thumb'] == null || (json['thumb'] as List).isEmpty
+          ? []
+          : (json['thumb'] as List).map((img) => Uri.parse(img['url'].toString())).toList()),
+      thumbNames: json['thumb'] == null || (json['thumb'] as List).isEmpty
+          ? []
+          : (json['thumb'] as List).map((img) => img['name'].toString()).toList(),
+      imageUrls: json['images'] == null || (json['images'] as List).isEmpty
+          ? []
+          : (json['images'] as List)
+              .where((img) => !img['name'].toString().toLowerCase().startsWith('evident'))
+              .map((img) => Uri.parse(img['url'].toString()))
+              .toList(),
       imageNames: json['images'] == null || (json['images'] as List).isEmpty
           ? []
           : (json['images'] as List)
               .map((img) => img['name'].toString())
               .where((name) => !name.toLowerCase().startsWith('evident'))
-              .take(3)
-              .toList(),
-      imageUrls: json['images'] == null || (json['images'] as List).isEmpty
-          ? []
-          : (json['images'] as List)
-              .where((img) => !img['name'].toString().toLowerCase().startsWith('evident'))
-              .map((img) => Uri.tryParse(img['url']))
-              .take(3)
               .toList(),
       evident: json['images'] != null && (json['images'] as List).isNotEmpty
           ? (json['images'] as List)
@@ -131,8 +137,8 @@ class Order {
               .map((img) => Uri.tryParse(img['url'] ?? '::Not valid URI::'))
               .firstOrNull
           : null,
-      createTime: DateTime.parse(json['created_at']),
-      updateTime: DateTime.parse(json['updated_at']),
+      createTime: toUtc(json['created_at']),
+      updateTime: toUtc(json['updated_at']),
       reminded: json['reminded'] == 1,
     );
   }
@@ -532,7 +538,7 @@ class Order {
   String toString() {
     return '$runtimeType (id: $id, title: $title, price: $priceHistory, '
         'categories: ${categories.toString()}), '
-        'thumbUrl: ${thumbUrl.toString()},  imageUrls: ${imageUrls.toString()}, '
+        'thumbUrl: ${thumbUrls.toString()},  imageUrls: ${imageUrls.toString()}, '
         'details: $details, createTime: $createTime';
   }
 }

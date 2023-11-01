@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../../services/google_map_api.dart';
 import '../../../../widgets/preset_address/preset_province_dropdown.dart';
 import '../../../config/definition.dart';
@@ -36,6 +37,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
   bool isAny = false;
   bool isCity = false;
   bool isAddress = false;
+  LatLng? mapAddressCoordinate;
 
   NewOrder _getOrder() {
     return widget.order.copyWith(
@@ -46,12 +48,17 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
   @override
   void initState() {
     _selectedAddress = widget.order.address;
+    mapAddressCoordinate = widget.order.address != null
+        ? LatLng.fromJson(
+            [(widget.order.address as OrderAddress).latitude!, (widget.order.address as OrderAddress).longitude!],
+          )
+        : null;
     if (_selectedAddress == null) {
       isAny = true;
     } else {
-      if ((_selectedAddress as OrderAddress).cityId != null && (_selectedAddress as OrderAddress).placeId == null) {
+      if ((_selectedAddress as OrderAddress).cityId != null && (_selectedAddress as OrderAddress).googleMapId == null) {
         isCity = true;
-      } else if ((_selectedAddress as OrderAddress).placeId != null) {
+      } else if ((_selectedAddress as OrderAddress).googleMapId != null) {
         isAddress = true;
       }
     }
@@ -161,8 +168,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                         builder: (context) {
                           return MapAddressSelectScreen(
                             order: _getOrder(),
-                            // TODO: move camera to initial value
-                            initialValue: null,
+                            initialValue: mapAddressCoordinate,
                             onClosed: (order) {
                               setState(() {
                                 _selectedAddress = order.address;
@@ -263,7 +269,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
           ),
         ],
         if (_selectedAddress.runtimeType == MapAddress ||
-            (_selectedAddress.runtimeType == OrderAddress && (_selectedAddress as OrderAddress).placeId != null))
+            (_selectedAddress.runtimeType == OrderAddress && (_selectedAddress as OrderAddress).googleMapId != null))
           Padding(
             padding: const EdgeInsets.only(bottom: 8.0),
             child: ToggleFormField(

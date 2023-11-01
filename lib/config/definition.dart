@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:intl_phone_field/countries.dart' as intl_phone;
 import 'package:intl_phone_field/countries.dart';
-
 import '../enums/supported_locale.dart';
 import '../services/api.dart';
 
 class AppLocalization {
   static const SupportedLocale defaultLocale = SupportedLocale.zhHk;
   static SupportedLocale? currentLocale;
+  static List<Country>? supportedCountries;
 
   static final intl_phone.Country defaultCountry = intl_phone.countries.where((e) => e.dialCode == '852').first;
 
@@ -18,8 +18,6 @@ class AppLocalization {
         ((await Api().get(path: '/api/location/countries')).data!['location']).map((e) => e['dialing_code']).toList();
     return intl_phone.countries.where((e) => countryCodes.contains(e.dialCode)).toList();
   }
-
-  static List<Country>? supportedCountries;
 
   static SupportedLocale getCurrentLocale(BuildContext context) {
     switch (Localizations.localeOf(context).toString()) {
