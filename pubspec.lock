@@ -341,14 +341,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.6.4"
-  get_time_ago:
-    dependency: "direct main"
-    description:
-      name: get_time_ago
-      sha256: "114b4ac06c2a2b8dc9ba091f6c46d76587e0be6a29a5ba2e343f243403ee9b15"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.2.5"
   google_maps:
     dependency: transitive
     description:
@@ -850,6 +842,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.6.1"
+  timeago:
+    dependency: "direct main"
+    description:
+      name: timeago
+      sha256: c44b80cbc6b44627c00d76960f2af571f6f50e5dbedef4d9215d455e4335165b
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.6.0"
   timezone:
     dependency: "direct main"
     description:
