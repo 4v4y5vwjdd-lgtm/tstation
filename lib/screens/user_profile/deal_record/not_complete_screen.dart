@@ -11,7 +11,7 @@ import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
-import 'view_order_screen.dart';
+import '../../../widgets/screen/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
 import 'waiting_deal_screen.dart';

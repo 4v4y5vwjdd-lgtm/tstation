@@ -3,20 +3,20 @@ import 'package:intl/intl.dart';
 
 import 'package:timeago/timeago.dart' as timeago;
 
-import '../../../config/definition.dart';
-import '../../../enums/supported_locale.dart';
-import '../../../l10n/l10n.dart';
-import '../../../models/order.dart';
-import '../../../models/partner.dart';
-import '../../../styles/color.dart';
-import '../../../styles/scroll_behavior.dart';
-import '../../../styles/text.dart';
-import '../../../utils/deal.dart';
-import '../../../utils/dialog.dart';
-import '../../../utils/misc.dart';
-import '../../../widgets/popup_menu.dart';
-import 'partner_details_screen.dart';
-import '../../order/widgets/view_order_map/view_order_map.dart';
+import '../../config/definition.dart';
+import '../../enums/supported_locale.dart';
+import '../../l10n/l10n.dart';
+import '../../models/order.dart';
+import '../../models/partner.dart';
+import '../../styles/color.dart';
+import '../../styles/scroll_behavior.dart';
+import '../../styles/text.dart';
+import '../../utils/deal.dart';
+import '../../utils/dialog.dart';
+import '../../utils/misc.dart';
+import '../popup_menu.dart';
+import '../../screens/user_profile/deal_record/partner_details_screen.dart';
+import '../../screens/order/widgets/view_order_map/view_order_map.dart';
 
 class ViewOrderScreen extends StatefulWidget {
   final Order order;

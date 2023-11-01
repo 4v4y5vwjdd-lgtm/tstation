@@ -12,7 +12,7 @@ import '../models/payment.dart';
 import '../models/review.dart';
 import '../models/user.dart';
 import '../screens/order/order_screen.dart';
-import '../screens/user_profile/deal_record/view_order_screen.dart';
+import '../widgets/screen/view_order_screen.dart';
 import '../screens/user_profile/deal_record/all_record_screen.dart';
 import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
 import '../screens/user_profile/deal_record/reply_screen.dart';
