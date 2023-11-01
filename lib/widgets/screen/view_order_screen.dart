@@ -216,24 +216,15 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           onTap: () {
                             imageViewer(
                               context: context,
-                              imageUrls: widget.order.imageUrls.isNotEmpty
-                                  ? [widget.order.imageUrls[0]]
-                                  : widget.order.thumbUrls.isNotEmpty
-                                      ? [widget.order.thumbUrls[0]]
-                                      : null,
+                              imageUrls: widget.order.imageUrls.isNotEmpty ? [widget.order.imageUrls[0]] : null,
                             );
                           },
-                          child: widget.order.thumbUrls.isNotEmpty
+                          child: widget.order.imageUrls.isNotEmpty
                               ? Image.network(
-                                  widget.order.thumbUrls[0].toString(),
+                                  widget.order.imageUrls[0].toString(),
                                   fit: BoxFit.cover,
                                 )
-                              : widget.order.imageUrls.isNotEmpty
-                                  ? Image.network(
-                                      widget.order.imageUrls[0].toString(),
-                                      fit: BoxFit.cover,
-                                    )
-                                  : Image.asset('assets/images/default_post_icon.png'),
+                              : Image.asset('assets/images/default_post_icon.png'),
                         ),
                       ),
                       Container(

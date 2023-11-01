@@ -108,7 +108,7 @@ class _DealItemState extends State<DealItem> {
               ],
             ),
             SizedBox(
-              height: 140,
+              height: 150,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
                 child: Row(
@@ -186,7 +186,7 @@ class _DealItemState extends State<DealItem> {
                                     child: Text(
                                       widget.order.categories[index].name.get(SupportedLocale.zhHk),
                                       style: TextStyle(
-                                        fontSize: 11.5,
+                                        fontSize: 10.5,
                                         color: AppColor.paragraph,
                                       ),
                                     ),
@@ -217,7 +217,7 @@ class _DealItemState extends State<DealItem> {
                                 ),
                               ],
                               const SizedBox(
-                                width: 2,
+                                width: 3,
                               ),
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 2),

@@ -14,22 +14,23 @@ String priceEstimate({
   required BuildContext context,
 }) {
   if (locale == 'en') {
-    int k = price ~/ 1000;
-    if (k >= 1) {
+    if (price >= 1000) {
+      int k = price ~/ 1000;
       return '${L10n.of(context)!.around}$k${L10n.of(context)!.k}';
     } else {
       return '\$$price';
     }
   } else {
-    int k = price % 10000 ~/ 1000;
-    int tenK = price ~/ 10000;
-    if (tenK >= 1) {
+    if (price >= 10000) {
+      int tenK = price ~/ 10000;
+      int k = (price % 10000) ~/ 1000;
       if (k >= 1) {
         return '${L10n.of(context)!.around}$tenK${L10n.of(context)!.tenK}$k${L10n.of(context)!.k}';
       } else {
         return '${L10n.of(context)!.around}$tenK${L10n.of(context)!.tenK}';
       }
-    } else if (k >= 1) {
+    } else if (price >= 1000) {
+      int k = price ~/ 1000;
       return '${L10n.of(context)!.around}$k${L10n.of(context)!.k}';
     } else {
       return '\$$price';

@@ -1,0 +1,86 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+class CustomSplashScreen extends StatefulWidget {
+  /// Logo of the splash view.
+  final Widget logo;
+
+  /// Loading indicator of the splash view.
+  final Widget loadingIndicator;
+
+  /// Show and hide app status/navigation bar on the splash view.
+  final bool showStatusBar;
+
+  final Future future;
+
+  final Widget done;
+  const CustomSplashScreen({
+    Key? key,
+    required this.logo,
+    required this.loadingIndicator,
+    required this.future,
+    required this.done,
+    this.showStatusBar = true,
+  }) : super(key: key);
+
+  @override
+  State<CustomSplashScreen> createState() => _CustomSplashScreenState();
+}
+
+class _CustomSplashScreenState extends State<CustomSplashScreen> {
+  /// [hideStatusBar] is used to hide status bar on the splash view.
+  void hideStatusBar(bool value) {
+    if (value == false) {
+      SystemChrome.setEnabledSystemUIMode(
+        SystemUiMode.manual,
+        overlays: [],
+      );
+    } else {
+      SystemChrome.setEnabledSystemUIMode(
+        SystemUiMode.manual,
+        overlays: [
+          SystemUiOverlay.bottom,
+          SystemUiOverlay.top,
+        ],
+      );
+    }
+  }
+
+  @override
+  void initState() {
+    hideStatusBar(widget.showStatusBar);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await widget.future.then((value) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) => widget.done,
+          ),
+        );
+      });
+    });
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Stack(
+        children: [
+          Align(
+            alignment: Alignment.center,
+            child: widget.logo,
+          ),
+          Positioned(
+            top: MediaQuery.of(context).size.height / 2 + 60,
+            left: 0,
+            right: 0,
+            child: Align(
+              alignment: Alignment.center,
+              child: widget.loadingIndicator,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
