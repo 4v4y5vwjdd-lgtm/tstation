@@ -81,7 +81,7 @@ class _SearchScreenState extends State<SearchScreen> {
               child: PlaceSearchBox(
                 minListHeight: 250.0,
                 onSelected: (address) {
-                  _query = _query.copyWith(placeId: Optional(address.placeId));
+                  _query = _query.copyWith(placeId: Optional(address.googleMapId));
                 },
                 onCleared: () {
                   _query = _query.copyWith(placeId: const Optional(null));

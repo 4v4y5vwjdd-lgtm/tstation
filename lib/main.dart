@@ -6,10 +6,10 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get_it/get_it.dart';
-import 'package:get_time_ago/get_time_ago.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:timezone/data/latest.dart' as tz;
+import 'package:timeago/timeago.dart' as timeago;
 
 import 'config/definition.dart';
 import 'config/routes.dart';
@@ -41,6 +41,8 @@ Future<void> main() async {
     await User.fromLocal(lstorage: _getIt.get<LocalStorage>()),
   );
   tz.initializeTimeZones();
+  timeago.setLocaleMessages('zh_CN', timeago.ZhCnMessages());
+  timeago.setLocaleMessages('zh', CustomZhMessages());
   runApp(const DealApp());
 }
 

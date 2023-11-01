@@ -5,7 +5,7 @@ import '../../../../models/payment.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
-import '../view_order_screen.dart';
+import '../../../../widgets/screen/view_order_screen.dart';
 import '../../widgets/deal_record.dart';
 
 class FailedDealScreen extends StatelessWidget {
@@ -101,7 +101,7 @@ class FailedDealScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  '創建時間: ${order != null ? getCurrentTimezone(order!.createTime) : ''}',
+                                  '創建時間: ${order != null ? localTimezone(order!.createTime) : ''}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -131,7 +131,7 @@ class FailedDealScreen extends StatelessWidget {
                                   ),
                                 ],
                                 Text(
-                                  '退款時間: ${getCurrentTimezone(DateTime.parse(replyDetails['created_at']))}',
+                                  '退款時間: ${localTimezone(DateTime.parse(replyDetails['created_at']))}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,

@@ -8,7 +8,7 @@ import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
-import '../view_order_screen.dart';
+import '../../../../widgets/screen/view_order_screen.dart';
 import '../../widgets/deal_record.dart';
 import '../partner_details_screen.dart';
 
@@ -113,7 +113,7 @@ class CancelledDealScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  '創建時間: ${order != null ? getCurrentTimezone(order!.createTime) : ''}',
+                                  '創建時間: ${order != null ? localTimezone(order!.createTime) : ''}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -143,7 +143,7 @@ class CancelledDealScreen extends StatelessWidget {
                                   ),
                                 ],
                                 Text(
-                                  '取消合作: ${getCurrentTimezone(DateTime.parse(replyDetails['created_at']))}',
+                                  '取消合作: ${localTimezone(DateTime.parse(replyDetails['created_at']))}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,

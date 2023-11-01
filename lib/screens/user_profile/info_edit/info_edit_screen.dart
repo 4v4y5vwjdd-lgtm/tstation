@@ -59,10 +59,6 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
         maxSelectedAssets: 1,
         mediaType: MediaType.image,
       ),
-      cropping: true,
-      cropOptions: HLCropOptions(
-        croppingStyle: CroppingStyle.circular,
-      ),
       localized: LocalizedImagePicker(
         doneText: '完成',
         maxSelectedAssetsErrorText: '最多只能選擇3張照片',

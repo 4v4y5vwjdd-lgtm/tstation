@@ -11,7 +11,7 @@ import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
-import '../view_order_screen.dart';
+import '../../../../widgets/screen/view_order_screen.dart';
 import '../../widgets/deal_record.dart';
 import '../../widgets/rating_bar.dart';
 import '../partner_details_screen.dart';
@@ -124,7 +124,7 @@ class CompletedDealScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  '創建時間: ${getCurrentTimezone(order.createTime)}',
+                                  '創建時間: ${localTimezone(order.createTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,

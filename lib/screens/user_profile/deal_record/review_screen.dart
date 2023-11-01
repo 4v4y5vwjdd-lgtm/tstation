@@ -14,7 +14,7 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart' as toast;
 import '../../../widgets/horizontal_icon_text_button.dart';
-import 'view_order_screen.dart';
+import '../../../widgets/screen/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/rating_bar.dart';
 
@@ -170,7 +170,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                     ),
                                   ),
                                   Text(
-                                    '創建時間: ${getCurrentTimezone(widget.order.createTime)}',
+                                    '創建時間: ${localTimezone(widget.order.createTime)}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,

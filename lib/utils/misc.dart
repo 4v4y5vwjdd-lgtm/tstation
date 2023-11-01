@@ -37,11 +37,26 @@ String priceEstimate({
   }
 }
 
-String? getCurrentTimezone(DateTime? time) {
+String? localTimezone(DateTime? time) {
   if (time == null) return null;
   timezone.Location hk = timezone.getLocation('Asia/Hong_Kong');
   timezone.TZDateTime finalTime = timezone.TZDateTime.from(time, hk);
   return DateFormat('yyyy-MM-dd HH:mm:ss').format(finalTime);
+}
+
+/// Make it so that the timeago package can correctly recognize the current timestamp as a UTC time
+DateTime toUtc(String time) {
+  DateTime dateTime = DateTime.parse(time);
+
+  DateTime utcDateTime = DateTime.utc(
+    dateTime.year,
+    dateTime.month,
+    dateTime.day,
+    dateTime.hour,
+    dateTime.minute,
+    dateTime.second,
+  );
+  return utcDateTime;
 }
 
 Map<String, dynamic> formatErrorMap(Map<String, dynamic> errors) {
