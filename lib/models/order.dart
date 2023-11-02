@@ -149,16 +149,20 @@ class Order {
     var res = await Api().get(
       path: '/api/order/$id',
     );
-    if (res.success) {
-      return Order.fromJson(res.data!);
+    if (res?.success ?? false) {
+      return Order.fromJson(res!.data!);
     } else {
       toast.alert('無法取得記錄');
     }
     return null;
   }
 
-  static Future<PaginatedData<List<Order>>> search({Map<String, String?>? query}) async {
+  static Future<PaginatedData<List<Order>>?> search({Map<String, String?>? query}) async {
     var res = await Api().get(path: '/api/order', queries: query);
+
+    if (res == null) {
+      return null;
+    }
 
     return PaginatedData.fromDealResponse(
       res.data!['deals'],
@@ -172,8 +176,8 @@ class Order {
     var res = await Api().get(
       path: '/api/order/count/$id',
     );
-    if (res.success) {
-      return res.data!['counts'];
+    if (res?.success ?? false) {
+      return res?.data!['counts'];
     } else {
       toast.alert('無法取得記錄');
       return {};
@@ -186,7 +190,7 @@ class Order {
     var res = await Api().get(
       path: '/api/order/toggle-publish/$id',
     );
-    if (res.success) {
+    if (res?.success ?? false) {
       toast.success('已成功刊登');
     } else {
       toast.alert('無法刊登');
@@ -199,7 +203,7 @@ class Order {
     var res = await Api().get(
       path: '/api/order/toggle-publish/$id',
     );
-    if (res.success) {
+    if (res?.success ?? false) {
       toast.success('已取消刊登');
     } else {
       toast.alert('無法取消刊登');
@@ -212,7 +216,7 @@ class Order {
     var res = await Api().delete(
       path: '/api/order/delete/$id',
     );
-    if (res.success) {
+    if (res?.success ?? false) {
       toast.success('已刪除DEAL');
     } else {
       toast.alert('無法刪除DEAL');
@@ -230,7 +234,7 @@ class Order {
         'price': price,
       },
     );
-    if (res.success) {
+    if (res?.success ?? false) {
       toast.success('已更新任務費');
     } else {
       toast.alert('無法更新任務費');
@@ -243,7 +247,7 @@ class Order {
     var res = await Api().get(
       path: '/api/order/do/apply/$id',
     );
-    if (res.success) {
+    if (res?.success ?? false) {
       toast.success('已提出申請');
     } else {
       toast.alert('無法提出申請');
@@ -261,10 +265,10 @@ class Order {
         'password': password,
       },
     );
-    if (res.success) {
+    if (res?.success ?? false) {
       toast.success('已關閉任務');
     } else {
-      throw Exception(res.message);
+      throw Exception(res?.message);
     }
   }
 
@@ -274,10 +278,10 @@ class Order {
     var res = await Api().get(
       path: '/api/order/applicants/$id',
     );
-    if (res.success) {
+    if (res?.success ?? false) {
       return [
-        [for (var user in res.data!['applicants']) Partner.fromJson(user)],
-        [for (var user in res.data!['cancel']) Partner.fromJson(user)],
+        [for (var user in res?.data!['applicants']) Partner.fromJson(user)],
+        [for (var user in res?.data!['cancel']) Partner.fromJson(user)],
       ];
     } else {
       toast.alert('無法取得記錄');
@@ -291,8 +295,8 @@ class Order {
     var res = await Api().get(
       path: '/api/order/owner/$id',
     );
-    if (res.success) {
-      return [Partner.fromJson(res.data!)];
+    if (res?.success ?? false) {
+      return [Partner.fromJson(res!.data!)];
     } else {
       toast.alert('無法取得記錄');
       return [];
@@ -312,7 +316,7 @@ class Order {
         'payment_method': paymentMethod,
       },
     );
-    if (res.success) {
+    if (res?.success ?? false) {
       toast.success('已更新狀態');
     } else {
       toast.alert('無法更新狀態');
@@ -326,12 +330,12 @@ class Order {
     var res = await Api().get(
       path: '/api/user/reviews/$userId/$dealId',
     );
-    if (res.success) {
-      Map<String, dynamic>? review = res.data!['review'];
+    if (res?.success ?? false) {
+      Map<String, dynamic>? review = res?.data!['review'];
       if (review == null) {
         return null;
       } else {
-        return Review.fromJson(res.data!['review']);
+        return Review.fromJson(res?.data!['review']);
       }
     } else {
       toast.alert('無法取得記錄');
@@ -347,10 +351,10 @@ class Order {
       'id': id,
       'password': password,
     });
-    if (res.success) {
+    if (res?.success ?? false) {
       toast.success('任務已完成');
     } else {
-      if (res.message == 'Wrong Credentials') {
+      if (res?.message == 'Wrong Credentials') {
         throw Exception('密碼錯誤');
       } else {
         throw Exception('無法更新狀態');
@@ -368,7 +372,7 @@ class Order {
       'comment': comment,
       'reason_id': reasonId,
     });
-    if (res.success) {
+    if (res?.success ?? false) {
       toast.success('已取消合作');
     } else {
       toast.alert('無法更新狀態');
@@ -385,7 +389,7 @@ class Order {
       'comment': comment,
       'reason_id': reasonId,
     });
-    if (res.success) {
+    if (res?.success ?? false) {
       toast.success('已提出沒有完成');
     } else {
       toast.alert('無法更新狀態');
@@ -405,7 +409,7 @@ class Order {
         'image': image,
       },
     );
-    if (res.success) {
+    if (res?.success ?? false) {
       toast.success('已完成');
     } else {
       toast.alert('無法更新狀態');
@@ -418,7 +422,7 @@ class Order {
     var res = await Api().get(
       path: '/api/order/do/cancel-application/$id',
     );
-    if (res.success) {
+    if (res?.success ?? false) {
       toast.success('已取消申請');
     } else {
       toast.alert('無法更新狀態');
@@ -431,8 +435,8 @@ class Order {
     var res = await Api().get(
       path: '/api/reply/reason/cancel/$id',
     );
-    if (res.success) {
-      return res.data!['reason'];
+    if (res?.success ?? false) {
+      return res?.data!['reason'];
     } else {
       toast.alert('無法取得記錄');
       return [];
@@ -443,8 +447,8 @@ class Order {
     var res = await Api().get(
       path: '/api/reply/reason/not-completed',
     );
-    if (res.success) {
-      return res.data!['reason'];
+    if (res?.success ?? false) {
+      return res?.data!['reason'];
     } else {
       toast.alert('無法取得記錄');
       return [];
@@ -457,8 +461,8 @@ class Order {
     var res = await Api().get(
       path: '/api/order/reply/$id',
     );
-    if (res.success) {
-      return res.data!;
+    if (res?.success ?? false) {
+      return res?.data!;
     } else {
       toast.alert('無法取得記錄');
       return null;
@@ -471,8 +475,8 @@ class Order {
     var res = await Api().get(
       path: '/api/order/declined/$id',
     );
-    if (res.success) {
-      return res.data!['declined'];
+    if (res?.success ?? false) {
+      return res?.data!['declined'];
     } else {
       toast.alert('無法取得記錄');
       return null;
@@ -492,7 +496,7 @@ class Order {
         'response': response,
       },
     );
-    if (res.success) {
+    if (res?.success ?? false) {
       toast.success('已回應');
     } else {
       toast.alert('無法取得記錄');
@@ -513,7 +517,7 @@ class Order {
         'response': response,
       },
     );
-    if (res.success) {
+    if (res?.success ?? false) {
       toast.success('已回應');
     } else {
       toast.alert('無法取得記錄');
@@ -527,7 +531,7 @@ class Order {
     var res = await Api().get(
       path: '/api/order/do/reminder/$id',
     );
-    if (res.success) {
+    if (res?.success ?? false) {
       toast.success('已提醒');
     } else {
       toast.alert('糟糕!出現問題');

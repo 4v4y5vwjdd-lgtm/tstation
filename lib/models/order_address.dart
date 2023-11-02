@@ -50,7 +50,7 @@ class OrderAddress extends Address {
     );
   }
 
-  Future<OrderPresetAddress> getApproximateAddress() async {
+  Future<OrderPresetAddress?>? getApproximateAddress() async {
     int id;
     PresetAddressType type;
 
@@ -68,7 +68,7 @@ class OrderAddress extends Address {
       type = PresetAddressType.country;
     }
 
-    return Api().get(path: '/api/location/by-type/${type.name}/$id').then((res) {
+    return Api().get(path: '/api/location/by-type/${type.name}/$id')?.then((res) {
       return OrderPresetAddress(
         type: type,
         id: id,

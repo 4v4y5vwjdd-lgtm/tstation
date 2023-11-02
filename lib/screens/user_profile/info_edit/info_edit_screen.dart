@@ -517,9 +517,9 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                           context.loaderOverlay.hide();
                         }
 
-                        if (!res.success) {
+                        if (!(res?.success ?? false)) {
                           setState(() {
-                            errorMsg = formatErrorMap(res.validationErrors());
+                            errorMsg = formatErrorMap(res?.validationErrors());
                           });
                         } else {
                           await user.fetchUserData();

@@ -168,7 +168,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     },
                                   );
 
-                                  if (!res.success) {
+                                  if (!(res?.success ?? false)) {
                                     toast.alert('請檢查電話是否已輸入正確');
                                   } else {
                                     startTimerCb();
@@ -213,12 +213,12 @@ class _LoginScreenState extends State<LoginScreen> {
                               },
                             );
 
-                            if (!res.success) {
+                            if (!(res?.success ?? false)) {
                               setState(() {
-                                errorMsg = formatErrorMap(res.validationErrors());
+                                errorMsg = formatErrorMap(res?.validationErrors());
                               });
                             } else {
-                              _getIt.get<User>().login(token: res.data!['token']);
+                              _getIt.get<User>().login(token: res!.data!['token']);
                               _getIt.get<User>().fetchUserData().then((_) {
                                 if (context.mounted) {
                                   Navigator.of(context).pushAndRemoveUntil(

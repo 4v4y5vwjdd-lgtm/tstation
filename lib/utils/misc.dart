@@ -60,7 +60,8 @@ DateTime toUtc(String time) {
   return utcDateTime;
 }
 
-Map<String, dynamic> formatErrorMap(Map<String, dynamic> errors) {
+Map<String, dynamic> formatErrorMap(Map<String, dynamic>? errors) {
+  if (errors == null) return {};
   final formattedMap = <String, dynamic>{};
   errors.forEach((k, v) {
     if (v is List) {

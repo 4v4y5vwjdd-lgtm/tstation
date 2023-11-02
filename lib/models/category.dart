@@ -11,8 +11,8 @@ abstract class Category {
 
   CategoryType get type;
 
-  static Future<Category?> fromTypeId(CategoryType type, int id) {
-    return Api().get(path: '/api/category/${type.queryText}/$id').then((res) {
+  static Future<Category?>? fromTypeId(CategoryType type, int id) {
+    return Api().get(path: '/api/category/${type.queryText}/$id')?.then((res) {
       if (res.data![type.queryText] == null) {
         return null;
       }
@@ -41,8 +41,7 @@ class MainCategory extends Category {
 
   static MainCategory fromJson(Map<String, dynamic> json) {
     if (json['id'] == null) {
-      throw const FormatException(
-          'Key \'id\' does not exists in the json or it contains a Null value.');
+      throw const FormatException('Key \'id\' does not exists in the json or it contains a Null value.');
     }
 
     return MainCategory(
@@ -50,17 +49,13 @@ class MainCategory extends Category {
       name: Translation.fromFieldName('name', json),
       subcategories: json['subcategories'] == null
           ? null
-          : ((json['subcategories']!) as List)
-              .map((e) => SubCategory.fromJson(e))
-              .toList(),
+          : ((json['subcategories']!) as List).map((e) => SubCategory.fromJson(e)).toList(),
     );
   }
 
   static Future<List<MainCategory>> fetch() async {
     var response = await Api().get(path: '/api/category');
-    return (response.data!['category'] as List)
-        .map((e) => MainCategory.fromJson(e))
-        .toList();
+    return (response?.data!['category'] as List).map((e) => MainCategory.fromJson(e)).toList();
   }
 
   @override
@@ -83,8 +78,7 @@ class SubCategory extends Category {
 
   static SubCategory fromJson(Map<String, dynamic> json) {
     if (json['id'] == null) {
-      throw const FormatException(
-          'Key \'id\' does not exists in the json or it contains a Null value.');
+      throw const FormatException('Key \'id\' does not exists in the json or it contains a Null value.');
     }
 
     return SubCategory(

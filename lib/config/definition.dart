@@ -13,10 +13,15 @@ class AppLocalization {
 
   static final intl_phone.Country defaultCountry = intl_phone.countries.where((e) => e.dialCode == '852').first;
 
-  static Future<List<Country>> getSupportedCountries() async {
-    List countryCodes =
-        ((await Api().get(path: '/api/location/countries')).data!['location']).map((e) => e['dialing_code']).toList();
-    return intl_phone.countries.where((e) => countryCodes.contains(e.dialCode)).toList();
+  static Future<List<Country>?> getSupportedCountries() async {
+    try {
+      List countryCodes = ((await Api().get(path: '/api/location/countries'))?.data!['location'])
+          .map((e) => e['dialing_code'])
+          .toList();
+      return intl_phone.countries.where((e) => countryCodes.contains(e.dialCode)).toList();
+    } catch (_) {
+      return null;
+    }
   }
 
   static SupportedLocale getCurrentLocale(BuildContext context) {

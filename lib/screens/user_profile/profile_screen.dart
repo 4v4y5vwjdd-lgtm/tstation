@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 
 import '../../../models/user.dart';
+import '../../enums/network_status.dart';
 import '../../enums/order_status.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
@@ -13,7 +15,9 @@ import '../../styles/color.dart';
 import '../../styles/text.dart';
 import '../../utils/dialog.dart';
 import '../../utils/fileio.dart';
+import '../../utils/network.dart';
 import '../../widgets/icon_text_button.dart';
+import '../../widgets/network_aware.dart';
 import '../order/order_screen.dart';
 
 import 'deal_record/all_record_screen.dart';
@@ -90,18 +94,32 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             children: [
               Row(
                 children: [
-                  SizedBox(
-                    width: MediaQuery.of(context).size.width * 0.28,
-                    child: GestureDetector(
-                      onTap: () {
-                        imageViewer(
-                          context: context,
-                          imageUrls: [Uri.parse(_user.avatar)],
-                        );
-                      },
-                      child: CircleAvatar(
-                        radius: 50.0,
-                        backgroundImage: NetworkImage(_user.avatar),
+                  StreamProvider<NetworkStatus>(
+                    create: (context) => NetworkStatusService().networkStatusController.stream,
+                    initialData: NetworkStatus.online,
+                    child: NetworkAware(
+                      onlineChild: SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.28,
+                        child: GestureDetector(
+                          onTap: () {
+                            print(_user.avatar);
+                            imageViewer(
+                              context: context,
+                              imageUrls: [Uri.parse(_user.avatar)],
+                            );
+                          },
+                          child: CircleAvatar(
+                            radius: 50.0,
+                            backgroundImage: NetworkImage(_user.avatar),
+                          ),
+                        ),
+                      ),
+                      offlineChild: SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.28,
+                        child: const CircleAvatar(
+                          radius: 50.0,
+                          backgroundImage: AssetImage('assets/images/default.png'),
+                        ),
                       ),
                     ),
                   ),

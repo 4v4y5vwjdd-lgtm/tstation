@@ -38,7 +38,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
     Api().post(
       path: '/api/auth/check-registration',
       payload: {'country': phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''), 'number': phoneNumber.number},
-    ).then((res) {
+    )?.then((res) {
       if (!mounted) {
         return;
       } else if (!res.success) {

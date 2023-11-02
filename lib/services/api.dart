@@ -1,12 +1,16 @@
 import 'dart:convert';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 import 'package:requests/requests.dart';
 
 import '../../config/definition.dart';
+import '../enums/network_status.dart';
 import '../models/user.dart';
+import '../utils/network.dart';
+import '../utils/toast.dart' as toast;
 
 class Api {
   final Logger _logger = GetIt.instance.get<Logger>();
@@ -30,39 +34,82 @@ class Api {
   User user = GetIt.instance.get<User>();
   String host = AppConnectivity.appHost;
 
-  Future<DealResponse> get({
+  Future<DealResponse>? get({
     required String path,
     Map<String, String>? headers,
     Map<String, String?>? queries,
   }) {
-    return request(method: 'get', path: path, headers: headers, queries: queries);
+    try {
+      return request(
+        method: 'get',
+        path: path,
+        headers: headers,
+        queries: queries,
+      );
+    } catch (_) {
+      toast.alert('未連接網絡');
+      return null;
+    }
   }
 
-  Future<DealResponse> post({
+  Future<DealResponse>? post({
     required String path,
     Map<String, String>? headers,
     Map<String, dynamic>? queries,
     Map<String, dynamic>? payload,
   }) {
-    return request(method: 'post', path: path, headers: headers, queries: queries, payload: payload);
+    try {
+      return request(
+        method: 'post',
+        path: path,
+        headers: headers,
+        queries: queries,
+        payload: payload,
+      );
+    } catch (_) {
+      toast.alert('未連接網絡');
+      return null;
+    }
   }
 
-  Future<DealResponse> put({
+  Future<DealResponse>? put({
     required String path,
     Map<String, String>? headers,
     Map<String, dynamic>? queries,
     Map<String, dynamic>? payload,
   }) {
-    return request(method: 'put', path: path, headers: headers, queries: queries, payload: payload);
+    try {
+      return request(
+        method: 'put',
+        path: path,
+        headers: headers,
+        queries: queries,
+        payload: payload,
+      );
+    } catch (_) {
+      toast.alert('未連接網絡');
+      return null;
+    }
   }
 
-  Future<DealResponse> delete({
+  Future<DealResponse>? delete({
     required String path,
     Map<String, String>? headers,
     Map<String, dynamic>? queries,
     Map<String, dynamic>? payload,
   }) {
-    return request(method: 'delete', path: path, headers: headers, queries: queries, payload: payload);
+    try {
+      return request(
+        method: 'delete',
+        path: path,
+        headers: headers,
+        queries: queries,
+        payload: payload,
+      );
+    } catch (_) {
+      toast.alert('未連接網絡');
+      return null;
+    }
   }
 
   /// Make a **JSON [method] request** to `/[path]?[queries]`.
@@ -78,6 +125,10 @@ class Api {
     Map<String, dynamic>? queries,
     Map<String, dynamic>? payload,
   }) async {
+    ConnectivityResult status = await Connectivity().checkConnectivity();
+    if (await NetworkStatusService.getNetworkStatus(status) == NetworkStatus.offline) {
+      throw Exception('未連接網絡');
+    }
     var uri = Uri.https(host, pathPrefix + path, queries);
     late Future<http.Response> request;
 
