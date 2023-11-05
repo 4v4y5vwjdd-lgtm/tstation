@@ -46,8 +46,8 @@ class Payment {
     var res = await Api().get(
       path: '/api/order/payment/$id',
     );
-    if (res.success) {
-      return fromJson(res.data!);
+    if (res?.success ?? false) {
+      return fromJson(res!.data!);
     } else {
       toast.alert('無法取得記錄');
       return null;

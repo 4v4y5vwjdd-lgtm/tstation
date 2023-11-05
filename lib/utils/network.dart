@@ -1,14 +1,22 @@
+import 'dart:async';
+
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/services.dart';
 
 import '../../config/definition.dart';
+import '../enums/network_status.dart';
 
-/// Checks whether the device is connected to the internet
-Future<bool> isOnline() async {
-  try {
-    return await Connectivity().checkConnectivity() != ConnectivityResult.none;
-  } on PlatformException {
-    return false;
+/// Checks whether the device is connected to the internet continuously
+class NetworkStatusService {
+  StreamController<NetworkStatus> networkStatusController = StreamController<NetworkStatus>();
+
+  NetworkStatusService() {
+    Connectivity().onConnectivityChanged.listen((status) async {
+      networkStatusController.add(await getNetworkStatus(status));
+    });
+  }
+
+  static Future<NetworkStatus> getNetworkStatus(ConnectivityResult status) async {
+    return status == ConnectivityResult.none ? NetworkStatus.offline : NetworkStatus.online;
   }
 }
 
@@ -21,9 +29,10 @@ Uri buildAppUri({
   String? fragment,
 }) {
   return Uri(
-      scheme: 'https',
-      host: AppConnectivity.appHost,
-      path: path,
-      queryParameters: queryParameters,
-      fragment: fragment);
+    scheme: 'https',
+    host: AppConnectivity.appHost,
+    path: path,
+    queryParameters: queryParameters,
+    fragment: fragment,
+  );
 }

@@ -2,13 +2,17 @@ import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:provider/provider.dart';
 
+import '../../../enums/network_status.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/deal.dart';
+import '../../../utils/network.dart';
 import '../../../utils/toast.dart' as toast;
+import '../../../widgets/network_aware.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 
@@ -111,88 +115,99 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: AppBar(
-          elevation: 0.0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-            onPressed: () {
-              Navigator.of(context).popUntil((route) => route.isFirst);
-            },
-          ),
-          title: Text(
-            widget.isCreatedDeals ? '發DEAL' : '做DEAL',
-            style: const TextStyle(fontSize: 18.0, color: Colors.white),
-          ),
-          centerTitle: true,
+      appBar: AppBar(
+        elevation: 0.0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+          onPressed: () {
+            Navigator.of(context).popUntil((route) => route.isFirst);
+          },
         ),
-        body: ScrollConfiguration(
-          behavior: DisableScrollGlow(),
-          child: SingleChildScrollView(
-            child: !_isLoading
-                ? _order.isNotEmpty
-                    ? RefreshIndicator.adaptive(
-                        onRefresh: _refresh,
-                        child: SizedBox(
-                          width: MediaQuery.of(context).size.width,
-                          height: MediaQuery.of(context).size.height * 0.9,
-                          child: ListView.builder(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            controller: _scrollController,
-                            itemCount: _order.length + 1,
-                            itemBuilder: (context, index) {
-                              if (index < _order.length) {
-                                return Column(
-                                  children: [
-                                    DealRecord(
-                                      order: _order[index],
-                                      displayStatus: widget.isCreatedDeals
-                                          ? _order[index].statusName
-                                          : _order[index].acceptStatusName,
-                                      onTap: () async {
-                                        Widget page = await pagePresetByStatus(
-                                          order: _order[index],
-                                          user: user,
-                                          isCreatedDeals: widget.isCreatedDeals,
-                                          context: context,
-                                        );
-                                        if (context.mounted) {
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(
-                                              builder: (context) => page,
-                                            ),
+        title: Text(
+          widget.isCreatedDeals ? '發DEAL' : '做DEAL',
+          style: const TextStyle(fontSize: 18.0, color: Colors.white),
+        ),
+        centerTitle: true,
+      ),
+      body: ScrollConfiguration(
+        behavior: DisableScrollGlow(),
+        child: SingleChildScrollView(
+          child: StreamProvider<NetworkStatus>(
+            create: (context) => NetworkStatusService().networkStatusController.stream,
+            initialData: NetworkStatus.online,
+            child: NetworkAware(
+              onlineChild: !_isLoading
+                  ? _order.isNotEmpty
+                      ? RefreshIndicator.adaptive(
+                          onRefresh: _refresh,
+                          child: SizedBox(
+                            width: MediaQuery.of(context).size.width,
+                            height: MediaQuery.of(context).size.height * 0.9,
+                            child: ListView.builder(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              controller: _scrollController,
+                              itemCount: _order.length + 1,
+                              itemBuilder: (context, index) {
+                                if (index < _order.length) {
+                                  return Column(
+                                    children: [
+                                      DealRecord(
+                                        order: _order[index],
+                                        displayStatus: widget.isCreatedDeals
+                                            ? _order[index].statusName
+                                            : _order[index].acceptStatusName,
+                                        onTap: () async {
+                                          Widget page = await pagePresetByStatus(
+                                            order: _order[index],
+                                            user: user,
+                                            isCreatedDeals: widget.isCreatedDeals,
+                                            context: context,
                                           );
-                                        }
-                                      },
-                                    ),
-                                    index != _order.length - 1 || _order.length < 4
-                                        ? const Divider(
-                                            thickness: 1.1,
-                                            height: 0,
-                                            indent: 0,
-                                          )
-                                        : Container(),
-                                  ],
-                                );
-                              } else {
-                                return _hasMore == true
-                                    ? const Padding(
-                                        padding: EdgeInsets.all(20.0),
-                                        child: Center(
-                                          child: CircularProgressIndicator.adaptive(),
-                                        ),
-                                      )
-                                    : Container();
-                              }
-                            },
+                                          if (context.mounted) {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (context) => page,
+                                              ),
+                                            );
+                                          }
+                                        },
+                                      ),
+                                      index != _order.length - 1 || _order.length < 4
+                                          ? const Divider(
+                                              thickness: 1.1,
+                                              height: 0,
+                                              indent: 0,
+                                            )
+                                          : Container(),
+                                    ],
+                                  );
+                                } else {
+                                  return _hasMore == true
+                                      ? const Padding(
+                                          padding: EdgeInsets.all(20.0),
+                                          child: Center(
+                                            child: CircularProgressIndicator.adaptive(),
+                                          ),
+                                        )
+                                      : Container();
+                                }
+                              },
+                            ),
                           ),
-                        ),
-                      )
-                    : RefreshIndicator(
-                        onRefresh: _refresh,
-                        child: const NoRecord(),
-                      )
-                : Container(),
+                        )
+                      : RefreshIndicator(
+                          onRefresh: _refresh,
+                          child: const NoRecord(),
+                        )
+                  : Container(),
+              offlineChild: RefreshIndicator(
+                onRefresh: _refresh,
+                child: const NoRecord(),
+              ),
+            ),
           ),
-        ));
+        ),
+      ),
+    );
   }
 }

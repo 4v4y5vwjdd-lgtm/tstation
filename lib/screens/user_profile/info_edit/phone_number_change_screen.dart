@@ -107,9 +107,9 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                         },
                       );
 
-                      if (!res.success) {
+                      if (!(res?.success ?? false)) {
                         setState(() {
-                          errorMsg = formatErrorMap(res.validationErrors());
+                          errorMsg = formatErrorMap(res?.validationErrors());
                         });
                       } else {
                         startTimerCb();
@@ -146,9 +146,9 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                         headers: Api().defaultHeaders,
                       );
                       if (context.mounted) context.loaderOverlay.hide();
-                      if (!res.success) {
+                      if (!(res?.success ?? false)) {
                         setState(() {
-                          errorMsg = formatErrorMap(res.validationErrors());
+                          errorMsg = formatErrorMap(res?.validationErrors());
                         });
                       } else {
                         toast.success('已更新電話號碼');

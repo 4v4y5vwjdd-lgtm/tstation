@@ -180,9 +180,9 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                         },
                         headers: Api().defaultHeaders,
                       );
-                      if (!res.success) {
+                      if (!(res?.success ?? false)) {
                         setState(() {
-                          errorMsg = formatErrorMap(res.validationErrors());
+                          errorMsg = formatErrorMap(res?.validationErrors());
                         });
                       } else {
                         toast.success('已更改密碼');

@@ -43,7 +43,7 @@ class Review {
     );
   }
 
-  static Future<PaginatedData<List<Review>>> fetchPartnerReviews({
+  static Future<PaginatedData<List<Review>>?> fetchPartnerReviews({
     required int userId,
     required bool isPost,
     Map<String, String?>? query,
@@ -53,6 +53,9 @@ class Review {
       queries: query,
     );
 
+    if (res == null) {
+      return null;
+    }
     return PaginatedData.fromDealResponse(
       res.data!['reviews'],
       [for (var review in res.data!['reviews']['data']) Review.fromJson(review)],

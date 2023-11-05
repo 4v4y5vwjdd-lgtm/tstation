@@ -59,18 +59,22 @@ class User {
   static Future<void> initialize() async {
     final user = GetIt.instance.get<User>();
     if (user.isLoggedIn) {
-      await user.fetchUserData();
-      await Api().post(
-        path: '/api/auth/check-registration',
-        payload: {
-          'country': user.phoneCountryCode,
-          'number': user.phoneNumber,
-        },
-      ).then((res) {
-        if (!res.data!['is_registered']) {
-          user.logout();
-        }
-      });
+      try {
+        await user.fetchUserData();
+        await Api().post(
+          path: '/api/auth/check-registration',
+          payload: {
+            'country': user.phoneCountryCode,
+            'number': user.phoneNumber,
+          },
+        )?.then((res) {
+          if (!res.data!['is_registered']) {
+            user.logout();
+          }
+        });
+      } catch (_) {
+        return;
+      }
     }
   }
 
@@ -79,6 +83,7 @@ class User {
       var res = await Api().get(
         path: '/api/user',
       );
+      if (res == null) return; // No internet connection
       if (res.details.status == 401) return; // unauthenticated
 
       Map<String, dynamic> userData = res.data!['user'];
@@ -104,21 +109,25 @@ class User {
     OrderStatus? status,
     required int page,
   }) async {
-    var res = await Api().get(
-      path: '/api/user/orders',
-      queries: {
-        'user_id': userId.toString(),
-        'status_id': status?.id.toString(),
-        'page': page.toString(),
-      },
-    );
-    if (res.success) {
-      return PaginatedData.fromDealResponse(
-        res.data!['deals'],
-        [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
+    try {
+      var res = await Api().get(
+        path: '/api/user/orders',
+        queries: {
+          'user_id': userId.toString(),
+          'status_id': status?.id.toString(),
+          'page': page.toString(),
+        },
       );
-    } else {
-      toast.alert('無法取得用戶資料');
+      if (res?.success ?? false) {
+        return PaginatedData.fromDealResponse(
+          res!.data!['deals'],
+          [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
+        );
+      } else {
+        toast.alert('無法取得用戶資料');
+        return null;
+      }
+    } catch (_) {
       return null;
     }
   }
@@ -141,9 +150,9 @@ class User {
               'page': page.toString(),
             },
     );
-    if (res.success) {
+    if (res?.success ?? false) {
       return PaginatedData.fromDealResponse(
-        res.data!['deals'],
+        res!.data!['deals'],
         [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
       );
     } else {

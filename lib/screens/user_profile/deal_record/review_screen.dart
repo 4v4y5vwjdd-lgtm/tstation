@@ -487,7 +487,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                           if (context.mounted) {
                             context.loaderOverlay.hide();
 
-                            if (res.success) {
+                            if (res?.success ?? false) {
                               toast.success('已遞交評價');
                               Navigator.of(context).pushReplacement(
                                 MaterialPageRoute(

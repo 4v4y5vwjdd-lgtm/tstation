@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -12,14 +13,15 @@ import 'package:timeago/timeago.dart' as timeago;
 import 'config/definition.dart';
 import 'config/package.dart';
 import 'config/routes.dart';
+import 'enums/network_status.dart';
 import 'l10n/l10n.dart';
 import 'models/user.dart';
 import 'services/local_storage.dart';
 import 'styles/color.dart';
 import 'styles/scroll_behavior.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import '../utils/network.dart' as netutils;
 import '../utils/toast.dart' as toast;
+import 'utils/network.dart';
 import 'widgets/custom_splash_screen.dart';
 import 'widgets/navigation.dart';
 
@@ -66,8 +68,9 @@ class _DealAppState extends State<DealApp> {
     tz.initializeTimeZones();
     timeago.setLocaleMessages('zh_CN', CustomZhMessages());
     timeago.setLocaleMessages('zh', CustomZhHKMessages());
-    netutils.isOnline().then((isOnline) {
-      if (!isOnline) toast.alert('未連接網路', length: Toast.LENGTH_LONG);
+    ConnectivityResult status = await Connectivity().checkConnectivity();
+    NetworkStatusService.getNetworkStatus(status).then((isOnline) {
+      if (isOnline == NetworkStatus.offline) toast.alert('未連接網路', length: Toast.LENGTH_LONG);
     });
     AppLocalization.supportedCountries = await AppLocalization.getSupportedCountries();
     await User.initialize();

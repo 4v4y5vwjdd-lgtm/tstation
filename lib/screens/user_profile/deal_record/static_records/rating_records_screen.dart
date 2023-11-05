@@ -62,9 +62,9 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
           'page': _page[ratingLevel].toString(),
         },
       );
-      if (record.data.isNotEmpty) {
+      if (record?.data.isNotEmpty ?? false) {
         setState(() {
-          if (!record.hasNextPage()) {
+          if (!record!.hasNextPage()) {
             _hasMore[ratingLevel] = false;
           }
           _reviews[ratingLevel]!.addAll([...record.data]);

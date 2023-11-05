@@ -49,8 +49,8 @@ class Partner {
     var res = await Api().get(
       path: '/api/review/score/$id',
     );
-    if (res.success) {
-      return res.data!;
+    if (res?.success ?? false) {
+      return res!.data!;
     } else {
       toast.alert('無法取得記錄');
       return {};

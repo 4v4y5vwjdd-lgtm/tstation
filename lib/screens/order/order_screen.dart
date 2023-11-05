@@ -228,7 +228,7 @@ class _OrderScreenState extends State<OrderScreen> {
                                 path: '/api/order',
                                 payload: _getOrder().toJson()..removeWhere((k, v) => v == null),
                               )
-                                  .then((res) {
+                                  ?.then((res) {
                                 if (res.success) {
                                   Navigator.of(context).pushAndRemoveUntil(
                                     MaterialPageRoute(
@@ -257,7 +257,7 @@ class _OrderScreenState extends State<OrderScreen> {
                                 path: '/api/order/update',
                                 payload: order,
                               )
-                                  .then((res) {
+                                  ?.then((res) {
                                 if (res.success) {
                                   Navigator.of(context).pushReplacement(
                                     MaterialPageRoute(

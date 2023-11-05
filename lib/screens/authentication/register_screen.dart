@@ -121,7 +121,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               },
                             );
 
-                            if (!res.success) {
+                            if (!(res?.success ?? false)) {
                               toast.alert('請檢查電話是否已輸入正確');
                             } else {
                               startTimerCb();
@@ -162,12 +162,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               },
                             );
 
-                            if (!res.success) {
+                            if (!(res?.success ?? false)) {
                               setState(() {
-                                errorMsg = formatErrorMap(res.validationErrors());
+                                errorMsg = formatErrorMap(res?.validationErrors());
                               });
                             } else {
-                              getIt.get<User>().login(token: res.data!['token']);
+                              getIt.get<User>().login(token: res!.data!['token']);
 
                               if (context.mounted) {
                                 Navigator.of(context).push(
