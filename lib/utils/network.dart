@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/material.dart';
 
 import '../../config/definition.dart';
 import '../enums/network_status.dart';
@@ -8,8 +9,9 @@ import '../enums/network_status.dart';
 /// Checks whether the device is connected to the internet continuously
 class NetworkStatusService {
   StreamController<NetworkStatus> networkStatusController = StreamController<NetworkStatus>();
+  BuildContext context;
 
-  NetworkStatusService() {
+  NetworkStatusService(this.context) {
     Connectivity().onConnectivityChanged.listen((status) async {
       networkStatusController.add(await getNetworkStatus(status));
     });

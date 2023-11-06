@@ -18,7 +18,7 @@ import '../../styles/scroll_behavior.dart';
 import '../../utils/deal.dart';
 import '../../utils/dialog.dart';
 import '../../utils/location.dart';
-import '../../utils/toast.dart' as toast;
+import '../../utils/toast.dart';
 import '../authentication/authentication_screen.dart';
 import '../home/widgets/deal_item.dart';
 import '../../widgets/screen/view_order_screen.dart';
@@ -110,7 +110,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
           await Order.search(query: _query.toQuery()..addAll({'limit': '5', 'page': (page ?? _page).toString()}));
     } catch (e, s) {
       GetIt.instance.get<Logger>().e('Failed to search.', error: e, stackTrace: s);
-      toast.warn('未能搜尋');
+      AppToast.warn('未能搜尋');
     } finally {
       if (mounted) context.loaderOverlay.hide();
     }
@@ -342,7 +342,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                                       ? null
                                                       : () async {
                                                           if (!_user.isLoggedIn) {
-                                                            toast.warn('您尚未登入');
+                                                            AppToast.warn('您尚未登入');
                                                             Navigator.of(context).push(
                                                               MaterialPageRoute(
                                                                 builder: (context) => const AuthenticationScreen(),

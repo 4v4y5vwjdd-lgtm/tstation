@@ -1,7 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
 import '../enums/order_status.dart';
 import '../services/api.dart';
 import '../services/local_storage.dart';
@@ -124,7 +124,7 @@ class User {
           [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
         );
       } else {
-        toast.alert('無法取得用戶資料');
+        AppToast.alert('無法取得用戶資料');
         return null;
       }
     } catch (_) {
@@ -156,7 +156,7 @@ class User {
         [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
       );
     } else {
-      toast.alert('無法取得用戶資料');
+      AppToast.alert('無法取得用戶資料');
       return null;
     }
   }

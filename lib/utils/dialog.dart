@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import 'package:carousel_slider/carousel_slider.dart';
@@ -14,7 +15,7 @@ import 'package:material_dialogs/shared/types.dart';
 import '../../../models/order.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
 import '../config/definition.dart';
 import '../enums/payment_method.dart';
 import '../enums/supported_locale.dart';
@@ -448,6 +449,11 @@ void imageViewer({
 }) {
   final CarouselController carouselController = CarouselController();
   int numberOfImg = imageUrls?.length ?? 0;
+  final List<TransformationController> transformationController = [
+    TransformationController(),
+    TransformationController(),
+    TransformationController()
+  ];
   numberOfImg > 0
       ? showDialog(
           context: context,
@@ -460,63 +466,79 @@ void imageViewer({
             contentPadding: EdgeInsets.zero,
             alignment: Alignment.center,
             content: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.12,
-                  child: IconButton(
-                    splashColor: const Color.fromARGB(0, 17, 10, 10),
-                    onPressed: numberOfImg > 1
-                        ? () {
-                            carouselController.previousPage();
-                          }
-                        : null,
-                    icon: Icon(
-                      Icons.arrow_back_ios,
-                      color: numberOfImg > 1 ? Colors.white : Colors.transparent,
-                    ),
+                IconButton(
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  splashColor: Colors.transparent,
+                  highlightColor: Colors.transparent,
+                  onPressed: numberOfImg > 1
+                      ? () {
+                          carouselController.previousPage();
+                        }
+                      : null,
+                  icon: Icon(
+                    Icons.arrow_back_ios,
+                    size: 18,
+                    color: numberOfImg > 1 ? Colors.white : Colors.transparent,
                   ),
                 ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.70,
-                  child: CarouselSlider(
-                    carouselController: carouselController,
-                    items: [
-                      for (var url in imageUrls!)
-                        Image.network(
-                          url.toString(),
-                          fit: BoxFit.contain,
-                          loadingBuilder: (context, child, loadingProgress) {
-                            if (loadingProgress == null) return child;
-                            return const Center(
-                              child: CircularProgressIndicator.adaptive(),
-                            );
-                          },
-                        ),
-                    ],
-                    options: CarouselOptions(
-                      scrollPhysics: numberOfImg > 1
-                          ? const AlwaysScrollableScrollPhysics()
-                          : const NeverScrollableScrollPhysics(),
-                      height: MediaQuery.of(context).size.height * 0.45,
-                      initialPage: initialImg != null ? initialImg.key : 0,
-                      viewportFraction: 1,
+                StatefulBuilder(builder: (context, setState) {
+                  return SizedBox(
+                    width: MediaQuery.of(context).size.width * 0.72,
+                    child: CarouselSlider(
+                      disableGesture: true,
+                      carouselController: carouselController,
+                      items: [
+                        for (var url in imageUrls!)
+                          SizedBox.expand(
+                            child: InteractiveViewer(
+                              minScale: 0.5,
+                              maxScale: 5.0,
+                              transformationController: transformationController[imageUrls.indexOf(url)],
+                              child: CachedNetworkImage(
+                                imageUrl: url.toString(),
+                                fit: BoxFit.contain,
+                                height: transformationController[imageUrls.indexOf(url)].value.getMaxScaleOnAxis() * 1,
+                                width: transformationController[imageUrls.indexOf(url)].value.getMaxScaleOnAxis() * 1,
+                                placeholder: (context, url) => const Center(
+                                  child: CircularProgressIndicator.adaptive(),
+                                ),
+                                fadeOutDuration: Duration.zero,
+                                fadeInDuration: Duration.zero,
+                              ),
+                            ),
+                          ),
+                      ],
+                      options: CarouselOptions(
+                        onPageChanged: (index, reason) {
+                          setState(() {
+                            transformationController[index] = TransformationController();
+                          });
+                        },
+                        scrollPhysics: numberOfImg == 1 ? const NeverScrollableScrollPhysics() : null,
+                        height: MediaQuery.of(context).size.height * 0.45,
+                        initialPage: initialImg != null ? initialImg.key : 0,
+                        viewportFraction: 1,
+                      ),
                     ),
-                  ),
-                ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.12,
-                  child: IconButton(
-                    splashColor: Colors.transparent,
-                    onPressed: numberOfImg > 1
-                        ? () {
-                            carouselController.nextPage();
-                          }
-                        : null,
-                    icon: Icon(
-                      Icons.arrow_forward_ios,
-                      color: numberOfImg > 1 ? Colors.white : Colors.transparent,
-                    ),
+                  );
+                }),
+                IconButton(
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  splashColor: Colors.transparent,
+                  highlightColor: Colors.transparent,
+                  onPressed: numberOfImg > 1
+                      ? () {
+                          carouselController.nextPage();
+                        }
+                      : null,
+                  icon: Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 18,
+                    color: numberOfImg > 1 ? Colors.white : Colors.transparent,
                   ),
                 ),
               ],
@@ -1018,7 +1040,7 @@ void applyConfirmationDialog({
       myLat = await getLat();
       myLng = await getLng();
     } catch (error) {
-      toast.alert(error.toString());
+      AppToast.alert(error.toString());
     } finally {
       if (context.mounted) {
         context.loaderOverlay.hide();

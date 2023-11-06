@@ -1,7 +1,7 @@
 import '../enums/payment_method.dart';
 import '../services/api.dart';
 import '../utils/misc.dart';
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
 
 class Payment {
   final int id;
@@ -49,7 +49,7 @@ class Payment {
     if (res?.success ?? false) {
       return fromJson(res!.data!);
     } else {
-      toast.alert('無法取得記錄');
+      AppToast.alert('無法取得記錄');
       return null;
     }
   }

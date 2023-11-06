@@ -6,7 +6,7 @@ import '../../models/user.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../utils/misc.dart';
-import '../../utils/toast.dart' as toast;
+import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -133,7 +133,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                     onPressed: () async {
                       closeKeyboard();
                       if (!(_formKey.currentState as FormState).validate()) {
-                        toast.warn('請確保資料正確');
+                        AppToast.warn('請確保資料正確');
                         return;
                       }
                       var res = await Api().put(
@@ -145,9 +145,9 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                         headers: Api().defaultHeaders,
                       );
                       if (!(res?.success ?? false)) {
-                        toast.alert('請確保資料正確');
+                        AppToast.alert('請確保資料正確');
                       } else {
-                        toast.success('已設置密碼');
+                        AppToast.success('已設置密碼');
 
                         await _getIt.get<User>().fetchUserData().then((_) {
                           if (context.mounted) {

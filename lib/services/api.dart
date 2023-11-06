@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -10,7 +11,7 @@ import '../../config/definition.dart';
 import '../enums/network_status.dart';
 import '../models/user.dart';
 import '../utils/network.dart';
-import '../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
 
 class Api {
   final Logger _logger = GetIt.instance.get<Logger>();
@@ -47,7 +48,6 @@ class Api {
         queries: queries,
       );
     } catch (_) {
-      toast.alert('未連接網絡');
       return null;
     }
   }
@@ -67,7 +67,6 @@ class Api {
         payload: payload,
       );
     } catch (_) {
-      toast.alert('未連接網絡');
       return null;
     }
   }
@@ -87,7 +86,6 @@ class Api {
         payload: payload,
       );
     } catch (_) {
-      toast.alert('未連接網絡');
       return null;
     }
   }
@@ -107,7 +105,6 @@ class Api {
         payload: payload,
       );
     } catch (_) {
-      toast.alert('未連接網絡');
       return null;
     }
   }
@@ -131,6 +128,13 @@ class Api {
     }
     var uri = Uri.https(host, pathPrefix + path, queries);
     late Future<http.Response> request;
+    Timer? timer;
+
+    timer = Timer.periodic(const Duration(seconds: 10), (timer) {
+      if (timer.tick == 1) {
+        AppToast.alert('網絡緩慢');
+      }
+    });
 
     switch (method.toLowerCase()) {
       case 'get':
@@ -170,6 +174,7 @@ class Api {
     return request.then(
       (response) {
         if (response.contentType != null && response.contentType!.contains('application/json')) {
+          timer?.cancel();
           var dealResponse = DealResponse.fromJson(
             response.json() as Map<String, dynamic>,
             ResponseInfo.fromResponse(response),

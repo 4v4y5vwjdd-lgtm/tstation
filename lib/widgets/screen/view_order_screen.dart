@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -220,9 +221,14 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             );
                           },
                           child: widget.order.imageUrls.isNotEmpty
-                              ? Image.network(
-                                  widget.order.imageUrls[0].toString(),
+                              ? CachedNetworkImage(
+                                  imageUrl: widget.order.imageUrls[0].toString(),
                                   fit: BoxFit.cover,
+                                  placeholder: (context, url) => const Center(
+                                    child: CircularProgressIndicator.adaptive(),
+                                  ),
+                                  fadeOutDuration: Duration.zero,
+                                  fadeInDuration: Duration.zero,
                                 )
                               : Image.asset('assets/images/default_post_icon.png'),
                         ),

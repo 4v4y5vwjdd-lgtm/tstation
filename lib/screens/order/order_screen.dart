@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
 
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
 import '../../models/order.dart';
@@ -211,79 +211,104 @@ class _OrderScreenState extends State<OrderScreen> {
                     _selectedAddress = order.address;
                   },
                 ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width,
-                  child: FloatingActionButton.extended(
-                    onPressed: _isLoading
-                        ? null
-                        : () {
-                            if (!_formKey.currentState!.validate()) return;
-                            context.loaderOverlay.show();
-                            setState(() {
-                              _isLoading = true;
-                            });
-                            if (widget.order == null) {
-                              Api()
-                                  .post(
-                                path: '/api/order',
-                                payload: _getOrder().toJson()..removeWhere((k, v) => v == null),
-                              )
-                                  ?.then((res) {
-                                if (res.success) {
-                                  Navigator.of(context).pushAndRemoveUntil(
-                                    MaterialPageRoute(
-                                      builder: (context) => DealAppLayout(index: 4),
-                                    ),
-                                    (route) => false,
-                                  );
-                                  context.loaderOverlay.hide();
-                                } else {
-                                  toast.warn(res.message);
-                                }
-                              }).onError((error, stackTrace) {
-                                context.loaderOverlay.hide();
-                              });
-                            } else {
-                              var order = _getOrder().toJson()..removeWhere((k, v) => v == null);
-                              order['id'] = widget.order!.id;
-                              if (order['address'] != null && order['address']['google_map_id'] != null) {
-                                order['address']['country_id'] = null;
-                                order['address']['province_id'] = null;
-                                order['address']['region_id'] = null;
-                                order['address']['city_id'] = null;
-                              }
-                              Api()
-                                  .post(
-                                path: '/api/order/update',
-                                payload: order,
-                              )
-                                  ?.then((res) {
-                                if (res.success) {
-                                  Navigator.of(context).pushReplacement(
-                                    MaterialPageRoute(
-                                      builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
-                                    ),
-                                  );
-                                  context.loaderOverlay.hide();
-                                } else {
-                                  toast.warn(res.message);
-                                }
-                              }).onError((error, stackTrace) {
-                                context.loaderOverlay.hide();
-                              });
-                            }
-                          },
-                    heroTag: null,
-                    elevation: 0,
-                    backgroundColor: _isLoading ? AppColor.primary.withOpacity(0.3) : AppColor.primary.withOpacity(0.7),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                    label: Text(
-                      widget.order != null ? '保存更改' : L10n.of(context)!.submit,
-                      style: TextStyle(
-                        color: _isLoading ? Colors.white.withOpacity(0.7) : Colors.white,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: FloatingActionButton.extended(
+                        onPressed: () {},
+                        heroTag: null,
+                        elevation: 0,
+                        backgroundColor:
+                            _isLoading ? AppColor.secondary.withOpacity(0.3) : AppColor.secondary.withOpacity(0.7),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                        label: Text(
+                          '儲存草稿',
+                          style: TextStyle(
+                            color: _isLoading ? AppColor.paragraph.withOpacity(0.7) : AppColor.paragraph,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4.0),
+                      child: SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.6,
+                        child: FloatingActionButton.extended(
+                          onPressed: _isLoading
+                              ? null
+                              : () {
+                                  if (!_formKey.currentState!.validate()) return;
+                                  context.loaderOverlay.show();
+                                  setState(() {
+                                    _isLoading = true;
+                                  });
+                                  if (widget.order == null) {
+                                    Api()
+                                        .post(
+                                      path: '/api/order',
+                                      payload: _getOrder().toJson()..removeWhere((k, v) => v == null),
+                                    )
+                                        ?.then((res) {
+                                      if (res.success) {
+                                        Navigator.of(context).pushAndRemoveUntil(
+                                          MaterialPageRoute(
+                                            builder: (context) => DealAppLayout(index: 4),
+                                          ),
+                                          (route) => false,
+                                        );
+                                        context.loaderOverlay.hide();
+                                      } else {
+                                        AppToast.warn(res.message);
+                                      }
+                                    }).onError((error, stackTrace) {
+                                      context.loaderOverlay.hide();
+                                    });
+                                  } else {
+                                    var order = _getOrder().toJson()..removeWhere((k, v) => v == null);
+                                    order['id'] = widget.order!.id;
+                                    if (order['address'] != null && order['address']['google_map_id'] != null) {
+                                      order['address']['country_id'] = null;
+                                      order['address']['province_id'] = null;
+                                      order['address']['region_id'] = null;
+                                      order['address']['city_id'] = null;
+                                    }
+                                    Api()
+                                        .post(
+                                      path: '/api/order/update',
+                                      payload: order,
+                                    )
+                                        ?.then((res) {
+                                      if (res.success) {
+                                        Navigator.of(context).pushReplacement(
+                                          MaterialPageRoute(
+                                            builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
+                                          ),
+                                        );
+                                        context.loaderOverlay.hide();
+                                      } else {
+                                        AppToast.warn(res.message);
+                                      }
+                                    }).onError((error, stackTrace) {
+                                      context.loaderOverlay.hide();
+                                    });
+                                  }
+                                },
+                          heroTag: null,
+                          elevation: 0,
+                          backgroundColor:
+                              _isLoading ? AppColor.primary.withOpacity(0.3) : AppColor.primary.withOpacity(0.7),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                          label: Text(
+                            widget.order != null ? '發佈' : L10n.of(context)!.submit,
+                            style: TextStyle(
+                              color: _isLoading ? Colors.white.withOpacity(0.7) : Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(
                   height: 15,

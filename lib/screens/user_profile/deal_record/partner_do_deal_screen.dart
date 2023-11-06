@@ -11,7 +11,7 @@ import '../../../models/review.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 import 'static_records/cancelled_deal_screen.dart';
@@ -95,7 +95,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
         });
       }
     } catch (e) {
-      toast.warn('無法取得記錄');
+      AppToast.warn('無法取得記錄');
     }
   }
 

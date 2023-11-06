@@ -20,7 +20,7 @@ import 'services/local_storage.dart';
 import 'styles/color.dart';
 import 'styles/scroll_behavior.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import '../utils/toast.dart' as toast;
+import '../utils/toast.dart';
 import 'utils/network.dart';
 import 'widgets/custom_splash_screen.dart';
 import 'widgets/navigation.dart';
@@ -70,7 +70,7 @@ class _DealAppState extends State<DealApp> {
     timeago.setLocaleMessages('zh', CustomZhHKMessages());
     ConnectivityResult status = await Connectivity().checkConnectivity();
     NetworkStatusService.getNetworkStatus(status).then((isOnline) {
-      if (isOnline == NetworkStatus.offline) toast.alert('未連接網路', length: Toast.LENGTH_LONG);
+      if (isOnline == NetworkStatus.offline) AppToast.alert('未連接網路', length: Toast.LENGTH_LONG);
     });
     AppLocalization.supportedCountries = await AppLocalization.getSupportedCountries();
     await User.initialize();

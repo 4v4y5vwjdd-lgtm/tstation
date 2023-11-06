@@ -10,7 +10,7 @@ import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/misc.dart';
-import '../../utils/toast.dart' as toast;
+import '../../utils/toast.dart';
 
 import 'register_pwd_screen.dart';
 import 'widgets/otp_text_form_field.dart';
@@ -122,7 +122,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             );
 
                             if (!(res?.success ?? false)) {
-                              toast.alert('請檢查電話是否已輸入正確');
+                              AppToast.alert('請檢查電話是否已輸入正確');
                             } else {
                               startTimerCb();
                             }

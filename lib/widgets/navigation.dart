@@ -11,7 +11,7 @@ import '../screens/search/search_screen.dart';
 import '../screens/user_profile/profile_screen.dart';
 import '../styles/color.dart';
 import '../widgets/side_menu.dart';
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -54,7 +54,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           return true;
         } else {
           lastTime = DateTime.now().second;
-          toast.warn('再按一次即可離開應用程式');
+          AppToast.warn('再按一次即可離開應用程式');
           return false;
         }
       },

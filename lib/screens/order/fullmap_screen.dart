@@ -12,7 +12,7 @@ import 'package:logger/logger.dart';
 
 import '../../../../models/address.dart';
 import '../../../../services/google_map_api.dart';
-import '../../../../utils/toast.dart' as toast;
+import '../../../../utils/toast.dart';
 import '../../../../widgets/place_search_box.dart';
 import '../../models/order.dart';
 import '../../styles/color.dart';
@@ -46,7 +46,7 @@ class OrderFullMapState extends State<FullMapScreen> {
       if (position == null) return;
       moveCamera(updateLocation, position.latitude, position.longitude, 16.0);
     }).onError((error, stackTrace) {
-      toast.info(error.toString());
+      AppToast.info(error.toString());
       if (kDebugMode) {
         // fake position for debuging
         moveCamera(updateLocation, 22.3027, 114.1772, 16.0);

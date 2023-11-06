@@ -177,7 +177,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: StreamProvider<NetworkStatus>(
-                          create: (context) => NetworkStatusService().networkStatusController.stream,
+                          create: (context) => NetworkStatusService(context).networkStatusController.stream,
                           initialData: NetworkStatus.online,
                           child: NetworkAware(
                             onlineChild: DealRecord(

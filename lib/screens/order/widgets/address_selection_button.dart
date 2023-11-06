@@ -8,7 +8,7 @@ import '../../../models/address.dart';
 import '../../../models/optional.dart';
 import '../../../models/order_address.dart';
 import '../../../styles/color.dart';
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
 import '../../../widgets/toggle_formfield.dart';
 import '../map_address_select_screen.dart';
 import '../models/new_order.dart';
@@ -92,7 +92,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                    backgroundColor: isAny ? AppColor.primary : Colors.white,
+                    backgroundColor: isAny ? AppColor.primary : Colors.transparent,
                     side: const BorderSide(color: AppColor.primary),
                     splashFactory: NoSplash.splashFactory,
                   ),
@@ -124,7 +124,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                    backgroundColor: isCity ? AppColor.primary : Colors.white,
+                    backgroundColor: isCity ? AppColor.primary : Colors.transparent,
                     side: const BorderSide(color: AppColor.primary),
                     splashFactory: NoSplash.splashFactory,
                   ),
@@ -152,9 +152,9 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.all(2.0),
-                child: OutlinedButton.icon(
+                child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                    backgroundColor: isAddress ? AppColor.primary : Colors.white,
+                    backgroundColor: isAddress ? AppColor.primary : Colors.transparent,
                     side: const BorderSide(color: AppColor.primary),
                     splashFactory: NoSplash.splashFactory,
                   ),
@@ -186,12 +186,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                       ),
                     );
                   },
-                  icon: Icon(
-                    color: isAddress ? Colors.white : AppColor.primary,
-                    Icons.search,
-                    size: 18,
-                  ),
-                  label: Text(
+                  child: Text(
                     L10n.of(context)!.mapSearch,
                     style: TextStyle(
                       color: isAddress ? Colors.white : AppColor.primary,
@@ -214,7 +209,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
               onChanged: (address) {
                 textSearch(address.first.name).then((addresses) {
                   if (addresses.isEmpty) {
-                    toast.warn(L10n.of(context)!.addressNotFound);
+                    AppToast.warn(L10n.of(context)!.addressNotFound);
                     return;
                   }
 
@@ -229,7 +224,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                     widget.onChanged?.call(_getOrder());
                   });
                 }).onError((error, stackTrace) {
-                  toast.warn(L10n.of(context)!.addressNotFound);
+                  AppToast.warn(L10n.of(context)!.addressNotFound);
                 });
               },
             ),

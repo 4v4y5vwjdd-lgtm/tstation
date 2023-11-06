@@ -29,6 +29,7 @@ environment:
 # versions available, run `flutter pub outdated`.
 dependencies: 
   badges: ^3.1.1
+  cached_network_image: ^3.3.0
   carousel_slider: ^4.2.1
   connectivity_plus: ^4.0.1
   email_validator: ^2.1.17
@@ -39,6 +40,7 @@ dependencies:
   flutter_dotenv: ^5.0.2
   flutter_localizations: 
     sdk: flutter
+  flutter_native_splash: ^2.3.5
   flutter_pannable_rating_bar: ^2.7.2+1
   flutter_secure_storage: ^9.0.0
   flutter_test: 

@@ -12,7 +12,7 @@ import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
 import '../../../widgets/horizontal_icon_text_button.dart';
 import '../../../widgets/screen/view_order_screen.dart';
 import '../widgets/deal_record.dart';
@@ -488,7 +488,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                             context.loaderOverlay.hide();
 
                             if (res?.success ?? false) {
-                              toast.success('已遞交評價');
+                              AppToast.success('已遞交評價');
                               Navigator.of(context).pushReplacement(
                                 MaterialPageRoute(
                                   builder: (context) => widget.isOwner
@@ -497,7 +497,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                 ),
                               );
                             } else {
-                              toast.success('無法遞交評價');
+                              AppToast.success('無法遞交評價');
                             }
                           }
                         },

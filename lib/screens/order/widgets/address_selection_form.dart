@@ -5,7 +5,7 @@ import '../../../../widgets/preset_address/preset_province_dropdown.dart';
 import '../../../models/address.dart';
 import '../../../models/optional.dart';
 import '../../../styles/color.dart';
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
 import '../../../widgets/toggle_formfield.dart';
 import '../map_address_select_screen.dart';
 import '../models/new_order.dart';
@@ -76,8 +76,7 @@ class _AddressSelectionFormState extends State<AddressSelectionForm> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(
-                        BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
                     setState(() {
@@ -100,8 +99,7 @@ class _AddressSelectionFormState extends State<AddressSelectionForm> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(
-                        BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
                     setState(() {
@@ -121,8 +119,7 @@ class _AddressSelectionFormState extends State<AddressSelectionForm> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton.icon(
                   style: const ButtonStyle(
-                    side: MaterialStatePropertyAll(
-                        BorderSide(color: AppColor.primary)),
+                    side: MaterialStatePropertyAll(BorderSide(color: AppColor.primary)),
                   ),
                   onPressed: () {
                     setState(() {
@@ -191,7 +188,7 @@ class _AddressSelectionFormState extends State<AddressSelectionForm> {
               onChanged: (address) {
                 textSearch(address.first.name).then((addresses) {
                   if (addresses.isEmpty) {
-                    toast.warn('Address not found.');
+                    AppToast.warn('Address not found.');
                     return;
                   }
 
@@ -206,7 +203,7 @@ class _AddressSelectionFormState extends State<AddressSelectionForm> {
                     widget.onChanged?.call(_getOrder());
                   });
                 }).onError((error, stackTrace) {
-                  toast.warn('Address not found.');
+                  AppToast.warn('Address not found.');
                 });
               },
             ),
@@ -253,8 +250,7 @@ class _AddressSelectionFormState extends State<AddressSelectionForm> {
               ),
               initialValue: (_selectedAddress as MapAddress).radius != 0,
               onChanged: (value) {
-                _selectedAddress = (_selectedAddress as MapAddress)
-                    .copyWith(radius: value! ? 800 : 0);
+                _selectedAddress = (_selectedAddress as MapAddress).copyWith(radius: value! ? 800 : 0);
                 widget.onChanged?.call(_getOrder());
               },
             ),

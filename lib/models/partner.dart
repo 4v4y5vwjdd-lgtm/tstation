@@ -1,6 +1,6 @@
 import '../services/api.dart';
 import 'user_title.dart';
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
 
 class Partner {
   final int id;
@@ -52,7 +52,7 @@ class Partner {
     if (res?.success ?? false) {
       return res!.data!;
     } else {
-      toast.alert('無法取得記錄');
+      AppToast.alert('無法取得記錄');
       return {};
     }
   }

@@ -12,7 +12,7 @@ import 'package:logger/logger.dart';
 import '../../../../models/address.dart';
 import '../../../../services/google_map_api.dart';
 import '../../../../utils/location.dart';
-import '../../../../utils/toast.dart' as toast;
+import '../../../../utils/toast.dart';
 import '../../../../widgets/place_search_box.dart';
 
 var logger = GetIt.instance.get<Logger>();
@@ -52,7 +52,7 @@ class OrderMapState extends State<OrderMap> {
       context.loaderOverlay.hide();
     }).onError((error, stackTrace) {
       context.loaderOverlay.hide();
-      toast.info(error.toString());
+      AppToast.info(error.toString());
       if (kDebugMode) {
         // fake position for debuging
         moveCamera(updateLocation, 22.3027, 114.1772, 16.0);

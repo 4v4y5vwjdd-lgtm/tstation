@@ -17,7 +17,7 @@ import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
 import '../../../widgets/navigation.dart';
 
 import 'phone_number_change_screen.dart';
@@ -524,7 +524,7 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         } else {
                           await user.fetchUserData();
                           if (context.mounted) {
-                            toast.success(L10n.of(context)!.userProfUpdated);
+                            AppToast.success(L10n.of(context)!.userProfUpdated);
                             Navigator.of(context).pushAndRemoveUntil(
                               MaterialPageRoute(
                                 builder: (context) {

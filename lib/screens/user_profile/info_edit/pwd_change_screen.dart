@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
 import '../../../utils/misc.dart';
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
 
 class PwdChangeScreen extends StatefulWidget {
   const PwdChangeScreen({super.key});
@@ -168,7 +168,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                     onPressed: () async {
                       closeKeyboard();
                       if (!(_formKey.currentState as FormState).validate()) {
-                        toast.warn('請確保資料正確');
+                        AppToast.warn('請確保資料正確');
                         return;
                       }
                       var res = await Api().put(
@@ -185,7 +185,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                           errorMsg = formatErrorMap(res?.validationErrors());
                         });
                       } else {
-                        toast.success('已更改密碼');
+                        AppToast.success('已更改密碼');
                         if (context.mounted) {
                           Navigator.of(context).popUntil(
                             (route) => route.isFirst,

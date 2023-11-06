@@ -95,14 +95,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               Row(
                 children: [
                   StreamProvider<NetworkStatus>(
-                    create: (context) => NetworkStatusService().networkStatusController.stream,
+                    create: (context) => NetworkStatusService(context).networkStatusController.stream,
                     initialData: NetworkStatus.online,
                     child: NetworkAware(
                       onlineChild: SizedBox(
                         width: MediaQuery.of(context).size.width * 0.28,
                         child: GestureDetector(
                           onTap: () {
-                            print(_user.avatar);
                             imageViewer(
                               context: context,
                               imageUrls: [Uri.parse(_user.avatar)],

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../models/address.dart';
 import '../services/google_map_api.dart';
-import '../utils/toast.dart' as toast;
+import '../utils/toast.dart';
 
 class PlaceSearchBox extends StatelessWidget {
   const PlaceSearchBox({
@@ -49,10 +49,10 @@ class PlaceSearchBox extends StatelessWidget {
             (error, stackTrace) {
               if (error.runtimeType is TypeError) {
                 // map key does not exists
-                toast.info('Google 暫時未能提供服務');
+                AppToast.info('Google 暫時未能提供服務');
                 return [];
               }
-              toast.info('未知的錯誤');
+              AppToast.info('未知的錯誤');
               return [];
             },
           );

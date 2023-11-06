@@ -17,7 +17,7 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/network.dart';
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
 import '../../../widgets/navigation.dart';
 import '../../../widgets/network_aware.dart';
 import '../../order/order_screen.dart';
@@ -106,7 +106,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
         });
       }
     } catch (e) {
-      toast.warn('無法取得記錄');
+      AppToast.warn('無法取得記錄');
     }
   }
 
@@ -288,7 +288,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                   ),
                 ),
                 StreamProvider<NetworkStatus>(
-                  create: (context) => NetworkStatusService().networkStatusController.stream,
+                  create: (context) => NetworkStatusService(context).networkStatusController.stream,
                   initialData: NetworkStatus.online,
                   child: NetworkAware(
                     onlineChild: ExpandablePageView(

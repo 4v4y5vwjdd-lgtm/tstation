@@ -5,7 +5,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 import 'package:ribbon_widget/ribbon_widget.dart';
 
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
 import '../../config/definition.dart';
 import '../../enums/network_status.dart';
 import '../../l10n/l10n.dart';
@@ -66,7 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
         'sort_time': 'DESC',
       });
     } catch (e) {
-      toast.warn('沒有結果');
+      AppToast.warn('沒有結果');
     } finally {
       if (context.mounted) {
         context.loaderOverlay.hide();
@@ -345,7 +345,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 height: 0,
               ),
               StreamProvider<NetworkStatus>(
-                create: (context) => NetworkStatusService().networkStatusController.stream,
+                create: (context) => NetworkStatusService(context).networkStatusController.stream,
                 initialData: NetworkStatus.online,
                 child: NetworkAware(
                   onlineChild: ListView.builder(
@@ -433,7 +433,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 ? null
                                                 : () async {
                                                     if (!_user.isLoggedIn) {
-                                                      toast.warn('您尚未登入');
+                                                      AppToast.warn('您尚未登入');
                                                       Navigator.of(context).push(
                                                         MaterialPageRoute(
                                                           builder: (context) => const AuthenticationScreen(),

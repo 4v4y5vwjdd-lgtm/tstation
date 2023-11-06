@@ -9,7 +9,7 @@ import '../../../models/partner.dart';
 import '../../../models/payment.dart';
 import '../../../models/review.dart';
 import '../../../models/user.dart';
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../widgets/deal_record.dart';
@@ -94,7 +94,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
         });
       }
     } catch (e) {
-      toast.warn('無法取得記錄');
+      AppToast.warn('無法取得記錄');
     }
   }
 

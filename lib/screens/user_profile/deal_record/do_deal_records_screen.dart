@@ -16,7 +16,7 @@ import '../../../models/payment.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
 import '../../../widgets/navigation.dart';
 import '../../../widgets/screen/view_order_screen.dart';
 import '../widgets/deal_record.dart';
@@ -102,7 +102,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
       });
     }
     try {} catch (e) {
-      toast.warn('無法取得記錄');
+      AppToast.warn('無法取得記錄');
     }
   }
 

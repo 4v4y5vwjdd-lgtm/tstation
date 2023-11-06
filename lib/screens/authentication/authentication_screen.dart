@@ -9,7 +9,7 @@ import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
-import '../../utils/toast.dart' as toast;
+import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
 
 import 'login_screen.dart';
@@ -42,7 +42,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
       if (!mounted) {
         return;
       } else if (!res.success) {
-        toast.warn(res.message);
+        AppToast.warn(res.message);
         return;
       }
 
@@ -66,7 +66,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
         );
       }
     }).onError((error, stackTrace) {
-      toast.alert('Network Error.');
+      AppToast.alert('Network Error.');
     });
   }
 

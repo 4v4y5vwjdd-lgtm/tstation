@@ -6,7 +6,7 @@ import '../../../../models/paginated_data.dart';
 import '../../../../models/review.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
-import '../../../../utils/toast.dart' as toast;
+import '../../../../utils/toast.dart';
 import '../../widgets/no_record.dart';
 import '../../widgets/rating_record.dart';
 
@@ -82,7 +82,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
         });
       }
     } catch (e) {
-      toast.warn('無法取得記錄');
+      AppToast.warn('無法取得記錄');
     }
   }
 

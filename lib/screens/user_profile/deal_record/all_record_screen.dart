@@ -11,7 +11,7 @@ import '../../../models/user.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/deal.dart';
 import '../../../utils/network.dart';
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
 import '../../../widgets/network_aware.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
@@ -69,7 +69,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
         });
       }
     } catch (e) {
-      toast.warn('無法取得記錄');
+      AppToast.warn('無法取得記錄');
     }
   }
 
@@ -133,7 +133,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
         behavior: DisableScrollGlow(),
         child: SingleChildScrollView(
           child: StreamProvider<NetworkStatus>(
-            create: (context) => NetworkStatusService().networkStatusController.stream,
+            create: (context) => NetworkStatusService(context).networkStatusController.stream,
             initialData: NetworkStatus.online,
             child: NetworkAware(
               onlineChild: !_isLoading

@@ -9,7 +9,7 @@ import '../../../l10n/l10n.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
 import '../../../utils/misc.dart';
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
 import '../../authentication/widgets/otp_text_form_field.dart';
 
 class PhoneNumberChangeScreen extends StatefulWidget {
@@ -130,7 +130,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                     onPressed: () async {
                       closeKeyboard();
                       if (!(_formKey.currentState as FormState).validate()) {
-                        toast.warn('請輸入資料');
+                        AppToast.warn('請輸入資料');
                         return;
                       }
                       context.loaderOverlay.show();
@@ -151,7 +151,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                           errorMsg = formatErrorMap(res?.validationErrors());
                         });
                       } else {
-                        toast.success('已更新電話號碼');
+                        AppToast.success('已更新電話號碼');
                         if (context.mounted) {
                           Navigator.of(context).popUntil(
                             (route) => route.isFirst,
