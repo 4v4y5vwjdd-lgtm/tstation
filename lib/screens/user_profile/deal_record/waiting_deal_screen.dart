@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:provider/provider.dart';
 
 import 'package:url_launcher/url_launcher.dart' as broswer;
 
+import '../../../enums/network_status.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
@@ -13,6 +15,8 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../styles/text.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
+import '../../../utils/network.dart';
+import '../../../widgets/network_aware.dart';
 import '../../../widgets/popup_menu.dart';
 import '../../../widgets/screen/view_order_screen.dart';
 import '../widgets/deal_record.dart';
@@ -753,18 +757,30 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                         ),
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 5),
-                          child: DealRecord(
-                            order: widget.order,
-                            disableDate: true,
-                            onTap: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => ViewOrderScreen(
-                                    order: widget.order,
-                                  ),
+                          child: StreamProvider<NetworkStatus>(
+                            create: (context) => NetworkStatusService().networkStatusController.stream,
+                            initialData: NetworkStatus.online,
+                            child: NetworkAware(
+                              onlineChild: DealRecord(
+                                order: widget.order,
+                                disableDate: true,
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => ViewOrderScreen(
+                                        order: widget.order,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                              offlineChild: const SizedBox(
+                                height: 100,
+                                child: Center(
+                                  child: CircularProgressIndicator.adaptive(),
                                 ),
-                              );
-                            },
+                              ),
+                            ),
                           ),
                         )
                       ],

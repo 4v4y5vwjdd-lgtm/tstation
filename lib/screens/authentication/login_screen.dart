@@ -48,6 +48,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _otpController = TextEditingController();
 
   Map<String, dynamic>? errorMsg;
+  bool isRequesting = false;
 
   @override
   void initState() {
@@ -155,8 +156,12 @@ class _LoginScreenState extends State<LoginScreen> {
                                     errorMsg?['otp'] = null;
                                   });
                                 },
+                                isRequesting: isRequesting,
                                 onRequestOtp: (startTimerCb) async {
                                   closeKeyboard();
+                                  setState(() {
+                                    isRequesting = true;
+                                  });
 
                                   var res = await Api().post(
                                     path: '/api/auth/otp',
@@ -170,6 +175,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
                                   if (!(res?.success ?? false)) {
                                     AppToast.alert('請檢查電話是否已輸入正確');
+                                    setState(() {
+                                      isRequesting = false;
+                                    });
                                   } else {
                                     startTimerCb();
                                   }
@@ -246,12 +254,12 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: () => setState(() {
                       _loginMode = _loginMode.nextMode();
                     }),
-                    style: TextButton.styleFrom(foregroundColor: Colors.black),
+                    style: TextButton.styleFrom(foregroundColor: AppColor.paragraph),
                     child: Text(_loginMode.nextMode().text),
                   ),
                   TextButton(
                     onPressed: () {},
-                    style: TextButton.styleFrom(foregroundColor: Colors.black),
+                    style: TextButton.styleFrom(foregroundColor: AppColor.paragraph),
                     child: const Text('遇到問題'),
                   )
                 ],

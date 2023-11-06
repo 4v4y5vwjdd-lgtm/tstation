@@ -288,7 +288,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                   ),
                 ),
                 StreamProvider<NetworkStatus>(
-                  create: (context) => NetworkStatusService(context).networkStatusController.stream,
+                  create: (context) => NetworkStatusService().networkStatusController.stream,
                   initialData: NetworkStatus.online,
                   child: NetworkAware(
                     onlineChild: ExpandablePageView(

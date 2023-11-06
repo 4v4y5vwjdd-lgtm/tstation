@@ -3,10 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
 
 import '../../../models/user.dart';
-import '../../enums/network_status.dart';
 import '../../enums/order_status.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
@@ -15,9 +13,7 @@ import '../../styles/color.dart';
 import '../../styles/text.dart';
 import '../../utils/dialog.dart';
 import '../../utils/fileio.dart';
-import '../../utils/network.dart';
 import '../../widgets/icon_text_button.dart';
-import '../../widgets/network_aware.dart';
 import '../order/order_screen.dart';
 
 import 'deal_record/all_record_screen.dart';
@@ -62,16 +58,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (_user.isLoggedIn) {
-        await _user.fetchUserData();
-        _counts = await Order.getStatusCount(id: _user.id!);
-      }
-      if (_user.description == null) {
-        _controller = null;
-      }
-      if (mounted) {
-        setState(() {});
-      }
+      try {
+        if (_user.isLoggedIn) {
+          await _user.fetchUserData();
+          _counts = await Order.getStatusCount(id: _user.id!);
+        }
+        if (_user.description == null) {
+          _controller = null;
+        }
+        if (mounted) {
+          setState(() {});
+        }
+      } catch (_) {}
     });
     super.initState();
   }
@@ -94,148 +92,147 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             children: [
               Row(
                 children: [
-                  StreamProvider<NetworkStatus>(
-                    create: (context) => NetworkStatusService(context).networkStatusController.stream,
-                    initialData: NetworkStatus.online,
-                    child: NetworkAware(
-                      onlineChild: SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.28,
-                        child: GestureDetector(
-                          onTap: () {
-                            imageViewer(
-                              context: context,
-                              imageUrls: [Uri.parse(_user.avatar)],
-                            );
-                          },
-                          child: CircleAvatar(
+                  _user.avatar == ''
+                      ? SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.28,
+                          child: const CircleAvatar(
                             radius: 50.0,
-                            backgroundImage: NetworkImage(_user.avatar),
+                            backgroundImage: AssetImage('assets/images/default.png'),
+                          ),
+                        )
+                      : SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.28,
+                          child: GestureDetector(
+                            onTap: () {
+                              imageViewer(
+                                context: context,
+                                imageUrls: [Uri.parse(_user.avatar)],
+                              );
+                            },
+                            child: CircleAvatar(
+                              radius: 50.0,
+                              backgroundImage: NetworkImage(_user.avatar),
+                            ),
                           ),
                         ),
-                      ),
-                      offlineChild: SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.28,
-                        child: const CircleAvatar(
-                          radius: 50.0,
-                          backgroundImage: AssetImage('assets/images/default.png'),
-                        ),
-                      ),
-                    ),
-                  ),
                   Container(
                     padding: const EdgeInsets.only(left: 20),
                     width: MediaQuery.of(context).size.width * 0.64,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        UnderlineText(
-                          text: _user.username,
-                          style: const TextStyle(
-                            height: 1.3,
-                            fontSize: 18,
-                            color: AppColor.primary,
-                          ),
-                          color: AppColor.secondary,
-                        ),
-                        const SizedBox(
-                          height: 5,
-                        ),
-                        Row(
-                          children: [
-                            Text(
-                              '${DateTime.now().year - int.parse(_user.dob.substring(0, _user.dob.indexOf("-")))}${L10n.of(context)!.age}',
-                            ),
-                            const SizedBox(width: 10),
-                            Text(
-                              _user.title?.name.get(SupportedLocale.zhHk) ?? '',
-                            ),
-                          ],
-                        ),
-                        const SizedBox(
-                          height: 4,
-                        ),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.calendar_month,
-                              color: AppColor.theme,
-                              size: 18,
-                            ),
-                            const SizedBox(
-                              width: 3,
-                            ),
-                            Column(
-                              children: [
-                                // For adjusting text position
-                                const SizedBox(
-                                  height: 1,
+                    child: _user.username == ''
+                        ? const Center(child: CircularProgressIndicator.adaptive())
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              UnderlineText(
+                                text: _user.username,
+                                style: const TextStyle(
+                                  height: 1.3,
+                                  fontSize: 18,
+                                  color: AppColor.primary,
                                 ),
-                                Text(
-                                  DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.dob)).toString(),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        const SizedBox(
-                          height: 3,
-                        ),
-                        _user.description == null || (_user.description?.isEmpty ?? true)
-                            ? Container()
-                            : InfoPopupWidget(
-                                onControllerCreated: (controller) {
-                                  setState(() {
-                                    _controller = controller;
-                                  });
-                                },
-                                contentOffset: Offset(
-                                  -MediaQuery.of(context).size.width * 0.1,
-                                  3,
-                                ),
-                                indicatorOffset: Offset(
-                                  -MediaQuery.of(context).size.width * 0.165,
-                                  3,
-                                ),
-                                dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
-                                customContent: Container(
-                                  width: MediaQuery.of(context).size.width * 0.9,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                      color: Colors.grey,
-                                    ),
+                                color: AppColor.secondary,
+                              ),
+                              const SizedBox(
+                                height: 5,
+                              ),
+                              Row(
+                                children: [
+                                  Text(
+                                    '${DateTime.now().year - int.parse(_user.dob.substring(0, _user.dob.indexOf("-")))}${L10n.of(context)!.age}',
                                   ),
-                                  padding: const EdgeInsets.all(8),
-                                  child: Text(_user.description!),
-                                ),
-                                arrowTheme: InfoPopupArrowTheme(
-                                  color: AppColor.theme,
-                                ),
-                                child: GestureDetector(
-                                  onTap: () {
-                                    _controller!.isShowing ? _controller!.dismissInfoPopup() : _controller!.show();
-                                  },
-                                  child: Row(
+                                  const SizedBox(width: 10),
+                                  Text(
+                                    _user.title?.name.get(SupportedLocale.zhHk) ?? '',
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(
+                                height: 4,
+                              ),
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.calendar_month,
+                                    color: AppColor.theme,
+                                    size: 18,
+                                  ),
+                                  const SizedBox(
+                                    width: 3,
+                                  ),
+                                  Column(
                                     children: [
-                                      Expanded(
-                                        child: Text(
-                                          _user.description!,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.fade,
-                                          softWrap: false,
-                                        ),
+                                      // For adjusting text position
+                                      const SizedBox(
+                                        height: 1,
                                       ),
-                                      Icon(
-                                        Icons.arrow_drop_down,
-                                        color: AppColor.theme,
+                                      Text(
+                                        DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.dob)).toString(),
                                       ),
                                     ],
                                   ),
-                                ),
+                                ],
                               ),
-                      ],
-                    ),
+                              const SizedBox(
+                                height: 3,
+                              ),
+                              _user.description == null || (_user.description?.isEmpty ?? true)
+                                  ? Container()
+                                  : InfoPopupWidget(
+                                      onControllerCreated: (controller) {
+                                        setState(() {
+                                          _controller = controller;
+                                        });
+                                      },
+                                      contentOffset: Offset(
+                                        -MediaQuery.of(context).size.width * 0.1,
+                                        3,
+                                      ),
+                                      indicatorOffset: Offset(
+                                        -MediaQuery.of(context).size.width * 0.165,
+                                        3,
+                                      ),
+                                      dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
+                                      customContent: Container(
+                                        width: MediaQuery.of(context).size.width * 0.9,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(8),
+                                          border: Border.all(
+                                            color: Colors.grey,
+                                          ),
+                                        ),
+                                        padding: const EdgeInsets.all(8),
+                                        child: Text(_user.description!),
+                                      ),
+                                      arrowTheme: InfoPopupArrowTheme(
+                                        color: AppColor.theme,
+                                      ),
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          _controller!.isShowing
+                                              ? _controller!.dismissInfoPopup()
+                                              : _controller!.show();
+                                        },
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                _user.description!,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.fade,
+                                                softWrap: false,
+                                              ),
+                                            ),
+                                            Icon(
+                                              Icons.arrow_drop_down,
+                                              color: AppColor.theme,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                            ],
+                          ),
                   ),
                 ],
               ),
@@ -300,23 +297,29 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     child: ElevatedButton.icon(
                       onPressed: () async {
                         // For avatar edit display
-                        var image = await networkImageToTempFile(
-                          _user.avatar,
-                          _user.avatarFileName,
-                        );
-                        setState(() {});
-                        if (context.mounted) {
-                          Navigator.of(context)
-                              .push(
-                            MaterialPageRoute(
-                              builder: (context) => InfoEditScreen(
-                                passedInAvatar: image,
+                        try {
+                          var image = await networkImageToTempFile(
+                            _user.avatar,
+                            _user.avatarFileName,
+                          );
+                          setState(() {});
+                          if (context.mounted) {
+                            Navigator.of(context)
+                                .push(
+                              MaterialPageRoute(
+                                builder: (context) => InfoEditScreen(
+                                  passedInAvatar: image,
+                                ),
                               ),
-                            ),
-                          )
-                              .then((value) {
-                            _controller?.dismissInfoPopup();
-                          });
+                            )
+                                .then((value) {
+                              _controller?.dismissInfoPopup();
+                            });
+                          }
+                        } catch (_) {
+                          if (context.mounted) {
+                            noInternetConnectionDialog(context: context);
+                          }
                         }
                       },
                       icon: const Icon(

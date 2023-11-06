@@ -97,6 +97,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      context.loaderOverlay.show();
       _searchNextPage().then(
         (response) => setState(() {
           _response = response;
@@ -104,9 +105,6 @@ class _HomeScreenState extends State<HomeScreen> {
           if (_response != null) _orders = response!.data;
         }),
       );
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
       AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
     });
 
@@ -345,7 +343,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 height: 0,
               ),
               StreamProvider<NetworkStatus>(
-                create: (context) => NetworkStatusService(context).networkStatusController.stream,
+                create: (context) => NetworkStatusService().networkStatusController.stream,
                 initialData: NetworkStatus.online,
                 child: NetworkAware(
                   onlineChild: ListView.builder(

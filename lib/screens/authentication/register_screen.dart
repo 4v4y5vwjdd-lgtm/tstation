@@ -36,6 +36,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   late final TextEditingController _otpController = TextEditingController();
 
   Map<String, dynamic>? errorMsg;
+  bool isRequesting = false;
 
   @override
   void initState() {
@@ -108,8 +109,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               errorMsg?['otp'] = null;
                             });
                           },
+                          isRequesting: isRequesting,
                           onRequestOtp: (startTimerCb) async {
                             closeKeyboard();
+                            setState(() {
+                              isRequesting = true;
+                            });
 
                             var res = await Api().post(
                               path: '/api/auth/otp',
@@ -122,6 +127,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             );
 
                             if (!(res?.success ?? false)) {
+                              setState(() {
+                                isRequesting = false;
+                              });
                               AppToast.alert('請檢查電話是否已輸入正確');
                             } else {
                               startTimerCb();

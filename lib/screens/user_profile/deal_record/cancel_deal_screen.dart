@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:provider/provider.dart';
 
+import '../../../enums/network_status.dart';
 import '../../../models/order.dart';
 import '../../../models/payment.dart';
 import '../../../models/user.dart';
@@ -13,6 +15,8 @@ import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
+import '../../../utils/network.dart';
+import '../../../widgets/network_aware.dart';
 import '../../../widgets/screen/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
@@ -224,17 +228,29 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 5),
-                        child: DealRecord(
-                          order: widget.order,
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => ViewOrderScreen(
-                                  order: widget.order,
-                                ),
+                        child: StreamProvider<NetworkStatus>(
+                          create: (context) => NetworkStatusService().networkStatusController.stream,
+                          initialData: NetworkStatus.online,
+                          child: NetworkAware(
+                            onlineChild: DealRecord(
+                              order: widget.order,
+                              onTap: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => ViewOrderScreen(
+                                      order: widget.order,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                            offlineChild: const SizedBox(
+                              height: 100,
+                              child: Center(
+                                child: CircularProgressIndicator.adaptive(),
                               ),
-                            );
-                          },
+                            ),
+                          ),
                         ),
                       )
                     ],

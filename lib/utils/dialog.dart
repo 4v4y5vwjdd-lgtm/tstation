@@ -1,11 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
-import 'package:carousel_slider/carousel_slider.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:photo_view/photo_view.dart';
+import 'package:photo_view/photo_view_gallery.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:hl_image_picker/hl_image_picker.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -447,13 +449,11 @@ void imageViewer({
   MapEntry<int, Uri?>? initialImg,
   required List<Uri?>? imageUrls,
 }) {
-  final CarouselController carouselController = CarouselController();
+  final PageController pageController = PageController(
+    initialPage: initialImg?.key ?? 0,
+  );
   int numberOfImg = imageUrls?.length ?? 0;
-  final List<TransformationController> transformationController = [
-    TransformationController(),
-    TransformationController(),
-    TransformationController()
-  ];
+
   numberOfImg > 0
       ? showDialog(
           context: context,
@@ -475,7 +475,10 @@ void imageViewer({
                   highlightColor: Colors.transparent,
                   onPressed: numberOfImg > 1
                       ? () {
-                          carouselController.previousPage();
+                          pageController.previousPage(
+                            duration: const Duration(milliseconds: 500),
+                            curve: Curves.decelerate,
+                          );
                         }
                       : null,
                   icon: Icon(
@@ -484,47 +487,30 @@ void imageViewer({
                     color: numberOfImg > 1 ? Colors.white : Colors.transparent,
                   ),
                 ),
-                StatefulBuilder(builder: (context, setState) {
-                  return SizedBox(
-                    width: MediaQuery.of(context).size.width * 0.72,
-                    child: CarouselSlider(
-                      disableGesture: true,
-                      carouselController: carouselController,
-                      items: [
-                        for (var url in imageUrls!)
-                          SizedBox.expand(
-                            child: InteractiveViewer(
-                              minScale: 0.5,
-                              maxScale: 5.0,
-                              transformationController: transformationController[imageUrls.indexOf(url)],
-                              child: CachedNetworkImage(
-                                imageUrl: url.toString(),
-                                fit: BoxFit.contain,
-                                height: transformationController[imageUrls.indexOf(url)].value.getMaxScaleOnAxis() * 1,
-                                width: transformationController[imageUrls.indexOf(url)].value.getMaxScaleOnAxis() * 1,
-                                placeholder: (context, url) => const Center(
-                                  child: CircularProgressIndicator.adaptive(),
-                                ),
-                                fadeOutDuration: Duration.zero,
-                                fadeInDuration: Duration.zero,
-                              ),
-                            ),
-                          ),
-                      ],
-                      options: CarouselOptions(
-                        onPageChanged: (index, reason) {
-                          setState(() {
-                            transformationController[index] = TransformationController();
-                          });
-                        },
-                        scrollPhysics: numberOfImg == 1 ? const NeverScrollableScrollPhysics() : null,
-                        height: MediaQuery.of(context).size.height * 0.45,
-                        initialPage: initialImg != null ? initialImg.key : 0,
-                        viewportFraction: 1,
+                SizedBox(
+                  width: MediaQuery.of(context).size.width * 0.7,
+                  height: MediaQuery.of(context).size.height * 0.5,
+                  child: PhotoViewGallery.builder(
+                    scrollPhysics: const BouncingScrollPhysics(),
+                    itemCount: numberOfImg,
+                    builder: (context, index) => PhotoViewGalleryPageOptions(
+                      imageProvider: NetworkImage(
+                        imageUrls![index].toString(),
                       ),
+                      initialScale: PhotoViewComputedScale.contained,
+                      minScale: PhotoViewComputedScale.contained * 0.8,
+                      maxScale: PhotoViewComputedScale.contained * 5.0,
                     ),
-                  );
-                }),
+                    loadingBuilder: (context, event) => const Center(
+                      child: CircularProgressIndicator.adaptive(),
+                    ),
+                    backgroundDecoration: const BoxDecoration(
+                      color: Colors.transparent,
+                    ),
+                    pageController: pageController,
+                    gaplessPlayback: true,
+                  ),
+                ),
                 IconButton(
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
@@ -532,7 +518,10 @@ void imageViewer({
                   highlightColor: Colors.transparent,
                   onPressed: numberOfImg > 1
                       ? () {
-                          carouselController.nextPage();
+                          pageController.nextPage(
+                            duration: const Duration(milliseconds: 500),
+                            curve: Curves.decelerate,
+                          );
                         }
                       : null,
                   icon: Icon(
@@ -1573,6 +1562,59 @@ void remindedDialog({
           style: TextStyle(
             color: Colors.white,
             fontSize: 14,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+void noInternetConnectionDialog({
+  required BuildContext context,
+}) {
+  Dialogs.materialDialog(
+    context: context,
+    title: '未連接網絡',
+    msg: '請連接網絡後繼續...',
+    actions: [
+      ElevatedButton(
+        onPressed: () async {
+          context.loaderOverlay.show();
+          // This timer is for checking connectivity repeatedly until available / no connection after 10 seconds
+          Timer.periodic(const Duration(seconds: 1), (timer) async {
+            if (timer.tick == 10) {
+              AppToast.alert('連接失敗');
+              timer.cancel();
+              context.loaderOverlay.hide();
+            } else {
+              ConnectivityResult res = await Connectivity().checkConnectivity();
+              if (res != ConnectivityResult.none && context.mounted) {
+                timer.cancel(); // Stop the timer if connection is available
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder: (context) => DealAppLayout(index: 0),
+                  ),
+                  (route) => false,
+                );
+                context.loaderOverlay.hide();
+              }
+            }
+          });
+        },
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          backgroundColor: AppColor.primary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(5),
+          ),
+          padding: EdgeInsets.zero,
+          fixedSize: const Size(75, 5),
+        ),
+        child: const Text(
+          '重試',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 13,
           ),
         ),
       ),

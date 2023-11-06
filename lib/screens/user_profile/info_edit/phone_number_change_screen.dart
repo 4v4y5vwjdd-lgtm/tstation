@@ -25,6 +25,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
   final TextEditingController _otpController = TextEditingController();
   String countryCode = AppLocalization.defaultCountry.dialCode;
   Map<String, dynamic>? errorMsg;
+  bool isRequesting = false;
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +89,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                 SizedBox(
                   width: MediaQuery.of(context).size.width,
                   child: OtpTextInputField(
+                    isRequesting: isRequesting,
                     controller: _otpController,
                     errorMsg: errorMsg?['otp'],
                     onChange: () {
@@ -97,6 +99,9 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                     },
                     onRequestOtp: (startTimerCb) async {
                       closeKeyboard();
+                      setState(() {
+                        isRequesting = true;
+                      });
                       var res = await Api().post(
                         path: '/api/auth/otp',
                         payload: {
@@ -109,6 +114,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
 
                       if (!(res?.success ?? false)) {
                         setState(() {
+                          isRequesting = false;
                           errorMsg = formatErrorMap(res?.validationErrors());
                         });
                       } else {
