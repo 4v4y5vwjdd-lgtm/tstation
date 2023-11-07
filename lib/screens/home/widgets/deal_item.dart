@@ -162,7 +162,6 @@ class _DealItemState extends State<DealItem> {
                     ),
                     Flexible(
                       child: Column(
-                        // mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -224,7 +223,7 @@ class _DealItemState extends State<DealItem> {
                                 child: SizedBox(
                                   width: MediaQuery.of(context).size.width * 0.25,
                                   child: Text(
-                                    presetAddress,
+                                    presetAddress == '' ? '...' : presetAddress,
                                     style: const TextStyle(
                                       fontSize: 14,
                                       color: AppColor.primary,

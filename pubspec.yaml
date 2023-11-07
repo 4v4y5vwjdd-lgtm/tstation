@@ -32,6 +32,7 @@ dependencies:
   cached_network_image: ^3.3.0
   carousel_slider: ^4.2.1
   connectivity_plus: ^4.0.1
+  device_info_plus: ^9.1.0
   email_validator: ^2.1.17
   expandable_page_view: ^1.0.17
   flutter: 
@@ -90,3 +91,4 @@ flutter:
     - .env
     - assets/images/
     - assets/images/btn/
+    - assets/images/icon/default.png

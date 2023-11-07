@@ -15,6 +15,7 @@ import 'config/package.dart';
 import 'config/routes.dart';
 import 'enums/network_status.dart';
 import 'l10n/l10n.dart';
+import 'models/os.dart';
 import 'models/user.dart';
 import 'services/local_storage.dart';
 import 'styles/color.dart';
@@ -22,6 +23,7 @@ import 'styles/scroll_behavior.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import '../utils/toast.dart';
 import 'utils/network.dart';
+import 'utils/os.dart';
 import 'widgets/custom_splash_screen.dart';
 import 'widgets/navigation.dart';
 
@@ -29,6 +31,7 @@ GetIt _getIt = GetIt.instance;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
   await dotenv.load(fileName: '.env');
   _getIt.registerSingleton<Logger>(Logger(
     printer: PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
@@ -41,6 +44,9 @@ Future<void> main() async {
   _getIt.registerSingleton<User>(
     await User.fromLocal(lstorage: _getIt.get<LocalStorage>()),
   );
+  var deviceInfo = await checkOsVersion();
+  _getIt.registerSingleton<DeviceOs>(DeviceOs(deviceInfo['platform'], int.tryParse(deviceInfo['version'])));
+
   runApp(const DealApp());
 }
 
@@ -59,6 +65,7 @@ class DealApp extends StatefulWidget {
 
 class _DealAppState extends State<DealApp> {
   Locale _locale = AppLocalization.defaultLocale.locale;
+  final DeviceOs _deviceOs = _getIt.get<DeviceOs>();
 
   void setLocale(Locale value) {
     setState(() => _locale = value);
@@ -97,9 +104,11 @@ class _DealAppState extends State<DealApp> {
           useMaterial3: false,
         ),
         home: CustomSplashScreen(
-          logo: Image.asset(
-            'assets/images/icon_200.png',
-            height: 100,
+          logo: Image(
+            height: _deviceOs.platform == 'Android' && _deviceOs.version! >= 12 ? 260 : null,
+            image: const AssetImage(
+              'assets/images/icon/default.png',
+            ),
           ),
           loadingIndicator: const Padding(
             padding: EdgeInsets.only(top: 20.0),
