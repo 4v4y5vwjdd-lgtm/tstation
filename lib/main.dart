@@ -103,7 +103,9 @@ class _DealAppState extends State<DealApp> {
           useMaterial3: false,
         ),
         home: CustomSplashScreen(
-          logo: _deviceOs.platform == 'Android' && _deviceOs.version! >= 12
+          /// Splash screen icons are different for Android 12+ and 12-
+          /// This is to handle the size difference when transition to the loading screen
+          logo: _deviceOs.platform == 'Android' && _deviceOs.version != null && _deviceOs.version! >= 12
               ? Image.asset(
                   'assets/images/icon_200.png',
                   height: 100,

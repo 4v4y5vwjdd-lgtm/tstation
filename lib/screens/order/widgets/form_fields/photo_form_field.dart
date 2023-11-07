@@ -5,6 +5,7 @@ import 'package:hl_image_picker/hl_image_picker.dart';
 
 import '../../../../utils/fileio.dart';
 
+import '../../../../utils/toast.dart';
 import 'photo_selection_display.dart';
 
 class PhotoFormField extends StatefulWidget {
@@ -72,16 +73,20 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
   void initState() {
     thumbnails = widget.thumbnails ?? [];
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (widget.initialValues != null) {
-        for (int i = 0; i < widget.initialValues!['imageUrls'].length; i++) {
-          _selectedImages.add(
-            await networkImageToTempFile(
-              widget.initialValues!['imageUrls'][i].toString(),
-              widget.initialValues!['imageNames'][i],
-            ),
-          );
+      try {
+        if (widget.initialValues != null) {
+          for (int i = 0; i < widget.initialValues!['imageUrls'].length; i++) {
+            _selectedImages.add(
+              await networkImageToTempFile(
+                widget.initialValues!['imageUrls'][i].toString(),
+                widget.initialValues!['imageNames'][i],
+              ),
+            );
+          }
+          widget.onChanged?.call(_selectedImages);
         }
-        widget.onChanged?.call(_selectedImages);
+      } on SocketException catch (_) {
+        AppToast.alert('未連接網路');
       }
       setState(() {
         isLoading = false;
