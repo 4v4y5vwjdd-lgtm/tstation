@@ -469,7 +469,6 @@ void imageViewer({
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 IconButton(
-                  padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                   splashColor: Colors.transparent,
                   highlightColor: Colors.transparent,
@@ -491,7 +490,6 @@ void imageViewer({
                   width: MediaQuery.of(context).size.width * 0.7,
                   height: MediaQuery.of(context).size.height * 0.5,
                   child: PhotoViewGallery.builder(
-                    scrollPhysics: const BouncingScrollPhysics(),
                     itemCount: numberOfImg,
                     builder: (context, index) => PhotoViewGalleryPageOptions(
                       imageProvider: NetworkImage(
@@ -512,7 +510,6 @@ void imageViewer({
                   ),
                 ),
                 IconButton(
-                  padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                   splashColor: Colors.transparent,
                   highlightColor: Colors.transparent,
