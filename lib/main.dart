@@ -23,7 +23,6 @@ import 'styles/scroll_behavior.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import '../utils/toast.dart';
 import 'utils/network.dart';
-import 'utils/os.dart';
 import 'widgets/custom_splash_screen.dart';
 import 'widgets/navigation.dart';
 
@@ -44,7 +43,7 @@ Future<void> main() async {
   _getIt.registerSingleton<User>(
     await User.fromLocal(lstorage: _getIt.get<LocalStorage>()),
   );
-  var deviceInfo = await checkOsVersion();
+  var deviceInfo = await DeviceOs.checkOsVersion();
   _getIt.registerSingleton<DeviceOs>(DeviceOs(deviceInfo['platform'], int.tryParse(deviceInfo['version'])));
 
   runApp(const DealApp());
@@ -104,12 +103,16 @@ class _DealAppState extends State<DealApp> {
           useMaterial3: false,
         ),
         home: CustomSplashScreen(
-          logo: Image(
-            height: _deviceOs.platform == 'Android' && _deviceOs.version! >= 12 ? 260 : null,
-            image: const AssetImage(
-              'assets/images/icon/default.png',
-            ),
-          ),
+          logo: _deviceOs.platform == 'Android' && _deviceOs.version! >= 12
+              ? Image.asset(
+                  'assets/images/icon_200.png',
+                  height: 100,
+                )
+              : const Image(
+                  image: AssetImage(
+                    'assets/images/icon/default.png',
+                  ),
+                ),
           loadingIndicator: const Padding(
             padding: EdgeInsets.only(top: 20.0),
             child: SizedBox(
