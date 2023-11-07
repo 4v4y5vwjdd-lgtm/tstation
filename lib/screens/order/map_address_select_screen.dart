@@ -159,6 +159,7 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
                     onPressed: _onScreenClose,
                     heroTag: null,
                     elevation: 0,
+                    highlightElevation: 0,
                     backgroundColor: AppColor.primary.withOpacity(0.7),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                     label: const WhiteText('繼續'),

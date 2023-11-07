@@ -231,6 +231,7 @@ class _OrderScreenState extends State<OrderScreen> {
                               },
                         heroTag: null,
                         elevation: 0,
+                        highlightElevation: 0,
                         backgroundColor:
                             _isLoading ? AppColor.secondary.withOpacity(0.3) : AppColor.secondary.withOpacity(0.7),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
@@ -264,6 +265,7 @@ class _OrderScreenState extends State<OrderScreen> {
                                 },
                           heroTag: null,
                           elevation: 0,
+                          highlightElevation: 0,
                           backgroundColor:
                               _isLoading ? AppColor.primary.withOpacity(0.3) : AppColor.primary.withOpacity(0.7),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),

@@ -1,11 +1,10 @@
 import 'dart:convert';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:provider/provider.dart';
 
-import '../../../enums/network_status.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
@@ -13,8 +12,7 @@ import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
-import '../../../utils/network.dart';
-import '../../../widgets/network_aware.dart';
+import '../../../utils/toast.dart';
 import '../../../widgets/screen/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
@@ -220,30 +218,23 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 5),
-                        child: StreamProvider<NetworkStatus>(
-                          create: (context) => NetworkStatusService().networkStatusController.stream,
-                          initialData: NetworkStatus.online,
-                          child: NetworkAware(
-                            onlineChild: DealRecord(
-                              order: widget.order,
-                              disableDate: true,
-                              onTap: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => ViewOrderScreen(
-                                      order: widget.order,
-                                    ),
+                        child: DealRecord(
+                          order: widget.order,
+                          disableDate: true,
+                          onTap: () async {
+                            if ((await Connectivity().checkConnectivity()) != ConnectivityResult.none &&
+                                context.mounted) {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => ViewOrderScreen(
+                                    order: widget.order,
                                   ),
-                                );
-                              },
-                            ),
-                            offlineChild: const SizedBox(
-                              height: 100,
-                              child: Center(
-                                child: CircularProgressIndicator.adaptive(),
-                              ),
-                            ),
-                          ),
+                                ),
+                              );
+                            } else {
+                              AppToast.alert('未連接網絡');
+                            }
+                          },
                         ),
                       )
                     ],
@@ -423,6 +414,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                       // Disable scaling animation
                       heroTag: null,
                       elevation: 0,
+                      highlightElevation: 0,
                       backgroundColor: AppColor.primary.withOpacity(0.7),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                       label: const Text(

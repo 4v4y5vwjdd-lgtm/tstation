@@ -1,10 +1,9 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:provider/provider.dart';
 
-import '../../../enums/network_status.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
@@ -13,11 +12,11 @@ import '../../../services/api.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/dialog.dart';
+import '../../../utils/exception.dart';
 import '../../../utils/misc.dart';
-import '../../../utils/network.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/horizontal_icon_text_button.dart';
-import '../../../widgets/network_aware.dart';
 import '../../../widgets/screen/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/rating_bar.dart';
@@ -265,30 +264,23 @@ class _ReviewScreenState extends State<ReviewScreen> {
                         ),
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 5),
-                          child: StreamProvider<NetworkStatus>(
-                            create: (context) => NetworkStatusService().networkStatusController.stream,
-                            initialData: NetworkStatus.online,
-                            child: NetworkAware(
-                              onlineChild: DealRecord(
-                                order: widget.order,
-                                disableDate: true,
-                                onTap: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => ViewOrderScreen(
-                                        order: widget.order,
-                                      ),
+                          child: DealRecord(
+                            order: widget.order,
+                            disableDate: true,
+                            onTap: () async {
+                              if ((await Connectivity().checkConnectivity()) != ConnectivityResult.none &&
+                                  context.mounted) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => ViewOrderScreen(
+                                      order: widget.order,
                                     ),
-                                  );
-                                },
-                              ),
-                              offlineChild: const SizedBox(
-                                height: 100,
-                                child: Center(
-                                  child: CircularProgressIndicator.adaptive(),
-                                ),
-                              ),
-                            ),
+                                  ),
+                                );
+                              } else {
+                                AppToast.alert('未連接網絡');
+                              }
+                            },
                           ),
                         )
                       ],
@@ -470,6 +462,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                         // Disable scaling animation
                         heroTag: null,
                         elevation: 0,
+                        highlightElevation: 0,
                         backgroundColor: AppColor.primary.withOpacity(0.7),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                         label: const Text(
@@ -486,24 +479,23 @@ class _ReviewScreenState extends State<ReviewScreen> {
                           String ratingLevel = _good ? 'good' : (_mid ? 'mid' : 'bad');
 
                           context.loaderOverlay.show();
-                          var res = await Api().post(
-                            path: '/api/review',
-                            payload: {
-                              'deal_id': widget.order.id,
-                              'recipient_id': widget.partner.id,
-                              'reviewer_id': _user.id,
-                              'rating': ratingLevel,
-                              'criteria1': ratings[0],
-                              'criteria2': ratings[1],
-                              'criteria3': ratings[2],
-                              'criteria4': ratings[3],
-                              'des': _controller.text,
-                            },
-                          );
-                          if (context.mounted) {
-                            context.loaderOverlay.hide();
+                          try {
+                            var res = await Api().post(
+                              path: '/api/review',
+                              payload: {
+                                'deal_id': widget.order.id,
+                                'recipient_id': widget.partner.id,
+                                'reviewer_id': _user.id,
+                                'rating': ratingLevel,
+                                'criteria1': ratings[0],
+                                'criteria2': ratings[1],
+                                'criteria3': ratings[2],
+                                'criteria4': ratings[3],
+                                'des': _controller.text,
+                              },
+                            );
 
-                            if (res?.success ?? false) {
+                            if ((res?.success ?? false) && context.mounted) {
                               AppToast.success('已遞交評價');
                               Navigator.of(context).pushReplacement(
                                 MaterialPageRoute(
@@ -514,6 +506,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
                               );
                             } else {
                               AppToast.success('無法遞交評價');
+                            }
+                          } on InternetConnectionException catch (_) {
+                            if (context.mounted) {
+                              noInternetConnectionDialog(context: context);
+                            }
+                          } finally {
+                            if (context.mounted) {
+                              context.loaderOverlay.hide();
                             }
                           }
                         },

@@ -1,10 +1,9 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:material_dialogs/dialogs.dart';
-import 'package:provider/provider.dart';
 
-import '../../../../enums/network_status.dart';
 import '../../../../models/order.dart';
 import '../../../../models/partner.dart';
 import '../../../../models/payment.dart';
@@ -13,8 +12,7 @@ import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
-import '../../../../utils/network.dart';
-import '../../../../widgets/network_aware.dart';
+import '../../../../utils/toast.dart';
 import '../../../../widgets/screen/view_order_screen.dart';
 import '../../widgets/deal_record.dart';
 import '../../widgets/rating_bar.dart';
@@ -236,30 +234,23 @@ class CompletedDealScreen extends StatelessWidget {
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 5),
-                        child: StreamProvider<NetworkStatus>(
-                          create: (context) => NetworkStatusService().networkStatusController.stream,
-                          initialData: NetworkStatus.online,
-                          child: NetworkAware(
-                            onlineChild: DealRecord(
-                              order: order,
-                              disableDate: true,
-                              onTap: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => ViewOrderScreen(
-                                      order: order,
-                                    ),
+                        child: DealRecord(
+                          order: order,
+                          disableDate: true,
+                          onTap: () async {
+                            if ((await Connectivity().checkConnectivity()) != ConnectivityResult.none &&
+                                context.mounted) {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => ViewOrderScreen(
+                                    order: order,
                                   ),
-                                );
-                              },
-                            ),
-                            offlineChild: const SizedBox(
-                              height: 100,
-                              child: Center(
-                                child: CircularProgressIndicator.adaptive(),
-                              ),
-                            ),
-                          ),
+                                ),
+                              );
+                            } else {
+                              AppToast.alert('未連接網絡');
+                            }
+                          },
                         ),
                       )
                     ],
