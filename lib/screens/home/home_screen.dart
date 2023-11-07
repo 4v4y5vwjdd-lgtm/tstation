@@ -351,16 +351,17 @@ class _HomeScreenState extends State<HomeScreen> {
                     primary: false,
                     itemCount: _orders.length,
                     itemBuilder: (context, index) {
-                      int priceHistoryLength = _orders[index].priceHistory.length;
-                      bool isPriceUpdated = priceHistoryLength > 1 &&
-                          _orders[index].priceHistory[priceHistoryLength - 2]['price']! < _orders[index].price;
-                      bool isOwner = _orders[index].ownerId == _user.id;
+                      Order order = _orders[index];
+                      int priceHistoryLength = order.priceHistory.length;
+                      bool isPriceUpdated =
+                          priceHistoryLength > 1 && order.priceHistory[priceHistoryLength - 2]['price']! < order.price;
+                      bool isOwner = order.ownerId == _user.id;
                       bool apply = isApplying(
-                        _orders[index].applicantsId,
+                        order.applicantsId,
                         _user.id,
                       );
                       bool cancelledDeal = isCancelledDeal(
-                        _orders[index].cancelApplicantsId,
+                        order.cancelApplicantsId,
                         _user.id,
                       );
 
@@ -377,12 +378,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         color: AppColor.secondary,
                         child: DealItem(
-                          order: _orders[index],
-                          isLast: _orders[index] == _orders.last,
+                          order: order,
+                          isLast: order == _orders.last,
                           onTap: isOwner
                               ? () async {
                                   await pagePresetByStatus(
-                                    order: _orders[index],
+                                    order: order,
                                     user: _user,
                                     isCreatedDeals: true,
                                     context: context,
@@ -395,10 +396,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                   });
                                 }
                               : () {
+                                  Order.viewDeal(id: order.id);
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
                                       builder: (context) => ViewOrderScreen(
-                                        order: _orders[index],
+                                        order: order,
                                         floatingButtonColor: !isOwner
                                             ? apply || cancelledDeal
                                                 ? AppColor.paragraph.withOpacity(0.3)
@@ -441,7 +443,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                     }
                                                     applyConfirmationDialog(
                                                       context: context,
-                                                      order: _orders[index],
+                                                      order: order,
                                                     );
                                                   }
                                             : null,

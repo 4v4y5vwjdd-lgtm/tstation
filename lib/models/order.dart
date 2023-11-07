@@ -184,6 +184,17 @@ class Order {
     }
   }
 
+  static Future<void> viewDeal({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/view/$id',
+    );
+    if (!(res?.success ?? false)) {
+      AppToast.alert('發生錯誤');
+    }
+  }
+
   static Future<void> publishDeal({
     required int id,
   }) async {
