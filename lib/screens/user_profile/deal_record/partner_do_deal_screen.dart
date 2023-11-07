@@ -1,7 +1,9 @@
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:provider/provider.dart';
 
+import '../../../enums/network_status.dart';
 import '../../../enums/order_status.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
@@ -11,7 +13,9 @@ import '../../../models/review.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/network.dart';
 import '../../../utils/toast.dart';
+import '../../../widgets/network_aware.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 import 'static_records/cancelled_deal_screen.dart';
@@ -243,233 +247,272 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                   ],
                 ),
               ),
-              ExpandablePageView(
-                pageSnapping: true,
-                onPageChanged: (value) {
-                  // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
-                  setState(() {
-                    _currentPage = value;
-                    _tabController.animateTo(
-                      _currentPage,
-                      duration: const Duration(
-                        milliseconds: 300,
+              StreamProvider<NetworkStatus>(
+                create: (context) => NetworkStatusService().networkStatusController.stream,
+                initialData: NetworkStatus.online,
+                child: NetworkAware(
+                  action: () {
+                    Navigator.of(context).pushReplacement(
+                      MaterialPageRoute(
+                        builder: (context) => PartnerDoDealScreen(tabIndex: _currentPage, partnerId: widget.partnerId),
                       ),
                     );
-                  });
-                },
-                scrollBehavior: DisableScrollGlow(),
-                controller: _pageController,
-                children: [
-                  !_isLoading
-                      ? _deals[OrderStatus.doerDone]!.isNotEmpty
-                          ? RefreshIndicator(
-                              onRefresh: _refresh,
-                              child: SizedBox(
-                                height: MediaQuery.of(context).size.height * 0.9 - 40,
-                                width: MediaQuery.of(context).size.width,
-                                child: ListView.builder(
-                                  physics: const AlwaysScrollableScrollPhysics(),
-                                  controller: _scrollController[0],
-                                  itemCount: _deals[OrderStatus.doerDone]!.length + 1,
-                                  itemBuilder: (context, index) {
-                                    if (index < _deals[OrderStatus.doerDone]!.length) {
-                                      Order order = _deals[OrderStatus.doerDone]![index];
-                                      return Column(
-                                        children: [
-                                          DealRecord(
-                                            order: order,
-                                            onTap: () async {
-                                              context.loaderOverlay.show();
-                                              Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
-                                              Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
-                                              Partner redirectTarget = (await Order.fetchOwnerData(id: order.id))[0];
-                                              Review? review =
-                                                  await Order.getReview(userId: partner.id, dealId: order.id);
-                                              if (context.mounted) {
-                                                Navigator.of(context).push(
-                                                  MaterialPageRoute(
-                                                    builder: (context) => CompletedDealScreen(
-                                                      order: order,
-                                                      partner: partner,
-                                                      redirectTarget: redirectTarget,
-                                                      review: review,
-                                                      payment: payment,
-                                                      enablePaymentDetails: false,
-                                                    ),
-                                                  ),
-                                                );
-                                                context.loaderOverlay.hide();
-                                              }
-                                            },
-                                          ),
-                                          index != _deals[OrderStatus.doerDone]!.length - 1 ||
-                                                  _deals[OrderStatus.doerDone]!.length < 4
-                                              ? const Divider(
-                                                  thickness: 1.1,
-                                                  height: 0,
-                                                  indent: 0,
-                                                )
-                                              : Container(),
-                                        ],
-                                      );
-                                    } else {
-                                      return _hasMore[OrderStatus.doerDone] == true
-                                          ? SizedBox(
-                                              height: MediaQuery.of(context).size.height * 0.2,
-                                              child: const Center(
-                                                child: CircularProgressIndicator.adaptive(),
+                  },
+                  onlineChild: ExpandablePageView(
+                    pageSnapping: true,
+                    onPageChanged: (value) {
+                      // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
+                      setState(() {
+                        _currentPage = value;
+                        _tabController.animateTo(
+                          _currentPage,
+                          duration: const Duration(
+                            milliseconds: 300,
+                          ),
+                        );
+                      });
+                    },
+                    scrollBehavior: DisableScrollGlow(),
+                    controller: _pageController,
+                    children: [
+                      !_isLoading
+                          ? _deals[OrderStatus.doerDone]!.isNotEmpty
+                              ? RefreshIndicator(
+                                  onRefresh: _refresh,
+                                  child: SizedBox(
+                                    height: MediaQuery.of(context).size.height * 0.9 - 40,
+                                    width: MediaQuery.of(context).size.width,
+                                    child: ListView.builder(
+                                      physics: const AlwaysScrollableScrollPhysics(),
+                                      controller: _scrollController[0],
+                                      itemCount: _deals[OrderStatus.doerDone]!.length + 1,
+                                      itemBuilder: (context, index) {
+                                        if (index < _deals[OrderStatus.doerDone]!.length) {
+                                          Order order = _deals[OrderStatus.doerDone]![index];
+                                          return Column(
+                                            children: [
+                                              DealRecord(
+                                                order: order,
+                                                onTap: () async {
+                                                  context.loaderOverlay.show();
+                                                  Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
+                                                  Partner partner =
+                                                      (await Order.fetchApplicantsData(id: order.id))[0][0];
+                                                  Partner redirectTarget =
+                                                      (await Order.fetchOwnerData(id: order.id))[0];
+                                                  Review? review =
+                                                      await Order.getReview(userId: partner.id, dealId: order.id);
+                                                  if (context.mounted) {
+                                                    Navigator.of(context).push(
+                                                      MaterialPageRoute(
+                                                        builder: (context) => CompletedDealScreen(
+                                                          order: order,
+                                                          partner: partner,
+                                                          redirectTarget: redirectTarget,
+                                                          review: review,
+                                                          payment: payment,
+                                                          enablePaymentDetails: false,
+                                                        ),
+                                                      ),
+                                                    );
+                                                    context.loaderOverlay.hide();
+                                                  }
+                                                },
                                               ),
-                                            )
-                                          : Container();
-                                    }
-                                  },
-                                ),
-                              ),
-                            )
-                          : RefreshIndicator(
-                              onRefresh: _refresh,
-                              child: const NoRecord(),
-                            )
-                      : Container(),
-                  !_isLoading
-                      ? _deals[OrderStatus.doerFail]!.isNotEmpty
-                          ? RefreshIndicator(
-                              onRefresh: _refresh,
-                              child: SizedBox(
-                                height: MediaQuery.of(context).size.height * 0.9 - 40,
-                                width: MediaQuery.of(context).size.width,
-                                child: ListView.builder(
-                                  physics: const AlwaysScrollableScrollPhysics(),
-                                  controller: _scrollController[1],
-                                  itemCount: _deals[OrderStatus.doerFail]!.length + 1,
-                                  itemBuilder: (context, index) {
-                                    if (index < _deals[OrderStatus.doerFail]!.length) {
-                                      Order order = _deals[OrderStatus.doerFail]![index];
-                                      return Column(
-                                        children: [
-                                          DealRecord(
-                                            order: order,
-                                            onTap: () async {
-                                              context.loaderOverlay.show();
-                                              Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
-                                              Map<String, dynamic>? replyDetails =
-                                                  await Order.getDealReplyDetails(id: order.id);
-                                              if (context.mounted) {
-                                                Navigator.of(context).push(
-                                                  MaterialPageRoute(
-                                                    builder: (context) => FailedDealScreen(
-                                                      order: order,
-                                                      payment: payment,
-                                                      replyDetails: replyDetails ?? {},
-                                                      isOwner: false,
-                                                    ),
+                                              index != _deals[OrderStatus.doerDone]!.length - 1 ||
+                                                      _deals[OrderStatus.doerDone]!.length < 4
+                                                  ? const Divider(
+                                                      thickness: 1.1,
+                                                      height: 0,
+                                                      indent: 0,
+                                                    )
+                                                  : Container(),
+                                            ],
+                                          );
+                                        } else {
+                                          return _hasMore[OrderStatus.doerDone] == true
+                                              ? SizedBox(
+                                                  height: MediaQuery.of(context).size.height * 0.2,
+                                                  child: const Center(
+                                                    child: CircularProgressIndicator.adaptive(),
                                                   ),
-                                                );
-                                                context.loaderOverlay.hide();
-                                              }
-                                            },
-                                          ),
-                                          index != _deals[OrderStatus.doerFail]!.length - 1 ||
-                                                  _deals[OrderStatus.doerFail]!.length < 4
-                                              ? const Divider(
-                                                  thickness: 1.1,
-                                                  height: 0,
-                                                  indent: 0,
                                                 )
-                                              : Container(),
-                                        ],
-                                      );
-                                    } else {
-                                      return _hasMore[OrderStatus.doerFail] == true
-                                          ? SizedBox(
-                                              height: MediaQuery.of(context).size.height * 0.2,
-                                              child: const Center(
-                                                child: CircularProgressIndicator.adaptive(),
+                                              : Container();
+                                        }
+                                      },
+                                    ),
+                                  ),
+                                )
+                              : RefreshIndicator(
+                                  onRefresh: _refresh,
+                                  child: const NoRecord(),
+                                )
+                          : Container(),
+                      !_isLoading
+                          ? _deals[OrderStatus.doerFail]!.isNotEmpty
+                              ? RefreshIndicator(
+                                  onRefresh: _refresh,
+                                  child: SizedBox(
+                                    height: MediaQuery.of(context).size.height * 0.9 - 40,
+                                    width: MediaQuery.of(context).size.width,
+                                    child: ListView.builder(
+                                      physics: const AlwaysScrollableScrollPhysics(),
+                                      controller: _scrollController[1],
+                                      itemCount: _deals[OrderStatus.doerFail]!.length + 1,
+                                      itemBuilder: (context, index) {
+                                        if (index < _deals[OrderStatus.doerFail]!.length) {
+                                          Order order = _deals[OrderStatus.doerFail]![index];
+                                          return Column(
+                                            children: [
+                                              DealRecord(
+                                                order: order,
+                                                onTap: () async {
+                                                  context.loaderOverlay.show();
+                                                  Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
+                                                  Map<String, dynamic>? replyDetails =
+                                                      await Order.getDealReplyDetails(id: order.id);
+                                                  if (context.mounted) {
+                                                    Navigator.of(context).push(
+                                                      MaterialPageRoute(
+                                                        builder: (context) => FailedDealScreen(
+                                                          order: order,
+                                                          payment: payment,
+                                                          replyDetails: replyDetails ?? {},
+                                                          isOwner: false,
+                                                        ),
+                                                      ),
+                                                    );
+                                                    context.loaderOverlay.hide();
+                                                  }
+                                                },
                                               ),
-                                            )
-                                          : Container();
-                                    }
-                                  },
-                                ),
-                              ),
-                            )
-                          : RefreshIndicator(
-                              onRefresh: _refresh,
-                              child: const NoRecord(),
-                            )
-                      : Container(),
-                  !_isLoading
-                      ? _deals[OrderStatus.doerCancelDealing]!.isNotEmpty
-                          ? RefreshIndicator(
-                              onRefresh: _refresh,
-                              child: SizedBox(
-                                height: MediaQuery.of(context).size.height * 0.9 - 40,
-                                width: MediaQuery.of(context).size.width,
-                                child: ListView.builder(
-                                  physics: const AlwaysScrollableScrollPhysics(),
-                                  controller: _scrollController[2],
-                                  itemCount: _deals[OrderStatus.doerCancelDealing]!.length + 1,
-                                  itemBuilder: (context, index) {
-                                    if (index < _deals[OrderStatus.doerCancelDealing]!.length) {
-                                      Order order = _deals[OrderStatus.doerCancelDealing]![index];
-                                      return Column(
-                                        children: [
-                                          DealRecord(
-                                            order: order,
-                                            onTap: () async {
-                                              context.loaderOverlay.show();
-                                              Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
-                                              Map<String, dynamic>? replyDetails =
-                                                  await Order.getDealReplyDetails(id: order.id);
-                                              Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
-                                              Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
-                                              if (context.mounted) {
-                                                Navigator.of(context).push(
-                                                  MaterialPageRoute(
-                                                    builder: (context) => CancelledDealScreen(
-                                                      order: order,
-                                                      payment: payment,
-                                                      replyDetails: replyDetails ?? {},
-                                                      dealer: dealer,
-                                                      doer: doer,
-                                                      enablePaymentDetails: false,
-                                                    ),
+                                              index != _deals[OrderStatus.doerFail]!.length - 1 ||
+                                                      _deals[OrderStatus.doerFail]!.length < 4
+                                                  ? const Divider(
+                                                      thickness: 1.1,
+                                                      height: 0,
+                                                      indent: 0,
+                                                    )
+                                                  : Container(),
+                                            ],
+                                          );
+                                        } else {
+                                          return _hasMore[OrderStatus.doerFail] == true
+                                              ? SizedBox(
+                                                  height: MediaQuery.of(context).size.height * 0.2,
+                                                  child: const Center(
+                                                    child: CircularProgressIndicator.adaptive(),
                                                   ),
-                                                );
-                                                context.loaderOverlay.hide();
-                                              }
-                                            },
-                                          ),
-                                          index != _deals[OrderStatus.doerCancelDealing]!.length - 1 ||
-                                                  _deals[OrderStatus.doerCancelDealing]!.length < 4
-                                              ? const Divider(
-                                                  thickness: 1.1,
-                                                  height: 0,
-                                                  indent: 0,
                                                 )
-                                              : Container(),
-                                        ],
-                                      );
-                                    } else {
-                                      return _hasMore[OrderStatus.doerCancelDealing] == true
-                                          ? SizedBox(
-                                              height: MediaQuery.of(context).size.height * 0.2,
-                                              child: const Center(
-                                                child: CircularProgressIndicator.adaptive(),
+                                              : Container();
+                                        }
+                                      },
+                                    ),
+                                  ),
+                                )
+                              : RefreshIndicator(
+                                  onRefresh: _refresh,
+                                  child: const NoRecord(),
+                                )
+                          : Container(),
+                      !_isLoading
+                          ? _deals[OrderStatus.doerCancelDealing]!.isNotEmpty
+                              ? RefreshIndicator(
+                                  onRefresh: _refresh,
+                                  child: SizedBox(
+                                    height: MediaQuery.of(context).size.height * 0.9 - 40,
+                                    width: MediaQuery.of(context).size.width,
+                                    child: ListView.builder(
+                                      physics: const AlwaysScrollableScrollPhysics(),
+                                      controller: _scrollController[2],
+                                      itemCount: _deals[OrderStatus.doerCancelDealing]!.length + 1,
+                                      itemBuilder: (context, index) {
+                                        if (index < _deals[OrderStatus.doerCancelDealing]!.length) {
+                                          Order order = _deals[OrderStatus.doerCancelDealing]![index];
+                                          return Column(
+                                            children: [
+                                              DealRecord(
+                                                order: order,
+                                                onTap: () async {
+                                                  context.loaderOverlay.show();
+                                                  Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
+                                                  Map<String, dynamic>? replyDetails =
+                                                      await Order.getDealReplyDetails(id: order.id);
+                                                  Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
+                                                  Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
+                                                  if (context.mounted) {
+                                                    Navigator.of(context).push(
+                                                      MaterialPageRoute(
+                                                        builder: (context) => CancelledDealScreen(
+                                                          order: order,
+                                                          payment: payment,
+                                                          replyDetails: replyDetails ?? {},
+                                                          dealer: dealer,
+                                                          doer: doer,
+                                                          enablePaymentDetails: false,
+                                                        ),
+                                                      ),
+                                                    );
+                                                    context.loaderOverlay.hide();
+                                                  }
+                                                },
                                               ),
-                                            )
-                                          : Container();
-                                    }
-                                  },
-                                ),
-                              ),
-                            )
-                          : RefreshIndicator(
-                              onRefresh: _refresh,
-                              child: const NoRecord(),
-                            )
-                      : Container(),
-                ],
+                                              index != _deals[OrderStatus.doerCancelDealing]!.length - 1 ||
+                                                      _deals[OrderStatus.doerCancelDealing]!.length < 4
+                                                  ? const Divider(
+                                                      thickness: 1.1,
+                                                      height: 0,
+                                                      indent: 0,
+                                                    )
+                                                  : Container(),
+                                            ],
+                                          );
+                                        } else {
+                                          return _hasMore[OrderStatus.doerCancelDealing] == true
+                                              ? SizedBox(
+                                                  height: MediaQuery.of(context).size.height * 0.2,
+                                                  child: const Center(
+                                                    child: CircularProgressIndicator.adaptive(),
+                                                  ),
+                                                )
+                                              : Container();
+                                        }
+                                      },
+                                    ),
+                                  ),
+                                )
+                              : RefreshIndicator(
+                                  onRefresh: _refresh,
+                                  child: const NoRecord(),
+                                )
+                          : Container(),
+                    ],
+                  ),
+                  offlineChild: ExpandablePageView(
+                    pageSnapping: true,
+                    onPageChanged: (value) {
+                      // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
+                      setState(() {
+                        _currentPage = value;
+                        _tabController.animateTo(
+                          _currentPage,
+                          duration: const Duration(
+                            milliseconds: 300,
+                          ),
+                        );
+                      });
+                    },
+                    scrollBehavior: DisableScrollGlow(),
+                    controller: _pageController,
+                    children: [
+                      for (int i = 0; i < 3; i++)
+                        RefreshIndicator(
+                          onRefresh: _refresh,
+                          child: const NoRecord(),
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
