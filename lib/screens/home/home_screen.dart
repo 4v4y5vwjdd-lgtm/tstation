@@ -17,8 +17,10 @@ import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../utils/deal.dart';
 import '../../utils/dialog.dart';
+import '../../utils/exception.dart';
 import '../../utils/network.dart';
 import '../../widgets/icon_text_button.dart';
+import '../../widgets/navigation.dart';
 import '../../widgets/network_aware.dart';
 import '../authentication/authentication_screen.dart';
 import '../../widgets/screen/view_order_screen.dart';
@@ -65,6 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
         'page': _page.toString(),
         'sort_time': 'DESC',
       });
+    } on InternetConnectionException catch (_) {
     } catch (e) {
       AppToast.warn('沒有結果');
     } finally {
@@ -346,6 +349,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 create: (context) => NetworkStatusService().networkStatusController.stream,
                 initialData: NetworkStatus.online,
                 child: NetworkAware(
+                  action: () {
+                    // Call initState again -> refresh the page to fetch the data again when connected
+                    Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(
+                        builder: (context) => DealAppLayout(index: 0),
+                      ),
+                      (route) => false,
+                    );
+                  },
                   onlineChild: ListView.builder(
                     shrinkWrap: true,
                     primary: false,

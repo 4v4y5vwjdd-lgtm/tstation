@@ -13,6 +13,7 @@ import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/dialog.dart';
+import '../../utils/exception.dart';
 import '../../utils/validation.dart';
 import '../../widgets/category/components/category_form_field.dart';
 import '../../widgets/category/components/category_option.dart';
@@ -315,7 +316,7 @@ class _OrderScreenState extends State<OrderScreen> {
             return null;
           }
         });
-      } catch (_) {
+      } on InternetConnectionException catch (_) {
         if (context.mounted) {
           noInternetConnectionDialog(context: context);
           setState(() {
@@ -350,7 +351,7 @@ class _OrderScreenState extends State<OrderScreen> {
             AppToast.warn(res.message);
           }
         });
-      } catch (_) {
+      } on InternetConnectionException catch (_) {
         if (context.mounted) {
           noInternetConnectionDialog(context: context);
           setState(() {

@@ -17,6 +17,7 @@ import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
+import '../../../utils/exception.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/navigation.dart';
@@ -534,10 +535,9 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                               );
                             }
                           }
-                        } catch (_) {
+                        } on InternetConnectionException catch (_) {
                           if (context.mounted) {
                             noInternetConnectionDialog(context: context);
-                            AppToast.alert('發生錯誤');
                           }
                         } finally {
                           if (context.mounted) {

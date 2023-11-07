@@ -12,6 +12,7 @@ import '../../models/order.dart';
 import '../../styles/color.dart';
 import '../../styles/text.dart';
 import '../../utils/dialog.dart';
+import '../../utils/exception.dart';
 import '../../utils/fileio.dart';
 import '../../widgets/icon_text_button.dart';
 import '../../widgets/navigation.dart';
@@ -317,7 +318,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               _controller?.dismissInfoPopup();
                             });
                           }
-                        } catch (_) {
+                        } on InternetConnectionException catch (_) {
                           if (context.mounted) {
                             noInternetConnectionDialog(
                               context: context,

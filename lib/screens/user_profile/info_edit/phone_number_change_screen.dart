@@ -9,6 +9,7 @@ import '../../../l10n/l10n.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
 import '../../../utils/dialog.dart';
+import '../../../utils/exception.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../../authentication/widgets/otp_text_form_field.dart';
@@ -122,7 +123,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                         } else {
                           startTimerCb();
                         }
-                      } catch (_) {
+                      } on InternetConnectionException catch (_) {
                         if (context.mounted) {
                           noInternetConnectionDialog(context: context);
                           setState(() {
@@ -174,7 +175,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                             );
                           }
                         }
-                      } catch (_) {
+                      } on InternetConnectionException catch (_) {
                         if (context.mounted) {
                           noInternetConnectionDialog(context: context);
                         }

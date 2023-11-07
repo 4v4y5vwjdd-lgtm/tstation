@@ -4,6 +4,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
 import '../../../utils/dialog.dart';
+import '../../../utils/exception.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 
@@ -196,7 +197,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                             );
                           }
                         }
-                      } catch (_) {
+                      } on InternetConnectionException catch (_) {
                         if (context.mounted) {
                           noInternetConnectionDialog(context: context);
                         }

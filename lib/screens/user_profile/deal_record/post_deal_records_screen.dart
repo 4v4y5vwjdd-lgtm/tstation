@@ -291,6 +291,13 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                   create: (context) => NetworkStatusService().networkStatusController.stream,
                   initialData: NetworkStatus.online,
                   child: NetworkAware(
+                    action: () {
+                      Navigator.of(context).pushReplacement(
+                        MaterialPageRoute(
+                          builder: (context) => PostDealRecordsScreen(tabIndex: _currentPage),
+                        ),
+                      );
+                    },
                     onlineChild: ExpandablePageView(
                       pageSnapping: true,
                       onPageChanged: (value) {
