@@ -16,6 +16,7 @@ import '../../../services/api.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/navigation.dart';
@@ -508,31 +509,39 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         }
 
                         context.loaderOverlay.show();
-                        var res = await Api().put(
-                          path: '/api/user',
-                          payload: payload,
-                          headers: Api().defaultHeaders,
-                        );
-                        if (context.mounted) {
-                          context.loaderOverlay.hide();
-                        }
+                        try {
+                          var res = await Api().put(
+                            path: '/api/user',
+                            payload: payload,
+                            headers: Api().defaultHeaders,
+                          );
 
-                        if (!(res?.success ?? false)) {
-                          setState(() {
-                            errorMsg = formatErrorMap(res?.validationErrors());
-                          });
-                        } else {
-                          await user.fetchUserData();
+                          if (!(res?.success ?? false)) {
+                            setState(() {
+                              errorMsg = formatErrorMap(res?.validationErrors());
+                            });
+                          } else {
+                            await user.fetchUserData();
+                            if (context.mounted) {
+                              AppToast.success(L10n.of(context)!.userProfUpdated);
+                              Navigator.of(context).pushAndRemoveUntil(
+                                MaterialPageRoute(
+                                  builder: (context) {
+                                    return DealAppLayout(index: 4);
+                                  },
+                                ),
+                                (route) => false,
+                              );
+                            }
+                          }
+                        } catch (_) {
                           if (context.mounted) {
-                            AppToast.success(L10n.of(context)!.userProfUpdated);
-                            Navigator.of(context).pushAndRemoveUntil(
-                              MaterialPageRoute(
-                                builder: (context) {
-                                  return DealAppLayout(index: 4);
-                                },
-                              ),
-                              (route) => false,
-                            );
+                            noInternetConnectionDialog(context: context);
+                            AppToast.alert('發生錯誤');
+                          }
+                        } finally {
+                          if (context.mounted) {
+                            context.loaderOverlay.hide();
                           }
                         }
                       },

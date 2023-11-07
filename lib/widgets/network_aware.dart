@@ -10,10 +10,12 @@ import '../utils/dialog.dart';
 class NetworkAware extends StatelessWidget {
   final Widget onlineChild;
   final Widget offlineChild;
+  final Function()? action;
   const NetworkAware({
     super.key,
     required this.onlineChild,
     required this.offlineChild,
+    this.action,
   });
   @override
   Widget build(BuildContext context) {
@@ -23,7 +25,7 @@ class NetworkAware extends StatelessWidget {
     } else {
       // This timer is for getting the BuildContext in order to show the dialog
       Timer(const Duration(milliseconds: 100), () {
-        noInternetConnectionDialog(context: context);
+        noInternetConnectionDialog(context: context, action: action);
       });
       return offlineChild;
     }

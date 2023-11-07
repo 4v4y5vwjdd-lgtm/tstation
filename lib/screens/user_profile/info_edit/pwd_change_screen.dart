@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 
@@ -171,25 +173,36 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                         AppToast.warn('請確保資料正確');
                         return;
                       }
-                      var res = await Api().put(
-                        path: '/api/user',
-                        payload: {
-                          'old_password': _oldPwdController.text,
-                          'new_password': _newPwdController.text,
-                          'confirm_password': _confirmPwdController.text,
-                        },
-                        headers: Api().defaultHeaders,
-                      );
-                      if (!(res?.success ?? false)) {
-                        setState(() {
-                          errorMsg = formatErrorMap(res?.validationErrors());
-                        });
-                      } else {
-                        AppToast.success('已更改密碼');
+                      context.loaderOverlay.show();
+                      try {
+                        var res = await Api().put(
+                          path: '/api/user',
+                          payload: {
+                            'old_password': _oldPwdController.text,
+                            'new_password': _newPwdController.text,
+                            'confirm_password': _confirmPwdController.text,
+                          },
+                          headers: Api().defaultHeaders,
+                        );
+                        if (!(res?.success ?? false)) {
+                          setState(() {
+                            errorMsg = formatErrorMap(res?.validationErrors());
+                          });
+                        } else {
+                          AppToast.success('已更改密碼');
+                          if (context.mounted) {
+                            Navigator.of(context).popUntil(
+                              (route) => route.isFirst,
+                            );
+                          }
+                        }
+                      } catch (_) {
                         if (context.mounted) {
-                          Navigator.of(context).popUntil(
-                            (route) => route.isFirst,
-                          );
+                          noInternetConnectionDialog(context: context);
+                        }
+                      } finally {
+                        if (context.mounted) {
+                          context.loaderOverlay.hide();
                         }
                       }
                     },

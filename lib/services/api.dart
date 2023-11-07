@@ -10,6 +10,7 @@ import 'package:requests/requests.dart';
 import '../../config/definition.dart';
 import '../enums/network_status.dart';
 import '../models/user.dart';
+import '../utils/exception.dart';
 import '../utils/network.dart';
 import '../../../utils/toast.dart';
 
@@ -124,7 +125,7 @@ class Api {
   }) async {
     ConnectivityResult status = await Connectivity().checkConnectivity();
     if (await NetworkStatusService.getNetworkStatus(status) == NetworkStatus.offline) {
-      throw Exception('未連接網絡');
+      throw InternetConnectionException();
     }
     var uri = Uri.https(host, pathPrefix + path, queries);
     late Future<http.Response> request;

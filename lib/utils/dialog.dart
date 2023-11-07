@@ -1570,6 +1570,7 @@ void remindedDialog({
 }
 
 void noInternetConnectionDialog({
+  Function()? action,
   required BuildContext context,
 }) {
   Dialogs.materialDialog(
@@ -1590,12 +1591,11 @@ void noInternetConnectionDialog({
               ConnectivityResult res = await Connectivity().checkConnectivity();
               if (res != ConnectivityResult.none && context.mounted) {
                 timer.cancel(); // Stop the timer if connection is available
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(
-                    builder: (context) => DealAppLayout(index: 0),
-                  ),
-                  (route) => false,
-                );
+                if (action != null) {
+                  action.call();
+                } else {
+                  Navigator.of(context).pop();
+                }
                 context.loaderOverlay.hide();
               }
             }

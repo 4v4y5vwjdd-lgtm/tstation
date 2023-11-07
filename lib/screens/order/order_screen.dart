@@ -12,6 +12,7 @@ import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/scroll_behavior.dart';
+import '../../utils/dialog.dart';
 import '../../utils/validation.dart';
 import '../../widgets/category/components/category_form_field.dart';
 import '../../widgets/category/components/category_option.dart';
@@ -237,33 +238,43 @@ class _OrderScreenState extends State<OrderScreen> {
                         child: FloatingActionButton.extended(
                           onPressed: _isLoading
                               ? null
-                              : () {
+                              : () async {
                                   if (!_formKey.currentState!.validate()) return;
                                   context.loaderOverlay.show();
                                   setState(() {
                                     _isLoading = true;
                                   });
                                   if (widget.order == null) {
-                                    Api()
-                                        .post(
-                                      path: '/api/order',
-                                      payload: _getOrder().toJson()..removeWhere((k, v) => v == null),
-                                    )
-                                        ?.then((res) {
-                                      if (res.success) {
-                                        Navigator.of(context).pushAndRemoveUntil(
-                                          MaterialPageRoute(
-                                            builder: (context) => DealAppLayout(index: 4),
-                                          ),
-                                          (route) => false,
-                                        );
-                                        context.loaderOverlay.hide();
-                                      } else {
-                                        AppToast.warn(res.message);
+                                    try {
+                                      await Api()
+                                          .post(
+                                        path: '/api/order',
+                                        payload: _getOrder().toJson()..removeWhere((k, v) => v == null),
+                                      )
+                                          ?.then((res) {
+                                        if (res.success) {
+                                          Navigator.of(context).pushAndRemoveUntil(
+                                            MaterialPageRoute(
+                                              builder: (context) => DealAppLayout(index: 4),
+                                            ),
+                                            (route) => false,
+                                          );
+                                        } else {
+                                          AppToast.warn(res.message);
+                                        }
+                                      });
+                                    } catch (_) {
+                                      if (context.mounted) {
+                                        noInternetConnectionDialog(context: context);
+                                        setState(() {
+                                          _isLoading = false;
+                                        });
                                       }
-                                    }).onError((error, stackTrace) {
-                                      context.loaderOverlay.hide();
-                                    });
+                                    } finally {
+                                      if (context.mounted) {
+                                        context.loaderOverlay.hide();
+                                      }
+                                    }
                                   } else {
                                     var order = _getOrder().toJson()..removeWhere((k, v) => v == null);
                                     order['id'] = widget.order!.id;
@@ -273,25 +284,35 @@ class _OrderScreenState extends State<OrderScreen> {
                                       order['address']['region_id'] = null;
                                       order['address']['city_id'] = null;
                                     }
-                                    Api()
-                                        .post(
-                                      path: '/api/order/update',
-                                      payload: order,
-                                    )
-                                        ?.then((res) {
-                                      if (res.success) {
-                                        Navigator.of(context).pushReplacement(
-                                          MaterialPageRoute(
-                                            builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
-                                          ),
-                                        );
-                                        context.loaderOverlay.hide();
-                                      } else {
-                                        AppToast.warn(res.message);
+                                    try {
+                                      await Api()
+                                          .post(
+                                        path: '/api/order/update',
+                                        payload: order,
+                                      )
+                                          ?.then((res) {
+                                        if (res.success) {
+                                          Navigator.of(context).pushReplacement(
+                                            MaterialPageRoute(
+                                              builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
+                                            ),
+                                          );
+                                        } else {
+                                          AppToast.warn(res.message);
+                                        }
+                                      });
+                                    } catch (_) {
+                                      if (context.mounted) {
+                                        noInternetConnectionDialog(context: context);
+                                        setState(() {
+                                          _isLoading = false;
+                                        });
                                       }
-                                    }).onError((error, stackTrace) {
-                                      context.loaderOverlay.hide();
-                                    });
+                                    } finally {
+                                      if (context.mounted) {
+                                        context.loaderOverlay.hide();
+                                      }
+                                    }
                                   }
                                 },
                           heroTag: null,

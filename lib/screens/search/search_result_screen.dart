@@ -4,8 +4,10 @@ import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
+import 'package:provider/provider.dart';
 import 'package:ribbon_widget/ribbon_widget.dart';
 
+import '../../enums/network_status.dart';
 import '../../enums/sorting_order.dart';
 import '../../l10n/l10n.dart';
 import '../../models/optional.dart';
@@ -17,8 +19,11 @@ import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/deal.dart';
 import '../../utils/dialog.dart';
+import '../../utils/exception.dart';
 import '../../utils/location.dart';
+import '../../utils/network.dart';
 import '../../utils/toast.dart';
+import '../../widgets/network_aware.dart';
 import '../authentication/authentication_screen.dart';
 import '../home/widgets/deal_item.dart';
 import '../../widgets/screen/view_order_screen.dart';
@@ -108,6 +113,10 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
 
       response =
           await Order.search(query: _query.toQuery()..addAll({'limit': '5', 'page': (page ?? _page).toString()}));
+    } on InternetConnectionException catch (_) {
+      if (context.mounted) {
+        noInternetConnectionDialog(context: context);
+      }
     } catch (e, s) {
       GetIt.instance.get<Logger>().e('Failed to search.', error: e, stackTrace: s);
       AppToast.warn('未能搜尋');
@@ -259,112 +268,120 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                       behavior: DisableScrollGlow(),
                       child: RefreshIndicator(
                         onRefresh: _refresh,
-                        child: ListView.builder(
-                          controller: _scrollController,
-                          itemCount: _orders.length,
-                          itemBuilder: (context, index) {
-                            int priceHistoryLength = _orders[index].priceHistory.length;
-                            bool isPriceUpdated = priceHistoryLength > 1 &&
-                                _orders[index].priceHistory[priceHistoryLength - 2]['price']! < _orders[index].price;
-                            bool isOwner = _orders[index].ownerId == _user.id;
-                            bool apply = isApplying(
-                              _orders[index].applicantsId,
-                              _user.id,
-                            );
-                            bool cancelledDeal = isCancelledDeal(
-                              _orders[index].cancelApplicantsId,
-                              _user.id,
-                            );
-                            return Ribbon(
-                              /// Small length to minimize Ribbon size to make it seems like it is not rendered,
-                              /// as the plugin does not include option to hide itself
-                              farLength: isPriceUpdated ? 48 : 0.1,
-                              nearLength: 0,
-                              title: isPriceUpdated ? L10n.of(context)!.extra : '',
-                              titleStyle: TextStyle(
-                                fontSize: 12,
-                                color: AppColor.paragraph,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              color: AppColor.secondary,
-                              child: DealItem(
-                                order: _orders[index],
-                                isLast: _orders[index] == _orders.last,
-                                onTap: isOwner
-                                    ? () async {
-                                        await pagePresetByStatus(
-                                          order: _orders[index],
-                                          user: _user,
-                                          isCreatedDeals: true,
-                                          context: context,
-                                        ).then((page) {
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(
-                                              builder: (context) => page,
-                                            ),
-                                          );
-                                        });
-                                      }
-                                    : () {
-                                        Navigator.of(context).push(
-                                          MaterialPageRoute(
-                                            builder: (context) => ViewOrderScreen(
+                        child: StreamProvider<NetworkStatus>(
+                          create: (context) => NetworkStatusService().networkStatusController.stream,
+                          initialData: NetworkStatus.online,
+                          child: NetworkAware(
+                            onlineChild: ListView.builder(
+                              controller: _scrollController,
+                              itemCount: _orders.length,
+                              itemBuilder: (context, index) {
+                                int priceHistoryLength = _orders[index].priceHistory.length;
+                                bool isPriceUpdated = priceHistoryLength > 1 &&
+                                    _orders[index].priceHistory[priceHistoryLength - 2]['price']! <
+                                        _orders[index].price;
+                                bool isOwner = _orders[index].ownerId == _user.id;
+                                bool apply = isApplying(
+                                  _orders[index].applicantsId,
+                                  _user.id,
+                                );
+                                bool cancelledDeal = isCancelledDeal(
+                                  _orders[index].cancelApplicantsId,
+                                  _user.id,
+                                );
+                                return Ribbon(
+                                  /// Small length to minimize Ribbon size to make it seems like it is not rendered,
+                                  /// as the plugin does not include option to hide itself
+                                  farLength: isPriceUpdated ? 48 : 0.1,
+                                  nearLength: 0,
+                                  title: isPriceUpdated ? L10n.of(context)!.extra : '',
+                                  titleStyle: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColor.paragraph,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                  color: AppColor.secondary,
+                                  child: DealItem(
+                                    order: _orders[index],
+                                    isLast: _orders[index] == _orders.last,
+                                    onTap: isOwner
+                                        ? () async {
+                                            await pagePresetByStatus(
                                               order: _orders[index],
-                                              floatingButtonColor: !isOwner
-                                                  ? apply || cancelledDeal
-                                                      ? AppColor.paragraph.withOpacity(0.3)
-                                                      : AppColor.primary
-                                                  : null,
-                                              floatingButtonText: !isOwner
-                                                  ? apply
-                                                      ? Text(
-                                                          L10n.of(context)!.applied,
-                                                          style: TextStyle(
-                                                            color: AppColor.paragraph.withOpacity(0.7),
-                                                          ),
-                                                        )
-                                                      : cancelledDeal
+                                              user: _user,
+                                              isCreatedDeals: true,
+                                              context: context,
+                                            ).then((page) {
+                                              Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (context) => page,
+                                                ),
+                                              );
+                                            });
+                                          }
+                                        : () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (context) => ViewOrderScreen(
+                                                  order: _orders[index],
+                                                  floatingButtonColor: !isOwner
+                                                      ? apply || cancelledDeal
+                                                          ? AppColor.paragraph.withOpacity(0.3)
+                                                          : AppColor.primary
+                                                      : null,
+                                                  floatingButtonText: !isOwner
+                                                      ? apply
                                                           ? Text(
-                                                              '無法申請',
+                                                              L10n.of(context)!.applied,
                                                               style: TextStyle(
                                                                 color: AppColor.paragraph.withOpacity(0.7),
                                                               ),
                                                             )
-                                                          : Text(
-                                                              L10n.of(context)!.apply,
-                                                              style: const TextStyle(
-                                                                color: Colors.white,
-                                                              ),
-                                                            )
-                                                  : null,
-                                              floatingButtonAction: !isOwner
-                                                  ? apply || cancelledDeal
-                                                      ? null
-                                                      : () async {
-                                                          if (!_user.isLoggedIn) {
-                                                            AppToast.warn('您尚未登入');
-                                                            Navigator.of(context).push(
-                                                              MaterialPageRoute(
-                                                                builder: (context) => const AuthenticationScreen(),
-                                                              ),
-                                                            );
-                                                            return;
-                                                          }
-                                                          applyConfirmationDialog(
-                                                            context: context,
-                                                            order: _orders[index],
-                                                          );
-                                                        }
-                                                  : null,
-                                              btnDescription:
-                                                  cancelledDeal ? '*您已經取消申請過兩次 / 您或發DEAL者曾經取消合作過該DEAL:' : null,
-                                            ),
-                                          ),
-                                        );
-                                      },
-                              ),
-                            );
-                          },
+                                                          : cancelledDeal
+                                                              ? Text(
+                                                                  '無法申請',
+                                                                  style: TextStyle(
+                                                                    color: AppColor.paragraph.withOpacity(0.7),
+                                                                  ),
+                                                                )
+                                                              : Text(
+                                                                  L10n.of(context)!.apply,
+                                                                  style: const TextStyle(
+                                                                    color: Colors.white,
+                                                                  ),
+                                                                )
+                                                      : null,
+                                                  floatingButtonAction: !isOwner
+                                                      ? apply || cancelledDeal
+                                                          ? null
+                                                          : () async {
+                                                              if (!_user.isLoggedIn) {
+                                                                AppToast.warn('您尚未登入');
+                                                                Navigator.of(context).push(
+                                                                  MaterialPageRoute(
+                                                                    builder: (context) => const AuthenticationScreen(),
+                                                                  ),
+                                                                );
+                                                                return;
+                                                              }
+                                                              applyConfirmationDialog(
+                                                                context: context,
+                                                                order: _orders[index],
+                                                              );
+                                                            }
+                                                      : null,
+                                                  btnDescription:
+                                                      cancelledDeal ? '*您已經取消申請過兩次 / 您或發DEAL者曾經取消合作過該DEAL:' : null,
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                  ),
+                                );
+                              },
+                            ),
+                            offlineChild: Container(),
+                          ),
                         ),
                       ),
                     ),

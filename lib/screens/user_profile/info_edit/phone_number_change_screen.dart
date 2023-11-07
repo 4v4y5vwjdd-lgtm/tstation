@@ -8,6 +8,7 @@ import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../../authentication/widgets/otp_text_form_field.dart';
@@ -102,23 +103,32 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                       setState(() {
                         isRequesting = true;
                       });
-                      var res = await Api().post(
-                        path: '/api/auth/otp',
-                        payload: {
-                          'phone': {
-                            'country': countryCode,
-                            'number': _phoneNumberController.text,
+                      try {
+                        var res = await Api().post(
+                          path: '/api/auth/otp',
+                          payload: {
+                            'phone': {
+                              'country': countryCode,
+                              'number': _phoneNumberController.text,
+                            },
                           },
-                        },
-                      );
+                        );
 
-                      if (!(res?.success ?? false)) {
-                        setState(() {
-                          isRequesting = false;
-                          errorMsg = formatErrorMap(res?.validationErrors());
-                        });
-                      } else {
-                        startTimerCb();
+                        if (!(res?.success ?? false)) {
+                          setState(() {
+                            isRequesting = false;
+                            errorMsg = formatErrorMap(res?.validationErrors());
+                          });
+                        } else {
+                          startTimerCb();
+                        }
+                      } catch (_) {
+                        if (context.mounted) {
+                          noInternetConnectionDialog(context: context);
+                          setState(() {
+                            isRequesting = false;
+                          });
+                        }
                       }
                     },
                   ),
@@ -140,29 +150,36 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                         return;
                       }
                       context.loaderOverlay.show();
-                      var res = await Api().put(
-                        path: '/api/user',
-                        payload: {
-                          'phone': {
-                            'country': countryCode,
-                            'number': _phoneNumberController.text,
+                      try {
+                        var res = await Api().put(
+                          path: '/api/user',
+                          payload: {
+                            'phone': {
+                              'country': countryCode,
+                              'number': _phoneNumberController.text,
+                            },
+                            'otp': _otpController.text,
                           },
-                          'otp': _otpController.text,
-                        },
-                        headers: Api().defaultHeaders,
-                      );
-                      if (context.mounted) context.loaderOverlay.hide();
-                      if (!(res?.success ?? false)) {
-                        setState(() {
-                          errorMsg = formatErrorMap(res?.validationErrors());
-                        });
-                      } else {
-                        AppToast.success('已更新電話號碼');
-                        if (context.mounted) {
-                          Navigator.of(context).popUntil(
-                            (route) => route.isFirst,
-                          );
+                          headers: Api().defaultHeaders,
+                        );
+                        if (!(res?.success ?? false)) {
+                          setState(() {
+                            errorMsg = formatErrorMap(res?.validationErrors());
+                          });
+                        } else {
+                          AppToast.success('已更新電話號碼');
+                          if (context.mounted) {
+                            Navigator.of(context).popUntil(
+                              (route) => route.isFirst,
+                            );
+                          }
                         }
+                      } catch (_) {
+                        if (context.mounted) {
+                          noInternetConnectionDialog(context: context);
+                        }
+                      } finally {
+                        if (context.mounted) context.loaderOverlay.hide();
                       }
                     },
                     label: const Text(

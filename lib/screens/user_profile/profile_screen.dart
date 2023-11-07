@@ -14,6 +14,7 @@ import '../../styles/text.dart';
 import '../../utils/dialog.dart';
 import '../../utils/fileio.dart';
 import '../../widgets/icon_text_button.dart';
+import '../../widgets/navigation.dart';
 import '../order/order_screen.dart';
 
 import 'deal_record/all_record_screen.dart';
@@ -318,7 +319,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           }
                         } catch (_) {
                           if (context.mounted) {
-                            noInternetConnectionDialog(context: context);
+                            noInternetConnectionDialog(
+                              context: context,
+                              // Call initState again -> refresh the page to fetch the data again when connected
+                              action: () {
+                                Navigator.of(context).pushAndRemoveUntil(
+                                  MaterialPageRoute(
+                                    builder: (context) => DealAppLayout(index: 4),
+                                  ),
+                                  (route) => false,
+                                );
+                              },
+                            );
                           }
                         }
                       },
