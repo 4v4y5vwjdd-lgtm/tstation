@@ -217,7 +217,17 @@ class _OrderScreenState extends State<OrderScreen> {
                   children: [
                     Expanded(
                       child: FloatingActionButton.extended(
-                        onPressed: () {},
+                        onPressed: _isLoading
+                            ? null
+                            : () async {
+                                int? dealId = await updateDeal();
+                                if (dealId != null) {
+                                  Order? order = await Order.getDealById(id: dealId);
+                                  if (order?.statusId == 12) {
+                                    await Order.unpublishDeal(id: dealId);
+                                  }
+                                }
+                              },
                         heroTag: null,
                         elevation: 0,
                         backgroundColor:
@@ -239,80 +249,16 @@ class _OrderScreenState extends State<OrderScreen> {
                           onPressed: _isLoading
                               ? null
                               : () async {
-                                  if (!_formKey.currentState!.validate()) return;
                                   context.loaderOverlay.show();
-                                  setState(() {
-                                    _isLoading = true;
-                                  });
-                                  if (widget.order == null) {
-                                    try {
-                                      await Api()
-                                          .post(
-                                        path: '/api/order',
-                                        payload: _getOrder().toJson()..removeWhere((k, v) => v == null),
-                                      )
-                                          ?.then((res) {
-                                        if (res.success) {
-                                          Navigator.of(context).pushAndRemoveUntil(
-                                            MaterialPageRoute(
-                                              builder: (context) => DealAppLayout(index: 4),
-                                            ),
-                                            (route) => false,
-                                          );
-                                        } else {
-                                          AppToast.warn(res.message);
-                                        }
-                                      });
-                                    } catch (_) {
-                                      if (context.mounted) {
-                                        noInternetConnectionDialog(context: context);
-                                        setState(() {
-                                          _isLoading = false;
-                                        });
-                                      }
-                                    } finally {
-                                      if (context.mounted) {
-                                        context.loaderOverlay.hide();
-                                      }
+                                  int? dealId = await updateDeal();
+                                  if (dealId != null) {
+                                    Order? order = await Order.getDealById(id: dealId);
+                                    if (order?.statusId == 11) {
+                                      await Order.publishDeal(id: dealId);
                                     }
-                                  } else {
-                                    var order = _getOrder().toJson()..removeWhere((k, v) => v == null);
-                                    order['id'] = widget.order!.id;
-                                    if (order['address'] != null && order['address']['google_map_id'] != null) {
-                                      order['address']['country_id'] = null;
-                                      order['address']['province_id'] = null;
-                                      order['address']['region_id'] = null;
-                                      order['address']['city_id'] = null;
-                                    }
-                                    try {
-                                      await Api()
-                                          .post(
-                                        path: '/api/order/update',
-                                        payload: order,
-                                      )
-                                          ?.then((res) {
-                                        if (res.success) {
-                                          Navigator.of(context).pushReplacement(
-                                            MaterialPageRoute(
-                                              builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
-                                            ),
-                                          );
-                                        } else {
-                                          AppToast.warn(res.message);
-                                        }
-                                      });
-                                    } catch (_) {
-                                      if (context.mounted) {
-                                        noInternetConnectionDialog(context: context);
-                                        setState(() {
-                                          _isLoading = false;
-                                        });
-                                      }
-                                    } finally {
-                                      if (context.mounted) {
-                                        context.loaderOverlay.hide();
-                                      }
-                                    }
+                                  }
+                                  if (context.mounted) {
+                                    context.loaderOverlay.hide();
                                   }
                                 },
                           heroTag: null,
@@ -340,5 +286,80 @@ class _OrderScreenState extends State<OrderScreen> {
         ),
       ),
     );
+  }
+
+  Future<int?> updateDeal() async {
+    if (!_formKey.currentState!.validate()) return null;
+
+    setState(() {
+      _isLoading = true;
+    });
+    if (widget.order == null) {
+      try {
+        await Api()
+            .post(
+          path: '/api/order',
+          payload: _getOrder().toJson()..removeWhere((k, v) => v == null),
+        )
+            ?.then((res) {
+          if (res.success) {
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => DealAppLayout(index: 4),
+              ),
+              (route) => false,
+            );
+            return res.data!['id'];
+          } else {
+            AppToast.warn(res.message);
+            return null;
+          }
+        });
+      } catch (_) {
+        if (context.mounted) {
+          noInternetConnectionDialog(context: context);
+          setState(() {
+            _isLoading = false;
+          });
+        }
+      }
+    } else {
+      var order = _getOrder().toJson()..removeWhere((k, v) => v == null);
+      order['id'] = widget.order!.id;
+      if (order['address'] != null && order['address']['google_map_id'] != null) {
+        order['address']['country_id'] = null;
+        order['address']['province_id'] = null;
+        order['address']['region_id'] = null;
+        order['address']['city_id'] = null;
+      }
+      try {
+        await Api()
+            .post(
+          path: '/api/order/update',
+          payload: order,
+        )
+            ?.then((res) {
+          if (res.success) {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
+              ),
+            );
+            return res.data!['id'];
+          } else {
+            AppToast.warn(res.message);
+          }
+        });
+      } catch (_) {
+        if (context.mounted) {
+          noInternetConnectionDialog(context: context);
+          setState(() {
+            _isLoading = false;
+          });
+          return null;
+        }
+      }
+    }
+    return null;
   }
 }
