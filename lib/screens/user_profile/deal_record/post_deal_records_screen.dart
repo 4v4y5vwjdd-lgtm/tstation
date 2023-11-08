@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../../../enums/network_status.dart';
 import '../../../enums/order_status.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/partner.dart';
@@ -354,9 +355,9 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                               ),
                                                             );
                                                           },
-                                                          secondaryButtonText: const Text(
-                                                            '確定刊登',
-                                                            style: TextStyle(color: Colors.white),
+                                                          secondaryButtonText: Text(
+                                                            L10n.of(context)!.submit,
+                                                            style: const TextStyle(color: Colors.white),
                                                           ),
                                                           secondaryButtonColor: AppColor.primary.withOpacity(0.7),
                                                           secondaryButtonAction: () async {
@@ -371,11 +372,6 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                               );
                                                             }
                                                           },
-                                                          popupButtonColors: const [AppColor.primary, AppColor.primary],
-                                                          popupButtonIcons: const [
-                                                            Icons.edit_document,
-                                                            Icons.check_circle_outline_outlined
-                                                          ],
                                                         );
                                                       }),
                                                     );
@@ -547,11 +543,6 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                             secondaryButtonColor: applied
                                                                 ? AppColor.secondary.withOpacity(0.7)
                                                                 : AppColor.primary.withOpacity(0.7),
-                                                            popupButtonColors: const [AppColor.error, AppColor.primary],
-                                                            popupButtonIcons: [
-                                                              Icons.cancel_outlined,
-                                                              applied ? Icons.search_rounded : Icons.add_box_outlined,
-                                                            ],
                                                             reversePopup: true,
                                                           );
                                                         },

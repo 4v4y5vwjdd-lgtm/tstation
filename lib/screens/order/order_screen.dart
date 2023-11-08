@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -17,7 +18,6 @@ import '../../utils/exception.dart';
 import '../../utils/validation.dart';
 import '../../widgets/category/components/category_form_field.dart';
 import '../../widgets/category/components/category_option.dart';
-import '../../widgets/navigation.dart';
 import '../user_profile/deal_record/post_deal_records_screen.dart';
 
 import 'models/new_order.dart';
@@ -221,13 +221,23 @@ class _OrderScreenState extends State<OrderScreen> {
                         onPressed: _isLoading
                             ? null
                             : () async {
-                                int? dealId = await updateDeal();
-                                if (dealId != null) {
-                                  Order? order = await Order.getDealById(id: dealId);
-                                  if (order?.statusId == 12) {
-                                    await Order.unpublishDeal(id: dealId);
+                                context.loaderOverlay.show();
+                                await updateDeal().then((dealId) async {
+                                  if (dealId != null) {
+                                    Order? order = await Order.getDealById(id: dealId);
+                                    if (order?.statusId == 12) {
+                                      await Order.unpublishDeal(id: dealId);
+                                    }
                                   }
-                                }
+                                  if (context.mounted) {
+                                    Navigator.of(context).pushReplacement(
+                                      MaterialPageRoute(
+                                        builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
+                                      ),
+                                    );
+                                    context.loaderOverlay.hide();
+                                  }
+                                });
                               },
                         heroTag: null,
                         elevation: 0,
@@ -252,16 +262,22 @@ class _OrderScreenState extends State<OrderScreen> {
                               ? null
                               : () async {
                                   context.loaderOverlay.show();
-                                  int? dealId = await updateDeal();
-                                  if (dealId != null) {
-                                    Order? order = await Order.getDealById(id: dealId);
-                                    if (order?.statusId == 11) {
-                                      await Order.publishDeal(id: dealId);
+                                  await updateDeal().then((dealId) async {
+                                    if (dealId != null) {
+                                      Order? order = await Order.getDealById(id: dealId);
+                                      if (order?.statusId == 11) {
+                                        await Order.publishDeal(id: dealId);
+                                      }
                                     }
-                                  }
-                                  if (context.mounted) {
-                                    context.loaderOverlay.hide();
-                                  }
+                                    if (context.mounted) {
+                                      Navigator.of(context).pushReplacement(
+                                        MaterialPageRoute(
+                                          builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
+                                        ),
+                                      );
+                                      context.loaderOverlay.hide();
+                                    }
+                                  });
                                 },
                           heroTag: null,
                           elevation: 0,
@@ -270,7 +286,7 @@ class _OrderScreenState extends State<OrderScreen> {
                               _isLoading ? AppColor.primary.withOpacity(0.3) : AppColor.primary.withOpacity(0.7),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                           label: Text(
-                            widget.order != null ? '發佈' : L10n.of(context)!.submit,
+                            L10n.of(context)!.submit,
                             style: TextStyle(
                               color: _isLoading ? Colors.white.withOpacity(0.7) : Colors.white,
                             ),
@@ -297,6 +313,7 @@ class _OrderScreenState extends State<OrderScreen> {
     setState(() {
       _isLoading = true;
     });
+    final completer = Completer<int?>();
     if (widget.order == null) {
       try {
         await Api()
@@ -306,16 +323,10 @@ class _OrderScreenState extends State<OrderScreen> {
         )
             ?.then((res) {
           if (res.success) {
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) => DealAppLayout(index: 4),
-              ),
-              (route) => false,
-            );
-            return res.data!['id'];
+            completer.complete(res.data!['id']);
           } else {
             AppToast.warn(res.message);
-            return null;
+            completer.complete(null);
           }
         });
       } on InternetConnectionException catch (_) {
@@ -324,6 +335,7 @@ class _OrderScreenState extends State<OrderScreen> {
           setState(() {
             _isLoading = false;
           });
+          completer.complete(null);
         }
       }
     } else {
@@ -343,14 +355,10 @@ class _OrderScreenState extends State<OrderScreen> {
         )
             ?.then((res) {
           if (res.success) {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(
-                builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
-              ),
-            );
-            return res.data!['id'];
+            completer.complete(res.data!['id']);
           } else {
             AppToast.warn(res.message);
+            completer.complete(null);
           }
         });
       } on InternetConnectionException catch (_) {
@@ -359,10 +367,10 @@ class _OrderScreenState extends State<OrderScreen> {
           setState(() {
             _isLoading = false;
           });
-          return null;
         }
+        completer.complete(null);
       }
     }
-    return null;
+    return completer.future;
   }
 }

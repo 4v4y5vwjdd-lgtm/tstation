@@ -1574,6 +1574,7 @@ void noInternetConnectionDialog({
     context: context,
     title: '未連接網絡',
     msg: '請連接網絡後繼續...',
+    barrierDismissible: false,
     actions: [
       ElevatedButton(
         onPressed: () async {

@@ -110,7 +110,7 @@ class L10nZh extends L10n {
   String get title => '标题';
 
   @override
-  String get submit => '提交';
+  String get submit => '确定发布';
 
   @override
   String get pReply => '待回应';
@@ -352,7 +352,7 @@ class L10nZhHk extends L10nZh {
   String get title => '標題';
 
   @override
-  String get submit => '提交';
+  String get submit => '確定發佈';
 
   @override
   String get pReply => '待回應';

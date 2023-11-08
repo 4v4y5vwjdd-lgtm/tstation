@@ -28,8 +28,6 @@ class ViewOrderScreen extends StatefulWidget {
   final Function()? secondaryButtonAction;
   final Color? secondaryButtonColor;
   final String? btnDescription;
-  final List<Color>? popupButtonColors;
-  final List<IconData>? popupButtonIcons;
   final bool canDelete;
   final bool reversePopup;
   const ViewOrderScreen({
@@ -43,8 +41,6 @@ class ViewOrderScreen extends StatefulWidget {
     this.secondaryButtonColor,
     this.btnDescription,
     this.canDelete = false,
-    this.popupButtonColors,
-    this.popupButtonIcons,
     this.reversePopup = false,
   });
 
@@ -74,19 +70,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           widget.floatingButtonAction?.call();
         },
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              widget.popupButtonIcons?[0],
-              color: widget.popupButtonColors?[0],
-            ),
-            const SizedBox(
-              width: 8,
-            ),
             Text(
               widget.floatingButtonText?.data ?? '',
-              style: TextStyle(
-                color: widget.popupButtonColors?[0],
+              style: const TextStyle(
+                color: Colors.black,
                 fontSize: 15,
               ),
             ),
@@ -100,19 +88,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             widget.secondaryButtonAction?.call();
           },
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                widget.popupButtonIcons?[1],
-                color: widget.popupButtonColors?[1],
-              ),
-              const SizedBox(
-                width: 8,
-              ),
               Text(
                 widget.secondaryButtonText?.data ?? '',
-                style: TextStyle(
-                  color: widget.popupButtonColors?[1],
+                style: const TextStyle(
+                  color: Colors.black,
                   fontSize: 15,
                 ),
               ),
@@ -129,19 +109,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             );
           },
           child: const Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.cancel_outlined,
-                color: AppColor.error,
-              ),
-              SizedBox(
-                width: 8,
-              ),
               Text(
                 '刪除任務',
                 style: TextStyle(
-                  color: AppColor.error,
+                  color: Colors.black,
                   fontSize: 15,
                 ),
               ),
@@ -217,7 +189,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           onTap: () {
                             imageViewer(
                               context: context,
-                              imageUrls: widget.order.imageUrls.isNotEmpty ? [widget.order.imageUrls[0]] : null,
+                              imageUrls: widget.order.imageUrls,
                             );
                           },
                           child: widget.order.imageUrls.isNotEmpty

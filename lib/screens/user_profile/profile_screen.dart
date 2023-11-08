@@ -12,17 +12,14 @@ import '../../models/order.dart';
 import '../../styles/color.dart';
 import '../../styles/text.dart';
 import '../../utils/dialog.dart';
-import '../../utils/exception.dart';
-import '../../utils/fileio.dart';
 import '../../widgets/icon_text_button.dart';
-import '../../widgets/navigation.dart';
 import '../order/order_screen.dart';
 
 import 'deal_record/all_record_screen.dart';
 import 'deal_record/do_deal_records_screen.dart';
 import 'deal_record/post_deal_records_screen.dart';
-import 'info_edit/info_edit_screen.dart';
 import 'payment_record/payment_history_screen.dart';
+import 'setting_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -298,42 +295,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     width: MediaQuery.of(context).size.width * 0.28,
                     child: ElevatedButton.icon(
                       onPressed: () async {
-                        // For avatar edit display
-                        try {
-                          var image = await networkImageToTempFile(
-                            _user.avatar,
-                            _user.avatarFileName,
-                          );
-                          setState(() {});
-                          if (context.mounted) {
-                            Navigator.of(context)
-                                .push(
-                              MaterialPageRoute(
-                                builder: (context) => InfoEditScreen(
-                                  passedInAvatar: image,
-                                ),
-                              ),
-                            )
-                                .then((value) {
-                              _controller?.dismissInfoPopup();
-                            });
-                          }
-                        } on InternetConnectionException catch (_) {
-                          if (context.mounted) {
-                            noInternetConnectionDialog(
-                              context: context,
-                              // Call initState again -> refresh the page to fetch the data again when connected
-                              action: () {
-                                Navigator.of(context).pushAndRemoveUntil(
-                                  MaterialPageRoute(
-                                    builder: (context) => DealAppLayout(index: 4),
-                                  ),
-                                  (route) => false,
-                                );
-                              },
-                            );
-                          }
-                        }
+                        Navigator.of(context)
+                            .push(
+                          MaterialPageRoute(
+                            builder: (context) => const SettingScreen(),
+                          ),
+                        )
+                            .then((value) {
+                          _controller?.dismissInfoPopup();
+                        });
                       },
                       icon: const Icon(
                         Icons.settings,

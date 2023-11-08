@@ -19,7 +19,7 @@ flutter_native_splash:
   # The image parameter allows you to specify an image used in the splash screen.  It must be a
   # png file and should be sized for 4x pixel density.
   # image: assets/images/icon_200.png
-  image: assets/images/icon/4.0x/default.png
+  image: assets/images/background.png
 
 
   # The branding property allows you to specify an image used as branding in the splash screen.
@@ -56,7 +56,7 @@ flutter_native_splash:
 
     # Splash screen background color.
     color: "#ffffff"
-    # image: assets/images/icon/default.png
+    image: assets/images/background.png
 
     #color: "#42a5f5"
 

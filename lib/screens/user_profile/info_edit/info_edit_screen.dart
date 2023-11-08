@@ -22,9 +22,6 @@ import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/navigation.dart';
 
-import 'phone_number_change_screen.dart';
-import 'pwd_change_screen.dart';
-
 GetIt _getIt = GetIt.instance;
 
 class InfoEditScreen extends StatefulWidget {
@@ -552,66 +549,6 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(
-                    height: 14,
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.45,
-                        child: FloatingActionButton.extended(
-                          heroTag: null,
-                          elevation: 0,
-                          highlightElevation: 0,
-                          backgroundColor: AppColor.primary.withOpacity(0.7),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) {
-                                  return const PhoneNumberChangeScreen();
-                                },
-                              ),
-                            );
-                          },
-                          label: Text(
-                            L10n.of(context)!.changePhoneNo,
-                            style: const TextStyle(
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.45,
-                        child: FloatingActionButton.extended(
-                          heroTag: null,
-                          elevation: 0,
-                          highlightElevation: 0,
-                          backgroundColor: AppColor.primary.withOpacity(0.7),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) {
-                                  return const PwdChangeScreen();
-                                },
-                              ),
-                            );
-                          },
-                          label: Text(
-                            L10n.of(context)!.changePw,
-                            style: const TextStyle(
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
                   ),
                   const SizedBox(
                     height: 14,
