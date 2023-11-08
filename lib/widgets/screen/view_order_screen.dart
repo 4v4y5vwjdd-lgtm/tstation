@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
 
 import 'package:timeago/timeago.dart' as timeago;
@@ -9,15 +10,20 @@ import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
 import '../../models/order.dart';
 import '../../models/partner.dart';
+import '../../models/user.dart';
+import '../../screens/authentication/authentication_screen.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../utils/deal.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
+import '../../utils/toast.dart';
 import '../popup_menu.dart';
 import '../../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../../screens/order/widgets/view_order_map/view_order_map.dart';
+
+GetIt _getIt = GetIt.instance;
 
 class ViewOrderScreen extends StatefulWidget {
   final Order order;
@@ -49,6 +55,7 @@ class ViewOrderScreen extends StatefulWidget {
 }
 
 class _ViewOrderScreenState extends State<ViewOrderScreen> {
+  final User _user = _getIt.get<User>();
   final GlobalKey<OrderMapState> _mapKey = GlobalKey<OrderMapState>();
   final TextEditingController _locationController = TextEditingController();
   late final int numberOfImg;
@@ -248,7 +255,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       L10n.of(context)!.taskFee,
                                       style: TextStyle(color: AppColor.paragraph),
                                       strutStyle: const StrutStyle(
-                                        height: 1.4,
+                                        height: 1,
                                       ),
                                     ),
                                     const SizedBox(
@@ -294,7 +301,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 : [
                                     Text(
                                       L10n.of(context)!.taskFee,
-                                      style: TextStyle(color: AppColor.paragraph, fontSize: 16),
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 16,
+                                      ),
+                                      strutStyle: const StrutStyle(
+                                        height: 1.5,
+                                      ),
                                     ),
                                     const SizedBox(
                                       width: 4,
@@ -408,7 +421,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   horizontal: 8,
                                 ),
                                 child: Text(
-                                  widget.order.categories[index].name.get(SupportedLocale.zhHk),
+                                  widget.order.categories[index].name
+                                      .get(AppLocalization.currentLocale ?? SupportedLocale.en),
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 12,
@@ -436,11 +450,20 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             minimumSize: const Size(0, 0),
                           ),
                           onPressed: () async {
-                            Partner partner = (await Order.fetchOwnerData(id: widget.order.id))[0];
-                            if (context.mounted) {
+                            if (_user.isLoggedIn) {
+                              Partner partner = (await Order.fetchOwnerData(id: widget.order.id))[0];
+                              if (context.mounted) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => PartnerDetailsScreen(partner: partner),
+                                  ),
+                                );
+                              }
+                            } else {
+                              AppToast.warn('您尚未登入');
                               Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (context) => PartnerDetailsScreen(partner: partner),
+                                  builder: (context) => const AuthenticationScreen(),
                                 ),
                               );
                             }

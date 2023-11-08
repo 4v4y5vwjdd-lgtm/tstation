@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../enums/supported_locale.dart';
 import '../../../../models/category.dart';
+import '../../../config/definition.dart';
 import '../category_selection_screen.dart';
 
 import 'category_option.dart';
@@ -59,7 +60,7 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
                       alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(horizontal: 20.0),
                       child: Text(
-                        e.name.get(SupportedLocale.zhHk),
+                        e.name.get(AppLocalization.currentLocale ?? SupportedLocale.en),
                       ),
                     ),
                   ),
@@ -99,7 +100,7 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 18.0),
               child: Text(
-                category.name.get(SupportedLocale.zhHk),
+                category.name.get(AppLocalization.currentLocale ?? SupportedLocale.en),
               ),
             ),
           ),

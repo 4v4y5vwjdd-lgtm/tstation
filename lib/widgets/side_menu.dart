@@ -9,6 +9,7 @@ import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/user.dart';
 
+import '../services/local_storage.dart';
 import '../styles/color.dart';
 import 'navigation.dart';
 
@@ -22,6 +23,7 @@ class RightSlideMenu extends StatefulWidget {
 }
 
 class _RightSlideMenuState extends State<RightSlideMenu> {
+  LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -98,6 +100,7 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
                           });
+                          lstorage.write(key: 'lang', value: 'en');
                           Navigator.of(context).pop();
                           Navigator.of(context).pop();
                         },
@@ -119,6 +122,7 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
                           });
+                          lstorage.write(key: 'lang', value: 'zh');
                           Navigator.of(context).pop();
                           Navigator.of(context).pop();
                         },
@@ -140,6 +144,7 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
                           });
+                          lstorage.write(key: 'lang', value: 'zhHK');
                           Navigator.of(context).pop();
                           Navigator.of(context).pop();
                         },

@@ -150,7 +150,7 @@ class _DealRecordState extends State<DealRecord> {
                                 fontSize: 10,
                               ),
                               strutStyle: const StrutStyle(
-                                height: 1.5,
+                                height: 1,
                               ),
                             ),
                             widget.displayStatus != null
@@ -159,7 +159,8 @@ class _DealRecordState extends State<DealRecord> {
                                     child: UnderlineText(
                                       text: widget.order.statusId == 12 &&
                                               widget.order.applicantsId?.length != null &&
-                                              widget.order.applicantsId!.isNotEmpty
+                                              widget.order.applicantsId!.isNotEmpty &&
+                                              user.id == widget.order.ownerId
                                           ? '待接受'
                                           : widget.displayStatus!.replaceAll(RegExp(r'\.'), ''),
                                       style: const TextStyle(
@@ -201,7 +202,7 @@ class _DealRecordState extends State<DealRecord> {
                           children: [
                             for (var category in widget.order.categories) ...[
                               Text(
-                                '#${category.name.zhHk}',
+                                '#${category.name.get(AppLocalization.currentLocale ?? SupportedLocale.en)}',
                                 style: TextStyle(
                                   color: AppColor.paragraph,
                                   fontSize: 12,

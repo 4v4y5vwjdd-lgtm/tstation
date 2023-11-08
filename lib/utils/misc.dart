@@ -72,3 +72,12 @@ Map<String, dynamic> formatErrorMap(Map<String, dynamic>? errors) {
   });
   return formattedMap;
 }
+
+Locale? localeFromLocal(String? lang) {
+  if (lang == null) return null;
+  if (lang.length > 2) {
+    return Locale(lang.substring(0, 2), lang.substring(2, 4));
+  } else {
+    return Locale(lang);
+  }
+}

@@ -183,7 +183,9 @@ class _DealItemState extends State<DealItem> {
                                     ),
                                     margin: const EdgeInsets.only(right: 4),
                                     child: Text(
-                                      widget.order.categories[index].name.get(SupportedLocale.zhHk),
+                                      widget.order.categories[index].name.get(
+                                        AppLocalization.currentLocale ?? SupportedLocale.en,
+                                      ),
                                       style: TextStyle(
                                         fontSize: 10.5,
                                         color: AppColor.paragraph,

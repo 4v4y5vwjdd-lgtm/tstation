@@ -21,6 +21,7 @@ import 'styles/color.dart';
 import 'styles/scroll_behavior.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import '../utils/toast.dart';
+import 'utils/misc.dart';
 import 'utils/network.dart';
 import 'widgets/custom_splash_screen.dart';
 import 'widgets/navigation.dart';
@@ -29,7 +30,6 @@ GetIt _getIt = GetIt.instance;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const DealApp());
   await dotenv.load(fileName: '.env');
   _getIt.registerSingleton<Logger>(Logger(
     printer: PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
@@ -42,10 +42,17 @@ Future<void> main() async {
   _getIt.registerSingleton<User>(
     await User.fromLocal(lstorage: _getIt.get<LocalStorage>()),
   );
+  Locale locale = localeFromLocal(await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ??
+      AppLocalization.defaultLocale.locale;
+  print(locale);
+  runApp(
+    DealApp(locale: locale),
+  );
 }
 
 class DealApp extends StatefulWidget {
-  const DealApp({super.key});
+  final Locale locale;
+  const DealApp({super.key, required this.locale});
 
   @override
   State<DealApp> createState() => _DealAppState();
@@ -58,7 +65,7 @@ class DealApp extends StatefulWidget {
 }
 
 class _DealAppState extends State<DealApp> {
-  Locale _locale = AppLocalization.defaultLocale.locale;
+  late Locale _locale = widget.locale;
 
   void setLocale(Locale value) {
     setState(() => _locale = value);
@@ -66,8 +73,9 @@ class _DealAppState extends State<DealApp> {
 
   Future<void> initialize() async {
     tz.initializeTimeZones();
-    timeago.setLocaleMessages('zh_CN', CustomZhMessages());
+    timeago.setLocaleMessages('en', CustomEnMessages());
     timeago.setLocaleMessages('zh', CustomZhHKMessages());
+    timeago.setLocaleMessages('zh_CN', CustomZhMessages());
     ConnectivityResult status = await Connectivity().checkConnectivity();
     NetworkStatusService.getNetworkStatus(status).then((isOnline) {
       if (isOnline == NetworkStatus.offline) AppToast.alert('未連接網路', length: Toast.LENGTH_LONG);

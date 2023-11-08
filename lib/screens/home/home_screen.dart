@@ -196,7 +196,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                   color: AppColor.secondary,
                                 ),
                                 IconTextButton(
-                                  onPress: () async {},
+                                  onPress: () async {
+                                    print((AppLocalization.currentLocale?.locale).toString());
+                                  },
                                   image: Image.asset(
                                     'assets/images/btn/nearinfo.png',
                                   ),
@@ -408,7 +410,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                   });
                                 }
                               : () {
-                                  Order.viewDeal(id: order.id);
+                                  if (_user.isLoggedIn) {
+                                    Order.viewDeal(id: order.id);
+                                  }
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
                                       builder: (context) => ViewOrderScreen(

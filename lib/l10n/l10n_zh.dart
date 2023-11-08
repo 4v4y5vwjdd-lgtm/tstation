@@ -240,6 +240,18 @@ class L10nZh extends L10n {
 
   @override
   String get searchCountry => '搜寻国家';
+
+  @override
+  String get inProgress => '进行中';
+
+  @override
+  String get hkd => '港币 HKD';
+
+  @override
+  String get editDeal => '编辑任务';
+
+  @override
+  String get draft => '储存草稿';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -482,4 +494,16 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get searchCountry => '搜尋國家';
+
+  @override
+  String get inProgress => '進行中';
+
+  @override
+  String get hkd => '港幣 HKD';
+
+  @override
+  String get editDeal => '編輯任務';
+
+  @override
+  String get draft => '儲存草稿';
 }

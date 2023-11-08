@@ -113,8 +113,9 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                     L10n.of(context)!.anyLocation,
                     style: TextStyle(
                       color: isAny ? Colors.white : AppColor.primary,
-                      fontSize: 14.0,
+                      fontSize: 13.0,
                     ),
+                    textAlign: TextAlign.center,
                   ),
                 ),
               ),
@@ -143,7 +144,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                     L10n.of(context)!.region,
                     style: TextStyle(
                       color: isCity ? Colors.white : AppColor.primary,
-                      fontSize: 14.0,
+                      fontSize: 13.0,
                     ),
                   ),
                 ),
@@ -190,7 +191,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                     L10n.of(context)!.mapSearch,
                     style: TextStyle(
                       color: isAddress ? Colors.white : AppColor.primary,
-                      fontSize: 14.0,
+                      fontSize: 13.0,
                     ),
                   ),
                 ),

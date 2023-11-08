@@ -313,31 +313,31 @@ abstract class L10n {
   /// No description provided for @pReply.
   ///
   /// In en, this message translates to:
-  /// **'To be replied'**
+  /// **'Reply'**
   String get pReply;
 
   /// No description provided for @pComplete.
   ///
   /// In en, this message translates to:
-  /// **'To be completed'**
+  /// **'Ongoing'**
   String get pComplete;
 
   /// No description provided for @pRate.
   ///
   /// In en, this message translates to:
-  /// **'To be rated'**
+  /// **'Rate'**
   String get pRate;
 
   /// No description provided for @pApply.
   ///
   /// In en, this message translates to:
-  /// **'To be applied'**
+  /// **'Posted'**
   String get pApply;
 
   /// No description provided for @pPost.
   ///
   /// In en, this message translates to:
-  /// **'To be posted'**
+  /// **'Draft'**
   String get pPost;
 
   /// No description provided for @applying.
@@ -379,7 +379,7 @@ abstract class L10n {
   /// No description provided for @mapRange800.
   ///
   /// In en, this message translates to:
-  /// **'Users must be within 800 meters of the location you choose to apply'**
+  /// **'Users must be within 800 meters of the location'**
   String get mapRange800;
 
   /// No description provided for @addressNotFound.
@@ -397,7 +397,7 @@ abstract class L10n {
   /// No description provided for @age.
   ///
   /// In en, this message translates to:
-  /// **'years old'**
+  /// **' years old'**
   String get age;
 
   /// No description provided for @accSettings.
@@ -451,13 +451,13 @@ abstract class L10n {
   /// No description provided for @lastname.
   ///
   /// In en, this message translates to:
-  /// **'Lastname'**
+  /// **'Last Name'**
   String get lastname;
 
   /// No description provided for @firstname.
   ///
   /// In en, this message translates to:
-  /// **'Firstname'**
+  /// **'First Name'**
   String get firstname;
 
   /// No description provided for @validEmail.
@@ -567,6 +567,30 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Search Country'**
   String get searchCountry;
+
+  /// No description provided for @inProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In Progress'**
+  String get inProgress;
+
+  /// No description provided for @hkd.
+  ///
+  /// In en, this message translates to:
+  /// **'HKD'**
+  String get hkd;
+
+  /// No description provided for @editDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Deal'**
+  String get editDeal;
+
+  /// No description provided for @draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Draft'**
+  String get draft;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -50,8 +50,8 @@ class User {
   }
 
   void logout() async {
-    // avatar = '';
     _token = null;
+    id = null;
     _loggedIn = false;
     _lstorage.delete(key: 'userToken');
   }

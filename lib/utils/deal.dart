@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_dialogs/dialogs.dart';
@@ -550,4 +552,30 @@ Future<String> getApproxLocByLang(Order order, BuildContext context) async {
     };
     return languageVariants[AppLocalization.currentLocale]!.firstWhere((variant) => variant != null)!;
   }
+}
+
+String categoryToMap(String input) {
+  // Extracting category and subcategory IDs
+  List<String> ids = [];
+  RegExp idRegex = RegExp(r'id:\s(\d+)');
+  idRegex.allMatches(input).forEach((match) {
+    ids.add(match.group(1)!);
+  });
+
+  // Creating the desired map
+  Map<String, List<int>> transformedMap = {
+    'main_category': [],
+    'sub_category': [],
+  };
+
+  ids.forEach((id) {
+    if (input.contains('MainCategory') && input.contains('id: $id')) {
+      transformedMap['main_category']!.add(int.parse(id));
+    } else if (input.contains('SubCategory') && input.contains('id: $id')) {
+      transformedMap['sub_category']!.add(int.parse(id));
+    }
+  });
+
+  // Encoding the map as JSON
+  return jsonEncode(transformedMap);
 }

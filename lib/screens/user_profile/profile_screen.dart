@@ -5,6 +5,7 @@ import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 
 import '../../../models/user.dart';
+import '../../config/definition.dart';
 import '../../enums/order_status.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
@@ -141,7 +142,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   ),
                                   const SizedBox(width: 10),
                                   Text(
-                                    _user.title?.name.get(SupportedLocale.zhHk) ?? '',
+                                    _user.title?.name.get(AppLocalization.currentLocale ?? SupportedLocale.en) ?? '',
                                   ),
                                 ],
                               ),
@@ -286,7 +287,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         L10n.of(context)!.payment,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 13,
+                          fontSize: 12,
                         ),
                       ),
                     ),
@@ -419,8 +420,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               L10n.of(context)!.pPost,
                               style: const TextStyle(
                                 color: Colors.black54,
-                                fontSize: 12,
+                                fontSize: 11,
                               ),
+                              textAlign: TextAlign.center,
                             ),
                             badgeContent: badgeContent(OrderStatus.dealerPost.fieldName),
                           ),
@@ -446,8 +448,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               L10n.of(context)!.pApply,
                               style: const TextStyle(
                                 color: Colors.black54,
-                                fontSize: 12,
+                                fontSize: 11,
                               ),
+                              textAlign: TextAlign.center,
                             ),
                             badgeContent: badgeContent(OrderStatus.dealerApply.fieldName),
                           ),
@@ -473,8 +476,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               L10n.of(context)!.pComplete,
                               style: const TextStyle(
                                 color: Colors.black54,
-                                fontSize: 12,
+                                fontSize: 11,
                               ),
+                              textAlign: TextAlign.center,
                             ),
                             badgeContent: badgeContent(OrderStatus.dealerWaiting.fieldName),
                           ),
@@ -500,8 +504,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               L10n.of(context)!.pRate,
                               style: const TextStyle(
                                 color: Colors.black54,
-                                fontSize: 12,
+                                fontSize: 11,
                               ),
+                              textAlign: TextAlign.center,
                             ),
                             badgeContent: badgeContent(OrderStatus.dealerRate.fieldName),
                           ),
@@ -527,8 +532,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               L10n.of(context)!.pReply,
                               style: const TextStyle(
                                 color: Colors.black54,
-                                fontSize: 12,
+                                fontSize: 11,
                               ),
+                              textAlign: TextAlign.center,
                             ),
                             badgeContent: badgeContent(OrderStatus.dealerReply.fieldName),
                           ),
@@ -622,8 +628,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               L10n.of(context)!.applying,
                               style: const TextStyle(
                                 color: Colors.black54,
-                                fontSize: 12,
+                                fontSize: 11,
                               ),
+                              textAlign: TextAlign.center,
                             ),
                             badgeContent: badgeContent(OrderStatus.doerApplying.fieldName),
                           ),
@@ -646,11 +653,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             },
                             image: Image.asset('assets/images/btn/doing.png'),
                             text: Text(
-                              L10n.of(context)!.processing,
+                              L10n.of(context)!.inProgress,
                               style: const TextStyle(
                                 color: Colors.black54,
-                                fontSize: 12,
+                                fontSize: 11,
                               ),
+                              textAlign: TextAlign.center,
                             ),
                             badgeContent: badgeContent(OrderStatus.doerProcessing.fieldName),
                           ),
@@ -678,6 +686,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 color: Colors.black54,
                                 fontSize: 11,
                               ),
+                              textAlign: TextAlign.center,
                             ),
                             badgeContent: badgeContent(OrderStatus.doerPaying.fieldName),
                           ),
@@ -703,8 +712,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               L10n.of(context)!.pRate,
                               style: const TextStyle(
                                 color: Colors.black54,
-                                fontSize: 12,
+                                fontSize: 11,
                               ),
+                              textAlign: TextAlign.center,
                             ),
                             badgeContent: badgeContent(OrderStatus.doerRating.fieldName),
                           ),
@@ -730,8 +740,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               L10n.of(context)!.pReply,
                               style: const TextStyle(
                                 color: Colors.black54,
-                                fontSize: 12,
+                                fontSize: 11,
                               ),
+                              textAlign: TextAlign.center,
                             ),
                             badgeContent: badgeContent(OrderStatus.doerReplying.fieldName),
                           ),

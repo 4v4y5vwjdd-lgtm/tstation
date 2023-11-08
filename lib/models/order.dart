@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../models/translation.dart';
 import '../../../utils/toast.dart';
+import '../config/definition.dart';
 import '../enums/order_status.dart';
 import '../enums/supported_locale.dart';
 import '../services/api.dart';
@@ -104,10 +105,13 @@ class Order {
           : (json['cancel_applications'] as List).map((e) => Map<String, num>.from(e)).toList(),
       finalApplicant: json['applicant_final_id'],
       statusId: json['status'] == null ? null : json['status']['id'],
-      statusName: json['status'] == null ? null : OrderStatus.getName(json['status'], SupportedLocale.zhHk),
+      statusName: json['status'] == null
+          ? null
+          : OrderStatus.getName(json['status'], AppLocalization.currentLocale ?? SupportedLocale.en),
       acceptStatusId: json['accept_status'] == null ? null : json['accept_status']['id'],
-      acceptStatusName:
-          json['accept_status'] == null ? null : OrderStatus.getName(json['accept_status'], SupportedLocale.zhHk),
+      acceptStatusName: json['accept_status'] == null
+          ? null
+          : OrderStatus.getName(json['accept_status'], AppLocalization.currentLocale ?? SupportedLocale.en),
       details: json['details'],
       thumbUrls: (json['thumb'] == null || (json['thumb'] as List).isEmpty
           ? []

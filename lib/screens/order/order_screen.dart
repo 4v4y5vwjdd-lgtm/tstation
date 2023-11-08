@@ -84,7 +84,7 @@ class _OrderScreenState extends State<OrderScreen> {
           },
         ),
         title: Text(
-          widget.order != null ? '編輯任務' : L10n.of(context)!.createDeal,
+          widget.order != null ? L10n.of(context)!.editDeal : L10n.of(context)!.createDeal,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
       ),
@@ -131,10 +131,10 @@ class _OrderScreenState extends State<OrderScreen> {
                     keyboardType: TextInputType.number,
                     autovalidateMode: AutovalidateMode.onUserInteraction,
                     textInputAction: TextInputAction.done,
-                    decoration: const OlDealInputDecoration(
-                      label: Text('港幣 HKD'),
+                    decoration: OlDealInputDecoration(
+                      label: Text(L10n.of(context)!.hkd),
                       isDense: true,
-                      contentPadding: EdgeInsets.symmetric(
+                      contentPadding: const EdgeInsets.symmetric(
                         vertical: 10.0,
                         horizontal: 10.0,
                       ),
@@ -246,7 +246,7 @@ class _OrderScreenState extends State<OrderScreen> {
                             _isLoading ? AppColor.secondary.withOpacity(0.3) : AppColor.secondary.withOpacity(0.7),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                         label: Text(
-                          '儲存草稿',
+                          L10n.of(context)!.draft,
                           style: TextStyle(
                             color: _isLoading ? AppColor.paragraph.withOpacity(0.7) : AppColor.paragraph,
                           ),
@@ -323,7 +323,7 @@ class _OrderScreenState extends State<OrderScreen> {
         )
             ?.then((res) {
           if (res.success) {
-            completer.complete(res.data!['id']);
+            completer.complete(res.data!['order']['id']);
           } else {
             AppToast.warn(res.message);
             completer.complete(null);
@@ -347,6 +347,10 @@ class _OrderScreenState extends State<OrderScreen> {
         order['address']['region_id'] = null;
         order['address']['city_id'] = null;
       }
+
+      // print(widget.order!.categories);
+      // print(order['categories']);
+      // throw Exception();
       try {
         await Api()
             .post(
@@ -355,7 +359,7 @@ class _OrderScreenState extends State<OrderScreen> {
         )
             ?.then((res) {
           if (res.success) {
-            completer.complete(res.data!['id']);
+            completer.complete(res.data!['order']['id']);
           } else {
             AppToast.warn(res.message);
             completer.complete(null);

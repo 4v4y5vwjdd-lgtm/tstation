@@ -113,19 +113,19 @@ class L10nEn extends L10n {
   String get submit => 'Submit';
 
   @override
-  String get pReply => 'To be replied';
+  String get pReply => 'Reply';
 
   @override
-  String get pComplete => 'To be completed';
+  String get pComplete => 'Ongoing';
 
   @override
-  String get pRate => 'To be rated';
+  String get pRate => 'Rate';
 
   @override
-  String get pApply => 'To be applied';
+  String get pApply => 'Posted';
 
   @override
-  String get pPost => 'To be posted';
+  String get pPost => 'Draft';
 
   @override
   String get applying => 'Applying';
@@ -146,7 +146,7 @@ class L10nEn extends L10n {
   String get required => 'Required';
 
   @override
-  String get mapRange800 => 'Users must be within 800 meters of the location you choose to apply';
+  String get mapRange800 => 'Users must be within 800 meters of the location';
 
   @override
   String get addressNotFound => 'Address not found';
@@ -155,7 +155,7 @@ class L10nEn extends L10n {
   String get inputNumber => 'Please input integer';
 
   @override
-  String get age => 'years old';
+  String get age => ' years old';
 
   @override
   String get accSettings => 'Account settings';
@@ -182,10 +182,10 @@ class L10nEn extends L10n {
   String get miss => 'Miss';
 
   @override
-  String get lastname => 'Lastname';
+  String get lastname => 'Last Name';
 
   @override
-  String get firstname => 'Firstname';
+  String get firstname => 'First Name';
 
   @override
   String get validEmail => 'Please enter a valid email address';
@@ -240,4 +240,16 @@ class L10nEn extends L10n {
 
   @override
   String get searchCountry => 'Search Country';
+
+  @override
+  String get inProgress => 'In Progress';
+
+  @override
+  String get hkd => 'HKD';
+
+  @override
+  String get editDeal => 'Edit Deal';
+
+  @override
+  String get draft => 'Save Draft';
 }
