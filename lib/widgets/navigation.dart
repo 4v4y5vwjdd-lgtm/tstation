@@ -54,7 +54,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           return true;
         } else {
           lastTime = DateTime.now().second;
-          AppToast.warn('再按一次即可離開應用程式');
+          AppToast.warn('再按一次退出');
           return false;
         }
       },

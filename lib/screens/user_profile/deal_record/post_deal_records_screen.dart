@@ -242,7 +242,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                     tabs: [
                       Tab(
                         child: Text(
-                          '待刊登',
+                          L10n.of(context)!.pPost,
                           style: TextStyle(
                             fontSize: 14,
                             color: AppColor.paragraph,

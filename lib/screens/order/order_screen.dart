@@ -221,6 +221,7 @@ class _OrderScreenState extends State<OrderScreen> {
                         onPressed: _isLoading
                             ? null
                             : () async {
+                                if (!_formKey.currentState!.validate()) return;
                                 context.loaderOverlay.show();
                                 await updateDeal().then((dealId) async {
                                   if (dealId != null) {
@@ -261,6 +262,7 @@ class _OrderScreenState extends State<OrderScreen> {
                           onPressed: _isLoading
                               ? null
                               : () async {
+                                  if (!_formKey.currentState!.validate()) return;
                                   context.loaderOverlay.show();
                                   await updateDeal().then((dealId) async {
                                     if (dealId != null) {
@@ -308,8 +310,6 @@ class _OrderScreenState extends State<OrderScreen> {
   }
 
   Future<int?> updateDeal() async {
-    if (!_formKey.currentState!.validate()) return null;
-
     setState(() {
       _isLoading = true;
     });
@@ -348,7 +348,7 @@ class _OrderScreenState extends State<OrderScreen> {
         order['address']['city_id'] = null;
       }
 
-      // print(widget.order!.categories);
+      // print(categoryToMap(widget.order!.categories.toString()));
       // print(order['categories']);
       // throw Exception();
       try {

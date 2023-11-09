@@ -17,7 +17,7 @@ class L10nZh extends L10n {
   String get blueCircle => '此任务必须在地图蓝色圈内才可申请';
 
   @override
-  String get location => '地点';
+  String get location => '任务起点';
 
   @override
   String get content => '内容';
@@ -92,7 +92,7 @@ class L10nZh extends L10n {
   String get k => '千';
 
   @override
-  String get locNotYetSelected => '尚未选择任务地点';
+  String get locNotYetSelected => '尚未选择地点';
 
   @override
   String get selectedLocation => '已选地点';
@@ -101,7 +101,7 @@ class L10nZh extends L10n {
   String get mapSearch => '地图搜寻';
 
   @override
-  String get chooseLocation => '选择任务地区或搜寻地点';
+  String get chooseLocation => '任务起点';
 
   @override
   String get photo => '照片';
@@ -125,7 +125,7 @@ class L10nZh extends L10n {
   String get pApply => '待申请';
 
   @override
-  String get pPost => '待刊登';
+  String get pPost => '待发布';
 
   @override
   String get applying => '申请中';
@@ -271,7 +271,7 @@ class L10nZhHk extends L10nZh {
   String get blueCircle => '此任務必須在地圖藍色圈内才可申請';
 
   @override
-  String get location => '地點';
+  String get location => '任務起點';
 
   @override
   String get content => '内容';
@@ -346,7 +346,7 @@ class L10nZhHk extends L10nZh {
   String get k => '千';
 
   @override
-  String get locNotYetSelected => '尚未選擇任務地點';
+  String get locNotYetSelected => '尚未選擇地點';
 
   @override
   String get selectedLocation => '已選地點';
@@ -355,7 +355,7 @@ class L10nZhHk extends L10nZh {
   String get mapSearch => '地圖搜尋';
 
   @override
-  String get chooseLocation => '選擇任務地區或搜尋地點';
+  String get chooseLocation => '任務起點';
 
   @override
   String get photo => '相片';
@@ -379,7 +379,7 @@ class L10nZhHk extends L10nZh {
   String get pApply => '待申請';
 
   @override
-  String get pPost => '待刊登';
+  String get pPost => '待發佈';
 
   @override
   String get applying => '申請中';

@@ -132,7 +132,7 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
                             isDense: true,
                             border: InputBorder.none,
                             errorBorder: UnderlineInputBorder(),
-                            hintText: '尚未選擇任務地址',
+                            hintText: '尚未選擇地點',
                             hintStyle: TextStyle(color: Colors.grey)),
                         readOnly: true,
                         enabled: true,

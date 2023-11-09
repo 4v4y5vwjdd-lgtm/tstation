@@ -554,7 +554,8 @@ Future<String> getApproxLocByLang(Order order, BuildContext context) async {
   }
 }
 
-String categoryToMap(String input) {
+// TODO: fix
+Map<String, dynamic> categoryToMap(String input) {
   // Extracting category and subcategory IDs
   List<String> ids = [];
   RegExp idRegex = RegExp(r'id:\s(\d+)');
@@ -568,14 +569,12 @@ String categoryToMap(String input) {
     'sub_category': [],
   };
 
-  ids.forEach((id) {
+  for (var id in ids) {
     if (input.contains('MainCategory') && input.contains('id: $id')) {
       transformedMap['main_category']!.add(int.parse(id));
     } else if (input.contains('SubCategory') && input.contains('id: $id')) {
       transformedMap['sub_category']!.add(int.parse(id));
     }
-  });
-
-  // Encoding the map as JSON
-  return jsonEncode(transformedMap);
+  }
+  return transformedMap;
 }

@@ -103,6 +103,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       Padding(
                         padding: const EdgeInsets.all(8.0),
                         child: OtpTextInputField(
+                          enable: true,
                           errorMsg: errorMsg?['otp'],
                           onChange: () {
                             setState(() {

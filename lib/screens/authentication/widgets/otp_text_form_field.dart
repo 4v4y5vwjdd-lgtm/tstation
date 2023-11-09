@@ -14,6 +14,7 @@ class OtpTextInputField extends StatefulWidget {
     this.errorMsg,
     this.onChange,
     required this.isRequesting,
+    required this.enable,
   });
 
   /// A callback function that will be invoked when user press the request OTP button.
@@ -30,6 +31,7 @@ class OtpTextInputField extends StatefulWidget {
   final String? errorMsg;
   final void Function()? onChange;
   final bool isRequesting;
+  final bool enable;
 
   @override
   State<OtpTextInputField> createState() => _OtpTextInputFieldState();
@@ -66,6 +68,7 @@ class _OtpTextInputFieldState extends State<OtpTextInputField> {
     return TextFormField(
       keyboardType: TextInputType.number,
       controller: widget.controller,
+      enabled: widget.enable,
       validator: (value) => value == '' ? '必須填寫' : null,
       onChanged: (value) {
         widget.onChange?.call();
@@ -85,7 +88,7 @@ class _OtpTextInputFieldState extends State<OtpTextInputField> {
             }
             widget.onRequestOtp(_startTimer);
           },
-          style: const ButtonStyle(splashFactory: NoSplash.splashFactory),
+          // style: const ButtonStyle(splashFactory: NoSplash.splashFactory),
           child: _isTimerActivated()
               ? Text(
                   '發送驗證碼（${widget.retryTime - _timer!.tick}）',
@@ -98,7 +101,7 @@ class _OtpTextInputFieldState extends State<OtpTextInputField> {
                   '發送驗證碼',
                   style: TextStyle(
                     fontSize: 14,
-                    color: widget.isRequesting ? AppColor.disabled : AppColor.primary,
+                    color: widget.enable ? AppColor.primary : AppColor.disabled,
                   ),
                 ),
         ),

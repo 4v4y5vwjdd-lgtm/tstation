@@ -28,6 +28,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
   String countryCode = AppLocalization.defaultCountry.dialCode;
   Map<String, dynamic>? errorMsg;
   bool isRequesting = false;
+  bool enable = false;
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +79,36 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                         errorMsg?['phone_'] = null;
                         errorMsg?['phone.number'] = null;
                       });
+                      try {
+                        if (phone.isValidNumber()) {
+                          await Api().post(
+                            path: '/api/user/phone',
+                            payload: {
+                              'phone': {
+                                'country': countryCode,
+                                'number': phone.number,
+                              }
+                            },
+                          )?.then((res) {
+                            if (res.success) {
+                              setState(() {
+                                enable = true;
+                              });
+                            } else {
+                              setState(() {
+                                errorMsg ??= {};
+                                errorMsg?['phone.number'] = res.message;
+                                enable = false;
+                              });
+                              print(errorMsg?['phone.number']);
+                            }
+                          });
+                        }
+                      } catch (_) {
+                        setState(() {
+                          enable = false;
+                        });
+                      }
                     },
                     decoration: InputDecoration(
                       errorText: errorMsg?['phone_'] ?? errorMsg?['phone.number'],
@@ -91,6 +122,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                 SizedBox(
                   width: MediaQuery.of(context).size.width,
                   child: OtpTextInputField(
+                    enable: enable,
                     isRequesting: isRequesting,
                     controller: _otpController,
                     errorMsg: errorMsg?['otp'],

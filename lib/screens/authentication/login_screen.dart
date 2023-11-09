@@ -150,6 +150,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           : Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: OtpTextInputField(
+                                enable: true,
                                 errorMsg: errorMsg?['otp'],
                                 onChange: () {
                                   setState(() {
