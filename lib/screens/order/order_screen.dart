@@ -140,10 +140,14 @@ class _OrderScreenState extends State<OrderScreen> {
                       ),
                     ),
                     validator: (String? value) {
-                      if (value == '') {
+                      if (value == '' || value == null) {
                         return L10n.of(context)!.required;
-                      } else if (!isNumeric(value)) {
+                      }
+                      if (!isNumeric(value)) {
                         return L10n.of(context)!.inputNumber;
+                      }
+                      if (double.tryParse(value) == null || double.tryParse(value)! < 1) {
+                        return '任務金額不得少於1元';
                       }
                       return null;
                     },

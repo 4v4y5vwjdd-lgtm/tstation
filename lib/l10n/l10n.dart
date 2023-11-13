@@ -286,12 +286,6 @@ abstract class L10n {
   /// **'Map Search'**
   String get mapSearch;
 
-  /// No description provided for @chooseLocation.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose Location'**
-  String get chooseLocation;
-
   /// No description provided for @photo.
   ///
   /// In en, this message translates to:

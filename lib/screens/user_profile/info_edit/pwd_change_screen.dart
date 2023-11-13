@@ -7,6 +7,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/exception.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
+import '../security_screen.dart';
 
 class PwdChangeScreen extends StatefulWidget {
   const PwdChangeScreen({super.key});
@@ -193,8 +194,11 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                         } else {
                           AppToast.success('已更改密碼');
                           if (context.mounted) {
-                            Navigator.of(context).popUntil(
-                              (route) => route.isFirst,
+                            Navigator.of(context).pop();
+                            Navigator.of(context).pushReplacement(
+                              MaterialPageRoute(
+                                builder: (context) => const SecurityScreen(),
+                              ),
                             );
                           }
                         }

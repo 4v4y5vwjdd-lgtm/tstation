@@ -110,6 +110,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
       if (_query.sortingOptions![SortingOption.distance] != SortingOrder.none) {
         _query = _query.copyWith(position: Optional(await getCurrentPosition()));
       }
+      print(_query.categories);
 
       response =
           await Order.search(query: _query.toQuery()..addAll({'limit': '5', 'page': (page ?? _page).toString()}));

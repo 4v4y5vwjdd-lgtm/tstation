@@ -6,12 +6,17 @@ import 'package:intl/intl.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
 import '../../config/definition.dart';
+import '../../enums/sorting_order.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
+import '../../models/category.dart';
 import '../../models/order.dart';
 import '../../models/partner.dart';
+import '../../models/search_query.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/authentication_screen.dart';
+import '../../screens/search/enums/sporting_option.dart';
+import '../../screens/search/search_result_screen.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
@@ -19,6 +24,7 @@ import '../../utils/deal.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
+import '../category/components/category_option.dart';
 import '../popup_menu.dart';
 import '../../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../../screens/order/widgets/view_order_map/view_order_map.dart';
@@ -284,7 +290,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     const SizedBox(
                                       width: 4,
                                     ),
-                                    widget.order.price > 1000
+                                    widget.order.price > 10000
                                         ? Text(
                                             priceEstimate(
                                               price: widget.order.price,
@@ -323,7 +329,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     const SizedBox(
                                       width: 4,
                                     ),
-                                    widget.order.price > 1000
+                                    widget.order.price > 10000
                                         ? Text(
                                             priceEstimate(
                                               price: widget.order.price,
@@ -411,21 +417,44 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           children: List.generate(
                             widget.order.categories.length,
                             (index) {
-                              return Container(
-                                decoration: BoxDecoration(
-                                  color: AppColor.secondary,
-                                  borderRadius: BorderRadius.circular(5),
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 4,
-                                  horizontal: 8,
-                                ),
-                                child: Text(
-                                  widget.order.categories[index].name
-                                      .get(AppLocalization.currentLocale ?? SupportedLocale.en),
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 12,
+                              Category category = widget.order.categories[index];
+                              return GestureDetector(
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => SearchResultScreen(
+                                        query: SearchQuery(
+                                          categories: [
+                                            CategoryOption(
+                                              id: category.id,
+                                              name: category.name,
+                                              type: category.type,
+                                            ),
+                                          ],
+                                          radius: 0,
+                                          sortingOptions:
+                                              Map.fromIterable(SortingOption.values, value: (e) => SortingOrder.none),
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: AppColor.secondary,
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 4,
+                                    horizontal: 8,
+                                  ),
+                                  child: Text(
+                                    widget.order.categories[index].name
+                                        .get(AppLocalization.currentLocale ?? SupportedLocale.en),
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 12,
+                                    ),
                                   ),
                                 ),
                               );

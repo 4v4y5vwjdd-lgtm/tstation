@@ -9,6 +9,7 @@ import '../../utils/exception.dart';
 import '../../utils/fileio.dart';
 import '../../widgets/navigation.dart';
 import 'info_edit/info_edit_screen.dart';
+import 'language_screen.dart';
 import 'security_screen.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -147,6 +148,43 @@ class _SettingScreenState extends State<SettingScreen> {
                         children: [
                           const Text(
                             '賬號與安全',
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 16,
+                            ),
+                          ),
+                          Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            color: AppColor.paragraph,
+                            size: 16,
+                          )
+                        ],
+                      ),
+                    ),
+                    Divider(
+                      height: 0,
+                      color: AppColor.paragraph,
+                    ),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        minimumSize: const Size(0, 0),
+                        splashFactory: NoSplash.splashFactory,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: () async {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const LanguageScreen(),
+                          ),
+                        );
+                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            '語言',
                             style: TextStyle(
                               color: Colors.black,
                               fontSize: 16,

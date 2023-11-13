@@ -101,9 +101,6 @@ class L10nZh extends L10n {
   String get mapSearch => '地图搜寻';
 
   @override
-  String get chooseLocation => '任务起点';
-
-  @override
   String get photo => '照片';
 
   @override
@@ -353,9 +350,6 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get mapSearch => '地圖搜尋';
-
-  @override
-  String get chooseLocation => '任務起點';
 
   @override
   String get photo => '相片';

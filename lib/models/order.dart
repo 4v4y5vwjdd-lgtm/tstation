@@ -162,6 +162,7 @@ class Order {
   }
 
   static Future<PaginatedData<List<Order>>?> search({Map<String, String?>? query}) async {
+    print(query);
     var res = await Api().get(path: '/api/order', queries: query);
 
     if (res == null) {

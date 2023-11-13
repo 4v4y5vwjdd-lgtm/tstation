@@ -410,9 +410,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   });
                                 }
                               : () {
-                                  if (_user.isLoggedIn) {
-                                    Order.viewDeal(id: order.id);
-                                  }
+                                  Order.viewDeal(id: order.id);
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
                                       builder: (context) => ViewOrderScreen(

@@ -101,9 +101,6 @@ class L10nEn extends L10n {
   String get mapSearch => 'Map Search';
 
   @override
-  String get chooseLocation => 'Choose Location';
-
-  @override
   String get photo => 'Photo';
 
   @override

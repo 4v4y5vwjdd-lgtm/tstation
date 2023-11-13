@@ -20,7 +20,8 @@ import '../../../utils/dialog.dart';
 import '../../../utils/exception.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
-import '../../../widgets/navigation.dart';
+import '../setting_screen.dart';
+import 'package:image/image.dart' as img;
 
 GetIt _getIt = GetIt.instance;
 
@@ -66,8 +67,12 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
       ),
     );
 
+    // Fix orientation
+    final img.Image capturedImage = img.decodeImage(await File(images[0].path).readAsBytes()) as img.Image;
+    final img.Image orientedImage = img.bakeOrientation(capturedImage);
+    File finalImg = await File(images[0].path).writeAsBytes(img.encodeJpg(orientedImage));
     setState(() {
-      _image = File(images[0].path);
+      _image = finalImg;
       errorMsg?['photo'] = null;
       _newAvatar = true;
       state.didChange(_image);
@@ -522,13 +527,11 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
                             await user.fetchUserData();
                             if (context.mounted) {
                               AppToast.success(L10n.of(context)!.userProfUpdated);
-                              Navigator.of(context).pushAndRemoveUntil(
+                              Navigator.of(context).pop();
+                              Navigator.of(context).pushReplacement(
                                 MaterialPageRoute(
-                                  builder: (context) {
-                                    return DealAppLayout(index: 4);
-                                  },
+                                  builder: (context) => const SettingScreen(),
                                 ),
-                                (route) => false,
                               );
                             }
                           }

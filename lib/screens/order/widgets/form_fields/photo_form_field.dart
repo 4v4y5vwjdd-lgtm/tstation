@@ -7,6 +7,7 @@ import '../../../../utils/fileio.dart';
 
 import '../../../../utils/toast.dart';
 import 'photo_selection_display.dart';
+import 'package:image/image.dart' as img;
 
 class PhotoFormField extends StatefulWidget {
   const PhotoFormField({
@@ -58,8 +59,12 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
       ),
     );
 
-    for (var img in images) {
-      _selectedImages.add(File(img.path));
+    // Fix orientation
+    for (var image in images) {
+      final img.Image capturedImage = img.decodeImage(await File(image.path).readAsBytes()) as img.Image;
+      final img.Image orientedImage = img.bakeOrientation(capturedImage);
+      File finalImg = await File(image.path).writeAsBytes(img.encodeJpg(orientedImage));
+      _selectedImages.add(finalImg);
     }
     setState(() {
       widget.onChanged?.call(_selectedImages);

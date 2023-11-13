@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/country_picker_dialog.dart';
 
 import 'package:intl_phone_field/intl_phone_field.dart';
@@ -6,6 +7,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/user.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
 import '../../../utils/dialog.dart';
@@ -13,6 +15,9 @@ import '../../../utils/exception.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../../authentication/widgets/otp_text_form_field.dart';
+import '../security_screen.dart';
+
+GetIt _getIt = GetIt.instance;
 
 class PhoneNumberChangeScreen extends StatefulWidget {
   const PhoneNumberChangeScreen({super.key});
@@ -29,6 +34,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
   Map<String, dynamic>? errorMsg;
   bool isRequesting = false;
   bool enable = false;
+  final User _user = _getIt.get<User>();
 
   @override
   Widget build(BuildContext context) {
@@ -203,9 +209,14 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                         } else {
                           AppToast.success('已更新電話號碼');
                           if (context.mounted) {
-                            Navigator.of(context).popUntil(
-                              (route) => route.isFirst,
-                            );
+                            await _user.fetchUserData().then((value) {
+                              Navigator.of(context).pop();
+                              Navigator.of(context).pushReplacement(
+                                MaterialPageRoute(
+                                  builder: (context) => const SecurityScreen(),
+                                ),
+                              );
+                            });
                           }
                         }
                       } on InternetConnectionException catch (_) {

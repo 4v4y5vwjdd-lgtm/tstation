@@ -89,20 +89,24 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
                       ),
                       TextButton(
                         child: Text(
-                          L10n.of(context)!.en,
+                          L10n.of(context)!.zhHk,
                           style: const TextStyle(
                             color: Colors.black,
                             fontWeight: FontWeight.w400,
                           ),
                         ),
                         onPressed: () {
-                          DealApp.setLocale(context, const Locale('en'));
+                          DealApp.setLocale(context, const Locale('zh', 'HK'));
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
                           });
-                          lstorage.write(key: 'lang', value: 'en');
-                          Navigator.of(context).pop();
-                          Navigator.of(context).pop();
+                          lstorage.write(key: 'lang', value: 'zhHK');
+                          Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(
+                              builder: (context) => DealAppLayout(index: 0),
+                            ),
+                            (route) => false,
+                          );
                         },
                       ),
                       Divider(
@@ -123,8 +127,12 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
                             AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
                           });
                           lstorage.write(key: 'lang', value: 'zh');
-                          Navigator.of(context).pop();
-                          Navigator.of(context).pop();
+                          Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(
+                              builder: (context) => DealAppLayout(index: 0),
+                            ),
+                            (route) => false,
+                          );
                         },
                       ),
                       Divider(
@@ -133,20 +141,24 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
                       ),
                       TextButton(
                         child: Text(
-                          L10n.of(context)!.zhHk,
+                          L10n.of(context)!.en,
                           style: const TextStyle(
                             color: Colors.black,
                             fontWeight: FontWeight.w400,
                           ),
                         ),
                         onPressed: () {
-                          DealApp.setLocale(context, const Locale('zh', 'HK'));
+                          DealApp.setLocale(context, const Locale('en'));
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
                           });
-                          lstorage.write(key: 'lang', value: 'zhHK');
-                          Navigator.of(context).pop();
-                          Navigator.of(context).pop();
+                          lstorage.write(key: 'lang', value: 'en');
+                          Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(
+                              builder: (context) => DealAppLayout(index: 0),
+                            ),
+                            (route) => false,
+                          );
                         },
                       ),
                     ],
