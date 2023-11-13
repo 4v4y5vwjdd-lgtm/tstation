@@ -1,19 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
-import '../../config/definition.dart';
-import '../../main.dart';
-import '../../services/local_storage.dart';
-import '../../styles/color.dart';
-import '../../styles/scroll_behavior.dart';
-import '../../utils/toast.dart';
+import '../../../models/user.dart';
+import '../../../styles/color.dart';
+import '../../../styles/scroll_behavior.dart';
+import '../../../utils/dialog.dart';
+import '../../../utils/exception.dart';
+import '../../../utils/fileio.dart';
+import '../../../widgets/navigation.dart';
+import '../info_edit/info_edit_screen.dart';
+import 'language_screen.dart';
+import 'security_screen.dart';
 
-class LanguageScreen extends StatelessWidget {
-  const LanguageScreen({super.key});
+GetIt _getIt = GetIt.instance;
+
+class SettingScreen extends StatefulWidget {
+  const SettingScreen({super.key});
 
   @override
+  State<SettingScreen> createState() => _SettingScreenState();
+}
+
+class _SettingScreenState extends State<SettingScreen> {
+  final User _user = _getIt.get<User>();
+  @override
   Widget build(BuildContext context) {
-    LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
     return Scaffold(
       appBar: AppBar(
         elevation: 0.0,
@@ -24,7 +35,7 @@ class LanguageScreen extends StatelessWidget {
           },
         ),
         title: const Text(
-          '語言',
+          '設定',
           style: TextStyle(fontSize: 18.0, color: Colors.white),
         ),
       ),
@@ -61,20 +72,45 @@ class LanguageScreen extends StatelessWidget {
                         splashFactory: NoSplash.splashFactory,
                         foregroundColor: Colors.white,
                       ),
-                      onPressed: () {
-                        DealApp.setLocale(context, const Locale('zh', 'HK'));
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
-                        });
-                        lstorage.write(key: 'lang', value: 'zhHK');
-                        AppToast.success('已更新語言');
-                        Navigator.of(context).pop();
+                      onPressed: () async {
+                        // For avatar edit display
+                        try {
+                          var image = await networkImageToTempFile(
+                            _user.avatar,
+                            _user.avatarFileName,
+                          );
+                          setState(() {});
+                          if (context.mounted) {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => InfoEditScreen(
+                                  passedInAvatar: image,
+                                ),
+                              ),
+                            );
+                          }
+                        } on InternetConnectionException catch (_) {
+                          if (context.mounted) {
+                            noInternetConnectionDialog(
+                              context: context,
+                              // Call initState again -> refresh the page to fetch the data again when connected
+                              action: () {
+                                Navigator.of(context).pushAndRemoveUntil(
+                                  MaterialPageRoute(
+                                    builder: (context) => DealAppLayout(index: 4),
+                                  ),
+                                  (route) => false,
+                                );
+                              },
+                            );
+                          }
+                        }
                       },
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Text(
-                            '繁體中文',
+                            '個人資料',
                             style: TextStyle(
                               color: Colors.black,
                               fontSize: 16,
@@ -100,20 +136,18 @@ class LanguageScreen extends StatelessWidget {
                         splashFactory: NoSplash.splashFactory,
                         foregroundColor: Colors.white,
                       ),
-                      onPressed: () {
-                        DealApp.setLocale(context, const Locale('zh'));
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
-                        });
-                        lstorage.write(key: 'lang', value: 'zh');
-                        AppToast.success('已更新語言');
-                        Navigator.of(context).pop();
+                      onPressed: () async {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const SecurityScreen(),
+                          ),
+                        );
                       },
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Text(
-                            '简体中文',
+                            '賬號與安全',
                             style: TextStyle(
                               color: Colors.black,
                               fontSize: 16,
@@ -139,24 +173,21 @@ class LanguageScreen extends StatelessWidget {
                         splashFactory: NoSplash.splashFactory,
                         foregroundColor: Colors.white,
                       ),
-                      onPressed: () {
-                        DealApp.setLocale(context, const Locale('en'));
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
-                        });
-                        lstorage.write(key: 'lang', value: 'en');
-                        AppToast.success('已更新語言');
-                        Navigator.of(context).pop();
+                      onPressed: () async {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const LanguageScreen(),
+                          ),
+                        );
                       },
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Text(
-                            'English',
+                            '語言',
                             style: TextStyle(
                               color: Colors.black,
                               fontSize: 16,
-                              fontWeight: FontWeight.w400,
                             ),
                           ),
                           Icon(

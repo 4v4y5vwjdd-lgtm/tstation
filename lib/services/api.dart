@@ -209,6 +209,8 @@ class Api {
             'with the request: ${response.request}');
       },
     ).onError((error, stackTrace) {
+      timer?.cancel();
+      isTiming = false;
       _logger.e('Failed to make the request.', error: error, stackTrace: stackTrace);
       throw error as Exception;
     });

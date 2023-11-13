@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import 'package:geolocator/geolocator.dart';
@@ -43,11 +45,8 @@ class SearchQuery {
       'prange_to': priceRange?.end.toString(),
       'keywords': keyword,
       'status': status?.id.toString(),
-      'categories[]': categories?.map((e) => '${e.type.queryText},${e.id}').toList().toString()
-    }
-      // ..addEntries({for (var e in categories ?? []) 'categories[]': '${e.type.queryText},${e.id}'}.entries)
-
-      ..removeWhere((key, value) => value == null || value.isEmpty || value == 'NONE');
+      'categories': categories?.map((e) => jsonEncode('${e.type.queryText},${e.id}')).toList().toString()
+    }..removeWhere((key, value) => value == null || value.isEmpty || value == 'NONE');
   }
 
   SearchQuery copyWith({

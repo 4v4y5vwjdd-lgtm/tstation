@@ -15,7 +15,7 @@ import '../../../utils/exception.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../../authentication/widgets/otp_text_form_field.dart';
-import '../security_screen.dart';
+import '../settings/security_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -106,7 +106,6 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                                 errorMsg?['phone.number'] = res.message;
                                 enable = false;
                               });
-                              print(errorMsg?['phone.number']);
                             }
                           });
                         }

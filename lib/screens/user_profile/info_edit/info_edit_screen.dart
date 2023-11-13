@@ -20,8 +20,9 @@ import '../../../utils/dialog.dart';
 import '../../../utils/exception.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
-import '../setting_screen.dart';
 import 'package:image/image.dart' as img;
+
+import '../settings/setting_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 

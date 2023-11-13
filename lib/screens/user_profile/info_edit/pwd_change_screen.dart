@@ -7,7 +7,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/exception.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
-import '../security_screen.dart';
+import '../settings/security_screen.dart';
 
 class PwdChangeScreen extends StatefulWidget {
   const PwdChangeScreen({super.key});

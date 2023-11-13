@@ -1,30 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
-import '../../models/user.dart';
-import '../../styles/color.dart';
-import '../../styles/scroll_behavior.dart';
-import '../../utils/dialog.dart';
-import '../../utils/exception.dart';
-import '../../utils/fileio.dart';
-import '../../widgets/navigation.dart';
-import 'info_edit/info_edit_screen.dart';
-import 'language_screen.dart';
-import 'security_screen.dart';
+import '../../../models/user.dart';
+import '../../../styles/color.dart';
+import '../../../styles/scroll_behavior.dart';
+import '../info_edit/phone_number_change_screen.dart';
+import '../info_edit/pwd_change_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
-class SettingScreen extends StatefulWidget {
-  const SettingScreen({super.key});
-
-  @override
-  State<SettingScreen> createState() => _SettingScreenState();
-}
-
-class _SettingScreenState extends State<SettingScreen> {
-  final User _user = _getIt.get<User>();
+class SecurityScreen extends StatelessWidget {
+  const SecurityScreen({super.key});
   @override
   Widget build(BuildContext context) {
+    final User user = _getIt.get<User>();
+    String obsuredPhone = user.phoneNumber.replaceRange(2, 5, '****');
     return Scaffold(
       appBar: AppBar(
         elevation: 0.0,
@@ -35,7 +25,7 @@ class _SettingScreenState extends State<SettingScreen> {
           },
         ),
         title: const Text(
-          '設定',
+          '安全中心',
           style: TextStyle(fontSize: 18.0, color: Colors.white),
         ),
       ),
@@ -73,127 +63,78 @@ class _SettingScreenState extends State<SettingScreen> {
                         foregroundColor: Colors.white,
                       ),
                       onPressed: () async {
-                        // For avatar edit display
-                        try {
-                          var image = await networkImageToTempFile(
-                            _user.avatar,
-                            _user.avatarFileName,
-                          );
-                          setState(() {});
-                          if (context.mounted) {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => InfoEditScreen(
-                                  passedInAvatar: image,
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const PwdChangeScreen(),
+                          ),
+                        );
+                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            '修改密碼',
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 16,
+                            ),
+                          ),
+                          Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            color: AppColor.paragraph,
+                            size: 16,
+                          )
+                        ],
+                      ),
+                    ),
+                    Divider(
+                      height: 0,
+                      color: AppColor.paragraph,
+                    ),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        minimumSize: const Size(0, 0),
+                        splashFactory: NoSplash.splashFactory,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: () async {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const PhoneNumberChangeScreen(),
+                          ),
+                        );
+                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            '修改電話號碼',
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 16,
+                            ),
+                          ),
+                          Row(
+                            children: [
+                              Text(
+                                '+${user.phoneCountryCode} $obsuredPhone',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 14,
                                 ),
                               ),
-                            );
-                          }
-                        } on InternetConnectionException catch (_) {
-                          if (context.mounted) {
-                            noInternetConnectionDialog(
-                              context: context,
-                              // Call initState again -> refresh the page to fetch the data again when connected
-                              action: () {
-                                Navigator.of(context).pushAndRemoveUntil(
-                                  MaterialPageRoute(
-                                    builder: (context) => DealAppLayout(index: 4),
-                                  ),
-                                  (route) => false,
-                                );
-                              },
-                            );
-                          }
-                        }
-                      },
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            '個人資料',
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 16,
-                            ),
-                          ),
-                          Icon(
-                            Icons.arrow_forward_ios_rounded,
-                            color: AppColor.paragraph,
-                            size: 16,
-                          )
-                        ],
-                      ),
-                    ),
-                    Divider(
-                      height: 0,
-                      color: AppColor.paragraph,
-                    ),
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        minimumSize: const Size(0, 0),
-                        splashFactory: NoSplash.splashFactory,
-                        foregroundColor: Colors.white,
-                      ),
-                      onPressed: () async {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const SecurityScreen(),
-                          ),
-                        );
-                      },
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            '賬號與安全',
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 16,
-                            ),
-                          ),
-                          Icon(
-                            Icons.arrow_forward_ios_rounded,
-                            color: AppColor.paragraph,
-                            size: 16,
-                          )
-                        ],
-                      ),
-                    ),
-                    Divider(
-                      height: 0,
-                      color: AppColor.paragraph,
-                    ),
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        minimumSize: const Size(0, 0),
-                        splashFactory: NoSplash.splashFactory,
-                        foregroundColor: Colors.white,
-                      ),
-                      onPressed: () async {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const LanguageScreen(),
-                          ),
-                        );
-                      },
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            '語言',
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 16,
-                            ),
-                          ),
-                          Icon(
-                            Icons.arrow_forward_ios_rounded,
-                            color: AppColor.paragraph,
-                            size: 16,
+                              const SizedBox(
+                                width: 3,
+                              ),
+                              Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                color: AppColor.paragraph,
+                                size: 16,
+                              ),
+                            ],
                           )
                         ],
                       ),

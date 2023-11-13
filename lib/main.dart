@@ -19,7 +19,6 @@ import 'models/user.dart';
 import 'services/local_storage.dart';
 import 'styles/color.dart';
 import 'styles/scroll_behavior.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import '../utils/toast.dart';
 import 'utils/misc.dart';
 import 'utils/network.dart';
@@ -44,7 +43,6 @@ Future<void> main() async {
   );
   Locale locale = localeFromLocal(await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ??
       AppLocalization.defaultLocale.locale;
-  print(locale);
   runApp(
     DealApp(locale: locale),
   );
@@ -64,7 +62,7 @@ class DealApp extends StatefulWidget {
   }
 }
 
-class _DealAppState extends State<DealApp> {
+class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   late Locale _locale = widget.locale;
 
   void setLocale(Locale value) {
@@ -78,10 +76,34 @@ class _DealAppState extends State<DealApp> {
     timeago.setLocaleMessages('zh_CN', CustomZhMessages());
     ConnectivityResult status = await Connectivity().checkConnectivity();
     NetworkStatusService.getNetworkStatus(status).then((isOnline) {
-      if (isOnline == NetworkStatus.offline) AppToast.alert('未連接網路', length: Toast.LENGTH_LONG);
+      if (isOnline == NetworkStatus.offline) AppToast.alert('未連接網路');
     });
     AppLocalization.supportedCountries = await AppLocalization.getSupportedCountries();
     await User.initialize();
+  }
+
+  AppLifecycleState? _notification;
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    setState(() {
+      _notification = state;
+    });
+
+    if (_notification == AppLifecycleState.paused) {
+      NetworkStatusService().pause();
+    }
+  }
+
+  @override
+  void initState() {
+    WidgetsBinding.instance.addObserver(this);
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   @override
