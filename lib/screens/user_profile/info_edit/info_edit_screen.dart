@@ -5,10 +5,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import 'package:email_validator/email_validator.dart';
+import 'package:flutter_exif_rotation/flutter_exif_rotation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hl_image_picker/hl_image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../models/user.dart';
@@ -20,7 +22,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/exception.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
-import 'package:image/image.dart' as img;
+import 'package:path/path.dart' as path;
 
 import '../settings/setting_screen.dart';
 
@@ -69,9 +71,12 @@ class _InfoEditScreenState extends State<InfoEditScreen> {
     );
 
     // Fix orientation
-    final img.Image capturedImage = img.decodeImage(await File(images[0].path).readAsBytes()) as img.Image;
-    final img.Image orientedImage = img.bakeOrientation(capturedImage);
-    File finalImg = await File(images[0].path).writeAsBytes(img.encodeJpg(orientedImage));
+    Directory tempDir = await getTemporaryDirectory();
+    String filename = DateTime.timestamp().toString();
+    String extension = path.extension(images[0].path).substring(1);
+    File imageCopied = File('${tempDir.absolute.path}/$filename.$extension');
+    imageCopied.writeAsBytesSync(File(images[0].path).readAsBytesSync());
+    File finalImg = await FlutterExifRotation.rotateAndSaveImage(path: imageCopied.path);
     setState(() {
       _image = finalImg;
       errorMsg?['photo'] = null;

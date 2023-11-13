@@ -196,9 +196,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   color: AppColor.secondary,
                                 ),
                                 IconTextButton(
-                                  onPress: () async {
-                                    print((AppLocalization.currentLocale?.locale).toString());
-                                  },
+                                  onPress: () async {},
                                   image: Image.asset(
                                     'assets/images/btn/nearinfo.png',
                                   ),
