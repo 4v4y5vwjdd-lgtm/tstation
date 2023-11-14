@@ -6,6 +6,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:url_launcher/url_launcher.dart' as broswer;
 
 import '../../../enums/supported_locale.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
@@ -86,17 +87,10 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.notification_add_outlined,
-                    color: AppColor.primary,
-                  ),
-                  SizedBox(
-                    width: 8,
-                  ),
                   Text(
                     '提醒確認',
                     style: TextStyle(
-                      color: AppColor.primary,
+                      color: Colors.black,
                       fontSize: 15,
                     ),
                   ),
@@ -127,13 +121,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.cancel_outlined,
-                    color: widget.order.acceptStatusId == 32 ? AppColor.paragraph : AppColor.error,
-                  ),
-                  const SizedBox(
-                    width: 8,
-                  ),
                   Text(
                     doerFinish != null
                         ? (doerFinish! && widget.isOwner)
@@ -143,7 +130,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                             : '取消合作'
                         : '',
                     style: TextStyle(
-                      color: widget.order.acceptStatusId == 32 ? AppColor.paragraph : AppColor.error,
+                      color: widget.order.acceptStatusId == 32 ? AppColor.paragraph : Colors.black,
                       fontSize: 15,
                     ),
                   ),
@@ -235,17 +222,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.check_circle_outline_outlined,
-                    color: widget.isOwner
-                        ? AppColor.primary
-                        : canFinish
-                            ? AppColor.primary
-                            : AppColor.paragraph.withOpacity(0.5),
-                  ),
-                  const SizedBox(
-                    width: 8,
-                  ),
                   Text(
                     widget.isOwner
                         ? '確定完成'
@@ -254,9 +230,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                             : '尚未能完成',
                     style: TextStyle(
                       color: widget.isOwner
-                          ? AppColor.primary
+                          ? Colors.black
                           : canFinish
-                              ? AppColor.primary
+                              ? Colors.black
                               : AppColor.paragraph.withOpacity(0.5),
                       fontSize: 15,
                     ),
@@ -346,14 +322,14 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                     ),
                     child: Column(
                       children: [
-                        const Row(
+                        Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Padding(
-                              padding: EdgeInsets.all(8.0),
+                              padding: const EdgeInsets.all(8.0),
                               child: Text(
-                                '進行中',
-                                style: TextStyle(
+                                L10n.of(context)!.inProgress,
+                                style: const TextStyle(
                                   fontSize: 18,
                                   color: AppColor.primary,
                                 ),
@@ -377,21 +353,21 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '交易編號: ${widget.order.id}',
+                                    '${L10n.of(context)!.transactionNumber}: ${widget.order.id}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '創建時間: ${createdTime ?? ''}',
+                                    '${L10n.of(context)!.createdAt}: ${createdTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '${widget.isOwner ? '付款' : '收款'}編號: ${paymentId ?? ''}',
+                                    '${widget.isOwner ? L10n.of(context)!.paymentNumber : '收款'}: ${paymentId ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -399,7 +375,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   ),
                                   widget.isOwner
                                       ? Text(
-                                          '付款方式: ${paymentMethod ?? ''}',
+                                          '${L10n.of(context)!.paymentMethod}: ${paymentMethod ?? ''}',
                                           style: TextStyle(
                                             color: AppColor.paragraph,
                                             fontSize: 14,
@@ -416,7 +392,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                           : Container(),
                                   widget.isOwner
                                       ? Text(
-                                          '付款時間: ${paymentTime ?? ''}',
+                                          '${L10n.of(context)!.paymentTime}: ${paymentTime ?? ''}',
                                           style: TextStyle(
                                             color: AppColor.paragraph,
                                             fontSize: 14,
@@ -469,7 +445,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   ] else ...[
                                     widget.order.acceptStatusId == 21
                                         ? Text(
-                                            widget.isOwner ? '如做DEAL者完成任務請按<確定完成>' : '如完成任務請按<任務完成>',
+                                            widget.isOwner ? L10n.of(context)!.doerFinishTip : '如完成任務請按<任務完成>',
                                             style: const TextStyle(
                                               fontSize: 12,
                                               color: AppColor.primary,
@@ -738,11 +714,11 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                     ),
                     child: Column(
                       children: [
-                        const Padding(
-                          padding: EdgeInsets.all(8.0),
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
                           child: Text(
-                            '任務資料',
-                            style: TextStyle(
+                            L10n.of(context)!.dealDetail,
+                            style: const TextStyle(
                               fontSize: 18,
                               color: AppColor.primary,
                             ),
@@ -804,7 +780,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                             Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: Text(
-                                '${widget.isOwner ? '做' : '發'}DEAL者',
+                                widget.isOwner ? L10n.of(context)!.doer : '發DEAL者',
                                 style: const TextStyle(
                                   fontSize: 18,
                                   color: AppColor.primary,
@@ -831,7 +807,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   Row(
                                     children: [
                                       Text(
-                                        '用戶名稱: ',
+                                        '${L10n.of(context)!.username}: ',
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,
@@ -868,7 +844,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     ],
                                   ),
                                   Text(
-                                    '姓氏稱謂: ${widget.partner.lastname} ${widget.partner.title.name.get(SupportedLocale.zhHk)}',
+                                    '${L10n.of(context)!.name}: ${widget.partner.lastname} ${widget.partner.title.name.get(SupportedLocale.zhHk)}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -878,7 +854,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.center,
                                     children: [
                                       Text(
-                                        '手機號碼: ',
+                                        '${L10n.of(context)!.phoneNumber}: ',
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,
@@ -910,11 +886,12 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                               color: AppColor.primary,
                                             ),
                                           ),
-                                          child: const Text(
-                                            '立即致電',
-                                            style: TextStyle(
+                                          child: Text(
+                                            L10n.of(context)!.callNow,
+                                            style: const TextStyle(
                                               color: AppColor.primary,
                                               fontSize: 13,
+                                              fontWeight: FontWeight.w400,
                                             ),
                                           ),
                                         ),
@@ -953,7 +930,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                             ? widget.order.acceptStatusId == 32
                                                 ? '等待做Deal者回應'
                                                 : '沒有完成'
-                                            : '取消合作'
+                                            : L10n.of(context)!.cancelDeal
                                         : '',
                                     style: TextStyle(
                                       color: widget.order.acceptStatusId == 32
@@ -1004,7 +981,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                       label: Text(
                                         widget.isOwner
-                                            ? '確定完成'
+                                            ? L10n.of(context)!.done
                                             : time == null
                                                 ? '任務完成'
                                                 : '${time.min == null ? '00' : time.min.toString().padLeft(2, '0')} : ${time.sec.toString().padLeft(2, '0')}',

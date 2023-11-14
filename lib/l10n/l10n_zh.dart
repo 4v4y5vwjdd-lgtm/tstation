@@ -107,7 +107,7 @@ class L10nZh extends L10n {
   String get title => '标题';
 
   @override
-  String get submit => '确定发布';
+  String get publish => '确定发布';
 
   @override
   String get pReply => '待回应';
@@ -249,6 +249,48 @@ class L10nZh extends L10n {
 
   @override
   String get draft => '储存草稿';
+
+  @override
+  String get edit => '更改资料';
+
+  @override
+  String get cancelDeal => '取消合作';
+
+  @override
+  String get done => '确定完成';
+
+  @override
+  String get callNow => '立即致电';
+
+  @override
+  String get dealDetail => '任务资料';
+
+  @override
+  String get doer => '做DEAL者';
+
+  @override
+  String get name => '姓氏称谓';
+
+  @override
+  String get phoneNumber => '电话号码';
+
+  @override
+  String get transactionNumber => '交易编号';
+
+  @override
+  String get createdAt => '创建时间';
+
+  @override
+  String get paymentNumber => '付款编号';
+
+  @override
+  String get paymentMethod => '付款方式';
+
+  @override
+  String get paymentTime => '付款时间';
+
+  @override
+  String get doerFinishTip => '如做DEAL者完成任务请按<确定完成>';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -358,7 +400,7 @@ class L10nZhHk extends L10nZh {
   String get title => '標題';
 
   @override
-  String get submit => '確定發佈';
+  String get publish => '確定發佈';
 
   @override
   String get pReply => '待回應';
@@ -500,4 +542,46 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get draft => '儲存草稿';
+
+  @override
+  String get edit => '更改資料';
+
+  @override
+  String get cancelDeal => '取消合作';
+
+  @override
+  String get done => '確定完成';
+
+  @override
+  String get callNow => '立即致電';
+
+  @override
+  String get dealDetail => '任務資料';
+
+  @override
+  String get doer => '做DEAL者';
+
+  @override
+  String get name => '姓氏稱謂';
+
+  @override
+  String get phoneNumber => '電話號碼';
+
+  @override
+  String get transactionNumber => '交易編號';
+
+  @override
+  String get createdAt => '創建時間';
+
+  @override
+  String get paymentNumber => '付款編號';
+
+  @override
+  String get paymentMethod => '付款方式';
+
+  @override
+  String get paymentTime => '付款時間';
+
+  @override
+  String get doerFinishTip => '如做DEAL者完成任務請按<確定完成>';
 }

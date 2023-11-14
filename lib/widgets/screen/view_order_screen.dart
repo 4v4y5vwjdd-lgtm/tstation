@@ -17,6 +17,7 @@ import '../../models/user.dart';
 import '../../screens/authentication/authentication_screen.dart';
 import '../../screens/search/enums/sporting_option.dart';
 import '../../screens/search/search_result_screen.dart';
+import '../../screens/user_profile/deal_record/report_screen.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
@@ -40,7 +41,8 @@ class ViewOrderScreen extends StatefulWidget {
   final Function()? secondaryButtonAction;
   final Color? secondaryButtonColor;
   final String? btnDescription;
-  final bool canDelete;
+  final bool deletable;
+  final bool reportable;
   final bool reversePopup;
   const ViewOrderScreen({
     super.key,
@@ -52,7 +54,8 @@ class ViewOrderScreen extends StatefulWidget {
     this.secondaryButtonAction,
     this.secondaryButtonColor,
     this.btnDescription,
-    this.canDelete = false,
+    this.deletable = false,
+    this.reportable = false,
     this.reversePopup = false,
   });
 
@@ -77,23 +80,24 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   @override
   void initState() {
     popupMenuButtons = [
-      PopupMenuItem(
-        value: 0,
-        onTap: () {
-          widget.floatingButtonAction?.call();
-        },
-        child: Row(
-          children: [
-            Text(
-              widget.floatingButtonText?.data ?? '',
-              style: const TextStyle(
-                color: Colors.black,
-                fontSize: 15,
+      if (widget.floatingButtonText != null)
+        PopupMenuItem(
+          value: 0,
+          onTap: () {
+            widget.floatingButtonAction?.call();
+          },
+          child: Row(
+            children: [
+              Text(
+                widget.floatingButtonText?.data ?? '',
+                style: const TextStyle(
+                  color: Colors.black,
+                  fontSize: 15,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
       if (widget.secondaryButtonText != null)
         PopupMenuItem(
           value: 1,
@@ -112,7 +116,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             ],
           ),
         ),
-      if (widget.canDelete)
+      if (widget.deletable)
         PopupMenuItem(
           value: 2,
           onTap: () {
@@ -125,6 +129,30 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             children: [
               Text(
                 '刪除任務',
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 15,
+                ),
+              ),
+            ],
+          ),
+        ),
+      if (widget.reportable)
+        PopupMenuItem(
+          value: 3,
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => ReportScreen(
+                  order: widget.order,
+                ),
+              ),
+            );
+          },
+          child: const Row(
+            children: [
+              Text(
+                '舉報',
                 style: TextStyle(
                   color: Colors.black,
                   fontSize: 15,
@@ -160,11 +188,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          actions: <Widget>[
-            PopupMenu(
-              items: widget.reversePopup ? popupMenuButtons.reversed.toList() : popupMenuButtons,
-            ),
-          ],
+          actions: popupMenuButtons.isNotEmpty
+              ? <Widget>[
+                  PopupMenu(
+                    items: widget.reversePopup ? popupMenuButtons.reversed.toList() : popupMenuButtons,
+                  ),
+                ]
+              : null,
           leading: IconButton(
             icon: const Icon(
               Icons.arrow_back_ios,

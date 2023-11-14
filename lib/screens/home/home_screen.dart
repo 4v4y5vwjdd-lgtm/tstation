@@ -418,6 +418,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 ? AppColor.paragraph.withOpacity(0.3)
                                                 : AppColor.primary
                                             : null,
+                                        reportable: true,
                                         floatingButtonText: !isOwner
                                             ? apply
                                                 ? Text(

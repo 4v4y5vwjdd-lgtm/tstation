@@ -298,11 +298,11 @@ abstract class L10n {
   /// **'Title'**
   String get title;
 
-  /// No description provided for @submit.
+  /// No description provided for @publish.
   ///
   /// In en, this message translates to:
-  /// **'Submit'**
-  String get submit;
+  /// **'Publish'**
+  String get publish;
 
   /// No description provided for @pReply.
   ///
@@ -585,6 +585,90 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Save Draft'**
   String get draft;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @cancelDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Deal'**
+  String get cancelDeal;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @callNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Call Now'**
+  String get callNow;
+
+  /// No description provided for @dealDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Deal Details'**
+  String get dealDetail;
+
+  /// No description provided for @doer.
+  ///
+  /// In en, this message translates to:
+  /// **'DEAL Doer'**
+  String get doer;
+
+  /// No description provided for @name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name;
+
+  /// No description provided for @phoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get phoneNumber;
+
+  /// No description provided for @transactionNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction Number'**
+  String get transactionNumber;
+
+  /// No description provided for @createdAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Created At'**
+  String get createdAt;
+
+  /// No description provided for @paymentNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Number'**
+  String get paymentNumber;
+
+  /// No description provided for @paymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Method'**
+  String get paymentMethod;
+
+  /// No description provided for @paymentTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Time'**
+  String get paymentTime;
+
+  /// No description provided for @doerFinishTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If DEAL doer finished the DEAL press <Done>'**
+  String get doerFinishTip;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

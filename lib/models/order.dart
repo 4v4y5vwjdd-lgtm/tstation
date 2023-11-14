@@ -411,6 +411,26 @@ class Order {
     }
   }
 
+  static Future<void> reportDeal({
+    required int id,
+    String? comment,
+    required String reasonId,
+  }) async {
+    var res = await Api().post(path: '/api/order/report', payload: {
+      'id': id,
+      'comment': comment,
+      'reasons': reasonId,
+    });
+    if (res?.success ?? false) {
+      AppToast.success('已舉報');
+    } else {
+      if (res?.message == 'Already Reported') {
+        AppToast.warn('用戶不能重複舉報同一個DEAL');
+      }
+      AppToast.alert('發生錯誤');
+    }
+  }
+
   static Future<void> doerFinishDeal({
     required int id,
     required int receiveMethod,
@@ -461,6 +481,18 @@ class Order {
   static Future<List<dynamic>> getNotCompletedReason() async {
     var res = await Api().get(
       path: '/api/reply/reason/not-completed',
+    );
+    if (res?.success ?? false) {
+      return res?.data!['reason'];
+    } else {
+      AppToast.alert('無法取得記錄');
+      return [];
+    }
+  }
+
+  static Future<List<dynamic>> getReportReason() async {
+    var res = await Api().get(
+      path: '/api/order/report/reason',
     );
     if (res?.success ?? false) {
       return res?.data!['reason'];
