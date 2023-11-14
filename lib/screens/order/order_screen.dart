@@ -140,10 +140,14 @@ class _OrderScreenState extends State<OrderScreen> {
                       ),
                     ),
                     validator: (String? value) {
-                      if (value == '') {
+                      if (value == '' || value == null) {
                         return L10n.of(context)!.required;
-                      } else if (!isNumeric(value)) {
+                      }
+                      if (!isNumeric(value)) {
                         return L10n.of(context)!.inputNumber;
+                      }
+                      if (double.tryParse(value) == null || double.tryParse(value)! < 1) {
+                        return '任務金額不得少於1元';
                       }
                       return null;
                     },
@@ -288,7 +292,7 @@ class _OrderScreenState extends State<OrderScreen> {
                               _isLoading ? AppColor.primary.withOpacity(0.3) : AppColor.primary.withOpacity(0.7),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                           label: Text(
-                            L10n.of(context)!.submit,
+                            L10n.of(context)!.publish,
                             style: TextStyle(
                               color: _isLoading ? Colors.white.withOpacity(0.7) : Colors.white,
                             ),

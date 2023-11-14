@@ -338,7 +338,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                       MaterialPageRoute(builder: (context) {
                                                         return ViewOrderScreen(
                                                           order: _deals[OrderStatus.dealerPost]![index],
-                                                          canDelete: true,
+                                                          deletable: true,
                                                           floatingButtonText: Text(
                                                             '更改資料',
                                                             style: TextStyle(
@@ -356,7 +356,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                             );
                                                           },
                                                           secondaryButtonText: Text(
-                                                            L10n.of(context)!.submit,
+                                                            L10n.of(context)!.publish,
                                                             style: const TextStyle(color: Colors.white),
                                                           ),
                                                           secondaryButtonColor: AppColor.primary.withOpacity(0.7),

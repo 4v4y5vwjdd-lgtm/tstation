@@ -101,16 +101,13 @@ class L10nEn extends L10n {
   String get mapSearch => 'Map Search';
 
   @override
-  String get chooseLocation => 'Choose Location';
-
-  @override
   String get photo => 'Photo';
 
   @override
   String get title => 'Title';
 
   @override
-  String get submit => 'Submit';
+  String get publish => 'Publish';
 
   @override
   String get pReply => 'Reply';
@@ -252,4 +249,46 @@ class L10nEn extends L10n {
 
   @override
   String get draft => 'Save Draft';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get cancelDeal => 'Cancel Deal';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get callNow => 'Call Now';
+
+  @override
+  String get dealDetail => 'Deal Details';
+
+  @override
+  String get doer => 'DEAL Doer';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get phoneNumber => 'Phone Number';
+
+  @override
+  String get transactionNumber => 'Transaction Number';
+
+  @override
+  String get createdAt => 'Created At';
+
+  @override
+  String get paymentNumber => 'Payment Number';
+
+  @override
+  String get paymentMethod => 'Payment Method';
+
+  @override
+  String get paymentTime => 'Payment Time';
+
+  @override
+  String get doerFinishTip => 'If DEAL doer finished the DEAL press <Done>';
 }

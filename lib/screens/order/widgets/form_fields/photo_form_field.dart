@@ -1,12 +1,15 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_exif_rotation/flutter_exif_rotation.dart';
 import 'package:hl_image_picker/hl_image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../../../utils/fileio.dart';
 
 import '../../../../utils/toast.dart';
 import 'photo_selection_display.dart';
+import 'package:path/path.dart' as path;
 
 class PhotoFormField extends StatefulWidget {
   const PhotoFormField({
@@ -58,8 +61,15 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
       ),
     );
 
-    for (var img in images) {
-      _selectedImages.add(File(img.path));
+    // Fix orientation
+    Directory tempDir = await getTemporaryDirectory();
+    for (var image in images) {
+      String filename = DateTime.timestamp().toString();
+      String extension = path.extension(image.path).substring(1);
+      File imageCopied = File('${tempDir.absolute.path}/$filename.$extension');
+      imageCopied.writeAsBytesSync(File(image.path).readAsBytesSync());
+      File finalImg = await FlutterExifRotation.rotateAndSaveImage(path: imageCopied.path);
+      _selectedImages.add(finalImg);
     }
     setState(() {
       widget.onChanged?.call(_selectedImages);

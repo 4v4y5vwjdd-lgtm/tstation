@@ -12,8 +12,16 @@ class NetworkStatusService {
   NetworkStatusService() {
     Timer.periodic(const Duration(seconds: 1), (timer) async {
       var status = await Connectivity().checkConnectivity();
-      networkStatusController.add(await getNetworkStatus(status));
+      if (networkStatusController.isClosed) {
+        networkStatusController = StreamController<NetworkStatus>.broadcast();
+      } else {
+        networkStatusController.add(await getNetworkStatus(status));
+      }
     });
+  }
+
+  void pause() {
+    networkStatusController.close();
   }
 
   static Future<NetworkStatus> getNetworkStatus(ConnectivityResult status) async {

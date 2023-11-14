@@ -20,7 +20,7 @@ import 'deal_record/all_record_screen.dart';
 import 'deal_record/do_deal_records_screen.dart';
 import 'deal_record/post_deal_records_screen.dart';
 import 'payment_record/payment_history_screen.dart';
-import 'setting_screen.dart';
+import 'settings/setting_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 

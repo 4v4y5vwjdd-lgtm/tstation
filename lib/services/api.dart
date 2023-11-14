@@ -17,6 +17,7 @@ import '../../../utils/toast.dart';
 class Api {
   final Logger _logger = GetIt.instance.get<Logger>();
   final Logger _msgLogger = GetIt.instance.get<Logger>(instanceName: 'msgLogger');
+  bool isTiming = false;
 
   Api({String? host, this.pathPrefix = ''}) {
     if (host != null) this.host = host;
@@ -131,11 +132,12 @@ class Api {
     late Future<http.Response> request;
     Timer? timer;
 
-    timer = Timer.periodic(const Duration(seconds: 10), (timer) {
-      if (timer.tick == 1) {
+    if (!isTiming) {
+      isTiming = true;
+      timer = Timer.periodic(const Duration(seconds: 10), (timer) {
         AppToast.alert('網絡緩慢');
-      }
-    });
+      });
+    }
 
     switch (method.toLowerCase()) {
       case 'get':
@@ -176,6 +178,7 @@ class Api {
       (response) {
         if (response.contentType != null && response.contentType!.contains('application/json')) {
           timer?.cancel();
+          isTiming = false;
           var dealResponse = DealResponse.fromJson(
             response.json() as Map<String, dynamic>,
             ResponseInfo.fromResponse(response),
@@ -206,6 +209,8 @@ class Api {
             'with the request: ${response.request}');
       },
     ).onError((error, stackTrace) {
+      timer?.cancel();
+      isTiming = false;
       _logger.e('Failed to make the request.', error: error, stackTrace: stackTrace);
       throw error as Exception;
     });

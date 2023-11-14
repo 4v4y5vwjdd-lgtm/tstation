@@ -13,12 +13,14 @@ String priceEstimate({
   required String locale,
   required BuildContext context,
 }) {
+  final currency = NumberFormat('#,##0.00', 'en_US');
+
   if (locale == 'en') {
-    if (price >= 1000) {
+    if (price >= 10000) {
       int k = price ~/ 1000;
       return '${L10n.of(context)!.around}$k${L10n.of(context)!.k}';
     } else {
-      return '\$$price';
+      return '\$${currency.format(price)}';
     }
   } else {
     if (price >= 10000) {
@@ -29,11 +31,8 @@ String priceEstimate({
       } else {
         return '${L10n.of(context)!.around}$tenK${L10n.of(context)!.tenK}';
       }
-    } else if (price >= 1000) {
-      int k = price ~/ 1000;
-      return '${L10n.of(context)!.around}$k${L10n.of(context)!.k}';
     } else {
-      return '\$$price';
+      return '\$${currency.format(price)}';
     }
   }
 }
