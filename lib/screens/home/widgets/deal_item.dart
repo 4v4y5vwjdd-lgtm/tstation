@@ -248,7 +248,7 @@ class _DealItemState extends State<DealItem> {
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         UnderlineText(
-                          text: priceEstimate(
+                          text: priceFormat(
                             price: widget.order.price,
                             locale: Localizations.localeOf(context).toString(),
                             context: context,

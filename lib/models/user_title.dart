@@ -15,8 +15,9 @@ class UserTitle {
 
   static UserTitle fromJson(Map<String, dynamic> json) {
     return UserTitle(
-        id: json['id'],
-        name: Translation.fromFieldName('name', json),
-        gender: Gender.fromId(json['id']));
+      id: json['id'],
+      name: Translation.fromFieldName('name', json),
+      gender: Gender.fromId(json['id']),
+    );
   }
 }

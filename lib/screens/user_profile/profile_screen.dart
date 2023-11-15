@@ -140,7 +140,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   Text(
                                     '${DateTime.now().year - int.parse(_user.dob.substring(0, _user.dob.indexOf("-")))}${L10n.of(context)!.age}',
                                   ),
-                                  const SizedBox(width: 10),
+                                  const SizedBox(width: 5),
                                   Text(
                                     _user.title?.name.get(AppLocalization.currentLocale ?? SupportedLocale.en) ?? '',
                                   ),

@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart' as intl;
+
 import 'l10n.dart';
 
 /// The translations for English (`en`).
@@ -263,7 +265,7 @@ class L10nEn extends L10n {
   String get callNow => 'Call Now';
 
   @override
-  String get dealDetail => 'Deal Details';
+  String get dealDetail => 'DEAL Details';
 
   @override
   String get doer => 'DEAL Doer';
@@ -291,4 +293,109 @@ class L10nEn extends L10n {
 
   @override
   String get doerFinishTip => 'If DEAL doer finished the DEAL press <Done>';
+
+  @override
+  String get proposeCancelDeal => 'Propose Cancel DEAL';
+
+  @override
+  String get cancelDealConfirm => 'Are you sure to cancel the DEAL?';
+
+  @override
+  String get cancelDealRecordTip => '*Cancelling a DEAL will be recorded in your rating profile';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get afterCancelDealTip => 'After cancelling the DEAL, its status will be changed to <To Be Applied>';
+
+  @override
+  String get cancelReasons => 'Cancel Reasons';
+
+  @override
+  String get comment => 'Comment...';
+
+  @override
+  String get considerBeforeSubmitting => 'Please consider before submitting';
+
+  @override
+  String get submit => 'Submit';
+
+  @override
+  String get selectReasonException => 'Please select the reason';
+
+  @override
+  String get ratingsRecord => 'Ratings Record';
+
+  @override
+  String times(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      two: 'twice',
+      one: 'once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get proposedReasons => 'Proposed Reasons';
+
+  @override
+  String get detailComment => 'Detail Comment';
+
+  @override
+  String get detailResponse => 'Detail Response';
+
+  @override
+  String get disagree => 'Disagree';
+
+  @override
+  String get propose => 'Propose ';
+
+  @override
+  String get notComplete => 'Not Complete';
+
+  @override
+  String get complainTwiceTip => 'You have already filed 2 complaints about doer not completing, please contact customer support to handle this time.';
+
+  @override
+  String get rate => 'Rate ';
+
+  @override
+  String get haveNo => 'No ';
+
+  @override
+  String get finishTime => 'Finish Time';
+
+  @override
+  String get confirmTime => 'Confirm Time';
+
+  @override
+  String get writeComment => 'Comment...';
+
+  @override
+  String get good => 'Good';
+
+  @override
+  String get mid => 'Mid';
+
+  @override
+  String get bad => 'Bad';
+
+  @override
+  String get cancelApply => 'Cancel Application';
+
+  @override
+  String get currentlyNoRecord => 'Currently No Record';
+
+  @override
+  String get postDeal => 'Post DEAL';
+
+  @override
+  String get doDeal => 'Do DEAL';
 }

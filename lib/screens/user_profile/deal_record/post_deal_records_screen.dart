@@ -209,9 +209,9 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
               );
             },
           ),
-          title: const Text(
-            '發Deal',
-            style: TextStyle(fontSize: 18.0, color: Colors.white),
+          title: Text(
+            L10n.of(context)!.postDeal,
+            style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,
         ),
@@ -244,45 +244,55 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                         child: Text(
                           L10n.of(context)!.pPost,
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: 13,
                             color: AppColor.paragraph,
                           ),
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
                         ),
                       ),
                       Tab(
                         child: Text(
-                          '待申請',
+                          L10n.of(context)!.pApply,
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: 13,
                             color: AppColor.paragraph,
                           ),
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
                         ),
                       ),
                       Tab(
                         child: Text(
-                          '待完成',
+                          L10n.of(context)!.pComplete,
                           style: TextStyle(
                             color: AppColor.paragraph,
-                            fontSize: 14,
+                            fontSize: 13,
                           ),
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
                         ),
                       ),
                       Tab(
                         child: Text(
-                          '待評價',
+                          L10n.of(context)!.pRate,
                           style: TextStyle(
                             color: AppColor.paragraph,
-                            fontSize: 14,
+                            fontSize: 13,
                           ),
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
                         ),
                       ),
                       Tab(
                         child: Text(
-                          '待回應',
+                          L10n.of(context)!.pReply,
                           style: TextStyle(
                             color: AppColor.paragraph,
-                            fontSize: 14,
+                            fontSize: 13,
                           ),
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
                         ),
                       ),
                     ],
@@ -340,7 +350,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                           order: _deals[OrderStatus.dealerPost]![index],
                                                           deletable: true,
                                                           floatingButtonText: Text(
-                                                            '更改資料',
+                                                            L10n.of(context)!.edit,
                                                             style: TextStyle(
                                                               color: AppColor.paragraph,
                                                             ),

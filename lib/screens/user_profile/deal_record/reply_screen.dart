@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
@@ -80,7 +81,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
           },
         ),
         title: Text(
-          widget.isOwner ? '發DEAL内容' : '做DEAL内容',
+          widget.isOwner ? L10n.of(context)!.postDeal : '做DEAL内容',
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,

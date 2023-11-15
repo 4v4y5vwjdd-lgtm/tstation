@@ -1,3 +1,4 @@
+import '../config/definition.dart';
 import '../enums/payment_method.dart';
 import '../services/api.dart';
 import '../utils/misc.dart';
@@ -32,8 +33,8 @@ class Payment {
       dealId: json['deal_id'],
       dealerId: json['dealer_id'],
       doerId: json['doer_id'],
-      paymentMethod: PaymentGateway.fromId(json['payment_method']),
-      receiveMethod: PaymentGateway.fromId(json['receive_method']),
+      paymentMethod: PaymentGateway.fromId(json['payment_method'])?.get(AppLocalization.currentLocale!),
+      receiveMethod: PaymentGateway.fromId(json['receive_method'])?.get(AppLocalization.currentLocale!),
       paymentTime: localTimezone(DateTime.tryParse(json['created_at'] ?? '')),
       finishTime: localTimezone(DateTime.tryParse(json['finish_deal_at'] ?? '')),
       confirmTime: localTimezone(DateTime.tryParse(json['confirmed_at'] ?? '')),

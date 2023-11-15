@@ -1320,7 +1320,7 @@ void notCompleteDialog({
               doerFinish != null
                   ? (doerFinish && isOwner)
                       ? '提出沒有完成'
-                      : '提出取消合作'
+                      : L10n.of(context)!.proposeCancelDeal
                   : '',
               style: const TextStyle(
                 color: AppColor.primary,
@@ -1339,7 +1339,7 @@ void notCompleteDialog({
               doerFinish != null
                   ? (doerFinish && isOwner)
                       ? '確定提出沒有完成?'
-                      : '確定要取消合作?'
+                      : L10n.of(context)!.cancelDealConfirm
                   : '',
               style: TextStyle(color: AppColor.paragraph),
               textAlign: TextAlign.center,
@@ -1351,7 +1351,7 @@ void notCompleteDialog({
               doerFinish != null
                   ? (doerFinish && isOwner)
                       ? '*沒有完成最多只能提出兩次'
-                      : '*取消合作將會記錄在你的個人評級檔案'
+                      : L10n.of(context)!.cancelDealRecordTip
                   : '',
               style: TextStyle(
                 color: AppColor.paragraph,
@@ -1378,7 +1378,7 @@ void notCompleteDialog({
                 Navigator.of(context).pop();
               },
               child: Text(
-                '否',
+                L10n.of(context)!.no,
                 style: TextStyle(
                   color: AppColor.paragraph,
                   fontSize: 14,
@@ -1417,7 +1417,7 @@ void notCompleteDialog({
                 }
               },
               child: Text(
-                '是',
+                L10n.of(context)!.yes,
                 style: TextStyle(
                   color: AppColor.paragraph,
                   fontSize: 14,

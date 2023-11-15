@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../../enums/network_status.dart';
 import '../../../enums/order_status.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/partner.dart';
@@ -186,9 +187,9 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
             Navigator.of(context).pop();
           },
         ),
-        title: const Text(
-          '發Deal',
-          style: TextStyle(fontSize: 18.0, color: Colors.white),
+        title: Text(
+          L10n.of(context)!.postDeal,
+          style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
       ),

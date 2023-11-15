@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 
 import '../../../enums/network_status.dart';
 import '../../../enums/order_status.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/partner.dart';
@@ -240,47 +241,57 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                   tabs: [
                     Tab(
                       child: Text(
-                        '申請中',
+                        L10n.of(context)!.applying,
                         style: TextStyle(
                           color: AppColor.paragraph,
-                          fontSize: 14,
+                          fontSize: 13,
                         ),
+                        softWrap: false,
+                        overflow: TextOverflow.fade,
                       ),
                     ),
                     Tab(
                       child: Text(
-                        '進行中',
+                        L10n.of(context)!.inProgress.split(' ')[1],
                         style: TextStyle(
                           color: AppColor.paragraph,
-                          fontSize: 14,
+                          fontSize: 13,
                         ),
+                        softWrap: false,
+                        overflow: TextOverflow.fade,
                       ),
                     ),
                     Tab(
                       child: Text(
-                        '待收款',
+                        L10n.of(context)!.waitingPayment.split(' ')[1],
                         style: TextStyle(
                           color: AppColor.paragraph,
-                          fontSize: 14,
+                          fontSize: 13,
                         ),
+                        softWrap: false,
+                        overflow: TextOverflow.fade,
                       ),
                     ),
                     Tab(
                       child: Text(
-                        '待評價',
+                        L10n.of(context)!.pRate,
                         style: TextStyle(
                           color: AppColor.paragraph,
-                          fontSize: 14,
+                          fontSize: 13,
                         ),
+                        softWrap: false,
+                        overflow: TextOverflow.fade,
                       ),
                     ),
                     Tab(
                       child: Text(
-                        '待回應',
+                        L10n.of(context)!.pReply,
                         style: TextStyle(
                           color: AppColor.paragraph,
-                          fontSize: 14,
+                          fontSize: 13,
                         ),
+                        softWrap: false,
+                        overflow: TextOverflow.fade,
                       ),
                     ),
                   ],

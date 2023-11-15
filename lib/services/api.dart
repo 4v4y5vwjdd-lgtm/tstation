@@ -141,9 +141,11 @@ class Api {
 
     switch (method.toLowerCase()) {
       case 'get':
-        request = http.get(
-          uri,
+        request = Requests.get(
+          uri.toString(),
           headers: headers ?? defaultHeaders,
+          bodyEncoding: RequestBodyEncoding.JSON,
+          timeoutSeconds: 60,
         );
         break;
       case 'post':
@@ -152,6 +154,7 @@ class Api {
           body: payload,
           bodyEncoding: RequestBodyEncoding.JSON,
           headers: headers ?? defaultHeaders,
+          timeoutSeconds: 60,
         );
         break;
       case 'put':
@@ -160,6 +163,7 @@ class Api {
           body: payload,
           bodyEncoding: RequestBodyEncoding.JSON,
           headers: headers ?? defaultHeaders,
+          timeoutSeconds: 60,
         );
         break;
       case 'delete':
@@ -168,6 +172,7 @@ class Api {
           body: payload,
           bodyEncoding: RequestBodyEncoding.JSON,
           headers: headers ?? defaultHeaders,
+          timeoutSeconds: 60,
         );
         break;
       default:

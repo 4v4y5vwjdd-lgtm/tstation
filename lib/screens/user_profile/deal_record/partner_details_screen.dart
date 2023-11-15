@@ -3,7 +3,9 @@ import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
+import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../styles/color.dart';
@@ -116,10 +118,13 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                             Row(
                               children: [
                                 Text(
-                                  '${DateTime.now().year - int.parse(widget.partner.dob.substring(0, widget.partner.dob.indexOf("-")))} 歲',
+                                  '${DateTime.now().year - int.parse(widget.partner.dob.substring(0, widget.partner.dob.indexOf("-")))}${L10n.of(context)!.age}',
+                                ),
+                                const SizedBox(
+                                  width: 5,
                                 ),
                                 Text(
-                                  widget.partner.title.name.get(SupportedLocale.zhHk),
+                                  widget.partner.title.name.get(AppLocalization.currentLocale!),
                                 ),
                               ],
                             ),
@@ -235,9 +240,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const UnderlineText(
-                          text: '評級記錄',
-                          style: TextStyle(
+                        UnderlineText(
+                          text: L10n.of(context)!.ratingsRecord,
+                          style: const TextStyle(
                             color: AppColor.primary,
                             fontSize: 18,
                           ),
@@ -250,9 +255,11 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
-                              const Text(
-                                '發\nDEAL',
-                                style: TextStyle(
+                              Text(
+                                AppLocalization.currentLocale == SupportedLocale.en
+                                    ? L10n.of(context)!.postDeal.replaceAll(RegExp(' '), '\n')
+                                    : '${L10n.of(context)!.postDeal.substring(0, 1)}\n${L10n.of(context)!.postDeal.substring(1)}',
+                                style: const TextStyle(
                                   fontSize: 18,
                                   color: AppColor.primary,
                                 ),
@@ -287,9 +294,12 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                         ),
                                       ],
                                     ),
-                                    const Text(
-                                      '好評',
-                                      style: TextStyle(
+                                    const SizedBox(
+                                      height: 3,
+                                    ),
+                                    Text(
+                                      L10n.of(context)!.good,
+                                      style: const TextStyle(
                                         color: AppColor.primary,
                                         fontSize: 13,
                                       ),
@@ -330,9 +340,12 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                         ),
                                       ],
                                     ),
-                                    const Text(
-                                      '中評',
-                                      style: TextStyle(
+                                    const SizedBox(
+                                      height: 3,
+                                    ),
+                                    Text(
+                                      L10n.of(context)!.mid,
+                                      style: const TextStyle(
                                         color: AppColor.primary,
                                         fontSize: 13,
                                       ),
@@ -373,9 +386,12 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                         ),
                                       ],
                                     ),
-                                    const Text(
-                                      '差評',
-                                      style: TextStyle(
+                                    const SizedBox(
+                                      height: 3,
+                                    ),
+                                    Text(
+                                      L10n.of(context)!.bad,
+                                      style: const TextStyle(
                                         color: AppColor.primary,
                                         fontSize: 13,
                                       ),
@@ -531,9 +547,12 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                         ),
                                       ],
                                     ),
-                                    const Text(
-                                      '好評',
-                                      style: TextStyle(
+                                    const SizedBox(
+                                      height: 3,
+                                    ),
+                                    Text(
+                                      L10n.of(context)!.good,
+                                      style: const TextStyle(
                                         color: AppColor.primary,
                                         fontSize: 13,
                                       ),
@@ -574,9 +593,12 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                         ),
                                       ],
                                     ),
-                                    const Text(
-                                      '中評',
-                                      style: TextStyle(
+                                    const SizedBox(
+                                      height: 3,
+                                    ),
+                                    Text(
+                                      L10n.of(context)!.mid,
+                                      style: const TextStyle(
                                         color: AppColor.primary,
                                         fontSize: 13,
                                       ),
@@ -617,9 +639,12 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                         ),
                                       ],
                                     ),
-                                    const Text(
-                                      '差評',
-                                      style: TextStyle(
+                                    const SizedBox(
+                                      height: 3,
+                                    ),
+                                    Text(
+                                      L10n.of(context)!.bad,
+                                      style: const TextStyle(
                                         color: AppColor.primary,
                                         fontSize: 13,
                                       ),

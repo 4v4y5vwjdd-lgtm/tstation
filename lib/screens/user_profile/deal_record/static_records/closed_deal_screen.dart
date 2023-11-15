@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
 import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
@@ -36,7 +37,7 @@ class ClosedDealScreen extends StatelessWidget {
           },
         ),
         title: Text(
-          order.ownerId == user.id ? '發DEAL内容' : '做DEAL内容',
+          order.ownerId == user.id ? L10n.of(context)!.postDeal : '做DEAL内容',
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,

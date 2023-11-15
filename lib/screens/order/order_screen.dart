@@ -15,6 +15,7 @@ import '../../styles/input_decorations.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/dialog.dart';
 import '../../utils/exception.dart';
+import '../../utils/misc.dart';
 import '../../utils/validation.dart';
 import '../../widgets/category/components/category_form_field.dart';
 import '../../widgets/category/components/category_option.dart';
@@ -225,6 +226,7 @@ class _OrderScreenState extends State<OrderScreen> {
                         onPressed: _isLoading
                             ? null
                             : () async {
+                                closeKeyboard();
                                 if (!_formKey.currentState!.validate()) return;
                                 context.loaderOverlay.show();
                                 await updateDeal().then((dealId) async {
@@ -266,6 +268,7 @@ class _OrderScreenState extends State<OrderScreen> {
                           onPressed: _isLoading
                               ? null
                               : () async {
+                                  closeKeyboard();
                                   if (!_formKey.currentState!.validate()) return;
                                   context.loaderOverlay.show();
                                   await updateDeal().then((dealId) async {
@@ -325,7 +328,7 @@ class _OrderScreenState extends State<OrderScreen> {
           path: '/api/order',
           payload: _getOrder().toJson()..removeWhere((k, v) => v == null),
         )
-            ?.then((res) {
+            ?.then((res) async {
           if (res.success) {
             completer.complete(res.data!['order']['id']);
           } else {
@@ -341,6 +344,9 @@ class _OrderScreenState extends State<OrderScreen> {
           });
           completer.complete(null);
         }
+      } on TimeoutException catch (_) {
+        AppToast.alert('Timeout');
+        completer.complete(null);
       }
     } else {
       var order = _getOrder().toJson()..removeWhere((k, v) => v == null);
@@ -351,10 +357,6 @@ class _OrderScreenState extends State<OrderScreen> {
         order['address']['region_id'] = null;
         order['address']['city_id'] = null;
       }
-
-      // print(categoryToMap(widget.order!.categories.toString()));
-      // print(order['categories']);
-      // throw Exception();
       try {
         await Api()
             .post(
@@ -376,6 +378,9 @@ class _OrderScreenState extends State<OrderScreen> {
             _isLoading = false;
           });
         }
+        completer.complete(null);
+      } on TimeoutException catch (_) {
+        AppToast.alert('Timeout');
         completer.complete(null);
       }
     }

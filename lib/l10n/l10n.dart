@@ -613,7 +613,7 @@ abstract class L10n {
   /// No description provided for @dealDetail.
   ///
   /// In en, this message translates to:
-  /// **'Deal Details'**
+  /// **'DEAL Details'**
   String get dealDetail;
 
   /// No description provided for @doer.
@@ -669,6 +669,198 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'If DEAL doer finished the DEAL press <Done>'**
   String get doerFinishTip;
+
+  /// No description provided for @proposeCancelDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Propose Cancel DEAL'**
+  String get proposeCancelDeal;
+
+  /// No description provided for @cancelDealConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure to cancel the DEAL?'**
+  String get cancelDealConfirm;
+
+  /// No description provided for @cancelDealRecordTip.
+  ///
+  /// In en, this message translates to:
+  /// **'*Cancelling a DEAL will be recorded in your rating profile'**
+  String get cancelDealRecordTip;
+
+  /// No description provided for @no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// No description provided for @afterCancelDealTip.
+  ///
+  /// In en, this message translates to:
+  /// **'After cancelling the DEAL, its status will be changed to <To Be Applied>'**
+  String get afterCancelDealTip;
+
+  /// No description provided for @cancelReasons.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Reasons'**
+  String get cancelReasons;
+
+  /// No description provided for @comment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment...'**
+  String get comment;
+
+  /// No description provided for @considerBeforeSubmitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Please consider before submitting'**
+  String get considerBeforeSubmitting;
+
+  /// No description provided for @submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get submit;
+
+  /// No description provided for @selectReasonException.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select the reason'**
+  String get selectReasonException;
+
+  /// No description provided for @ratingsRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratings Record'**
+  String get ratingsRecord;
+
+  /// No description provided for @times.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {once} two {twice} other {{count} times}}'**
+  String times(num count);
+
+  /// No description provided for @proposedReasons.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed Reasons'**
+  String get proposedReasons;
+
+  /// No description provided for @detailComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Detail Comment'**
+  String get detailComment;
+
+  /// No description provided for @detailResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Detail Response'**
+  String get detailResponse;
+
+  /// No description provided for @disagree.
+  ///
+  /// In en, this message translates to:
+  /// **'Disagree'**
+  String get disagree;
+
+  /// No description provided for @propose.
+  ///
+  /// In en, this message translates to:
+  /// **'Propose '**
+  String get propose;
+
+  /// No description provided for @notComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Complete'**
+  String get notComplete;
+
+  /// No description provided for @complainTwiceTip.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already filed 2 complaints about doer not completing, please contact customer support to handle this time.'**
+  String get complainTwiceTip;
+
+  /// No description provided for @rate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate '**
+  String get rate;
+
+  /// No description provided for @haveNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No '**
+  String get haveNo;
+
+  /// No description provided for @finishTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish Time'**
+  String get finishTime;
+
+  /// No description provided for @confirmTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Time'**
+  String get confirmTime;
+
+  /// No description provided for @writeComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment...'**
+  String get writeComment;
+
+  /// No description provided for @good.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get good;
+
+  /// No description provided for @mid.
+  ///
+  /// In en, this message translates to:
+  /// **'Mid'**
+  String get mid;
+
+  /// No description provided for @bad.
+  ///
+  /// In en, this message translates to:
+  /// **'Bad'**
+  String get bad;
+
+  /// No description provided for @cancelApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Application'**
+  String get cancelApply;
+
+  /// No description provided for @currentlyNoRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently No Record'**
+  String get currentlyNoRecord;
+
+  /// No description provided for @postDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Post DEAL'**
+  String get postDeal;
+
+  /// No description provided for @doDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Do DEAL'**
+  String get doDeal;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

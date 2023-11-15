@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../styles/color.dart';
 
 class NoRecord extends StatelessWidget {
@@ -15,7 +16,7 @@ class NoRecord extends StatelessWidget {
           minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
         ),
         child: Text(
-          '暫時沒有任何記錄',
+          L10n.of(context)!.currentlyNoRecord,
           style: TextStyle(
             color: AppColor.paragraph,
           ),

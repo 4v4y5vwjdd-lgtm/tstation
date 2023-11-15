@@ -275,7 +275,7 @@ class _DealRecordState extends State<DealRecord> {
                             // Price
                             Expanded(
                               child: Text(
-                                priceEstimate(
+                                priceFormat(
                                   price: widget.order.price,
                                   locale: Localizations.localeOf(context).toString(),
                                   context: context,

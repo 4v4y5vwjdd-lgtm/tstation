@@ -2,6 +2,7 @@ import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../models/paginated_data.dart';
 import '../../../../models/review.dart';
 import '../../../../styles/color.dart';
@@ -201,7 +202,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                   tabs: [
                     Tab(
                       child: Text(
-                        '好評',
+                        L10n.of(context)!.good,
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.paragraph,
@@ -210,7 +211,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                     ),
                     Tab(
                       child: Text(
-                        '中評',
+                        L10n.of(context)!.mid,
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.paragraph,
@@ -219,7 +220,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                     ),
                     Tab(
                       child: Text(
-                        '差評',
+                        L10n.of(context)!.bad,
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.paragraph,

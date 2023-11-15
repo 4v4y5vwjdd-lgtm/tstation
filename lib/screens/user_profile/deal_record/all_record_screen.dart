@@ -5,6 +5,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 
 import '../../../enums/network_status.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
@@ -124,7 +125,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
           },
         ),
         title: Text(
-          widget.isCreatedDeals ? '發DEAL' : '做DEAL',
+          widget.isCreatedDeals ? L10n.of(context)!.postDeal : '做DEAL',
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,

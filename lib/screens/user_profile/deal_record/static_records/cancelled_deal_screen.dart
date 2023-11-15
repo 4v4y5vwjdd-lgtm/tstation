@@ -2,6 +2,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
 import '../../../../models/partner.dart';
 import '../../../../models/payment.dart';
@@ -46,9 +47,9 @@ class CancelledDealScreen extends StatelessWidget {
             Navigator.of(context).pop();
           },
         ),
-        title: const Text(
-          '發DEAL内容',
-          style: TextStyle(fontSize: 18.0, color: Colors.white),
+        title: Text(
+          L10n.of(context)!.postDeal,
+          style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
       ),

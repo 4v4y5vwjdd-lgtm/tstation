@@ -8,7 +8,7 @@ void closeKeyboard() {
   FocusManager.instance.primaryFocus?.unfocus();
 }
 
-String priceEstimate({
+String priceFormat({
   required num price,
   required String locale,
   required BuildContext context,

@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart' as intl;
+
 import 'l10n.dart';
 
 /// The translations for Chinese (`zh`).
@@ -291,6 +293,104 @@ class L10nZh extends L10n {
 
   @override
   String get doerFinishTip => '如做DEAL者完成任务请按<确定完成>';
+
+  @override
+  String get proposeCancelDeal => '提出取消合作';
+
+  @override
+  String get cancelDealConfirm => '确定要取消合作?';
+
+  @override
+  String get cancelDealRecordTip => '*取消合作将会记录在你的个人评级档案';
+
+  @override
+  String get no => '否';
+
+  @override
+  String get yes => '是';
+
+  @override
+  String get afterCancelDealTip => '递交取消合作后系统会为你把任务转为<待申请>';
+
+  @override
+  String get cancelReasons => '取消原因';
+
+  @override
+  String get comment => '详细说明...';
+
+  @override
+  String get considerBeforeSubmitting => '请考虑才递交';
+
+  @override
+  String get submit => '递交';
+
+  @override
+  String get selectReasonException => '请选择原因';
+
+  @override
+  String get ratingsRecord => '评级记录';
+
+  @override
+  String times(num count) {
+    return '$count次';
+  }
+
+  @override
+  String get proposedReasons => '提出理由';
+
+  @override
+  String get detailComment => '详细说明';
+
+  @override
+  String get detailResponse => '详细回应';
+
+  @override
+  String get disagree => '不同意';
+
+  @override
+  String get propose => '提出';
+
+  @override
+  String get notComplete => '没有完成';
+
+  @override
+  String get complainTwiceTip => '您已经提出两次没有完成，请联络客服处理本次投诉';
+
+  @override
+  String get rate => '评价';
+
+  @override
+  String get haveNo => '没有';
+
+  @override
+  String get finishTime => '做者完成';
+
+  @override
+  String get confirmTime => '确认时间';
+
+  @override
+  String get writeComment => '写下评语...';
+
+  @override
+  String get good => '好评';
+
+  @override
+  String get mid => '中评';
+
+  @override
+  String get bad => '差评';
+
+  @override
+  String get cancelApply => '取消申请';
+
+  @override
+  String get currentlyNoRecord => '暂时没有任何记录';
+
+  @override
+  String get postDeal => '发DEAL';
+
+  @override
+  String get doDeal => '做DEAL';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -584,4 +684,102 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get doerFinishTip => '如做DEAL者完成任務請按<確定完成>';
+
+  @override
+  String get proposeCancelDeal => '提出取消合作';
+
+  @override
+  String get cancelDealConfirm => '確定要取消合作?';
+
+  @override
+  String get cancelDealRecordTip => '*取消合作將會記錄在你的個人評級檔案';
+
+  @override
+  String get no => '否';
+
+  @override
+  String get yes => '是';
+
+  @override
+  String get afterCancelDealTip => '遞交取消合作後系統會為你把任務轉為<待申請>';
+
+  @override
+  String get cancelReasons => '取消原因';
+
+  @override
+  String get comment => '詳細説明...';
+
+  @override
+  String get considerBeforeSubmitting => '請考慮才遞交';
+
+  @override
+  String get submit => '遞交';
+
+  @override
+  String get selectReasonException => '請選擇原因';
+
+  @override
+  String get ratingsRecord => '評級記錄';
+
+  @override
+  String times(num count) {
+    return '$count次';
+  }
+
+  @override
+  String get proposedReasons => '提出理由';
+
+  @override
+  String get detailComment => '詳細説明';
+
+  @override
+  String get detailResponse => '詳細回應';
+
+  @override
+  String get disagree => '不同意';
+
+  @override
+  String get propose => '提出';
+
+  @override
+  String get notComplete => '沒有完成';
+
+  @override
+  String get complainTwiceTip => '您已經提出兩次沒有完成，請聯絡客服處理本次投訴';
+
+  @override
+  String get rate => '評價';
+
+  @override
+  String get haveNo => '沒有';
+
+  @override
+  String get finishTime => '做者完成';
+
+  @override
+  String get confirmTime => '確認時間';
+
+  @override
+  String get writeComment => '寫下評語...';
+
+  @override
+  String get good => '好評';
+
+  @override
+  String get mid => '中評';
+
+  @override
+  String get bad => '差評';
+
+  @override
+  String get cancelApply => '取消申請';
+
+  @override
+  String get currentlyNoRecord => '暫時沒有任何記錄';
+
+  @override
+  String get postDeal => '發DEAL';
+
+  @override
+  String get doDeal => '做DEAL';
 }

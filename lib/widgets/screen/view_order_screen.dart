@@ -298,7 +298,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       width: 4,
                                     ),
                                     Text(
-                                      '\$${widget.order.priceHistory[priceHistoryLength - 2]["price"]?.toStringAsFixed(2)}',
+                                      priceFormat(
+                                        price: widget.order.priceHistory[priceHistoryLength - 2]['price']!,
+                                        locale: Localizations.localeOf(context).toString(),
+                                        context: context,
+                                      ),
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 12,
@@ -310,7 +314,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       width: 4,
                                     ),
                                     UnderlineText(
-                                      text: '\$${widget.order.price.toStringAsFixed(2)}',
+                                      text: priceFormat(
+                                        price: widget.order.price,
+                                        locale: Localizations.localeOf(context).toString(),
+                                        context: context,
+                                      ),
                                       style: const TextStyle(
                                         fontSize: 20,
                                         color: AppColor.primary,
@@ -322,7 +330,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     ),
                                     widget.order.price > 10000
                                         ? Text(
-                                            priceEstimate(
+                                            priceFormat(
                                               price: widget.order.price,
                                               locale: Localizations.localeOf(context).toString(),
                                               context: context,
@@ -349,7 +357,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       width: 4,
                                     ),
                                     UnderlineText(
-                                      text: '\$${widget.order.price.toStringAsFixed(2)}',
+                                      text: priceFormat(
+                                        price: widget.order.price,
+                                        locale: Localizations.localeOf(context).toString(),
+                                        context: context,
+                                      ),
                                       style: const TextStyle(
                                         fontSize: 20,
                                         color: AppColor.primary,
@@ -361,7 +373,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     ),
                                     widget.order.price > 10000
                                         ? Text(
-                                            priceEstimate(
+                                            priceFormat(
                                               price: widget.order.price,
                                               locale: Localizations.localeOf(context).toString(),
                                               context: context,

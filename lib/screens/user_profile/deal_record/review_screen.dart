@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
@@ -105,7 +106,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             },
           ),
           title: Text(
-            widget.isOwner ? '發DEAL内容' : '做DEAL内容',
+            widget.isOwner ? L10n.of(context)!.postDeal : '做DEAL内容',
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,
@@ -135,14 +136,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     ),
                     child: Column(
                       children: [
-                        const Row(
+                        Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Padding(
-                              padding: EdgeInsets.all(8.0),
+                              padding: const EdgeInsets.all(8.0),
                               child: Text(
-                                '待評價',
-                                style: TextStyle(
+                                L10n.of(context)!.pRate,
+                                style: const TextStyle(
                                   fontSize: 18,
                                   color: AppColor.primary,
                                 ),
@@ -166,21 +167,21 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '交易編號: ${widget.order.id}',
+                                    '${L10n.of(context)!.transactionNumber}: ${widget.order.id}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '創建時間: ${localTimezone(widget.order.createTime)}',
+                                    '${L10n.of(context)!.createdAt}: ${localTimezone(widget.order.createTime)}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '${widget.isOwner ? '付款' : '收款'}編號: ${widget.payment?.id ?? ''}',
+                                    '${widget.isOwner ? L10n.of(context)!.paymentNumber : '收款編號'}: ${widget.payment?.id ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -188,7 +189,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   ),
                                   Text(
                                     widget.isOwner
-                                        ? '付款方式: ${widget.payment?.paymentMethod ?? ''}'
+                                        ? '${L10n.of(context)!.paymentMethod}: ${widget.payment?.paymentMethod ?? ''}'
                                         : '收款方式: ${widget.payment?.receiveMethod ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
@@ -197,7 +198,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   ),
                                   Text(
                                     widget.isOwner
-                                        ? '付款時間: ${widget.payment?.paymentTime ?? ''}'
+                                        ? '${L10n.of(context)!.paymentTime}: ${widget.payment?.paymentTime ?? ''}'
                                         : '收款時間: ${widget.payment?.confirmTime}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
@@ -205,14 +206,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                     ),
                                   ),
                                   Text(
-                                    '做者完成: ${widget.payment?.finishTime ?? ''}',
+                                    '${L10n.of(context)!.finishTime}: ${widget.payment?.finishTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '確認時間: ${widget.payment?.confirmTime ?? ''}',
+                                    '${L10n.of(context)!.confirmTime}: ${widget.payment?.confirmTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -247,11 +248,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     ),
                     child: Column(
                       children: [
-                        const Padding(
-                          padding: EdgeInsets.all(8.0),
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
                           child: Text(
-                            '任務資料',
-                            style: TextStyle(
+                            L10n.of(context)!.dealDetail,
+                            style: const TextStyle(
                               fontSize: 18,
                               color: AppColor.primary,
                             ),
@@ -313,7 +314,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                             Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: Text(
-                                '評價${widget.isOwner ? '做' : '出'}DEAL者 - ${widget.partner.username}',
+                                '${L10n.of(context)!.rate}${widget.isOwner ? L10n.of(context)!.doer : '出DEAL者'} - ${widget.partner.username}',
                                 style: const TextStyle(
                                   fontSize: 18,
                                   color: AppColor.primary,
@@ -340,7 +341,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                 children: [
                                   HorizontalIconTextButton(
                                     image: 'assets/images/btn/king.png',
-                                    text: '好評',
+                                    text: L10n.of(context)!.good,
                                     isSelected: _good,
                                     onTap: () {
                                       setState(() {
@@ -352,7 +353,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   ),
                                   HorizontalIconTextButton(
                                     image: 'assets/images/btn/pro.png',
-                                    text: '中評',
+                                    text: L10n.of(context)!.mid,
                                     isSelected: _mid,
                                     onTap: () {
                                       setState(() {
@@ -364,7 +365,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   ),
                                   HorizontalIconTextButton(
                                     image: 'assets/images/btn/new.png',
-                                    text: '差評',
+                                    text: L10n.of(context)!.bad,
                                     isSelected: _bad,
                                     onTap: () {
                                       setState(() {
@@ -434,7 +435,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                     vertical: 10.0,
                                     horizontal: 10.0,
                                   ),
-                                  hintText: '寫下評語...',
+                                  hintText: L10n.of(context)!.writeComment,
                                   hintStyle: const TextStyle(
                                     fontSize: 15,
                                   ),
@@ -465,9 +466,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
                         highlightElevation: 0,
                         backgroundColor: AppColor.primary.withOpacity(0.7),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                        label: const Text(
-                          '遞交',
-                          style: TextStyle(
+                        label: Text(
+                          L10n.of(context)!.submit,
+                          style: const TextStyle(
                             color: Colors.white,
                           ),
                         ),
