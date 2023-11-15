@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../styles/color.dart';
 
 /// A `TextFormField` with a button to request a OTP
@@ -75,7 +76,7 @@ class _OtpTextInputFieldState extends State<OtpTextInputField> {
       },
       decoration: InputDecoration(
         floatingLabelBehavior: FloatingLabelBehavior.always,
-        labelText: '驗證碼',
+        labelText: L10n.of(context)!.otp,
         labelStyle: TextStyle(
           color: AppColor.theme,
           fontSize: 16,
@@ -91,14 +92,14 @@ class _OtpTextInputFieldState extends State<OtpTextInputField> {
           // style: const ButtonStyle(splashFactory: NoSplash.splashFactory),
           child: _isTimerActivated()
               ? Text(
-                  '發送驗證碼（${widget.retryTime - _timer!.tick}）',
+                  '${L10n.of(context)!.sendOtp}（${widget.retryTime - _timer!.tick}）',
                   style: const TextStyle(
                     color: AppColor.disabled,
                     fontSize: 14,
                   ),
                 )
               : Text(
-                  '發送驗證碼',
+                  L10n.of(context)!.sendOtp,
                   style: TextStyle(
                     fontSize: 14,
                     color: widget.enable ? AppColor.primary : AppColor.disabled,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -49,9 +50,9 @@ class _SettingScreenState extends State<SettingScreen> {
               );
             },
           ),
-          title: const Text(
-            '設定',
-            style: TextStyle(fontSize: 18.0, color: Colors.white),
+          title: Text(
+            L10n.of(context)!.setting,
+            style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
         ),
         body: ScrollConfiguration(
@@ -124,11 +125,12 @@ class _SettingScreenState extends State<SettingScreen> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
-                              '個人資料',
-                              style: TextStyle(
+                            Text(
+                              L10n.of(context)!.personalInformation,
+                              style: const TextStyle(
                                 color: Colors.black,
                                 fontSize: 16,
+                                fontWeight: FontWeight.w400,
                               ),
                             ),
                             Icon(
@@ -161,11 +163,12 @@ class _SettingScreenState extends State<SettingScreen> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
-                              '賬號與安全',
-                              style: TextStyle(
+                            Text(
+                              L10n.of(context)!.privacy,
+                              style: const TextStyle(
                                 color: Colors.black,
                                 fontSize: 16,
+                                fontWeight: FontWeight.w400,
                               ),
                             ),
                             Icon(
@@ -198,11 +201,12 @@ class _SettingScreenState extends State<SettingScreen> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
-                              '語言',
-                              style: TextStyle(
+                            Text(
+                              L10n.of(context)!.language,
+                              style: const TextStyle(
                                 color: Colors.black,
                                 fontSize: 16,
+                                fontWeight: FontWeight.w400,
                               ),
                             ),
                             Icon(

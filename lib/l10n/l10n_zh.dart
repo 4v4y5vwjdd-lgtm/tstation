@@ -391,6 +391,27 @@ class L10nZh extends L10n {
 
   @override
   String get doDeal => '做DEAL';
+
+  @override
+  String get personalInformation => '个人资料';
+
+  @override
+  String get privacy => '账号与安全';
+
+  @override
+  String get oldPwd => '现有密码';
+
+  @override
+  String get newPwd => '新密码';
+
+  @override
+  String get confirmPwd => '确认密码';
+
+  @override
+  String get otp => '验证码';
+
+  @override
+  String get sendOtp => '发送验证码';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -782,4 +803,25 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get doDeal => '做DEAL';
+
+  @override
+  String get personalInformation => '個人資料';
+
+  @override
+  String get privacy => '賬號與安全';
+
+  @override
+  String get oldPwd => '現有密碼';
+
+  @override
+  String get newPwd => '新密碼';
+
+  @override
+  String get confirmPwd => '確認密碼';
+
+  @override
+  String get otp => '驗證碼';
+
+  @override
+  String get sendOtp => '發送驗證碼';
 }

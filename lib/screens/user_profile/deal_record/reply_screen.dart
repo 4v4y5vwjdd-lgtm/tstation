@@ -81,7 +81,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
           },
         ),
         title: Text(
-          widget.isOwner ? L10n.of(context)!.postDeal : '做DEAL内容',
+          widget.isOwner ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,

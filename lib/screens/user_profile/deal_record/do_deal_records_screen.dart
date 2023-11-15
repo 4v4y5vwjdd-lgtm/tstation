@@ -210,8 +210,8 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
               );
             },
           ),
-          title: const Text(
-            '做Deal',
+          title: Text(
+            L10n.of(context)!.doDeal,
             style: TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,
@@ -349,7 +349,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                       return ViewOrderScreen(
                                                           order: _deals[OrderStatus.doerApplying]![index],
                                                           floatingButtonText: Text(
-                                                            '取消申請',
+                                                            L10n.of(context)!.cancelApply,
                                                             style: TextStyle(color: Colors.white),
                                                           ),
                                                           floatingButtonAction: () {
@@ -361,7 +361,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                                   child: Column(
                                                                     children: [
                                                                       Text(
-                                                                        '取消申請',
+                                                                        L10n.of(context)!.cancelApply,
                                                                         style: TextStyle(
                                                                           color: AppColor.primary,
                                                                           fontSize: 20,
@@ -407,7 +407,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                                           Navigator.of(context).pop();
                                                                         },
                                                                         child: Text(
-                                                                          '否',
+                                                                          L10n.of(context)!.no,
                                                                           style: TextStyle(
                                                                             color: AppColor.paragraph,
                                                                             fontSize: 14,
@@ -435,7 +435,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                                           });
                                                                         },
                                                                         child: Text(
-                                                                          '是',
+                                                                          L10n.of(context)!.yes,
                                                                           style: TextStyle(
                                                                             color: AppColor.paragraph,
                                                                             fontSize: 14,

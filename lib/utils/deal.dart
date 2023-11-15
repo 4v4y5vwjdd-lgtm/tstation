@@ -289,9 +289,9 @@ Future<Widget> pagePresetByStatus({
     case 20:
       return ViewOrderScreen(
         order: order,
-        floatingButtonText: const Text(
-          '取消申請',
-          style: TextStyle(color: Colors.white),
+        floatingButtonText: Text(
+          context.mounted ? L10n.of(context)!.cancelApply : '',
+          style: const TextStyle(color: Colors.white),
         ),
         floatingButtonAction: () {
           Dialogs.materialDialog(

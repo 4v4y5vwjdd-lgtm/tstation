@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../../config/definition.dart';
+import '../../../l10n/l10n.dart';
 import '../../../main.dart';
 import '../../../services/local_storage.dart';
 import '../../../styles/color.dart';
@@ -23,9 +24,12 @@ class LanguageScreen extends StatelessWidget {
             Navigator.of(context).pop();
           },
         ),
-        title: const Text(
-          '語言',
-          style: TextStyle(fontSize: 18.0, color: Colors.white),
+        title: Text(
+          L10n.of(context)!.language,
+          style: const TextStyle(
+            fontSize: 18.0,
+            color: Colors.white,
+          ),
         ),
       ),
       body: ScrollConfiguration(

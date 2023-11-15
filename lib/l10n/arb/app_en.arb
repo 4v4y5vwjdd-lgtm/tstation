@@ -130,5 +130,12 @@
   "cancelApply": "Cancel Application",
   "currentlyNoRecord": "Currently No Record",
   "postDeal": "Post DEAL",
-  "doDeal": "Do DEAL"
+  "doDeal": "Do DEAL",
+  "personalInformation": "Personal Information",
+  "privacy": "Privacy",
+  "oldPwd": "Old Password",
+  "newPwd": "New Password",
+  "confirmPwd": "Confirm Password",
+  "otp": "OTP",
+  "sendOtp": "Send OTP"
 }

@@ -127,5 +127,12 @@
     "cancelApply": "取消申請",
     "currentlyNoRecord": "暫時沒有任何記錄",
     "postDeal": "發DEAL",
-    "doDeal": "做DEAL"
+    "doDeal": "做DEAL",
+    "personalInformation": "個人資料",
+    "privacy": "賬號與安全",
+    "oldPwd": "現有密碼",
+    "newPwd": "新密碼",
+    "confirmPwd": "確認密碼",
+    "otp": "驗證碼",
+    "sendOtp": "發送驗證碼"
 }

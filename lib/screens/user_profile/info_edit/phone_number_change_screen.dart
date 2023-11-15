@@ -47,9 +47,12 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: const Text(
-          '更改電話號碼',
-          style: TextStyle(fontSize: 18.0, color: Colors.white),
+        title: Text(
+          L10n.of(context)!.changePhoneNo,
+          style: const TextStyle(
+            fontSize: 18.0,
+            color: Colors.white,
+          ),
         ),
       ),
       body: SingleChildScrollView(
@@ -61,7 +64,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '電話號碼',
+                  L10n.of(context)!.phoneNumber,
                   style: TextStyle(
                     color: AppColor.theme,
                     fontSize: 12,
@@ -226,9 +229,9 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                         if (context.mounted) context.loaderOverlay.hide();
                       }
                     },
-                    label: const Text(
-                      '保存更改',
-                      style: TextStyle(
+                    label: Text(
+                      L10n.of(context)!.save,
+                      style: const TextStyle(
                         color: Colors.white,
                       ),
                     ),

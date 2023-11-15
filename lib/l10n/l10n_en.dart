@@ -398,4 +398,25 @@ class L10nEn extends L10n {
 
   @override
   String get doDeal => 'Do DEAL';
+
+  @override
+  String get personalInformation => 'Personal Information';
+
+  @override
+  String get privacy => 'Privacy';
+
+  @override
+  String get oldPwd => 'Old Password';
+
+  @override
+  String get newPwd => 'New Password';
+
+  @override
+  String get confirmPwd => 'Confirm Password';
+
+  @override
+  String get otp => 'OTP';
+
+  @override
+  String get sendOtp => 'Send OTP';
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -24,9 +25,12 @@ class SecurityScreen extends StatelessWidget {
             Navigator.of(context).pop();
           },
         ),
-        title: const Text(
-          '安全中心',
-          style: TextStyle(fontSize: 18.0, color: Colors.white),
+        title: Text(
+          L10n.of(context)!.privacy,
+          style: const TextStyle(
+            fontSize: 18.0,
+            color: Colors.white,
+          ),
         ),
       ),
       body: ScrollConfiguration(
@@ -72,11 +76,12 @@ class SecurityScreen extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            '修改密碼',
-                            style: TextStyle(
+                          Text(
+                            L10n.of(context)!.changePw,
+                            style: const TextStyle(
                               color: Colors.black,
                               fontSize: 16,
+                              fontWeight: FontWeight.w400,
                             ),
                           ),
                           Icon(
@@ -109,11 +114,12 @@ class SecurityScreen extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            '修改電話號碼',
-                            style: TextStyle(
+                          Text(
+                            L10n.of(context)!.changePhoneNo,
+                            style: const TextStyle(
                               color: Colors.black,
                               fontSize: 16,
+                              fontWeight: FontWeight.w400,
                             ),
                           ),
                           Row(

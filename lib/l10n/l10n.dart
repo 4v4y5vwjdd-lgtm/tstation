@@ -861,6 +861,48 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Do DEAL'**
   String get doDeal;
+
+  /// No description provided for @personalInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Information'**
+  String get personalInformation;
+
+  /// No description provided for @privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacy;
+
+  /// No description provided for @oldPwd.
+  ///
+  /// In en, this message translates to:
+  /// **'Old Password'**
+  String get oldPwd;
+
+  /// No description provided for @newPwd.
+  ///
+  /// In en, this message translates to:
+  /// **'New Password'**
+  String get newPwd;
+
+  /// No description provided for @confirmPwd.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Password'**
+  String get confirmPwd;
+
+  /// No description provided for @otp.
+  ///
+  /// In en, this message translates to:
+  /// **'OTP'**
+  String get otp;
+
+  /// No description provided for @sendOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Send OTP'**
+  String get sendOtp;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

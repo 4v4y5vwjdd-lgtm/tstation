@@ -510,9 +510,11 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
-                              const Text(
-                                '做\nDEAL',
-                                style: TextStyle(
+                              Text(
+                                AppLocalization.currentLocale == SupportedLocale.en
+                                    ? L10n.of(context)!.doDeal.replaceAll(RegExp(' '), '\n')
+                                    : '${L10n.of(context)!.doDeal.substring(0, 1)}\n${L10n.of(context)!.doDeal.substring(1)}',
+                                style: const TextStyle(
                                   fontSize: 18,
                                   color: AppColor.primary,
                                 ),

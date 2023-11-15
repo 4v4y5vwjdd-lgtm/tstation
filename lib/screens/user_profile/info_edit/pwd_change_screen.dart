@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
 import '../../../utils/dialog.dart';
@@ -35,9 +36,12 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: const Text(
-          '更改密碼',
-          style: TextStyle(fontSize: 18.0, color: Colors.white),
+        title: Text(
+          L10n.of(context)!.changePw,
+          style: const TextStyle(
+            fontSize: 18.0,
+            color: Colors.white,
+          ),
         ),
       ),
       body: SingleChildScrollView(
@@ -66,7 +70,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                     obscureText: isObsure[0],
                     decoration: InputDecoration(
                       floatingLabelBehavior: FloatingLabelBehavior.always,
-                      labelText: '現有密碼',
+                      labelText: L10n.of(context)!.oldPwd,
                       errorText: errorMsg?['old_password'],
                       labelStyle: TextStyle(
                         color: AppColor.theme,
@@ -103,7 +107,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                     obscureText: isObsure[1],
                     decoration: InputDecoration(
                       floatingLabelBehavior: FloatingLabelBehavior.always,
-                      labelText: '新密碼',
+                      labelText: L10n.of(context)!.newPwd,
                       labelStyle: TextStyle(
                         color: AppColor.theme,
                         fontSize: 16,
@@ -139,7 +143,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                     obscureText: isObsure[2],
                     decoration: InputDecoration(
                       floatingLabelBehavior: FloatingLabelBehavior.always,
-                      labelText: '確認密碼',
+                      labelText: L10n.of(context)!.confirmPwd,
                       labelStyle: TextStyle(
                         color: AppColor.theme,
                         fontSize: 16,
@@ -212,9 +216,9 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                         }
                       }
                     },
-                    label: const Text(
-                      '保存更改',
-                      style: TextStyle(
+                    label: Text(
+                      L10n.of(context)!.save,
+                      style: const TextStyle(
                         color: Colors.white,
                       ),
                     ),

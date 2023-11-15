@@ -304,9 +304,9 @@ class FailedDealScreen extends StatelessWidget {
                       const SizedBox(
                         height: 10,
                       ),
-                      const Text(
-                        '做DEAL者: ',
-                        style: TextStyle(
+                      Text(
+                        '${L10n.of(context)!.doer}: ',
+                        style: const TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,
                         ),

@@ -345,6 +345,9 @@ class _OrderScreenState extends State<OrderScreen> {
           completer.complete(null);
         }
       } on TimeoutException catch (_) {
+        setState(() {
+          _isLoading = false;
+        });
         AppToast.alert('Timeout');
         completer.complete(null);
       }
@@ -380,6 +383,9 @@ class _OrderScreenState extends State<OrderScreen> {
         }
         completer.complete(null);
       } on TimeoutException catch (_) {
+        setState(() {
+          _isLoading = false;
+        });
         AppToast.alert('Timeout');
         completer.complete(null);
       }

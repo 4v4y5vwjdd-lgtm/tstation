@@ -420,7 +420,7 @@ class CancelledDealScreen extends StatelessWidget {
                       ),
                       Text(
                         replyDetails['agree'] == null
-                            ? '等待${replyDetails['cancel_user_id'] == dealer.id ? '做DEAL者' : '發DEAL者'}回應...'
+                            ? '等待${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.doer : '發DEAL者'}回應...'
                             : replyDetails['agree'] == 0
                                 ? '#不同意'
                                 : '#同意',
@@ -441,7 +441,7 @@ class CancelledDealScreen extends StatelessWidget {
                       ),
                       Text(
                         replyDetails['agree'] == null
-                            ? '等待${replyDetails['cancel_user_id'] == dealer.id ? '做DEAL者' : '發DEAL者'}回應...'
+                            ? '等待${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.doer : '發DEAL者'}回應...'
                             : replyDetails['response'] ?? '沒有詳細回應',
                         style: TextStyle(
                           fontSize: 14,
