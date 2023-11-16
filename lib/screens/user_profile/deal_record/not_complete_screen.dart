@@ -344,7 +344,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                                       );
                                     } else {
                                       return const Center(
-                                        child: CircularProgressIndicator.adaptive(),
+                                        child: CircularProgressIndicator(),
                                       );
                                     }
                                   }),

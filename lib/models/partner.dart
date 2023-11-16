@@ -11,6 +11,7 @@ class Partner {
   final String lastname;
   final int? applyTimestamp;
   final String dob;
+  final String registerDate;
   final String? email;
   final String? description;
 
@@ -20,6 +21,7 @@ class Partner {
     required this.lastname,
     required this.title,
     required this.dob,
+    required this.registerDate,
     required this.email,
     required this.phone,
     required this.description,
@@ -35,6 +37,7 @@ class Partner {
       lastname: userData['lastname'] ?? userData['username'],
       title: UserTitle.fromJson(userData['title']),
       dob: userData['dob'],
+      registerDate: userData['created_at'],
       email: userData['email'],
       phone: userData['phone']['number'],
       description: userData['des'],

@@ -278,7 +278,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                                           ? SizedBox(
                                               height: MediaQuery.of(context).size.height * 0.2,
                                               child: const Center(
-                                                child: CircularProgressIndicator.adaptive(),
+                                                child: CircularProgressIndicator(),
                                               ),
                                             )
                                           : Container();
@@ -323,7 +323,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                                           ? SizedBox(
                                               height: MediaQuery.of(context).size.height * 0.2,
                                               child: const Center(
-                                                child: CircularProgressIndicator.adaptive(),
+                                                child: CircularProgressIndicator(),
                                               ),
                                             )
                                           : Container();
@@ -368,7 +368,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                                           ? SizedBox(
                                               height: MediaQuery.of(context).size.height * 0.2,
                                               child: const Center(
-                                                child: CircularProgressIndicator.adaptive(),
+                                                child: CircularProgressIndicator(),
                                               ),
                                             )
                                           : Container();

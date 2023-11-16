@@ -32,6 +32,7 @@ class User {
   String? firstname;
   UserTitle? title;
   String dob = '1980-01-01';
+  String registerDate = '1980-01-01';
   String? email;
   String? description;
   String avatar = '';
@@ -99,6 +100,7 @@ class User {
       description = userData['des'];
       avatarFileName = userData['photo'];
       avatar = userData['photo_url'];
+      registerDate = userData['created_at'];
     } catch (e, s) {
       _logger.e('Unexpected error occurs during user data fetching', error: e, stackTrace: s);
     }

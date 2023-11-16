@@ -165,7 +165,7 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
                   ],
                 )
               : const Center(
-                  child: CircularProgressIndicator.adaptive(),
+                  child: CircularProgressIndicator(),
                 ),
         );
       },

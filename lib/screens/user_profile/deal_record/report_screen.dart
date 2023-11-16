@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../models/order.dart';
+import '../../../models/partner.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
@@ -13,13 +15,19 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/screen/view_order_screen.dart';
+import '../../order/widgets/form_fields/photo_form_field.dart';
 import '../widgets/deal_record.dart';
 
 GetIt _getIt = GetIt.instance;
 
 class ReportScreen extends StatefulWidget {
-  final Order order;
-  const ReportScreen({super.key, required this.order});
+  final Order? order;
+  final Partner? partner;
+  const ReportScreen({
+    super.key,
+    this.order,
+    this.partner,
+  });
 
   @override
   State<ReportScreen> createState() => _ReportScreenState();
@@ -39,6 +47,8 @@ class _ReportScreenState extends State<ReportScreen> {
   final Duration minimumTime = const Duration(milliseconds: 700);
   late Future<void> future;
   bool isOther = false;
+
+  List<File>? _selectedImages;
 
   Future<void> fetchReasons() async {
     setState(() {
@@ -90,63 +100,64 @@ class _ReportScreenState extends State<ReportScreen> {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color.fromRGBO(255, 255, 255, 1),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.18),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset: const Offset(0, 0),
+                if (widget.order != null)
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: const Color.fromRGBO(255, 255, 255, 1),
                       ),
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      const Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: Text(
-                          '任務資料',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: AppColor.primary,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.18),
+                          spreadRadius: 1,
+                          blurRadius: 2,
+                          offset: const Offset(0, 0),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Text(
+                            '任務資料',
+                            style: TextStyle(
+                              fontSize: 18,
+                              color: AppColor.primary,
+                            ),
                           ),
                         ),
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.9,
-                        height: 1.2,
-                        color: AppColor.secondary,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 5),
-                        child: DealRecord(
-                          order: widget.order,
-                          disableDate: true,
-                          onTap: () async {
-                            if ((await Connectivity().checkConnectivity()) != ConnectivityResult.none &&
-                                context.mounted) {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => ViewOrderScreen(
-                                    order: widget.order,
-                                  ),
-                                ),
-                              );
-                            } else {
-                              AppToast.alert('未連接網絡');
-                            }
-                          },
+                        Container(
+                          width: MediaQuery.of(context).size.width * 0.9,
+                          height: 1.2,
+                          color: AppColor.secondary,
                         ),
-                      )
-                    ],
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 5),
+                          child: DealRecord(
+                            order: widget.order!,
+                            disableDate: true,
+                            onTap: () async {
+                              if ((await Connectivity().checkConnectivity()) != ConnectivityResult.none &&
+                                  context.mounted) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => ViewOrderScreen(
+                                      order: widget.order!,
+                                    ),
+                                  ),
+                                );
+                              } else {
+                                AppToast.alert('未連接網絡');
+                              }
+                            },
+                          ),
+                        )
+                      ],
+                    ),
                   ),
-                ),
                 const SizedBox(
                   height: 10,
                 ),
@@ -174,7 +185,7 @@ class _ReportScreenState extends State<ReportScreen> {
                           Padding(
                             padding: EdgeInsets.all(8.0),
                             child: Text(
-                              '舉報類型',
+                              '舉報',
                               style: TextStyle(
                                 fontSize: 18,
                                 color: AppColor.primary,
@@ -196,6 +207,16 @@ class _ReportScreenState extends State<ReportScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8.0),
+                              child: Text(
+                                '舉報類型',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
@@ -256,7 +277,7 @@ class _ReportScreenState extends State<ReportScreen> {
                                       );
                                     } else {
                                       return const Center(
-                                        child: CircularProgressIndicator.adaptive(),
+                                        child: CircularProgressIndicator(),
                                       );
                                     }
                                   }),
@@ -273,32 +294,65 @@ class _ReportScreenState extends State<ReportScreen> {
                                       ),
                                     ),
                                   ),
-                            if (isOther)
-                              TextFormField(
-                                maxLength: 800,
-                                controller: _controller,
-                                onChanged: (_) => setState(() {
-                                  // to update the counterText
-                                }),
-                                maxLines: 5,
-                                keyboardType: TextInputType.multiline,
-                                decoration: OlDealInputDecoration(
-                                  counterText: '${_controller.text.length} / 800',
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    vertical: 10.0,
-                                    horizontal: 10.0,
-                                  ),
-                                  hintText: '詳細説明...',
-                                  hintStyle: const TextStyle(
-                                    fontSize: 15,
-                                  ),
+                            Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Text(
+                                '圖片證據 (最多三張)',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 14,
                                 ),
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                ),
-                                minLines: 5,
-                                validator: (String? value) => null,
                               ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8.0),
+                              child: PhotoFormField(
+                                boxWidth: 120,
+                                boxHeight: 120,
+                                onChanged: (images) => _selectedImages = images,
+                              ),
+                            ),
+                            if (isOther) ...[
+                              Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Text(
+                                  '詳細説明',
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                                child: TextFormField(
+                                  maxLength: 800,
+                                  controller: _controller,
+                                  onChanged: (_) => setState(() {
+                                    // to update the counterText
+                                  }),
+                                  maxLines: 5,
+                                  keyboardType: TextInputType.multiline,
+                                  decoration: OlDealInputDecoration(
+                                    counterText: '${_controller.text.length} / 800',
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      vertical: 10.0,
+                                      horizontal: 10.0,
+                                    ),
+                                    hintText: '寫下詳細説明...',
+                                    hintStyle: TextStyle(
+                                      fontSize: 14,
+                                      color: AppColor.paragraph.withOpacity(0.8),
+                                    ),
+                                  ),
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                  ),
+                                  minLines: 5,
+                                  validator: (String? value) => null,
+                                ),
+                              ),
+                            ]
                           ],
                         ),
                       ),
@@ -334,14 +388,17 @@ class _ReportScreenState extends State<ReportScreen> {
                           return;
                         }
                         context.loaderOverlay.show();
-                        await Order.reportDeal(
-                          id: widget.order.id,
-                          comment: _controller.text,
-                          reasonId: json.encode(selectedReasonIds),
-                        ).then((value) {
-                          Navigator.of(context).pop();
-                          context.loaderOverlay.hide();
-                        });
+                        if (widget.order != null) {
+                          await Order.reportDeal(
+                            id: widget.order!.id,
+                            comment: _controller.text,
+                            reasonId: json.encode(selectedReasonIds),
+                            images: _selectedImages?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
+                          ).then((value) {
+                            Navigator.of(context).pop();
+                            context.loaderOverlay.hide();
+                          });
+                        }
                       },
                     ),
                   ),

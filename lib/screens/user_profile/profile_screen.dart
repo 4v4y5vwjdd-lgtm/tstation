@@ -5,9 +5,7 @@ import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 
 import '../../../models/user.dart';
-import '../../config/definition.dart';
 import '../../enums/order_status.dart';
-import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
 import '../../models/order.dart';
 import '../../styles/color.dart';
@@ -20,7 +18,6 @@ import 'deal_record/all_record_screen.dart';
 import 'deal_record/do_deal_records_screen.dart';
 import 'deal_record/post_deal_records_screen.dart';
 import 'payment_record/payment_history_screen.dart';
-import 'settings/setting_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -119,7 +116,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     padding: const EdgeInsets.only(left: 20),
                     width: MediaQuery.of(context).size.width * 0.64,
                     child: _user.username == ''
-                        ? const Center(child: CircularProgressIndicator.adaptive())
+                        ? const Center(child: CircularProgressIndicator())
                         : Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -137,43 +134,23 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               ),
                               Row(
                                 children: [
-                                  Text(
-                                    '${DateTime.now().year - int.parse(_user.dob.substring(0, _user.dob.indexOf("-")))}${L10n.of(context)!.age}',
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    _user.title?.name.get(AppLocalization.currentLocale ?? SupportedLocale.en) ?? '',
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(
-                                height: 4,
-                              ),
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.calendar_month,
-                                    color: AppColor.theme,
-                                    size: 18,
+                                  const Text(
+                                    '注冊',
+                                    style: TextStyle(color: AppColor.primary),
+                                    strutStyle: StrutStyle(
+                                      height: 1.4,
+                                    ),
                                   ),
                                   const SizedBox(
                                     width: 3,
                                   ),
-                                  Column(
-                                    children: [
-                                      // For adjusting text position
-                                      const SizedBox(
-                                        height: 1,
-                                      ),
-                                      Text(
-                                        DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.dob)).toString(),
-                                      ),
-                                    ],
+                                  Text(
+                                    DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.registerDate)).toString(),
+                                    strutStyle: const StrutStyle(
+                                      height: 1.4,
+                                    ),
                                   ),
                                 ],
-                              ),
-                              const SizedBox(
-                                height: 3,
                               ),
                               _user.description == null || (_user.description?.isEmpty ?? true)
                                   ? Container()
@@ -241,7 +218,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   SizedBox(
-                    width: MediaQuery.of(context).size.width * 0.28,
+                    width: MediaQuery.of(context).size.width * 0.45,
                     child: ElevatedButton.icon(
                       onPressed: () {
                         Navigator.of(context)
@@ -269,7 +246,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     ),
                   ),
                   SizedBox(
-                    width: MediaQuery.of(context).size.width * 0.28,
+                    width: MediaQuery.of(context).size.width * 0.45,
                     child: ElevatedButton.icon(
                       onPressed: () {
                         Navigator.of(context).push(
@@ -285,34 +262,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       ),
                       label: Text(
                         L10n.of(context)!.payment,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: MediaQuery.of(context).size.width * 0.28,
-                    child: ElevatedButton.icon(
-                      onPressed: () async {
-                        Navigator.of(context)
-                            .push(
-                          MaterialPageRoute(
-                            builder: (context) => const SettingScreen(),
-                          ),
-                        )
-                            .then((value) {
-                          _controller?.dismissInfoPopup();
-                        });
-                      },
-                      icon: const Icon(
-                        Icons.settings,
-                        color: Colors.white,
-                        size: 23,
-                      ),
-                      label: Text(
-                        L10n.of(context)!.setting,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 12,

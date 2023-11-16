@@ -325,7 +325,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                               ? SizedBox(
                                                   height: MediaQuery.of(context).size.height * 0.2,
                                                   child: const Center(
-                                                    child: CircularProgressIndicator.adaptive(),
+                                                    child: CircularProgressIndicator(),
                                                   ),
                                                 )
                                               : Container();
@@ -396,7 +396,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                               ? SizedBox(
                                                   height: MediaQuery.of(context).size.height * 0.2,
                                                   child: const Center(
-                                                    child: CircularProgressIndicator.adaptive(),
+                                                    child: CircularProgressIndicator(),
                                                   ),
                                                 )
                                               : Container();

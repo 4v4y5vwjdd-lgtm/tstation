@@ -432,7 +432,7 @@ void viewApplicationDialog({
                     : const SizedBox(
                         height: 50,
                         child: Center(
-                          child: CircularProgressIndicator.adaptive(),
+                          child: CircularProgressIndicator(),
                         ),
                       ),
               ),
@@ -500,7 +500,7 @@ void imageViewer({
                       maxScale: PhotoViewComputedScale.contained * 5.0,
                     ),
                     loadingBuilder: (context, event) => const Center(
-                      child: CircularProgressIndicator.adaptive(),
+                      child: CircularProgressIndicator(),
                     ),
                     backgroundDecoration: const BoxDecoration(
                       color: Colors.transparent,

@@ -68,7 +68,7 @@ class ClosedDealScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                        // mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Padding(
                             padding: EdgeInsets.all(8.0),
@@ -76,7 +76,7 @@ class ClosedDealScreen extends StatelessWidget {
                               '任務關閉',
                               style: TextStyle(
                                 fontSize: 18,
-                                color: AppColor.primary,
+                                color: Colors.black,
                               ),
                             ),
                           ),

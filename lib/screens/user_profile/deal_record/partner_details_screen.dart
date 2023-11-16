@@ -12,8 +12,10 @@ import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../styles/text.dart';
 import '../../../utils/dialog.dart';
+import '../../../widgets/popup_menu.dart';
 import 'partner_do_deal_screen.dart';
 import 'partner_post_deal_screen.dart';
+import 'report_screen.dart';
 import 'static_records/rating_records_screen.dart';
 
 class PartnerDetailsScreen extends StatefulWidget {
@@ -59,6 +61,48 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
             Navigator.of(context).pop();
           },
         ),
+        actions: <Widget>[
+          PopupMenu(
+            items: [
+              PopupMenuItem(
+                value: 0,
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const ReportScreen(),
+                    ),
+                  );
+                },
+                child: const Row(
+                  children: [
+                    Text(
+                      '舉報',
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: 1,
+                onTap: () {},
+                child: const Row(
+                  children: [
+                    Text(
+                      '分享',
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
         title: Image.asset(
           'assets/images/icon_100.png',
           width: 40,
@@ -117,45 +161,25 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                             ),
                             Row(
                               children: [
-                                Text(
-                                  '${DateTime.now().year - int.parse(widget.partner.dob.substring(0, widget.partner.dob.indexOf("-")))}${L10n.of(context)!.age}',
-                                ),
-                                const SizedBox(
-                                  width: 5,
-                                ),
-                                Text(
-                                  widget.partner.title.name.get(AppLocalization.currentLocale!),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(
-                              height: 4,
-                            ),
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.calendar_month,
-                                  color: AppColor.theme,
-                                  size: 18,
+                                const Text(
+                                  '注冊',
+                                  style: TextStyle(color: AppColor.primary),
+                                  strutStyle: StrutStyle(
+                                    height: 1.4,
+                                  ),
                                 ),
                                 const SizedBox(
                                   width: 3,
                                 ),
-                                Column(
-                                  children: [
-                                    // For adjusting text position
-                                    const SizedBox(
-                                      height: 1,
-                                    ),
-                                    Text(
-                                      DateFormat('yyyy-MM-dd').format(DateTime.parse(widget.partner.dob)).toString(),
-                                    ),
-                                  ],
+                                Text(
+                                  DateFormat('yyyy-MM-dd')
+                                      .format(DateTime.parse(widget.partner.registerDate))
+                                      .toString(),
+                                  strutStyle: const StrutStyle(
+                                    height: 1.4,
+                                  ),
                                 ),
                               ],
-                            ),
-                            const SizedBox(
-                              height: 3,
                             ),
                             widget.partner.description == null || (widget.partner.description?.isEmpty ?? true)
                                 ? Container()

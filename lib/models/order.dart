@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import '../../../models/translation.dart';
 import '../../../utils/toast.dart';
 import '../config/definition.dart';
-import '../enums/order_status.dart';
 import '../enums/supported_locale.dart';
 import '../services/api.dart';
 
@@ -107,11 +106,12 @@ class Order {
       statusId: json['status'] == null ? null : json['status']['id'],
       statusName: json['status'] == null
           ? null
-          : OrderStatus.getName(json['status'], AppLocalization.currentLocale ?? SupportedLocale.en),
+          : Translation.fromFieldName('name', json['status']).get(AppLocalization.currentLocale ?? SupportedLocale.en),
       acceptStatusId: json['accept_status'] == null ? null : json['accept_status']['id'],
       acceptStatusName: json['accept_status'] == null
           ? null
-          : OrderStatus.getName(json['accept_status'], AppLocalization.currentLocale ?? SupportedLocale.en),
+          : Translation.fromFieldName('name', json['accept_status'])
+              .get(AppLocalization.currentLocale ?? SupportedLocale.en),
       details: json['details'],
       thumbUrls: (json['thumb'] == null || (json['thumb'] as List).isEmpty
           ? []
@@ -415,11 +415,13 @@ class Order {
     required int id,
     String? comment,
     required String reasonId,
+    List<String>? images,
   }) async {
     var res = await Api().post(path: '/api/order/report', payload: {
       'id': id,
       'comment': comment,
       'reasons': reasonId,
+      'images': images,
     });
     if (res?.success ?? false) {
       AppToast.success('已舉報');
@@ -509,6 +511,7 @@ class Order {
       path: '/api/order/reply/$id',
     );
     if (res?.success ?? false) {
+      print(res?.data);
       return res?.data!;
     } else {
       AppToast.alert('無法取得記錄');

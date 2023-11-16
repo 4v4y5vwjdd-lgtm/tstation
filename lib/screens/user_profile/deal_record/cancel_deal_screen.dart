@@ -365,7 +365,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                       );
                                     } else {
                                       return const Center(
-                                        child: CircularProgressIndicator.adaptive(),
+                                        child: CircularProgressIndicator(),
                                       );
                                     }
                                   }),

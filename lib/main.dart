@@ -112,7 +112,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       overlayColor: Colors.grey.withOpacity(0.5),
       useDefaultLoading: false,
       overlayWidget: const Center(
-        child: CircularProgressIndicator.adaptive(
+        child: CircularProgressIndicator(
           valueColor: AlwaysStoppedAnimation<Color>(AppColor.primary),
         ),
       ),
@@ -137,7 +137,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
             child: SizedBox(
               width: 35,
               height: 35,
-              child: CircularProgressIndicator.adaptive(
+              child: CircularProgressIndicator(
                 valueColor: AlwaysStoppedAnimation<Color>(AppColor.primary),
               ),
             ),

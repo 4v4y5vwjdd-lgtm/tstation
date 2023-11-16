@@ -9,6 +9,7 @@ import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/user.dart';
 
+import '../screens/user_profile/settings/setting_screen.dart';
 import '../services/local_storage.dart';
 import '../styles/color.dart';
 import 'navigation.dart';
@@ -55,18 +56,29 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
                 Navigator.of(context).pop();
               },
             ),
-            ListTile(
-              leading: const Icon(Icons.settings),
-              title: const Text('Settings'),
-              onTap: () {
-                Navigator.of(context).pop();
-              },
-            ),
+            // ListTile(
+            //   leading: const Icon(Icons.settings),
+            //   title: const Text('Settings'),
+            //   onTap: () {
+            //     Navigator.of(context).pop();
+            //   },
+            // ),
             ListTile(
               leading: const Icon(Icons.border_color),
               title: const Text('Feedback'),
               onTap: () {
                 Navigator.of(context).pop();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.settings),
+              title: Text(L10n.of(context)!.setting),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const SettingScreen(),
+                  ),
+                );
               },
             ),
             ListTile(

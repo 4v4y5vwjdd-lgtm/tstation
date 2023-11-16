@@ -63,7 +63,7 @@ class _PresetAddressSelectionState extends State<PresetAddressSelection> {
           }
           return snapshot.data!;
         } else {
-          return const CircularProgressIndicator.adaptive();
+          return const CircularProgressIndicator();
         }
       },
     );

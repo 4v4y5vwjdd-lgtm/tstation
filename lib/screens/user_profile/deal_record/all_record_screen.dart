@@ -139,7 +139,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
             child: NetworkAware(
               onlineChild: !_isLoading
                   ? _order.isNotEmpty
-                      ? RefreshIndicator.adaptive(
+                      ? RefreshIndicator(
                           onRefresh: _refresh,
                           child: SizedBox(
                             width: MediaQuery.of(context).size.width,
@@ -187,7 +187,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
                                       ? const Padding(
                                           padding: EdgeInsets.all(20.0),
                                           child: Center(
-                                            child: CircularProgressIndicator.adaptive(),
+                                            child: CircularProgressIndicator(),
                                           ),
                                         )
                                       : Container();

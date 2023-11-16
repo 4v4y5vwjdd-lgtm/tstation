@@ -105,7 +105,7 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
                 ],
               );
             } else {
-              return const CircularProgressIndicator.adaptive();
+              return const CircularProgressIndicator();
             }
           },
         ));

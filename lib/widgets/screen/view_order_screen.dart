@@ -240,7 +240,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   imageUrl: widget.order.imageUrls[0].toString(),
                                   fit: BoxFit.cover,
                                   placeholder: (context, url) => const Center(
-                                    child: CircularProgressIndicator.adaptive(),
+                                    child: CircularProgressIndicator(),
                                   ),
                                   fadeOutDuration: Duration.zero,
                                   fadeInDuration: Duration.zero,
@@ -628,7 +628,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                         loadingBuilder: (context, child, loadingProgress) {
                                           if (loadingProgress == null) return child;
                                           return const Center(
-                                            child: CircularProgressIndicator.adaptive(),
+                                            child: CircularProgressIndicator(),
                                           );
                                         },
                                         fit: BoxFit.cover,

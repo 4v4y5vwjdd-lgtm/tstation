@@ -144,7 +144,7 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
               return Container(
                 height: MediaQuery.sizeOf(context).height,
                 alignment: Alignment.center,
-                child: const CircularProgressIndicator.adaptive(),
+                child: const CircularProgressIndicator(),
               );
             }
           },

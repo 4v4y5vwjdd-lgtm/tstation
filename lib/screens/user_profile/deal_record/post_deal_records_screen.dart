@@ -402,7 +402,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                 ? const Padding(
                                                     padding: EdgeInsets.all(10.0),
                                                     child: Center(
-                                                      child: CircularProgressIndicator.adaptive(),
+                                                      child: CircularProgressIndicator(),
                                                     ),
                                                   )
                                                 : Container();
@@ -576,7 +576,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                 ? const Padding(
                                                     padding: EdgeInsets.all(10.0),
                                                     child: Center(
-                                                      child: CircularProgressIndicator.adaptive(),
+                                                      child: CircularProgressIndicator(),
                                                     ),
                                                   )
                                                 : Container();
@@ -649,7 +649,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                 ? const Padding(
                                                     padding: EdgeInsets.all(10.0),
                                                     child: Center(
-                                                      child: CircularProgressIndicator.adaptive(),
+                                                      child: CircularProgressIndicator(),
                                                     ),
                                                   )
                                                 : Container();
@@ -719,7 +719,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                 ? const Padding(
                                                     padding: EdgeInsets.all(10.0),
                                                     child: Center(
-                                                      child: CircularProgressIndicator.adaptive(),
+                                                      child: CircularProgressIndicator(),
                                                     ),
                                                   )
                                                 : Container();
@@ -799,7 +799,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                 ? const Padding(
                                                     padding: EdgeInsets.all(10.0),
                                                     child: Center(
-                                                      child: CircularProgressIndicator.adaptive(),
+                                                      child: CircularProgressIndicator(),
                                                     ),
                                                   )
                                                 : Container();
