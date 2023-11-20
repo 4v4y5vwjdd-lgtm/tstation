@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
 
+import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
+import '../../../models/translation.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -116,7 +118,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                           Padding(
                             padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              widget.cancelledOrder == null ? '沒有完成' : '取消合作',
+                              widget.cancelledOrder == null
+                                  ? L10n.of(context)!.notComplete
+                                  : L10n.of(context)!.cancelDeal,
                               style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
@@ -141,14 +145,14 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '交易編號: ${widget.cancelledOrder?.id ?? widget.order.id}',
+                                  '${L10n.of(context)!.transactionNumber}: ${widget.cancelledOrder?.id ?? widget.order.id}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '創建時間: ${localTimezone(widget.order.createTime)}',
+                                  '${L10n.of(context)!.createdAt}: ${localTimezone(widget.order.createTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -157,21 +161,21 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 if (widget.cancelledOrder != null) ...[
                                   if (widget.isOwner) ...[
                                     Text(
-                                      '付款編號: ${paymentId ?? ''}',
+                                      '${L10n.of(context)!.paymentNumber}: ${paymentId ?? ''}',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
                                       ),
                                     ),
                                     Text(
-                                      '付款方式: ${paymentMethod ?? ''}',
+                                      '${L10n.of(context)!.paymentMethod}: ${paymentMethod ?? ''}',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
                                       ),
                                     ),
                                     Text(
-                                      '付款時間: ${paymentTime ?? ''}',
+                                      '${L10n.of(context)!.paymentTime}: ${paymentTime ?? ''}',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -179,14 +183,14 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                     ),
                                   ],
                                   Text(
-                                    '取消合作: ${replyTime ?? ''}',
+                                    '${L10n.of(context)!.cancelDeal}: ${replyTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '提出取消: ${widget.isOwner ? '做者' : '發者'}',
+                                    L10n.of(context)!.proposedBy('Doer'),
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -210,21 +214,21 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                     ),
                                   ),
                                   Text(
-                                    '完成時間: ${finishTime ?? ''}',
+                                    '${L10n.of(context)!.finishTime}: ${finishTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '收款方式: ${paymentMethod ?? ''}',
+                                    '${L10n.of(context)!.receiveMethod}: ${paymentMethod ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '提出沒有完成: ${replyTime ?? ''}',
+                                    '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}: ${replyTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -274,13 +278,13 @@ class _ReplyScreenState extends State<ReplyScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              '任務資料',
-                              style: TextStyle(
+                              L10n.of(context)!.dealDetail,
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
                               ),
@@ -343,7 +347,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                           Padding(
                             padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              widget.cancelledOrder == null ? '提出沒有完成 - ${complainCount ?? ''}次' : '取消原因',
+                              widget.cancelledOrder == null
+                                  ? '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete} - ${complainCount ?? ''}次'
+                                  : L10n.of(context)!.cancelReasons,
                               style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
@@ -369,7 +375,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 ? Row(
                                     children: [
                                       Text(
-                                        '提出 (${widget.isOwner ? '做者' : '發者'}): ',
+                                        '${L10n.of(context)!.proposedBy('doer')}: ',
                                         style: const TextStyle(
                                           color: AppColor.primary,
                                           fontSize: 14,
@@ -424,7 +430,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 children: [
                                   for (var reason in widget.replyDetails?['reasons']) ...[
                                     Text(
-                                      '#${reason['name']['zh-Hant']}',
+                                      '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
                                       style: TextStyle(
                                         fontSize: 14,
                                         color: AppColor.paragraph,
@@ -437,15 +443,16 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             const SizedBox(
                               height: 10,
                             ),
-                            const Text(
-                              '詳細説明: ',
-                              style: TextStyle(
+                            Text(
+                              '${L10n.of(context)!.detailResponse}: ',
+                              style: const TextStyle(
                                 fontSize: 14,
                                 color: AppColor.primary,
                               ),
                             ),
                             Text(
-                              widget.replyDetails?['comment'] ?? '沒有詳細回應',
+                              widget.replyDetails?['comment'] ??
+                                  L10n.of(context)!.haveNo + L10n.of(context)!.detailResponse,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.paragraph,
@@ -514,7 +521,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                       });
                                     },
                                     child: Text(
-                                      '不同意',
+                                      L10n.of(context)!.disagree,
                                       style: TextStyle(
                                         color: !agree ? Colors.white : AppColor.primary,
                                         fontSize: 13,
@@ -541,7 +548,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                   vertical: 10.0,
                                   horizontal: 10.0,
                                 ),
-                                hintText: '詳細回應...',
+                                hintText: L10n.of(context)!.comment,
                                 hintStyle: const TextStyle(
                                   fontSize: 15,
                                 ),
@@ -603,9 +610,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                           });
                         }
                       },
-                      label: const Text(
-                        '遞交',
-                        style: TextStyle(color: Colors.white),
+                      label: Text(
+                        L10n.of(context)!.submit,
+                        style: const TextStyle(color: Colors.white),
                       ),
                     ),
                   ),

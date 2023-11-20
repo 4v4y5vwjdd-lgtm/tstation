@@ -379,14 +379,14 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                                           height: 20,
                                                                         ),
                                                                         Text(
-                                                                          '確定要取消申請任務?',
+                                                                          L10n.of(context)!.sureCancelApply,
                                                                           style: TextStyle(color: AppColor.paragraph),
                                                                         ),
                                                                         SizedBox(
                                                                           height: 8,
                                                                         ),
                                                                         Text(
-                                                                          '*同一任務最多只能申請兩次',
+                                                                          '*${L10n.of(context)!.cancelApplyTip}',
                                                                           style: TextStyle(
                                                                             color: AppColor.paragraph.withOpacity(0.7),
                                                                             fontSize: 12,

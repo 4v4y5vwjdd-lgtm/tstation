@@ -59,4 +59,38 @@ class Partner {
       return {};
     }
   }
+
+  static Future<List<dynamic>> getReportReason() async {
+    var res = await Api().get(
+      path: '/api/report/reason/user',
+    );
+    if (res?.success ?? false) {
+      return res?.data!['reason'];
+    } else {
+      AppToast.alert('無法取得記錄');
+      return [];
+    }
+  }
+
+  static Future<void> reportUser({
+    required int id,
+    String? comment,
+    required String reasonId,
+    List<String>? images,
+  }) async {
+    var res = await Api().post(path: '/api/report/user', payload: {
+      'id': id,
+      'comment': comment,
+      'reasons': reasonId,
+      'images': images,
+    });
+    if (res?.success ?? false) {
+      AppToast.success('已舉報');
+    } else {
+      if (res?.message == 'Already Reported') {
+        AppToast.warn('不能重複舉報同一個用戶');
+      }
+      AppToast.alert('發生錯誤');
+    }
+  }
 }

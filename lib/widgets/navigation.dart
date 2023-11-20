@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'package:get_it/get_it.dart';
 
+import '../l10n/l10n.dart';
 import '../models/user.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/search/search_screen.dart';
@@ -121,12 +122,27 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           unselectedItemColor: AppColor.disabled,
           showSelectedLabels: true,
           showUnselectedLabels: true,
-          items: const <BottomNavigationBarItem>[
-            BottomNavigationBarItem(icon: Icon(Icons.home), label: '首頁'),
-            BottomNavigationBarItem(icon: Icon(Icons.search), label: '搜尋'),
-            BottomNavigationBarItem(icon: Icon(Icons.new_releases_rounded), label: '最新'),
-            BottomNavigationBarItem(icon: Icon(Icons.location_on), label: '附近'),
-            BottomNavigationBarItem(icon: Icon(Icons.person), label: '戶口'),
+          items: <BottomNavigationBarItem>[
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.home),
+              label: L10n.of(context)!.home,
+            ),
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.search),
+              label: L10n.of(context)!.search,
+            ),
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.new_releases_rounded),
+              label: L10n.of(context)!.latest,
+            ),
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.location_on),
+              label: L10n.of(context)!.nearby,
+            ),
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.person),
+              label: L10n.of(context)!.profile,
+            ),
           ],
           currentIndex: _currentIndex,
           onTap: _onItemClick,

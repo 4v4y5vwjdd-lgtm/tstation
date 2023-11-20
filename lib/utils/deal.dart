@@ -38,7 +38,7 @@ Future<Widget> pagePresetByStatus({
       return ViewOrderScreen(
         order: order,
         floatingButtonText: Text(
-          '更改資料',
+          L10n.of(context)!.edit,
           style: TextStyle(
             color: AppColor.paragraph,
           ),
@@ -53,9 +53,9 @@ Future<Widget> pagePresetByStatus({
             ),
           );
         },
-        secondaryButtonText: const Text(
-          '確定刊登',
-          style: TextStyle(color: Colors.white),
+        secondaryButtonText: Text(
+          L10n.of(context)!.publish,
+          style: const TextStyle(color: Colors.white),
         ),
         secondaryButtonColor: AppColor.primary.withOpacity(0.7),
         secondaryButtonAction: () async {
@@ -134,9 +134,9 @@ Future<Widget> pagePresetByStatus({
                       (formKey.currentState as FormState).validate();
                     });
                   },
-                  child: const Text(
-                    '確定',
-                    style: TextStyle(
+                  child: Text(
+                    L10n.of(context)!.yes,
+                    style: const TextStyle(
                       color: Colors.white,
                     ),
                   ),
@@ -301,9 +301,9 @@ Future<Widget> pagePresetByStatus({
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Column(
                 children: [
-                  const Text(
-                    '取消申請',
-                    style: TextStyle(
+                  Text(
+                    L10n.of(context)!.cancelApply,
+                    style: const TextStyle(
                       color: AppColor.primary,
                       fontSize: 20,
                     ),
@@ -316,14 +316,14 @@ Future<Widget> pagePresetByStatus({
                     height: 20,
                   ),
                   Text(
-                    '確定要取消申請任務?',
+                    L10n.of(context)!.sureCancelApply,
                     style: TextStyle(color: AppColor.paragraph),
                   ),
                   const SizedBox(
                     height: 8,
                   ),
                   Text(
-                    '*同一任務最多只能申請兩次',
+                    '*${L10n.of(context)!.cancelApplyTip}',
                     style: TextStyle(
                       color: AppColor.paragraph.withOpacity(0.7),
                       fontSize: 12,
@@ -348,7 +348,7 @@ Future<Widget> pagePresetByStatus({
                         Navigator.of(context).pop();
                       },
                       child: Text(
-                        '否',
+                        L10n.of(context)!.no,
                         style: TextStyle(
                           color: AppColor.paragraph,
                           fontSize: 14,
@@ -372,7 +372,7 @@ Future<Widget> pagePresetByStatus({
                         });
                       },
                       child: Text(
-                        '是',
+                        L10n.of(context)!.yes,
                         style: TextStyle(
                           color: AppColor.paragraph,
                           fontSize: 14,

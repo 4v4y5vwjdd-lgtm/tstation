@@ -417,7 +417,7 @@ class Order {
     required String reasonId,
     List<String>? images,
   }) async {
-    var res = await Api().post(path: '/api/order/report', payload: {
+    var res = await Api().post(path: '/api/report/order', payload: {
       'id': id,
       'comment': comment,
       'reasons': reasonId,
@@ -494,7 +494,7 @@ class Order {
 
   static Future<List<dynamic>> getReportReason() async {
     var res = await Api().get(
-      path: '/api/order/report/reason',
+      path: '/api/report/reason/order',
     );
     if (res?.success ?? false) {
       return res?.data!['reason'];

@@ -2,10 +2,12 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../../../config/definition.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
 import '../../../../models/partner.dart';
 import '../../../../models/payment.dart';
+import '../../../../models/translation.dart';
 import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
@@ -339,7 +341,7 @@ class CancelledDealScreen extends StatelessWidget {
                           children: [
                             for (var reason in replyDetails['reasons']) ...[
                               Text(
-                                '#${reason['name']['zh-Hant']}',
+                                '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: AppColor.paragraph,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_dialogs/dialogs.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
 import '../../../../models/partner.dart';
 import '../../../../models/payment.dart';
@@ -88,14 +89,13 @@ class CompletedDealScreen extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      const Row(
-                        // mainAxisAlignment: MainAxisAlignment.center,
+                      Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              '任務完成',
-                              style: TextStyle(
+                              L10n.of(context)!.completedDeal,
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
                               ),
@@ -119,14 +119,14 @@ class CompletedDealScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '交易編號: ${order.id}',
+                                  '${L10n.of(context)!.transactionNumber}: ${order.id}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '創建時間: ${localTimezone(order.createTime)}',
+                                  '${L10n.of(context)!.createdAt}: ${localTimezone(order.createTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -134,7 +134,7 @@ class CompletedDealScreen extends StatelessWidget {
                                 ),
                                 if (enablePaymentDetails) ...[
                                   Text(
-                                    '${isOwner ? '付款' : '收款'}編號: ${payment?.id ?? ''}',
+                                    '${isOwner ? L10n.of(context)!.paymentNumber : L10n.of(context)!.receiveNumber}: ${payment?.id ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -142,8 +142,8 @@ class CompletedDealScreen extends StatelessWidget {
                                   ),
                                   Text(
                                     isOwner
-                                        ? '付款方式: ${payment?.paymentMethod ?? ''}'
-                                        : '收款方式: ${payment?.receiveMethod ?? ''}',
+                                        ? '${L10n.of(context)!.paymentMethod}: ${payment?.paymentMethod ?? ''}'
+                                        : '${L10n.of(context)!.receiveMethod}: ${payment?.receiveMethod ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -151,15 +151,15 @@ class CompletedDealScreen extends StatelessWidget {
                                   ),
                                   Text(
                                     isOwner
-                                        ? '付款時間: ${payment?.paymentTime ?? ''}'
-                                        : '收款時間: ${payment?.finishTime ?? ''}',
+                                        ? '${L10n.of(context)!.paymentTime}: ${payment?.paymentTime ?? ''}'
+                                        : '${L10n.of(context)!.receiveTime}: ${payment?.finishTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '${isOwner ? '做者完成' : '完成時間'}: ${payment?.finishTime ?? ''}',
+                                    '${isOwner ? '做者完成' : L10n.of(context)!.finishTime}: ${payment?.finishTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -174,7 +174,7 @@ class CompletedDealScreen extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    '完成時間: ${payment?.finishTime ?? ''}',
+                                    '${L10n.of(context)!.finishTime}: ${payment?.finishTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -182,7 +182,7 @@ class CompletedDealScreen extends StatelessWidget {
                                   ),
                                 ],
                                 Text(
-                                  '確認時間: ${payment?.confirmTime ?? ''}',
+                                  '${L10n.of(context)!.confirmTime}: ${payment?.confirmTime ?? ''}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -217,13 +217,13 @@ class CompletedDealScreen extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              '任務資料',
-                              style: TextStyle(
+                              L10n.of(context)!.dealDetail,
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
                               ),
@@ -282,13 +282,13 @@ class CompletedDealScreen extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              '獲得評價',
-                              style: TextStyle(
+                              L10n.of(context)!.receivedRatings,
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
                               ),
@@ -332,10 +332,10 @@ class CompletedDealScreen extends StatelessWidget {
                                           ),
                                           Text(
                                             review?.rating == 'good'
-                                                ? '好評'
+                                                ? L10n.of(context)!.good
                                                 : review?.rating == 'mid'
-                                                    ? '中評'
-                                                    : '差評',
+                                                    ? L10n.of(context)!.mid
+                                                    : L10n.of(context)!.bad,
                                             style: const TextStyle(
                                               color: AppColor.primary,
                                             ),

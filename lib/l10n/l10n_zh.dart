@@ -412,6 +412,83 @@ class L10nZh extends L10n {
 
   @override
   String get sendOtp => '发送验证码';
+
+  @override
+  String get finishImage => '完成相片';
+
+  @override
+  String get notCompleteReason => '没有完成理由';
+
+  @override
+  String get acceptTime => '接受时间';
+
+  @override
+  String get notCompleteSubmitTip => '请与做者协商解决才提出没有完成';
+
+  @override
+  String get receiveNumber => '收款编号';
+
+  @override
+  String get receiveMethod => '收款方式';
+
+  @override
+  String get receiveTime => '收款时间';
+
+  @override
+  String proposedBy(String by) {
+    return '提出 ($by者)';
+  }
+
+  @override
+  String get closedDeal => '任务关闭';
+
+  @override
+  String get closeTime => '关闭时间';
+
+  @override
+  String get failedVerification => '审核失败';
+
+  @override
+  String get failedReason => '失败原因';
+
+  @override
+  String get completedDeal => '任务完成';
+
+  @override
+  String get receivedRatings => '获得评价';
+
+  @override
+  String get failedDeal => '任务失败';
+
+  @override
+  String get refundTime => '退款时间';
+
+  @override
+  String get notCompleteLimitTip => '没有完成最多只能提出两次';
+
+  @override
+  String get sureNotComplete => '确定提出没有完成?';
+
+  @override
+  String get sureApply => '确定提出申请?';
+
+  @override
+  String get sureCancelApply => '确定取消申请任务?';
+
+  @override
+  String get cancelApplyTip => '同一任务最多只能申请两次';
+
+  @override
+  String get home => '首页';
+
+  @override
+  String get nearby => '附近';
+
+  @override
+  String get profile => '户口';
+
+  @override
+  String get register => '注册';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -824,4 +901,81 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get sendOtp => '發送驗證碼';
+
+  @override
+  String get finishImage => '完成相片';
+
+  @override
+  String get notCompleteReason => '沒有完成理由';
+
+  @override
+  String get acceptTime => '接受時間';
+
+  @override
+  String get notCompleteSubmitTip => '請與做者協商解決才提出沒有完成';
+
+  @override
+  String get receiveNumber => '收款編號';
+
+  @override
+  String get receiveMethod => '收款方式';
+
+  @override
+  String get receiveTime => '收款時間';
+
+  @override
+  String proposedBy(String by) {
+    return '提出 ($by者)';
+  }
+
+  @override
+  String get closedDeal => '任務關閉';
+
+  @override
+  String get closeTime => '關閉時間';
+
+  @override
+  String get failedVerification => '審核失敗';
+
+  @override
+  String get failedReason => '失敗原因';
+
+  @override
+  String get completedDeal => '任務完成';
+
+  @override
+  String get receivedRatings => '獲得評價';
+
+  @override
+  String get failedDeal => '任務失敗';
+
+  @override
+  String get refundTime => '退款時間';
+
+  @override
+  String get notCompleteLimitTip => '沒有完成最多只能提出兩次';
+
+  @override
+  String get sureNotComplete => '確定提出沒有完成?';
+
+  @override
+  String get sureApply => '確定提出申請?';
+
+  @override
+  String get sureCancelApply => '確定取消申請任務?';
+
+  @override
+  String get cancelApplyTip => '同一任務最多只能申請兩次';
+
+  @override
+  String get home => '首頁';
+
+  @override
+  String get nearby => '附近';
+
+  @override
+  String get profile => '戶口';
+
+  @override
+  String get register => '注冊';
 }

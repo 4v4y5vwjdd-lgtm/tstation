@@ -73,7 +73,7 @@ class L10nEn extends L10n {
   String get region => 'Region';
 
   @override
-  String get latest => 'New';
+  String get latest => 'Latest';
 
   @override
   String get distance => 'Distance';
@@ -419,4 +419,81 @@ class L10nEn extends L10n {
 
   @override
   String get sendOtp => 'Send OTP';
+
+  @override
+  String get finishImage => 'Finish Image';
+
+  @override
+  String get notCompleteReason => 'Not Complete Reason';
+
+  @override
+  String get acceptTime => 'Accept Time';
+
+  @override
+  String get notCompleteSubmitTip => 'Please communicate with doer before submitting';
+
+  @override
+  String get receiveNumber => 'Receive Number';
+
+  @override
+  String get receiveMethod => 'Receive Method';
+
+  @override
+  String get receiveTime => 'Receive Time';
+
+  @override
+  String proposedBy(String by) {
+    return 'Proposed By ($by)';
+  }
+
+  @override
+  String get closedDeal => 'Closed DEAL';
+
+  @override
+  String get closeTime => 'Close Time';
+
+  @override
+  String get failedVerification => 'Failed Verification';
+
+  @override
+  String get failedReason => 'Failed Reason';
+
+  @override
+  String get completedDeal => 'Completed DEAL';
+
+  @override
+  String get receivedRatings => 'Received Ratings';
+
+  @override
+  String get failedDeal => 'Failed DEAL';
+
+  @override
+  String get refundTime => 'Refund Time';
+
+  @override
+  String get notCompleteLimitTip => 'Not complete complaints can only be propose twice';
+
+  @override
+  String get sureNotComplete => 'Are you sure to propose not complete?';
+
+  @override
+  String get sureApply => 'Are you sure to apply?';
+
+  @override
+  String get sureCancelApply => 'Are you sure to cancel the application?';
+
+  @override
+  String get cancelApplyTip => 'The same DEAL can only be applied twice';
+
+  @override
+  String get home => 'Home';
+
+  @override
+  String get nearby => 'Nearby';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get register => 'Register';
 }

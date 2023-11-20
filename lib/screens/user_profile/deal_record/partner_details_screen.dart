@@ -69,7 +69,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (context) => const ReportScreen(),
+                      builder: (context) => ReportScreen(
+                        partner: widget.partner,
+                      ),
                     ),
                   );
                 },

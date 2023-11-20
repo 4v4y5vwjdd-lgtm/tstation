@@ -229,7 +229,7 @@ abstract class L10n {
   /// No description provided for @latest.
   ///
   /// In en, this message translates to:
-  /// **'New'**
+  /// **'Latest'**
   String get latest;
 
   /// No description provided for @distance.
@@ -903,6 +903,156 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Send OTP'**
   String get sendOtp;
+
+  /// No description provided for @finishImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish Image'**
+  String get finishImage;
+
+  /// No description provided for @notCompleteReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Complete Reason'**
+  String get notCompleteReason;
+
+  /// No description provided for @acceptTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept Time'**
+  String get acceptTime;
+
+  /// No description provided for @notCompleteSubmitTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please communicate with doer before submitting'**
+  String get notCompleteSubmitTip;
+
+  /// No description provided for @receiveNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive Number'**
+  String get receiveNumber;
+
+  /// No description provided for @receiveMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive Method'**
+  String get receiveMethod;
+
+  /// No description provided for @receiveTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive Time'**
+  String get receiveTime;
+
+  /// No description provided for @proposedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed By ({by})'**
+  String proposedBy(String by);
+
+  /// No description provided for @closedDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed DEAL'**
+  String get closedDeal;
+
+  /// No description provided for @closeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Close Time'**
+  String get closeTime;
+
+  /// No description provided for @failedVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed Verification'**
+  String get failedVerification;
+
+  /// No description provided for @failedReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed Reason'**
+  String get failedReason;
+
+  /// No description provided for @completedDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed DEAL'**
+  String get completedDeal;
+
+  /// No description provided for @receivedRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'Received Ratings'**
+  String get receivedRatings;
+
+  /// No description provided for @failedDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed DEAL'**
+  String get failedDeal;
+
+  /// No description provided for @refundTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Time'**
+  String get refundTime;
+
+  /// No description provided for @notCompleteLimitTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Not complete complaints can only be propose twice'**
+  String get notCompleteLimitTip;
+
+  /// No description provided for @sureNotComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure to propose not complete?'**
+  String get sureNotComplete;
+
+  /// No description provided for @sureApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure to apply?'**
+  String get sureApply;
+
+  /// No description provided for @sureCancelApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure to cancel the application?'**
+  String get sureCancelApply;
+
+  /// No description provided for @cancelApplyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The same DEAL can only be applied twice'**
+  String get cancelApplyTip;
+
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
+  /// No description provided for @nearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby'**
+  String get nearby;
+
+  /// No description provided for @profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profile;
+
+  /// No description provided for @register.
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get register;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

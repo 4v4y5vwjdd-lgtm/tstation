@@ -656,13 +656,13 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                           ),
                           child: Column(
                             children: [
-                              const Row(
+                              Row(
                                 children: [
                                   Padding(
-                                    padding: EdgeInsets.all(8.0),
+                                    padding: const EdgeInsets.all(8.0),
                                     child: Text(
-                                      '完成照片',
-                                      style: TextStyle(
+                                      L10n.of(context)!.finishImage,
+                                      style: const TextStyle(
                                         fontSize: 18,
                                         color: Colors.black,
                                       ),

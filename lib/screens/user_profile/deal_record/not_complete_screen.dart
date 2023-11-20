@@ -5,9 +5,13 @@ import 'package:flutter/material.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
 
+import '../../../config/definition.dart';
+import '../../../enums/supported_locale.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
+import '../../../models/translation.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -53,7 +57,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
     reasonText.clear();
     reasonId.clear();
     for (var reason in (await Order.getNotCompletedReason())) {
-      reasonText.add(reason['name']['zh-Hant']);
+      reasonText.add(Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!));
       reasonId.add(reason['id']);
     }
     final elapsedTime = DateTime.now().difference(_startTime);
@@ -83,9 +87,9 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: const Text(
-          '沒有完成',
-          style: TextStyle(fontSize: 18.0, color: Colors.white),
+        title: Text(
+          L10n.of(context)!.notComplete,
+          style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
       ),
@@ -114,13 +118,13 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              '提出沒有完成',
-                              style: TextStyle(
+                              '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}',
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
                               ),
@@ -144,28 +148,28 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '交易編號: ${widget.order.id}',
+                                  '${L10n.of(context)!.transactionNumber}: ${widget.order.id}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '創建時間: ${localTimezone(widget.order.createTime)}',
+                                  '${L10n.of(context)!.createdAt}: ${localTimezone(widget.order.createTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '接受時間: ${widget.payment?.paymentTime ?? ''}',
+                                  '${L10n.of(context)!.acceptTime}: ${widget.payment?.paymentTime ?? ''}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '做者完成: ${widget.payment?.finishTime ?? ''}',
+                                  '${L10n.of(context)!.finishTime}: ${widget.payment?.finishTime ?? ''}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -200,13 +204,13 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              '任務資料',
-                              style: TextStyle(
+                              L10n.of(context)!.dealDetail,
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
                               ),
@@ -264,13 +268,13 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              '沒有完成理由',
-                              style: TextStyle(
+                              L10n.of(context)!.notCompleteReason,
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
                               ),
@@ -299,7 +303,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                                 ),
                                 borderRadius: BorderRadius.circular(5),
                               ),
-                              height: 120,
+                              height: 125,
 
                               /// Fix when loading is required,
                               /// but the time is too quick for the animation of CircularProgressIndicator to be played out
@@ -312,7 +316,8 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                                         crossAxisCount: 3,
                                         mainAxisSpacing: 10,
                                         crossAxisSpacing: 10,
-                                        childAspectRatio: (MediaQuery.of(context).size.width * 0.3) / 40,
+                                        childAspectRatio: (MediaQuery.of(context).size.width * 0.3) /
+                                            (AppLocalization.currentLocale == SupportedLocale.en ? 53 : 40),
                                         padding: EdgeInsets.zero,
                                         children: reasonText.map((text) {
                                           int index = reasonText.indexOf(text);
@@ -339,6 +344,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                                                   color: selectedReason[index] ? Colors.white : AppColor.primary,
                                                   fontSize: 13,
                                                 ),
+                                                textAlign: TextAlign.center,
                                               ),
                                             ),
                                           );
@@ -377,7 +383,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                                   vertical: 10.0,
                                   horizontal: 10.0,
                                 ),
-                                hintText: '詳細説明...',
+                                hintText: L10n.of(context)!.comment,
                                 hintStyle: const TextStyle(
                                   fontSize: 15,
                                 ),
@@ -398,7 +404,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                   height: 16,
                 ),
                 Text(
-                  '*請與做者協商解決才提出沒有完成',
+                  '*${L10n.of(context)!.notCompleteSubmitTip}',
                   style: TextStyle(
                     color: AppColor.paragraph,
                     fontSize: 12,
@@ -419,9 +425,9 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                       highlightElevation: 0,
                       backgroundColor: AppColor.primary.withOpacity(0.7),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                      label: const Text(
-                        '遞交',
-                        style: TextStyle(
+                      label: Text(
+                        L10n.of(context)!.submit,
+                        style: const TextStyle(
                           color: Colors.white,
                         ),
                       ),

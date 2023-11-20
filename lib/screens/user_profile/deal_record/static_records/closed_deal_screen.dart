@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 
+import '../../../../config/definition.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
+import '../../../../models/translation.dart';
 import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
@@ -67,13 +69,13 @@ class ClosedDealScreen extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              '任務關閉',
-                              style: TextStyle(
+                              L10n.of(context)!.closedDeal,
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
                               ),
@@ -97,7 +99,7 @@ class ClosedDealScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '關閉時間: ${localTimezone(order.updateTime)}',
+                                  '${L10n.of(context)!.closeTime}: ${localTimezone(order.updateTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -135,13 +137,13 @@ class ClosedDealScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Row(
+                        Row(
                           children: [
                             Padding(
-                              padding: EdgeInsets.only(bottom: 8.0),
+                              padding: const EdgeInsets.only(bottom: 8.0),
                               child: Text(
-                                '審核失敗',
-                                style: TextStyle(
+                                L10n.of(context)!.failedVerification,
+                                style: const TextStyle(
                                   fontSize: 18,
                                   color: Colors.black,
                                 ),
@@ -160,9 +162,9 @@ class ClosedDealScreen extends StatelessWidget {
                         const SizedBox(
                           height: 10,
                         ),
-                        const Text(
-                          '失敗原因: ',
-                          style: TextStyle(
+                        Text(
+                          '${L10n.of(context)!.failedReason}: ',
+                          style: const TextStyle(
                             fontSize: 14,
                             color: AppColor.primary,
                           ),
@@ -175,7 +177,7 @@ class ClosedDealScreen extends StatelessWidget {
                             children: [
                               for (var reason in declinedDetails!['reasons']) ...[
                                 Text(
-                                  '#${reason['name']['zh-Hant']}',
+                                  '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: AppColor.paragraph,
@@ -188,15 +190,15 @@ class ClosedDealScreen extends StatelessWidget {
                         const SizedBox(
                           height: 10,
                         ),
-                        const Text(
-                          '詳細説明: ',
-                          style: TextStyle(
+                        Text(
+                          '${L10n.of(context)!.detailComment}: ',
+                          style: const TextStyle(
                             fontSize: 14,
                             color: AppColor.primary,
                           ),
                         ),
                         Text(
-                          declinedDetails!['comment'] ?? '沒有詳細説明',
+                          declinedDetails!['comment'] ?? L10n.of(context)!.haveNo + L10n.of(context)!.detailComment,
                           style: TextStyle(
                             fontSize: 14,
                             color: AppColor.paragraph,
@@ -227,13 +229,13 @@ class ClosedDealScreen extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              '任務資料',
-                              style: TextStyle(
+                              L10n.of(context)!.dealDetail,
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
                               ),

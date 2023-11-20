@@ -1059,9 +1059,9 @@ void applyConfirmationDialog({
             padding: const EdgeInsets.symmetric(horizontal: 20.0),
             child: Column(
               children: [
-                const Text(
-                  '提出申請',
-                  style: TextStyle(
+                Text(
+                  L10n.of(context)!.apply,
+                  style: const TextStyle(
                     color: AppColor.primary,
                     fontSize: 17,
                   ),
@@ -1074,7 +1074,7 @@ void applyConfirmationDialog({
                   height: 10,
                 ),
                 Text(
-                  '確定提出申請?',
+                  L10n.of(context)!.sureApply,
                   style: TextStyle(
                     color: AppColor.paragraph,
                   ),
@@ -1098,7 +1098,7 @@ void applyConfirmationDialog({
                       Navigator.of(context).pop();
                     },
                     child: Text(
-                      '關閉',
+                      L10n.of(context)!.close,
                       style: TextStyle(
                         color: AppColor.paragraph,
                         fontSize: 14,
@@ -1127,7 +1127,7 @@ void applyConfirmationDialog({
                       });
                     },
                     child: Text(
-                      '確定',
+                      L10n.of(context)!.yes,
                       style: TextStyle(
                         color: AppColor.paragraph,
                         fontSize: 14,
@@ -1150,9 +1150,9 @@ void applyConfirmationDialog({
           padding: const EdgeInsets.symmetric(horizontal: 20.0),
           child: Column(
             children: [
-              const Text(
-                '提出申請',
-                style: TextStyle(
+              Text(
+                L10n.of(context)!.apply,
+                style: const TextStyle(
                   color: AppColor.primary,
                   fontSize: 17,
                 ),
@@ -1165,7 +1165,7 @@ void applyConfirmationDialog({
                 height: 10,
               ),
               Text(
-                '確定提出申請?',
+                L10n.of(context)!.sureApply,
                 style: TextStyle(
                   color: AppColor.paragraph,
                 ),
@@ -1189,7 +1189,7 @@ void applyConfirmationDialog({
                     Navigator.of(context).pop();
                   },
                   child: Text(
-                    '關閉',
+                    L10n.of(context)!.close,
                     style: TextStyle(
                       color: AppColor.paragraph,
                       fontSize: 14,
@@ -1218,7 +1218,7 @@ void applyConfirmationDialog({
                     });
                   },
                   child: Text(
-                    '確定',
+                    L10n.of(context)!.yes,
                     style: TextStyle(
                       color: AppColor.paragraph,
                       fontSize: 14,
@@ -1319,7 +1319,7 @@ void notCompleteDialog({
             Text(
               doerFinish != null
                   ? (doerFinish && isOwner)
-                      ? '提出沒有完成'
+                      ? '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}'
                       : L10n.of(context)!.proposeCancelDeal
                   : '',
               style: const TextStyle(
@@ -1338,7 +1338,7 @@ void notCompleteDialog({
             Text(
               doerFinish != null
                   ? (doerFinish && isOwner)
-                      ? '確定提出沒有完成?'
+                      ? L10n.of(context)!.sureNotComplete
                       : L10n.of(context)!.cancelDealConfirm
                   : '',
               style: TextStyle(color: AppColor.paragraph),
@@ -1350,7 +1350,7 @@ void notCompleteDialog({
             Text(
               doerFinish != null
                   ? (doerFinish && isOwner)
-                      ? '*沒有完成最多只能提出兩次'
+                      ? '*${L10n.of(context)!.notCompleteLimitTip}'
                       : L10n.of(context)!.cancelDealRecordTip
                   : '',
               style: TextStyle(

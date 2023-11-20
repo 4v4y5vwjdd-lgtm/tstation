@@ -137,5 +137,39 @@
   "newPwd": "New Password",
   "confirmPwd": "Confirm Password",
   "otp": "OTP",
-  "sendOtp": "Send OTP"
+  "sendOtp": "Send OTP", 
+  "finishImage": "Finish Image",
+  "notCompleteReason": "Not Complete Reason",
+  "acceptTime": "Accept Time",
+  "notCompleteSubmitTip": "Please communicate with doer before submitting",
+  "receiveNumber": "Receive Number",
+  "receiveMethod": "Receive Method",
+  "receiveTime": "Receive Time",
+  "proposedBy": "Proposed By ({by})",
+  "@proposedBy": {
+      "placeholders": {
+          "by": {
+              "type": "String"
+          }
+      }
+  },
+  "closedDeal": "Closed DEAL",
+  "closeTime": "Close Time",
+  "failedVerification": "Failed Verification",
+  "failedReason": "Failed Reason",
+  "completedDeal": "Completed DEAL",
+  "receivedRatings": "Received Ratings",
+  "failedDeal": "Failed DEAL",
+  "refundTime": "Refund Time",
+  "notCompleteLimitTip": "Not complete complaints can only be propose twice",
+  "sureNotComplete": "Are you sure to propose not complete?",
+  "sureApply": "Are you sure to apply?",
+  "sureCancelApply": "Are you sure to cancel the application?",
+  "cancelApplyTip": "The same DEAL can only be applied twice",
+  "home": "Home",
+  "search": "Search",
+  "latest": "Latest",
+  "nearby": "Nearby",
+  "profile": "Profile",
+  "register": "Register"
 }

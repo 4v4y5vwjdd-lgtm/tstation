@@ -134,5 +134,39 @@
     "newPwd": "新密码",
     "confirmPwd": "确认密码",
     "otp": "验证码",
-    "sendOtp": "发送验证码"
+    "sendOtp": "发送验证码",
+    "finishImage": "完成相片",
+    "notCompleteReason": "没有完成理由",
+    "acceptTime": "接受时间",
+    "notCompleteSubmitTip": "请与做者协商解决才提出没有完成",
+    "receiveNumber": "收款编号",
+    "receiveMethod": "收款方式",
+    "receiveTime": "收款时间",
+    "proposedBy": "提出 ({by}者)",
+    "@proposedBy": {
+        "placeholders": {
+            "by": {
+                "type": "String"
+            }
+        }
+    },
+    "closedDeal": "任务关闭",
+    "closeTime": "关闭时间",
+    "failedVerification": "审核失败",
+    "failedReason": "失败原因",
+    "completedDeal": "任务完成",
+    "receivedRatings": "获得评价",
+    "failedDeal": "任务失败",
+    "refundTime": "退款时间",
+    "notCompleteLimitTip": "没有完成最多只能提出两次",
+    "sureNotComplete": "确定提出没有完成?",
+    "sureApply": "确定提出申请?",
+    "sureCancelApply": "确定取消申请任务?",
+    "cancelApplyTip": "同一任务最多只能申请两次",
+    "home": "首页",
+    "search": "搜寻",
+    "latest": "最新",
+    "nearby": "附近",
+    "profile": "户口",
+    "register": "注册"
 }
