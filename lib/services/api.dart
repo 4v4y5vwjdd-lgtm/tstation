@@ -145,7 +145,7 @@ class Api {
           uri.toString(),
           headers: headers ?? defaultHeaders,
           bodyEncoding: RequestBodyEncoding.JSON,
-          timeoutSeconds: 60,
+          timeoutSeconds: 300,
         );
         break;
       case 'post':
@@ -154,7 +154,7 @@ class Api {
           body: payload,
           bodyEncoding: RequestBodyEncoding.JSON,
           headers: headers ?? defaultHeaders,
-          timeoutSeconds: 60,
+          timeoutSeconds: 300,
         );
         break;
       case 'put':
@@ -163,7 +163,7 @@ class Api {
           body: payload,
           bodyEncoding: RequestBodyEncoding.JSON,
           headers: headers ?? defaultHeaders,
-          timeoutSeconds: 60,
+          timeoutSeconds: 300,
         );
         break;
       case 'delete':
@@ -172,7 +172,7 @@ class Api {
           body: payload,
           bodyEncoding: RequestBodyEncoding.JSON,
           headers: headers ?? defaultHeaders,
-          timeoutSeconds: 60,
+          timeoutSeconds: 300,
         );
         break;
       default:

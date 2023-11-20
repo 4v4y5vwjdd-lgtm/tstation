@@ -9,6 +9,7 @@ import '../models/user.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/user_profile/profile_screen.dart';
+import '../screens/user_profile/settings/setting_screen.dart';
 import '../styles/color.dart';
 import '../widgets/side_menu.dart';
 import '../../../utils/toast.dart';
@@ -92,11 +93,22 @@ class _DealAppLayoutState extends State<DealAppLayout> {
             Builder(
               builder: (BuildContext context) {
                 return IconButton(
-                  icon: const Icon(
-                    Icons.more_horiz,
-                    color: AppColor.primary,
-                  ),
-                  onPressed: () => Scaffold.of(context).openEndDrawer(),
+                  icon: _currentIndex == 4
+                      ? const Icon(
+                          Icons.settings,
+                          color: AppColor.primary,
+                        )
+                      : const Icon(
+                          Icons.more_horiz,
+                          color: AppColor.primary,
+                        ),
+                  onPressed: () => _currentIndex == 4
+                      ? Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const SettingScreen(),
+                          ),
+                        )
+                      : Scaffold.of(context).openEndDrawer(),
                 );
               },
             )

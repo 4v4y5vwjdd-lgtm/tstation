@@ -37,6 +37,7 @@ class _ReportScreenState extends State<ReportScreen> {
   final User user = _getIt.get<User>();
   final TextEditingController _controller = TextEditingController();
   bool validateReason = true;
+  final GlobalKey _formKey = GlobalKey<FormState>();
 
   List<String> reasonText = [];
   List<int> reasonId = [];
@@ -46,7 +47,6 @@ class _ReportScreenState extends State<ReportScreen> {
   late DateTime _startTime;
   final Duration minimumTime = const Duration(milliseconds: 700);
   late Future<void> future;
-  bool isOther = false;
 
   List<File>? _selectedImages;
 
@@ -257,11 +257,6 @@ class _ReportScreenState extends State<ReportScreen> {
                                                     selectedReasonIds.add(reasonId[index]);
                                                   }
                                                   selectedReason[index] = !selectedReason[index];
-                                                  if (selectedReasonIds.contains(reasonId.last)) {
-                                                    isOther = true;
-                                                  } else {
-                                                    isOther = false;
-                                                  }
                                                 });
                                               },
                                               child: Text(
@@ -312,22 +307,24 @@ class _ReportScreenState extends State<ReportScreen> {
                                 onChanged: (images) => _selectedImages = images,
                               ),
                             ),
-                            if (isOther) ...[
-                              Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: Text(
-                                  '詳細説明',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
+                            Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Text(
+                                '詳細説明',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 14,
                                 ),
                               ),
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                              child: Form(
+                                key: _formKey,
                                 child: TextFormField(
                                   maxLength: 800,
                                   controller: _controller,
+                                  autovalidateMode: AutovalidateMode.onUserInteraction,
                                   onChanged: (_) => setState(() {
                                     // to update the counterText
                                   }),
@@ -349,10 +346,15 @@ class _ReportScreenState extends State<ReportScreen> {
                                     fontSize: 14,
                                   ),
                                   minLines: 5,
-                                  validator: (String? value) => null,
+                                  validator: (String? value) {
+                                    if (value == null || value.isEmpty) {
+                                      return '請提供詳細説明';
+                                    }
+                                    return null;
+                                  },
                                 ),
                               ),
-                            ]
+                            ),
                           ],
                         ),
                       ),
@@ -384,6 +386,9 @@ class _ReportScreenState extends State<ReportScreen> {
                         setState(() {
                           validateReason = selectedReason.contains(true);
                         });
+                        if (!((_formKey.currentState as FormState).validate())) {
+                          return;
+                        }
                         if (!validateReason) {
                           return;
                         }

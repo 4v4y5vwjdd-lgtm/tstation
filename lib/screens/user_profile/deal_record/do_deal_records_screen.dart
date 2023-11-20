@@ -254,7 +254,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                       ),
                       Tab(
                         child: Text(
-                          L10n.of(context)!.inProgress.split(' ')[1],
+                          L10n.of(context)!.inProgress,
                           style: TextStyle(
                             color: AppColor.paragraph,
                             fontSize: 13,
@@ -265,7 +265,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                       ),
                       Tab(
                         child: Text(
-                          L10n.of(context)!.waitingPayment.split(' ')[1],
+                          L10n.of(context)!.waitingPayment,
                           style: TextStyle(
                             color: AppColor.paragraph,
                             fontSize: 13,

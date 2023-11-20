@@ -314,11 +314,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       width: 4,
                                     ),
                                     UnderlineText(
-                                      text: priceFormat(
-                                        price: widget.order.price,
-                                        locale: Localizations.localeOf(context).toString(),
-                                        context: context,
-                                      ),
+                                      text: NumberFormat('#,##0.00', 'en_US').format(widget.order.price),
                                       style: const TextStyle(
                                         fontSize: 20,
                                         color: AppColor.primary,
@@ -357,11 +353,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       width: 4,
                                     ),
                                     UnderlineText(
-                                      text: priceFormat(
-                                        price: widget.order.price,
-                                        locale: Localizations.localeOf(context).toString(),
-                                        context: context,
-                                      ),
+                                      text: '\$${NumberFormat('#,##0.00', 'en_US').format(widget.order.price)}',
                                       style: const TextStyle(
                                         fontSize: 20,
                                         color: AppColor.primary,

@@ -137,7 +137,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     child: Column(
                       children: [
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Padding(
                               padding: const EdgeInsets.all(8.0),
@@ -145,7 +144,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                 L10n.of(context)!.pRate,
                                 style: const TextStyle(
                                   fontSize: 18,
-                                  color: AppColor.primary,
+                                  color: Colors.black,
                                 ),
                               ),
                             ),
@@ -248,15 +247,19 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     ),
                     child: Column(
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Text(
-                            L10n.of(context)!.dealDetail,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              color: AppColor.primary,
+                        Row(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Text(
+                                L10n.of(context)!.dealDetail,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  color: Colors.black,
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
                         Container(
                           width: MediaQuery.of(context).size.width * 0.9,
@@ -309,7 +312,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     child: Column(
                       children: [
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Padding(
                               padding: const EdgeInsets.all(8.0),
@@ -317,7 +319,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                 '${L10n.of(context)!.rate}${widget.isOwner ? L10n.of(context)!.doer : '出DEAL者'} - ${widget.partner.username}',
                                 style: const TextStyle(
                                   fontSize: 18,
-                                  color: AppColor.primary,
+                                  color: Colors.black,
                                 ),
                               ),
                             ),

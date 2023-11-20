@@ -333,7 +333,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                     child: Column(
                       children: [
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Padding(
                               padding: const EdgeInsets.all(8.0),
@@ -341,7 +340,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                 L10n.of(context)!.inProgress,
                                 style: const TextStyle(
                                   fontSize: 18,
-                                  color: AppColor.primary,
+                                  color: Colors.black,
                                 ),
                               ),
                             ),
@@ -512,7 +511,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                       child: Column(
                         children: [
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Padding(
                                 padding: const EdgeInsets.all(8.0),
@@ -520,7 +518,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete} - ${L10n.of(context)!.times(int.parse(complainCount!))}',
                                   style: const TextStyle(
                                     fontSize: 18,
-                                    color: AppColor.primary,
+                                    color: Colors.black,
                                   ),
                                 ),
                               ),
@@ -658,18 +656,22 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                           ),
                           child: Column(
                             children: [
-                              const Padding(
-                                padding: EdgeInsets.all(8.0),
-                                child: Text(
-                                  '完成照片',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    color: AppColor.primary,
+                              const Row(
+                                children: [
+                                  Padding(
+                                    padding: EdgeInsets.all(8.0),
+                                    child: Text(
+                                      '完成照片',
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        color: Colors.black,
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
                               Container(
-                                width: MediaQuery.of(context).size.width,
+                                width: MediaQuery.of(context).size.width * 0.9,
                                 height: 1.2,
                                 color: AppColor.secondary,
                               ),
@@ -724,15 +726,19 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                     ),
                     child: Column(
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Text(
-                            L10n.of(context)!.dealDetail,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              color: AppColor.primary,
+                        Row(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Text(
+                                L10n.of(context)!.dealDetail,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  color: Colors.black,
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
                         Container(
                           width: MediaQuery.of(context).size.width * 0.9,
@@ -785,7 +791,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                     child: Column(
                       children: [
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Padding(
                               padding: const EdgeInsets.all(8.0),
@@ -793,7 +798,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                 widget.isOwner ? L10n.of(context)!.doer : '發DEAL者',
                                 style: const TextStyle(
                                   fontSize: 18,
-                                  color: AppColor.primary,
+                                  color: Colors.black,
                                 ),
                               ),
                             ),

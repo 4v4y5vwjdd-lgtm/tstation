@@ -158,15 +158,19 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: Text(
-                          '任務資料',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: AppColor.primary,
+                      const Row(
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.all(8.0),
+                            child: Text(
+                              '任務資料',
+                              style: TextStyle(
+                                fontSize: 18,
+                                color: Colors.black,
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                       Container(
                         width: MediaQuery.of(context).size.width * 0.9,
@@ -219,15 +223,19 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.all(10),
-                        child: Text(
-                          '你選的做DEAL者',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: AppColor.primary,
+                      const Row(
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.all(10),
+                            child: Text(
+                              '你選的做DEAL者',
+                              style: TextStyle(
+                                fontSize: 18,
+                                color: Colors.black,
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                       Container(
                         width: MediaQuery.of(context).size.width * 0.9,
@@ -315,15 +323,19 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.all(10),
-                        child: Text(
-                          '請選擇任務費付款方式：',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: AppColor.primary,
+                      const Row(
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.all(10),
+                            child: Text(
+                              '請選擇任務費付款方式：',
+                              style: TextStyle(
+                                fontSize: 18,
+                                color: Colors.black,
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                       Container(
                         width: MediaQuery.of(context).size.width * 0.9,

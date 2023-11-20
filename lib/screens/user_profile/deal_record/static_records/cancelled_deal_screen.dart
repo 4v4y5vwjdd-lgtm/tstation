@@ -79,7 +79,6 @@ class CancelledDealScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Padding(
                             padding: EdgeInsets.all(8.0),
@@ -87,7 +86,7 @@ class CancelledDealScreen extends StatelessWidget {
                               '取消合作',
                               style: TextStyle(
                                 fontSize: 18,
-                                color: AppColor.primary,
+                                color: Colors.black,
                               ),
                             ),
                           ),
@@ -188,15 +187,19 @@ class CancelledDealScreen extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: Text(
-                          '任務資料',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: AppColor.primary,
+                      const Row(
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.all(8.0),
+                            child: Text(
+                              '任務資料',
+                              style: TextStyle(
+                                fontSize: 18,
+                                color: Colors.black,
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                       Container(
                         width: MediaQuery.of(context).size.width * 0.9,
@@ -253,15 +256,14 @@ class CancelledDealScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: EdgeInsets.only(bottom: 8.0),
                             child: Text(
                               '取消原因',
                               style: TextStyle(
                                 fontSize: 18,
-                                color: AppColor.primary,
+                                color: Colors.black,
                               ),
                             ),
                           ),

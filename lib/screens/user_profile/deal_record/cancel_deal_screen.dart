@@ -129,7 +129,6 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                   child: Column(
                     children: [
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Padding(
                             padding: const EdgeInsets.all(8.0),
@@ -137,7 +136,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                               L10n.of(context)!.proposeCancelDeal,
                               style: const TextStyle(
                                 fontSize: 18,
-                                color: AppColor.primary,
+                                color: Colors.black,
                               ),
                             ),
                           ),
@@ -222,15 +221,19 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                   ),
                   child: Column(
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Text(
-                          L10n.of(context)!.dealDetail,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            color: AppColor.primary,
+                      Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Text(
+                              L10n.of(context)!.dealDetail,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                color: Colors.black,
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                       Container(
                         width: MediaQuery.of(context).size.width * 0.9,
@@ -283,7 +286,6 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                   child: Column(
                     children: [
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Padding(
                             padding: const EdgeInsets.all(8.0),
@@ -291,7 +293,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                               L10n.of(context)!.cancelReasons,
                               style: const TextStyle(
                                 fontSize: 18,
-                                color: AppColor.primary,
+                                color: Colors.black,
                               ),
                             ),
                           ),

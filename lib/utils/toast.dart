@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
+import '../styles/color.dart';
+
 class AppToast {
   static bool _isShowing = false;
 
@@ -20,7 +22,7 @@ class AppToast {
       gravity: ToastGravity.BOTTOM,
       timeInSecForIosWeb: 1,
       textColor: Colors.white,
-      backgroundColor: Colors.black45,
+      backgroundColor: AppColor.paragraph.withOpacity(0.7),
       fontSize: 18.0,
     ).then((value) {
       _isShowing = false;
@@ -43,7 +45,7 @@ class AppToast {
       gravity: position,
       timeInSecForIosWeb: 1,
       textColor: Colors.white,
-      backgroundColor: const Color.fromARGB(255, 225, 190, 0),
+      backgroundColor: AppColor.paragraph.withOpacity(0.7),
       fontSize: 16.0,
     ).then((value) {
       _isShowing = false;
@@ -66,7 +68,7 @@ class AppToast {
       gravity: position,
       timeInSecForIosWeb: 1,
       textColor: Colors.white,
-      backgroundColor: const Color.fromARGB(255, 180, 20, 0),
+      backgroundColor: AppColor.paragraph.withOpacity(0.7),
       fontSize: 16.0,
     ).then((value) {
       _isShowing = false;
@@ -89,7 +91,7 @@ class AppToast {
       gravity: position,
       timeInSecForIosWeb: 1,
       textColor: Colors.white,
-      backgroundColor: const Color(0xff28a745),
+      backgroundColor: AppColor.paragraph.withOpacity(0.7),
       fontSize: 16.0,
     ).then((value) {
       _isShowing = false;

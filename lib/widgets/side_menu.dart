@@ -43,34 +43,6 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
               child: Container(),
             ),
             ListTile(
-              leading: const Icon(Icons.input),
-              title: const Text('Welcome'),
-              onTap: () {
-                Navigator.of(context).pop();
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.verified_user),
-              title: const Text('Profile'),
-              onTap: () {
-                Navigator.of(context).pop();
-              },
-            ),
-            // ListTile(
-            //   leading: const Icon(Icons.settings),
-            //   title: const Text('Settings'),
-            //   onTap: () {
-            //     Navigator.of(context).pop();
-            //   },
-            // ),
-            ListTile(
-              leading: const Icon(Icons.border_color),
-              title: const Text('Feedback'),
-              onTap: () {
-                Navigator.of(context).pop();
-              },
-            ),
-            ListTile(
               leading: const Icon(Icons.settings),
               title: Text(L10n.of(context)!.setting),
               onTap: () {
