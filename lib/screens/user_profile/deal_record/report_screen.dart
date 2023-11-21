@@ -551,6 +551,7 @@ class _ReportScreenState extends State<ReportScreen> {
                         if (widget.order != null) {
                           await Order.reportDeal(
                             id: widget.order!.id,
+                            userId: user.isLoggedIn ? user.id : null,
                             comment: _controller.text,
                             reasonId: json.encode(selectedReasonIds),
                             images: _selectedImages?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),

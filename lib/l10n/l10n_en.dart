@@ -496,4 +496,46 @@ class L10nEn extends L10n {
 
   @override
   String get register => 'Register';
+
+  @override
+  String get invalidPhoneNumber => 'Invalid Phone Number';
+
+  @override
+  String get welcome => 'Welcome';
+
+  @override
+  String get help => 'Help';
+
+  @override
+  String get proceed => 'Continue';
+
+  @override
+  String get agreeTerms1 => 'I agree to the ';
+
+  @override
+  String get agreeTerms2 => 'Terms and Conditions';
+
+  @override
+  String get encounteredProblem => 'Encontered Problem?';
+
+  @override
+  String get otpLogin => 'OTP Login';
+
+  @override
+  String get pwdLogin => 'Password Login';
+
+  @override
+  String get login => 'Login';
+
+  @override
+  String get agreeTermsValidate => 'You have to agree to the Terms and Conditions to continue';
+
+  @override
+  String get langSetting => 'Language Setting';
+
+  @override
+  String get newAccReg => 'Register a New Account';
+
+  @override
+  String get pwd => 'Password';
 }

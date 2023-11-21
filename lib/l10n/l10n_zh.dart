@@ -489,6 +489,48 @@ class L10nZh extends L10n {
 
   @override
   String get register => '注册';
+
+  @override
+  String get invalidPhoneNumber => '电话号码错误';
+
+  @override
+  String get welcome => '欢迎登入';
+
+  @override
+  String get help => '帮助';
+
+  @override
+  String get proceed => '继续';
+
+  @override
+  String get agreeTerms1 => '我已阅读并同意';
+
+  @override
+  String get agreeTerms2 => '条款';
+
+  @override
+  String get encounteredProblem => '遇到问题?';
+
+  @override
+  String get otpLogin => '验证码登入';
+
+  @override
+  String get pwdLogin => '密码登入';
+
+  @override
+  String get login => '登入';
+
+  @override
+  String get agreeTermsValidate => '需同意条款才能继续';
+
+  @override
+  String get langSetting => '设置语言';
+
+  @override
+  String get newAccReg => '新用户注册';
+
+  @override
+  String get pwd => '密码';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -978,4 +1020,46 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get register => '注冊';
+
+  @override
+  String get invalidPhoneNumber => '電話號碼錯誤';
+
+  @override
+  String get welcome => '歡迎登入';
+
+  @override
+  String get help => '幫助';
+
+  @override
+  String get proceed => '繼續';
+
+  @override
+  String get agreeTerms1 => '我已閲讀並同意';
+
+  @override
+  String get agreeTerms2 => '條款';
+
+  @override
+  String get encounteredProblem => '遇到問題?';
+
+  @override
+  String get otpLogin => '驗證碼登入';
+
+  @override
+  String get pwdLogin => '密碼登入';
+
+  @override
+  String get login => '登入';
+
+  @override
+  String get agreeTermsValidate => '需同意條款才能繼續';
+
+  @override
+  String get langSetting => '設置語言';
+
+  @override
+  String get newAccReg => '新用戶注冊';
+
+  @override
+  String get pwd => '密碼';
 }

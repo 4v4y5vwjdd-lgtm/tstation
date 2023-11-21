@@ -654,7 +654,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 height: 5,
                               ),
                               Text(
-                                widget.order.address!.fullAddress.get(SupportedLocale.zhHk),
+                                widget.order.address!.fullAddress.get(AppLocalization.currentLocale!),
                                 style: const TextStyle(color: AppColor.primary),
                                 maxLines: 2,
                               ),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../services/api.dart';
 import 'user_title.dart';
 import '../../../utils/toast.dart';
@@ -78,19 +80,23 @@ class Partner {
     required String reasonId,
     List<String>? images,
   }) async {
-    var res = await Api().post(path: '/api/report/user', payload: {
-      'id': id,
-      'comment': comment,
-      'reasons': reasonId,
-      'images': images,
-    });
-    if (res?.success ?? false) {
-      AppToast.success('已舉報');
-    } else {
-      if (res?.message == 'Already Reported') {
-        AppToast.warn('不能重複舉報同一個用戶');
+    try {
+      var res = await Api().post(path: '/api/report/user', payload: {
+        'id': id,
+        'comment': comment,
+        'reasons': reasonId,
+        'images': images,
+      });
+      if (res?.success ?? false) {
+        AppToast.success('已舉報');
+      } else {
+        if (res?.message == 'Already Reported') {
+          AppToast.warn('不能重複舉報同一個用戶');
+        }
+        AppToast.alert('發生錯誤');
       }
-      AppToast.alert('發生錯誤');
+    } on TimeoutException catch (_) {
+      AppToast.alert('Timeout');
     }
   }
 }

@@ -5,6 +5,7 @@ import 'package:intl_phone_field/phone_number.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../config/definition.dart';
+import '../../l10n/l10n.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
@@ -92,7 +93,10 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
         actions: [
           TextButton(
             onPressed: () => '',
-            child: const Text('幫助', style: TextStyle(color: Colors.grey)),
+            child: Text(
+              L10n.of(context)!.help,
+              style: const TextStyle(color: Colors.grey),
+            ),
           )
         ],
       ),
@@ -105,9 +109,9 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  '歡迎登入',
-                  style: TextStyle(fontSize: 24),
+                Text(
+                  L10n.of(context)!.welcome,
+                  style: const TextStyle(fontSize: 24),
                 ),
                 const SizedBox(height: 48),
                 Center(
@@ -117,7 +121,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                         padding: const EdgeInsets.all(8.0),
                         child: IntlPhoneField(
                           autofocus: true,
-                          invalidNumberMessage: '電話號碼錯誤',
+                          invalidNumberMessage: L10n.of(context)!.invalidPhoneNumber,
                           initialCountryCode: AppLocalization.defaultCountry.code,
                           decoration: UlDealInputDecoration(
                             label: const Text('電話號碼'),
@@ -166,7 +170,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                                     context.loaderOverlay.show();
                                     _proceed(_phoneNumber).then((value) => context.loaderOverlay.hide());
                                   },
-                                  label: const WhiteText('繼續'),
+                                  label: WhiteText(L10n.of(context)!.proceed),
                                 ),
                               ),
                             ),

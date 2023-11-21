@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
@@ -65,20 +66,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
         actions: [
           TextButton(
             onPressed: () => '',
-            child: const Text('幫助', style: TextStyle(color: Colors.grey)),
+            child: Text(
+              L10n.of(context)!.help,
+              style: const TextStyle(color: Colors.grey),
+            ),
           )
         ],
       ),
       body: SingleChildScrollView(
         scrollDirection: Axis.vertical,
         child: Padding(
-          padding: const EdgeInsets.all(12.0),
+          padding: const EdgeInsets.all(20.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                '新用戶註冊',
-                style: TextStyle(fontSize: 24),
+              Text(
+                L10n.of(context)!.newAccReg,
+                style: const TextStyle(fontSize: 24),
               ),
               const SizedBox(height: 48),
               Center(
@@ -190,7 +194,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               }
                             }
                           },
-                          label: const WhiteText('註冊'),
+                          label: WhiteText(L10n.of(context)!.register),
                         ),
                       ),
                     ),
@@ -204,7 +208,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   TextButton(
                     onPressed: () {},
                     style: TextButton.styleFrom(foregroundColor: Colors.black),
-                    child: const Text('遇到問題'),
+                    child: Text(L10n.of(context)!.encounteredProblem),
                   )
                 ],
               )

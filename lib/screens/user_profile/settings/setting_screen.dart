@@ -28,12 +28,16 @@ class _SettingScreenState extends State<SettingScreen> {
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(
-            builder: (context) => DealAppLayout(index: 4),
-          ),
-          (route) => false,
-        );
+        if (_user.isLoggedIn) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (context) => DealAppLayout(index: 4),
+            ),
+            (route) => false,
+          );
+        } else {
+          Navigator.of(context).pop();
+        }
         return true;
       },
       child: Scaffold(
@@ -42,12 +46,16 @@ class _SettingScreenState extends State<SettingScreen> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(
-                  builder: (context) => DealAppLayout(index: 4),
-                ),
-                (route) => false,
-              );
+              if (_user.isLoggedIn) {
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder: (context) => DealAppLayout(index: 4),
+                  ),
+                  (route) => false,
+                );
+              } else {
+                Navigator.of(context).pop();
+              }
             },
           ),
           title: Text(
@@ -60,128 +68,129 @@ class _SettingScreenState extends State<SettingScreen> {
           child: SingleChildScrollView(
             child: Column(
               children: [
-                Container(
-                  margin: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color.fromRGBO(255, 255, 255, 1),
+                if (_user.isLoggedIn)
+                  Container(
+                    margin: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: const Color.fromRGBO(255, 255, 255, 1),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.18),
+                          spreadRadius: 1,
+                          blurRadius: 2,
+                          offset: const Offset(0, 0),
+                        ),
+                      ],
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.18),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset: const Offset(0, 0),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          minimumSize: const Size(0, 0),
-                          splashFactory: NoSplash.splashFactory,
-                          foregroundColor: Colors.white,
-                        ),
-                        onPressed: () async {
-                          // For avatar edit display
-                          try {
-                            var image = await networkImageToTempFile(
-                              _user.avatar,
-                              _user.avatarFileName,
-                            );
-                            setState(() {});
-                            if (context.mounted) {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => InfoEditScreen(
-                                    passedInAvatar: image,
-                                  ),
-                                ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            minimumSize: const Size(0, 0),
+                            splashFactory: NoSplash.splashFactory,
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: () async {
+                            // For avatar edit display
+                            try {
+                              var image = await networkImageToTempFile(
+                                _user.avatar,
+                                _user.avatarFileName,
                               );
-                            }
-                          } on InternetConnectionException catch (_) {
-                            if (context.mounted) {
-                              noInternetConnectionDialog(
-                                context: context,
-                                // Call initState again -> refresh the page to fetch the data again when connected
-                                action: () {
-                                  Navigator.of(context).pushAndRemoveUntil(
-                                    MaterialPageRoute(
-                                      builder: (context) => DealAppLayout(index: 4),
+                              setState(() {});
+                              if (context.mounted) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => InfoEditScreen(
+                                      passedInAvatar: image,
                                     ),
-                                    (route) => false,
-                                  );
-                                },
-                              );
+                                  ),
+                                );
+                              }
+                            } on InternetConnectionException catch (_) {
+                              if (context.mounted) {
+                                noInternetConnectionDialog(
+                                  context: context,
+                                  // Call initState again -> refresh the page to fetch the data again when connected
+                                  action: () {
+                                    Navigator.of(context).pushAndRemoveUntil(
+                                      MaterialPageRoute(
+                                        builder: (context) => DealAppLayout(index: 4),
+                                      ),
+                                      (route) => false,
+                                    );
+                                  },
+                                );
+                              }
                             }
-                          }
-                        },
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              L10n.of(context)!.personalInformation,
-                              style: const TextStyle(
-                                color: Colors.black,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w400,
+                          },
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                L10n.of(context)!.personalInformation,
+                                style: const TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w400,
+                                ),
                               ),
-                            ),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              color: AppColor.paragraph,
-                              size: 16,
-                            )
-                          ],
+                              Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                color: AppColor.paragraph,
+                                size: 16,
+                              )
+                            ],
+                          ),
                         ),
-                      ),
-                      Divider(
-                        height: 0,
-                        color: AppColor.paragraph,
-                      ),
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          minimumSize: const Size(0, 0),
-                          splashFactory: NoSplash.splashFactory,
-                          foregroundColor: Colors.white,
+                        Divider(
+                          height: 0,
+                          color: AppColor.paragraph,
                         ),
-                        onPressed: () async {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => const SecurityScreen(),
-                            ),
-                          );
-                        },
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              L10n.of(context)!.privacy,
-                              style: const TextStyle(
-                                color: Colors.black,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w400,
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            minimumSize: const Size(0, 0),
+                            splashFactory: NoSplash.splashFactory,
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: () async {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => const SecurityScreen(),
                               ),
-                            ),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              color: AppColor.paragraph,
-                              size: 16,
-                            )
-                          ],
+                            );
+                          },
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                L10n.of(context)!.privacy,
+                                style: const TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                              Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                color: AppColor.paragraph,
+                                size: 16,
+                              )
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
                 Container(
                   margin: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
@@ -238,63 +247,64 @@ class _SettingScreenState extends State<SettingScreen> {
                     ],
                   ),
                 ),
-                Container(
-                  margin: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color.fromRGBO(255, 255, 255, 1),
+                if (_user.isLoggedIn)
+                  Container(
+                    margin: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: const Color.fromRGBO(255, 255, 255, 1),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.18),
+                          spreadRadius: 1,
+                          blurRadius: 2,
+                          offset: const Offset(0, 0),
+                        ),
+                      ],
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.18),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset: const Offset(0, 0),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          minimumSize: const Size(0, 0),
-                          splashFactory: NoSplash.splashFactory,
-                          foregroundColor: Colors.white,
-                        ),
-                        onPressed: () async {
-                          _user.logout();
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => DealAppLayout(index: 0),
-                            ),
-                          );
-                        },
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              L10n.of(context)!.logout,
-                              style: const TextStyle(
-                                color: Colors.black,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w400,
+                    child: Column(
+                      children: [
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            minimumSize: const Size(0, 0),
+                            splashFactory: NoSplash.splashFactory,
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: () async {
+                            _user.logout();
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => DealAppLayout(index: 0),
                               ),
-                            ),
-                            Icon(
-                              Icons.logout_rounded,
-                              color: AppColor.paragraph,
-                              size: 16,
-                            )
-                          ],
+                            );
+                          },
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                L10n.of(context)!.logout,
+                                style: const TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                              Icon(
+                                Icons.logout_rounded,
+                                color: AppColor.paragraph,
+                                size: 16,
+                              )
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                )
+                      ],
+                    ),
+                  )
               ],
             ),
           ),

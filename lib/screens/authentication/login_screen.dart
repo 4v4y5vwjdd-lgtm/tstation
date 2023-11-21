@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
@@ -19,14 +20,23 @@ import 'widgets/terms_form_field.dart';
 GetIt _getIt = GetIt.instance;
 
 enum _LoginMode {
-  password('密碼登入'),
-  otp('驗證碼登入');
+  password(),
+  otp();
 
-  final String text;
-  const _LoginMode(this.text);
+  const _LoginMode();
 
   _LoginMode nextMode() {
     return this == _LoginMode.password ? _LoginMode.otp : _LoginMode.password;
+  }
+
+  String toLocalizedString(BuildContext context) {
+    if (this == _LoginMode.password) {
+      return L10n.of(context)!.pwdLogin;
+    } else if (this == _LoginMode.otp) {
+      return L10n.of(context)!.otpLogin;
+    } else {
+      return '';
+    }
   }
 }
 
@@ -40,7 +50,7 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  bool _passwdObscure = true;
+  bool _pwdObscure = true;
   _LoginMode _loginMode = _LoginMode.password;
 
   late PhoneNumber _phoneNumber;
@@ -78,20 +88,23 @@ class _LoginScreenState extends State<LoginScreen> {
         actions: [
           TextButton(
             onPressed: () {},
-            child: const Text('幫助', style: TextStyle(color: Colors.grey)),
+            child: Text(
+              L10n.of(context)!.help,
+              style: const TextStyle(color: Colors.grey),
+            ),
           )
         ],
       ),
       body: SingleChildScrollView(
         scrollDirection: Axis.vertical,
         child: Padding(
-          padding: const EdgeInsets.all(12.0),
+          padding: const EdgeInsets.all(20.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                '歡迎登入',
-                style: TextStyle(fontSize: 24),
+              Text(
+                L10n.of(context)!.welcome,
+                style: const TextStyle(fontSize: 24),
               ),
               const SizedBox(height: 48),
               Center(
@@ -120,7 +133,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               padding: const EdgeInsets.all(8.0),
                               child: TextFormField(
                                 controller: _passwdController,
-                                obscureText: _passwdObscure,
+                                obscureText: _pwdObscure,
                                 onChanged: (value) {
                                   setState(() {
                                     errorMsg?['password'] = null;
@@ -132,14 +145,12 @@ class _LoginScreenState extends State<LoginScreen> {
                                     color: AppColor.theme,
                                   ),
                                   errorText: errorMsg?['password'],
-                                  label: const Text('密碼'),
+                                  label: Text(L10n.of(context)!.pwd),
                                   suffixIcon: IconButton(
-                                    icon: _passwdObscure
-                                        ? const Icon(Icons.visibility)
-                                        : const Icon(Icons.visibility_off),
+                                    icon: _pwdObscure ? const Icon(Icons.visibility) : const Icon(Icons.visibility_off),
                                     onPressed: () {
                                       setState(
-                                        () => _passwdObscure = !_passwdObscure,
+                                        () => _pwdObscure = !_pwdObscure,
                                       );
                                     },
                                   ),
@@ -241,7 +252,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               });
                             }
                           },
-                          label: const WhiteText('登入'),
+                          label: WhiteText(L10n.of(context)!.login),
                         ),
                       ),
                     ),
@@ -257,12 +268,12 @@ class _LoginScreenState extends State<LoginScreen> {
                       _loginMode = _loginMode.nextMode();
                     }),
                     style: TextButton.styleFrom(foregroundColor: AppColor.paragraph),
-                    child: Text(_loginMode.nextMode().text),
+                    child: Text(_loginMode.nextMode().toLocalizedString(context)),
                   ),
                   TextButton(
                     onPressed: () {},
                     style: TextButton.styleFrom(foregroundColor: AppColor.paragraph),
-                    child: const Text('遇到問題'),
+                    child: Text(L10n.of(context)!.encounteredProblem),
                   )
                 ],
               )

@@ -59,7 +59,7 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
               onTap: () {
                 Dialogs.materialDialog(
                   context: context,
-                  title: '設置語言',
+                  title: L10n.of(context)!.langSetting,
                   titleStyle: const TextStyle(
                     color: AppColor.primary,
                     fontSize: 18,

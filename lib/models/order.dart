@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import '../../../models/translation.dart';
@@ -413,23 +415,29 @@ class Order {
 
   static Future<void> reportDeal({
     required int id,
+    int? userId,
     String? comment,
     required String reasonId,
     List<String>? images,
   }) async {
-    var res = await Api().post(path: '/api/report/order', payload: {
-      'id': id,
-      'comment': comment,
-      'reasons': reasonId,
-      'images': images,
-    });
-    if (res?.success ?? false) {
-      AppToast.success('已舉報');
-    } else {
-      if (res?.message == 'Already Reported') {
-        AppToast.warn('用戶不能重複舉報同一個DEAL');
+    try {
+      var res = await Api().post(path: '/api/report/order', payload: {
+        'id': id,
+        'reporter_id': userId,
+        'comment': comment,
+        'reasons': reasonId,
+        'images': images,
+      });
+      if (res?.success ?? false) {
+        AppToast.success('已舉報');
+      } else {
+        if (res?.message == 'Already Reported') {
+          AppToast.warn('用戶不能重複舉報同一個DEAL');
+        }
+        AppToast.alert('發生錯誤');
       }
-      AppToast.alert('發生錯誤');
+    } on TimeoutException catch (_) {
+      AppToast.alert('Timeout');
     }
   }
 

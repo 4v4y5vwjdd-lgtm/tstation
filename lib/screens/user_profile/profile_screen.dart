@@ -134,10 +134,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               ),
                               Row(
                                 children: [
-                                  const Text(
-                                    '注冊',
-                                    style: TextStyle(color: AppColor.primary),
-                                    strutStyle: StrutStyle(
+                                  Text(
+                                    L10n.of(context)!.register,
+                                    style: const TextStyle(color: AppColor.primary),
+                                    strutStyle: const StrutStyle(
                                       height: 1.4,
                                     ),
                                   ),

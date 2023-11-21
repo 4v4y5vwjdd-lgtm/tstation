@@ -1053,6 +1053,90 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Register'**
   String get register;
+
+  /// No description provided for @invalidPhoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid Phone Number'**
+  String get invalidPhoneNumber;
+
+  /// No description provided for @welcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome'**
+  String get welcome;
+
+  /// No description provided for @help.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get help;
+
+  /// No description provided for @proceed.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get proceed;
+
+  /// No description provided for @agreeTerms1.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the '**
+  String get agreeTerms1;
+
+  /// No description provided for @agreeTerms2.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms and Conditions'**
+  String get agreeTerms2;
+
+  /// No description provided for @encounteredProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Encontered Problem?'**
+  String get encounteredProblem;
+
+  /// No description provided for @otpLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'OTP Login'**
+  String get otpLogin;
+
+  /// No description provided for @pwdLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Password Login'**
+  String get pwdLogin;
+
+  /// No description provided for @login.
+  ///
+  /// In en, this message translates to:
+  /// **'Login'**
+  String get login;
+
+  /// No description provided for @agreeTermsValidate.
+  ///
+  /// In en, this message translates to:
+  /// **'You have to agree to the Terms and Conditions to continue'**
+  String get agreeTermsValidate;
+
+  /// No description provided for @langSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Language Setting'**
+  String get langSetting;
+
+  /// No description provided for @newAccReg.
+  ///
+  /// In en, this message translates to:
+  /// **'Register a New Account'**
+  String get newAccReg;
+
+  /// No description provided for @pwd.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get pwd;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
