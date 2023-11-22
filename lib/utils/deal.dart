@@ -135,7 +135,7 @@ Future<Widget> pagePresetByStatus({
                     });
                   },
                   child: Text(
-                    L10n.of(context)!.yes,
+                    L10n.of(context)!.confirm,
                     style: const TextStyle(
                       color: Colors.white,
                     ),

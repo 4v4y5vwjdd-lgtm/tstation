@@ -191,5 +191,6 @@
   "price": "Price",
   "time": "Time",
   "area": "Area",
-  "searchLocation": "Search Location"
+  "searchLocation": "Search Location",
+  "confirm": "Confirm"
 }

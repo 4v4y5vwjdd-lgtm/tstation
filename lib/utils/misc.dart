@@ -13,7 +13,7 @@ String priceFormat({
   required String locale,
   required BuildContext context,
 }) {
-  final currency = NumberFormat('#,##0.00', 'en_US');
+  final currency = NumberFormat('#,##0.##', 'en_US');
 
   if (locale == 'en') {
     if (price >= 10000) {

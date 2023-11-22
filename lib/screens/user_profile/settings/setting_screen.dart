@@ -9,7 +9,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/exception.dart';
 import '../../../utils/fileio.dart';
 import '../../../widgets/navigation.dart';
-import '../info_edit/info_edit_screen.dart';
+import '../info_edit/user_info_screen.dart';
 import 'language_screen.dart';
 import 'security_screen.dart';
 
@@ -108,7 +108,7 @@ class _SettingScreenState extends State<SettingScreen> {
                               if (context.mounted) {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
-                                    builder: (context) => InfoEditScreen(
+                                    builder: (context) => UserInfoScreen(
                                       passedInAvatar: image,
                                     ),
                                   ),
@@ -116,7 +116,7 @@ class _SettingScreenState extends State<SettingScreen> {
                               }
                             } on InternetConnectionException catch (_) {
                               if (context.mounted) {
-                                noInternetConnectionDialog(
+                                showNoInternetDialog(
                                   context: context,
                                   // Call initState again -> refresh the page to fetch the data again when connected
                                   action: () {

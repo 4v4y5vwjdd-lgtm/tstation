@@ -16,6 +16,8 @@ class Partner {
   final String registerDate;
   final String? email;
   final String? description;
+  final bool showTitle;
+  final bool showAge;
 
   Partner({
     required this.id,
@@ -28,7 +30,9 @@ class Partner {
     required this.phone,
     required this.description,
     required this.avatar,
-    required this.applyTimestamp,
+    this.applyTimestamp,
+    required this.showTitle,
+    required this.showAge,
   });
 
   static Partner fromJson(Map<String, dynamic> json) {
@@ -45,6 +49,8 @@ class Partner {
       description: userData['des'],
       avatar: userData['photo_url'],
       applyTimestamp: json['timestamp'],
+      showAge: userData['show_age'] == 1,
+      showTitle: userData['show_title'] == 1,
     );
   }
 

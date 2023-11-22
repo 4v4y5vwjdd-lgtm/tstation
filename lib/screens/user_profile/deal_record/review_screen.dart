@@ -512,7 +512,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                             }
                           } on InternetConnectionException catch (_) {
                             if (context.mounted) {
-                              noInternetConnectionDialog(context: context);
+                              showNoInternetDialog(context: context);
                             }
                           } finally {
                             if (context.mounted) {

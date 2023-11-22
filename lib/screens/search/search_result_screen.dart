@@ -115,7 +115,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
           await Order.search(query: _query.toQuery()..addAll({'limit': '5', 'page': (page ?? _page).toString()}));
     } on InternetConnectionException catch (_) {
       if (context.mounted) {
-        noInternetConnectionDialog(context: context);
+        showNoInternetDialog(context: context);
       }
     } catch (e, s) {
       GetIt.instance.get<Logger>().e('Failed to search.', error: e, stackTrace: s);

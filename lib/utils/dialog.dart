@@ -1417,7 +1417,7 @@ void notCompleteDialog({
                 }
               },
               child: Text(
-                L10n.of(context)!.yes,
+                L10n.of(context)!.confirm,
                 style: TextStyle(
                   color: AppColor.paragraph,
                   fontSize: 14,
@@ -1566,7 +1566,7 @@ void remindedDialog({
   );
 }
 
-void noInternetConnectionDialog({
+void showNoInternetDialog({
   Function()? action,
   required BuildContext context,
 }) {

@@ -338,7 +338,7 @@ class _OrderScreenState extends State<OrderScreen> {
         });
       } on InternetConnectionException catch (_) {
         if (context.mounted) {
-          noInternetConnectionDialog(context: context);
+          showNoInternetDialog(context: context);
           setState(() {
             _isLoading = false;
           });
@@ -376,7 +376,7 @@ class _OrderScreenState extends State<OrderScreen> {
         });
       } on InternetConnectionException catch (_) {
         if (context.mounted) {
-          noInternetConnectionDialog(context: context);
+          showNoInternetDialog(context: context);
           setState(() {
             _isLoading = false;
           });
