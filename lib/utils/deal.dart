@@ -86,61 +86,11 @@ Future<Widget> pagePresetByStatus({
               String? errorMsg;
               final GlobalKey formKey = GlobalKey<FormState>();
               final TextEditingController controller = TextEditingController();
-              passwordDialog(
+              closeDealDialog(
                 context: context,
-                title: '關閉任務',
-                titleStyle: const TextStyle(
-                  color: Colors.black,
-                  fontSize: 17,
-                ),
                 controller: controller,
                 formKey: formKey as GlobalKey<FormState>,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return '密碼不得爲空';
-                  }
-                  if (errorMsg != null) {
-                    return errorMsg;
-                  }
-                  return null;
-                },
-                mainButton: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    elevation: 0,
-                    backgroundColor: AppColor.error,
-                  ),
-                  onPressed: () async {
-                    errorMsg = null;
-                    closeKeyboard();
-                    if (!((formKey.currentState as FormState).validate())) {
-                      return;
-                    }
-                    await Order.closeDeal(
-                      id: order.id,
-                      password: controller.text,
-                    ).then((value) {
-                      Navigator.of(context).pop();
-                      Navigator.of(context).pushReplacement(
-                        MaterialPageRoute(
-                          builder: (context) => const AllRecordScreen(
-                            isCreatedDeals: true,
-                          ),
-                        ),
-                      );
-                    }).catchError((error) {
-                      setState(() {
-                        errorMsg = error.toString().replaceFirst('Exception: ', '');
-                      });
-                      (formKey.currentState as FormState).validate();
-                    });
-                  },
-                  child: Text(
-                    L10n.of(context)!.confirm,
-                    style: const TextStyle(
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
+                order: order,
               );
             } else {
               await Order.unpublishDeal(id: order.id);
@@ -236,6 +186,7 @@ Future<Widget> pagePresetByStatus({
       );
     case 17:
     case 25:
+    case 34:
       if (context.mounted) {
         context.loaderOverlay.show();
       }

@@ -232,7 +232,7 @@ class _OrderScreenState extends State<OrderScreen> {
                                 await updateDeal().then((dealId) async {
                                   if (dealId != null) {
                                     Order? order = await Order.getDealById(id: dealId);
-                                    if (order?.statusId == 12) {
+                                    if (order?.statusId == 12 || order?.statusId == 34) {
                                       await Order.unpublishDeal(id: dealId);
                                     }
                                   }
@@ -274,7 +274,7 @@ class _OrderScreenState extends State<OrderScreen> {
                                   await updateDeal().then((dealId) async {
                                     if (dealId != null) {
                                       Order? order = await Order.getDealById(id: dealId);
-                                      if (order?.statusId == 11) {
+                                      if (order?.statusId == 11 || order?.statusId == 34) {
                                         await Order.publishDeal(id: dealId);
                                       }
                                     }

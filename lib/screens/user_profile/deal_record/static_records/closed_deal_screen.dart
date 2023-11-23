@@ -13,6 +13,7 @@ import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
 import '../../../../utils/toast.dart';
 import '../../../../widgets/screen/view_order_screen.dart';
+import '../../../order/order_screen.dart';
 import '../../widgets/deal_record.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -113,7 +114,7 @@ class ClosedDealScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (declinedDetails != null) ...[
+                if (declinedDetails != null && order.statusId == 34) ...[
                   const SizedBox(
                     height: 10,
                   ),
@@ -268,10 +269,43 @@ class ClosedDealScreen extends StatelessWidget {
                             }
                           },
                         ),
-                      )
+                      ),
                     ],
                   ),
                 ),
+                const SizedBox(
+                  height: 20,
+                ),
+                if (order.verify == 'warning')
+                  SizedBox(
+                    width: 300,
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 20),
+                      child: FloatingActionButton.extended(
+                        // Disable scaling animation
+                        heroTag: null,
+                        elevation: 0,
+                        highlightElevation: 0,
+                        backgroundColor: AppColor.primary.withOpacity(0.7),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                        label: Text(
+                          L10n.of(context)!.editDeal,
+                          style: const TextStyle(
+                            color: Colors.white,
+                          ),
+                        ),
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => OrderScreen(
+                                order: order,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
