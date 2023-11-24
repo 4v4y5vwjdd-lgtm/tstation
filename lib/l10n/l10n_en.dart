@@ -67,7 +67,7 @@ class L10nEn extends L10n {
   String get specifyRange => 'Specify range';
 
   @override
-  String get searchLocation => 'Search location';
+  String get searchLocation => 'Search Location';
 
   @override
   String get region => 'Region';
@@ -538,4 +538,13 @@ class L10nEn extends L10n {
 
   @override
   String get pwd => 'Password';
+
+  @override
+  String get sort => 'Sort By';
+
+  @override
+  String get time => 'Time';
+
+  @override
+  String get area => 'Area';
 }

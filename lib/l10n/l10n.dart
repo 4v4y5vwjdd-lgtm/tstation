@@ -217,7 +217,7 @@ abstract class L10n {
   /// No description provided for @searchLocation.
   ///
   /// In en, this message translates to:
-  /// **'Search location'**
+  /// **'Search Location'**
   String get searchLocation;
 
   /// No description provided for @region.
@@ -1137,6 +1137,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Password'**
   String get pwd;
+
+  /// No description provided for @sort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort By'**
+  String get sort;
+
+  /// No description provided for @time.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get time;
+
+  /// No description provided for @area.
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get area;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

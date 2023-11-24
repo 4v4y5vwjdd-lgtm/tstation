@@ -531,6 +531,15 @@ class L10nZh extends L10n {
 
   @override
   String get pwd => '密码';
+
+  @override
+  String get sort => '排序';
+
+  @override
+  String get time => '时间';
+
+  @override
+  String get area => '区域';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1062,4 +1071,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get pwd => '密碼';
+
+  @override
+  String get sort => '排序';
+
+  @override
+  String get time => '時間';
+
+  @override
+  String get area => '區域';
 }
