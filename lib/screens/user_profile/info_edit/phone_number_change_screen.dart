@@ -165,7 +165,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                         }
                       } on InternetConnectionException catch (_) {
                         if (context.mounted) {
-                          noInternetConnectionDialog(context: context);
+                          showNoInternetDialog(context: context);
                           setState(() {
                             isRequesting = false;
                           });
@@ -223,7 +223,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                         }
                       } on InternetConnectionException catch (_) {
                         if (context.mounted) {
-                          noInternetConnectionDialog(context: context);
+                          showNoInternetDialog(context: context);
                         }
                       } finally {
                         if (context.mounted) context.loaderOverlay.hide();

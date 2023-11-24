@@ -1,7 +1,6 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
-import 'package:loader_overlay/loader_overlay.dart';
 
 import 'package:url_launcher/url_launcher.dart' as broswer;
 
@@ -25,7 +24,6 @@ import '../widgets/deal_record.dart';
 import 'do_deal_records_screen.dart';
 import 'post_deal_records_screen.dart';
 import 'partner_details_screen.dart';
-import 'review_screen.dart';
 
 class WaitingDealScreen extends StatefulWidget {
   final Order order;
@@ -149,74 +147,13 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                 value: 1,
                 onTap: widget.isOwner
                     ? () {
-                        String? errorMsg;
                         final GlobalKey formKey = GlobalKey<FormState>();
-                        passwordDialog(
+                        finsishDealDialog(
                           context: context,
-                          title: '任務完成',
-                          titleStyle: const TextStyle(
-                            color: AppColor.primary,
-                            fontSize: 17,
-                          ),
-                          controller: controller,
+                          order: widget.order,
+                          partner: widget.partner,
                           formKey: formKey as GlobalKey<FormState>,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return '密碼不得爲空';
-                            }
-                            if (errorMsg != null) {
-                              return errorMsg;
-                            }
-                            return null;
-                          },
-                          mainButton: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              elevation: 0,
-                              backgroundColor: AppColor.secondary,
-                            ),
-                            onPressed: () async {
-                              errorMsg = null;
-                              closeKeyboard();
-                              if (!((formKey.currentState as FormState).validate())) {
-                                return;
-                              }
-                              Payment? updatedPayment;
-                              context.loaderOverlay.show();
-                              await Order.finishDeal(
-                                id: widget.order.id,
-                                password: controller.text,
-                              ).then((value) async {
-                                updatedPayment = (await Payment.fetchPaymentDetails(id: widget.order.id));
-                                setState(() {});
-                              }).then((value) {
-                                Navigator.of(context).pop();
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => ReviewScreen(
-                                      order: widget.order,
-                                      partner: widget.partner,
-                                      payment: updatedPayment,
-                                      isOwner: widget.isOwner,
-                                    ),
-                                  ),
-                                );
-                                context.loaderOverlay.hide();
-                              }).catchError((error) {
-                                setState(() {
-                                  errorMsg = error.toString().replaceFirst('Exception: ', '');
-                                });
-                                (formKey.currentState as FormState).validate();
-                                context.loaderOverlay.hide();
-                              });
-                            },
-                            child: Text(
-                              L10n.of(context)!.done,
-                              style: TextStyle(
-                                color: AppColor.paragraph,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ),
+                          controller: controller,
                         );
                       }
                     : canFinish
@@ -1010,75 +947,14 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                       ),
                                       onPressed: widget.isOwner
                                           ? () {
-                                              String? errorMsg;
                                               final GlobalKey formKey = GlobalKey<FormState>();
-                                              passwordDialog(
+
+                                              finsishDealDialog(
                                                 context: context,
-                                                title: '任務完成',
-                                                titleStyle: const TextStyle(
-                                                  color: AppColor.primary,
-                                                  fontSize: 17,
-                                                ),
-                                                controller: controller,
+                                                order: widget.order,
+                                                partner: widget.partner,
                                                 formKey: formKey as GlobalKey<FormState>,
-                                                validator: (value) {
-                                                  if (value == null || value.isEmpty) {
-                                                    return '密碼不得爲空';
-                                                  }
-                                                  if (errorMsg != null) {
-                                                    return errorMsg;
-                                                  }
-                                                  return null;
-                                                },
-                                                mainButton: ElevatedButton(
-                                                  style: ElevatedButton.styleFrom(
-                                                    elevation: 0,
-                                                    backgroundColor: AppColor.secondary,
-                                                  ),
-                                                  onPressed: () async {
-                                                    errorMsg = null;
-                                                    closeKeyboard();
-                                                    if (!((formKey.currentState as FormState).validate())) {
-                                                      return;
-                                                    }
-                                                    Payment? updatedPayment;
-                                                    context.loaderOverlay.show();
-                                                    await Order.finishDeal(
-                                                      id: widget.order.id,
-                                                      password: controller.text,
-                                                    ).then((value) async {
-                                                      updatedPayment =
-                                                          (await Payment.fetchPaymentDetails(id: widget.order.id));
-                                                      setState(() {});
-                                                    }).then((value) {
-                                                      Navigator.of(context).pop();
-                                                      Navigator.of(context).push(
-                                                        MaterialPageRoute(
-                                                          builder: (context) => ReviewScreen(
-                                                            order: widget.order,
-                                                            partner: widget.partner,
-                                                            payment: updatedPayment,
-                                                            isOwner: widget.isOwner,
-                                                          ),
-                                                        ),
-                                                      );
-                                                      context.loaderOverlay.hide();
-                                                    }).catchError((error) {
-                                                      setState(() {
-                                                        errorMsg = error.toString().replaceFirst('Exception: ', '');
-                                                      });
-                                                      (formKey.currentState as FormState).validate();
-                                                      context.loaderOverlay.hide();
-                                                    });
-                                                  },
-                                                  child: Text(
-                                                    '確定完成',
-                                                    style: TextStyle(
-                                                      color: AppColor.paragraph,
-                                                      fontSize: 14,
-                                                    ),
-                                                  ),
-                                                ),
+                                                controller: controller,
                                               );
                                             }
                                           : time != null

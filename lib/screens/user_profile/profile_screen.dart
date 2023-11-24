@@ -16,6 +16,7 @@ import '../order/order_screen.dart';
 
 import 'deal_record/all_record_screen.dart';
 import 'deal_record/do_deal_records_screen.dart';
+import 'deal_record/partner_details_screen.dart';
 import 'deal_record/post_deal_records_screen.dart';
 import 'payment_record/payment_history_screen.dart';
 
@@ -120,18 +121,64 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         : Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              UnderlineText(
-                                text: _user.username,
-                                style: const TextStyle(
-                                  height: 1.3,
-                                  fontSize: 18,
-                                  color: AppColor.primary,
-                                ),
-                                color: AppColor.secondary,
+                              Row(
+                                children: [
+                                  GestureDetector(
+                                    onTap: () {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (context) => PartnerDetailsScreen(
+                                            partner: _user.toPartnerClass(),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    child: UnderlineText(
+                                      text: _user.username,
+                                      style: const TextStyle(
+                                        height: 1.3,
+                                        fontSize: 18,
+                                        color: AppColor.primary,
+                                      ),
+                                      color: AppColor.secondary,
+                                    ),
+                                  ),
+                                  if (_user.showTitle)
+                                    _user.title?.id == 1
+                                        ? const Icon(
+                                            Icons.male,
+                                            color: AppColor.primary,
+                                          )
+                                        : Icon(
+                                            Icons.female,
+                                            color: Colors.pinkAccent.shade400,
+                                          ),
+                                ],
                               ),
                               const SizedBox(
                                 height: 5,
                               ),
+                              if (_user.showAge)
+                                Row(
+                                  children: [
+                                    const Text(
+                                      '年齡',
+                                      style: TextStyle(color: AppColor.primary),
+                                      strutStyle: StrutStyle(
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                    const SizedBox(
+                                      width: 3,
+                                    ),
+                                    Text(
+                                      '${(DateTime.now().year - DateTime.parse(_user.dob).year).toString()}${L10n.of(context)!.age}',
+                                      strutStyle: const StrutStyle(
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               Row(
                                 children: [
                                   Text(

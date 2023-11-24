@@ -141,13 +141,22 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         PopupMenuItem(
           value: 3,
           onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => ReportScreen(
-                  order: widget.order,
+            if (_user.isLoggedIn) {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => ReportScreen(
+                    order: widget.order,
+                  ),
                 ),
-              ),
-            );
+              );
+            } else {
+              AppToast.warn('您尚未登入');
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => const AuthenticationScreen(),
+                ),
+              );
+            }
           },
           child: const Row(
             children: [

@@ -187,5 +187,6 @@
     "distance": "距离",
     "price": "价格",
     "time": "时间",
-    "area": "区域"
+    "area": "区域",
+    "confirm": "确定"
 }

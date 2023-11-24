@@ -1155,6 +1155,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Area'**
   String get area;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -149,18 +149,53 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            UnderlineText(
-                              text: widget.partner.username,
-                              style: const TextStyle(
-                                height: 1.3,
-                                fontSize: 18,
-                                color: AppColor.primary,
-                              ),
-                              color: AppColor.secondary,
+                            Row(
+                              children: [
+                                UnderlineText(
+                                  text: widget.partner.username,
+                                  style: const TextStyle(
+                                    height: 1.3,
+                                    fontSize: 18,
+                                    color: AppColor.primary,
+                                  ),
+                                  color: AppColor.secondary,
+                                ),
+                                if (widget.partner.showTitle)
+                                  widget.partner.title.id == 1
+                                      ? const Icon(
+                                          Icons.male,
+                                          color: AppColor.primary,
+                                        )
+                                      : Icon(
+                                          Icons.female,
+                                          color: Colors.pinkAccent.shade400,
+                                        ),
+                              ],
                             ),
                             const SizedBox(
                               height: 5,
                             ),
+                            if (widget.partner.showAge)
+                              Row(
+                                children: [
+                                  const Text(
+                                    '年齡',
+                                    style: TextStyle(color: AppColor.primary),
+                                    strutStyle: StrutStyle(
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                  const SizedBox(
+                                    width: 3,
+                                  ),
+                                  Text(
+                                    '${(DateTime.now().year - DateTime.parse(widget.partner.dob).year).toString()}${L10n.of(context)!.age}',
+                                    strutStyle: const StrutStyle(
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             Row(
                               children: [
                                 const Text(

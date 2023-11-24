@@ -8,6 +8,7 @@ import '../services/local_storage.dart';
 
 import 'order.dart';
 import 'paginated_data.dart';
+import 'partner.dart';
 import 'user_title.dart';
 
 final Logger _logger = GetIt.instance.get<Logger>();
@@ -39,6 +40,8 @@ class User {
   String avatarFileName = '';
   String phoneCountryCode = '';
   String phoneNumber = '';
+  bool showAge = false;
+  bool showTitle = false;
 
   String? _token;
   late bool _loggedIn;
@@ -93,7 +96,9 @@ class User {
       lastname = userData['lastname'];
       firstname = userData['firstname'];
       title = UserTitle.fromJson(userData['title']);
+      showTitle = userData['show_title'] == 1;
       dob = userData['dob'];
+      showAge = userData['show_age'] == 1;
       email = userData['email'];
       phoneCountryCode = userData['phone']['country'];
       phoneNumber = userData['phone']['number'];
@@ -161,6 +166,23 @@ class User {
       AppToast.alert('無法取得用戶資料');
       return null;
     }
+  }
+
+  Partner toPartnerClass() {
+    return Partner(
+      id: id!,
+      username: username,
+      lastname: lastname ?? '',
+      title: title!,
+      dob: dob,
+      registerDate: registerDate,
+      email: email,
+      phone: phoneNumber,
+      description: description,
+      avatar: avatar,
+      showAge: showAge,
+      showTitle: showTitle,
+    );
   }
 
   @override

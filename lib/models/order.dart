@@ -41,6 +41,7 @@ class Order {
     required this.imageNames,
     required this.imageUrls,
     this.evident,
+    this.verify,
     required this.createTime,
     required this.updateTime,
     required this.reminded,
@@ -69,6 +70,7 @@ class Order {
   final List<String>? imageNames;
   final List<Uri?> imageUrls;
   final Uri? evident;
+  final String? verify;
   final DateTime createTime;
   final DateTime updateTime;
 
@@ -143,6 +145,7 @@ class Order {
               .map((img) => Uri.tryParse(img['url'] ?? '::Not valid URI::'))
               .firstOrNull
           : null,
+      verify: json['verify'],
       createTime: toUtc(json['created_at']),
       updateTime: toUtc(json['updated_at']),
       reminded: json['reminded'] == 1,

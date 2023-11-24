@@ -208,7 +208,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                         }
                       } on InternetConnectionException catch (_) {
                         if (context.mounted) {
-                          noInternetConnectionDialog(context: context);
+                          showNoInternetDialog(context: context);
                         }
                       } finally {
                         if (context.mounted) {

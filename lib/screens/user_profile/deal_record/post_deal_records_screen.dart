@@ -16,7 +16,6 @@ import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
-import '../../../utils/misc.dart';
 import '../../../utils/network.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/navigation.dart';
@@ -26,7 +25,6 @@ import '../../../widgets/screen/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 
-import 'all_record_screen.dart';
 import 'reply_screen.dart';
 import 'review_screen.dart';
 import 'waiting_deal_screen.dart';
@@ -450,68 +448,13 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                             floatingButtonColor: AppColor.error.withOpacity(0.9),
                                                             floatingButtonAction: () async {
                                                               if (applied) {
-                                                                String? errorMsg;
-
                                                                 final TextEditingController controller =
                                                                     TextEditingController();
-                                                                passwordDialog(
+                                                                closeDealDialog(
                                                                   context: context,
-                                                                  title: '關閉任務',
-                                                                  titleStyle: const TextStyle(
-                                                                    color: Colors.black,
-                                                                    fontSize: 17,
-                                                                  ),
                                                                   controller: controller,
                                                                   formKey: formKey as GlobalKey<FormState>,
-                                                                  validator: (value) {
-                                                                    if (value == null || value.isEmpty) {
-                                                                      return '密碼不得爲空';
-                                                                    }
-                                                                    if (errorMsg != null) {
-                                                                      return errorMsg;
-                                                                    }
-                                                                    return null;
-                                                                  },
-                                                                  mainButton: ElevatedButton(
-                                                                    style: ElevatedButton.styleFrom(
-                                                                      elevation: 0,
-                                                                      backgroundColor: AppColor.error,
-                                                                    ),
-                                                                    onPressed: () async {
-                                                                      errorMsg = null;
-                                                                      closeKeyboard();
-                                                                      if (!((formKey.currentState as FormState)
-                                                                          .validate())) {
-                                                                        return;
-                                                                      }
-                                                                      await Order.closeDeal(
-                                                                        id: order.id,
-                                                                        password: controller.text,
-                                                                      ).then((value) {
-                                                                        Navigator.of(context).pop();
-                                                                        Navigator.of(context).pushReplacement(
-                                                                          MaterialPageRoute(
-                                                                            builder: (context) => const AllRecordScreen(
-                                                                              isCreatedDeals: true,
-                                                                            ),
-                                                                          ),
-                                                                        );
-                                                                      }).catchError((error) {
-                                                                        setState(() {
-                                                                          errorMsg = error
-                                                                              .toString()
-                                                                              .replaceFirst('Exception: ', '');
-                                                                        });
-                                                                        (formKey.currentState as FormState).validate();
-                                                                      });
-                                                                    },
-                                                                    child: const Text(
-                                                                      '確定',
-                                                                      style: TextStyle(
-                                                                        color: Colors.white,
-                                                                      ),
-                                                                    ),
-                                                                  ),
+                                                                  order: order,
                                                                 );
                                                               } else {
                                                                 await Order.unpublishDeal(id: order.id);

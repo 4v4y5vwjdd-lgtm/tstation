@@ -25,10 +25,12 @@ import '../l10n/l10n.dart';
 import '../models/partner.dart';
 import '../models/payment.dart';
 import '../screens/user_profile/deal_record/accept_application_screen.dart';
+import '../screens/user_profile/deal_record/all_record_screen.dart';
 import '../screens/user_profile/deal_record/cancel_deal_screen.dart';
 import '../screens/user_profile/deal_record/not_complete_screen.dart';
 import '../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
+import '../screens/user_profile/deal_record/review_screen.dart';
 import '../styles/color.dart';
 import '../widgets/navigation.dart';
 
@@ -559,50 +561,81 @@ void imageViewer({
       : null;
 }
 
-void Function()? passwordDialog({
+void Function()? closeDealDialog({
   required BuildContext context,
+  required Order order,
   required GlobalKey<FormState> formKey,
   required TextEditingController controller,
-  required String title,
-  required TextStyle titleStyle,
-  required String? Function(String?)? validator,
-  required ButtonStyleButton mainButton,
 }) {
+  String? errorMsg;
   Dialogs.materialDialog(
     context: context,
-    title: title,
-    titleStyle: titleStyle,
+    title: '關閉任務',
+    titleStyle: const TextStyle(
+      color: Colors.black,
+      fontSize: 17,
+    ),
     customViewPosition: CustomViewPosition.BEFORE_ACTION,
     customView: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
-      child: Form(
-        key: formKey,
-        child: TextFormField(
-          controller: controller,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          validator: validator,
-          decoration: InputDecoration(
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(5),
-            ),
-            contentPadding: const EdgeInsets.only(
-              left: 12,
-            ),
-            floatingLabelBehavior: FloatingLabelBehavior.always,
-            labelText: '請輸入密碼',
-            labelStyle: const TextStyle(
-              fontSize: 16,
-              color: AppColor.primary,
-            ),
-            errorStyle: const TextStyle(
-              fontSize: 12,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '*關閉任務後該任務將不能再被申請，此行爲亦不能被撤銷',
+                  style: TextStyle(
+                    color: AppColor.paragraph,
+                    fontSize: 12,
+                  ),
+                  maxLines: 2,
+                ),
+              )
+            ],
+          ),
+          const SizedBox(
+            height: 10,
+          ),
+          Form(
+            key: formKey,
+            child: TextFormField(
+              controller: controller,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return '密碼不得爲空';
+                }
+                if (errorMsg != null) {
+                  return errorMsg;
+                }
+                return null;
+              },
+              decoration: InputDecoration(
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                contentPadding: const EdgeInsets.only(
+                  left: 12,
+                ),
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                labelText: '請輸入密碼',
+                labelStyle: const TextStyle(
+                  fontSize: 16,
+                  color: AppColor.primary,
+                ),
+                errorStyle: const TextStyle(
+                  fontSize: 12,
+                ),
+              ),
+              obscureText: true,
+              style: const TextStyle(
+                fontSize: 15,
+              ),
             ),
           ),
-          obscureText: true,
-          style: const TextStyle(
-            fontSize: 15,
-          ),
-        ),
+        ],
       ),
     ),
     actions: [
@@ -629,10 +662,198 @@ void Function()? passwordDialog({
               ),
             ),
           ),
+          StatefulBuilder(
+            builder: (context, setState) {
+              return SizedBox(
+                width: MediaQuery.of(context).size.width * 0.32,
+                height: 35,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    elevation: 0,
+                    backgroundColor: AppColor.error,
+                  ),
+                  onPressed: () async {
+                    errorMsg = null;
+                    closeKeyboard();
+                    if (!((formKey.currentState as FormState).validate())) {
+                      return;
+                    }
+                    await Order.closeDeal(
+                      id: order.id,
+                      password: controller.text,
+                    ).then((value) {
+                      Navigator.of(context).pop();
+                      Navigator.of(context).pushReplacement(
+                        MaterialPageRoute(
+                          builder: (context) => const AllRecordScreen(
+                            isCreatedDeals: true,
+                          ),
+                        ),
+                      );
+                    }).catchError((error) {
+                      setState(() {
+                        errorMsg = error.toString().replaceFirst('Exception: ', '');
+                      });
+                      (formKey.currentState as FormState).validate();
+                    });
+                  },
+                  child: const Text(
+                    '確定',
+                    style: TextStyle(
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    ],
+  );
+  return null;
+}
+
+void Function()? finsishDealDialog({
+  required BuildContext context,
+  required Order order,
+  required Partner partner,
+  required GlobalKey<FormState> formKey,
+  required TextEditingController controller,
+}) {
+  String? errorMsg;
+  Dialogs.materialDialog(
+    context: context,
+    title: '任務完成',
+    titleStyle: const TextStyle(
+      color: AppColor.primary,
+      fontSize: 17,
+    ),
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    customView: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Form(
+            key: formKey,
+            child: TextFormField(
+              controller: controller,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return '密碼不得爲空';
+                }
+                if (errorMsg != null) {
+                  return errorMsg;
+                }
+                return null;
+              },
+              decoration: InputDecoration(
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                contentPadding: const EdgeInsets.only(
+                  left: 12,
+                ),
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                labelText: '請輸入密碼',
+                labelStyle: const TextStyle(
+                  fontSize: 16,
+                  color: AppColor.primary,
+                ),
+                errorStyle: const TextStyle(
+                  fontSize: 12,
+                ),
+              ),
+              obscureText: true,
+              style: const TextStyle(
+                fontSize: 15,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
           SizedBox(
             width: MediaQuery.of(context).size.width * 0.32,
             height: 35,
-            child: mainButton,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: AppColor.paragraph,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                '關閉',
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          StatefulBuilder(
+            builder: (context, setState) {
+              return SizedBox(
+                width: MediaQuery.of(context).size.width * 0.32,
+                height: 35,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    elevation: 0,
+                    backgroundColor: AppColor.secondary,
+                  ),
+                  onPressed: () async {
+                    errorMsg = null;
+                    closeKeyboard();
+                    if (!((formKey.currentState as FormState).validate())) {
+                      return;
+                    }
+                    Payment? updatedPayment;
+                    context.loaderOverlay.show();
+                    await Order.finishDeal(
+                      id: order.id,
+                      password: controller.text,
+                    ).then((value) async {
+                      updatedPayment = (await Payment.fetchPaymentDetails(id: order.id));
+                      setState(() {});
+                    }).then((value) {
+                      Navigator.of(context).pop();
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => ReviewScreen(
+                            order: order,
+                            partner: partner,
+                            payment: updatedPayment,
+                            isOwner: true,
+                          ),
+                        ),
+                      );
+                      context.loaderOverlay.hide();
+                    }).catchError((error) {
+                      setState(() {
+                        errorMsg = error.toString().replaceFirst('Exception: ', '');
+                      });
+                      (formKey.currentState as FormState).validate();
+                      context.loaderOverlay.hide();
+                    });
+                  },
+                  child: Text(
+                    '確定完成',
+                    style: TextStyle(
+                      color: AppColor.paragraph,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),
@@ -1417,7 +1638,7 @@ void notCompleteDialog({
                 }
               },
               child: Text(
-                L10n.of(context)!.yes,
+                L10n.of(context)!.confirm,
                 style: TextStyle(
                   color: AppColor.paragraph,
                   fontSize: 14,
@@ -1566,7 +1787,7 @@ void remindedDialog({
   );
 }
 
-void noInternetConnectionDialog({
+void showNoInternetDialog({
   Function()? action,
   required BuildContext context,
 }) {
