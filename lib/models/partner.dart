@@ -63,7 +63,7 @@ class Partner {
     if (res?.success ?? false) {
       return res!.data!;
     } else {
-      AppToast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
       return {};
     }
   }
@@ -75,7 +75,7 @@ class Partner {
     if (res?.success ?? false) {
       return res?.data!['reason'];
     } else {
-      AppToast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
       return [];
     }
   }
@@ -94,12 +94,9 @@ class Partner {
         'images': images,
       });
       if (res?.success ?? false) {
-        AppToast.success('已舉報');
+        AppToast.success(res?.message ?? '');
       } else {
-        if (res?.message == 'Already Reported') {
-          AppToast.warn('不能重複舉報同一個用戶');
-        }
-        AppToast.alert('發生錯誤');
+        AppToast.alert(res?.message ?? '');
       }
     } on TimeoutException catch (_) {
       AppToast.alert('Timeout');

@@ -184,7 +184,7 @@ class L10nEn extends L10n {
   String get birth => 'Birthday';
 
   @override
-  String get mr => 'Mr';
+  String get mr => 'Mr.';
 
   @override
   String get miss => 'Miss';
@@ -604,4 +604,71 @@ class L10nEn extends L10n {
 
   @override
   String get searchResult => 'Search Result';
+
+  @override
+  String application(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count applications',
+      one: '1 application',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get view => 'View ';
+
+  @override
+  String get total => 'Total ';
+
+  @override
+  String get acceptApplication => 'Accept Application';
+
+  @override
+  String get chosenDoer => 'Chosen DEAL doer';
+
+  @override
+  String get finishForYou => 'Will finish the task for you!';
+
+  @override
+  String get selectPaymentMethod => 'Select the payment method: ';
+
+  @override
+  String get userTitle2 => 'User\'s title';
+
+  @override
+  String get selectPaymentMethodException => 'Please select the payment method';
+
+  @override
+  String get ms => 'Ms.';
+
+  @override
+  String get recent => 'Recent';
+
+  @override
+  String maxPhoto(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You can only select $count photos',
+      one: 'You can only select 1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get changeAlbum => 'Change Album';
+
+  @override
+  String get noConnection => 'No Internet Connection';
+
+  @override
+  String get deleteDeal => 'Delete DEAL';
+
+  @override
+  String get sureDelete => 'Are you sure to delete the DEAL? This action is inreversible.';
 }

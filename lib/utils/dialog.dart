@@ -229,7 +229,7 @@ void viewApplicationDialog({
                       Navigator.of(context).pop();
                     },
                     child: Text(
-                      '關閉',
+                      L10n.of(context)!.close,
                       style: TextStyle(
                         color: AppColor.paragraph,
                         fontSize: 14,
@@ -243,7 +243,7 @@ void viewApplicationDialog({
                       height: 15,
                     ),
                     Text(
-                      '總共$applicantListLength個申請',
+                      '${L10n.of(context)!.total}${L10n.of(context)!.application(applicantListLength)}',
                       style: const TextStyle(
                         color: AppColor.primary,
                         fontSize: 18,
@@ -344,11 +344,13 @@ void viewApplicationDialog({
                                           fixedSize: const Size(75, 5),
                                         ),
                                         child: Text(
-                                          '接受申請',
+                                          L10n.of(context)!.acceptApplication,
                                           style: TextStyle(
                                             color: AppColor.paragraph,
-                                            fontSize: 13,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w400,
                                           ),
+                                          textAlign: TextAlign.center,
                                         ),
                                       )
                                     ],
@@ -1479,7 +1481,7 @@ void deleteDealDialog({
                 Navigator.of(context).pop();
               },
               child: Text(
-                '取消',
+                L10n.of(context)!.cancel,
                 style: TextStyle(
                   color: AppColor.paragraph,
                   fontSize: 14,
@@ -1509,9 +1511,9 @@ void deleteDealDialog({
                   );
                 });
               },
-              child: const Text(
-                '確定',
-                style: TextStyle(
+              child: Text(
+                L10n.of(context)!.confirm,
+                style: const TextStyle(
                   color: Colors.white,
                 ),
               ),
@@ -1793,7 +1795,7 @@ void showNoInternetDialog({
 }) {
   Dialogs.materialDialog(
     context: context,
-    title: '未連接網絡',
+    title: L10n.of(context)!.noConnection,
     msg: '請連接網絡後繼續...',
     barrierDismissible: false,
     actions: [

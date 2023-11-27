@@ -186,7 +186,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   );
 
                                   if (!(res?.success ?? false)) {
-                                    AppToast.alert('請檢查電話是否已輸入正確');
+                                    AppToast.alert(res?.message ?? '');
                                     setState(() {
                                       isRequesting = false;
                                     });

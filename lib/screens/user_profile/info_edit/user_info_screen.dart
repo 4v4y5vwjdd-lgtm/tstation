@@ -53,10 +53,10 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
         enablePreview: true,
       ),
       localized: LocalizedImagePicker(
-        doneText: '完成',
-        maxSelectedAssetsErrorText: '最多只能選擇3張照片',
-        okText: '確定',
-        defaultAlbumName: '最近',
+        doneText: L10n.of(context)!.confirm,
+        maxSelectedAssetsErrorText: L10n.of(context)!.maxPhoto(1),
+        okText: 'OK',
+        defaultAlbumName: L10n.of(context)!.recent,
       ),
     );
 

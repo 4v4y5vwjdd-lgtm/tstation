@@ -1,8 +1,9 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
+import '../../../config/definition.dart';
 import '../../../enums/payment_method.dart';
-import '../../../enums/supported_locale.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
@@ -122,9 +123,9 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   );
                 }
               },
-              label: const Text(
-                '繼續',
-                style: TextStyle(
+              label: Text(
+                L10n.of(context)!.proceed,
+                style: const TextStyle(
                   color: Colors.white,
                 ),
               ),
@@ -158,13 +159,13 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              '任務資料',
-                              style: TextStyle(
+                              L10n.of(context)!.dealDetail,
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
                               ),
@@ -194,7 +195,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                 ),
                               );
                             } else {
-                              AppToast.alert('未連接網絡');
+                              AppToast.alert(L10n.of(context)!.noConnection);
                             }
                           },
                         ),
@@ -223,13 +224,13 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(10),
+                            padding: const EdgeInsets.all(10),
                             child: Text(
-                              '你選的做DEAL者',
-                              style: TextStyle(
+                              L10n.of(context)!.chosenDoer,
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
                               ),
@@ -269,7 +270,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                   children: [
                                     Row(
                                       children: [
-                                        const Text('用戶名稱：'),
+                                        Text('${L10n.of(context)!.username}: '),
                                         Text(
                                           widget.partner.username,
                                           style: const TextStyle(color: AppColor.primary),
@@ -278,9 +279,9 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                     ),
                                     Row(
                                       children: [
-                                        const Text('用戶稱謂：'),
+                                        Text('${L10n.of(context)!.userTitle2}: '),
                                         Text(
-                                          widget.partner.title.name.get(SupportedLocale.zhHk),
+                                          widget.partner.title.name.get(AppLocalization.currentLocale!),
                                           style: const TextStyle(color: AppColor.primary),
                                         ),
                                       ],
@@ -288,9 +289,9 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                     const SizedBox(
                                       height: 10,
                                     ),
-                                    const Text(
-                                      '將會為你完成任務!',
-                                      style: TextStyle(color: AppColor.primary),
+                                    Text(
+                                      L10n.of(context)!.finishForYou,
+                                      style: const TextStyle(color: AppColor.primary),
                                     ),
                                   ],
                                 ),
@@ -323,13 +324,13 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(10),
+                            padding: const EdgeInsets.all(10),
                             child: Text(
-                              '請選擇任務費付款方式：',
-                              style: TextStyle(
+                              L10n.of(context)!.selectPaymentMethod,
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
                               ),
@@ -360,7 +361,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           initialValue: false,
                           validator: (value) {
                             if (value == false) {
-                              return '請選擇付款方式';
+                              return L10n.of(context)!.selectPaymentMethodException;
                             }
                             return null;
                           },

@@ -161,7 +161,7 @@ class Order {
     if (res?.success ?? false) {
       return Order.fromJson(res!.data!);
     } else {
-      AppToast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
     }
     return null;
   }
@@ -188,7 +188,7 @@ class Order {
     if (res?.success ?? false) {
       return res?.data!['counts'];
     } else {
-      AppToast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
       return {};
     }
   }
@@ -200,7 +200,7 @@ class Order {
       path: '/api/order/view/$id',
     );
     if (!(res?.success ?? false)) {
-      AppToast.alert('發生錯誤');
+      AppToast.alert(res?.message ?? '');
     }
   }
 
@@ -214,9 +214,9 @@ class Order {
       },
     );
     if (res?.success ?? false) {
-      AppToast.success('已成功刊登');
+      AppToast.success(res?.message ?? '');
     } else {
-      AppToast.alert('無法刊登');
+      AppToast.alert(res?.message ?? '');
     }
   }
 
@@ -230,9 +230,9 @@ class Order {
       },
     );
     if (res?.success ?? false) {
-      AppToast.success('已取消刊登');
+      AppToast.success(res?.message ?? '');
     } else {
-      AppToast.alert('無法取消刊登');
+      AppToast.alert(res?.message ?? '');
     }
   }
 
@@ -243,9 +243,9 @@ class Order {
       path: '/api/order/delete/$id',
     );
     if (res?.success ?? false) {
-      AppToast.success('已刪除DEAL');
+      AppToast.success(res?.message ?? '');
     } else {
-      AppToast.alert('無法刪除DEAL');
+      AppToast.alert(res?.message ?? '');
     }
   }
 
@@ -261,9 +261,9 @@ class Order {
       },
     );
     if (res?.success ?? false) {
-      AppToast.success('已更新任務費');
+      AppToast.success(res?.message ?? '');
     } else {
-      AppToast.alert('無法更新任務費');
+      AppToast.alert(res?.message ?? '');
     }
   }
 
@@ -274,9 +274,9 @@ class Order {
       path: '/api/order/do/apply/$id',
     );
     if (res?.success ?? false) {
-      AppToast.success('已提出申請');
+      AppToast.success(res?.message ?? '');
     } else {
-      AppToast.alert('無法提出申請');
+      AppToast.alert(res?.message ?? '');
     }
   }
 
@@ -292,7 +292,7 @@ class Order {
       },
     );
     if (res?.success ?? false) {
-      AppToast.success('已關閉任務');
+      AppToast.success(res?.message ?? '');
     } else {
       throw Exception(res?.message);
     }
@@ -310,7 +310,7 @@ class Order {
         [for (var user in res?.data!['cancel']) Partner.fromJson(user)],
       ];
     } else {
-      AppToast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
       return [[]];
     }
   }
@@ -324,7 +324,7 @@ class Order {
     if (res?.success ?? false) {
       return [Partner.fromJson(res!.data!)];
     } else {
-      AppToast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
       return [];
     }
   }
@@ -343,9 +343,9 @@ class Order {
       },
     );
     if (res?.success ?? false) {
-      AppToast.success('已更新狀態');
+      AppToast.success(res?.message ?? '');
     } else {
-      AppToast.alert('無法更新狀態');
+      AppToast.alert(res?.message ?? '');
     }
   }
 
@@ -364,7 +364,7 @@ class Order {
         return Review.fromJson(res?.data!['review']);
       }
     } else {
-      AppToast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
     }
     return null;
   }
@@ -378,13 +378,9 @@ class Order {
       'password': password,
     });
     if (res?.success ?? false) {
-      AppToast.success('任務已完成');
+      AppToast.success(res?.message ?? '');
     } else {
-      if (res?.message == 'Wrong Credentials') {
-        throw Exception('密碼錯誤');
-      } else {
-        throw Exception('無法更新狀態');
-      }
+      throw Exception(res?.message ?? '');
     }
   }
 
@@ -399,9 +395,9 @@ class Order {
       'reason_id': reasonId,
     });
     if (res?.success ?? false) {
-      AppToast.success('已取消合作');
+      AppToast.success(res?.message ?? '');
     } else {
-      AppToast.alert('無法更新狀態');
+      AppToast.alert(res?.message ?? '');
     }
   }
 
@@ -416,9 +412,9 @@ class Order {
       'reason_id': reasonId,
     });
     if (res?.success ?? false) {
-      AppToast.success('已提出沒有完成');
+      AppToast.success(res?.message ?? '');
     } else {
-      AppToast.alert('無法更新狀態');
+      AppToast.alert(res?.message ?? '');
     }
   }
 
@@ -438,12 +434,9 @@ class Order {
         'images': images,
       });
       if (res?.success ?? false) {
-        AppToast.success('已舉報');
+        AppToast.success(res?.message ?? '');
       } else {
-        if (res?.message == 'Already Reported') {
-          AppToast.warn('用戶不能重複舉報同一個DEAL');
-        }
-        AppToast.alert('發生錯誤');
+        AppToast.alert(res?.message ?? '');
       }
     } on TimeoutException catch (_) {
       AppToast.alert('Timeout');
@@ -464,9 +457,9 @@ class Order {
       },
     );
     if (res?.success ?? false) {
-      AppToast.success('已完成');
+      AppToast.success(res?.message ?? '');
     } else {
-      AppToast.alert('無法更新狀態');
+      AppToast.alert(res?.message ?? '');
     }
   }
 
@@ -477,9 +470,9 @@ class Order {
       path: '/api/order/do/cancel-application/$id',
     );
     if (res?.success ?? false) {
-      AppToast.success('已取消申請');
+      AppToast.success(res?.message ?? '');
     } else {
-      AppToast.alert('無法更新狀態');
+      AppToast.alert(res?.message ?? '');
     }
   }
 
@@ -492,7 +485,7 @@ class Order {
     if (res?.success ?? false) {
       return res?.data!['reason'];
     } else {
-      AppToast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
       return [];
     }
   }
@@ -504,7 +497,7 @@ class Order {
     if (res?.success ?? false) {
       return res?.data!['reason'];
     } else {
-      AppToast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
       return [];
     }
   }
@@ -516,7 +509,7 @@ class Order {
     if (res?.success ?? false) {
       return res?.data!['reason'];
     } else {
-      AppToast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
       return [];
     }
   }
@@ -531,7 +524,7 @@ class Order {
       print(res?.data);
       return res?.data!;
     } else {
-      AppToast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
       return null;
     }
   }
@@ -545,7 +538,7 @@ class Order {
     if (res?.success ?? false) {
       return res?.data!['declined'];
     } else {
-      AppToast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
       return null;
     }
   }
@@ -564,9 +557,9 @@ class Order {
       },
     );
     if (res?.success ?? false) {
-      AppToast.success('已回應');
+      AppToast.success(res?.message ?? '');
     } else {
-      AppToast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
     }
     return null;
   }
@@ -585,9 +578,9 @@ class Order {
       },
     );
     if (res?.success ?? false) {
-      AppToast.success('已回應');
+      AppToast.success(res?.message ?? '');
     } else {
-      AppToast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
     }
     return null;
   }
@@ -599,9 +592,9 @@ class Order {
       path: '/api/order/do/reminder/$id',
     );
     if (res?.success ?? false) {
-      AppToast.success('已提醒');
+      AppToast.success(res?.message ?? '');
     } else {
-      AppToast.alert('糟糕!出現問題');
+      AppToast.alert(res?.message ?? '');
     }
   }
 

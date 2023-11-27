@@ -85,63 +85,71 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         actions: [
-          TextButton(
-            onPressed: () async {
-              closeKeyboard();
-              if (!(_formKey.currentState as FormState).validate()) {
-                return;
-              }
-
-              context.loaderOverlay.show();
-              try {
-                Map<String, dynamic> payload = {
-                  widget.fieldType.fieldName: _controller.text,
-                };
-                if (widget.fieldType == AccountSettings.dob) {
-                  payload['show_age'] = showAge ? 1 : 0;
+          SizedBox(
+            width: 70,
+            child: TextButton(
+              onPressed: () async {
+                closeKeyboard();
+                if (!(_formKey.currentState as FormState).validate()) {
+                  return;
                 }
 
-                var res = await Api().put(
-                  path: '/api/user',
-                  payload: payload,
-                );
+                context.loaderOverlay.show();
+                try {
+                  Map<String, dynamic> payload = {
+                    widget.fieldType.fieldName: _controller.text,
+                  };
+                  if (widget.fieldType == AccountSettings.dob) {
+                    payload['show_age'] = showAge ? 1 : 0;
+                  }
 
-                if (!(res?.success ?? false)) {
-                  setState(() {
-                    errorMsg = formatErrorMap(res?.validationErrors());
-                  });
-                } else {
-                  await _user.fetchUserData();
-                  var image = await networkImageToTempFile(
-                    _user.avatar,
-                    _user.avatarFileName,
+                  var res = await Api().put(
+                    path: '/api/user',
+                    payload: payload,
                   );
-                  setState(() {});
-                  if (context.mounted) {
-                    AppToast.success(L10n.of(context)!.userProfUpdated);
-                    Navigator.of(context).pop();
-                    Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(
-                        builder: (context) => UserInfoScreen(
-                          passedInAvatar: image,
-                        ),
-                      ),
+
+                  if (!(res?.success ?? false)) {
+                    setState(() {
+                      errorMsg = formatErrorMap(res?.validationErrors());
+                    });
+                  } else {
+                    await _user.fetchUserData();
+                    var image = await networkImageToTempFile(
+                      _user.avatar,
+                      _user.avatarFileName,
                     );
+                    setState(() {});
+                    if (context.mounted) {
+                      AppToast.success(L10n.of(context)!.userProfUpdated);
+                      Navigator.of(context).pop();
+                      Navigator.of(context).pushReplacement(
+                        MaterialPageRoute(
+                          builder: (context) => UserInfoScreen(
+                            passedInAvatar: image,
+                          ),
+                        ),
+                      );
+                    }
+                  }
+                } on InternetConnectionException catch (_) {
+                  if (context.mounted) {
+                    showNoInternetDialog(context: context);
+                  }
+                } finally {
+                  if (context.mounted) {
+                    context.loaderOverlay.hide();
                   }
                 }
-              } on InternetConnectionException catch (_) {
-                if (context.mounted) {
-                  showNoInternetDialog(context: context);
-                }
-              } finally {
-                if (context.mounted) {
-                  context.loaderOverlay.hide();
-                }
-              }
-            },
-            child: const Text(
-              '儲存',
-              style: TextStyle(color: Colors.white),
+              },
+              child: Text(
+                L10n.of(context)!.save,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w400,
+                ),
+                textAlign: TextAlign.center,
+              ),
             ),
           )
         ],
@@ -234,7 +242,7 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
                 ),
                 child: SwitchListTile(
                   value: showAge,
-                  title: const Text('展示年齡'),
+                  title: Text(L10n.of(context)!.showAge),
                   onChanged: (value) {
                     setState(() {
                       showAge = value;

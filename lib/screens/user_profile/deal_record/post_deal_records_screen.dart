@@ -472,7 +472,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                             },
                                                             secondaryButtonText: applied
                                                                 ? Text(
-                                                                    '查看${(order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0)}個申請',
+                                                                    '${L10n.of(context)!.view}${L10n.of(context)!.application((order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0))}',
                                                                     style: TextStyle(color: AppColor.paragraph),
                                                                   )
                                                                 : Text(

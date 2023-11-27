@@ -451,7 +451,7 @@ abstract class L10n {
   /// No description provided for @mr.
   ///
   /// In en, this message translates to:
-  /// **'Mr'**
+  /// **'Mr.'**
   String get mr;
 
   /// No description provided for @miss.
@@ -1269,6 +1269,108 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Search Result'**
   String get searchResult;
+
+  /// No description provided for @application.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 application} other {{count} applications}}'**
+  String application(num count);
+
+  /// No description provided for @view.
+  ///
+  /// In en, this message translates to:
+  /// **'View '**
+  String get view;
+
+  /// No description provided for @total.
+  ///
+  /// In en, this message translates to:
+  /// **'Total '**
+  String get total;
+
+  /// No description provided for @acceptApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept Application'**
+  String get acceptApplication;
+
+  /// No description provided for @chosenDoer.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen DEAL doer'**
+  String get chosenDoer;
+
+  /// No description provided for @finishForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Will finish the task for you!'**
+  String get finishForYou;
+
+  /// No description provided for @selectPaymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the payment method: '**
+  String get selectPaymentMethod;
+
+  /// No description provided for @userTitle2.
+  ///
+  /// In en, this message translates to:
+  /// **'User\'s title'**
+  String get userTitle2;
+
+  /// No description provided for @selectPaymentMethodException.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select the payment method'**
+  String get selectPaymentMethodException;
+
+  /// No description provided for @ms.
+  ///
+  /// In en, this message translates to:
+  /// **'Ms.'**
+  String get ms;
+
+  /// No description provided for @recent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get recent;
+
+  /// No description provided for @maxPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {You can only select 1 photo} other {You can only select {count} photos}}'**
+  String maxPhoto(num count);
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @changeAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Album'**
+  String get changeAlbum;
+
+  /// No description provided for @noConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'No Internet Connection'**
+  String get noConnection;
+
+  /// No description provided for @deleteDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete DEAL'**
+  String get deleteDeal;
+
+  /// No description provided for @sureDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure to delete the DEAL? This action is inreversible.'**
+  String get sureDelete;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

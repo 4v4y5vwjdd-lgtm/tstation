@@ -12,6 +12,7 @@ import '../../l10n/l10n.dart';
 import '../../models/order.dart';
 import '../../models/paginated_data.dart';
 import '../../models/user.dart';
+import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
@@ -187,6 +188,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 IconTextButton(
                                   onPress: () async {
                                     print(_user.token);
+                                    print(AppLocalization.currentLocale.toString());
                                   },
                                   image: Image.asset(
                                     'assets/images/btn/nearmap.png',

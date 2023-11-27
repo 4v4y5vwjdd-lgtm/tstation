@@ -146,7 +146,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                         headers: Api().defaultHeaders,
                       );
                       if (!(res?.success ?? false)) {
-                        AppToast.alert('請確保資料正確');
+                        AppToast.alert(res?.message ?? '');
                       } else {
                         AppToast.success('已設置密碼');
 

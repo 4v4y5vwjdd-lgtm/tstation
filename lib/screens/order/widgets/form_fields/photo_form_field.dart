@@ -5,6 +5,7 @@ import 'package:flutter_exif_rotation/flutter_exif_rotation.dart';
 import 'package:hl_image_picker/hl_image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../utils/fileio.dart';
 
 import '../../../../utils/toast.dart';
@@ -52,12 +53,12 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
         enablePreview: true,
       ),
       localized: LocalizedImagePicker(
-        doneText: '完成',
-        maxSelectedAssetsErrorText: '最多只能選擇3張照片',
-        okText: '確定',
-        defaultAlbumName: '最近',
-        tapHereToChangeText: '更改相簿',
-        cancelText: '取消',
+        doneText: L10n.of(context)!.done,
+        maxSelectedAssetsErrorText: L10n.of(context)!.maxPhoto(3),
+        okText: 'OK',
+        defaultAlbumName: L10n.of(context)!.recent,
+        tapHereToChangeText: L10n.of(context)!.changeAlbum,
+        cancelText: L10n.of(context)!.cancel,
       ),
     );
 
