@@ -323,7 +323,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       width: 4,
                                     ),
                                     UnderlineText(
-                                      text: NumberFormat('#,##0.00', 'en_US').format(widget.order.price),
+                                      text: NumberFormat('#,##0.##', 'en_US').format(widget.order.price),
                                       style: const TextStyle(
                                         fontSize: 20,
                                         color: AppColor.primary,
@@ -362,13 +362,28 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       width: 4,
                                     ),
                                     UnderlineText(
-                                      text: '\$${NumberFormat('#,##0.00', 'en_US').format(widget.order.price)}',
+                                      text: ('\$${NumberFormat('#,##0.##', 'en_US').format(widget.order.price)}')
+                                          .split('.')[0],
                                       style: const TextStyle(
                                         fontSize: 20,
                                         color: AppColor.primary,
                                       ),
                                       color: AppColor.secondary,
                                     ),
+                                    if (('\$${NumberFormat('#,##0.##', 'en_US').format(widget.order.price)}')
+                                            .split('.')
+                                            .length >
+                                        1)
+                                      UnderlineText(
+                                        text:
+                                            '.${('\$${NumberFormat('#,##0.##', 'en_US').format(widget.order.price)}').split('.')[1]}',
+                                        style: const TextStyle(
+                                          fontSize: 15,
+                                          color: AppColor.primary,
+                                          height: 1.5,
+                                        ),
+                                        color: AppColor.secondary,
+                                      ),
                                     const SizedBox(
                                       width: 4,
                                     ),

@@ -52,6 +52,7 @@ dependencies:
   geolocator: ^10.1.0
   get_it: ^7.2.0
   google_maps_flutter: ^2.3.0
+  google_maps_flutter_android: ^2.5.3
   hl_image_picker: ^1.2.6
   http: ^0.13.6
   image: ^4.1.3
