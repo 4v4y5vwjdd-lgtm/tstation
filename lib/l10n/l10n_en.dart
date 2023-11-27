@@ -670,8 +670,17 @@ class L10nEn extends L10n {
   String get deleteDeal => 'Delete DEAL';
 
   @override
-  String get sureDelete => 'Are you sure to delete the DEAL? This action is inreversible.';
+  String get sureDelete => 'Are you sure to delete the DEAL? This action is irreversible.';
 
   @override
   String get notLoggedIn => 'You are not logged in';
+
+  @override
+  String get agree => 'Agree';
+
+  @override
+  String get reason => 'Reason(s)';
+
+  @override
+  String get respond => 'Respond';
 }

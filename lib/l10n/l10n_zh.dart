@@ -667,6 +667,15 @@ class L10nZh extends L10n {
 
   @override
   String get notLoggedIn => '您尚未登入';
+
+  @override
+  String get agree => '同意';
+
+  @override
+  String get reason => '原因';
+
+  @override
+  String get respond => '作出回应';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1334,4 +1343,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get notLoggedIn => '您尚未登入';
+
+  @override
+  String get agree => '同意';
+
+  @override
+  String get reason => '原因';
+
+  @override
+  String get respond => '作出回應';
 }

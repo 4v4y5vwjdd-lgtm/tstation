@@ -127,11 +127,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                   context: context,
                 );
               },
-              child: const Row(
+              child: Row(
                 children: [
                   Text(
-                    '刪除任務',
-                    style: TextStyle(
+                    L10n.of(context)!.deleteDeal,
+                    style: const TextStyle(
                       color: Colors.black,
                       fontSize: 15,
                     ),
@@ -152,7 +152,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     ),
                   );
                 } else {
-                  AppToast.warn('您尚未登入');
+                  AppToast.warn(L10n.of(context)!.notLoggedIn);
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => const AuthenticationScreen(),
@@ -175,7 +175,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         ];
       });
       try {
-        presetAddress = await getApproxLocByLang(widget.order, context);
+        if (context.mounted) {
+          presetAddress = await getApproxLocByLang(widget.order, context);
+        }
       } catch (e) {
         if (context.mounted) {
           presetAddress = L10n.of(context)!.failDisplay;
@@ -552,7 +554,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 );
                               }
                             } else {
-                              AppToast.warn('您尚未登入');
+                              AppToast.warn(L10n.of(context)!.notLoggedIn);
                               Navigator.of(context).push(
                                 MaterialPageRoute(
                                   builder: (context) => const AuthenticationScreen(),

@@ -226,5 +226,8 @@
     "noConnection": "未连接网络",
     "deleteDeal": "删除任务",
     "sureDelete": "确定删除任务? 此操作不可被撤销",
-    "notLoggedIn": "您尚未登入"
+    "notLoggedIn": "您尚未登入",
+    "agree": "同意",
+    "reason": "原因",
+    "respond": "作出回应"
 }

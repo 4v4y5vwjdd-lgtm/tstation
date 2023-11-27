@@ -986,10 +986,10 @@ void showDoerFinishDealDialog({
                     enablePreview: true,
                   ),
                   localized: LocalizedImagePicker(
-                    doneText: '完成',
-                    maxSelectedAssetsErrorText: '最多只能選擇3張照片',
-                    okText: '確定',
-                    defaultAlbumName: '最近',
+                    doneText: L10n.of(context)!.done,
+                    maxSelectedAssetsErrorText: L10n.of(context)!.maxPhoto(3),
+                    okText: 'OK',
+                    defaultAlbumName: L10n.of(context)!.recent,
                   ),
                 );
 
@@ -1172,7 +1172,7 @@ void showDoerFinishDealDialog({
                 Navigator.of(context).pop();
               },
               child: Text(
-                '關閉',
+                L10n.of(context)!.close,
                 style: TextStyle(
                   color: AppColor.paragraph,
                   fontSize: 14,
@@ -1463,8 +1463,8 @@ void deleteDealDialog({
 }) {
   Dialogs.materialDialog(
     context: context,
-    title: '刪除任務',
-    msg: '確定刪除任務?',
+    title: L10n.of(context)!.deleteDeal,
+    msg: L10n.of(context)!.sureDelete,
     actions: [
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,

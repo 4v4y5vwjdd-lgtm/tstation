@@ -296,12 +296,12 @@ class _DealItemState extends State<DealItem> {
             const SizedBox(
               height: 20,
             ),
-            if (!widget.isLast) ...[
-              const Divider(
-                thickness: 1.1,
-                height: 0,
-              ),
-            ]
+            const Divider(
+              thickness: 1.1,
+              height: 0,
+            ),
+            // if (!widget.isLast) ...[
+            // ]
           ],
         ),
       ),

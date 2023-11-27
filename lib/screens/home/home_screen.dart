@@ -187,7 +187,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                 IconTextButton(
                                   onPress: () async {
                                     print(_user.token);
-                                    print(AppLocalization.currentLocale.toString());
                                   },
                                   image: Image.asset(
                                     'assets/images/btn/nearmap.png',
@@ -449,7 +448,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 ? null
                                                 : () async {
                                                     if (!_user.isLoggedIn) {
-                                                      AppToast.warn('您尚未登入');
+                                                      AppToast.warn(L10n.of(context)!.notLoggedIn);
                                                       Navigator.of(context).push(
                                                         MaterialPageRoute(
                                                           builder: (context) => const AuthenticationScreen(),

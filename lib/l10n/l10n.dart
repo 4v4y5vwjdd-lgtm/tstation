@@ -1369,7 +1369,7 @@ abstract class L10n {
   /// No description provided for @sureDelete.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure to delete the DEAL? This action is inreversible.'**
+  /// **'Are you sure to delete the DEAL? This action is irreversible.'**
   String get sureDelete;
 
   /// No description provided for @notLoggedIn.
@@ -1377,6 +1377,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'You are not logged in'**
   String get notLoggedIn;
+
+  /// No description provided for @agree.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree'**
+  String get agree;
+
+  /// No description provided for @reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason(s)'**
+  String get reason;
+
+  /// No description provided for @respond.
+  ///
+  /// In en, this message translates to:
+  /// **'Respond'**
+  String get respond;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

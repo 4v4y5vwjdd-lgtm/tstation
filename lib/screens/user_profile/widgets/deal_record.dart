@@ -309,7 +309,10 @@ class _DealRecordState extends State<DealRecord> {
                                       borderRadius: BorderRadius.circular(5),
                                     ),
                                     child: Text(
-                                      L10n.of(context)!.application(widget.order.applicantsId!.length),
+                                      L10n.of(context)!.application(
+                                        widget.order.applicantsId!.length +
+                                            (widget.order.cancelApplicantsId?.length ?? 0),
+                                      ),
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: AppColor.paragraph,

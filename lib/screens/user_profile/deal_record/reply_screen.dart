@@ -416,7 +416,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               height: 10,
                             ),
                             Text(
-                              '${widget.cancelledOrder != null ? '原因' : '提出理由'}: ',
+                              '${widget.cancelledOrder != null ? L10n.of(context)!.reason : '提出理由'}: ',
                               style: const TextStyle(
                                 fontSize: 14,
                                 color: AppColor.primary,
@@ -461,9 +461,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             const SizedBox(
                               height: 10,
                             ),
-                            const Text(
-                              '做出回應: ',
-                              style: TextStyle(
+                            Text(
+                              '${L10n.of(context)!.respond}: ',
+                              style: const TextStyle(
                                 fontSize: 14,
                                 color: AppColor.primary,
                               ),
@@ -498,7 +498,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                       });
                                     },
                                     child: Text(
-                                      '同意',
+                                      L10n.of(context)!.agree,
                                       style: TextStyle(
                                         color: agree ? Colors.white : AppColor.primary,
                                         fontSize: 13,

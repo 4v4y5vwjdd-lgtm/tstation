@@ -358,7 +358,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                                           ? null
                                                           : () async {
                                                               if (!_user.isLoggedIn) {
-                                                                AppToast.warn('您尚未登入');
+                                                                AppToast.warn(L10n.of(context)!.notLoggedIn);
                                                                 Navigator.of(context).push(
                                                                   MaterialPageRoute(
                                                                     builder: (context) => const AuthenticationScreen(),
