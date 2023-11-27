@@ -100,7 +100,7 @@ class Order {
         ]
       ],
       address: json['address'] == null ? null : OrderAddress.fromJson(json['address']),
-      applicantsId: json['deal_applicants'] == null
+      applicantsId: json['deal_applicants'] == null || json['deal_applicants'] == []
           ? null
           : (json['deal_applicants'] as List).map((e) => Map<String, num>.from(e)).toList(),
       cancelApplicantsId: json['cancel_applications'] == null

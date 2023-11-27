@@ -1,12 +1,10 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
-import 'package:google_maps_flutter_android/google_maps_flutter_android.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:timezone/data/latest.dart' as tz;
@@ -45,9 +43,6 @@ Future<void> main() async {
   );
   Locale locale = localeFromLocal(await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ??
       AppLocalization.defaultLocale.locale;
-  // if (Platform.isAndroid) {
-  //   await GoogleMapsFlutterAndroid().initializeWithRenderer(AndroidMapRenderer.latest);
-  // }
   runApp(
     DealApp(locale: locale),
   );
@@ -81,7 +76,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     timeago.setLocaleMessages('zh_CN', CustomZhMessages());
     ConnectivityResult status = await Connectivity().checkConnectivity();
     NetworkStatusService.getNetworkStatus(status).then((isOnline) {
-      if (isOnline == NetworkStatus.offline) AppToast.alert('未連接網路');
+      if (isOnline == NetworkStatus.offline) AppToast.alert(L10n.of(context)!.noConnection);
     });
     AppLocalization.supportedCountries = await AppLocalization.getSupportedCountries();
     await User.initialize();

@@ -1371,6 +1371,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Are you sure to delete the DEAL? This action is inreversible.'**
   String get sureDelete;
+
+  /// No description provided for @notLoggedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not logged in'**
+  String get notLoggedIn;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

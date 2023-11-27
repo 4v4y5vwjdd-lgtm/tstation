@@ -225,5 +225,6 @@
     "changeAlbum": "更改相簿",
     "noConnection": "未連接網絡",
     "deleteDeal": "刪除任務",
-    "sureDelete": "確定刪除任務? 此操作不可被撤銷"
+    "sureDelete": "確定刪除任務? 此操作不可被撤銷",
+    "notLoggedIn": "您尚未登入"
 }

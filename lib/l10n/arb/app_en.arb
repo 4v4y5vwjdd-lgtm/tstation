@@ -229,5 +229,6 @@
   "changeAlbum": "Change Album",
   "noConnection": "No Internet Connection",
   "deleteDeal": "Delete DEAL",
-  "sureDelete": "Are you sure to delete the DEAL? This action is inreversible."
+  "sureDelete": "Are you sure to delete the DEAL? This action is inreversible.",
+  "notLoggedIn": "You are not logged in"
 }

@@ -313,7 +313,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     ),
                                   ),
                                   Text(
-                                    '${widget.isOwner ? L10n.of(context)!.paymentNumber : '收款'}: ${paymentId ?? ''}',
+                                    '${widget.isOwner ? L10n.of(context)!.paymentNumber : L10n.of(context)!.receiveNumber}: ${paymentId ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -957,7 +957,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                                 controller: controller,
                                               );
                                             }
-                                          : time != null
+                                          : time == null
                                               ? () {
                                                   showDoerFinishDealDialog(
                                                     context: context,

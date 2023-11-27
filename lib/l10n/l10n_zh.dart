@@ -664,6 +664,9 @@ class L10nZh extends L10n {
 
   @override
   String get sureDelete => '确定删除任务? 此操作不可被撤销';
+
+  @override
+  String get notLoggedIn => '您尚未登入';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1328,4 +1331,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get sureDelete => '確定刪除任務? 此操作不可被撤銷';
+
+  @override
+  String get notLoggedIn => '您尚未登入';
 }

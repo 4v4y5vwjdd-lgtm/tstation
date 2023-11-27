@@ -302,7 +302,7 @@ class _DealRecordState extends State<DealRecord> {
                                   Container(
                                     height: 24,
                                     margin: const EdgeInsets.only(top: 3),
-                                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                                    padding: const EdgeInsets.symmetric(horizontal: 5),
                                     alignment: Alignment.center,
                                     decoration: BoxDecoration(
                                       color: AppColor.secondary,
