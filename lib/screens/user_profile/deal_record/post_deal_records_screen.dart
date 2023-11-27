@@ -440,7 +440,9 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                           return ViewOrderScreen(
                                                             order: order,
                                                             floatingButtonText: Text(
-                                                              applied ? '關閉任務' : '取消刊登',
+                                                              applied
+                                                                  ? L10n.of(context)!.userCloseDeal
+                                                                  : L10n.of(context)!.unpublish,
                                                               style: const TextStyle(
                                                                 color: Colors.white,
                                                               ),
@@ -473,9 +475,9 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                     '查看${(order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0)}個申請',
                                                                     style: TextStyle(color: AppColor.paragraph),
                                                                   )
-                                                                : const Text(
-                                                                    '任務費加碼',
-                                                                    style: TextStyle(color: Colors.white),
+                                                                : Text(
+                                                                    L10n.of(context)!.extraFee,
+                                                                    style: const TextStyle(color: Colors.white),
                                                                   ),
                                                             secondaryButtonAction: applied
                                                                 ? () {

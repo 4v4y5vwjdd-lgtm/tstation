@@ -13,7 +13,6 @@ import '../models/review.dart';
 import '../models/user.dart';
 import '../screens/order/order_screen.dart';
 import '../widgets/screen/view_order_screen.dart';
-import '../screens/user_profile/deal_record/all_record_screen.dart';
 import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
 import '../screens/user_profile/deal_record/reply_screen.dart';
 import '../screens/user_profile/deal_record/review_screen.dart';
@@ -24,7 +23,6 @@ import '../screens/user_profile/deal_record/static_records/failed_deal_screen.da
 import '../screens/user_profile/deal_record/waiting_deal_screen.dart';
 import '../styles/color.dart';
 import 'dialog.dart';
-import 'misc.dart';
 
 Future<Widget> pagePresetByStatus({
   required Order order,
@@ -75,7 +73,7 @@ Future<Widget> pagePresetByStatus({
         return ViewOrderScreen(
           order: order,
           floatingButtonText: Text(
-            applied ? '關閉任務' : '取消刊登',
+            applied ? L10n.of(context)!.userCloseDeal : L10n.of(context)!.unpublish,
             style: const TextStyle(
               color: Colors.white,
             ),
@@ -83,7 +81,6 @@ Future<Widget> pagePresetByStatus({
           floatingButtonColor: AppColor.error.withOpacity(0.9),
           floatingButtonAction: () async {
             if (applied) {
-              String? errorMsg;
               final GlobalKey formKey = GlobalKey<FormState>();
               final TextEditingController controller = TextEditingController();
               closeDealDialog(
@@ -108,9 +105,9 @@ Future<Widget> pagePresetByStatus({
                   '查看${(order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0)}個申請',
                   style: TextStyle(color: AppColor.paragraph),
                 )
-              : const Text(
-                  '任務費加碼',
-                  style: TextStyle(color: Colors.white),
+              : Text(
+                  L10n.of(context)!.extraFee,
+                  style: const TextStyle(color: Colors.white),
                 ),
           secondaryButtonAction: applied
               ? () {

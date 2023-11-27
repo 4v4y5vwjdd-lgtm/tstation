@@ -209,6 +209,9 @@ class Order {
   }) async {
     var res = await Api().get(
       path: '/api/order/toggle-publish/$id',
+      queries: {
+        'publish': '1',
+      },
     );
     if (res?.success ?? false) {
       AppToast.success('已成功刊登');
@@ -222,6 +225,9 @@ class Order {
   }) async {
     var res = await Api().get(
       path: '/api/order/toggle-publish/$id',
+      queries: {
+        'publish': '0',
+      },
     );
     if (res?.success ?? false) {
       AppToast.success('已取消刊登');

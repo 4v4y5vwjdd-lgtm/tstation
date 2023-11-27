@@ -187,8 +187,20 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                             if (value == null || value.isEmpty) {
                               return L10n.of(context)!.required;
                             }
-                            if (value.length > 15) {
-                              return L10n.of(context)!.username15Char;
+                            if (value.length < 5) {
+                              return L10n.of(context)!.username5Char;
+                            }
+                            if (value.length > 10) {
+                              return L10n.of(context)!.username10Char;
+                            }
+                            if (value.contains(RegExp(r'\s'))) {
+                              return L10n.of(context)!.usernameNoSpace;
+                            }
+                            if (value.contains(
+                              RegExp(
+                                  r'(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])'),
+                            )) {
+                              return L10n.of(context)!.usernameNoEmoji;
                             }
                             return null;
                           },
@@ -315,7 +327,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              L10n.of(context)!.title,
+                              L10n.of(context)!.userTitle,
                               style: const TextStyle(
                                 color: Colors.black,
                                 fontSize: 16,

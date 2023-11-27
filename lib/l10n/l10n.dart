@@ -199,7 +199,7 @@ abstract class L10n {
   /// No description provided for @keyword.
   ///
   /// In en, this message translates to:
-  /// **'Key word'**
+  /// **'Keyword'**
   String get keyword;
 
   /// No description provided for @category.
@@ -412,11 +412,29 @@ abstract class L10n {
   /// **'Permissions'**
   String get permission;
 
-  /// No description provided for @username15Char.
+  /// No description provided for @username10Char.
   ///
   /// In en, this message translates to:
-  /// **'Username cannot exceed 15 characters'**
-  String get username15Char;
+  /// **'Username cannot exceed 10 characters'**
+  String get username10Char;
+
+  /// No description provided for @username5Char.
+  ///
+  /// In en, this message translates to:
+  /// **'Username must contain at least 5 characters'**
+  String get username5Char;
+
+  /// No description provided for @usernameNoSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Username cannot contain spaces'**
+  String get usernameNoSpace;
+
+  /// No description provided for @usernameNoEmoji.
+  ///
+  /// In en, this message translates to:
+  /// **'Username cannot contain emojis'**
+  String get usernameNoEmoji;
 
   /// No description provided for @username.
   ///
@@ -1161,6 +1179,96 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Confirm'**
   String get confirm;
+
+  /// No description provided for @userTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get userTitle;
+
+  /// No description provided for @unpublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpublish'**
+  String get unpublish;
+
+  /// No description provided for @extraFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra Task Fee'**
+  String get extraFee;
+
+  /// No description provided for @userCloseDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Close DEAL'**
+  String get userCloseDeal;
+
+  /// No description provided for @ageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get ageTitle;
+
+  /// No description provided for @showAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Display Age'**
+  String get showAge;
+
+  /// No description provided for @showTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Display Title'**
+  String get showTitle;
+
+  /// No description provided for @report.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get report;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @reportReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Report Reason(s)'**
+  String get reportReason;
+
+  /// No description provided for @reportEvident.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo Evidents (at most three pictures)'**
+  String get reportEvident;
+
+  /// No description provided for @noCommentException.
+  ///
+  /// In en, this message translates to:
+  /// **'Please provide detail comment'**
+  String get noCommentException;
+
+  /// No description provided for @userInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'User Information'**
+  String get userInfo;
+
+  /// No description provided for @registerDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Register Date'**
+  String get registerDate;
+
+  /// No description provided for @searchResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Result'**
+  String get searchResult;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

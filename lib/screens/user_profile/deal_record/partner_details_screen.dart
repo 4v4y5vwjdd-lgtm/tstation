@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -8,6 +9,7 @@ import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
+import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../styles/text.dart';
@@ -18,11 +20,15 @@ import 'partner_post_deal_screen.dart';
 import 'report_screen.dart';
 import 'static_records/rating_records_screen.dart';
 
+GetIt _getIt = GetIt.instance;
+
 class PartnerDetailsScreen extends StatefulWidget {
   final Partner partner;
+  final bool isUser;
   const PartnerDetailsScreen({
     super.key,
     required this.partner,
+    this.isUser = false,
   });
 
   @override
@@ -30,6 +36,7 @@ class PartnerDetailsScreen extends StatefulWidget {
 }
 
 class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
+  final User user = _getIt.get<User>();
   late final InfoPopupController _controller;
   Map<String, dynamic> count = {};
   Map<String, dynamic> score = {};
@@ -61,50 +68,52 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
             Navigator.of(context).pop();
           },
         ),
-        actions: <Widget>[
-          PopupMenu(
-            items: [
-              PopupMenuItem(
-                value: 0,
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => ReportScreen(
-                        partner: widget.partner,
+        actions: widget.isUser
+            ? null
+            : <Widget>[
+                PopupMenu(
+                  items: [
+                    PopupMenuItem(
+                      value: 0,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => ReportScreen(
+                              partner: widget.partner,
+                            ),
+                          ),
+                        );
+                      },
+                      child: Row(
+                        children: [
+                          Text(
+                            L10n.of(context)!.report,
+                            style: const TextStyle(
+                              color: Colors.black,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  );
-                },
-                child: const Row(
-                  children: [
-                    Text(
-                      '舉報',
-                      style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 15,
+                    PopupMenuItem(
+                      value: 1,
+                      onTap: () {},
+                      child: Row(
+                        children: [
+                          Text(
+                            L10n.of(context)!.share,
+                            style: const TextStyle(
+                              color: Colors.black,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-              ),
-              PopupMenuItem(
-                value: 1,
-                onTap: () {},
-                child: const Row(
-                  children: [
-                    Text(
-                      '分享',
-                      style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 15,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
+              ],
         title: Image.asset(
           'assets/images/icon_100.png',
           width: 40,
@@ -165,10 +174,12 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                       ? const Icon(
                                           Icons.male,
                                           color: AppColor.primary,
+                                          size: 20,
                                         )
                                       : Icon(
                                           Icons.female,
                                           color: Colors.pinkAccent.shade400,
+                                          size: 20,
                                         ),
                               ],
                             ),
@@ -178,10 +189,13 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                             if (widget.partner.showAge)
                               Row(
                                 children: [
-                                  const Text(
-                                    '年齡',
-                                    style: TextStyle(color: AppColor.primary),
-                                    strutStyle: StrutStyle(
+                                  Text(
+                                    L10n.of(context)!.ageTitle,
+                                    style: const TextStyle(
+                                      color: AppColor.primary,
+                                      fontSize: 13,
+                                    ),
+                                    strutStyle: const StrutStyle(
                                       height: 1.4,
                                     ),
                                   ),
@@ -198,10 +212,13 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                               ),
                             Row(
                               children: [
-                                const Text(
-                                  '注冊',
-                                  style: TextStyle(color: AppColor.primary),
-                                  strutStyle: StrutStyle(
+                                Text(
+                                  L10n.of(context)!.register,
+                                  style: const TextStyle(
+                                    color: AppColor.primary,
+                                    fontSize: 13,
+                                  ),
+                                  strutStyle: const StrutStyle(
                                     height: 1.4,
                                   ),
                                 ),
@@ -278,7 +295,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                     ],
                   ),
                   const SizedBox(
-                    height: 10,
+                    height: 25,
                   ),
                   Container(
                     padding: const EdgeInsets.all(8),

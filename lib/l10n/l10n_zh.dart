@@ -166,7 +166,16 @@ class L10nZh extends L10n {
   String get permission => '权限';
 
   @override
-  String get username15Char => '用户名称不可多于15个字元';
+  String get username10Char => '用户名称不可多于10个字元';
+
+  @override
+  String get username5Char => '用户名称不可少于5个字元';
+
+  @override
+  String get usernameNoSpace => '用户名称不得包含空格';
+
+  @override
+  String get usernameNoEmoji => '用户名称不得包含表情符号';
 
   @override
   String get username => '用户名称';
@@ -543,6 +552,51 @@ class L10nZh extends L10n {
 
   @override
   String get confirm => '确定';
+
+  @override
+  String get userTitle => '称谓';
+
+  @override
+  String get unpublish => '取消刊登';
+
+  @override
+  String get extraFee => '任务费加码';
+
+  @override
+  String get userCloseDeal => '关闭任务';
+
+  @override
+  String get ageTitle => '年龄';
+
+  @override
+  String get showAge => '展示年龄';
+
+  @override
+  String get showTitle => '展示称谓';
+
+  @override
+  String get report => '举报';
+
+  @override
+  String get share => '分享';
+
+  @override
+  String get reportReason => '举报原因';
+
+  @override
+  String get reportEvident => '图片证据 (最多三张)';
+
+  @override
+  String get noCommentException => '请提供详细说明';
+
+  @override
+  String get userInfo => '用户资料';
+
+  @override
+  String get registerDate => '注册日期';
+
+  @override
+  String get searchResult => '搜寻结果';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -709,7 +763,16 @@ class L10nZhHk extends L10nZh {
   String get permission => '權限';
 
   @override
-  String get username15Char => '用戶名稱不可多於15個字元';
+  String get username10Char => '用戶名稱不可多於10個字元';
+
+  @override
+  String get username5Char => '用戶名稱不可少於5個字元';
+
+  @override
+  String get usernameNoSpace => '用戶名稱不得包含空格';
+
+  @override
+  String get usernameNoEmoji => '用戶名稱不得包含表情符號';
 
   @override
   String get username => '用戶名稱';
@@ -1086,4 +1149,49 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get confirm => '確定';
+
+  @override
+  String get userTitle => '稱謂';
+
+  @override
+  String get unpublish => '取消刊登';
+
+  @override
+  String get extraFee => '任務費加碼';
+
+  @override
+  String get userCloseDeal => '關閉任務';
+
+  @override
+  String get ageTitle => '年齡';
+
+  @override
+  String get showAge => '展示年齡';
+
+  @override
+  String get showTitle => '展示稱謂';
+
+  @override
+  String get report => '舉報';
+
+  @override
+  String get share => '分享';
+
+  @override
+  String get reportReason => '舉報原因';
+
+  @override
+  String get reportEvident => '圖片證據 (最多三張)';
+
+  @override
+  String get noCommentException => '請提供詳細説明';
+
+  @override
+  String get userInfo => '用戶資料';
+
+  @override
+  String get registerDate => '注冊日期';
+
+  @override
+  String get searchResult => '搜尋結果';
 }

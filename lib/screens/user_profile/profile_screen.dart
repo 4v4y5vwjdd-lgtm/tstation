@@ -129,6 +129,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                         MaterialPageRoute(
                                           builder: (context) => PartnerDetailsScreen(
                                             partner: _user.toPartnerClass(),
+                                            isUser: true,
                                           ),
                                         ),
                                       );
@@ -148,10 +149,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                         ? const Icon(
                                             Icons.male,
                                             color: AppColor.primary,
+                                            size: 20,
                                           )
                                         : Icon(
                                             Icons.female,
                                             color: Colors.pinkAccent.shade400,
+                                            size: 20,
                                           ),
                                 ],
                               ),
@@ -161,10 +164,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               if (_user.showAge)
                                 Row(
                                   children: [
-                                    const Text(
-                                      '年齡',
-                                      style: TextStyle(color: AppColor.primary),
-                                      strutStyle: StrutStyle(
+                                    Text(
+                                      L10n.of(context)!.ageTitle,
+                                      style: const TextStyle(
+                                        color: AppColor.primary,
+                                        fontSize: 13,
+                                      ),
+                                      strutStyle: const StrutStyle(
                                         height: 1.4,
                                       ),
                                     ),
@@ -183,7 +189,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 children: [
                                   Text(
                                     L10n.of(context)!.register,
-                                    style: const TextStyle(color: AppColor.primary),
+                                    style: const TextStyle(
+                                      color: AppColor.primary,
+                                      fontSize: 13,
+                                    ),
                                     strutStyle: const StrutStyle(
                                       height: 1.4,
                                     ),

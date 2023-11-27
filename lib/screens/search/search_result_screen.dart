@@ -7,8 +7,10 @@ import 'package:logger/logger.dart';
 import 'package:provider/provider.dart';
 import 'package:ribbon_widget/ribbon_widget.dart';
 
+import '../../config/definition.dart';
 import '../../enums/network_status.dart';
 import '../../enums/sorting_order.dart';
+import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
 import '../../models/optional.dart';
 import '../../models/order.dart';
@@ -28,7 +30,7 @@ import '../authentication/authentication_screen.dart';
 import '../home/widgets/deal_item.dart';
 import '../../widgets/screen/view_order_screen.dart';
 
-import 'enums/sporting_option.dart';
+import 'enums/sorting_option.dart';
 import 'widgets/sorting_button_group.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -188,9 +190,9 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
           icon: const Icon(Icons.arrow_back_ios_outlined, color: Colors.white),
           onPressed: Navigator.of(context).pop,
         ),
-        title: const Text(
-          '任務搜尋結果',
-          style: TextStyle(fontSize: 18.0, color: Colors.white),
+        title: Text(
+          L10n.of(context)!.searchResult,
+          style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
       ),
       body: _orders.isEmpty
@@ -222,9 +224,9 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                         ),
                         onPressed: () => Navigator.of(context).pop(),
                         child: Text(
-                          '篩選 ${_filterCount()}',
-                          style: const TextStyle(
-                            fontSize: 13,
+                          '${L10n.of(context)!.filter} ${_filterCount()}',
+                          style: TextStyle(
+                            fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 11 : 13,
                           ),
                         ),
                       ),

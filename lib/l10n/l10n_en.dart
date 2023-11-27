@@ -58,7 +58,7 @@ class L10nEn extends L10n {
   String get search => 'Search';
 
   @override
-  String get keyword => 'Key word';
+  String get keyword => 'Keyword';
 
   @override
   String get category => 'Category';
@@ -166,7 +166,16 @@ class L10nEn extends L10n {
   String get permission => 'Permissions';
 
   @override
-  String get username15Char => 'Username cannot exceed 15 characters';
+  String get username10Char => 'Username cannot exceed 10 characters';
+
+  @override
+  String get username5Char => 'Username must contain at least 5 characters';
+
+  @override
+  String get usernameNoSpace => 'Username cannot contain spaces';
+
+  @override
+  String get usernameNoEmoji => 'Username cannot contain emojis';
 
   @override
   String get username => 'Username';
@@ -550,4 +559,49 @@ class L10nEn extends L10n {
 
   @override
   String get confirm => 'Confirm';
+
+  @override
+  String get userTitle => 'Title';
+
+  @override
+  String get unpublish => 'Unpublish';
+
+  @override
+  String get extraFee => 'Extra Task Fee';
+
+  @override
+  String get userCloseDeal => 'Close DEAL';
+
+  @override
+  String get ageTitle => 'Age';
+
+  @override
+  String get showAge => 'Display Age';
+
+  @override
+  String get showTitle => 'Display Title';
+
+  @override
+  String get report => 'Report';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get reportReason => 'Report Reason(s)';
+
+  @override
+  String get reportEvident => 'Photo Evidents (at most three pictures)';
+
+  @override
+  String get noCommentException => 'Please provide detail comment';
+
+  @override
+  String get userInfo => 'User Information';
+
+  @override
+  String get registerDate => 'Register Date';
+
+  @override
+  String get searchResult => 'Search Result';
 }

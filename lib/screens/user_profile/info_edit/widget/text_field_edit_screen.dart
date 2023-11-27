@@ -94,16 +94,16 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
 
               context.loaderOverlay.show();
               try {
+                Map<String, dynamic> payload = {
+                  widget.fieldType.fieldName: _controller.text,
+                };
+                if (widget.fieldType == AccountSettings.dob) {
+                  payload['show_age'] = showAge ? 1 : 0;
+                }
+
                 var res = await Api().put(
                   path: '/api/user',
-                  payload: {
-                    widget.fieldType.fieldName: _controller.text,
-                    'show_age': widget.fieldType == AccountSettings.dob
-                        ? showAge
-                            ? 1
-                            : 0
-                        : null
-                  },
+                  payload: payload,
                 );
 
                 if (!(res?.success ?? false)) {

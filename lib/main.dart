@@ -45,9 +45,9 @@ Future<void> main() async {
   );
   Locale locale = localeFromLocal(await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ??
       AppLocalization.defaultLocale.locale;
-  if (Platform.isAndroid) {
-    await GoogleMapsFlutterAndroid().initializeWithRenderer(AndroidMapRenderer.latest);
-  }
+  // if (Platform.isAndroid) {
+  //   await GoogleMapsFlutterAndroid().initializeWithRenderer(AndroidMapRenderer.latest);
+  // }
   runApp(
     DealApp(locale: locale),
   );

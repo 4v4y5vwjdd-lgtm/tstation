@@ -129,7 +129,7 @@ class _OrderScreenState extends State<OrderScreen> {
                   title: Text(L10n.of(context)!.price),
                   field: TextFormField(
                     controller: _priceController,
-                    keyboardType: TextInputType.number,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     autovalidateMode: AutovalidateMode.onUserInteraction,
                     textInputAction: TextInputAction.done,
                     decoration: OlDealInputDecoration(

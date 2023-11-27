@@ -6,7 +6,7 @@ import 'package:geolocator/geolocator.dart';
 
 import '../enums/order_status.dart';
 import '../enums/sorting_order.dart';
-import '../screens/search/enums/sporting_option.dart';
+import '../screens/search/enums/sorting_option.dart';
 import '../widgets/category/components/category_option.dart';
 
 import 'optional.dart';

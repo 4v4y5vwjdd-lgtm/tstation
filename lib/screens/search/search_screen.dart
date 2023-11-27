@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../widgets/category/components/category_form_field.dart';
 import '../../enums/order_status.dart';
 import '../../enums/sorting_order.dart';
+import '../../l10n/l10n.dart';
 import '../../models/optional.dart';
 import '../../models/search_query.dart';
 import '../../screens/search/widgets/titled_range_slider.dart';
@@ -12,7 +13,7 @@ import '../../widgets/place_search_box.dart';
 import '../../widgets/toggle_formfield.dart';
 import '../order/widgets/titled_form_field.dart';
 
-import 'enums/sporting_option.dart';
+import 'enums/sorting_option.dart';
 import 'search_result_screen.dart';
 import 'widgets/sorting_button_group.dart';
 
@@ -56,8 +57,8 @@ class _SearchScreenState extends State<SearchScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            '排序',
+          Text(
+            L10n.of(context)!.sorting,
           ),
           SortingToggleButton(
             values: _query.sortingOptions!,
@@ -72,8 +73,8 @@ class _SearchScreenState extends State<SearchScreen> {
             height: 28,
           ),
           TitledTextFormField.nopad(
-            title: const Text(
-              '區域',
+            title: Text(
+              L10n.of(context)!.area,
             ),
             field: SizedBox(
               height: 40.0,
@@ -97,13 +98,16 @@ class _SearchScreenState extends State<SearchScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ToggleFormField(
-                title: const Text.rich(
+                title: Text.rich(
                   TextSpan(
                     children: [
-                      TextSpan(text: '指定範圍'),
+                      TextSpan(text: L10n.of(context)!.specifyRange),
                       TextSpan(
-                        text: '\n任務地點要在範圍內才可申請',
-                        style: TextStyle(color: AppColor.hint, fontSize: 11),
+                        text: '\n${L10n.of(context)!.mapRange800}',
+                        style: const TextStyle(
+                          color: AppColor.hint,
+                          fontSize: 11,
+                        ),
                       ),
                     ],
                   ),
@@ -120,7 +124,7 @@ class _SearchScreenState extends State<SearchScreen> {
             height: 28,
           ),
           TitledTextFormField.nopad(
-            title: const Text('分類'),
+            title: Text(L10n.of(context)!.category),
             field: CategoryFormField(
               capacity: 5,
               boxHeight: 38,
@@ -133,7 +137,7 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
           TitledRangeSlider(
             const RangeValues(0.0, 1000.0),
-            title: '任務費 ',
+            title: '${L10n.of(context)!.taskFee} ',
             upperCap: 1000.0,
             onChanged: (range) => _query = _query.copyWith(priceRange: Optional(range)),
           ),
@@ -141,7 +145,7 @@ class _SearchScreenState extends State<SearchScreen> {
             thickness: 1.1,
             height: 28,
           ),
-          const Text('關鍵字'),
+          Text(L10n.of(context)!.keyword),
           const SizedBox(
             height: 8,
           ),
@@ -185,9 +189,9 @@ class _SearchScreenState extends State<SearchScreen> {
                   },
                 ));
               },
-              label: const Text(
-                '搜尋',
-                style: TextStyle(
+              label: Text(
+                L10n.of(context)!.search,
+                style: const TextStyle(
                   color: Colors.white,
                 ),
               ),
