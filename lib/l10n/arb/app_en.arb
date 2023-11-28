@@ -233,5 +233,12 @@
   "notLoggedIn": "You are not logged in",
   "agree": "Agree",
   "reason": "Reason(s)",
-  "respond": "Respond"
+  "respond": "Respond",
+  "pwdSet": "Password set",
+  "generalFieldException": "Please make sure you have entered the correct information",
+  "confirmPwdException": "Entered password is not the same as the new password",
+  "pwdRequirement": "Password must compose of at least 6 characters that are alphabets, numbers, or special characters",
+  "pwdSetting": "Password Setting",
+  "networkError": "Network Error",
+  "enetrPhoneNumber": "Please enter a phone number"
 }

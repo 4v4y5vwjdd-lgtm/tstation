@@ -1777,9 +1777,9 @@ void remindedDialog({
         onPressed: () {
           Navigator.of(context).pop();
         },
-        child: const Text(
-          '關閉',
-          style: TextStyle(
+        child: Text(
+          L10n.of(context)!.close,
+          style: const TextStyle(
             color: Colors.white,
             fontSize: 14,
           ),

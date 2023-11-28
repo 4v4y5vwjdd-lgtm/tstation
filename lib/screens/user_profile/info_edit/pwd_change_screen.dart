@@ -177,7 +177,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                     onPressed: () async {
                       closeKeyboard();
                       if (!(_formKey.currentState as FormState).validate()) {
-                        AppToast.warn('請確保資料正確');
+                        AppToast.warn(L10n.of(context)!.generalFieldException);
                         return;
                       }
                       context.loaderOverlay.show();

@@ -119,9 +119,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           readOnly: true,
                           enabled: false,
                           initialValue: _phoneNumber.completeNumber,
-                          decoration: const UlDealInputDecoration(
-                            label: Text('電話號碼'),
-                            contentPadding: EdgeInsets.only(bottom: 16.0),
+                          decoration: UlDealInputDecoration(
+                            label: Text(L10n.of(context)!.phoneNumber),
+                            contentPadding: const EdgeInsets.only(bottom: 16.0),
                           ),
                           onChanged: (phone) => _phoneNumber = phone,
                           // countries: AppLocalization.supportedCountries,

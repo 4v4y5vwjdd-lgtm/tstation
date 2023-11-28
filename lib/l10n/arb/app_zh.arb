@@ -229,5 +229,10 @@
     "notLoggedIn": "您尚未登入",
     "agree": "同意",
     "reason": "原因",
-    "respond": "作出回应"
+    "respond": "作出回应",
+    "pwdSet": "已设置密码",
+    "generalFieldException": "请确保资料正确",
+    "confirmPwdException": "密码不一致",
+    "pwdRequirement": "密码需为至少6位的英文字母、数字、或特殊符号组合",
+    "pwdSetting": "设置密码"
 }

@@ -1395,6 +1395,48 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Respond'**
   String get respond;
+
+  /// No description provided for @pwdSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Password set'**
+  String get pwdSet;
+
+  /// No description provided for @generalFieldException.
+  ///
+  /// In en, this message translates to:
+  /// **'Please make sure you have entered the correct information'**
+  String get generalFieldException;
+
+  /// No description provided for @confirmPwdException.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered password is not the same as the new password'**
+  String get confirmPwdException;
+
+  /// No description provided for @pwdRequirement.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must compose of at least 6 characters that are alphabets, numbers, or special characters'**
+  String get pwdRequirement;
+
+  /// No description provided for @pwdSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Password Setting'**
+  String get pwdSetting;
+
+  /// No description provided for @networkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Network Error'**
+  String get networkError;
+
+  /// No description provided for @enetrPhoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a phone number'**
+  String get enetrPhoneNumber;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

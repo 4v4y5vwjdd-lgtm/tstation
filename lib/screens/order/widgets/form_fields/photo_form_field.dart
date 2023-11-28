@@ -97,7 +97,7 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
           widget.onChanged?.call(_selectedImages);
         }
       } on SocketException catch (_) {
-        AppToast.alert('未連接網路');
+        AppToast.alert(L10n.of(context)!.noConnection);
       }
       setState(() {
         isLoading = false;

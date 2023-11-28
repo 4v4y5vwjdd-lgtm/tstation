@@ -683,4 +683,25 @@ class L10nEn extends L10n {
 
   @override
   String get respond => 'Respond';
+
+  @override
+  String get pwdSet => 'Password set';
+
+  @override
+  String get generalFieldException => 'Please make sure you have entered the correct information';
+
+  @override
+  String get confirmPwdException => 'Entered password is not the same as the new password';
+
+  @override
+  String get pwdRequirement => 'Password must compose of at least 6 characters that are alphabets, numbers, or special characters';
+
+  @override
+  String get pwdSetting => 'Password Setting';
+
+  @override
+  String get networkError => 'Network Error';
+
+  @override
+  String get enetrPhoneNumber => 'Please enter a phone number';
 }

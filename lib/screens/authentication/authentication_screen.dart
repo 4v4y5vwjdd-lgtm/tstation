@@ -124,7 +124,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                           invalidNumberMessage: L10n.of(context)!.invalidPhoneNumber,
                           initialCountryCode: AppLocalization.defaultCountry.code,
                           decoration: UlDealInputDecoration(
-                            label: const Text('電話號碼'),
+                            label: Text(L10n.of(context)!.phoneNumber),
                             errorText: errorMsg?['phone'],
                             contentPadding: const EdgeInsets.only(bottom: 16.0),
                           ),

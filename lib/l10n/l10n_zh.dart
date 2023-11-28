@@ -676,6 +676,27 @@ class L10nZh extends L10n {
 
   @override
   String get respond => '作出回应';
+
+  @override
+  String get pwdSet => '已设置密码';
+
+  @override
+  String get generalFieldException => '请确保资料正确';
+
+  @override
+  String get confirmPwdException => '密码不一致';
+
+  @override
+  String get pwdRequirement => '密码需为至少6位的英文字母、数字、或特殊符号组合';
+
+  @override
+  String get pwdSetting => '设置密码';
+
+  @override
+  String get networkError => 'Network Error';
+
+  @override
+  String get enetrPhoneNumber => 'Please enter a phone number';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1352,4 +1373,19 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get respond => '作出回應';
+
+  @override
+  String get pwdSet => '已設置密碼';
+
+  @override
+  String get generalFieldException => '請確保資料正確';
+
+  @override
+  String get confirmPwdException => '密碼不一致';
+
+  @override
+  String get pwdRequirement => '密碼需爲至少6位的英文字母、數字、或特殊符號組合';
+
+  @override
+  String get pwdSetting => '設置密碼';
 }

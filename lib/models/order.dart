@@ -213,10 +213,8 @@ class Order {
         'publish': '1',
       },
     );
-    if (res?.success ?? false) {
+    if (!(res?.success ?? false)) {
       AppToast.success(res?.message ?? '');
-    } else {
-      AppToast.alert(res?.message ?? '');
     }
   }
 
@@ -229,10 +227,8 @@ class Order {
         'publish': '0',
       },
     );
-    if (res?.success ?? false) {
+    if (!(res?.success ?? false)) {
       AppToast.success(res?.message ?? '');
-    } else {
-      AppToast.alert(res?.message ?? '');
     }
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
@@ -30,11 +31,11 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
     return Scaffold(
       appBar: AppBar(
         elevation: 0.0,
-        title: const Padding(
-          padding: EdgeInsets.only(left: 20.0),
+        title: Padding(
+          padding: const EdgeInsets.only(left: 20.0),
           child: Text(
-            '設置密碼',
-            style: TextStyle(fontSize: 18.0, color: Colors.white),
+            L10n.of(context)!.pwdSetting,
+            style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
         ),
         automaticallyImplyLeading: false,
@@ -57,18 +58,19 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                     controller: _pwdController,
                     validator: (value) {
                       if (value == null || value.isEmpty || value.length < 6) {
-                        return '密碼需爲至少6位的英文字母、數字、或特殊符號組合';
+                        return L10n.of(context)!.pwdRequirement;
                       }
                       return null;
                     },
                     obscureText: isObsure[0],
                     decoration: InputDecoration(
                       floatingLabelBehavior: FloatingLabelBehavior.always,
-                      labelText: '密碼',
+                      labelText: L10n.of(context)!.pwd,
                       labelStyle: TextStyle(
                         color: AppColor.theme,
                         fontSize: 16,
                       ),
+                      errorMaxLines: 2,
                       suffixIcon: IconButton(
                         splashColor: Colors.transparent,
                         onPressed: () {
@@ -93,14 +95,14 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                     controller: _confirmPwdController,
                     validator: (value) {
                       if (value == null || value.isEmpty || value != _pwdController.text) {
-                        return '密碼不一致';
+                        return L10n.of(context)!.confirmPwdException;
                       }
                       return null;
                     },
                     obscureText: isObsure[1],
                     decoration: InputDecoration(
                       floatingLabelBehavior: FloatingLabelBehavior.always,
-                      labelText: '確認密碼',
+                      labelText: L10n.of(context)!.confirmPwd,
                       labelStyle: TextStyle(
                         color: AppColor.theme,
                         fontSize: 16,
@@ -134,7 +136,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                     onPressed: () async {
                       closeKeyboard();
                       if (!(_formKey.currentState as FormState).validate()) {
-                        AppToast.warn('請確保資料正確');
+                        AppToast.warn(L10n.of(context)!.generalFieldException);
                         return;
                       }
                       var res = await Api().put(
@@ -148,7 +150,9 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                       if (!(res?.success ?? false)) {
                         AppToast.alert(res?.message ?? '');
                       } else {
-                        AppToast.success('已設置密碼');
+                        if (context.mounted) {
+                          AppToast.success(L10n.of(context)!.pwdSet);
+                        }
 
                         await _getIt.get<User>().fetchUserData().then((_) {
                           if (context.mounted) {
@@ -164,9 +168,9 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                         });
                       }
                     },
-                    label: const Text(
-                      '確認',
-                      style: TextStyle(
+                    label: Text(
+                      L10n.of(context)!.confirm,
+                      style: const TextStyle(
                         color: Colors.white,
                       ),
                     ),

@@ -266,7 +266,7 @@ class _OrderScreenState extends State<OrderScreen> {
                         width: MediaQuery.of(context).size.width * 0.6,
                         child: FloatingActionButton.extended(
                           onPressed:
-                              _isLoading || (widget.order?.verify == 'warning' || widget.order?.verify == 'decline')
+                              _isLoading || (widget.order?.verify == 'warning' || widget.order?.verify == 'declined')
                                   ? null
                                   : () async {
                                       closeKeyboard();
@@ -293,7 +293,7 @@ class _OrderScreenState extends State<OrderScreen> {
                           elevation: 0,
                           highlightElevation: 0,
                           backgroundColor:
-                              _isLoading || (widget.order?.verify == 'warning' || widget.order?.verify == 'decline')
+                              _isLoading || (widget.order?.verify == 'warning' || widget.order?.verify == 'declined')
                                   ? AppColor.primary.withOpacity(0.3)
                                   : AppColor.primary.withOpacity(0.7),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),

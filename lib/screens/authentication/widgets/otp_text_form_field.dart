@@ -70,7 +70,7 @@ class _OtpTextInputFieldState extends State<OtpTextInputField> {
       keyboardType: TextInputType.number,
       controller: widget.controller,
       enabled: widget.enable,
-      validator: (value) => value == '' ? '必須填寫' : null,
+      validator: (value) => value == '' ? L10n.of(context)!.required : null,
       onChanged: (value) {
         widget.onChange?.call();
       },

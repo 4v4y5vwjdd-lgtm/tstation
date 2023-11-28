@@ -38,7 +38,7 @@ class TermsCheckboxFormField extends StatelessWidget {
         ),
       ),
       validator: (value) {
-        return value! ? null : '需同意條款才能繼續';
+        return value! ? null : L10n.of(context)!.agreeTermsValidate;
       },
     );
   }
