@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:material_dialogs/dialogs.dart';
 import 'package:provider/provider.dart';
 
 import '../../../enums/network_status.dart';
@@ -369,15 +370,49 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                           ),
                                                           secondaryButtonColor: AppColor.primary.withOpacity(0.7),
                                                           secondaryButtonAction: () async {
-                                                            await Order.publishDeal(
-                                                                id: _deals[OrderStatus.dealerPost]![index].id);
-                                                            if (context.mounted) {
-                                                              Navigator.of(context).pushReplacement(
-                                                                MaterialPageRoute(
-                                                                  builder: (context) =>
-                                                                      const PostDealRecordsScreen(tabIndex: 1),
-                                                                ),
+                                                            if (_deals[OrderStatus.dealerPost]![index].verify ==
+                                                                    'warning' ||
+                                                                _deals[OrderStatus.dealerPost]![index].verify ==
+                                                                    'declined') {
+                                                              Dialogs.materialDialog(
+                                                                context: context,
+                                                                title: '未經審核',
+                                                                msg: '不能發佈未經審核的任務',
+                                                                actions: [
+                                                                  ElevatedButton(
+                                                                    onPressed: () {
+                                                                      Navigator.of(context).pop();
+                                                                    },
+                                                                    style: ElevatedButton.styleFrom(
+                                                                      elevation: 0,
+                                                                      backgroundColor: AppColor.primary,
+                                                                      shape: RoundedRectangleBorder(
+                                                                        borderRadius: BorderRadius.circular(5),
+                                                                      ),
+                                                                      padding: EdgeInsets.zero,
+                                                                      fixedSize: const Size(75, 5),
+                                                                    ),
+                                                                    child: Text(
+                                                                      L10n.of(context)!.close,
+                                                                      style: const TextStyle(
+                                                                        color: Colors.white,
+                                                                        fontSize: 13,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                ],
                                                               );
+                                                            } else {
+                                                              await Order.publishDeal(
+                                                                  id: _deals[OrderStatus.dealerPost]![index].id);
+                                                              if (context.mounted) {
+                                                                Navigator.of(context).pushReplacement(
+                                                                  MaterialPageRoute(
+                                                                    builder: (context) =>
+                                                                        const PostDealRecordsScreen(tabIndex: 1),
+                                                                  ),
+                                                                );
+                                                              }
                                                             }
                                                           },
                                                         );
@@ -440,7 +475,9 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                           return ViewOrderScreen(
                                                             order: order,
                                                             floatingButtonText: Text(
-                                                              applied ? '關閉任務' : '取消刊登',
+                                                              applied
+                                                                  ? L10n.of(context)!.userCloseDeal
+                                                                  : L10n.of(context)!.unpublish,
                                                               style: const TextStyle(
                                                                 color: Colors.white,
                                                               ),
@@ -470,12 +507,12 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                             },
                                                             secondaryButtonText: applied
                                                                 ? Text(
-                                                                    '查看${(order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0)}個申請',
+                                                                    '${L10n.of(context)!.view}${L10n.of(context)!.application((order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0))}',
                                                                     style: TextStyle(color: AppColor.paragraph),
                                                                   )
-                                                                : const Text(
-                                                                    '任務費加碼',
-                                                                    style: TextStyle(color: Colors.white),
+                                                                : Text(
+                                                                    L10n.of(context)!.extraFee,
+                                                                    style: const TextStyle(color: Colors.white),
                                                                   ),
                                                             secondaryButtonAction: applied
                                                                 ? () {

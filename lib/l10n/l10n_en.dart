@@ -58,7 +58,7 @@ class L10nEn extends L10n {
   String get search => 'Search';
 
   @override
-  String get keyword => 'Key word';
+  String get keyword => 'Keyword';
 
   @override
   String get category => 'Category';
@@ -166,7 +166,16 @@ class L10nEn extends L10n {
   String get permission => 'Permissions';
 
   @override
-  String get username15Char => 'Username cannot exceed 15 characters';
+  String get username10Char => 'Username cannot exceed 10 characters';
+
+  @override
+  String get username5Char => 'Username must contain at least 5 characters';
+
+  @override
+  String get usernameNoSpace => 'Username cannot contain spaces';
+
+  @override
+  String get usernameNoEmoji => 'Username cannot contain emojis';
 
   @override
   String get username => 'Username';
@@ -175,7 +184,7 @@ class L10nEn extends L10n {
   String get birth => 'Birthday';
 
   @override
-  String get mr => 'Mr';
+  String get mr => 'Mr.';
 
   @override
   String get miss => 'Miss';
@@ -550,4 +559,128 @@ class L10nEn extends L10n {
 
   @override
   String get confirm => 'Confirm';
+
+  @override
+  String get userTitle => 'Title';
+
+  @override
+  String get unpublish => 'Unpublish';
+
+  @override
+  String get extraFee => 'Extra Task Fee';
+
+  @override
+  String get userCloseDeal => 'Close DEAL';
+
+  @override
+  String get ageTitle => 'Age';
+
+  @override
+  String get showAge => 'Display Age';
+
+  @override
+  String get showTitle => 'Display Title';
+
+  @override
+  String get report => 'Report';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get reportReason => 'Report Reason(s)';
+
+  @override
+  String get reportEvident => 'Photo Evidents (at most three pictures)';
+
+  @override
+  String get noCommentException => 'Please provide detail comment';
+
+  @override
+  String get userInfo => 'User Information';
+
+  @override
+  String get registerDate => 'Register Date';
+
+  @override
+  String get searchResult => 'Search Result';
+
+  @override
+  String application(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count applications',
+      one: '1 application',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get view => 'View ';
+
+  @override
+  String get total => 'Total ';
+
+  @override
+  String get acceptApplication => 'Accept Application';
+
+  @override
+  String get chosenDoer => 'Chosen DEAL doer';
+
+  @override
+  String get finishForYou => 'Will finish the task for you!';
+
+  @override
+  String get selectPaymentMethod => 'Select the payment method: ';
+
+  @override
+  String get userTitle2 => 'User\'s title';
+
+  @override
+  String get selectPaymentMethodException => 'Please select the payment method';
+
+  @override
+  String get ms => 'Ms.';
+
+  @override
+  String get recent => 'Recent';
+
+  @override
+  String maxPhoto(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You can only select $count photos',
+      one: 'You can only select 1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get changeAlbum => 'Change Album';
+
+  @override
+  String get noConnection => 'No Internet Connection';
+
+  @override
+  String get deleteDeal => 'Delete DEAL';
+
+  @override
+  String get sureDelete => 'Are you sure to delete the DEAL? This action is irreversible.';
+
+  @override
+  String get notLoggedIn => 'You are not logged in';
+
+  @override
+  String get agree => 'Agree';
+
+  @override
+  String get reason => 'Reason(s)';
+
+  @override
+  String get respond => 'Respond';
 }

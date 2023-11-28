@@ -7,6 +7,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
+import 'package:phoenix_native/phoenix_native.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timeago/timeago.dart' as timeago;
 
@@ -76,21 +77,24 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     timeago.setLocaleMessages('zh_CN', CustomZhMessages());
     ConnectivityResult status = await Connectivity().checkConnectivity();
     NetworkStatusService.getNetworkStatus(status).then((isOnline) {
-      if (isOnline == NetworkStatus.offline) AppToast.alert('未連接網路');
+      if (isOnline == NetworkStatus.offline) AppToast.alert(L10n.of(context)!.noConnection);
     });
     AppLocalization.supportedCountries = await AppLocalization.getSupportedCountries();
     await User.initialize();
   }
 
-  AppLifecycleState? _notification;
+  bool shouldRestart = false;
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    setState(() {
-      _notification = state;
-    });
-
-    if (_notification == AppLifecycleState.paused) {
-      NetworkStatusService().pause();
+    if (state == AppLifecycleState.inactive || state == AppLifecycleState.paused) {
+      Timer(const Duration(minutes: 1), () {
+        setState(() {
+          shouldRestart = true;
+        });
+      });
+    }
+    if (state == AppLifecycleState.resumed && shouldRestart) {
+      PhoenixNative.restartApp();
     }
   }
 

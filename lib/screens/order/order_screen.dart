@@ -129,7 +129,7 @@ class _OrderScreenState extends State<OrderScreen> {
                   title: Text(L10n.of(context)!.price),
                   field: TextFormField(
                     controller: _priceController,
-                    keyboardType: TextInputType.number,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     autovalidateMode: AutovalidateMode.onUserInteraction,
                     textInputAction: TextInputAction.done,
                     decoration: OlDealInputDecoration(
@@ -265,34 +265,37 @@ class _OrderScreenState extends State<OrderScreen> {
                       child: SizedBox(
                         width: MediaQuery.of(context).size.width * 0.6,
                         child: FloatingActionButton.extended(
-                          onPressed: _isLoading
-                              ? null
-                              : () async {
-                                  closeKeyboard();
-                                  if (!_formKey.currentState!.validate()) return;
-                                  context.loaderOverlay.show();
-                                  await updateDeal().then((dealId) async {
-                                    if (dealId != null) {
-                                      Order? order = await Order.getDealById(id: dealId);
-                                      if (order?.statusId == 11 || order?.statusId == 34) {
-                                        await Order.publishDeal(id: dealId);
-                                      }
-                                    }
-                                    if (context.mounted) {
-                                      Navigator.of(context).pushReplacement(
-                                        MaterialPageRoute(
-                                          builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
-                                        ),
-                                      );
-                                      context.loaderOverlay.hide();
-                                    }
-                                  });
-                                },
+                          onPressed:
+                              _isLoading || (widget.order?.verify == 'warning' || widget.order?.verify == 'decline')
+                                  ? null
+                                  : () async {
+                                      closeKeyboard();
+                                      if (!_formKey.currentState!.validate()) return;
+                                      context.loaderOverlay.show();
+                                      await updateDeal().then((dealId) async {
+                                        if (dealId != null) {
+                                          Order? order = await Order.getDealById(id: dealId);
+                                          if (order?.statusId == 11 || order?.statusId == 34) {
+                                            await Order.publishDeal(id: dealId);
+                                          }
+                                        }
+                                        if (context.mounted) {
+                                          Navigator.of(context).pushReplacement(
+                                            MaterialPageRoute(
+                                              builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
+                                            ),
+                                          );
+                                          context.loaderOverlay.hide();
+                                        }
+                                      });
+                                    },
                           heroTag: null,
                           elevation: 0,
                           highlightElevation: 0,
                           backgroundColor:
-                              _isLoading ? AppColor.primary.withOpacity(0.3) : AppColor.primary.withOpacity(0.7),
+                              _isLoading || (widget.order?.verify == 'warning' || widget.order?.verify == 'decline')
+                                  ? AppColor.primary.withOpacity(0.3)
+                                  : AppColor.primary.withOpacity(0.7),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                           label: Text(
                             L10n.of(context)!.publish,

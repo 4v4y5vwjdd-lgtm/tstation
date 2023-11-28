@@ -15,7 +15,7 @@ import '../../models/partner.dart';
 import '../../models/search_query.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/authentication_screen.dart';
-import '../../screens/search/enums/sporting_option.dart';
+import '../../screens/search/enums/sorting_option.dart';
 import '../../screens/search/search_result_screen.dart';
 import '../../screens/user_profile/deal_record/report_screen.dart';
 import '../../styles/color.dart';
@@ -79,101 +79,105 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
 
   @override
   void initState() {
-    popupMenuButtons = [
-      if (widget.floatingButtonText != null)
-        PopupMenuItem(
-          value: 0,
-          onTap: () {
-            widget.floatingButtonAction?.call();
-          },
-          child: Row(
-            children: [
-              Text(
-                widget.floatingButtonText?.data ?? '',
-                style: const TextStyle(
-                  color: Colors.black,
-                  fontSize: 15,
-                ),
-              ),
-            ],
-          ),
-        ),
-      if (widget.secondaryButtonText != null)
-        PopupMenuItem(
-          value: 1,
-          onTap: () {
-            widget.secondaryButtonAction?.call();
-          },
-          child: Row(
-            children: [
-              Text(
-                widget.secondaryButtonText?.data ?? '',
-                style: const TextStyle(
-                  color: Colors.black,
-                  fontSize: 15,
-                ),
-              ),
-            ],
-          ),
-        ),
-      if (widget.deletable)
-        PopupMenuItem(
-          value: 2,
-          onTap: () {
-            deleteDealDialog(
-              order: widget.order,
-              context: context,
-            );
-          },
-          child: const Row(
-            children: [
-              Text(
-                '刪除任務',
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 15,
-                ),
-              ),
-            ],
-          ),
-        ),
-      if (widget.reportable)
-        PopupMenuItem(
-          value: 3,
-          onTap: () {
-            if (_user.isLoggedIn) {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => ReportScreen(
-                    order: widget.order,
-                  ),
-                ),
-              );
-            } else {
-              AppToast.warn('您尚未登入');
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => const AuthenticationScreen(),
-                ),
-              );
-            }
-          },
-          child: const Row(
-            children: [
-              Text(
-                '舉報',
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 15,
-                ),
-              ),
-            ],
-          ),
-        ),
-    ];
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await Future.delayed(Duration.zero, () {
+        popupMenuButtons = [
+          if (widget.floatingButtonText != null)
+            PopupMenuItem(
+              value: 0,
+              onTap: () {
+                widget.floatingButtonAction?.call();
+              },
+              child: Row(
+                children: [
+                  Text(
+                    widget.floatingButtonText?.data ?? '',
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontSize: 15,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (widget.secondaryButtonText != null)
+            PopupMenuItem(
+              value: 1,
+              onTap: () {
+                widget.secondaryButtonAction?.call();
+              },
+              child: Row(
+                children: [
+                  Text(
+                    widget.secondaryButtonText?.data ?? '',
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontSize: 15,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (widget.deletable)
+            PopupMenuItem(
+              value: 2,
+              onTap: () {
+                deleteDealDialog(
+                  order: widget.order,
+                  context: context,
+                );
+              },
+              child: Row(
+                children: [
+                  Text(
+                    L10n.of(context)!.deleteDeal,
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontSize: 15,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (widget.reportable)
+            PopupMenuItem(
+              value: 3,
+              onTap: () {
+                if (_user.isLoggedIn) {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => ReportScreen(
+                        order: widget.order,
+                      ),
+                    ),
+                  );
+                } else {
+                  AppToast.warn(L10n.of(context)!.notLoggedIn);
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const AuthenticationScreen(),
+                    ),
+                  );
+                }
+              },
+              child: Row(
+                children: [
+                  Text(
+                    L10n.of(context)!.report,
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontSize: 15,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ];
+      });
       try {
-        presetAddress = await getApproxLocByLang(widget.order, context);
+        if (context.mounted) {
+          presetAddress = await getApproxLocByLang(widget.order, context);
+        }
       } catch (e) {
         if (context.mounted) {
           presetAddress = L10n.of(context)!.failDisplay;
@@ -323,7 +327,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       width: 4,
                                     ),
                                     UnderlineText(
-                                      text: NumberFormat('#,##0.00', 'en_US').format(widget.order.price),
+                                      text: NumberFormat('#,##0.##', 'en_US').format(widget.order.price),
                                       style: const TextStyle(
                                         fontSize: 20,
                                         color: AppColor.primary,
@@ -362,13 +366,28 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       width: 4,
                                     ),
                                     UnderlineText(
-                                      text: '\$${NumberFormat('#,##0.00', 'en_US').format(widget.order.price)}',
+                                      text: ('\$${NumberFormat('#,##0.##', 'en_US').format(widget.order.price)}')
+                                          .split('.')[0],
                                       style: const TextStyle(
                                         fontSize: 20,
                                         color: AppColor.primary,
                                       ),
                                       color: AppColor.secondary,
                                     ),
+                                    if (('\$${NumberFormat('#,##0.##', 'en_US').format(widget.order.price)}')
+                                            .split('.')
+                                            .length >
+                                        1)
+                                      UnderlineText(
+                                        text:
+                                            '.${('\$${NumberFormat('#,##0.##', 'en_US').format(widget.order.price)}').split('.')[1]}',
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          color: AppColor.primary,
+                                          height: 1.65,
+                                        ),
+                                        color: AppColor.secondary,
+                                      ),
                                     const SizedBox(
                                       width: 4,
                                     ),
@@ -527,12 +546,15 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               if (context.mounted) {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
-                                    builder: (context) => PartnerDetailsScreen(partner: partner),
+                                    builder: (context) => PartnerDetailsScreen(
+                                      partner: partner,
+                                      isUser: widget.order.ownerId == _user.id,
+                                    ),
                                   ),
                                 );
                               }
                             } else {
-                              AppToast.warn('您尚未登入');
+                              AppToast.warn(L10n.of(context)!.notLoggedIn);
                               Navigator.of(context).push(
                                 MaterialPageRoute(
                                   builder: (context) => const AuthenticationScreen(),

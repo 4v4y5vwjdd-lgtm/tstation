@@ -14,9 +14,8 @@ class NetworkStatusService {
       var status = await Connectivity().checkConnectivity();
       if (networkStatusController.isClosed) {
         networkStatusController = StreamController<NetworkStatus>.broadcast();
-      } else {
-        networkStatusController.add(await getNetworkStatus(status));
       }
+      networkStatusController.add(await getNetworkStatus(status));
     });
   }
 

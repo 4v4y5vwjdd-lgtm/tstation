@@ -300,16 +300,19 @@ class _DealRecordState extends State<DealRecord> {
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   Container(
-                                    width: 60,
                                     height: 24,
                                     margin: const EdgeInsets.only(top: 3),
+                                    padding: const EdgeInsets.symmetric(horizontal: 5),
                                     alignment: Alignment.center,
                                     decoration: BoxDecoration(
                                       color: AppColor.secondary,
                                       borderRadius: BorderRadius.circular(5),
                                     ),
                                     child: Text(
-                                      '${widget.order.applicantsId!.length.toString()}個申請',
+                                      L10n.of(context)!.application(
+                                        widget.order.applicantsId!.length +
+                                            (widget.order.cancelApplicantsId?.length ?? 0),
+                                      ),
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: AppColor.paragraph,

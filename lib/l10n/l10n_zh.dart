@@ -166,7 +166,16 @@ class L10nZh extends L10n {
   String get permission => '权限';
 
   @override
-  String get username15Char => '用户名称不可多于15个字元';
+  String get username10Char => '用户名称不可多于10个字元';
+
+  @override
+  String get username5Char => '用户名称不可少于5个字元';
+
+  @override
+  String get usernameNoSpace => '用户名称不得包含空格';
+
+  @override
+  String get usernameNoEmoji => '用户名称不得包含表情符号';
 
   @override
   String get username => '用户名称';
@@ -543,6 +552,130 @@ class L10nZh extends L10n {
 
   @override
   String get confirm => '确定';
+
+  @override
+  String get userTitle => '称谓';
+
+  @override
+  String get unpublish => '取消刊登';
+
+  @override
+  String get extraFee => '任务费加码';
+
+  @override
+  String get userCloseDeal => '关闭任务';
+
+  @override
+  String get ageTitle => '年龄';
+
+  @override
+  String get showAge => '展示年龄';
+
+  @override
+  String get showTitle => '展示称谓';
+
+  @override
+  String get report => '举报';
+
+  @override
+  String get share => '分享';
+
+  @override
+  String get reportReason => '举报原因';
+
+  @override
+  String get reportEvident => '图片证据 (最多三张)';
+
+  @override
+  String get noCommentException => '请提供详细说明';
+
+  @override
+  String get userInfo => '用户资料';
+
+  @override
+  String get registerDate => '注册日期';
+
+  @override
+  String get searchResult => '搜寻结果';
+
+  @override
+  String application(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count个申请',
+      one: '1个申请',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get view => '查看';
+
+  @override
+  String get total => '总共';
+
+  @override
+  String get acceptApplication => '接受申请';
+
+  @override
+  String get chosenDoer => '你选的做DEAL者';
+
+  @override
+  String get finishForYou => '将会为你完成任务!';
+
+  @override
+  String get selectPaymentMethod => '任务费付款方式: ';
+
+  @override
+  String get userTitle2 => '用户称谓';
+
+  @override
+  String get selectPaymentMethodException => '请选择付款方式';
+
+  @override
+  String get ms => '女士';
+
+  @override
+  String get recent => '最近';
+
+  @override
+  String maxPhoto(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最多只能选择$count张照片',
+      one: '最多只能选择1张照片',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get changeAlbum => '更改相簿';
+
+  @override
+  String get noConnection => '未连接网络';
+
+  @override
+  String get deleteDeal => '删除任务';
+
+  @override
+  String get sureDelete => '确定删除任务? 此操作不可被撤销';
+
+  @override
+  String get notLoggedIn => '您尚未登入';
+
+  @override
+  String get agree => '同意';
+
+  @override
+  String get reason => '原因';
+
+  @override
+  String get respond => '作出回应';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -709,7 +842,16 @@ class L10nZhHk extends L10nZh {
   String get permission => '權限';
 
   @override
-  String get username15Char => '用戶名稱不可多於15個字元';
+  String get username10Char => '用戶名稱不可多於10個字元';
+
+  @override
+  String get username5Char => '用戶名稱不可少於5個字元';
+
+  @override
+  String get usernameNoSpace => '用戶名稱不得包含空格';
+
+  @override
+  String get usernameNoEmoji => '用戶名稱不得包含表情符號';
 
   @override
   String get username => '用戶名稱';
@@ -1086,4 +1228,128 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get confirm => '確定';
+
+  @override
+  String get userTitle => '稱謂';
+
+  @override
+  String get unpublish => '取消刊登';
+
+  @override
+  String get extraFee => '任務費加碼';
+
+  @override
+  String get userCloseDeal => '關閉任務';
+
+  @override
+  String get ageTitle => '年齡';
+
+  @override
+  String get showAge => '展示年齡';
+
+  @override
+  String get showTitle => '展示稱謂';
+
+  @override
+  String get report => '舉報';
+
+  @override
+  String get share => '分享';
+
+  @override
+  String get reportReason => '舉報原因';
+
+  @override
+  String get reportEvident => '圖片證據 (最多三張)';
+
+  @override
+  String get noCommentException => '請提供詳細説明';
+
+  @override
+  String get userInfo => '用戶資料';
+
+  @override
+  String get registerDate => '注冊日期';
+
+  @override
+  String get searchResult => '搜尋結果';
+
+  @override
+  String application(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個申請',
+      one: '1個申請',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get view => '查看';
+
+  @override
+  String get total => '總共';
+
+  @override
+  String get acceptApplication => '接受申請';
+
+  @override
+  String get chosenDoer => '你選的做DEAL者';
+
+  @override
+  String get finishForYou => '將會爲你完成任務!';
+
+  @override
+  String get selectPaymentMethod => '任務費付款方式: ';
+
+  @override
+  String get userTitle2 => '用戶稱謂';
+
+  @override
+  String get selectPaymentMethodException => '請選擇付款方式';
+
+  @override
+  String get ms => '女士';
+
+  @override
+  String get recent => '最近';
+
+  @override
+  String maxPhoto(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最多只能選擇$count張照片',
+      one: '最多只能選擇1張照片',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get changeAlbum => '更改相簿';
+
+  @override
+  String get noConnection => '未連接網絡';
+
+  @override
+  String get deleteDeal => '刪除任務';
+
+  @override
+  String get sureDelete => '確定刪除任務? 此操作不可被撤銷';
+
+  @override
+  String get notLoggedIn => '您尚未登入';
+
+  @override
+  String get agree => '同意';
+
+  @override
+  String get reason => '原因';
+
+  @override
+  String get respond => '作出回應';
 }

@@ -50,7 +50,7 @@ class Payment {
     if (res?.success ?? false) {
       return fromJson(res!.data!);
     } else {
-      AppToast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
       return null;
     }
   }

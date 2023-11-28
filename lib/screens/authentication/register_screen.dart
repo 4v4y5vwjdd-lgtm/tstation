@@ -135,7 +135,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               setState(() {
                                 isRequesting = false;
                               });
-                              AppToast.alert('請檢查電話是否已輸入正確');
+                              AppToast.alert(res?.message ?? '');
                             } else {
                               startTimerCb();
                             }

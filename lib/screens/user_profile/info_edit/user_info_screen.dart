@@ -47,16 +47,16 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
 
   void _openPicker() async {
     final images = await _picker.openPicker(
-      pickerOptions: const HLPickerOptions(
+      pickerOptions: HLPickerOptions(
         maxSelectedAssets: 1,
         mediaType: MediaType.image,
         enablePreview: true,
       ),
-      localized: const LocalizedImagePicker(
-        doneText: '完成',
-        maxSelectedAssetsErrorText: '最多只能選擇3張照片',
-        okText: '確定',
-        defaultAlbumName: '最近',
+      localized: LocalizedImagePicker(
+        doneText: L10n.of(context)!.confirm,
+        maxSelectedAssetsErrorText: L10n.of(context)!.maxPhoto(1),
+        okText: 'OK',
+        defaultAlbumName: L10n.of(context)!.recent,
       ),
     );
 
@@ -187,8 +187,20 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                             if (value == null || value.isEmpty) {
                               return L10n.of(context)!.required;
                             }
-                            if (value.length > 15) {
-                              return L10n.of(context)!.username15Char;
+                            if (value.length < 5) {
+                              return L10n.of(context)!.username5Char;
+                            }
+                            if (value.length > 10) {
+                              return L10n.of(context)!.username10Char;
+                            }
+                            if (value.contains(RegExp(r'\s'))) {
+                              return L10n.of(context)!.usernameNoSpace;
+                            }
+                            if (value.contains(
+                              RegExp(
+                                  r'(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])'),
+                            )) {
+                              return L10n.of(context)!.usernameNoEmoji;
                             }
                             return null;
                           },
@@ -315,7 +327,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              L10n.of(context)!.title,
+                              L10n.of(context)!.userTitle,
                               style: const TextStyle(
                                 color: Colors.black,
                                 fontSize: 16,

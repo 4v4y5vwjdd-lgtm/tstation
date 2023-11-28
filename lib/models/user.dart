@@ -131,7 +131,7 @@ class User {
           [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
         );
       } else {
-        AppToast.alert('無法取得用戶資料');
+        AppToast.alert(res?.message ?? '');
         return null;
       }
     } catch (_) {
@@ -163,7 +163,7 @@ class User {
         [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
       );
     } else {
-      AppToast.alert('無法取得用戶資料');
+      AppToast.alert(res?.message ?? '');
       return null;
     }
   }

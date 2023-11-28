@@ -265,7 +265,7 @@ class ClosedDealScreen extends StatelessWidget {
                                 ),
                               );
                             } else {
-                              AppToast.alert('未連接網絡');
+                              AppToast.alert(L10n.of(context)!.noConnection);
                             }
                           },
                         ),
@@ -276,7 +276,7 @@ class ClosedDealScreen extends StatelessWidget {
                 const SizedBox(
                   height: 20,
                 ),
-                if (order.verify == 'warning')
+                if (order.verify == 'warning' || order.verify == 'declined')
                   SizedBox(
                     width: 300,
                     child: Padding(

@@ -247,18 +247,46 @@ class _DealItemState extends State<DealItem> {
                     Column(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        UnderlineText(
-                          text: priceFormat(
-                            price: widget.order.price,
-                            locale: Localizations.localeOf(context).toString(),
-                            context: context,
-                          ),
-                          style: const TextStyle(
-                            fontSize: 20,
-                            color: AppColor.primary,
-                          ),
-                          color: AppColor.secondary,
-                        ),
+                        widget.order.price < 10000
+                            ? Row(
+                                children: [
+                                  UnderlineText(
+                                    text: ('\$${NumberFormat('#,##0.##', 'en_US').format(widget.order.price)}')
+                                        .split('.')[0],
+                                    style: const TextStyle(
+                                      fontSize: 20,
+                                      color: AppColor.primary,
+                                    ),
+                                    color: AppColor.secondary,
+                                  ),
+                                  if (('\$${NumberFormat('#,##0.##', 'en_US').format(widget.order.price)}')
+                                          .split('.')
+                                          .length >
+                                      1)
+                                    UnderlineText(
+                                      text:
+                                          '.${('\$${NumberFormat('#,##0.##', 'en_US').format(widget.order.price)}').split('.')[1]}',
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        color: AppColor.primary,
+                                        height: 1.65,
+                                      ),
+                                      color: AppColor.secondary,
+                                    ),
+                                ],
+                              )
+                            : UnderlineText(
+                                text: priceFormat(
+                                  price: widget.order.price,
+                                  locale: Localizations.localeOf(context).toString(),
+                                  context: context,
+                                ),
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  color: AppColor.primary,
+                                ),
+                                color: AppColor.secondary,
+                              ),
                       ],
                     )
                   ],
@@ -268,12 +296,12 @@ class _DealItemState extends State<DealItem> {
             const SizedBox(
               height: 20,
             ),
-            if (!widget.isLast) ...[
-              const Divider(
-                thickness: 1.1,
-                height: 0,
-              ),
-            ]
+            const Divider(
+              thickness: 1.1,
+              height: 0,
+            ),
+            // if (!widget.isLast) ...[
+            // ]
           ],
         ),
       ),

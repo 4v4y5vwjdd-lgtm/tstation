@@ -229,7 +229,7 @@ void viewApplicationDialog({
                       Navigator.of(context).pop();
                     },
                     child: Text(
-                      '關閉',
+                      L10n.of(context)!.close,
                       style: TextStyle(
                         color: AppColor.paragraph,
                         fontSize: 14,
@@ -243,7 +243,7 @@ void viewApplicationDialog({
                       height: 15,
                     ),
                     Text(
-                      '總共$applicantListLength個申請',
+                      '${L10n.of(context)!.total}${L10n.of(context)!.application(applicantListLength)}',
                       style: const TextStyle(
                         color: AppColor.primary,
                         fontSize: 18,
@@ -344,11 +344,13 @@ void viewApplicationDialog({
                                           fixedSize: const Size(75, 5),
                                         ),
                                         child: Text(
-                                          '接受申請',
+                                          L10n.of(context)!.acceptApplication,
                                           style: TextStyle(
                                             color: AppColor.paragraph,
-                                            fontSize: 13,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w400,
                                           ),
+                                          textAlign: TextAlign.center,
                                         ),
                                       )
                                     ],
@@ -978,16 +980,16 @@ void showDoerFinishDealDialog({
             builder: (context, setState) {
               void imageUpload(FormFieldState<File> state) async {
                 final images = await picker.openPicker(
-                  pickerOptions: const HLPickerOptions(
+                  pickerOptions: HLPickerOptions(
                     maxSelectedAssets: 1,
                     mediaType: MediaType.image,
                     enablePreview: true,
                   ),
-                  localized: const LocalizedImagePicker(
-                    doneText: '完成',
-                    maxSelectedAssetsErrorText: '最多只能選擇3張照片',
-                    okText: '確定',
-                    defaultAlbumName: '最近',
+                  localized: LocalizedImagePicker(
+                    doneText: L10n.of(context)!.done,
+                    maxSelectedAssetsErrorText: L10n.of(context)!.maxPhoto(3),
+                    okText: 'OK',
+                    defaultAlbumName: L10n.of(context)!.recent,
                   ),
                 );
 
@@ -1170,7 +1172,7 @@ void showDoerFinishDealDialog({
                 Navigator.of(context).pop();
               },
               child: Text(
-                '關閉',
+                L10n.of(context)!.close,
                 style: TextStyle(
                   color: AppColor.paragraph,
                   fontSize: 14,
@@ -1461,8 +1463,8 @@ void deleteDealDialog({
 }) {
   Dialogs.materialDialog(
     context: context,
-    title: '刪除任務',
-    msg: '確定刪除任務?',
+    title: L10n.of(context)!.deleteDeal,
+    msg: L10n.of(context)!.sureDelete,
     actions: [
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -1479,7 +1481,7 @@ void deleteDealDialog({
                 Navigator.of(context).pop();
               },
               child: Text(
-                '取消',
+                L10n.of(context)!.cancel,
                 style: TextStyle(
                   color: AppColor.paragraph,
                   fontSize: 14,
@@ -1509,9 +1511,9 @@ void deleteDealDialog({
                   );
                 });
               },
-              child: const Text(
-                '確定',
-                style: TextStyle(
+              child: Text(
+                L10n.of(context)!.confirm,
+                style: const TextStyle(
                   color: Colors.white,
                 ),
               ),
@@ -1793,7 +1795,7 @@ void showNoInternetDialog({
 }) {
   Dialogs.materialDialog(
     context: context,
-    title: '未連接網絡',
+    title: L10n.of(context)!.noConnection,
     msg: '請連接網絡後繼續...',
     barrierDismissible: false,
     actions: [

@@ -225,7 +225,7 @@ class CancelledDealScreen extends StatelessWidget {
                                       ),
                                     );
                                   } else {
-                                    AppToast.alert('未連接網絡');
+                                    AppToast.alert(L10n.of(context)!.noConnection);
                                   }
                                 },
                               )

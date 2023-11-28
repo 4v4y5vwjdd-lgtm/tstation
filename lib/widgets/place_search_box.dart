@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../models/address.dart';
 import '../services/google_map_api.dart';
 import '../utils/toast.dart';
@@ -87,7 +88,7 @@ class PlaceSearchBox extends StatelessWidget {
                           textEditingController.clear();
                           onCleared?.call();
                         }),
-                    hintText: '搜尋地點',
+                    hintText: L10n.of(context)!.searchLocation,
                     hintStyle: const TextStyle(
                       fontSize: 15,
                     ),

@@ -8,8 +8,12 @@ import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
+import '../../../config/definition.dart';
+import '../../../enums/supported_locale.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
+import '../../../models/translation.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
@@ -62,7 +66,9 @@ class _ReportScreenState extends State<ReportScreen> {
     reasonText.clear();
     reasonId.clear();
     for (var reason in (widget.partner != null ? await Partner.getReportReason() : await Order.getReportReason())) {
-      reasonText.add(reason['name']['zh-Hant']);
+      reasonText.add(
+        Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!),
+      );
       reasonId.add(reason['id']);
     }
     final elapsedTime = DateTime.now().difference(_startTime);
@@ -93,9 +99,12 @@ class _ReportScreenState extends State<ReportScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: const Text(
-          '舉報',
-          style: TextStyle(fontSize: 18.0, color: Colors.white),
+        title: Text(
+          L10n.of(context)!.report,
+          style: const TextStyle(
+            fontSize: 18.0,
+            color: Colors.white,
+          ),
         ),
         centerTitle: true,
       ),
@@ -125,13 +134,13 @@ class _ReportScreenState extends State<ReportScreen> {
                   child: widget.partner != null
                       ? Column(
                           children: [
-                            const Row(
+                            Row(
                               children: [
                                 Padding(
-                                  padding: EdgeInsets.all(10),
+                                  padding: const EdgeInsets.all(10),
                                   child: Text(
-                                    '用戶資料',
-                                    style: TextStyle(
+                                    L10n.of(context)!.userInfo,
+                                    style: const TextStyle(
                                       fontSize: 18,
                                       color: Colors.black,
                                     ),
@@ -171,7 +180,7 @@ class _ReportScreenState extends State<ReportScreen> {
                                         children: [
                                           Row(
                                             children: [
-                                              const Text('用戶名稱: '),
+                                              Text('${L10n.of(context)!.username}: '),
                                               Text(
                                                 widget.partner!.username,
                                                 style: const TextStyle(
@@ -182,10 +191,10 @@ class _ReportScreenState extends State<ReportScreen> {
                                           ),
                                           Row(
                                             children: [
-                                              const Text(
-                                                '注冊日期: ',
-                                                style: TextStyle(color: Colors.black),
-                                                strutStyle: StrutStyle(
+                                              Text(
+                                                '${L10n.of(context)!.registerDate}: ',
+                                                style: const TextStyle(color: Colors.black),
+                                                strutStyle: const StrutStyle(
                                                   height: 1.4,
                                                 ),
                                               ),
@@ -271,13 +280,13 @@ class _ReportScreenState extends State<ReportScreen> {
                         )
                       : Column(
                           children: [
-                            const Row(
+                            Row(
                               children: [
                                 Padding(
-                                  padding: EdgeInsets.all(8.0),
+                                  padding: const EdgeInsets.all(8.0),
                                   child: Text(
-                                    '任務資料',
-                                    style: TextStyle(
+                                    L10n.of(context)!.dealDetail,
+                                    style: const TextStyle(
                                       fontSize: 18,
                                       color: Colors.black,
                                     ),
@@ -306,7 +315,7 @@ class _ReportScreenState extends State<ReportScreen> {
                                       ),
                                     );
                                   } else {
-                                    AppToast.alert('未連接網絡');
+                                    AppToast.alert(L10n.of(context)!.noConnection);
                                   }
                                 },
                               ),
@@ -335,13 +344,13 @@ class _ReportScreenState extends State<ReportScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              '舉報',
-                              style: TextStyle(
+                              L10n.of(context)!.report,
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
                               ),
@@ -365,7 +374,7 @@ class _ReportScreenState extends State<ReportScreen> {
                             Padding(
                               padding: const EdgeInsets.only(left: 8.0),
                               child: Text(
-                                '舉報類型',
+                                L10n.of(context)!.reportReason,
                                 style: TextStyle(
                                   color: AppColor.paragraph,
                                   fontSize: 14,
@@ -380,65 +389,78 @@ class _ReportScreenState extends State<ReportScreen> {
                                 ),
                                 borderRadius: BorderRadius.circular(5),
                               ),
-                              height: 150,
+                              height: widget.order != null && widget.partner == null
+                                  ? AppLocalization.currentLocale == SupportedLocale.en
+                                      ? 240
+                                      : 200
+                                  : AppLocalization.currentLocale == SupportedLocale.en
+                                      ? 185
+                                      : 150,
 
-                              /// Fix when loading is required,
-                              /// but the time is too quick for the animation of CircularProgressIndicator to be played out
+                              /// Fix when loading is needed,
+                              /// but the time is too short for the loader's animation to be played out
                               child: FutureBuilder(
-                                  future: future,
-                                  builder: (context, snapshot) {
-                                    if (snapshot.connectionState == ConnectionState.done) {
-                                      return GridView.count(
-                                        primary: false,
+                                future: future,
+                                builder: (context, snapshot) {
+                                  if (snapshot.connectionState == ConnectionState.done) {
+                                    return GridView.builder(
+                                      primary: false,
+                                      shrinkWrap: true,
+                                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                                         crossAxisCount: 3,
                                         mainAxisSpacing: 10,
                                         crossAxisSpacing: 10,
-                                        childAspectRatio: (MediaQuery.of(context).size.width * 0.3) / 40,
-                                        padding: EdgeInsets.zero,
-                                        children: reasonText.map((text) {
-                                          int index = reasonText.indexOf(text);
-                                          return Container(
-                                            decoration: BoxDecoration(
-                                              color: selectedReason[index] ? AppColor.primary : Colors.white,
-                                              border: Border.all(color: AppColor.primary),
-                                              borderRadius: BorderRadius.circular(5),
-                                            ),
-                                            child: TextButton(
-                                              onPressed: () {
-                                                setState(() {
-                                                  if (selectedReason[index]) {
-                                                    selectedReasonIds.remove(reasonId[index]);
-                                                  } else {
-                                                    selectedReasonIds.add(reasonId[index]);
-                                                  }
-                                                  selectedReason[index] = !selectedReason[index];
-                                                });
-                                              },
-                                              child: Text(
-                                                text,
-                                                style: TextStyle(
-                                                  color: selectedReason[index] ? Colors.white : AppColor.primary,
-                                                  fontSize: 13,
-                                                ),
+                                        childAspectRatio: MediaQuery.of(context).size.width *
+                                            0.3 /
+                                            (AppLocalization.currentLocale == SupportedLocale.en ? 53 : 40),
+                                      ),
+                                      padding: EdgeInsets.zero,
+                                      itemCount: reasonText.length,
+                                      itemBuilder: (context, index) {
+                                        return Container(
+                                          decoration: BoxDecoration(
+                                            color: selectedReason[index] ? AppColor.primary : Colors.white,
+                                            border: Border.all(color: AppColor.primary),
+                                            borderRadius: BorderRadius.circular(5),
+                                          ),
+                                          child: TextButton(
+                                            onPressed: () {
+                                              setState(() {
+                                                if (selectedReason[index]) {
+                                                  selectedReasonIds.remove(reasonId[index]);
+                                                } else {
+                                                  selectedReasonIds.add(reasonId[index]);
+                                                }
+                                                selectedReason[index] = !selectedReason[index];
+                                              });
+                                            },
+                                            child: Text(
+                                              reasonText[index],
+                                              style: TextStyle(
+                                                color: selectedReason[index] ? Colors.white : AppColor.primary,
+                                                fontSize: 12,
                                               ),
+                                              textAlign: TextAlign.center,
                                             ),
-                                          );
-                                        }).toList(),
-                                      );
-                                    } else {
-                                      return const Center(
-                                        child: CircularProgressIndicator(),
-                                      );
-                                    }
-                                  }),
+                                          ),
+                                        );
+                                      },
+                                    );
+                                  } else {
+                                    return const Center(
+                                      child: CircularProgressIndicator(),
+                                    );
+                                  }
+                                },
+                              ),
                             ),
                             validateReason
                                 ? Container()
-                                : const Padding(
-                                    padding: EdgeInsets.only(bottom: 8.0),
+                                : Padding(
+                                    padding: const EdgeInsets.only(bottom: 8.0),
                                     child: Text(
-                                      '請選擇原因',
-                                      style: TextStyle(
+                                      L10n.of(context)!.selectReasonException,
+                                      style: const TextStyle(
                                         color: Color.fromARGB(255, 212, 58, 47),
                                         fontSize: 13,
                                       ),
@@ -447,7 +469,7 @@ class _ReportScreenState extends State<ReportScreen> {
                             Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: Text(
-                                '圖片證據 (最多三張)',
+                                L10n.of(context)!.reportEvident,
                                 style: TextStyle(
                                   color: AppColor.paragraph,
                                   fontSize: 14,
@@ -465,7 +487,7 @@ class _ReportScreenState extends State<ReportScreen> {
                             Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: Text(
-                                '詳細説明',
+                                L10n.of(context)!.detailComment,
                                 style: TextStyle(
                                   color: AppColor.paragraph,
                                   fontSize: 14,
@@ -491,7 +513,7 @@ class _ReportScreenState extends State<ReportScreen> {
                                       vertical: 10.0,
                                       horizontal: 10.0,
                                     ),
-                                    hintText: '寫下詳細説明...',
+                                    hintText: L10n.of(context)!.comment,
                                     hintStyle: TextStyle(
                                       fontSize: 14,
                                       color: AppColor.paragraph.withOpacity(0.8),
@@ -503,7 +525,7 @@ class _ReportScreenState extends State<ReportScreen> {
                                   minLines: 5,
                                   validator: (String? value) {
                                     if (value == null || value.isEmpty) {
-                                      return '請提供詳細説明';
+                                      return L10n.of(context)!.noCommentException;
                                     }
                                     return null;
                                   },
@@ -530,9 +552,9 @@ class _ReportScreenState extends State<ReportScreen> {
                       highlightElevation: 0,
                       backgroundColor: AppColor.primary.withOpacity(0.7),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                      label: const Text(
-                        '遞交',
-                        style: TextStyle(
+                      label: Text(
+                        L10n.of(context)!.submit,
+                        style: const TextStyle(
                           color: Colors.white,
                         ),
                       ),

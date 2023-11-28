@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../config/definition.dart';
 import '../enums/sorting_order.dart';
+import '../enums/supported_locale.dart';
 import '../styles/color.dart';
 
 class SortingOptionButton extends StatelessWidget {
@@ -59,8 +61,8 @@ class SortingOptionButton extends StatelessWidget {
         children: [
           Text(
             text,
-            style: const TextStyle(
-              fontSize: 13,
+            style: TextStyle(
+              fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 11 : 13,
             ),
           ),
           if (!_isOrdringNone()) _getIcon()!,

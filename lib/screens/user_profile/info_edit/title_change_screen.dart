@@ -55,53 +55,61 @@ class _TitleChangeScreenState extends State<TitleChangeScreen> {
         ),
         centerTitle: true,
         actions: [
-          TextButton(
-            onPressed: () async {
-              closeKeyboard();
-              context.loaderOverlay.show();
-              try {
-                var res = await Api().put(
-                  path: '/api/user',
-                  payload: {
-                    'title_id': _isMale ? 1 : 2,
-                    'show_title': showTitle ? 1 : 0,
-                  },
-                );
-
-                if (!(res?.success ?? false)) {
-                  AppToast.alert('Error');
-                } else {
-                  await _user.fetchUserData();
-                  var image = await networkImageToTempFile(
-                    _user.avatar,
-                    _user.avatarFileName,
+          SizedBox(
+            width: 70,
+            child: TextButton(
+              onPressed: () async {
+                closeKeyboard();
+                context.loaderOverlay.show();
+                try {
+                  var res = await Api().put(
+                    path: '/api/user',
+                    payload: {
+                      'title_id': _isMale ? 1 : 2,
+                      'show_title': showTitle ? 1 : 0,
+                    },
                   );
-                  setState(() {});
-                  if (context.mounted) {
-                    AppToast.success(L10n.of(context)!.userProfUpdated);
-                    Navigator.of(context).pop();
-                    Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(
-                        builder: (context) => UserInfoScreen(
-                          passedInAvatar: image,
-                        ),
-                      ),
+
+                  if (!(res?.success ?? false)) {
+                    AppToast.alert('Error');
+                  } else {
+                    await _user.fetchUserData();
+                    var image = await networkImageToTempFile(
+                      _user.avatar,
+                      _user.avatarFileName,
                     );
+                    setState(() {});
+                    if (context.mounted) {
+                      AppToast.success(L10n.of(context)!.userProfUpdated);
+                      Navigator.of(context).pop();
+                      Navigator.of(context).pushReplacement(
+                        MaterialPageRoute(
+                          builder: (context) => UserInfoScreen(
+                            passedInAvatar: image,
+                          ),
+                        ),
+                      );
+                    }
+                  }
+                } on InternetConnectionException catch (_) {
+                  if (context.mounted) {
+                    showNoInternetDialog(context: context);
+                  }
+                } finally {
+                  if (context.mounted) {
+                    context.loaderOverlay.hide();
                   }
                 }
-              } on InternetConnectionException catch (_) {
-                if (context.mounted) {
-                  showNoInternetDialog(context: context);
-                }
-              } finally {
-                if (context.mounted) {
-                  context.loaderOverlay.hide();
-                }
-              }
-            },
-            child: const Text(
-              '儲存',
-              style: TextStyle(color: Colors.white),
+              },
+              child: Text(
+                L10n.of(context)!.save,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w400,
+                ),
+                textAlign: TextAlign.center,
+              ),
             ),
           )
         ],
@@ -144,9 +152,9 @@ class _TitleChangeScreenState extends State<TitleChangeScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        '先生',
-                        style: TextStyle(
+                      Text(
+                        L10n.of(context)!.mr,
+                        style: const TextStyle(
                           color: Colors.black,
                           fontSize: 16,
                           fontWeight: FontWeight.w400,
@@ -180,9 +188,9 @@ class _TitleChangeScreenState extends State<TitleChangeScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        '女士',
-                        style: TextStyle(
+                      Text(
+                        L10n.of(context)!.ms,
+                        style: const TextStyle(
                           color: Colors.black,
                           fontSize: 16,
                           fontWeight: FontWeight.w400,
@@ -218,7 +226,7 @@ class _TitleChangeScreenState extends State<TitleChangeScreen> {
             ),
             child: SwitchListTile(
               value: showTitle,
-              title: const Text('展示稱謂'),
+              title: Text(L10n.of(context)!.showTitle),
               onChanged: (value) {
                 setState(() {
                   showTitle = value;
