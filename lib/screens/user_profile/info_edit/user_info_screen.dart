@@ -47,12 +47,12 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
 
   void _openPicker() async {
     final images = await _picker.openPicker(
-      pickerOptions: HLPickerOptions(
+      pickerOptions: const HLPickerOptions(
         maxSelectedAssets: 1,
         mediaType: MediaType.image,
         enablePreview: true,
       ),
-      localized: LocalizedImagePicker(
+      localized: const LocalizedImagePicker(
         doneText: '完成',
         maxSelectedAssetsErrorText: '最多只能選擇3張照片',
         okText: '確定',

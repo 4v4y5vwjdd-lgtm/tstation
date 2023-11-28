@@ -51,7 +51,7 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
         mediaType: MediaType.image,
         enablePreview: true,
       ),
-      localized: LocalizedImagePicker(
+      localized: const LocalizedImagePicker(
         doneText: '完成',
         maxSelectedAssetsErrorText: '最多只能選擇3張照片',
         okText: '確定',

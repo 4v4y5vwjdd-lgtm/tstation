@@ -978,12 +978,12 @@ void showDoerFinishDealDialog({
             builder: (context, setState) {
               void imageUpload(FormFieldState<File> state) async {
                 final images = await picker.openPicker(
-                  pickerOptions: HLPickerOptions(
+                  pickerOptions: const HLPickerOptions(
                     maxSelectedAssets: 1,
                     mediaType: MediaType.image,
                     enablePreview: true,
                   ),
-                  localized: LocalizedImagePicker(
+                  localized: const LocalizedImagePicker(
                     doneText: '完成',
                     maxSelectedAssetsErrorText: '最多只能選擇3張照片',
                     okText: '確定',

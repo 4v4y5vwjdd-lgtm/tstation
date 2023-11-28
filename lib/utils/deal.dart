@@ -13,7 +13,6 @@ import '../models/review.dart';
 import '../models/user.dart';
 import '../screens/order/order_screen.dart';
 import '../widgets/screen/view_order_screen.dart';
-import '../screens/user_profile/deal_record/all_record_screen.dart';
 import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
 import '../screens/user_profile/deal_record/reply_screen.dart';
 import '../screens/user_profile/deal_record/review_screen.dart';
@@ -24,7 +23,6 @@ import '../screens/user_profile/deal_record/static_records/failed_deal_screen.da
 import '../screens/user_profile/deal_record/waiting_deal_screen.dart';
 import '../styles/color.dart';
 import 'dialog.dart';
-import 'misc.dart';
 
 Future<Widget> pagePresetByStatus({
   required Order order,
