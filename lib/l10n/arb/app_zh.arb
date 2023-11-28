@@ -234,5 +234,7 @@
     "generalFieldException": "请确保资料正确",
     "confirmPwdException": "密码不一致",
     "pwdRequirement": "密码需为至少6位的英文字母、数字、或特殊符号组合",
-    "pwdSetting": "设置密码"
+    "pwdSetting": "设置密码",
+    "networkError": "网络错误",
+    "enetrPhoneNumber": "请先输入电话号码"
 }

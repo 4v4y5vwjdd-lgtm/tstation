@@ -234,5 +234,7 @@
     "generalFieldException": "請確保資料正確",
     "confirmPwdException": "密碼不一致",
     "pwdRequirement": "密碼需爲至少6位的英文字母、數字、或特殊符號組合",
-    "pwdSetting": "設置密碼"
+    "pwdSetting": "設置密碼",
+    "networkError": "網絡錯誤",
+    "enetrPhoneNumber": "請先輸入電話號碼"
 }

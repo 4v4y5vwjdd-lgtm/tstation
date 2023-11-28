@@ -214,7 +214,7 @@ class Order {
       },
     );
     if (!(res?.success ?? false)) {
-      AppToast.success(res?.message ?? '');
+      AppToast.alert(res?.message ?? '');
     }
   }
 
@@ -228,7 +228,7 @@ class Order {
       },
     );
     if (!(res?.success ?? false)) {
-      AppToast.success(res?.message ?? '');
+      AppToast.alert(res?.message ?? '');
     }
   }
 

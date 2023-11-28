@@ -693,10 +693,10 @@ class L10nZh extends L10n {
   String get pwdSetting => '设置密码';
 
   @override
-  String get networkError => 'Network Error';
+  String get networkError => '网络错误';
 
   @override
-  String get enetrPhoneNumber => 'Please enter a phone number';
+  String get enetrPhoneNumber => '请先输入电话号码';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1388,4 +1388,10 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get pwdSetting => '設置密碼';
+
+  @override
+  String get networkError => '網絡錯誤';
+
+  @override
+  String get enetrPhoneNumber => '請先輸入電話號碼';
 }
