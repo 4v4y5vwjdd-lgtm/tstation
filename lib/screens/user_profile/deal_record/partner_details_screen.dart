@@ -193,11 +193,13 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                     L10n.of(context)!.ageTitle,
                                     style: const TextStyle(
                                       color: AppColor.primary,
-                                      fontSize: 13,
+                                      fontSize: 12,
                                     ),
-                                    strutStyle: const StrutStyle(
-                                      height: 1.4,
-                                    ),
+                                    strutStyle: AppLocalization.currentLocale == SupportedLocale.en
+                                        ? const StrutStyle(
+                                            height: 1.4,
+                                          )
+                                        : null,
                                   ),
                                   const SizedBox(
                                     width: 3,
@@ -216,11 +218,13 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   L10n.of(context)!.register,
                                   style: const TextStyle(
                                     color: AppColor.primary,
-                                    fontSize: 13,
+                                    fontSize: 12,
                                   ),
-                                  strutStyle: const StrutStyle(
-                                    height: 1.4,
-                                  ),
+                                  strutStyle: AppLocalization.currentLocale == SupportedLocale.en
+                                      ? const StrutStyle(
+                                          height: 1.4,
+                                        )
+                                      : null,
                                 ),
                                 const SizedBox(
                                   width: 3,

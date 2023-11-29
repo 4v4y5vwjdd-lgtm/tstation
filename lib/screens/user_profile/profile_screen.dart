@@ -5,12 +5,13 @@ import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 
 import '../../../models/user.dart';
+import '../../config/definition.dart';
 import '../../enums/order_status.dart';
+import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
 import '../../models/order.dart';
 import '../../styles/color.dart';
 import '../../styles/text.dart';
-import '../../utils/fileio.dart';
 import '../../widgets/icon_text_button.dart';
 import '../order/order_screen.dart';
 
@@ -103,15 +104,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           child: GestureDetector(
                             onTap: () async {
                               await _user.fetchUserData();
-                              var image = await networkImageToTempFile(
-                                _user.avatar,
-                                _user.avatarFileName,
-                              );
                               if (context.mounted) {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (context) => UserInfoScreen(
-                                      passedInAvatar: image,
+                                      passedInAvatar: _user.avatarImage!,
                                     ),
                                   ),
                                 );
@@ -136,15 +133,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   GestureDetector(
                                     onTap: () async {
                                       await _user.fetchUserData();
-                                      var image = await networkImageToTempFile(
-                                        _user.avatar,
-                                        _user.avatarFileName,
-                                      );
                                       if (context.mounted) {
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
                                             builder: (context) => UserInfoScreen(
-                                              passedInAvatar: image,
+                                              passedInAvatar: _user.avatarImage!,
                                             ),
                                           ),
                                         );
@@ -184,11 +177,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                       L10n.of(context)!.ageTitle,
                                       style: const TextStyle(
                                         color: AppColor.primary,
-                                        fontSize: 13,
+                                        fontSize: 12,
                                       ),
-                                      strutStyle: const StrutStyle(
-                                        height: 1.4,
-                                      ),
+                                      strutStyle: AppLocalization.currentLocale == SupportedLocale.en
+                                          ? const StrutStyle(
+                                              height: 1.4,
+                                            )
+                                          : null,
                                     ),
                                     const SizedBox(
                                       width: 3,
@@ -207,11 +202,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     L10n.of(context)!.register,
                                     style: const TextStyle(
                                       color: AppColor.primary,
-                                      fontSize: 13,
+                                      fontSize: 12,
                                     ),
-                                    strutStyle: const StrutStyle(
-                                      height: 1.4,
-                                    ),
+                                    strutStyle: AppLocalization.currentLocale == SupportedLocale.en
+                                        ? const StrutStyle(
+                                            height: 1.4,
+                                          )
+                                        : null,
                                   ),
                                   const SizedBox(
                                     width: 3,

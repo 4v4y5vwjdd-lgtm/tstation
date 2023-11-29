@@ -8,7 +8,6 @@ import '../../../services/api.dart';
 import '../../../styles/color.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/exception.dart';
-import '../../../utils/fileio.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import 'user_info_screen.dart';
@@ -74,10 +73,6 @@ class _TitleChangeScreenState extends State<TitleChangeScreen> {
                     AppToast.alert('Error');
                   } else {
                     await _user.fetchUserData();
-                    var image = await networkImageToTempFile(
-                      _user.avatar,
-                      _user.avatarFileName,
-                    );
                     setState(() {});
                     if (context.mounted) {
                       AppToast.success(L10n.of(context)!.userProfUpdated);
@@ -85,7 +80,7 @@ class _TitleChangeScreenState extends State<TitleChangeScreen> {
                       Navigator.of(context).pushReplacement(
                         MaterialPageRoute(
                           builder: (context) => UserInfoScreen(
-                            passedInAvatar: image,
+                            passedInAvatar: _user.avatarImage!,
                           ),
                         ),
                       );

@@ -300,8 +300,6 @@ class _DealItemState extends State<DealItem> {
               thickness: 1.1,
               height: 0,
             ),
-            // if (!widget.isLast) ...[
-            // ]
           ],
         ),
       ),

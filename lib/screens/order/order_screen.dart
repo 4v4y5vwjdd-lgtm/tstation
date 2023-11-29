@@ -148,7 +148,7 @@ class _OrderScreenState extends State<OrderScreen> {
                         return L10n.of(context)!.inputNumber;
                       }
                       if (double.tryParse(value) == null || double.tryParse(value)! < 1) {
-                        return '任務金額不得少於1元';
+                        return L10n.of(context)!.priceLimit;
                       }
                       return null;
                     },

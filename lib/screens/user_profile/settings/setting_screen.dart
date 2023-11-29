@@ -7,7 +7,6 @@ import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/exception.dart';
-import '../../../utils/fileio.dart';
 import '../../../widgets/navigation.dart';
 import '../info_edit/user_info_screen.dart';
 import 'language_screen.dart';
@@ -100,16 +99,12 @@ class _SettingScreenState extends State<SettingScreen> {
                           onPressed: () async {
                             // For avatar edit display
                             try {
-                              var image = await networkImageToTempFile(
-                                _user.avatar,
-                                _user.avatarFileName,
-                              );
                               setState(() {});
                               if (context.mounted) {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (context) => UserInfoScreen(
-                                      passedInAvatar: image,
+                                      passedInAvatar: _user.avatarImage!,
                                     ),
                                   ),
                                 );

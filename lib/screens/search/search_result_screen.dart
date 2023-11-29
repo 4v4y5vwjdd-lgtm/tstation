@@ -341,7 +341,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                                             )
                                                           : cancelledDeal
                                                               ? Text(
-                                                                  '無法申請',
+                                                                  L10n.of(context)!.cannotApply,
                                                                   style: TextStyle(
                                                                     color: AppColor.paragraph.withOpacity(0.7),
                                                                   ),
@@ -373,7 +373,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                                             }
                                                       : null,
                                                   btnDescription:
-                                                      cancelledDeal ? '*您已經取消申請過兩次 / 您或發DEAL者曾經取消合作過該DEAL:' : null,
+                                                      cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
                                                 ),
                                               ),
                                             );

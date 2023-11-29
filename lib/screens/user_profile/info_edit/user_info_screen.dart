@@ -20,7 +20,6 @@ import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/exception.dart';
-import '../../../utils/fileio.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import 'package:path/path.dart' as path;
@@ -47,7 +46,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
 
   void _openPicker() async {
     final images = await _picker.openPicker(
-      pickerOptions: HLPickerOptions(
+      pickerOptions: const HLPickerOptions(
         maxSelectedAssets: 1,
         mediaType: MediaType.image,
         enablePreview: true,
@@ -82,18 +81,14 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
           errorMsg = formatErrorMap(res?.validationErrors());
         });
       } else {
-        await user.fetchUserData();
-        var image = await networkImageToTempFile(
-          user.avatar,
-          user.avatarFileName,
-        );
+        await _user.fetchUserData();
         setState(() {});
         if (context.mounted) {
           AppToast.success(L10n.of(context)!.userProfUpdated);
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(
               builder: (context) => UserInfoScreen(
-                passedInAvatar: image,
+                passedInAvatar: _user.avatarImage!,
               ),
             ),
           );
@@ -110,7 +105,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
     }
   }
 
-  final User user = _getIt.get<User>();
+  final User _user = _getIt.get<User>();
   @override
   void initState() {
     _image = widget.passedInAvatar;
@@ -182,7 +177,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                       MaterialPageRoute(
                         builder: (context) => TextFieldEditScreen(
                           fieldType: AccountSettings.username,
-                          initialValue: user.username,
+                          initialValue: _user.username,
                           validator: (value) {
                             if (value == null || value.isEmpty) {
                               return L10n.of(context)!.required;
@@ -226,7 +221,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                             Row(
                               children: [
                                 Text(
-                                  user.username,
+                                  _user.username,
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontWeight: FontWeight.w400,
@@ -259,7 +254,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                       MaterialPageRoute(
                         builder: (context) => TextFieldEditScreen(
                           fieldType: AccountSettings.dob,
-                          initialValue: DateFormat('yyyy-MM-dd').format(DateTime.parse(user.dob)).toString(),
+                          initialValue: DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.dob)).toString(),
                         ),
                       ),
                     );
@@ -282,7 +277,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                             Row(
                               children: [
                                 Text(
-                                  DateFormat('yyyy-MM-dd').format(DateTime.parse(user.dob)).toString(),
+                                  DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.dob)).toString(),
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontWeight: FontWeight.w400,
@@ -314,7 +309,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (context) => TitleChangeScreen(
-                          initialValue: user.title?.id == 1,
+                          initialValue: _user.title?.id == 1,
                         ),
                       ),
                     );
@@ -337,7 +332,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                             Row(
                               children: [
                                 Text(
-                                  user.title!.name.get(AppLocalization.currentLocale!),
+                                  _user.title!.name.get(AppLocalization.currentLocale!),
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontWeight: FontWeight.w400,
@@ -370,7 +365,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                       MaterialPageRoute(
                         builder: (context) => TextFieldEditScreen(
                           fieldType: AccountSettings.firstname,
-                          initialValue: user.firstname,
+                          initialValue: _user.firstname,
                         ),
                       ),
                     );
@@ -393,7 +388,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                             Row(
                               children: [
                                 Text(
-                                  user.firstname ?? '',
+                                  _user.firstname ?? '',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontWeight: FontWeight.w400,
@@ -426,7 +421,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                       MaterialPageRoute(
                         builder: (context) => TextFieldEditScreen(
                           fieldType: AccountSettings.lastname,
-                          initialValue: user.lastname,
+                          initialValue: _user.lastname,
                         ),
                       ),
                     );
@@ -449,7 +444,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                             Row(
                               children: [
                                 Text(
-                                  user.lastname ?? '',
+                                  _user.lastname ?? '',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontWeight: FontWeight.w400,
@@ -482,7 +477,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                       MaterialPageRoute(
                         builder: (context) => TextFieldEditScreen(
                           fieldType: AccountSettings.email,
-                          initialValue: user.email,
+                          initialValue: _user.email,
                           validator: (value) {
                             if (value == null || value.isEmpty) {
                               return L10n.of(context)!.required;
@@ -514,7 +509,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                             Row(
                               children: [
                                 Text(
-                                  user.email ?? '',
+                                  _user.email ?? '',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontWeight: FontWeight.w400,
@@ -547,7 +542,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                       MaterialPageRoute(
                         builder: (context) => TextFieldEditScreen(
                           fieldType: AccountSettings.description,
-                          initialValue: user.description,
+                          initialValue: _user.description,
                           validator: (String? value) => null,
                         ),
                       ),

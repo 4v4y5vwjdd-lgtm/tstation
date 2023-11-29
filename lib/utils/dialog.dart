@@ -980,7 +980,7 @@ void showDoerFinishDealDialog({
             builder: (context, setState) {
               void imageUpload(FormFieldState<File> state) async {
                 final images = await picker.openPicker(
-                  pickerOptions: HLPickerOptions(
+                  pickerOptions: const HLPickerOptions(
                     maxSelectedAssets: 1,
                     mediaType: MediaType.image,
                     enablePreview: true,

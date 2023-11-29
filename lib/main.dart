@@ -7,7 +7,6 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
-import 'package:phoenix_native/phoenix_native.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timeago/timeago.dart' as timeago;
 
@@ -85,6 +84,9 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) async {
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive || state == AppLifecycleState.hidden) {
+      NetworkStatusService().pause();
+    }
     if (state == AppLifecycleState.resumed) {
       ConnectivityResult status = await Connectivity().checkConnectivity();
       NetworkStatusService.getNetworkStatus(status).then((isOnline) {
