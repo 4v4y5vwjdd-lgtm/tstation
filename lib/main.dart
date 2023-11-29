@@ -83,15 +83,11 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) async {
+  void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive || state == AppLifecycleState.hidden) {
       NetworkStatusService().pause();
-    }
-    if (state == AppLifecycleState.resumed) {
-      ConnectivityResult status = await Connectivity().checkConnectivity();
-      NetworkStatusService.getNetworkStatus(status).then((isOnline) {
-        if (isOnline == NetworkStatus.offline) AppToast.alert(L10n.of(context)!.noConnection);
-      });
+    } else if (state == AppLifecycleState.resumed) {
+      NetworkStatusService();
     }
   }
 

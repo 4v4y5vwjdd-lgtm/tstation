@@ -257,13 +257,13 @@ class CancelledDealScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.only(bottom: 8.0),
+                            padding: const EdgeInsets.only(bottom: 8.0),
                             child: Text(
-                              '取消原因',
-                              style: TextStyle(
+                              L10n.of(context)!.cancelReasons,
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
                               ),
@@ -354,9 +354,9 @@ class CancelledDealScreen extends StatelessWidget {
                       const SizedBox(
                         height: 10,
                       ),
-                      const Text(
-                        '詳細説明: ',
-                        style: TextStyle(
+                      Text(
+                        '${L10n.of(context)!.detailComment}: ',
+                        style: const TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,
                         ),
@@ -426,8 +426,8 @@ class CancelledDealScreen extends StatelessWidget {
                         replyDetails['agree'] == null
                             ? '等待${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.doer : '發DEAL者'}回應...'
                             : replyDetails['agree'] == 0
-                                ? '#不同意'
-                                : '#同意',
+                                ? '#${L10n.of(context)!.disagree}'
+                                : '#${L10n.of(context)!.agree}',
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.paragraph,
@@ -436,9 +436,9 @@ class CancelledDealScreen extends StatelessWidget {
                       const SizedBox(
                         height: 10,
                       ),
-                      const Text(
-                        '詳細回應: ',
-                        style: TextStyle(
+                      Text(
+                        '${L10n.of(context)!.detailResponse}: ',
+                        style: const TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,
                         ),

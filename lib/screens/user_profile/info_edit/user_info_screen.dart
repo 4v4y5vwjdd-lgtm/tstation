@@ -23,6 +23,7 @@ import '../../../utils/exception.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import 'package:path/path.dart' as path;
+import '../settings/setting_screen.dart';
 import 'title_change_screen.dart';
 import 'widget/text_field_edit_screen.dart';
 
@@ -116,469 +117,483 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        elevation: 0.0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
+    return WillPopScope(
+      onWillPop: () async {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) => const SettingScreen(),
+          ),
+        );
+        return true;
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          elevation: 0.0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+            onPressed: () {
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(
+                  builder: (context) => const SettingScreen(),
+                ),
+              );
+            },
+          ),
+          title: Text(
+            L10n.of(context)!.accSettings,
+            style: const TextStyle(fontSize: 18.0, color: Colors.white),
+          ),
+          centerTitle: true,
         ),
-        title: Text(
-          L10n.of(context)!.accSettings,
-          style: const TextStyle(fontSize: 18.0, color: Colors.white),
-        ),
-        centerTitle: true,
-      ),
-      body: ScrollConfiguration(
-        behavior: DisableScrollGlow(),
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // Avatar
-                    GestureDetector(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(22, 15, 0, 0),
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              radius: MediaQuery.of(context).size.width * 0.15,
-                              backgroundImage: FileImage(_image!),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(0, 95, 0, 0),
-                              child: Icon(
-                                Icons.edit,
-                                size: 18,
-                                color: AppColor.theme,
+        body: ScrollConfiguration(
+          behavior: DisableScrollGlow(),
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // Avatar
+                      GestureDetector(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(22, 15, 0, 0),
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                radius: MediaQuery.of(context).size.width * 0.15,
+                                backgroundImage: FileImage(_image!),
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      onTap: () async {
-                        _openPicker();
-                      },
-                    ),
-                  ],
-                ),
-                const SizedBox(
-                  height: 35,
-                ),
-                GestureDetector(
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => TextFieldEditScreen(
-                          fieldType: AccountSettings.username,
-                          initialValue: _user.username,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return L10n.of(context)!.required;
-                            }
-                            if (value.length < 5) {
-                              return L10n.of(context)!.username5Char;
-                            }
-                            if (value.length > 10) {
-                              return L10n.of(context)!.username10Char;
-                            }
-                            if (value.contains(RegExp(r'\s'))) {
-                              return L10n.of(context)!.usernameNoSpace;
-                            }
-                            if (value.contains(
-                              RegExp(
-                                  r'(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])'),
-                            )) {
-                              return L10n.of(context)!.usernameNoEmoji;
-                            }
-                            return null;
-                          },
-                        ),
-                      ),
-                    );
-                  },
-                  child: Container(
-                    color: Colors.transparent,
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              L10n.of(context)!.username,
-                              style: const TextStyle(
-                                color: Colors.black,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w400,
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(0, 95, 0, 0),
+                                child: Icon(
+                                  Icons.edit,
+                                  size: 18,
+                                  color: AppColor.theme,
+                                ),
                               ),
-                            ),
-                            Row(
-                              children: [
-                                Text(
-                                  _user.username,
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: 14,
+                            ],
+                          ),
+                        ),
+                        onTap: () async {
+                          _openPicker();
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(
+                    height: 35,
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => TextFieldEditScreen(
+                            fieldType: AccountSettings.username,
+                            initialValue: _user.username,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return L10n.of(context)!.required;
+                              }
+                              if (value.length < 5) {
+                                return L10n.of(context)!.username5Char;
+                              }
+                              if (value.length > 10) {
+                                return L10n.of(context)!.username10Char;
+                              }
+                              if (value.contains(RegExp(r'\s'))) {
+                                return L10n.of(context)!.usernameNoSpace;
+                              }
+                              if (value.contains(
+                                RegExp(
+                                    r'(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])'),
+                              )) {
+                                return L10n.of(context)!.usernameNoEmoji;
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      color: Colors.transparent,
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                L10n.of(context)!.username,
+                                style: const TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                              Row(
+                                children: [
+                                  Text(
+                                    _user.username,
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: 14,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(
-                                  width: 3,
-                                ),
-                                Icon(
-                                  Icons.arrow_forward_ios_rounded,
-                                  color: AppColor.paragraph,
-                                  size: 16,
-                                ),
-                              ],
-                            )
-                          ],
-                        ),
-                        Divider(
-                          color: AppColor.paragraph,
-                          height: 40,
-                        )
-                      ],
-                    ),
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => TextFieldEditScreen(
-                          fieldType: AccountSettings.dob,
-                          initialValue: DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.dob)).toString(),
-                        ),
-                      ),
-                    );
-                  },
-                  child: Container(
-                    color: Colors.transparent,
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              L10n.of(context)!.birth,
-                              style: const TextStyle(
-                                color: Colors.black,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                            Row(
-                              children: [
-                                Text(
-                                  DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.dob)).toString(),
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: 14,
+                                  const SizedBox(
+                                    width: 3,
                                   ),
-                                ),
-                                const SizedBox(
-                                  width: 3,
-                                ),
-                                Icon(
-                                  Icons.arrow_forward_ios_rounded,
-                                  color: AppColor.paragraph,
-                                  size: 16,
-                                ),
-                              ],
-                            )
-                          ],
-                        ),
-                        Divider(
-                          color: AppColor.paragraph,
-                          height: 40,
-                        )
-                      ],
-                    ),
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => TitleChangeScreen(
-                          initialValue: _user.title?.id == 1,
-                        ),
-                      ),
-                    );
-                  },
-                  child: Container(
-                    color: Colors.transparent,
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              L10n.of(context)!.userTitle,
-                              style: const TextStyle(
-                                color: Colors.black,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                            Row(
-                              children: [
-                                Text(
-                                  _user.title!.name.get(AppLocalization.currentLocale!),
-                                  style: TextStyle(
+                                  Icon(
+                                    Icons.arrow_forward_ios_rounded,
                                     color: AppColor.paragraph,
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: 14,
+                                    size: 16,
                                   ),
-                                ),
-                                const SizedBox(
-                                  width: 3,
-                                ),
-                                Icon(
-                                  Icons.arrow_forward_ios_rounded,
-                                  color: AppColor.paragraph,
-                                  size: 16,
-                                ),
-                              ],
-                            )
-                          ],
-                        ),
-                        Divider(
-                          color: AppColor.paragraph,
-                          height: 40,
-                        )
-                      ],
+                                ],
+                              )
+                            ],
+                          ),
+                          Divider(
+                            color: AppColor.paragraph,
+                            height: 40,
+                          )
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => TextFieldEditScreen(
-                          fieldType: AccountSettings.firstname,
-                          initialValue: _user.firstname,
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => TextFieldEditScreen(
+                            fieldType: AccountSettings.dob,
+                            initialValue: DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.dob)).toString(),
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                  child: Container(
-                    color: Colors.transparent,
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              L10n.of(context)!.firstname,
-                              style: const TextStyle(
-                                color: Colors.black,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w400,
+                      );
+                    },
+                    child: Container(
+                      color: Colors.transparent,
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                L10n.of(context)!.birth,
+                                style: const TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w400,
+                                ),
                               ),
-                            ),
-                            Row(
-                              children: [
-                                Text(
-                                  _user.firstname ?? '',
-                                  style: TextStyle(
+                              Row(
+                                children: [
+                                  Text(
+                                    DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.dob)).toString(),
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  const SizedBox(
+                                    width: 3,
+                                  ),
+                                  Icon(
+                                    Icons.arrow_forward_ios_rounded,
                                     color: AppColor.paragraph,
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: 14,
+                                    size: 16,
                                   ),
-                                ),
-                                const SizedBox(
-                                  width: 3,
-                                ),
-                                Icon(
-                                  Icons.arrow_forward_ios_rounded,
-                                  color: AppColor.paragraph,
-                                  size: 16,
-                                ),
-                              ],
-                            )
-                          ],
-                        ),
-                        Divider(
-                          color: AppColor.paragraph,
-                          height: 40,
-                        )
-                      ],
+                                ],
+                              )
+                            ],
+                          ),
+                          Divider(
+                            color: AppColor.paragraph,
+                            height: 40,
+                          )
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => TextFieldEditScreen(
-                          fieldType: AccountSettings.lastname,
-                          initialValue: _user.lastname,
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => TitleChangeScreen(
+                            initialValue: _user.title?.id == 1,
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                  child: Container(
-                    color: Colors.transparent,
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              L10n.of(context)!.lastname,
-                              style: const TextStyle(
-                                color: Colors.black,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w400,
+                      );
+                    },
+                    child: Container(
+                      color: Colors.transparent,
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                L10n.of(context)!.userTitle,
+                                style: const TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w400,
+                                ),
                               ),
-                            ),
-                            Row(
-                              children: [
-                                Text(
-                                  _user.lastname ?? '',
-                                  style: TextStyle(
+                              Row(
+                                children: [
+                                  Text(
+                                    _user.title!.name.get(AppLocalization.currentLocale!),
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  const SizedBox(
+                                    width: 3,
+                                  ),
+                                  Icon(
+                                    Icons.arrow_forward_ios_rounded,
                                     color: AppColor.paragraph,
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: 14,
+                                    size: 16,
                                   ),
-                                ),
-                                const SizedBox(
-                                  width: 3,
-                                ),
-                                Icon(
-                                  Icons.arrow_forward_ios_rounded,
-                                  color: AppColor.paragraph,
-                                  size: 16,
-                                ),
-                              ],
-                            )
-                          ],
-                        ),
-                        Divider(
-                          color: AppColor.paragraph,
-                          height: 40,
-                        )
-                      ],
+                                ],
+                              )
+                            ],
+                          ),
+                          Divider(
+                            color: AppColor.paragraph,
+                            height: 40,
+                          )
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => TextFieldEditScreen(
-                          fieldType: AccountSettings.email,
-                          initialValue: _user.email,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return L10n.of(context)!.required;
-                            }
-                            if (!EmailValidator.validate(value)) {
-                              return L10n.of(context)!.validEmail;
-                            }
-                            return null;
-                          },
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => TextFieldEditScreen(
+                            fieldType: AccountSettings.firstname,
+                            initialValue: _user.firstname,
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                  child: Container(
-                    color: Colors.transparent,
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              L10n.of(context)!.email,
-                              style: const TextStyle(
-                                color: Colors.black,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w400,
+                      );
+                    },
+                    child: Container(
+                      color: Colors.transparent,
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                L10n.of(context)!.firstname,
+                                style: const TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w400,
+                                ),
                               ),
-                            ),
-                            Row(
-                              children: [
-                                Text(
-                                  _user.email ?? '',
-                                  style: TextStyle(
+                              Row(
+                                children: [
+                                  Text(
+                                    _user.firstname ?? '',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  const SizedBox(
+                                    width: 3,
+                                  ),
+                                  Icon(
+                                    Icons.arrow_forward_ios_rounded,
                                     color: AppColor.paragraph,
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: 14,
+                                    size: 16,
                                   ),
-                                ),
-                                const SizedBox(
-                                  width: 3,
-                                ),
-                                Icon(
-                                  Icons.arrow_forward_ios_rounded,
-                                  color: AppColor.paragraph,
-                                  size: 16,
-                                ),
-                              ],
-                            )
-                          ],
-                        ),
-                        Divider(
-                          color: AppColor.paragraph,
-                          height: 40,
-                        )
-                      ],
-                    ),
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => TextFieldEditScreen(
-                          fieldType: AccountSettings.description,
-                          initialValue: _user.description,
-                          validator: (String? value) => null,
-                        ),
+                                ],
+                              )
+                            ],
+                          ),
+                          Divider(
+                            color: AppColor.paragraph,
+                            height: 40,
+                          )
+                        ],
                       ),
-                    );
-                  },
-                  child: Container(
-                    color: Colors.transparent,
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              L10n.of(context)!.des,
-                              style: const TextStyle(
-                                color: Colors.black,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              color: AppColor.paragraph,
-                              size: 16,
-                            )
-                          ],
-                        ),
-                        Divider(
-                          color: AppColor.paragraph,
-                          height: 40,
-                        )
-                      ],
                     ),
                   ),
-                ),
-              ],
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => TextFieldEditScreen(
+                            fieldType: AccountSettings.lastname,
+                            initialValue: _user.lastname,
+                          ),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      color: Colors.transparent,
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                L10n.of(context)!.lastname,
+                                style: const TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                              Row(
+                                children: [
+                                  Text(
+                                    _user.lastname ?? '',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  const SizedBox(
+                                    width: 3,
+                                  ),
+                                  Icon(
+                                    Icons.arrow_forward_ios_rounded,
+                                    color: AppColor.paragraph,
+                                    size: 16,
+                                  ),
+                                ],
+                              )
+                            ],
+                          ),
+                          Divider(
+                            color: AppColor.paragraph,
+                            height: 40,
+                          )
+                        ],
+                      ),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => TextFieldEditScreen(
+                            fieldType: AccountSettings.email,
+                            initialValue: _user.email,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return L10n.of(context)!.required;
+                              }
+                              if (!EmailValidator.validate(value)) {
+                                return L10n.of(context)!.validEmail;
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      color: Colors.transparent,
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                L10n.of(context)!.email,
+                                style: const TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                              Row(
+                                children: [
+                                  Text(
+                                    _user.email ?? '',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  const SizedBox(
+                                    width: 3,
+                                  ),
+                                  Icon(
+                                    Icons.arrow_forward_ios_rounded,
+                                    color: AppColor.paragraph,
+                                    size: 16,
+                                  ),
+                                ],
+                              )
+                            ],
+                          ),
+                          Divider(
+                            color: AppColor.paragraph,
+                            height: 40,
+                          )
+                        ],
+                      ),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => TextFieldEditScreen(
+                            fieldType: AccountSettings.description,
+                            initialValue: _user.description,
+                            validator: (String? value) => null,
+                          ),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      color: Colors.transparent,
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                L10n.of(context)!.des,
+                                style: const TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                              Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                color: AppColor.paragraph,
+                                size: 16,
+                              )
+                            ],
+                          ),
+                          Divider(
+                            color: AppColor.paragraph,
+                            height: 40,
+                          )
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
