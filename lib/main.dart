@@ -83,18 +83,13 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     await User.initialize();
   }
 
-  bool shouldRestart = false;
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.inactive || state == AppLifecycleState.paused) {
-      Timer(const Duration(minutes: 1), () {
-        setState(() {
-          shouldRestart = true;
-        });
+  void didChangeAppLifecycleState(AppLifecycleState state) async {
+    if (state == AppLifecycleState.resumed) {
+      ConnectivityResult status = await Connectivity().checkConnectivity();
+      NetworkStatusService.getNetworkStatus(status).then((isOnline) {
+        if (isOnline == NetworkStatus.offline) AppToast.alert(L10n.of(context)!.noConnection);
       });
-    }
-    if (state == AppLifecycleState.resumed && shouldRestart) {
-      PhoenixNative.restartApp();
     }
   }
 

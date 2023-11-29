@@ -240,5 +240,9 @@
   "pwdRequirement": "Password must compose of at least 6 characters that are alphabets, numbers, or special characters",
   "pwdSetting": "Password Setting",
   "networkError": "Network Error",
-  "enetrPhoneNumber": "Please enter a phone number"
+  "enterPhoneNumber": "Please enter a phone number",
+  "noResult": "No Result",
+  "cannotApply": "Cannot Apply",
+  "cannotApplyTip": "You have already applied for this DEAL twice / You or the dealer have cooperated and cancelled this DEAL before",
+  "priceLimit": "Price must be at least $1"
 }

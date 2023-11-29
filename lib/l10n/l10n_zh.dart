@@ -211,7 +211,7 @@ class L10nZh extends L10n {
   String get userProfUpdated => '个人资料已更新';
 
   @override
-  String get save => '保存更改';
+  String get save => '保存';
 
   @override
   String get changePhoneNo => '更改电话号码';
@@ -696,7 +696,19 @@ class L10nZh extends L10n {
   String get networkError => '网络错误';
 
   @override
-  String get enetrPhoneNumber => '请先输入电话号码';
+  String get enterPhoneNumber => '请先输入电话号码';
+
+  @override
+  String get noResult => '没有结果';
+
+  @override
+  String get cannotApply => '无法申请';
+
+  @override
+  String get cannotApplyTip => '您已经取消申请过两次 / 您或发DEAL者曾经取消合作过该DEAL';
+
+  @override
+  String get priceLimit => '任务金额不得少于1元';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -908,7 +920,7 @@ class L10nZhHk extends L10nZh {
   String get userProfUpdated => '個人資料已更新';
 
   @override
-  String get save => '保存更改';
+  String get save => '保存';
 
   @override
   String get changePhoneNo => '更改電話號碼';
@@ -1393,5 +1405,17 @@ class L10nZhHk extends L10nZh {
   String get networkError => '網絡錯誤';
 
   @override
-  String get enetrPhoneNumber => '請先輸入電話號碼';
+  String get enterPhoneNumber => '請先輸入電話號碼';
+
+  @override
+  String get noResult => '沒有結果';
+
+  @override
+  String get cannotApply => '無法申請';
+
+  @override
+  String get cannotApplyTip => '您已經取消申請過兩次 / 您或發DEAL者曾經取消合作過該DEAL';
+
+  @override
+  String get priceLimit => '任務金額不得少於1元';
 }

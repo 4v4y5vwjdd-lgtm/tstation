@@ -10,14 +10,14 @@ import '../../l10n/l10n.dart';
 import '../../models/order.dart';
 import '../../styles/color.dart';
 import '../../styles/text.dart';
-import '../../utils/dialog.dart';
+import '../../utils/fileio.dart';
 import '../../widgets/icon_text_button.dart';
 import '../order/order_screen.dart';
 
 import 'deal_record/all_record_screen.dart';
 import 'deal_record/do_deal_records_screen.dart';
-import 'deal_record/partner_details_screen.dart';
 import 'deal_record/post_deal_records_screen.dart';
+import 'info_edit/user_info_screen.dart';
 import 'payment_record/payment_history_screen.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -101,11 +101,21 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       : SizedBox(
                           width: MediaQuery.of(context).size.width * 0.28,
                           child: GestureDetector(
-                            onTap: () {
-                              imageViewer(
-                                context: context,
-                                imageUrls: [Uri.parse(_user.avatar)],
+                            onTap: () async {
+                              await _user.fetchUserData();
+                              var image = await networkImageToTempFile(
+                                _user.avatar,
+                                _user.avatarFileName,
                               );
+                              if (context.mounted) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => UserInfoScreen(
+                                      passedInAvatar: image,
+                                    ),
+                                  ),
+                                );
+                              }
                             },
                             child: CircleAvatar(
                               radius: 50.0,
@@ -124,15 +134,21 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Row(
                                 children: [
                                   GestureDetector(
-                                    onTap: () {
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder: (context) => PartnerDetailsScreen(
-                                            partner: _user.toPartnerClass(),
-                                            isUser: true,
-                                          ),
-                                        ),
+                                    onTap: () async {
+                                      await _user.fetchUserData();
+                                      var image = await networkImageToTempFile(
+                                        _user.avatar,
+                                        _user.avatarFileName,
                                       );
+                                      if (context.mounted) {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (context) => UserInfoScreen(
+                                              passedInAvatar: image,
+                                            ),
+                                          ),
+                                        );
+                                      }
                                     },
                                     child: UnderlineText(
                                       text: _user.username,

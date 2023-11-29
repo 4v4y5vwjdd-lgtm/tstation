@@ -145,7 +145,7 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
                 L10n.of(context)!.save,
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: FontWeight.w400,
                 ),
                 textAlign: TextAlign.center,

@@ -67,7 +67,7 @@
     "des":"自我介紹",
     "des800Char":"自我介紹不可多於800個字元",
     "userProfUpdated":"個人資料已更新",
-    "save":"保存更改",
+    "save":"保存",
     "changePhoneNo":"更改電話號碼",
     "changePw":"更改密碼",
     "apply800Alert":"此任務要在範圍內才可申請",
@@ -236,5 +236,9 @@
     "pwdRequirement": "密碼需爲至少6位的英文字母、數字、或特殊符號組合",
     "pwdSetting": "設置密碼",
     "networkError": "網絡錯誤",
-    "enetrPhoneNumber": "請先輸入電話號碼"
+    "enterPhoneNumber": "請先輸入電話號碼",
+    "noResult": "沒有結果",
+    "cannotApply": "無法申請",
+    "cannotApplyTip": "您已經取消申請過兩次 / 您或發DEAL者曾經取消合作過該DEAL",
+    "priceLimit": "任務金額不得少於1元"
 }

@@ -703,5 +703,17 @@ class L10nEn extends L10n {
   String get networkError => 'Network Error';
 
   @override
-  String get enetrPhoneNumber => 'Please enter a phone number';
+  String get enterPhoneNumber => 'Please enter a phone number';
+
+  @override
+  String get noResult => 'No Result';
+
+  @override
+  String get cannotApply => 'Cannot Apply';
+
+  @override
+  String get cannotApplyTip => 'You have already applied for this DEAL twice / You or the dealer have cooperated and cancelled this DEAL before';
+
+  @override
+  String get priceLimit => 'Price must be at least \$1';
 }

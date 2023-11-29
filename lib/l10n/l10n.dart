@@ -1432,11 +1432,35 @@ abstract class L10n {
   /// **'Network Error'**
   String get networkError;
 
-  /// No description provided for @enetrPhoneNumber.
+  /// No description provided for @enterPhoneNumber.
   ///
   /// In en, this message translates to:
   /// **'Please enter a phone number'**
-  String get enetrPhoneNumber;
+  String get enterPhoneNumber;
+
+  /// No description provided for @noResult.
+  ///
+  /// In en, this message translates to:
+  /// **'No Result'**
+  String get noResult;
+
+  /// No description provided for @cannotApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot Apply'**
+  String get cannotApply;
+
+  /// No description provided for @cannotApplyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already applied for this DEAL twice / You or the dealer have cooperated and cancelled this DEAL before'**
+  String get cannotApplyTip;
+
+  /// No description provided for @priceLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Price must be at least \$1'**
+  String get priceLimit;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

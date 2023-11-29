@@ -67,7 +67,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
         );
       }
     }).onError((error, stackTrace) {
-      AppToast.alert('Network Error.');
+      AppToast.alert(L10n.of(context)!.networkError);
     });
   }
 
@@ -160,7 +160,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                                   onPressed: () {
                                     if (_phoneNumber.number.isEmpty) {
                                       setState(() {
-                                        errorMsg?['phone'] = '請先輸入電話號碼';
+                                        errorMsg?['phone'] = L10n.of(context)!.enterPhoneNumber;
                                       });
                                       return;
                                     } else if (!_formKey.currentState!.validate()) {

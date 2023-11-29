@@ -5,6 +5,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:logger/logger.dart';
 
 import '../../../widgets/place_search_box.dart';
+import '../../l10n/l10n.dart';
 import '../../models/address.dart';
 import '../../models/optional.dart';
 import '../../styles/color.dart';
@@ -125,20 +126,20 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
                       ),
                     ),
                     TitledTextFormField(
-                      title: const Text('已選地點'),
+                      title: Text(L10n.of(context)!.selectedLocation),
                       field: TextFormField(
                         style: const TextStyle(color: AppColor.primary),
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                             isDense: true,
                             border: InputBorder.none,
-                            errorBorder: UnderlineInputBorder(),
-                            hintText: '尚未選擇地點',
-                            hintStyle: TextStyle(color: Colors.grey)),
+                            errorBorder: const UnderlineInputBorder(),
+                            hintText: L10n.of(context)!.locNotYetSelected,
+                            hintStyle: const TextStyle(color: Colors.grey)),
                         readOnly: true,
                         enabled: true,
                         controller: _locationController,
                         autovalidateMode: AutovalidateMode.onUserInteraction,
-                        validator: (value) => value == '' ? '必填' : null,
+                        validator: (value) => value == '' ? L10n.of(context)!.required : null,
                       ),
                       spacing: 0.0,
                       padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -162,7 +163,7 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
                     highlightElevation: 0,
                     backgroundColor: AppColor.primary.withOpacity(0.7),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                    label: const WhiteText('繼續'),
+                    label: WhiteText(L10n.of(context)!.proceed),
                   ),
                 ),
               ),

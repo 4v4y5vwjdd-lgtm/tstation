@@ -23,7 +23,6 @@ import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../utils/deal.dart';
 import '../../utils/dialog.dart';
-import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../category/components/category_option.dart';
 import '../popup_menu.dart';
@@ -311,11 +310,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       width: 4,
                                     ),
                                     Text(
-                                      priceFormat(
-                                        price: widget.order.priceHistory[priceHistoryLength - 2]['price']!,
-                                        locale: Localizations.localeOf(context).toString(),
-                                        context: context,
-                                      ),
+                                      '\$${widget.order.priceHistory[priceHistoryLength - 2]['price']!}',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 12,
@@ -327,29 +322,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       width: 4,
                                     ),
                                     UnderlineText(
-                                      text: NumberFormat('#,##0.##', 'en_US').format(widget.order.price),
+                                      text: ('\$${NumberFormat('#,##0.##', 'en_US').format(widget.order.price)}'),
                                       style: const TextStyle(
                                         fontSize: 20,
                                         color: AppColor.primary,
                                       ),
                                       color: AppColor.secondary,
                                     ),
-                                    const SizedBox(
-                                      width: 4,
-                                    ),
-                                    widget.order.price > 10000
-                                        ? Text(
-                                            priceFormat(
-                                              price: widget.order.price,
-                                              locale: Localizations.localeOf(context).toString(),
-                                              context: context,
-                                            ),
-                                            style: TextStyle(
-                                              color: AppColor.paragraph,
-                                              fontSize: 12,
-                                            ),
-                                          )
-                                        : Container(),
                                   ]
                                 : [
                                     Text(
@@ -391,19 +370,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     const SizedBox(
                                       width: 4,
                                     ),
-                                    widget.order.price > 10000
-                                        ? Text(
-                                            priceFormat(
-                                              price: widget.order.price,
-                                              locale: Localizations.localeOf(context).toString(),
-                                              context: context,
-                                            ),
-                                            style: TextStyle(
-                                              color: AppColor.paragraph,
-                                              fontSize: 12,
-                                            ),
-                                          )
-                                        : Container(),
                                   ],
                           ),
                         ),
@@ -749,14 +715,18 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         ? Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
-                                child: Text(
-                                  widget.btnDescription!,
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 12,
-                                    fontStyle: FontStyle.italic,
+                              Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+                                  child: Text(
+                                    widget.btnDescription!,
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 12,
+                                      fontStyle: FontStyle.italic,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
                                   ),
                                 ),
                               ),
