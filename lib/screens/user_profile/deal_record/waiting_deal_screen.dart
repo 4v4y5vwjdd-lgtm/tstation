@@ -329,7 +329,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                         )
                                       : receiveMethod != null
                                           ? Text(
-                                              '收款方式: ${receiveMethod ?? ''}',
+                                              '${L10n.of(context)!.receiveMethod}: ${receiveMethod ?? ''}',
                                               style: TextStyle(
                                                 color: AppColor.paragraph,
                                                 fontSize: 14,

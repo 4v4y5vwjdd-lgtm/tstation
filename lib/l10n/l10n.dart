@@ -1441,7 +1441,7 @@ abstract class L10n {
   /// No description provided for @noResult.
   ///
   /// In en, this message translates to:
-  /// **'No Result'**
+  /// **'No Matching Result'**
   String get noResult;
 
   /// No description provided for @cannotApply.
@@ -1461,6 +1461,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Price must be at least \$1'**
   String get priceLimit;
+
+  /// No description provided for @timeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeout'**
+  String get timeout;
+
+  /// No description provided for @failedToSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed To Search'**
+  String get failedToSearch;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

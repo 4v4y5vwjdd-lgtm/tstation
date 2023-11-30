@@ -68,13 +68,13 @@ class FailedDealScreen extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              '任務失敗',
-                              style: TextStyle(
+                              L10n.of(context)!.failedDeal,
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
                               ),
@@ -98,14 +98,14 @@ class FailedDealScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '交易編號: ${order?.id}',
+                                  '${L10n.of(context)!.transactionNumber}: ${order?.id}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '創建時間: ${order != null ? localTimezone(order!.createTime) : ''}',
+                                  '${L10n.of(context)!.createdAt}: ${order != null ? localTimezone(order!.createTime) : ''}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -113,21 +113,21 @@ class FailedDealScreen extends StatelessWidget {
                                 ),
                                 if (isOwner) ...[
                                   Text(
-                                    '付款編號: ${payment?.id ?? ''}',
+                                    '${L10n.of(context)!.paymentNumber}: ${payment?.id ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '付款方式: ${payment?.paymentMethod ?? ''}',
+                                    '${L10n.of(context)!.paymentMethod}: ${payment?.paymentMethod ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '付款時間: ${payment?.paymentTime ?? ''}',
+                                    '${L10n.of(context)!.paymentTime}: ${payment?.paymentTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -170,13 +170,13 @@ class FailedDealScreen extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              '任務資料',
-                              style: TextStyle(
+                              L10n.of(context)!.dealDetail,
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
                               ),
@@ -238,13 +238,13 @@ class FailedDealScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.only(bottom: 8.0),
+                            padding: const EdgeInsets.only(bottom: 8.0),
                             child: Text(
-                              '失敗原因',
-                              style: TextStyle(
+                              L10n.of(context)!.failedReason,
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
                               ),
@@ -263,9 +263,9 @@ class FailedDealScreen extends StatelessWidget {
                       const SizedBox(
                         height: 10,
                       ),
-                      const Text(
-                        '提出理由: ',
-                        style: TextStyle(
+                      Text(
+                        '${L10n.of(context)!.proposedReasons}: ',
+                        style: const TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,
                         ),
@@ -291,9 +291,9 @@ class FailedDealScreen extends StatelessWidget {
                       const SizedBox(
                         height: 10,
                       ),
-                      const Text(
-                        '詳細説明: ',
-                        style: TextStyle(
+                      Text(
+                        '${L10n.of(context)!.detailComment}: ',
+                        style: const TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,
                         ),
@@ -316,7 +316,7 @@ class FailedDealScreen extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        replyDetails['agree'] == 0 ? '#不同意' : '#同意',
+                        replyDetails['agree'] == 0 ? '#${L10n.of(context)!.disagree}' : '#${L10n.of(context)!.agree}',
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.paragraph,
@@ -325,9 +325,9 @@ class FailedDealScreen extends StatelessWidget {
                       const SizedBox(
                         height: 10,
                       ),
-                      const Text(
-                        '詳細回應: ',
-                        style: TextStyle(
+                      Text(
+                        '${L10n.of(context)!.detailResponse}: ',
+                        style: const TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,
                         ),

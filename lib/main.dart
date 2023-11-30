@@ -70,14 +70,14 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   }
 
   Future<void> initialize() async {
-    tz.initializeTimeZones();
-    timeago.setLocaleMessages('en', CustomEnMessages());
-    timeago.setLocaleMessages('zh', CustomZhHKMessages());
-    timeago.setLocaleMessages('zh_CN', CustomZhMessages());
     ConnectivityResult status = await Connectivity().checkConnectivity();
     NetworkStatusService.getNetworkStatus(status).then((isOnline) {
       if (isOnline == NetworkStatus.offline) AppToast.alert(L10n.of(context)!.noConnection);
     });
+    tz.initializeTimeZones();
+    timeago.setLocaleMessages('en', CustomEnMessages());
+    timeago.setLocaleMessages('zh', CustomZhHKMessages());
+    timeago.setLocaleMessages('zh_CN', CustomZhMessages());
     AppLocalization.supportedCountries = await AppLocalization.getSupportedCountries();
     await User.initialize();
   }

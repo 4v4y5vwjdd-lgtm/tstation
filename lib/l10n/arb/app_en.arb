@@ -244,5 +244,8 @@
   "noResult": "No Result",
   "cannotApply": "Cannot Apply",
   "cannotApplyTip": "You have already applied for this DEAL twice / You or the dealer have cooperated and cancelled this DEAL before",
-  "priceLimit": "Price must be at least $1"
+  "priceLimit": "Price must be at least $1",
+  "timeout": "Timeout",
+  "failedToSearch": "Failed To Search",
+  "noResult": "No Matching Result"
 }

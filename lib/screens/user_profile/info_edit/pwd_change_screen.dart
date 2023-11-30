@@ -58,7 +58,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                     controller: _oldPwdController,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return '必須填寫';
+                        return L10n.of(context)!.required;
                       }
                       return null;
                     },
@@ -100,7 +100,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                     controller: _newPwdController,
                     validator: (value) {
                       if (value == null || value.isEmpty || value.length < 6) {
-                        return '密碼需爲至少6位的英文字母、數字、或特殊符號組合';
+                        return L10n.of(context)!.pwdRequirement;
                       }
                       return null;
                     },
@@ -136,7 +136,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                     controller: _confirmPwdController,
                     validator: (value) {
                       if (value == null || value.isEmpty || value != _newPwdController.text) {
-                        return '密碼不一致';
+                        return L10n.of(context)!.confirmPwdException;
                       }
                       return null;
                     },

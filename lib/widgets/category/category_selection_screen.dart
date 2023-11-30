@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/category.dart';
 
 import '../../styles/color.dart';
@@ -131,9 +132,9 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
                         backgroundColor: AppColor.primary.withOpacity(0.7),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                         onPressed: () => Navigator.of(context).pop(),
-                        label: const Text(
-                          '繼續',
-                          style: TextStyle(color: Colors.white),
+                        label: Text(
+                          L10n.of(context)!.proceed,
+                          style: const TextStyle(color: Colors.white),
                         ),
                       ),
                     ),

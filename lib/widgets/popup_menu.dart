@@ -7,6 +7,9 @@ class PopupMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(5),
+      ),
       icon: const Icon(
         Icons.more_vert,
         color: Colors.white,

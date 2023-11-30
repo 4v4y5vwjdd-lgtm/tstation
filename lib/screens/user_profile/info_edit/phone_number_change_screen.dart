@@ -80,7 +80,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                         labelText: L10n.of(context)!.searchCountry,
                       ),
                     ),
-                    invalidNumberMessage: '電話號碼錯誤',
+                    invalidNumberMessage: L10n.of(context)!.invalidPhoneNumber,
                     autovalidateMode: AutovalidateMode.onUserInteraction,
                     onChanged: (phone) async {
                       setState(() {
@@ -188,7 +188,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                     onPressed: () async {
                       closeKeyboard();
                       if (!(_formKey.currentState as FormState).validate()) {
-                        AppToast.warn('請輸入資料');
+                        AppToast.warn(L10n.of(context)!.generalFieldException);
                         return;
                       }
                       context.loaderOverlay.show();

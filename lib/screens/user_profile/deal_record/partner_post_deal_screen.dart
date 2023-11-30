@@ -228,7 +228,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                     ),
                     Tab(
                       child: Text(
-                        '取消合作',
+                        L10n.of(context)!.cancelDeal,
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.paragraph,

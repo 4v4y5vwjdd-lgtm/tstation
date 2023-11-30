@@ -180,7 +180,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                     ),
                                   ),
                                   Text(
-                                    '${widget.isOwner ? L10n.of(context)!.paymentNumber : '收款編號'}: ${widget.payment?.id ?? ''}',
+                                    '${widget.isOwner ? L10n.of(context)!.paymentNumber : L10n.of(context)!.receiveNumber}: ${widget.payment?.id ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -189,7 +189,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   Text(
                                     widget.isOwner
                                         ? '${L10n.of(context)!.paymentMethod}: ${widget.payment?.paymentMethod ?? ''}'
-                                        : '收款方式: ${widget.payment?.receiveMethod ?? ''}',
+                                        : '${L10n.of(context)!.receiveMethod}: ${widget.payment?.receiveMethod ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -198,7 +198,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   Text(
                                     widget.isOwner
                                         ? '${L10n.of(context)!.paymentTime}: ${widget.payment?.paymentTime ?? ''}'
-                                        : '收款時間: ${widget.payment?.confirmTime}',
+                                        : '${L10n.of(context)!.receiveTime}: ${widget.payment?.confirmTime}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,

@@ -65,9 +65,9 @@ void showPriceUpdateModal({
                 const SizedBox(
                   height: 15,
                 ),
-                const Text(
-                  '任務費加碼',
-                  style: TextStyle(
+                Text(
+                  L10n.of(context)!.extraFee,
+                  style: const TextStyle(
                     color: AppColor.primary,
                     fontSize: 18,
                   ),
@@ -117,12 +117,13 @@ void showPriceUpdateModal({
                       },
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
+                        border: const OutlineInputBorder(),
                         hintText: '輸入金額...',
                         hintStyle: TextStyle(
                           color: AppColor.hint.withOpacity(0.7),
                           fontSize: 15,
                         ),
-                        contentPadding: EdgeInsets.zero,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                         floatingLabelBehavior: FloatingLabelBehavior.always,
                         labelText: '加碼金額',
                         labelStyle: const TextStyle(
@@ -151,7 +152,7 @@ void showPriceUpdateModal({
                         Navigator.of(context).pop();
                       },
                       child: Text(
-                        '取消',
+                        L10n.of(context)!.cancel,
                         style: TextStyle(
                           color: AppColor.paragraph,
                           fontSize: 14,
@@ -183,9 +184,9 @@ void showPriceUpdateModal({
                           );
                         }
                       },
-                      child: const Text(
-                        '確認提交',
-                        style: TextStyle(
+                      child: Text(
+                        L10n.of(context)!.confirm,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 14,
                         ),
@@ -572,7 +573,7 @@ void Function()? closeDealDialog({
   String? errorMsg;
   Dialogs.materialDialog(
     context: context,
-    title: '關閉任務',
+    title: L10n.of(context)!.userCloseDeal,
     titleStyle: const TextStyle(
       color: Colors.black,
       fontSize: 17,
@@ -656,7 +657,7 @@ void Function()? closeDealDialog({
                 Navigator.of(context).pop();
               },
               child: Text(
-                '關閉',
+                L10n.of(context)!.close,
                 style: TextStyle(
                   color: AppColor.paragraph,
                   fontSize: 14,
@@ -699,9 +700,9 @@ void Function()? closeDealDialog({
                       (formKey.currentState as FormState).validate();
                     });
                   },
-                  child: const Text(
-                    '確定',
-                    style: TextStyle(
+                  child: Text(
+                    L10n.of(context)!.confirm,
+                    style: const TextStyle(
                       color: Colors.white,
                     ),
                   ),
@@ -793,7 +794,7 @@ void Function()? finsishDealDialog({
                 Navigator.of(context).pop();
               },
               child: Text(
-                '關閉',
+                L10n.of(context)!.close,
                 style: TextStyle(
                   color: AppColor.paragraph,
                   fontSize: 14,
@@ -847,7 +848,7 @@ void Function()? finsishDealDialog({
                     });
                   },
                   child: Text(
-                    '確定完成',
+                    L10n.of(context)!.confirm,
                     style: TextStyle(
                       color: AppColor.paragraph,
                       fontSize: 14,
@@ -1207,7 +1208,7 @@ void showDoerFinishDealDialog({
                   });
                 },
                 child: Text(
-                  '確定完成',
+                  L10n.of(context)!.confirm,
                   style: TextStyle(
                     color: AppColor.paragraph,
                     fontSize: 14,
@@ -1664,9 +1665,9 @@ void maxNotCompleteCountDialog({
         padding: const EdgeInsets.symmetric(horizontal: 20.0),
         child: Column(
           children: [
-            const Text(
-              '提出取消合作',
-              style: TextStyle(
+            Text(
+              L10n.of(context)!.proposeCancelDeal,
+              style: const TextStyle(
                 color: AppColor.primary,
                 fontSize: 17,
               ),

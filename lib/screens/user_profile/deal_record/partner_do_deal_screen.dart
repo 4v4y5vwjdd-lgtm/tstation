@@ -229,7 +229,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                     ),
                     Tab(
                       child: Text(
-                        '任務失敗',
+                        L10n.of(context)!.failedDeal,
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.paragraph,
@@ -238,7 +238,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                     ),
                     Tab(
                       child: Text(
-                        '取消合作',
+                        L10n.of(context)!.cancelDeal,
                         style: TextStyle(
                           color: AppColor.paragraph,
                           fontSize: 14,

@@ -359,11 +359,11 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                             ),
                             validateReason
                                 ? Container()
-                                : const Padding(
-                                    padding: EdgeInsets.only(bottom: 8.0),
+                                : Padding(
+                                    padding: const EdgeInsets.only(bottom: 8.0),
                                     child: Text(
-                                      '請選擇原因',
-                                      style: TextStyle(
+                                      L10n.of(context)!.selectReasonException,
+                                      style: const TextStyle(
                                         color: Color.fromARGB(255, 212, 58, 47),
                                         fontSize: 13,
                                       ),

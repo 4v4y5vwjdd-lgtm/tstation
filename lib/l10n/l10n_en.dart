@@ -706,7 +706,7 @@ class L10nEn extends L10n {
   String get enterPhoneNumber => 'Please enter a phone number';
 
   @override
-  String get noResult => 'No Result';
+  String get noResult => 'No Matching Result';
 
   @override
   String get cannotApply => 'Cannot Apply';
@@ -716,4 +716,10 @@ class L10nEn extends L10n {
 
   @override
   String get priceLimit => 'Price must be at least \$1';
+
+  @override
+  String get timeout => 'Timeout';
+
+  @override
+  String get failedToSearch => 'Failed To Search';
 }

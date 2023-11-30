@@ -709,6 +709,12 @@ class L10nZh extends L10n {
 
   @override
   String get priceLimit => '任务金额不得少于1元';
+
+  @override
+  String get timeout => 'Timeout';
+
+  @override
+  String get failedToSearch => 'Failed To Search';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).

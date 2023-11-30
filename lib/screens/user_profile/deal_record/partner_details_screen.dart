@@ -579,7 +579,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   padding: EdgeInsets.zero,
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                child: Text('取消合作 ${count['dealer_cancel_dealing'] ?? 0}'),
+                                child: Text('${L10n.of(context)!.cancelDeal} ${count['dealer_cancel_dealing'] ?? 0}'),
                               ),
                             )
                           ],
@@ -834,7 +834,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   padding: EdgeInsets.zero,
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                child: Text('任務失敗 ${count['doer_fail'] ?? 0}'),
+                                child: Text('${L10n.of(context)!.failedDeal} ${count['doer_fail'] ?? 0}'),
                               ),
                             ),
                             Container(
@@ -861,7 +861,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   padding: EdgeInsets.zero,
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                child: Text('取消合作 ${count['doer_cancel_dealing'] ?? 0}'),
+                                child: Text('${L10n.of(context)!.cancelDeal} ${count['doer_cancel_dealing'] ?? 0}'),
                               ),
                             )
                           ],

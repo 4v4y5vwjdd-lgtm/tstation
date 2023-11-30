@@ -159,7 +159,7 @@ class CompletedDealScreen extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    '${isOwner ? '做者完成' : L10n.of(context)!.finishTime}: ${payment?.finishTime ?? ''}',
+                                    '${isOwner ? L10n.of(context)!.finishTime : L10n.of(context)!.finishTime}: ${payment?.finishTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,

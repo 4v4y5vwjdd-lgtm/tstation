@@ -80,13 +80,13 @@ class CancelledDealScreen extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              '取消合作',
-                              style: TextStyle(
+                              L10n.of(context)!.cancelDeal,
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
                               ),
@@ -110,14 +110,14 @@ class CancelledDealScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '交易編號: ${order?.id}',
+                                  '${L10n.of(context)!.transactionNumber}: ${order?.id}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '創建時間: ${order != null ? localTimezone(order!.createTime) : ''}',
+                                  '${L10n.of(context)!.createdAt}: ${order != null ? localTimezone(order!.createTime) : ''}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -125,21 +125,21 @@ class CancelledDealScreen extends StatelessWidget {
                                 ),
                                 if (isOwner && enablePaymentDetails) ...[
                                   Text(
-                                    '付款編號: ${payment?.id ?? ''}',
+                                    '${L10n.of(context)!.paymentNumber}: ${payment?.id ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '付款方式: ${payment?.paymentMethod ?? ''}',
+                                    '${L10n.of(context)!.paymentMethod}: ${payment?.paymentMethod ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '付款時間: ${payment?.paymentTime ?? ''}',
+                                    '${L10n.of(context)!.paymentTime}: ${payment?.paymentTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -147,14 +147,14 @@ class CancelledDealScreen extends StatelessWidget {
                                   ),
                                 ],
                                 Text(
-                                  '取消合作: ${localTimezone(DateTime.parse(replyDetails['created_at']))}',
+                                  '${L10n.of(context)!.cancelDeal}: ${localTimezone(DateTime.parse(replyDetails['created_at']))}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '提出取消: ${replyDetails['cancel_user_id'] == dealer.id ? '發者' : '做者'}',
+                                  '${L10n.of(context)!.proposeCancelDeal}: ${replyDetails['cancel_user_id'] == dealer.id ? '發者' : '做者'}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -189,13 +189,13 @@ class CancelledDealScreen extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              '任務資料',
-                              style: TextStyle(
+                              L10n.of(context)!.dealDetail,
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
                               ),

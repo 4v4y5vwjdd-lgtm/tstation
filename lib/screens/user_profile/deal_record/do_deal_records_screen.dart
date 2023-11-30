@@ -349,109 +349,108 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                     Navigator.of(context).push(
                                                       MaterialPageRoute(builder: (context) {
                                                         return ViewOrderScreen(
-                                                            order: _deals[OrderStatus.doerApplying]![index],
-                                                            floatingButtonText: Text(
-                                                              L10n.of(context)!.cancelApply,
-                                                              style: TextStyle(color: Colors.white),
-                                                            ),
-                                                            floatingButtonAction: () {
-                                                              Dialogs.materialDialog(
-                                                                context: context,
-                                                                customViewPosition: CustomViewPosition.BEFORE_ACTION,
-                                                                customView: Padding(
-                                                                    padding:
-                                                                        const EdgeInsets.symmetric(horizontal: 20.0),
-                                                                    child: Column(
-                                                                      children: [
-                                                                        Text(
-                                                                          L10n.of(context)!.cancelApply,
-                                                                          style: TextStyle(
-                                                                            color: AppColor.primary,
-                                                                            fontSize: 20,
-                                                                          ),
-                                                                        ),
-                                                                        // 调整标题和线之间的间距
-                                                                        Divider(
-                                                                          color: AppColor.secondary,
-                                                                          thickness: 2,
-                                                                        ),
-                                                                        SizedBox(
-                                                                          height: 20,
-                                                                        ),
-                                                                        Text(
-                                                                          L10n.of(context)!.sureCancelApply,
-                                                                          style: TextStyle(color: AppColor.paragraph),
-                                                                        ),
-                                                                        SizedBox(
-                                                                          height: 8,
-                                                                        ),
-                                                                        Text(
-                                                                          '*${L10n.of(context)!.cancelApplyTip}',
-                                                                          style: TextStyle(
-                                                                            color: AppColor.paragraph.withOpacity(0.7),
-                                                                            fontSize: 12,
-                                                                            fontStyle: FontStyle.italic,
-                                                                          ),
-                                                                        ),
-                                                                      ],
-                                                                    )),
-                                                                actions: [
-                                                                  Row(
-                                                                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                                          order: _deals[OrderStatus.doerApplying]![index],
+                                                          floatingButtonText: Text(
+                                                            L10n.of(context)!.cancelApply,
+                                                            style: TextStyle(color: Colors.white),
+                                                          ),
+                                                          floatingButtonAction: () {
+                                                            Dialogs.materialDialog(
+                                                              context: context,
+                                                              customViewPosition: CustomViewPosition.BEFORE_ACTION,
+                                                              customView: Padding(
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                                                                  child: Column(
                                                                     children: [
-                                                                      SizedBox(
-                                                                        width: MediaQuery.of(context).size.width * 0.32,
-                                                                        height: 35,
-                                                                        child: OutlinedButton(
-                                                                          style: OutlinedButton.styleFrom(
-                                                                            backgroundColor: Colors.transparent,
-                                                                          ),
-                                                                          onPressed: () {
-                                                                            Navigator.of(context).pop();
-                                                                          },
-                                                                          child: Text(
-                                                                            L10n.of(context)!.no,
-                                                                            style: TextStyle(
-                                                                              color: AppColor.paragraph,
-                                                                              fontSize: 14,
-                                                                            ),
-                                                                          ),
+                                                                      Text(
+                                                                        L10n.of(context)!.cancelApply,
+                                                                        style: TextStyle(
+                                                                          color: AppColor.primary,
+                                                                          fontSize: 20,
                                                                         ),
                                                                       ),
+                                                                      Divider(
+                                                                        color: AppColor.secondary,
+                                                                        thickness: 2,
+                                                                      ),
                                                                       SizedBox(
-                                                                        width: MediaQuery.of(context).size.width * 0.32,
-                                                                        height: 35,
-                                                                        child: ElevatedButton(
-                                                                          style: ElevatedButton.styleFrom(
-                                                                            elevation: 0,
-                                                                            backgroundColor: AppColor.secondary,
-                                                                          ),
-                                                                          onPressed: () async {
-                                                                            await Order.cancelApplication(
-                                                                                    id: _deals[OrderStatus
-                                                                                            .doerApplying]![index]
-                                                                                        .id)
-                                                                                .then((value) {
-                                                                              Navigator.of(context).popUntil(
-                                                                                (route) => route.isFirst,
-                                                                              );
-                                                                            });
-                                                                          },
-                                                                          child: Text(
-                                                                            L10n.of(context)!.yes,
-                                                                            style: TextStyle(
-                                                                              color: AppColor.paragraph,
-                                                                              fontSize: 14,
-                                                                            ),
-                                                                          ),
+                                                                        height: 20,
+                                                                      ),
+                                                                      Text(
+                                                                        L10n.of(context)!.sureCancelApply,
+                                                                        style: TextStyle(color: AppColor.paragraph),
+                                                                      ),
+                                                                      SizedBox(
+                                                                        height: 8,
+                                                                      ),
+                                                                      Text(
+                                                                        '*${L10n.of(context)!.cancelApplyTip}',
+                                                                        style: TextStyle(
+                                                                          color: AppColor.paragraph.withOpacity(0.7),
+                                                                          fontSize: 12,
+                                                                          fontStyle: FontStyle.italic,
                                                                         ),
                                                                       ),
                                                                     ],
-                                                                  ),
-                                                                ],
-                                                              );
-                                                            },
-                                                            floatingButtonColor: AppColor.primary);
+                                                                  )),
+                                                              actions: [
+                                                                Row(
+                                                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                                                  children: [
+                                                                    SizedBox(
+                                                                      width: MediaQuery.of(context).size.width * 0.32,
+                                                                      height: 35,
+                                                                      child: OutlinedButton(
+                                                                        style: OutlinedButton.styleFrom(
+                                                                          backgroundColor: Colors.transparent,
+                                                                        ),
+                                                                        onPressed: () {
+                                                                          Navigator.of(context).pop();
+                                                                        },
+                                                                        child: Text(
+                                                                          L10n.of(context)!.no,
+                                                                          style: TextStyle(
+                                                                            color: AppColor.paragraph,
+                                                                            fontSize: 14,
+                                                                          ),
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                    SizedBox(
+                                                                      width: MediaQuery.of(context).size.width * 0.32,
+                                                                      height: 35,
+                                                                      child: ElevatedButton(
+                                                                        style: ElevatedButton.styleFrom(
+                                                                          elevation: 0,
+                                                                          backgroundColor: AppColor.secondary,
+                                                                        ),
+                                                                        onPressed: () async {
+                                                                          await Order.cancelApplication(
+                                                                                  id: _deals[OrderStatus.doerApplying]![
+                                                                                          index]
+                                                                                      .id)
+                                                                              .then((value) {
+                                                                            Navigator.of(context).popUntil(
+                                                                              (route) => route.isFirst,
+                                                                            );
+                                                                          });
+                                                                        },
+                                                                        child: Text(
+                                                                          L10n.of(context)!.yes,
+                                                                          style: TextStyle(
+                                                                            color: AppColor.paragraph,
+                                                                            fontSize: 14,
+                                                                          ),
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                  ],
+                                                                ),
+                                                              ],
+                                                            );
+                                                          },
+                                                          floatingButtonColor: AppColor.primary,
+                                                        );
                                                       }),
                                                     );
                                                   },
