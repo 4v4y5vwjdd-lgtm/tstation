@@ -23,6 +23,7 @@ import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../utils/deal.dart';
 import '../../utils/dialog.dart';
+import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../category/components/category_option.dart';
 import '../popup_menu.dart';
@@ -286,6 +287,29 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 const SizedBox(
                   height: 5,
                 ),
+                if (widget.order.verify == 'warning')
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 12, 0, 0),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.warning_rounded,
+                          color: Color(0xfff5bd00),
+                          size: 16,
+                        ),
+                        const SizedBox(
+                          width: 3,
+                        ),
+                        Text(
+                          widget.order.ownerId != _user.id ? '此任務因爲審核失敗已被管理員警告' : '此任務因審核失敗而對其他人不可見',
+                          style: const TextStyle(
+                            color: Color(0xfff5bd00),
+                            fontSize: 13,
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
                 SizedBox(
                   width: MediaQuery.of(context).size.width,
                   child: Row(
@@ -310,7 +334,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       width: 4,
                                     ),
                                     Text(
-                                      '\$${widget.order.priceHistory[priceHistoryLength - 2]['price']!}',
+                                      '\$${currency.format(widget.order.priceHistory[priceHistoryLength - 2]['price']!)}',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 12,
@@ -322,7 +346,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       width: 4,
                                     ),
                                     UnderlineText(
-                                      text: ('\$${NumberFormat('#,##0.##', 'en_US').format(widget.order.price)}'),
+                                      text: ('\$${currency.format(widget.order.price)}'),
                                       style: const TextStyle(
                                         fontSize: 20,
                                         color: AppColor.primary,
@@ -345,21 +369,16 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       width: 4,
                                     ),
                                     UnderlineText(
-                                      text: ('\$${NumberFormat('#,##0.##', 'en_US').format(widget.order.price)}')
-                                          .split('.')[0],
+                                      text: ('\$${currency.format(widget.order.price)}').split('.')[0],
                                       style: const TextStyle(
                                         fontSize: 20,
                                         color: AppColor.primary,
                                       ),
                                       color: AppColor.secondary,
                                     ),
-                                    if (('\$${NumberFormat('#,##0.##', 'en_US').format(widget.order.price)}')
-                                            .split('.')
-                                            .length >
-                                        1)
+                                    if (('\$${currency.format(widget.order.price)}').split('.').length > 1)
                                       UnderlineText(
-                                        text:
-                                            '.${('\$${NumberFormat('#,##0.##', 'en_US').format(widget.order.price)}').split('.')[1]}',
+                                        text: '.${('\$${currency.format(widget.order.price)}').split('.')[1]}',
                                         style: const TextStyle(
                                           fontSize: 14,
                                           color: AppColor.primary,

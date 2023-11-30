@@ -251,21 +251,16 @@ class _DealItemState extends State<DealItem> {
                             ? Row(
                                 children: [
                                   UnderlineText(
-                                    text: ('\$${NumberFormat('#,##0.##', 'en_US').format(widget.order.price)}')
-                                        .split('.')[0],
+                                    text: ('\$${currency.format(widget.order.price)}').split('.')[0],
                                     style: const TextStyle(
                                       fontSize: 20,
                                       color: AppColor.primary,
                                     ),
                                     color: AppColor.secondary,
                                   ),
-                                  if (('\$${NumberFormat('#,##0.##', 'en_US').format(widget.order.price)}')
-                                          .split('.')
-                                          .length >
-                                      1)
+                                  if (('\$${currency.format(widget.order.price)}').split('.').length > 1)
                                     UnderlineText(
-                                      text:
-                                          '.${('\$${NumberFormat('#,##0.##', 'en_US').format(widget.order.price)}').split('.')[1]}',
+                                      text: '.${('\$${currency.format(widget.order.price)}').split('.')[1]}',
                                       style: const TextStyle(
                                         fontSize: 14,
                                         color: AppColor.primary,

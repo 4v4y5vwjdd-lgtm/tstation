@@ -276,7 +276,7 @@ class ClosedDealScreen extends StatelessWidget {
                 const SizedBox(
                   height: 20,
                 ),
-                if ((order.verify == 'warning' || order.verify == 'declined') && order.ownerId == user.id)
+                if (order.verify == 'warning' && order.ownerId == user.id)
                   SizedBox(
                     width: 300,
                     child: Padding(

@@ -370,49 +370,15 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                           ),
                                                           secondaryButtonColor: AppColor.primary.withOpacity(0.7),
                                                           secondaryButtonAction: () async {
-                                                            if (_deals[OrderStatus.dealerPost]![index].verify ==
-                                                                    'warning' ||
-                                                                _deals[OrderStatus.dealerPost]![index].verify ==
-                                                                    'declined') {
-                                                              Dialogs.materialDialog(
-                                                                context: context,
-                                                                title: '未經審核',
-                                                                msg: '不能發佈未經審核的任務',
-                                                                actions: [
-                                                                  ElevatedButton(
-                                                                    onPressed: () {
-                                                                      Navigator.of(context).pop();
-                                                                    },
-                                                                    style: ElevatedButton.styleFrom(
-                                                                      elevation: 0,
-                                                                      backgroundColor: AppColor.primary,
-                                                                      shape: RoundedRectangleBorder(
-                                                                        borderRadius: BorderRadius.circular(5),
-                                                                      ),
-                                                                      padding: EdgeInsets.zero,
-                                                                      fixedSize: const Size(75, 5),
-                                                                    ),
-                                                                    child: Text(
-                                                                      L10n.of(context)!.close,
-                                                                      style: const TextStyle(
-                                                                        color: Colors.white,
-                                                                        fontSize: 13,
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ],
+                                                            await Order.publishDeal(
+                                                                id: _deals[OrderStatus.dealerPost]![index].id);
+                                                            if (context.mounted) {
+                                                              Navigator.of(context).pushReplacement(
+                                                                MaterialPageRoute(
+                                                                  builder: (context) =>
+                                                                      const PostDealRecordsScreen(tabIndex: 1),
+                                                                ),
                                                               );
-                                                            } else {
-                                                              await Order.publishDeal(
-                                                                  id: _deals[OrderStatus.dealerPost]![index].id);
-                                                              if (context.mounted) {
-                                                                Navigator.of(context).pushReplacement(
-                                                                  MaterialPageRoute(
-                                                                    builder: (context) =>
-                                                                        const PostDealRecordsScreen(tabIndex: 1),
-                                                                  ),
-                                                                );
-                                                              }
                                                             }
                                                           },
                                                         );

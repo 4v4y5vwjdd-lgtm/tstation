@@ -8,13 +8,13 @@ void closeKeyboard() {
   FocusManager.instance.primaryFocus?.unfocus();
 }
 
+NumberFormat currency = NumberFormat('#,##0.##', 'en_US');
+
 String priceFormat({
   required num price,
   required String locale,
   required BuildContext context,
 }) {
-  final currency = NumberFormat('#,##0.##', 'en_US');
-
   if (locale == 'en') {
     if (price >= 10000) {
       int k = price ~/ 1000;
