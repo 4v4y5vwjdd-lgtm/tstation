@@ -20,7 +20,7 @@ class _PresetAddressSelectionState extends State<PresetAddressSelection> {
 
     for (Map<String, dynamic> region in regions) {
       options[region['name']['en']] = ((region['cities'] as List).map((e) {
-        return PresetAddress(name: e['name']['zh-Hant'], cityId: e['id']);
+        return PresetAddress(name: e['name']['zh-Hant'], areaCode: e['id']);
       }).toList());
     }
 

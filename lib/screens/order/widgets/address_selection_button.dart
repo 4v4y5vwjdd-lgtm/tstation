@@ -40,6 +40,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
   LatLng? mapAddressCoordinate;
 
   NewOrder _getOrder() {
+    print(_selectedAddress?.toJson());
     return widget.order.copyWith(
       address: Optional(_selectedAddress),
     );
@@ -60,7 +61,8 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
     if (_selectedAddress == null) {
       isAny = true;
     } else {
-      if ((_selectedAddress as OrderAddress).cityId != null && (_selectedAddress as OrderAddress).googleMapId == null) {
+      if ((_selectedAddress as OrderAddress).areaCode != null &&
+          (_selectedAddress as OrderAddress).googleMapId == null) {
         isCity = true;
       } else if ((_selectedAddress as OrderAddress).googleMapId != null) {
         isAddress = true;
@@ -219,11 +221,11 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                   }
 
                   setState(() {
-                    _selectedAddress = address.first.copyWith(
-                      countryId: const Optional(null),
-                      provinceId: const Optional(null),
-                      regionId: const Optional(null),
-                    );
+                    // _selectedAddress = address.first.copyWith(
+                    //   countryCode: const Optional(null),
+                    //   provinceCode: const Optional(null),
+                    //   cityCode: const Optional(null),
+                    // );
 
                     _locationController.text = _selectedAddress!.name;
                     widget.onChanged?.call(_getOrder());

@@ -1,1 +1,7 @@
-enum PresetAddressType { country, province, region, city }
+enum PresetAddressType {
+  country,
+  province,
+  city,
+  area,
+  street,
+}
