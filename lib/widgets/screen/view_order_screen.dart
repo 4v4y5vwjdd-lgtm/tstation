@@ -174,11 +174,10 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             ),
         ];
       });
-      try {
-        if (context.mounted) {
-          presetAddress = await getApproxLocByLang(widget.order, context);
-        }
-      } catch (e) {
+      if (context.mounted) {
+        presetAddress = await getApproxLocByLang(widget.order, context);
+      }
+      try {} catch (e) {
         if (context.mounted) {
           presetAddress = L10n.of(context)!.failDisplay;
         }

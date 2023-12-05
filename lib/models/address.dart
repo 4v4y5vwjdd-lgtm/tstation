@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../enums/preset_address_type.dart';
 import 'optional.dart';
 
 abstract class Address<T> {
@@ -111,33 +112,41 @@ class MapAddress extends Address {
 class PresetAddress extends Address {
   PresetAddress({
     required this.name,
-    this.countryId,
-    this.provinceId,
-    this.regionId,
-    this.cityId,
+    required this.type,
+    this.countryCode,
+    this.provinceCode,
+    this.cityCode,
+    this.areaCode,
+    this.streetCode,
   });
 
   @override
   final String name;
-  final int? countryId;
-  final int? provinceId;
-  final int? regionId;
-  final int? cityId;
+  final PresetAddressType type;
+  final int? countryCode;
+  final int? provinceCode;
+  final int? cityCode;
+  final int? areaCode;
+  final int? streetCode;
 
   @override
   PresetAddress copyWith({
     String? name,
-    Optional<int>? countryId,
-    Optional<int>? provinceId,
-    Optional<int>? regionId,
-    Optional<int>? cityId,
+    PresetAddressType? type,
+    Optional<int>? countryCode,
+    Optional<int>? provinceCode,
+    Optional<int>? cityCode,
+    Optional<int>? areaCode,
+    Optional<int>? streetCode,
   }) {
     return PresetAddress(
       name: name ?? this.name,
-      countryId: countryId == null ? this.countryId : countryId.value,
-      provinceId: provinceId == null ? this.provinceId : provinceId.value,
-      regionId: regionId == null ? this.regionId : regionId.value,
-      cityId: cityId == null ? this.cityId : cityId.value,
+      type: type ?? this.type,
+      countryCode: countryCode == null ? this.countryCode : countryCode.value,
+      provinceCode: provinceCode == null ? this.provinceCode : provinceCode.value,
+      cityCode: cityCode == null ? this.cityCode : cityCode.value,
+      areaCode: areaCode == null ? this.areaCode : areaCode.value,
+      streetCode: areaCode == null ? this.streetCode : areaCode.value,
     );
   }
 
@@ -145,10 +154,11 @@ class PresetAddress extends Address {
   Map<String, dynamic> toJson({bool removeNull = true}) {
     return {
       'name': name,
-      'country_id': countryId,
-      'province_id': provinceId,
-      'region_id': regionId,
-      'city_id': cityId,
+      'country_code': countryCode,
+      'province_code': provinceCode,
+      'city_code': cityCode,
+      'area_code': areaCode,
+      'street_code': streetCode,
     }..removeWhere((key, value) => !removeNull && value == null);
   }
 
@@ -158,12 +168,13 @@ class PresetAddress extends Address {
       return false;
     }
     return other is PresetAddress &&
-        other.countryId == countryId &&
-        other.provinceId == provinceId &&
-        other.regionId == regionId &&
-        other.cityId == cityId;
+        other.countryCode == countryCode &&
+        other.provinceCode == provinceCode &&
+        other.cityCode == cityCode &&
+        other.areaCode == areaCode &&
+        other.streetCode == streetCode;
   }
 
   @override
-  int get hashCode => Object.hash(countryId, provinceId, regionId, cityId);
+  int get hashCode => Object.hash(countryCode, provinceCode, cityCode, areaCode, streetCode);
 }

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:material_dialogs/dialogs.dart';
 import 'package:provider/provider.dart';
 
 import '../../../enums/network_status.dart';

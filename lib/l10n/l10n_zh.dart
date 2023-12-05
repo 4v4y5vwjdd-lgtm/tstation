@@ -600,13 +600,13 @@ class L10nZh extends L10n {
 
   @override
   String application(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count个申请',
       one: '1个申请',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -641,13 +641,13 @@ class L10nZh extends L10n {
 
   @override
   String maxPhoto(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '最多只能选择$count张照片',
       one: '最多只能选择1张照片',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -1315,13 +1315,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String application(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count個申請',
       one: '1個申請',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -1356,13 +1356,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String maxPhoto(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '最多只能選擇$count張照片',
       one: '最多只能選擇1張照片',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override

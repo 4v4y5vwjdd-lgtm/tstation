@@ -38,24 +38,24 @@ class PresetProvinceDropdown extends StatefulWidget {
 }
 
 class _PresetProvinceDropdownState extends State<PresetProvinceDropdown> {
-  List<Map<String, dynamic>>? _regions;
+  List<Map<String, dynamic>>? _countries;
   final List<PresetAddress> _selectedCities = [];
 
   int _getSelectedCount(int regionId) {
-    return _selectedCities.where((e) => e.regionId == regionId).length;
+    return _selectedCities.where((e) => e.cityCode == regionId).length;
   }
 
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Api().get(path: '/api/location/regions', queries: {'province_id': '1'})?.then((res) {
+      Api().get(path: '/api/location/countries')?.then((res) {
         if (!res.success || res.data == null) {
           return;
         }
 
         try {
           setState(() {
-            _regions = (res.data!['location'] as List).cast<Map<String, dynamic>>();
+            _countries = (res.data!['location'] as List).cast<Map<String, dynamic>>();
           });
         } on (NoSuchMethodError, TypeError) {
           _logger.e('Province query result dose not contains Hong Kong.');
@@ -68,46 +68,48 @@ class _PresetProvinceDropdownState extends State<PresetProvinceDropdown> {
 
   @override
   Widget build(BuildContext context) {
-    if (_regions == null) return const Center(child: CircularProgressIndicator());
+    if (_countries == null) return const Center(child: CircularProgressIndicator());
 
     return ListView(
       scrollDirection: Axis.horizontal,
       children: [
-        for (var region in _regions!)
+        for (var country in _countries!)
           Padding(
             padding: const EdgeInsets.all(4.0),
             child: TextButton.icon(
               onPressed: () {
-                Navigator.of(context).push(MaterialPageRoute(
-                  builder: (context) => PresetCitySelectionScreen(
-                    regionId: region['id'],
-                    max: widget.max,
-                    initialOptions: _selectedCities,
-                    onChanged: (options) {
-                      if (options.length >= widget.max && widget.exitOnMax) {
-                        Navigator.of(context).pop();
-                      }
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => PresetCitySelectionScreen(
+                      countryCode: country['id'],
+                      max: widget.max,
+                      initialOptions: _selectedCities,
+                      onChanged: (options) {
+                        if (options.length >= widget.max && widget.exitOnMax) {
+                          Navigator.of(context).pop();
+                        }
 
-                      if (!widget.forgetOnExit) {
-                        setState(() {
-                          // No direct assignment to aviod shadow copy
-                          _selectedCities
-                            ..clear()
-                            ..addAll(options);
-                        });
-                      }
-                      widget.onChanged?.call(options);
-                    },
+                        if (!widget.forgetOnExit) {
+                          setState(() {
+                            // No direct assignment to aviod shadow copy
+                            _selectedCities
+                              ..clear()
+                              ..addAll(options);
+                          });
+                        }
+                        widget.onChanged?.call(options);
+                      },
+                    ),
                   ),
-                ));
+                );
               },
               icon: const Icon(
                 Icons.keyboard_arrow_down_outlined,
                 size: 20,
               ),
-              label: widget.showCount && _getSelectedCount(region['id']) > 0
-                  ? Text('${region['name']['zh-Hant']} (${_getSelectedCount(region['id'])})')
-                  : Text(region['name']['zh-Hant']),
+              label: widget.showCount && _getSelectedCount(country['id']) > 0
+                  ? Text('${country['name']['zh-Hant']} (${_getSelectedCount(country['id'])})')
+                  : Text(country['name']['zh-Hant']),
             ),
           ),
       ],

@@ -352,13 +352,14 @@ class _OrderScreenState extends State<OrderScreen> {
         completer.complete(null);
       }
     } else {
+      print(_getOrder().toJson());
       var order = _getOrder().toJson()..removeWhere((k, v) => v == null);
       order['id'] = widget.order!.id;
       if (order['address'] != null && order['address']['google_map_id'] != null) {
-        order['address']['country_id'] = null;
-        order['address']['province_id'] = null;
-        order['address']['region_id'] = null;
-        order['address']['city_id'] = null;
+        order['address']['country_code'] = null;
+        order['address']['province_code'] = null;
+        order['address']['region_code'] = null;
+        order['address']['city_code'] = null;
       }
       try {
         await Api()

@@ -12,10 +12,11 @@ class OrderAddress extends Address {
   final Translation fullAddress;
   final double? latitude;
   final double? longitude;
-  final int? countryId;
-  final int? provinceId;
-  final int? regionId;
-  final int? cityId;
+  final int? countryCode;
+  final int? provinceCode;
+  final int? cityCode;
+  final int? areaCode;
+  final int? streetCode;
   final int? radius;
 
   OrderAddress({
@@ -24,10 +25,11 @@ class OrderAddress extends Address {
     required this.fullAddress,
     this.latitude,
     this.longitude,
-    this.countryId,
-    this.provinceId,
-    this.regionId,
-    this.cityId,
+    this.countryCode,
+    this.provinceCode,
+    this.cityCode,
+    this.areaCode,
+    this.streetCode,
     this.radius,
   });
 
@@ -42,10 +44,11 @@ class OrderAddress extends Address {
       ),
       latitude: json['latitude'],
       longitude: json['longitude'],
-      countryId: json['country_id'],
-      provinceId: json['province_id'],
-      regionId: json['region_id'],
-      cityId: json['city_id'],
+      countryCode: int.tryParse(json['country_code'] ?? 'null'),
+      provinceCode: int.tryParse(json['province_code'] ?? 'null'),
+      cityCode: int.tryParse(json['city_code'] ?? 'null'),
+      areaCode: int.tryParse(json['area_code'] ?? 'null'),
+      streetCode: int.tryParse(json['street_code'] ?? 'null'),
       radius: json['radius'],
     );
   }
@@ -54,21 +57,24 @@ class OrderAddress extends Address {
     int id;
     PresetAddressType type;
 
-    if (cityId != null) {
-      id = cityId!;
+    if (streetCode != null) {
+      id = streetCode!;
+      type = PresetAddressType.street;
+    } else if (areaCode != null) {
+      id = areaCode!;
+      type = PresetAddressType.area;
+    } else if (cityCode != null) {
+      id = cityCode!;
       type = PresetAddressType.city;
-    } else if (regionId != null) {
-      id = regionId!;
-      type = PresetAddressType.region;
-    } else if (provinceId != null) {
-      id = provinceId!;
+    } else if (provinceCode != null) {
+      id = provinceCode!;
       type = PresetAddressType.province;
     } else {
-      id = countryId!;
+      id = countryCode!;
       type = PresetAddressType.country;
     }
 
-    return Api().get(path: '/api/location/by-type/${type.name}/$id')?.then((res) {
+    return Api().get(path: '/api/location/by-type/${type.name}/${id.toString()}')?.then((res) {
       return OrderPresetAddress(
         type: type,
         id: id,
@@ -87,10 +93,10 @@ class OrderAddress extends Address {
     Translation? fullAddress,
     double? latitude,
     double? longitude,
-    int? countryId,
-    int? provinceId,
-    int? regionId,
-    int? cityId,
+    int? countryCode,
+    int? provinceCode,
+    int? cityCode,
+    int? areaCode,
     int? radius,
   }) {
     return OrderAddress(
@@ -99,10 +105,10 @@ class OrderAddress extends Address {
       fullAddress: fullAddress ?? this.fullAddress,
       latitude: latitude,
       longitude: longitude,
-      countryId: countryId,
-      provinceId: provinceId,
-      regionId: regionId,
-      cityId: cityId,
+      countryCode: countryCode,
+      provinceCode: provinceCode,
+      cityCode: cityCode,
+      areaCode: areaCode,
       radius: radius,
     );
   }
@@ -115,10 +121,10 @@ class OrderAddress extends Address {
     return {
       'id': id,
       'google_map_id': googleMapId,
-      'country_id': countryId,
-      'province_id': provinceId,
-      'region_id': regionId,
-      'city_id': cityId,
+      'country_id': countryCode,
+      'province_id': provinceCode,
+      'region_id': cityCode,
+      'city_id': areaCode,
       'radius': radius,
     }..removeWhere((key, value) => !removeNull && value == null);
   }
@@ -127,7 +133,7 @@ class OrderAddress extends Address {
   String toString() {
     return '$runtimeType'
         '(id: $id, placeId: $googleMapId, fullAddress: $fullAddress, latitude: $latitude, longitude: $longitude, '
-        'countryId: $countryId, provinceId: $provinceId, regionId: $regionId, cityId: $cityId, radius: $radius)';
+        'countryId: $countryCode, provinceId: $provinceCode, regionId: $cityCode, cityId: $areaCode, radius: $radius)';
   }
 
   @override
@@ -141,10 +147,10 @@ class OrderAddress extends Address {
         other.fullAddress == fullAddress &&
         other.latitude == latitude &&
         other.longitude == longitude &&
-        other.countryId == countryId &&
-        other.provinceId == provinceId &&
-        other.regionId == regionId &&
-        other.cityId == cityId &&
+        other.countryCode == countryCode &&
+        other.provinceCode == provinceCode &&
+        other.cityCode == cityCode &&
+        other.areaCode == areaCode &&
         other.radius == radius;
   }
 
@@ -155,10 +161,10 @@ class OrderAddress extends Address {
         fullAddress,
         latitude,
         longitude,
-        countryId,
-        provinceId,
-        regionId,
-        cityId,
+        countryCode,
+        provinceCode,
+        cityCode,
+        areaCode,
         radius,
       );
 }
