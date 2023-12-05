@@ -78,28 +78,30 @@ class _PresetProvinceDropdownState extends State<PresetProvinceDropdown> {
             padding: const EdgeInsets.all(4.0),
             child: TextButton.icon(
               onPressed: () {
-                Navigator.of(context).push(MaterialPageRoute(
-                  builder: (context) => PresetCitySelectionScreen(
-                    countryCode: country['id'],
-                    max: widget.max,
-                    initialOptions: _selectedCities,
-                    onChanged: (options) {
-                      if (options.length >= widget.max && widget.exitOnMax) {
-                        Navigator.of(context).pop();
-                      }
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => PresetCitySelectionScreen(
+                      countryCode: country['id'],
+                      max: widget.max,
+                      initialOptions: _selectedCities,
+                      onChanged: (options) {
+                        if (options.length >= widget.max && widget.exitOnMax) {
+                          Navigator.of(context).pop();
+                        }
 
-                      if (!widget.forgetOnExit) {
-                        setState(() {
-                          // No direct assignment to aviod shadow copy
-                          _selectedCities
-                            ..clear()
-                            ..addAll(options);
-                        });
-                      }
-                      widget.onChanged?.call(options);
-                    },
+                        if (!widget.forgetOnExit) {
+                          setState(() {
+                            // No direct assignment to aviod shadow copy
+                            _selectedCities
+                              ..clear()
+                              ..addAll(options);
+                          });
+                        }
+                        widget.onChanged?.call(options);
+                      },
+                    ),
                   ),
-                ));
+                );
               },
               icon: const Icon(
                 Icons.keyboard_arrow_down_outlined,

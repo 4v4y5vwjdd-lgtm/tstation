@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../enums/preset_address_type.dart';
 import 'optional.dart';
 
 abstract class Address<T> {
@@ -111,6 +112,7 @@ class MapAddress extends Address {
 class PresetAddress extends Address {
   PresetAddress({
     required this.name,
+    required this.type,
     this.countryCode,
     this.provinceCode,
     this.cityCode,
@@ -120,6 +122,7 @@ class PresetAddress extends Address {
 
   @override
   final String name;
+  final PresetAddressType type;
   final int? countryCode;
   final int? provinceCode;
   final int? cityCode;
@@ -129,6 +132,7 @@ class PresetAddress extends Address {
   @override
   PresetAddress copyWith({
     String? name,
+    PresetAddressType? type,
     Optional<int>? countryCode,
     Optional<int>? provinceCode,
     Optional<int>? cityCode,
@@ -137,6 +141,7 @@ class PresetAddress extends Address {
   }) {
     return PresetAddress(
       name: name ?? this.name,
+      type: type ?? this.type,
       countryCode: countryCode == null ? this.countryCode : countryCode.value,
       provinceCode: provinceCode == null ? this.provinceCode : provinceCode.value,
       cityCode: cityCode == null ? this.cityCode : cityCode.value,

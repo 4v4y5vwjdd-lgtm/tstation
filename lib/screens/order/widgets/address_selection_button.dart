@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import '../../../../services/google_map_api.dart';
 import '../../../../widgets/preset_address/preset_province_dropdown.dart';
 import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
@@ -40,7 +39,6 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
   LatLng? mapAddressCoordinate;
 
   NewOrder _getOrder() {
-    print(_selectedAddress?.toJson());
     return widget.order.copyWith(
       address: Optional(_selectedAddress),
     );
@@ -205,7 +203,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
             ),
           ],
         ),
-        if (_showCityDropDown)
+        if (_showCityDropDown || isCity)
           SizedBox(
             height: 60.0,
             child: PresetProvinceDropdown(
@@ -214,25 +212,20 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
               showCount: false,
               forgetOnExit: true,
               onChanged: (address) {
-                textSearch(address.first.name).then((addresses) {
-                  if (addresses.isEmpty) {
-                    AppToast.warn(L10n.of(context)!.addressNotFound);
-                    return;
-                  }
-
-                  setState(() {
-                    // _selectedAddress = address.first.copyWith(
-                    //   countryCode: const Optional(null),
-                    //   provinceCode: const Optional(null),
-                    //   cityCode: const Optional(null),
-                    // );
-
-                    _locationController.text = _selectedAddress!.name;
-                    widget.onChanged?.call(_getOrder());
-                  });
-                }).onError((error, stackTrace) {
+                if (address.isEmpty) {
                   AppToast.warn(L10n.of(context)!.addressNotFound);
+                  return;
+                }
+
+                setState(() {
+                  _selectedAddress = address.first.copyWith();
+
+                  _locationController.text = _selectedAddress!.name;
+                  widget.onChanged?.call(_getOrder());
                 });
+                // textSearch(address.first.name).then((addresses) {}).onError((error, stackTrace) {
+                //   AppToast.warn(L10n.of(context)!.addressNotFound);
+                // });
               },
             ),
           ),

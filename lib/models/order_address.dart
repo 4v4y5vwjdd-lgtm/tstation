@@ -44,10 +44,11 @@ class OrderAddress extends Address {
       ),
       latitude: json['latitude'],
       longitude: json['longitude'],
-      countryCode: json['country_id'],
-      provinceCode: json['province_id'],
-      cityCode: json['region_id'],
-      areaCode: json['city_id'],
+      countryCode: int.tryParse(json['country_code'] ?? 'null'),
+      provinceCode: int.tryParse(json['province_code'] ?? 'null'),
+      cityCode: int.tryParse(json['city_code'] ?? 'null'),
+      areaCode: int.tryParse(json['area_code'] ?? 'null'),
+      streetCode: int.tryParse(json['street_code'] ?? 'null'),
       radius: json['radius'],
     );
   }
@@ -73,7 +74,7 @@ class OrderAddress extends Address {
       type = PresetAddressType.country;
     }
 
-    return Api().get(path: '/api/location/by-type/${type.name}/$id')?.then((res) {
+    return Api().get(path: '/api/location/by-type/${type.name}/${id.toString()}')?.then((res) {
       return OrderPresetAddress(
         type: type,
         id: id,

@@ -1,5 +1,7 @@
+import 'package:expandable_tree_menu/expandable_tree_menu.dart';
 import 'package:flutter/material.dart';
 
+import '../../enums/preset_address_type.dart';
 import '../../enums/supported_locale.dart';
 import '../../models/address.dart';
 import '../../models/translation.dart';
@@ -33,41 +35,61 @@ class PresetCitySelectionScreen extends StatefulWidget {
 
 class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
   final List<PresetAddress> _selectedOptions = [];
+  List<PresetAddress> provinceList = [];
+  List<PresetAddress> cityList = [];
+  List<PresetAddress> areaList = [];
+  List<PresetAddress> streetList = [];
+  List<int> selected = [-1, -1, -1];
 
-  Future<List<dynamic>?> _fetchCity() async {
-    var locationTypes = ['provinces', 'cities', 'areas', 'streets'];
-
-    for (var locationType in locationTypes) {
-      var res = await Api().get(
-        path: '/api/location/$locationType',
-        queries: {
-          'country_code': widget.countryCode.toString(),
-        },
-      );
-      if (res?.data?['location'].isNotEmpty) {
-        return res?.data?['location']
-            .where(
-              (city) => city['name'] != null,
-            )
-            .map(
-              (city) => PresetAddress(
-                name: Translation.fromFieldName('name', city).get(SupportedLocale.zhHk),
-                countryCode: int.tryParse(city['country_code']),
-                provinceCode:
-                    int.tryParse(locationType == 'provinces' ? city['code'] : city['province_code'] ?? 'null'),
-                cityCode: int.tryParse(locationType == 'cities' ? city['code'] : city['city_code'] ?? 'null'),
-                areaCode: int.tryParse(locationType == 'areas' ? city['code'] : city['area_code'] ?? 'null'),
-                streetCode: int.tryParse(locationType == 'streets' ? city['code'] : 'null'),
+  Future<List<PresetAddress>?> _fetchLocationPreset(
+    PresetAddressType locationType, {
+    String? parentCode,
+  }) async {
+    var res = await Api().get(
+      path: '/api/location/${locationType.toString()}',
+      queries: {
+        locationType.toParentCode(): parentCode,
+      },
+    );
+    if (res?.data?['location'].isNotEmpty) {
+      return res?.data?['location']
+          .where(
+            (city) => city['name'] != null,
+          )
+          .map<PresetAddress>(
+            (city) => PresetAddress(
+              name: Translation.fromFieldName('name', city).get(SupportedLocale.zhHk),
+              type: locationType,
+              countryCode: int.tryParse(city['country_code'].toString()),
+              provinceCode: int.tryParse(locationType == PresetAddressType.province
+                  ? city['code'].toString()
+                  : city['province_code'].toString()),
+              cityCode: int.tryParse(
+                locationType == PresetAddressType.city ? city['code'].toString() : city['city_code'].toString(),
               ),
-            )
-            .toList();
-      }
+              areaCode: int.tryParse(
+                locationType == PresetAddressType.area ? city['code'].toString() : city['area_code'].toString(),
+              ),
+              streetCode: int.tryParse(
+                locationType == PresetAddressType.street ? city['code'].toString() : 'null',
+              ),
+            ),
+          )
+          .toList();
     }
-    return null;
+    return [];
   }
 
   @override
   void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      provinceList = await _fetchLocationPreset(
+            PresetAddressType.province,
+            parentCode: widget.countryCode.toString(),
+          ) ??
+          [];
+      setState(() {});
+    });
     _selectedOptions.addAll(widget.initialOptions);
     super.initState();
   }
@@ -92,39 +114,146 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
           style: TextStyle(fontSize: 18.0, color: Colors.white),
         ),
       ),
-      body: FutureBuilder(
-        future: _fetchCity(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.done) {
-            if (snapshot.hasError) {
-              return Center(child: Text('Error: ${snapshot.error}'));
-            }
-
-            return ListView(
-              children: [
-                for (var option in snapshot.data!)
-                  PresetCityOptionButton(
-                    option: option,
-                    isSelected: _selectedOptions.contains(option),
-                    canSelect: (isSelected) => isSelected || _selectedOptions.length < widget.max,
-                    onPressed: (isSelected, option) {
-                      if (isSelected) {
-                        _selectedOptions.add(option);
-                      } else {
-                        _selectedOptions.remove(option);
-                      }
-
-                      print(_selectedOptions.first.cityCode);
-
-                      widget.onChanged?.call(_selectedOptions);
-                    },
-                  )
-              ],
-            );
-          } else {
-            return const CircularProgressIndicator();
-          }
-        },
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            ListView.builder(
+              key: Key('builder ${selected[0].toString()}'),
+              padding: const EdgeInsets.only(left: 10.0),
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: provinceList.length,
+              itemBuilder: (context, pIndex) {
+                return ExpansionTile(
+                  key: Key(pIndex.toString()),
+                  initiallyExpanded: pIndex == selected[0],
+                  title: Text(provinceList[pIndex].name),
+                  onExpansionChanged: ((newState) async {
+                    if (newState) {
+                      cityList = (await _fetchLocationPreset(
+                            PresetAddressType.city,
+                            parentCode: provinceList[pIndex].provinceCode.toString(),
+                          )) ??
+                          [];
+                      setState(() {
+                        selected[0] = pIndex;
+                      });
+                    } else {
+                      setState(() {
+                        selected = [-1, -1, -1];
+                      });
+                    }
+                  }),
+                  children: [
+                    ListView.builder(
+                      key: Key('builder ${selected[1].toString()}'),
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.only(left: 10),
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: cityList.length,
+                      itemBuilder: (context, cIndex) {
+                        return ExpansionTile(
+                          key: Key(cIndex.toString()),
+                          initiallyExpanded: cIndex == selected[1],
+                          title: Text(cityList[cIndex].name),
+                          onExpansionChanged: ((newState) async {
+                            if (newState) {
+                              areaList = (await _fetchLocationPreset(
+                                    PresetAddressType.area,
+                                    parentCode: cityList[cIndex].cityCode.toString(),
+                                  )) ??
+                                  [];
+                              setState(() {
+                                selected[1] = cIndex;
+                              });
+                            } else {
+                              setState(() {
+                                selected[1] = -1;
+                                selected[2] = -1;
+                              });
+                            }
+                          }),
+                          children: [
+                            ListView.builder(
+                              key: Key('builder ${selected[2].toString()}'),
+                              shrinkWrap: true,
+                              padding: const EdgeInsets.only(left: 10),
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: areaList.length,
+                              itemBuilder: (context, aIndex) {
+                                if (widget.countryCode != 3) {
+                                  return PresetCityOptionButton(
+                                    option: areaList[aIndex],
+                                    isSelected: _selectedOptions.contains(areaList[aIndex]),
+                                    canSelect: (isSelected) => isSelected || _selectedOptions.length < widget.max,
+                                    onPressed: (isSelected, option) async {
+                                      if (isSelected && option != null) {
+                                        _selectedOptions.add(option);
+                                      } else {
+                                        _selectedOptions.remove(option);
+                                      }
+                                      widget.onChanged?.call(_selectedOptions);
+                                    },
+                                  );
+                                } else {
+                                  return ExpansionTile(
+                                    key: Key(aIndex.toString()),
+                                    initiallyExpanded: aIndex == selected[2],
+                                    title: Text(areaList[aIndex].name),
+                                    onExpansionChanged: ((newState) async {
+                                      if (newState) {
+                                        streetList = (await _fetchLocationPreset(
+                                              PresetAddressType.street,
+                                              parentCode: areaList[aIndex].areaCode.toString(),
+                                            )) ??
+                                            [];
+                                        setState(() {
+                                          selected[2] = aIndex;
+                                        });
+                                      } else {
+                                        setState(() {
+                                          selected[2] = -1;
+                                        });
+                                      }
+                                    }),
+                                    children: [
+                                      ListView.builder(
+                                        shrinkWrap: true,
+                                        padding: const EdgeInsets.only(left: 10),
+                                        physics: const NeverScrollableScrollPhysics(),
+                                        itemCount: streetList.length,
+                                        itemBuilder: (context, sIndex) {
+                                          return PresetCityOptionButton(
+                                            option: streetList[sIndex],
+                                            isSelected: _selectedOptions.contains(streetList[sIndex]),
+                                            canSelect: (isSelected) =>
+                                                isSelected || _selectedOptions.length < widget.max,
+                                            onPressed: (isSelected, option) async {
+                                              if (isSelected && option != null) {
+                                                _selectedOptions.add(option);
+                                              } else {
+                                                _selectedOptions.remove(option);
+                                              }
+                                              widget.onChanged?.call(_selectedOptions);
+                                            },
+                                          );
+                                        },
+                                      )
+                                    ],
+                                  );
+                                }
+                              },
+                            )
+                          ],
+                        );
+                      },
+                    )
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
