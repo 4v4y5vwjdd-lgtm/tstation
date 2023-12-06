@@ -715,6 +715,9 @@ class L10nZh extends L10n {
 
   @override
   String get failedToSearch => '无法搜寻';
+
+  @override
+  String get pressAgainToQuit => 'Press again to quit';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1430,4 +1433,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get failedToSearch => '無法搜尋';
+
+  @override
+  String get pressAgainToQuit => '再按一次退出';
 }

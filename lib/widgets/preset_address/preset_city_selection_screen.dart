@@ -137,10 +137,10 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
                     onExpansionChanged: (expanded) async {
                       if (expanded) {
                         cityList.clear();
-                        cityList = (await _fetchLocationPreset(
+                        cityList = await _fetchLocationPreset(
                               PresetAddressType.city,
                               parentCode: provinceList[pIndex].provinceCode.toString(),
-                            )) ??
+                            ) ??
                             [];
                         setState(() {
                           selected[0] = pIndex;
@@ -172,10 +172,10 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
                                   onExpansionChanged: (expanded) async {
                                     if (expanded) {
                                       areaList.clear();
-                                      areaList = (await _fetchLocationPreset(
+                                      areaList = await _fetchLocationPreset(
                                             PresetAddressType.area,
                                             parentCode: cityList[cIndex].cityCode.toString(),
-                                          )) ??
+                                          ) ??
                                           [];
                                       setState(() {
                                         selected[1] = cIndex;
@@ -198,13 +198,19 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
                                       itemBuilder: (context, aIndex) {
                                         if (widget.countryCode != 3) {
                                           return areaList.isNotEmpty
-                                              ? ExpansionTile(
-                                                  collapsedIconColor: Colors.transparent,
-                                                  iconColor: Colors.transparent,
-                                                  shape: const Border(),
-                                                  collapsedShape: const Border(),
-                                                  key: Key(aIndex.toString()),
-                                                  title: _optionButton(areaList[aIndex], true),
+                                              ? Theme(
+                                                  data: ThemeData(
+                                                    splashColor: Colors.transparent,
+                                                    highlightColor: Colors.transparent,
+                                                  ),
+                                                  child: ExpansionTile(
+                                                    collapsedIconColor: Colors.transparent,
+                                                    iconColor: Colors.transparent,
+                                                    shape: const Border(),
+                                                    collapsedShape: const Border(),
+                                                    key: Key(aIndex.toString()),
+                                                    title: _optionButton(areaList[aIndex], true),
+                                                  ),
                                                 )
                                               : Container();
                                         } else {
@@ -219,10 +225,10 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
                                                   onExpansionChanged: (expanded) async {
                                                     if (expanded) {
                                                       streetList.clear();
-                                                      streetList = (await _fetchLocationPreset(
+                                                      streetList = await _fetchLocationPreset(
                                                             PresetAddressType.street,
                                                             parentCode: areaList[aIndex].areaCode.toString(),
-                                                          )) ??
+                                                          ) ??
                                                           [];
                                                       setState(() {
                                                         selected[2] = aIndex;
@@ -241,13 +247,19 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
                                                       itemCount: streetList.length,
                                                       itemBuilder: (context, sIndex) {
                                                         return streetList.isNotEmpty
-                                                            ? ExpansionTile(
-                                                                collapsedIconColor: Colors.transparent,
-                                                                iconColor: Colors.transparent,
-                                                                shape: const Border(),
-                                                                collapsedShape: const Border(),
-                                                                key: Key(sIndex.toString()),
-                                                                title: _optionButton(streetList[sIndex], true),
+                                                            ? Theme(
+                                                                data: ThemeData(
+                                                                  splashColor: Colors.transparent,
+                                                                  highlightColor: Colors.transparent,
+                                                                ),
+                                                                child: ExpansionTile(
+                                                                  collapsedIconColor: Colors.transparent,
+                                                                  iconColor: Colors.transparent,
+                                                                  shape: const Border(),
+                                                                  collapsedShape: const Border(),
+                                                                  key: Key(sIndex.toString()),
+                                                                  title: _optionButton(streetList[sIndex], true),
+                                                                ),
                                                               )
                                                             : Container();
                                                       },

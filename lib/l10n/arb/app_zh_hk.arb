@@ -243,5 +243,6 @@
     "priceLimit": "任務金額不得少於1元",
     "timeout": "操作逾時",
     "failedToSearch": "無法搜尋",
-    "noResult": "沒有結果"
+    "noResult": "沒有結果",
+    "pressAgainToQuit": "再按一次退出"
 }

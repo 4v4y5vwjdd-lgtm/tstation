@@ -1473,6 +1473,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Failed To Search'**
   String get failedToSearch;
+
+  /// No description provided for @pressAgainToQuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Press again to quit'**
+  String get pressAgainToQuit;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

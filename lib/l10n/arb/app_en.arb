@@ -247,5 +247,6 @@
   "priceLimit": "Price must be at least $1",
   "timeout": "Timeout",
   "failedToSearch": "Failed To Search",
-  "noResult": "No Matching Result"
+  "noResult": "No Matching Result",
+  "pressAgainToQuit": "Press again to quit"
 }

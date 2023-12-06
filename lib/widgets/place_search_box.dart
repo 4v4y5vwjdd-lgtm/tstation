@@ -84,14 +84,15 @@ class PlaceSearchBox extends StatelessWidget {
                     ),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(5.0)),
                     suffixIcon: IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () {
-                          textEditingController.clear();
-                          onCleared?.call();
-                        }),
+                      icon: const Icon(Icons.close),
+                      onPressed: () {
+                        textEditingController.clear();
+                        onCleared?.call();
+                      },
+                    ),
                     hintText: L10n.of(context)!.searchLocation,
                     hintStyle: const TextStyle(
-                      fontSize: 15,
+                      fontSize: 14,
                     ),
                   ),
               onFieldSubmitted: (String value) {

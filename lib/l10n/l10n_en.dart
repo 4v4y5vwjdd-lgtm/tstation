@@ -722,4 +722,7 @@ class L10nEn extends L10n {
 
   @override
   String get failedToSearch => 'Failed To Search';
+
+  @override
+  String get pressAgainToQuit => 'Press again to quit';
 }

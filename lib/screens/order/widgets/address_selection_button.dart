@@ -229,8 +229,8 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                   double lng = addresses.first.longitude;
                   setState(() {
                     _selectedAddress = address.first.copyWith(
-                      lat: Optional(lat),
-                      lng: Optional(lng),
+                      latitude: Optional(lat),
+                      longitude: Optional(lng),
                     );
 
                     _locationController.text = _selectedAddress!.name;
