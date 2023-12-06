@@ -6,6 +6,7 @@ import '../../models/address.dart';
 import '../../models/translation.dart';
 import '../../services/api.dart';
 
+import '../../styles/color.dart';
 import 'component/preset_city_option_button.dart';
 
 class PresetCitySelectionScreen extends StatefulWidget {
@@ -38,6 +39,7 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
   List<PresetAddress> cityList = [];
   List<PresetAddress> areaList = [];
   List<PresetAddress> streetList = [];
+  // Expanded tile index: -1 -> all closed
   List<int> selected = [-1, -1, -1];
 
   Future<List<PresetAddress>?> _fetchLocationPreset(
@@ -118,17 +120,19 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
           children: [
             ListView.builder(
               key: Key('builder ${selected[0].toString()}'),
-              padding: const EdgeInsets.only(left: 10.0),
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: provinceList.length,
               itemBuilder: (context, pIndex) {
                 return ExpansionTile(
                   key: Key(pIndex.toString()),
+                  shape: const Border(),
+                  collapsedShape: const Border(),
                   initiallyExpanded: pIndex == selected[0],
-                  title: Text(provinceList[pIndex].name),
-                  onExpansionChanged: ((newState) async {
-                    if (newState) {
+                  title: _optionButton(provinceList[pIndex], pIndex == selected[0]),
+                  collapsedIconColor: AppColor.paragraph.withOpacity(0.7),
+                  onExpansionChanged: (expanded) async {
+                    if (expanded) {
                       cityList = (await _fetchLocationPreset(
                             PresetAddressType.city,
                             parentCode: provinceList[pIndex].provinceCode.toString(),
@@ -142,7 +146,7 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
                         selected = [-1, -1, -1];
                       });
                     }
-                  }),
+                  },
                   children: [
                     ListView.builder(
                       key: Key('builder ${selected[1].toString()}'),
@@ -153,10 +157,13 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
                       itemBuilder: (context, cIndex) {
                         return ExpansionTile(
                           key: Key(cIndex.toString()),
+                          shape: const Border(),
+                          collapsedShape: const Border(),
                           initiallyExpanded: cIndex == selected[1],
-                          title: Text(cityList[cIndex].name),
-                          onExpansionChanged: ((newState) async {
-                            if (newState) {
+                          title: _optionButton(cityList[cIndex], cIndex == selected[1]),
+                          collapsedIconColor: AppColor.paragraph.withOpacity(0.7),
+                          onExpansionChanged: (expanded) async {
+                            if (expanded) {
                               areaList = (await _fetchLocationPreset(
                                     PresetAddressType.area,
                                     parentCode: cityList[cIndex].cityCode.toString(),
@@ -171,7 +178,7 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
                                 selected[2] = -1;
                               });
                             }
-                          }),
+                          },
                           children: [
                             ListView.builder(
                               key: Key('builder ${selected[2].toString()}'),
@@ -181,26 +188,24 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
                               itemCount: areaList.length,
                               itemBuilder: (context, aIndex) {
                                 if (widget.countryCode != 3) {
-                                  return PresetCityOptionButton(
-                                    option: areaList[aIndex],
-                                    isSelected: _selectedOptions.contains(areaList[aIndex]),
-                                    canSelect: (isSelected) => isSelected || _selectedOptions.length < widget.max,
-                                    onPressed: (isSelected, option) async {
-                                      if (isSelected && option != null) {
-                                        _selectedOptions.add(option);
-                                      } else {
-                                        _selectedOptions.remove(option);
-                                      }
-                                      widget.onChanged?.call(_selectedOptions);
-                                    },
+                                  return ExpansionTile(
+                                    collapsedIconColor: Colors.transparent,
+                                    iconColor: Colors.transparent,
+                                    shape: const Border(),
+                                    collapsedShape: const Border(),
+                                    key: Key(aIndex.toString()),
+                                    title: _optionButton(areaList[aIndex], true),
                                   );
                                 } else {
                                   return ExpansionTile(
                                     key: Key(aIndex.toString()),
+                                    shape: const Border(),
+                                    collapsedShape: const Border(),
                                     initiallyExpanded: aIndex == selected[2],
-                                    title: Text(areaList[aIndex].name),
-                                    onExpansionChanged: ((newState) async {
-                                      if (newState) {
+                                    title: _optionButton(areaList[aIndex], aIndex == selected[2]),
+                                    collapsedIconColor: AppColor.paragraph.withOpacity(0.7),
+                                    onExpansionChanged: (expanded) async {
+                                      if (expanded) {
                                         streetList = (await _fetchLocationPreset(
                                               PresetAddressType.street,
                                               parentCode: areaList[aIndex].areaCode.toString(),
@@ -214,7 +219,7 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
                                           selected[2] = -1;
                                         });
                                       }
-                                    }),
+                                    },
                                     children: [
                                       ListView.builder(
                                         shrinkWrap: true,
@@ -222,19 +227,13 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
                                         physics: const NeverScrollableScrollPhysics(),
                                         itemCount: streetList.length,
                                         itemBuilder: (context, sIndex) {
-                                          return PresetCityOptionButton(
-                                            option: streetList[sIndex],
-                                            isSelected: _selectedOptions.contains(streetList[sIndex]),
-                                            canSelect: (isSelected) =>
-                                                isSelected || _selectedOptions.length < widget.max,
-                                            onPressed: (isSelected, option) async {
-                                              if (isSelected && option != null) {
-                                                _selectedOptions.add(option);
-                                              } else {
-                                                _selectedOptions.remove(option);
-                                              }
-                                              widget.onChanged?.call(_selectedOptions);
-                                            },
+                                          return ExpansionTile(
+                                            collapsedIconColor: Colors.transparent,
+                                            iconColor: Colors.transparent,
+                                            shape: const Border(),
+                                            collapsedShape: const Border(),
+                                            key: Key(sIndex.toString()),
+                                            title: _optionButton(streetList[sIndex], true),
                                           );
                                         },
                                       )
@@ -254,6 +253,23 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  PresetCityOptionButton _optionButton(PresetAddress address, bool focus) {
+    return PresetCityOptionButton(
+      option: address,
+      focus: focus,
+      isSelected: _selectedOptions.contains(address),
+      canSelect: (isSelected) => isSelected || _selectedOptions.length < widget.max,
+      onPressed: (isSelected, option) async {
+        if (isSelected && option != null) {
+          _selectedOptions.add(option);
+        } else {
+          _selectedOptions.remove(option);
+        }
+        widget.onChanged?.call(_selectedOptions);
+      },
     );
   }
 }

@@ -56,13 +56,19 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
         mapAddressCoordinate = LatLng.fromJson([latitude, longitude]);
       }
     }
+
     if (_selectedAddress == null) {
       isAny = true;
     } else {
-      if ((_selectedAddress as OrderAddress).areaCode != null &&
-          (_selectedAddress as OrderAddress).googleMapId == null) {
+      final selectedAddress = _selectedAddress as OrderAddress;
+      final hasAddressDetails = selectedAddress.streetCode != null ||
+          selectedAddress.areaCode != null ||
+          selectedAddress.cityCode != null ||
+          selectedAddress.provinceCode != null;
+
+      if (hasAddressDetails && selectedAddress.googleMapId == null) {
         isCity = true;
-      } else if ((_selectedAddress as OrderAddress).googleMapId != null) {
+      } else if (selectedAddress.googleMapId != null) {
         isAddress = true;
       }
     }

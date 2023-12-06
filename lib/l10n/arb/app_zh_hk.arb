@@ -240,5 +240,8 @@
     "noResult": "沒有結果",
     "cannotApply": "無法申請",
     "cannotApplyTip": "您已經取消申請過兩次 / 您或發DEAL者曾經取消合作過該DEAL",
-    "priceLimit": "任務金額不得少於1元"
+    "priceLimit": "任務金額不得少於1元",
+    "timeout": "操作逾時",
+    "failedToSearch": "無法搜尋",
+    "noResult": "沒有結果"
 }
