@@ -74,6 +74,7 @@ class PlaceSearchBox extends StatelessWidget {
             child: TextFormField(
               controller: textEditingController,
               focusNode: focusNode,
+              style: const TextStyle(fontSize: 14),
               decoration: decoration ??
                   InputDecoration(
                     isDense: true,

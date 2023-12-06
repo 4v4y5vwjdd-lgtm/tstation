@@ -50,8 +50,9 @@ class _PresetCityOptionButtonState extends State<PresetCityOptionButton> {
           ),
         ),
         side: MaterialStateProperty.all(
-          BorderSide(
-            color: widget.focus ? AppColor.primary : AppColor.primary.withOpacity(0.3),
+          const BorderSide(
+            color: AppColor.primary,
+            // color: widget.focus ? AppColor.primary : AppColor.primary.withOpacity(0.3),
           ),
         ),
         padding: MaterialStateProperty.all(
@@ -65,8 +66,9 @@ class _PresetCityOptionButtonState extends State<PresetCityOptionButton> {
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
             child: Text(
               widget.option!.name,
-              style: TextStyle(
-                color: widget.focus ? AppColor.primary : AppColor.primary.withOpacity(0.3),
+              style: const TextStyle(
+                // color: widget.focus ? AppColor.primary : AppColor.primary.withOpacity(0.3),
+                color: AppColor.primary,
                 fontSize: 16,
               ),
             ),

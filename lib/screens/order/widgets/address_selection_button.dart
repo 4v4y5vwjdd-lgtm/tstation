@@ -6,6 +6,7 @@ import '../../../l10n/l10n.dart';
 import '../../../models/address.dart';
 import '../../../models/optional.dart';
 import '../../../models/order_address.dart';
+import '../../../services/google_map_api.dart';
 import '../../../styles/color.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/toggle_formfield.dart';
@@ -222,16 +223,22 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                   AppToast.warn(L10n.of(context)!.addressNotFound);
                   return;
                 }
+                ;
+                textSearch(address.first.name).then((addresses) {
+                  double lat = addresses.first.latitude;
+                  double lng = addresses.first.longitude;
+                  setState(() {
+                    _selectedAddress = address.first.copyWith(
+                      lat: Optional(lat),
+                      lng: Optional(lng),
+                    );
 
-                setState(() {
-                  _selectedAddress = address.first.copyWith();
-
-                  _locationController.text = _selectedAddress!.name;
-                  widget.onChanged?.call(_getOrder());
+                    _locationController.text = _selectedAddress!.name;
+                    widget.onChanged?.call(_getOrder());
+                  });
+                }).onError((error, stackTrace) {
+                  AppToast.warn(L10n.of(context)!.addressNotFound);
                 });
-                // textSearch(address.first.name).then((addresses) {}).onError((error, stackTrace) {
-                //   AppToast.warn(L10n.of(context)!.addressNotFound);
-                // });
               },
             ),
           ),

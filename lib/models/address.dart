@@ -118,6 +118,8 @@ class PresetAddress extends Address {
     this.cityCode,
     this.areaCode,
     this.streetCode,
+    this.lat,
+    this.lng,
   });
 
   @override
@@ -128,6 +130,8 @@ class PresetAddress extends Address {
   final int? cityCode;
   final int? areaCode;
   final int? streetCode;
+  final double? lat;
+  final double? lng;
 
   @override
   PresetAddress copyWith({
@@ -138,6 +142,8 @@ class PresetAddress extends Address {
     Optional<int>? cityCode,
     Optional<int>? areaCode,
     Optional<int>? streetCode,
+    Optional<double>? lat,
+    Optional<double>? lng,
   }) {
     return PresetAddress(
       name: name ?? this.name,
@@ -147,6 +153,8 @@ class PresetAddress extends Address {
       cityCode: cityCode == null ? this.cityCode : cityCode.value,
       areaCode: areaCode == null ? this.areaCode : areaCode.value,
       streetCode: areaCode == null ? this.streetCode : areaCode.value,
+      lat: lat == null ? this.lat : lat.value,
+      lng: lng == null ? this.lng : lng.value,
     );
   }
 
@@ -159,6 +167,8 @@ class PresetAddress extends Address {
       'city_code': cityCode,
       'area_code': areaCode,
       'street_code': streetCode,
+      'latitude': lat,
+      'longitude': lng,
     }..removeWhere((key, value) => !removeNull && value == null);
   }
 
