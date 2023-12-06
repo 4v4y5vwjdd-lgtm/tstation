@@ -34,49 +34,45 @@ class _PresetCityOptionButtonState extends State<PresetCityOptionButton> {
 
   @override
   Widget build(BuildContext context) {
-    return widget.option != null
-        ? OutlinedButton(
-            onPressed: () {
-              if (widget.canSelect.call(_isSelected)) {
-                setState(() {
-                  _isSelected = !_isSelected;
-                });
-                widget.onPressed?.call(_isSelected, widget.option);
-              }
-            },
-            style: ButtonStyle(
-              shape: MaterialStateProperty.all(
-                RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(5.0),
-                ),
-              ),
-              side: MaterialStateProperty.all(
-                BorderSide(
-                  color: widget.focus ? AppColor.primary : AppColor.primary.withOpacity(0.3),
-                ),
-              ),
-              padding: MaterialStateProperty.all(
-                const EdgeInsets.only(left: 5),
+    return OutlinedButton(
+      onPressed: () {
+        if (widget.canSelect.call(_isSelected)) {
+          setState(() {
+            _isSelected = !_isSelected;
+          });
+          widget.onPressed?.call(_isSelected, widget.option);
+        }
+      },
+      style: ButtonStyle(
+        shape: MaterialStateProperty.all(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(5.0),
+          ),
+        ),
+        side: MaterialStateProperty.all(
+          BorderSide(
+            color: widget.focus ? AppColor.primary : AppColor.primary.withOpacity(0.3),
+          ),
+        ),
+        padding: MaterialStateProperty.all(
+          const EdgeInsets.only(left: 5),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+            child: Text(
+              widget.option!.name,
+              style: TextStyle(
+                color: widget.focus ? AppColor.primary : AppColor.primary.withOpacity(0.3),
+                fontSize: 16,
               ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-                  child: Text(
-                    widget.option!.name,
-                    style: TextStyle(
-                      color: widget.focus ? AppColor.primary : AppColor.primary.withOpacity(0.3),
-                      fontSize: 16,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          )
-        : const Center(
-            child: CircularProgressIndicator(),
-          );
+          ),
+        ],
+      ),
+    );
   }
 }

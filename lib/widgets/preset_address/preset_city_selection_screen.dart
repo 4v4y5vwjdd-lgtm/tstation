@@ -140,6 +140,8 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
                           [];
                       setState(() {
                         selected[0] = pIndex;
+                        selected[1] = -1;
+                        selected[2] = -1;
                       });
                     } else {
                       setState(() {
@@ -171,6 +173,7 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
                                   [];
                               setState(() {
                                 selected[1] = cIndex;
+                                selected[2] = -1;
                               });
                             } else {
                               setState(() {
