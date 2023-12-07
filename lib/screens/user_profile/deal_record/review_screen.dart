@@ -316,7 +316,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                             Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: Text(
-                                '${L10n.of(context)!.rate}${widget.isOwner ? L10n.of(context)!.doer : '出DEAL者'} - ${widget.partner.username}',
+                                '${L10n.of(context)!.rate}${widget.isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer} - ${widget.partner.username}',
                                 style: const TextStyle(
                                   fontSize: 18,
                                   color: Colors.black,
@@ -500,7 +500,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                             );
 
                             if ((res?.success ?? false) && context.mounted) {
-                              AppToast.success('已遞交評價');
+                              AppToast.success(L10n.of(context)!.reviewSubmitted);
                               Navigator.of(context).pushReplacement(
                                 MaterialPageRoute(
                                   builder: (context) => widget.isOwner
@@ -509,7 +509,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                 ),
                               );
                             } else {
-                              AppToast.success('無法遞交評價');
+                              if (context.mounted) {
+                                AppToast.success(res?.message ?? L10n.of(context)!.networkError);
+                              }
                             }
                           } on InternetConnectionException catch (_) {
                             if (context.mounted) {

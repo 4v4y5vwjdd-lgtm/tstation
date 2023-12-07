@@ -277,7 +277,7 @@ class L10nEn extends L10n {
   String get dealDetail => 'DEAL Details';
 
   @override
-  String get doer => 'DEAL Doer';
+  String get doer => 'Doer';
 
   @override
   String get name => 'Name';
@@ -301,7 +301,7 @@ class L10nEn extends L10n {
   String get paymentTime => 'Payment Time';
 
   @override
-  String get doerFinishTip => 'If DEAL doer finished the DEAL press <Done>';
+  String get doerFinishTip => 'If doer finished the DEAL press <Done>';
 
   @override
   String get proposeCancelDeal => 'Propose Cancel DEAL';
@@ -341,14 +341,14 @@ class L10nEn extends L10n {
 
   @override
   String times(num count) {
-    String temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count times',
       two: 'twice',
       one: 'once',
     );
-    return temp0;
+    return '$_temp0';
   }
 
   @override
@@ -607,13 +607,13 @@ class L10nEn extends L10n {
 
   @override
   String application(num count) {
-    String temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count applications',
       one: '1 application',
     );
-    return temp0;
+    return '$_temp0';
   }
 
   @override
@@ -626,7 +626,7 @@ class L10nEn extends L10n {
   String get acceptApplication => 'Accept Application';
 
   @override
-  String get chosenDoer => 'Chosen DEAL doer';
+  String get chosenDoer => 'Chosen doer';
 
   @override
   String get finishForYou => 'Will finish the task for you!';
@@ -648,13 +648,13 @@ class L10nEn extends L10n {
 
   @override
   String maxPhoto(num count) {
-    String temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'You can only select $count photos',
       one: 'You can only select 1 photo',
     );
-    return temp0;
+    return '$_temp0';
   }
 
   @override
@@ -746,13 +746,13 @@ class L10nEn extends L10n {
 
   @override
   String maxCategory(num count) {
-    String temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'You can select $count categories at maximum',
       one: 'You can select 1 category at maximum',
     );
-    return temp0;
+    return '$_temp0';
   }
 
   @override
@@ -798,11 +798,83 @@ class L10nEn extends L10n {
   String get connectToInternet => 'Connect to the Internet before proceeding...';
 
   @override
-  String get failToConnect => 'Failed to connect.';
+  String get failToConnect => 'Failed to connect';
 
   @override
   String get retry => 'Retry';
 
   @override
   String get slowNetwork => 'Slow Network';
+
+  @override
+  String get failedToRetrieve => 'Failed to retrieve record';
+
+  @override
+  String get dealer => 'Dealer';
+
+  @override
+  String get noDetailComment => 'No Detail Comment';
+
+  @override
+  String get response => 'Response';
+
+  @override
+  String get waitFor => 'Wait for ';
+
+  @override
+  String get noDetailResponse => 'No Detail Response';
+
+  @override
+  String get postRatings => 'Post DEAL Ratings';
+
+  @override
+  String get doRatings => 'Do DEAL Ratings';
+
+  @override
+  String get startTime => 'Start Time';
+
+  @override
+  String get dealerReview => 'Dealer Review';
+
+  @override
+  String get doerReview => 'Doer Review';
+
+  @override
+  String get rComment => 'Comment';
+
+  @override
+  String get noRComment => 'No Comment';
+
+  @override
+  String get changeToApply => 'The DEAL status will be automatically changed to <To Be Applied>';
+
+  @override
+  String get proposeNotCompleteCount => 'Not complete count';
+
+  @override
+  String get noRespondTip => 'If you fail to respond within 3 days, the system will automatically confirm that the DEAL has not been completed.';
+
+  @override
+  String get agreeNotCompleteTip => 'Agreeing means that the DEAL has not been completed and therefore no task fee will be paid.';
+
+  @override
+  String get selectRatingException => 'Please select ratings';
+
+  @override
+  String get reviewSubmitted => 'Review Submitted';
+
+  @override
+  String get phoneUpdated => 'Phone Number Updated';
+
+  @override
+  String get pwdUpdated => 'Password Updated';
+
+  @override
+  String get langUpdated => 'Language Updated';
+
+  @override
+  String get doerComplete => 'Doer has completed';
+
+  @override
+  String get toBeAccepted => 'To Be Accepted';
 }

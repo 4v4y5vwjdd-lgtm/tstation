@@ -637,7 +637,7 @@ abstract class L10n {
   /// No description provided for @doer.
   ///
   /// In en, this message translates to:
-  /// **'DEAL Doer'**
+  /// **'Doer'**
   String get doer;
 
   /// No description provided for @name.
@@ -685,7 +685,7 @@ abstract class L10n {
   /// No description provided for @doerFinishTip.
   ///
   /// In en, this message translates to:
-  /// **'If DEAL doer finished the DEAL press <Done>'**
+  /// **'If doer finished the DEAL press <Done>'**
   String get doerFinishTip;
 
   /// No description provided for @proposeCancelDeal.
@@ -1297,7 +1297,7 @@ abstract class L10n {
   /// No description provided for @chosenDoer.
   ///
   /// In en, this message translates to:
-  /// **'Chosen DEAL doer'**
+  /// **'Chosen doer'**
   String get chosenDoer;
 
   /// No description provided for @finishForYou.
@@ -1609,7 +1609,7 @@ abstract class L10n {
   /// No description provided for @failToConnect.
   ///
   /// In en, this message translates to:
-  /// **'Failed to connect.'**
+  /// **'Failed to connect'**
   String get failToConnect;
 
   /// No description provided for @retry.
@@ -1623,6 +1623,150 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Slow Network'**
   String get slowNetwork;
+
+  /// No description provided for @failedToRetrieve.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to retrieve record'**
+  String get failedToRetrieve;
+
+  /// No description provided for @dealer.
+  ///
+  /// In en, this message translates to:
+  /// **'Dealer'**
+  String get dealer;
+
+  /// No description provided for @noDetailComment.
+  ///
+  /// In en, this message translates to:
+  /// **'No Detail Comment'**
+  String get noDetailComment;
+
+  /// No description provided for @response.
+  ///
+  /// In en, this message translates to:
+  /// **'Response'**
+  String get response;
+
+  /// No description provided for @waitFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for '**
+  String get waitFor;
+
+  /// No description provided for @noDetailResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'No Detail Response'**
+  String get noDetailResponse;
+
+  /// No description provided for @postRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'Post DEAL Ratings'**
+  String get postRatings;
+
+  /// No description provided for @doRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'Do DEAL Ratings'**
+  String get doRatings;
+
+  /// No description provided for @startTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Time'**
+  String get startTime;
+
+  /// No description provided for @dealerReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Dealer Review'**
+  String get dealerReview;
+
+  /// No description provided for @doerReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Doer Review'**
+  String get doerReview;
+
+  /// No description provided for @rComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get rComment;
+
+  /// No description provided for @noRComment.
+  ///
+  /// In en, this message translates to:
+  /// **'No Comment'**
+  String get noRComment;
+
+  /// No description provided for @changeToApply.
+  ///
+  /// In en, this message translates to:
+  /// **'The DEAL status will be automatically changed to <To Be Applied>'**
+  String get changeToApply;
+
+  /// No description provided for @proposeNotCompleteCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Not complete count'**
+  String get proposeNotCompleteCount;
+
+  /// No description provided for @noRespondTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If you fail to respond within 3 days, the system will automatically confirm that the DEAL has not been completed.'**
+  String get noRespondTip;
+
+  /// No description provided for @agreeNotCompleteTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreeing means that the DEAL has not been completed and therefore no task fee will be paid.'**
+  String get agreeNotCompleteTip;
+
+  /// No description provided for @selectRatingException.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select ratings'**
+  String get selectRatingException;
+
+  /// No description provided for @reviewSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Submitted'**
+  String get reviewSubmitted;
+
+  /// No description provided for @phoneUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number Updated'**
+  String get phoneUpdated;
+
+  /// No description provided for @pwdUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Password Updated'**
+  String get pwdUpdated;
+
+  /// No description provided for @langUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Language Updated'**
+  String get langUpdated;
+
+  /// No description provided for @doerComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Doer has completed'**
+  String get doerComplete;
+
+  /// No description provided for @toBeAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'To Be Accepted'**
+  String get toBeAccepted;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

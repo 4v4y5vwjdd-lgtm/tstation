@@ -101,7 +101,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
         });
       }
     } catch (e) {
-      AppToast.warn('無法取得記錄');
+      if (context.mounted) AppToast.warn(L10n.of(context)!.failedToRetrieve);
     }
   }
 
@@ -221,7 +221,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                   tabs: [
                     Tab(
                       child: Text(
-                        '任務完成',
+                        L10n.of(context)!.completedDeal,
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.paragraph,

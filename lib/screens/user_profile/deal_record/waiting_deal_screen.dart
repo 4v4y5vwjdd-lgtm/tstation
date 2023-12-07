@@ -132,7 +132,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                       doerFinish != null
                           ? (doerFinish! && widget.isOwner)
                               ? widget.order.acceptStatusId == 32
-                                  ? '等待做Deal者回應'
+                                  ? '${L10n.of(context)!.waitFor}做Deal者回應'
                                   : L10n.of(context)!.notComplete
                               : L10n.of(context)!.cancelDeal
                           : '',
@@ -172,7 +172,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                       widget.isOwner
                           ? L10n.of(context)!.done
                           : canFinish
-                              ? '任務完成'
+                              ? L10n.of(context)!.completedDeal
                               : '尚未能完成',
                       style: TextStyle(
                         color: widget.isOwner
@@ -513,7 +513,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                       ),
                                     ),
                                     Text(
-                                      widget.replyDetails?['comment'] ?? '沒有詳細説明',
+                                      widget.replyDetails?['comment'] ?? L10n.of(context)!.noDetailComment,
                                       style: TextStyle(
                                         fontSize: 14,
                                         color: AppColor.paragraph,
@@ -548,7 +548,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                         ),
                                       ),
                                       Text(
-                                        widget.replyDetails?['response'] ?? '沒有詳細回應',
+                                        widget.replyDetails?['response'] ?? L10n.of(context)!.noDetailResponse,
                                         style: TextStyle(
                                           fontSize: 14,
                                           color: AppColor.paragraph,
@@ -881,7 +881,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     doerFinish != null
                                         ? (doerFinish! && widget.isOwner)
                                             ? widget.order.acceptStatusId == 32
-                                                ? '等待做Deal者回應'
+                                                ? '${L10n.of(context)!.waitFor}做Deal者回應'
                                                 : L10n.of(context)!.notComplete
                                             : L10n.of(context)!.cancelDeal
                                         : '',
@@ -936,7 +936,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                         widget.isOwner
                                             ? L10n.of(context)!.done
                                             : time == null
-                                                ? '任務完成'
+                                                ? L10n.of(context)!.completedDeal
                                                 : '${time.min == null ? '00' : time.min.toString().padLeft(2, '0')} : ${time.sec.toString().padLeft(2, '0')}',
                                         style: TextStyle(
                                           color: widget.isOwner

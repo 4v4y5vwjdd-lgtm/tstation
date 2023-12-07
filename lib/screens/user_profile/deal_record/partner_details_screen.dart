@@ -554,7 +554,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   padding: EdgeInsets.zero,
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                child: Text('完結任務 ${count['dealer_done'] ?? 0}'),
+                                child: Text('${L10n.of(context)!.completedDeal} ${count['dealer_done'] ?? 0}'),
                               ),
                             ),
                             Container(
@@ -809,7 +809,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   padding: EdgeInsets.zero,
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                child: Text('任務完成 ${count['doer_done'] ?? 0}'),
+                                child: Text('${L10n.of(context)!.completedDeal} ${count['doer_done'] ?? 0}'),
                               ),
                             ),
                             Container(

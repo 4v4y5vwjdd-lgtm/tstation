@@ -81,9 +81,9 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
               _onScreenClose();
             },
           ),
-          title: const Text(
-            '任務起點',
-            style: TextStyle(fontSize: 18.0, color: Colors.white),
+          title: Text(
+            L10n.of(context)!.location,
+            style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
         ),
         body: Stack(

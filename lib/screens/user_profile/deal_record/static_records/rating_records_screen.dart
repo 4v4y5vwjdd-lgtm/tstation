@@ -84,7 +84,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
         });
       }
     } catch (e) {
-      AppToast.warn('無法取得記錄');
+      if (context.mounted) AppToast.warn(L10n.of(context)!.failedToRetrieve);
     }
   }
 
@@ -171,7 +171,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
           },
         ),
         title: Text(
-          widget.isPost ? '發DEAL評級' : '做DEAL評級',
+          widget.isPost ? L10n.of(context)!.postRatings : L10n.of(context)!.doRatings,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,

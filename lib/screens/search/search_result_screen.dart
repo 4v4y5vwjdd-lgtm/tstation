@@ -198,8 +198,8 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
         ),
       ),
       body: _orders.isEmpty
-          ? const Center(
-              child: Text('沒有符合條件的任務'),
+          ? Center(
+              child: Text(L10n.of(context)!.noResult),
             )
           : Column(
               children: [

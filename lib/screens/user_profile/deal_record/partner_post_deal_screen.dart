@@ -100,7 +100,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
         });
       }
     } catch (e) {
-      AppToast.warn('無法取得記錄');
+      if (context.mounted) AppToast.warn(L10n.of(context)!.failedToRetrieve);
     }
   }
 
@@ -220,7 +220,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                   tabs: [
                     Tab(
                       child: Text(
-                        '完結任務',
+                        L10n.of(context)!.completedDeal,
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.paragraph,

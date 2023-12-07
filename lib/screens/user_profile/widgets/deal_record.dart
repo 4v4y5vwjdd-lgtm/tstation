@@ -161,7 +161,7 @@ class _DealRecordState extends State<DealRecord> {
                                               widget.order.applicantsId?.length != null &&
                                               widget.order.applicantsId!.isNotEmpty &&
                                               user.id == widget.order.ownerId
-                                          ? '待接受'
+                                          ? L10n.of(context)!.toBeAccepted
                                           : widget.displayStatus!.replaceAll(RegExp(r'\.'), ''),
                                       style: const TextStyle(
                                         color: AppColor.primary,
@@ -330,9 +330,9 @@ class _DealRecordState extends State<DealRecord> {
                           ? Container(
                               padding: const EdgeInsets.only(top: 10),
                               width: MediaQuery.of(context).size.width * 0.58,
-                              child: const Text(
-                                '做者已完成',
-                                style: TextStyle(
+                              child: Text(
+                                L10n.of(context)!.doerComplete,
+                                style: const TextStyle(
                                   fontSize: 12,
                                   color: AppColor.primary,
                                 ),

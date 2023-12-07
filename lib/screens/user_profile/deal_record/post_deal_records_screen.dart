@@ -106,7 +106,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
         });
       }
     } catch (e) {
-      AppToast.warn('無法取得記錄');
+      if (context.mounted) AppToast.warn(L10n.of(context)!.failedToRetrieve);
     }
   }
 

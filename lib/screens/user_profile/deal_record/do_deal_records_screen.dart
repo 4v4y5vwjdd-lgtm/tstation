@@ -82,33 +82,34 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
     if (_isFetching) return;
     _isFetching = true;
 
-    PaginatedData<List<Order>>? record = await User.fetchUserAcceptDealHistory(
-      context,
-      userId: user.id!,
-      acceptStatus: status,
-      page: _page[status]!,
-    );
-    if (record!.data.isNotEmpty) {
-      setState(() {
-        if (!record.hasNextPage()) {
+    try {
+      PaginatedData<List<Order>>? record = await User.fetchUserAcceptDealHistory(
+        context,
+        userId: user.id!,
+        acceptStatus: status,
+        page: _page[status]!,
+      );
+      if (record!.data.isNotEmpty) {
+        setState(() {
+          if (!record.hasNextPage()) {
+            _hasMore[status] = false;
+          }
+          _deals[status]!.addAll([...record.data]);
+          _isFetching = false;
+          _page.update(
+            status,
+            (value) => ++value,
+            ifAbsent: () => 1,
+          );
+        });
+      } else {
+        setState(() {
+          _isFetching = false;
           _hasMore[status] = false;
-        }
-        _deals[status]!.addAll([...record.data]);
-        _isFetching = false;
-        _page.update(
-          status,
-          (value) => ++value,
-          ifAbsent: () => 1,
-        );
-      });
-    } else {
-      setState(() {
-        _isFetching = false;
-        _hasMore[status] = false;
-      });
-    }
-    try {} catch (e) {
-      AppToast.warn('無法取得記錄');
+        });
+      }
+    } catch (e) {
+      if (context.mounted) AppToast.warn(L10n.of(context)!.failedToRetrieve);
     }
   }
 

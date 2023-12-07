@@ -66,9 +66,7 @@ class Review {
     );
   }
 
-  Future<Order?> deal(
-    BuildContext context,
-  ) async {
+  Future<Order?> deal(BuildContext context) async {
     return (await Order.getDealById(context, id: dealId));
   }
 }

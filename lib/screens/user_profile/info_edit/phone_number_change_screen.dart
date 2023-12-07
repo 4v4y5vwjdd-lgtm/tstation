@@ -212,8 +212,8 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                             errorMsg = formatErrorMap(res?.validationErrors());
                           });
                         } else {
-                          AppToast.success('已更新電話號碼');
                           if (context.mounted) {
+                            AppToast.success(L10n.of(context)!.phoneUpdated);
                             await _user.fetchUserData(context).then((value) {
                               Navigator.of(context).pop();
                               Navigator.of(context).pushReplacement(

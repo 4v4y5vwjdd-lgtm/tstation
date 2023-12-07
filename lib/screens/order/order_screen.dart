@@ -351,7 +351,7 @@ class _OrderScreenState extends State<OrderScreen> {
         setState(() {
           _isLoading = false;
         });
-        AppToast.alert('Timeout');
+        if (context.mounted) AppToast.alert(L10n.of(context)!.timeout);
         completer.complete(null);
       }
     } else {
@@ -391,7 +391,7 @@ class _OrderScreenState extends State<OrderScreen> {
         setState(() {
           _isLoading = false;
         });
-        AppToast.alert('Timeout');
+        if (context.mounted) AppToast.alert(L10n.of(context)!.timeout);
         completer.complete(null);
       }
     }

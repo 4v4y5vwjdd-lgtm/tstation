@@ -190,16 +190,16 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                     ),
                                   ),
                                   Text(
-                                    L10n.of(context)!.proposedBy('Doer'),
+                                    L10n.of(context)!.proposedBy(L10n.of(context)!.doer),
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   widget.isOwner
-                                      ? const Text(
-                                          '系統已為你把任務轉為<待申請>',
-                                          style: TextStyle(
+                                      ? Text(
+                                          L10n.of(context)!.changeToApply,
+                                          style: const TextStyle(
                                             fontSize: 12,
                                             color: AppColor.primary,
                                           ),
@@ -207,7 +207,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                       : Container(),
                                 ] else ...[
                                   Text(
-                                    '開始時間: ${paymentTime ?? ''}',
+                                    '${L10n.of(context)!.startTime}: ${paymentTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -235,15 +235,15 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                     ),
                                   ),
                                   Text(
-                                    '提出沒有完成次數: ${complainCount ?? ''}',
+                                    '${L10n.of(context)!.proposeNotCompleteCount}: ${complainCount ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
-                                  const Text(
-                                    '3天內未能作出回應系統會自動確認任務沒有完成!',
-                                    style: TextStyle(
+                                  Text(
+                                    L10n.of(context)!.noRespondTip,
+                                    style: const TextStyle(
                                       fontSize: 12,
                                       color: AppColor.primary,
                                     ),
@@ -416,7 +416,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               height: 10,
                             ),
                             Text(
-                              '${widget.cancelledOrder != null ? L10n.of(context)!.reason : '提出理由'}: ',
+                              '${widget.cancelledOrder != null ? L10n.of(context)!.reason : L10n.of(context)!.proposedReasons}: ',
                               style: const TextStyle(
                                 fontSize: 14,
                                 color: AppColor.primary,
@@ -470,7 +470,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             ),
                             if (widget.cancelledOrder == null)
                               Text(
-                                '*同意代表任務沒有完成因此不會獲得任務費',
+                                '*${L10n.of(context)!.agreeNotCompleteTip}',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: AppColor.paragraph,

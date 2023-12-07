@@ -600,13 +600,13 @@ class L10nZh extends L10n {
 
   @override
   String application(num count) {
-    String temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count个申请',
       one: '1个申请',
     );
-    return temp0;
+    return '$_temp0';
   }
 
   @override
@@ -641,13 +641,13 @@ class L10nZh extends L10n {
 
   @override
   String maxPhoto(num count) {
-    String temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '最多只能选择$count张照片',
       one: '最多只能选择1张照片',
     );
-    return temp0;
+    return '$_temp0';
   }
 
   @override
@@ -739,13 +739,13 @@ class L10nZh extends L10n {
 
   @override
   String maxCategory(num count) {
-    String temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '最多可选$count个类别',
       one: '最多可选1个类别',
     );
-    return temp0;
+    return '$_temp0';
   }
 
   @override
@@ -798,6 +798,78 @@ class L10nZh extends L10n {
 
   @override
   String get slowNetwork => '网路缓慢';
+
+  @override
+  String get failedToRetrieve => '无法取得记录';
+
+  @override
+  String get dealer => '发者';
+
+  @override
+  String get noDetailComment => '没有详细说明';
+
+  @override
+  String get response => '回应';
+
+  @override
+  String get waitFor => '等待';
+
+  @override
+  String get noDetailResponse => '没有详细回应';
+
+  @override
+  String get postRatings => '发DEAL评级';
+
+  @override
+  String get doRatings => '做DEAL评级';
+
+  @override
+  String get startTime => '开始时间';
+
+  @override
+  String get dealerReview => '发者评价';
+
+  @override
+  String get doerReview => '做者评价';
+
+  @override
+  String get rComment => '评语';
+
+  @override
+  String get noRComment => '没有评语';
+
+  @override
+  String get changeToApply => '系统已为你把任务转为<待申请>';
+
+  @override
+  String get proposeNotCompleteCount => '提出没有完成次数';
+
+  @override
+  String get noRespondTip => '3天内未能作出回应系统会自动确认任务没有完成';
+
+  @override
+  String get agreeNotCompleteTip => '同意代表任务没有完成因此不会获得任务费';
+
+  @override
+  String get selectRatingException => '请选择评分';
+
+  @override
+  String get reviewSubmitted => '已递交评价';
+
+  @override
+  String get phoneUpdated => 'Phone Number Updated';
+
+  @override
+  String get pwdUpdated => 'Password Updated';
+
+  @override
+  String get langUpdated => 'Language Updated';
+
+  @override
+  String get doerComplete => 'Doer has completed';
+
+  @override
+  String get toBeAccepted => 'To Be Accepted';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1398,13 +1470,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String application(num count) {
-    String temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count個申請',
       one: '1個申請',
     );
-    return temp0;
+    return '$_temp0';
   }
 
   @override
@@ -1439,13 +1511,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String maxPhoto(num count) {
-    String temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '最多只能選擇$count張照片',
       one: '最多只能選擇1張照片',
     );
-    return temp0;
+    return '$_temp0';
   }
 
   @override
@@ -1537,13 +1609,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String maxCategory(num count) {
-    String temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '最多可選$count個類別',
       one: '最多可選1個類別',
     );
-    return temp0;
+    return '$_temp0';
   }
 
   @override
@@ -1596,4 +1668,76 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get slowNetwork => '網路緩慢';
+
+  @override
+  String get failedToRetrieve => '無法取得記錄';
+
+  @override
+  String get dealer => '發者';
+
+  @override
+  String get noDetailComment => '沒有詳細説明';
+
+  @override
+  String get response => '回應';
+
+  @override
+  String get waitFor => '等待';
+
+  @override
+  String get noDetailResponse => '沒有詳細回應';
+
+  @override
+  String get postRatings => '發DEAL評級';
+
+  @override
+  String get doRatings => '做DEAL評級';
+
+  @override
+  String get startTime => '開始時間';
+
+  @override
+  String get dealerReview => '發者評價';
+
+  @override
+  String get doerReview => '做者評價';
+
+  @override
+  String get rComment => '評語';
+
+  @override
+  String get noRComment => '沒有評語';
+
+  @override
+  String get changeToApply => '系統已為你把任務轉為<待申請>';
+
+  @override
+  String get proposeNotCompleteCount => '提出沒有完成次數';
+
+  @override
+  String get noRespondTip => '3天內未能作出回應系統會自動確認任務沒有完成';
+
+  @override
+  String get agreeNotCompleteTip => '同意代表任務沒有完成因此不會獲得任務費';
+
+  @override
+  String get selectRatingException => '請選擇評分';
+
+  @override
+  String get reviewSubmitted => '已遞交評價';
+
+  @override
+  String get phoneUpdated => '已更改電話號碼';
+
+  @override
+  String get pwdUpdated => '已更改密碼';
+
+  @override
+  String get langUpdated => '已更改語言';
+
+  @override
+  String get doerComplete => '做者已完成';
+
+  @override
+  String get toBeAccepted => '待接受';
 }

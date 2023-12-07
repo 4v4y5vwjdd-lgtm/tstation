@@ -74,7 +74,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
         });
       }
     } catch (e) {
-      AppToast.warn('無法取得記錄');
+      if (context.mounted) AppToast.warn(L10n.of(context)!.failedToRetrieve);
     }
   }
 

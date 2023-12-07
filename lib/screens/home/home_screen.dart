@@ -69,7 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
       });
     } on InternetConnectionException catch (_) {
     } catch (e) {
-      AppToast.warn('沒有結果');
+      if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
     } finally {
       if (context.mounted) {
         context.loaderOverlay.hide();
