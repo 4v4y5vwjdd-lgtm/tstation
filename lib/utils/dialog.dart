@@ -80,7 +80,7 @@ void showPriceUpdateModal({
                   height: 5,
                 ),
                 Text(
-                  '港幣HKD',
+                  L10n.of(context)!.hkd,
                   style: TextStyle(
                     color: AppColor.paragraph,
                   ),
@@ -105,7 +105,7 @@ void showPriceUpdateModal({
                     child: TextFormField(
                       validator: (value) {
                         if (value == null || value == '0' || value.isEmpty) {
-                          return '加碼金額不得為空或為零';
+                          return L10n.of(context)!.priceLimit;
                         }
                         return null;
                       },
@@ -118,14 +118,14 @@ void showPriceUpdateModal({
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
                         border: const OutlineInputBorder(),
-                        hintText: '輸入金額...',
+                        hintText: L10n.of(context)!.enterFee,
                         hintStyle: TextStyle(
                           color: AppColor.hint.withOpacity(0.7),
                           fontSize: 15,
                         ),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                         floatingLabelBehavior: FloatingLabelBehavior.always,
-                        labelText: '加碼金額',
+                        labelText: L10n.of(context)!.extraFeeAmount,
                         labelStyle: const TextStyle(
                           color: AppColor.primary,
                           fontSize: 16,
@@ -174,7 +174,7 @@ void showPriceUpdateModal({
                           return;
                         }
                         context.loaderOverlay.show();
-                        await Order.priceUpdate(id: order.id, price: price as double);
+                        await Order.priceUpdate(context, id: order.id, price: price as double);
                         if (context.mounted) {
                           context.loaderOverlay.hide();
                           Navigator.of(context).pushReplacement(
@@ -213,7 +213,7 @@ void viewApplicationDialog({
       context: context,
       builder: (context) {
         return FutureBuilder(
-          future: Order.fetchApplicantsData(id: order.id),
+          future: Order.fetchApplicantsData(context, id: order.id),
           builder: (context, snapshot) {
             return SizedBox(
               height: 300,
@@ -420,7 +420,7 @@ void viewApplicationDialog({
                                           fixedSize: const Size(75, 5),
                                         ),
                                         child: Text(
-                                          '已取消',
+                                          L10n.of(context)!.cancel,
                                           style: TextStyle(
                                             color: AppColor.paragraph,
                                             fontSize: 13,
@@ -588,7 +588,7 @@ void Function()? closeDealDialog({
             children: [
               Expanded(
                 child: Text(
-                  '*關閉任務後該任務將不能再被申請，此行爲亦不能被撤銷',
+                  '*${L10n.of(context)!.closeDealTip}',
                   style: TextStyle(
                     color: AppColor.paragraph,
                     fontSize: 12,
@@ -608,7 +608,7 @@ void Function()? closeDealDialog({
               autovalidateMode: AutovalidateMode.onUserInteraction,
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return '密碼不得爲空';
+                  return L10n.of(context)!.pwdEmpty;
                 }
                 if (errorMsg != null) {
                   return errorMsg;
@@ -623,7 +623,7 @@ void Function()? closeDealDialog({
                   left: 12,
                 ),
                 floatingLabelBehavior: FloatingLabelBehavior.always,
-                labelText: '請輸入密碼',
+                labelText: L10n.of(context)!.enterPwd,
                 labelStyle: const TextStyle(
                   fontSize: 16,
                   color: AppColor.primary,
@@ -682,6 +682,7 @@ void Function()? closeDealDialog({
                       return;
                     }
                     await Order.closeDeal(
+                      context,
                       id: order.id,
                       password: controller.text,
                     ).then((value) {
@@ -727,7 +728,7 @@ void Function()? finsishDealDialog({
   String? errorMsg;
   Dialogs.materialDialog(
     context: context,
-    title: '任務完成',
+    title: L10n.of(context)!.completeDeal,
     titleStyle: const TextStyle(
       color: AppColor.primary,
       fontSize: 17,
@@ -745,7 +746,7 @@ void Function()? finsishDealDialog({
               autovalidateMode: AutovalidateMode.onUserInteraction,
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return '密碼不得爲空';
+                  return L10n.of(context)!.pwdEmpty;
                 }
                 if (errorMsg != null) {
                   return errorMsg;
@@ -760,7 +761,7 @@ void Function()? finsishDealDialog({
                   left: 12,
                 ),
                 floatingLabelBehavior: FloatingLabelBehavior.always,
-                labelText: '請輸入密碼',
+                labelText: L10n.of(context)!.enterPwd,
                 labelStyle: const TextStyle(
                   fontSize: 16,
                   color: AppColor.primary,
@@ -821,10 +822,11 @@ void Function()? finsishDealDialog({
                     Payment? updatedPayment;
                     context.loaderOverlay.show();
                     await Order.finishDeal(
+                      context,
                       id: order.id,
                       password: controller.text,
                     ).then((value) async {
-                      updatedPayment = (await Payment.fetchPaymentDetails(id: order.id));
+                      updatedPayment = (await Payment.fetchPaymentDetails(context, id: order.id));
                       setState(() {});
                     }).then((value) {
                       Navigator.of(context).pop();
@@ -953,9 +955,9 @@ void showDoerFinishDealDialog({
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
       child: Column(
         children: [
-          const Text(
-            '任務完成',
-            style: TextStyle(
+          Text(
+            L10n.of(context)!.completeDeal,
+            style: const TextStyle(
               color: AppColor.primary,
               fontSize: 17,
             ),
@@ -968,9 +970,9 @@ void showDoerFinishDealDialog({
           const SizedBox(
             height: 10,
           ),
-          const Text(
-            '可添加相片',
-            style: TextStyle(
+          Text(
+            L10n.of(context)!.canAddPhoto,
+            style: const TextStyle(
               color: AppColor.primary,
             ),
           ),
@@ -1036,9 +1038,9 @@ void showDoerFinishDealDialog({
           const SizedBox(
             height: 20,
           ),
-          const Text(
-            '請選擇收款方式',
-            style: TextStyle(color: AppColor.primary),
+          Text(
+            L10n.of(context)!.selectReceiveMethod,
+            style: const TextStyle(color: AppColor.primary),
           ),
           StatefulBuilder(builder: (context, setState) {
             return Form(
@@ -1048,7 +1050,7 @@ void showDoerFinishDealDialog({
                 initialValue: false,
                 validator: (value) {
                   if (value == false) {
-                    return '請選擇收款方式';
+                    return L10n.of(context)!.selectReceiveMethod;
                   }
                   return null;
                 },
@@ -1198,6 +1200,7 @@ void showDoerFinishDealDialog({
                     return;
                   }
                   await Order.doerFinishDeal(
+                    context,
                     id: id,
                     image: image != null ? base64Encode(image!.readAsBytesSync()) : null,
                     receiveMethod: paymentMethodId(),
@@ -1340,7 +1343,7 @@ void applyConfirmationDialog({
                     ),
                     onPressed: () async {
                       context.loaderOverlay.show();
-                      await Order.applyDeal(id: order.id).then((value) {
+                      await Order.applyDeal(context, id: order.id).then((value) {
                         Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(
                             builder: (context) => DealAppLayout(index: 0),
@@ -1431,7 +1434,7 @@ void applyConfirmationDialog({
                   ),
                   onPressed: () async {
                     context.loaderOverlay.show();
-                    await Order.applyDeal(id: order.id).then((value) {
+                    await Order.applyDeal(context, id: order.id).then((value) {
                       Navigator.of(context).pushAndRemoveUntil(
                         MaterialPageRoute(
                           builder: (context) => DealAppLayout(index: 0),
@@ -1500,6 +1503,7 @@ void deleteDealDialog({
               ),
               onPressed: () async {
                 await Order.delete(
+                  context,
                   id: order.id,
                 ).then((value) {
                   Navigator.of(context).pop();
@@ -1619,7 +1623,7 @@ void notCompleteDialog({
                 backgroundColor: AppColor.secondary,
               ),
               onPressed: () async {
-                Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
+                Payment? payment = await Payment.fetchPaymentDetails(context, id: order.id);
                 if (context.mounted) {
                   Navigator.of(context).pop();
                   Navigator.of(context).push(
@@ -1681,7 +1685,7 @@ void maxNotCompleteCountDialog({
               height: 20,
             ),
             Text(
-              '您已經提出兩次沒有完成，\n請聯絡客服處理本次投訴',
+              L10n.of(context)!.cannotComplainNotComplete,
               style: TextStyle(color: AppColor.paragraph),
               textAlign: TextAlign.center,
             ),
@@ -1706,7 +1710,7 @@ void maxNotCompleteCountDialog({
                 Navigator.of(context).pop();
               },
               child: Text(
-                '返回',
+                L10n.of(context)!.close,
                 style: TextStyle(
                   color: AppColor.paragraph,
                   fontSize: 14,
@@ -1724,7 +1728,7 @@ void maxNotCompleteCountDialog({
               ),
               onPressed: () async {},
               child: Text(
-                '聯絡客服',
+                L10n.of(context)!.contactCs,
                 style: TextStyle(
                   color: AppColor.paragraph,
                   fontSize: 14,
@@ -1748,9 +1752,9 @@ void remindedDialog({
         padding: const EdgeInsets.symmetric(horizontal: 20.0),
         child: Column(
           children: [
-            const Text(
-              '已提醒',
-              style: TextStyle(
+            Text(
+              L10n.of(context)!.reminded,
+              style: const TextStyle(
                 color: AppColor.primary,
                 fontSize: 20,
               ),
@@ -1764,7 +1768,7 @@ void remindedDialog({
               height: 20,
             ),
             Text(
-              '已聯絡發DEAL者確認完成任務!',
+              L10n.of(context)!.remindedDealer,
               style: TextStyle(color: AppColor.paragraph),
             ),
           ],
@@ -1797,7 +1801,7 @@ void showNoInternetDialog({
   Dialogs.materialDialog(
     context: context,
     title: L10n.of(context)!.noConnection,
-    msg: '請連接網絡後繼續...',
+    msg: L10n.of(context)!.connectToInternet,
     barrierDismissible: false,
     actions: [
       ElevatedButton(
@@ -1806,7 +1810,7 @@ void showNoInternetDialog({
           // This timer is for checking connectivity repeatedly until available / no connection after 10 seconds
           Timer.periodic(const Duration(seconds: 1), (timer) async {
             if (timer.tick == 10) {
-              AppToast.alert('連接失敗');
+              AppToast.alert(L10n.of(context)!.failToConnect);
               timer.cancel();
               context.loaderOverlay.hide();
             } else {
@@ -1832,9 +1836,9 @@ void showNoInternetDialog({
           padding: EdgeInsets.zero,
           fixedSize: const Size(75, 5),
         ),
-        child: const Text(
-          '重試',
-          style: TextStyle(
+        child: Text(
+          L10n.of(context)!.retry,
+          style: const TextStyle(
             color: Colors.white,
             fontSize: 13,
           ),

@@ -223,7 +223,6 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                   AppToast.warn(L10n.of(context)!.addressNotFound);
                   return;
                 }
-                ;
                 textSearch(address.first.name).then((addresses) {
                   double lat = addresses.first.latitude;
                   double lng = addresses.first.longitude;

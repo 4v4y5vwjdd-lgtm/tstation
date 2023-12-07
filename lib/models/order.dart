@@ -152,10 +152,12 @@ class Order {
     );
   }
 
-  static Future<Order?> getDealById({
+  static Future<Order?> getDealById(
+    BuildContext context, {
     required int id,
   }) async {
     var res = await Api().get(
+      context: context,
       path: '/api/order/$id',
     );
     if (res?.success ?? false) {
@@ -166,8 +168,8 @@ class Order {
     return null;
   }
 
-  static Future<PaginatedData<List<Order>>?> search({Map<String, String?>? query}) async {
-    var res = await Api().get(path: '/api/order', queries: query);
+  static Future<PaginatedData<List<Order>>?> search(BuildContext context, {Map<String, String?>? query}) async {
+    var res = await Api().get(context: context, path: '/api/order', queries: query);
 
     if (res == null) {
       return null;
@@ -179,10 +181,12 @@ class Order {
     );
   }
 
-  static Future<Map<String, dynamic>> getStatusCount({
+  static Future<Map<String, dynamic>> getStatusCount(
+    BuildContext context, {
     required int id,
   }) async {
     var res = await Api().get(
+      context: context,
       path: '/api/order/count/$id',
     );
     if (res?.success ?? false) {
@@ -193,10 +197,12 @@ class Order {
     }
   }
 
-  static Future<void> viewDeal({
+  static Future<void> viewDeal(
+    BuildContext context, {
     required int id,
   }) async {
     var res = await Api().get(
+      context: context,
       path: '/api/order/view/$id',
     );
     if (!(res?.success ?? false)) {
@@ -204,10 +210,12 @@ class Order {
     }
   }
 
-  static Future<void> publishDeal({
+  static Future<void> publishDeal(
+    BuildContext context, {
     required int id,
   }) async {
     var res = await Api().get(
+      context: context,
       path: '/api/order/toggle-publish/$id',
       queries: {
         'publish': '1',
@@ -218,10 +226,12 @@ class Order {
     }
   }
 
-  static Future<void> unpublishDeal({
+  static Future<void> unpublishDeal(
+    BuildContext context, {
     required int id,
   }) async {
     var res = await Api().get(
+      context: context,
       path: '/api/order/toggle-publish/$id',
       queries: {
         'publish': '0',
@@ -232,10 +242,12 @@ class Order {
     }
   }
 
-  static Future<void> delete({
+  static Future<void> delete(
+    BuildContext context, {
     required int id,
   }) async {
     var res = await Api().delete(
+      context: context,
       path: '/api/order/delete/$id',
     );
     if (res?.success ?? false) {
@@ -245,11 +257,13 @@ class Order {
     }
   }
 
-  static Future<void> priceUpdate({
+  static Future<void> priceUpdate(
+    BuildContext context, {
     required int id,
     required double price,
   }) async {
     var res = await Api().post(
+      context: context,
       path: '/api/order/price-update',
       payload: {
         'id': id,
@@ -263,10 +277,12 @@ class Order {
     }
   }
 
-  static Future<void> applyDeal({
+  static Future<void> applyDeal(
+    BuildContext context, {
     required int id,
   }) async {
     var res = await Api().get(
+      context: context,
       path: '/api/order/do/apply/$id',
     );
     if (res?.success ?? false) {
@@ -276,11 +292,13 @@ class Order {
     }
   }
 
-  static Future<void> closeDeal({
+  static Future<void> closeDeal(
+    BuildContext context, {
     required int id,
     required String password,
   }) async {
     var res = await Api().post(
+      context: context,
       path: '/api/order/close',
       payload: {
         'id': id,
@@ -294,10 +312,12 @@ class Order {
     }
   }
 
-  static Future<List<List<Partner>>> fetchApplicantsData({
+  static Future<List<List<Partner>>> fetchApplicantsData(
+    BuildContext context, {
     required int id,
   }) async {
     var res = await Api().get(
+      context: context,
       path: '/api/order/applicants/$id',
     );
     if (res?.success ?? false) {
@@ -311,10 +331,12 @@ class Order {
     }
   }
 
-  static Future<List<Partner>> fetchOwnerData({
+  static Future<List<Partner>> fetchOwnerData(
+    BuildContext context, {
     required int id,
   }) async {
     var res = await Api().get(
+      context: context,
       path: '/api/order/owner/$id',
     );
     if (res?.success ?? false) {
@@ -325,12 +347,14 @@ class Order {
     }
   }
 
-  static Future<void> acceptDeal({
+  static Future<void> acceptDeal(
+    BuildContext context, {
     required int dealId,
     required int applicantId,
     required int paymentMethod,
   }) async {
     var res = await Api().post(
+      context: context,
       path: '/api/order/accept',
       payload: {
         'deal_id': dealId,
@@ -345,11 +369,13 @@ class Order {
     }
   }
 
-  static Future<Review?> getReview({
+  static Future<Review?> getReview(
+    BuildContext context, {
     required int userId,
     required int dealId,
   }) async {
     var res = await Api().get(
+      context: context,
       path: '/api/user/reviews/$userId/$dealId',
     );
     if (res?.success ?? false) {
@@ -365,11 +391,12 @@ class Order {
     return null;
   }
 
-  static Future<void> finishDeal({
+  static Future<void> finishDeal(
+    BuildContext context, {
     required int id,
     required String password,
   }) async {
-    var res = await Api().post(path: '/api/order/finish', payload: {
+    var res = await Api().post(context: context, path: '/api/order/finish', payload: {
       'id': id,
       'password': password,
     });
@@ -380,12 +407,13 @@ class Order {
     }
   }
 
-  static Future<void> cancelDeal({
+  static Future<void> cancelDeal(
+    BuildContext context, {
     required int id,
     String? comment,
     required String reasonId,
   }) async {
-    var res = await Api().post(path: '/api/order/cancel', payload: {
+    var res = await Api().post(context: context, path: '/api/order/cancel', payload: {
       'id': id,
       'comment': comment,
       'reason_id': reasonId,
@@ -397,12 +425,13 @@ class Order {
     }
   }
 
-  static Future<void> notCompletedDeal({
+  static Future<void> notCompletedDeal(
+    BuildContext context, {
     required int id,
     String? comment,
     required String reasonId,
   }) async {
-    var res = await Api().post(path: '/api/order/not-completed', payload: {
+    var res = await Api().post(context: context, path: '/api/order/not-completed', payload: {
       'id': id,
       'comment': comment,
       'reason_id': reasonId,
@@ -414,7 +443,8 @@ class Order {
     }
   }
 
-  static Future<void> reportDeal({
+  static Future<void> reportDeal(
+    BuildContext context, {
     required int id,
     int? userId,
     String? comment,
@@ -422,7 +452,7 @@ class Order {
     List<String>? images,
   }) async {
     try {
-      var res = await Api().post(path: '/api/report/order', payload: {
+      var res = await Api().post(context: context, path: '/api/report/order', payload: {
         'id': id,
         'reporter_id': userId,
         'comment': comment,
@@ -439,12 +469,14 @@ class Order {
     }
   }
 
-  static Future<void> doerFinishDeal({
+  static Future<void> doerFinishDeal(
+    BuildContext context, {
     required int id,
     required int receiveMethod,
     String? image,
   }) async {
     var res = await Api().post(
+      context: context,
       path: '/api/order/doerFinish',
       payload: {
         'id': id,
@@ -459,10 +491,12 @@ class Order {
     }
   }
 
-  static Future<void> cancelApplication({
+  static Future<void> cancelApplication(
+    BuildContext context, {
     required int id,
   }) async {
     var res = await Api().get(
+      context: context,
       path: '/api/order/do/cancel-application/$id',
     );
     if (res?.success ?? false) {
@@ -472,10 +506,12 @@ class Order {
     }
   }
 
-  static Future<List<dynamic>> getCancellationReason({
+  static Future<List<dynamic>> getCancellationReason(
+    BuildContext context, {
     required int id,
   }) async {
     var res = await Api().get(
+      context: context,
       path: '/api/reply/reason/cancel/$id',
     );
     if (res?.success ?? false) {
@@ -486,8 +522,11 @@ class Order {
     }
   }
 
-  static Future<List<dynamic>> getNotCompletedReason() async {
+  static Future<List<dynamic>> getNotCompletedReason(
+    BuildContext context,
+  ) async {
     var res = await Api().get(
+      context: context,
       path: '/api/reply/reason/not-completed',
     );
     if (res?.success ?? false) {
@@ -498,8 +537,11 @@ class Order {
     }
   }
 
-  static Future<List<dynamic>> getReportReason() async {
+  static Future<List<dynamic>> getReportReason(
+    BuildContext context,
+  ) async {
     var res = await Api().get(
+      context: context,
       path: '/api/report/reason/order',
     );
     if (res?.success ?? false) {
@@ -510,10 +552,12 @@ class Order {
     }
   }
 
-  static Future<Map<String, dynamic>?> getDealReplyDetails({
+  static Future<Map<String, dynamic>?> getDealReplyDetails(
+    BuildContext context, {
     required int id,
   }) async {
     var res = await Api().get(
+      context: context,
       path: '/api/order/reply/$id',
     );
     if (res?.success ?? false) {
@@ -525,10 +569,12 @@ class Order {
     }
   }
 
-  static Future<Map<String, dynamic>?> getDeclinedDetails({
+  static Future<Map<String, dynamic>?> getDeclinedDetails(
+    BuildContext context, {
     required int id,
   }) async {
     var res = await Api().get(
+      context: context,
       path: '/api/order/declined/$id',
     );
     if (res?.success ?? false) {
@@ -539,12 +585,14 @@ class Order {
     }
   }
 
-  static Future<Map<String, dynamic>?> replyToCancelled({
+  static Future<Map<String, dynamic>?> replyToCancelled(
+    BuildContext context, {
     required int id,
     required int agree,
     String? response,
   }) async {
     var res = await Api().post(
+      context: context,
       path: '/api/reply',
       payload: {
         'id': id,
@@ -560,12 +608,14 @@ class Order {
     return null;
   }
 
-  static Future<Map<String, dynamic>?> replyToNotCompleted({
+  static Future<Map<String, dynamic>?> replyToNotCompleted(
+    BuildContext context, {
     required int id,
     required int agree,
     String? response,
   }) async {
     var res = await Api().post(
+      context: context,
       path: '/api/reply/not-completed',
       payload: {
         'id': id,
@@ -581,10 +631,12 @@ class Order {
     return null;
   }
 
-  static Future<void> finishDealreminder({
+  static Future<void> finishDealreminder(
+    BuildContext context, {
     required int id,
   }) async {
     var res = await Api().get(
+      context: context,
       path: '/api/order/do/reminder/$id',
     );
     if (res?.success ?? false) {

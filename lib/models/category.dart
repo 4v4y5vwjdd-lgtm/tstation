@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 import '../enums/category_type.dart';
 import '../services/api.dart';
 
@@ -11,8 +13,17 @@ abstract class Category {
 
   CategoryType get type;
 
-  static Future<Category?>? fromTypeId(CategoryType type, int id) {
-    return Api().get(path: '/api/category/${type.queryText}/$id')?.then((res) {
+  static Future<Category?>? fromTypeId(
+    CategoryType type,
+    int id,
+    BuildContext context,
+  ) {
+    return Api()
+        .get(
+      context: context,
+      path: '/api/category/${type.queryText}/$id',
+    )
+        ?.then((res) {
       if (res.data![type.queryText] == null) {
         return null;
       }
@@ -53,8 +64,10 @@ class MainCategory extends Category {
     );
   }
 
-  static Future<List<MainCategory>> fetch() async {
-    var response = await Api().get(path: '/api/category');
+  static Future<List<MainCategory>> fetch(
+    BuildContext context,
+  ) async {
+    var response = await Api().get(context: context, path: '/api/category');
     return (response?.data!['category'] as List).map((e) => MainCategory.fromJson(e)).toList();
   }
 

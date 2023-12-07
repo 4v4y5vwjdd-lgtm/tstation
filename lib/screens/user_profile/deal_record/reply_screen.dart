@@ -580,6 +580,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                         context.loaderOverlay.show();
                         if (widget.cancelledOrder != null) {
                           await Order.replyToCancelled(
+                            context,
                             id: widget.cancelledOrder!.id,
                             agree: agree ? 1 : 0,
                             response: _controller.text,
@@ -595,6 +596,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                           });
                         } else {
                           await Order.replyToNotCompleted(
+                            context,
                             id: widget.order.id,
                             agree: agree ? 1 : 0,
                             response: _controller.text,

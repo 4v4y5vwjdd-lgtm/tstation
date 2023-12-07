@@ -69,30 +69,35 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
     File finalImg = await FlutterExifRotation.rotateAndSaveImage(path: imageCopied.path);
     if (context.mounted) context.loaderOverlay.show();
     try {
-      var res = await Api().put(
-        path: '/api/user',
-        payload: {
-          'photo': base64Encode(finalImg.readAsBytesSync()),
-        },
-        headers: Api().defaultHeaders,
-      );
+      if (context.mounted) {
+        var res = await Api().put(
+          context: context,
+          path: '/api/user',
+          payload: {
+            'photo': base64Encode(finalImg.readAsBytesSync()),
+          },
+          headers: Api().defaultHeaders,
+        );
 
-      if (!(res?.success ?? false)) {
-        setState(() {
-          errorMsg = formatErrorMap(res?.validationErrors());
-        });
-      } else {
-        await _user.fetchUserData();
-        setState(() {});
-        if (context.mounted) {
-          AppToast.success(L10n.of(context)!.userProfUpdated);
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-              builder: (context) => UserInfoScreen(
-                passedInAvatar: _user.avatarImage!,
-              ),
-            ),
-          );
+        if (!(res?.success ?? false)) {
+          setState(() {
+            errorMsg = formatErrorMap(res?.validationErrors());
+          });
+        } else {
+          if (context.mounted) {
+            await _user.fetchUserData(context);
+            setState(() {});
+            if (context.mounted) {
+              AppToast.success(L10n.of(context)!.userProfUpdated);
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(
+                  builder: (context) => UserInfoScreen(
+                    passedInAvatar: _user.avatarImage!,
+                  ),
+                ),
+              );
+            }
+          }
         }
       }
     } on InternetConnectionException catch (_) {

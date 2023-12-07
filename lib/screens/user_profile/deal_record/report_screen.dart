@@ -65,7 +65,11 @@ class _ReportScreenState extends State<ReportScreen> {
     });
     reasonText.clear();
     reasonId.clear();
-    for (var reason in (widget.partner != null ? await Partner.getReportReason() : await Order.getReportReason())) {
+    for (var reason in (widget.partner != null && context.mounted
+        ? await Partner.getReportReason(context)
+        : context.mounted
+            ? await Order.getReportReason(context)
+            : [])) {
       reasonText.add(
         Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!),
       );
@@ -572,6 +576,7 @@ class _ReportScreenState extends State<ReportScreen> {
                         context.loaderOverlay.show();
                         if (widget.order != null) {
                           await Order.reportDeal(
+                            context,
                             id: widget.order!.id,
                             userId: user.isLoggedIn ? user.id : null,
                             comment: _controller.text,
@@ -583,6 +588,7 @@ class _ReportScreenState extends State<ReportScreen> {
                           });
                         } else if (widget.partner != null) {
                           await Partner.reportUser(
+                            context,
                             id: widget.partner!.id,
                             comment: _controller.text,
                             reasonId: json.encode(selectedReasonIds),

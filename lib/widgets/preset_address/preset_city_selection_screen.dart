@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../enums/preset_address_type.dart';
 import '../../enums/supported_locale.dart';
+import '../../l10n/l10n.dart';
 import '../../models/address.dart';
 import '../../models/translation.dart';
 import '../../services/api.dart';
@@ -48,6 +49,7 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
     String? parentCode,
   }) async {
     var res = await Api().get(
+      context: context,
       path: '/api/location/${locationType.toString()}',
       queries: {
         locationType.toParentCode(): parentCode,
@@ -111,9 +113,9 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
           icon: const Icon(Icons.arrow_back_ios_outlined, color: Colors.white),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
-          '選擇區域',
-          style: TextStyle(fontSize: 18.0, color: Colors.white),
+        title: Text(
+          L10n.of(context)!.selectLocation,
+          style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
       ),
       body: ScrollConfiguration(

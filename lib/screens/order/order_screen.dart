@@ -229,11 +229,11 @@ class _OrderScreenState extends State<OrderScreen> {
                                 closeKeyboard();
                                 if (!_formKey.currentState!.validate()) return;
                                 context.loaderOverlay.show();
-                                await updateDeal().then((dealId) async {
+                                await updateDeal(context).then((dealId) async {
                                   if (dealId != null) {
-                                    Order? order = await Order.getDealById(id: dealId);
+                                    Order? order = await Order.getDealById(context, id: dealId);
                                     if (order?.statusId == 12 || order?.statusId == 34) {
-                                      await Order.unpublishDeal(id: dealId);
+                                      if (context.mounted) await Order.unpublishDeal(context, id: dealId);
                                     }
                                   }
                                   if (context.mounted) {
@@ -271,11 +271,11 @@ class _OrderScreenState extends State<OrderScreen> {
                                   closeKeyboard();
                                   if (!_formKey.currentState!.validate()) return;
                                   context.loaderOverlay.show();
-                                  await updateDeal().then((dealId) async {
+                                  await updateDeal(context).then((dealId) async {
                                     if (dealId != null) {
-                                      Order? order = await Order.getDealById(id: dealId);
+                                      Order? order = await Order.getDealById(context, id: dealId);
                                       if (order?.statusId == 11 || order?.statusId == 34) {
-                                        await Order.publishDeal(id: dealId);
+                                        if (context.mounted) await Order.publishDeal(context, id: dealId);
                                       }
                                     }
                                     if (context.mounted) {
@@ -316,7 +316,9 @@ class _OrderScreenState extends State<OrderScreen> {
     );
   }
 
-  Future<int?> updateDeal() async {
+  Future<int?> updateDeal(
+    BuildContext context,
+  ) async {
     setState(() {
       _isLoading = true;
     });
@@ -325,6 +327,7 @@ class _OrderScreenState extends State<OrderScreen> {
       try {
         await Api()
             .post(
+          context: context,
           path: '/api/order',
           payload: _getOrder().toJson()..removeWhere((k, v) => v == null),
         )
@@ -364,6 +367,7 @@ class _OrderScreenState extends State<OrderScreen> {
       try {
         await Api()
             .post(
+          context: context,
           path: '/api/order/update',
           payload: order,
         )

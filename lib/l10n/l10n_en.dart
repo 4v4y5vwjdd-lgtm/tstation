@@ -341,14 +341,14 @@ class L10nEn extends L10n {
 
   @override
   String times(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count times',
       two: 'twice',
       one: 'once',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -442,13 +442,13 @@ class L10nEn extends L10n {
   String get notCompleteSubmitTip => 'Please communicate with doer before submitting';
 
   @override
-  String get receiveNumber => 'Receive Number';
+  String get receiveNumber => 'Payment Receive Number';
 
   @override
-  String get receiveMethod => 'Receive Method';
+  String get receiveMethod => 'Payment Receive Method';
 
   @override
-  String get receiveTime => 'Receive Time';
+  String get receiveTime => 'Payment Received Time';
 
   @override
   String proposedBy(String by) {
@@ -607,13 +607,13 @@ class L10nEn extends L10n {
 
   @override
   String application(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count applications',
       one: '1 application',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -648,13 +648,13 @@ class L10nEn extends L10n {
 
   @override
   String maxPhoto(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'You can only select $count photos',
       one: 'You can only select 1 photo',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -725,4 +725,84 @@ class L10nEn extends L10n {
 
   @override
   String get pressAgainToQuit => 'Press again to quit';
+
+  @override
+  String get googleServiceException => 'Google\'s service is temporarily unavailable.';
+
+  @override
+  String get unknownError => 'Unknown Error';
+
+  @override
+  String get dealWarned => 'This DEAL is warned by the admin as it failed the verification process.';
+
+  @override
+  String get dealInvisible => 'This DEAL is invisible to other users as it failed the verification process.';
+
+  @override
+  String get selectLocation => 'Select Location';
+
+  @override
+  String get selectCategory => 'Select Category';
+
+  @override
+  String maxCategory(num count) {
+    String temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You can select $count categories at maximum',
+      one: 'You can select 1 category at maximum',
+    );
+    return temp0;
+  }
+
+  @override
+  String get extraFeeAmount => 'Extra Fee Amount';
+
+  @override
+  String get enterFee => 'Enter the amount of fee...';
+
+  @override
+  String get cancelled => 'Cancelled';
+
+  @override
+  String get closeDealTip => 'Once the DEAL is closed it can no longer be applied. \nThis action cannot be undone.';
+
+  @override
+  String get pwdEmpty => 'Password cannot be empty.';
+
+  @override
+  String get enterPwd => 'Enter your password';
+
+  @override
+  String get completeDeal => 'Complete DEAL';
+
+  @override
+  String get canAddPhoto => 'You can add photo';
+
+  @override
+  String get selectReceiveMethod => 'Please select the payment receive method';
+
+  @override
+  String get cannotComplainNotComplete => 'You have already complaint about doer not completing twice.\nPlease contact our customer support to handle it this time.';
+
+  @override
+  String get contactCs => 'Contact';
+
+  @override
+  String get reminded => 'Reminded';
+
+  @override
+  String get remindedDealer => 'We\'ve reminded the dealer that your\'ve completed the DEAL.';
+
+  @override
+  String get connectToInternet => 'Connect to the Internet before proceeding...';
+
+  @override
+  String get failToConnect => 'Failed to connect.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get slowNetwork => 'Slow Network';
 }

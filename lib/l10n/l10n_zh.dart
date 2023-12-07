@@ -600,13 +600,13 @@ class L10nZh extends L10n {
 
   @override
   String application(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count个申请',
       one: '1个申请',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -641,13 +641,13 @@ class L10nZh extends L10n {
 
   @override
   String maxPhoto(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '最多只能选择$count张照片',
       one: '最多只能选择1张照片',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -717,7 +717,87 @@ class L10nZh extends L10n {
   String get failedToSearch => '无法搜寻';
 
   @override
-  String get pressAgainToQuit => 'Press again to quit';
+  String get pressAgainToQuit => '再按一次退出';
+
+  @override
+  String get googleServiceException => 'Google 暂时未能提供服务';
+
+  @override
+  String get unknownError => '未知的错误';
+
+  @override
+  String get dealWarned => '此任务因未经审核已被管理员警告';
+
+  @override
+  String get dealInvisible => '此任务因未经审核而对其他人不可见';
+
+  @override
+  String get selectLocation => '选择区域';
+
+  @override
+  String get selectCategory => '选择类别';
+
+  @override
+  String maxCategory(num count) {
+    String temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最多可选$count个类别',
+      one: '最多可选1个类别',
+    );
+    return temp0;
+  }
+
+  @override
+  String get extraFeeAmount => '加码金额';
+
+  @override
+  String get enterFee => '输入金额...';
+
+  @override
+  String get cancelled => '已取消';
+
+  @override
+  String get closeDealTip => '关闭任务后该任务将不能再被申请\n此操作不能被撤销';
+
+  @override
+  String get pwdEmpty => '密码不得为空';
+
+  @override
+  String get enterPwd => '输入密码';
+
+  @override
+  String get completeDeal => '任务完成';
+
+  @override
+  String get canAddPhoto => '可添加相片';
+
+  @override
+  String get selectReceiveMethod => '请选择收款方式';
+
+  @override
+  String get cannotComplainNotComplete => '您已经提出两次没有完成\n请联络客服处理本次投诉';
+
+  @override
+  String get contactCs => '联络客服';
+
+  @override
+  String get reminded => '已提醒';
+
+  @override
+  String get remindedDealer => '已联络发DEAL者确认完成任务';
+
+  @override
+  String get connectToInternet => '请连接网络后继续...';
+
+  @override
+  String get failToConnect => '连接失败';
+
+  @override
+  String get retry => '重试';
+
+  @override
+  String get slowNetwork => '网路缓慢';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1318,13 +1398,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String application(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count個申請',
       one: '1個申請',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -1359,13 +1439,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String maxPhoto(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '最多只能選擇$count張照片',
       one: '最多只能選擇1張照片',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -1436,4 +1516,84 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get pressAgainToQuit => '再按一次退出';
+
+  @override
+  String get googleServiceException => 'Google 暫時未能提供服務';
+
+  @override
+  String get unknownError => '未知的錯誤';
+
+  @override
+  String get dealWarned => '此任務因未經審核已被管理員警告';
+
+  @override
+  String get dealInvisible => '此任務因未經審核而對其他人不可見';
+
+  @override
+  String get selectLocation => '選擇區域';
+
+  @override
+  String get selectCategory => '選擇類別';
+
+  @override
+  String maxCategory(num count) {
+    String temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最多可選$count個類別',
+      one: '最多可選1個類別',
+    );
+    return temp0;
+  }
+
+  @override
+  String get extraFeeAmount => '加碼金額';
+
+  @override
+  String get enterFee => '輸入金額...';
+
+  @override
+  String get cancelled => '已取消';
+
+  @override
+  String get closeDealTip => '關閉任務後該任務將不能再被申請\n此操作不能被撤銷';
+
+  @override
+  String get pwdEmpty => '密碼不得爲空';
+
+  @override
+  String get enterPwd => '輸入密碼';
+
+  @override
+  String get completeDeal => '任務完成';
+
+  @override
+  String get canAddPhoto => '可添加相片';
+
+  @override
+  String get selectReceiveMethod => '請選擇收款方式';
+
+  @override
+  String get cannotComplainNotComplete => '您已經提出兩次沒有完成\n請聯絡客服處理本次投訴';
+
+  @override
+  String get contactCs => '聯絡客服';
+
+  @override
+  String get reminded => '已提醒';
+
+  @override
+  String get remindedDealer => '已聯絡發DEAL者確認完成任務';
+
+  @override
+  String get connectToInternet => '請連接網絡後繼續...';
+
+  @override
+  String get failToConnect => '連接失敗';
+
+  @override
+  String get retry => '重試';
+
+  @override
+  String get slowNetwork => '網路緩慢';
 }

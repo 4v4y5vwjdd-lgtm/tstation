@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 import '../enums/preset_address_type.dart';
 import '../services/api.dart';
 
@@ -53,7 +55,7 @@ class OrderAddress extends Address {
     );
   }
 
-  Future<OrderPresetAddress?>? getApproximateAddress() async {
+  Future<OrderPresetAddress?>? getApproximateAddress(BuildContext context) async {
     int id;
     PresetAddressType type;
 
@@ -74,7 +76,12 @@ class OrderAddress extends Address {
       type = PresetAddressType.country;
     }
 
-    return Api().get(path: '/api/location/by-type/${type.name}/$id')?.then((res) {
+    return Api()
+        .get(
+      context: context,
+      path: '/api/location/by-type/${type.name}/$id',
+    )
+        ?.then((res) {
       return OrderPresetAddress(
         type: type,
         id: id,

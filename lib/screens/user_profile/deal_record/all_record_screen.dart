@@ -46,15 +46,19 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
     _isFetching = true;
 
     try {
-      PaginatedData<List<Order>>? record = widget.isCreatedDeals
+      PaginatedData<List<Order>>? record = widget.isCreatedDeals && context.mounted
           ? await User.fetchUserDealHistory(
+              context,
               page: _page,
               userId: user.id!,
             )
-          : await User.fetchUserAcceptDealHistory(
-              page: _page,
-              userId: user.id!,
-            );
+          : context.mounted
+              ? await User.fetchUserAcceptDealHistory(
+                  context,
+                  page: _page,
+                  userId: user.id!,
+                )
+              : null;
       if (record!.data.isNotEmpty) {
         setState(() {
           if (!record.hasNextPage()) {

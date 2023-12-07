@@ -56,7 +56,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
     });
     reasonText.clear();
     reasonId.clear();
-    for (var reason in (await Order.getNotCompletedReason())) {
+    for (var reason in (await Order.getNotCompletedReason(context))) {
       reasonText.add(Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!));
       reasonId.add(reason['id']);
     }
@@ -443,12 +443,15 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                         Map<String, dynamic>? replyDetails;
                         context.loaderOverlay.show();
                         await Order.notCompletedDeal(
+                          context,
                           id: widget.order.id,
                           comment: _controller.text == '' ? null : _controller.text,
                           reasonId: json.encode(selectedReasonIds),
                         ).then((value) async {
-                          newOrder = await Order.getDealById(id: widget.order.id);
-                          replyDetails = await Order.getDealReplyDetails(id: widget.order.id);
+                          newOrder = await Order.getDealById(context, id: widget.order.id);
+                          if (context.mounted) {
+                            replyDetails = await Order.getDealReplyDetails(context, id: widget.order.id);
+                          }
                           setState(() {});
                         });
                         if (context.mounted) {

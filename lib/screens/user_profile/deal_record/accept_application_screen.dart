@@ -101,26 +101,32 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   return;
                 }
                 await Order.acceptDeal(
+                  context,
                   dealId: widget.order.id,
                   applicantId: widget.partner.id,
                   paymentMethod: paymentMethodId(),
                 );
-                Payment? payment = await Payment.fetchPaymentDetails(
-                  id: widget.order.id,
-                );
-                Order? newOrder = await Order.getDealById(id: widget.order.id);
                 if (context.mounted) {
-                  Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(
-                      builder: (context) => WaitingDealScreen(
-                        order: newOrder ?? widget.order,
-                        partner: widget.partner,
-                        isOwner: true,
-                        payment: payment,
-                        replyDetails: null,
-                      ),
-                    ),
+                  Payment? payment = await Payment.fetchPaymentDetails(
+                    context,
+                    id: widget.order.id,
                   );
+                  if (context.mounted) {
+                    Order? newOrder = await Order.getDealById(context, id: widget.order.id);
+                    if (context.mounted) {
+                      Navigator.of(context).pushReplacement(
+                        MaterialPageRoute(
+                          builder: (context) => WaitingDealScreen(
+                            order: newOrder ?? widget.order,
+                            partner: widget.partner,
+                            isOwner: true,
+                            payment: payment,
+                            replyDetails: null,
+                          ),
+                        ),
+                      );
+                    }
+                  }
                 }
               },
               label: Text(

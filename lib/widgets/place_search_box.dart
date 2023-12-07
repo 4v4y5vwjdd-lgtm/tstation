@@ -50,10 +50,10 @@ class PlaceSearchBox extends StatelessWidget {
             (error, stackTrace) {
               if (error.runtimeType is TypeError) {
                 // map key does not exists
-                AppToast.info('Google 暫時未能提供服務');
+                AppToast.info(L10n.of(context)!.googleServiceException);
                 return [];
               }
-              AppToast.info('未知的錯誤');
+              AppToast.info(L10n.of(context)!.unknownError);
               return [];
             },
           );

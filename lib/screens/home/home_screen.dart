@@ -62,7 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _page++;
     PaginatedData<List<Order>>? response;
     try {
-      response = await Order.search(query: {
+      response = await Order.search(context, query: {
         'limit': '10',
         'page': _page.toString(),
         'sort_time': 'DESC',
@@ -410,7 +410,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   });
                                 }
                               : () {
-                                  Order.viewDeal(id: order.id);
+                                  Order.viewDeal(context, id: order.id);
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
                                       builder: (context) => ViewOrderScreen(

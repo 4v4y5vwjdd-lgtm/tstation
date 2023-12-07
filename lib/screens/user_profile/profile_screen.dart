@@ -59,8 +59,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
         if (_user.isLoggedIn) {
-          await _user.fetchUserData();
-          _counts = await Order.getStatusCount(id: _user.id!);
+          await _user.fetchUserData(context);
+          if (context.mounted) {
+            _counts = await Order.getStatusCount(context, id: _user.id!);
+          }
         }
         if (_user.description == null) {
           _controller = null;
@@ -103,7 +105,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           width: MediaQuery.of(context).size.width * 0.28,
                           child: GestureDetector(
                             onTap: () async {
-                              await _user.fetchUserData();
+                              await _user.fetchUserData(context);
                               if (context.mounted) {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
@@ -132,7 +134,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 children: [
                                   GestureDetector(
                                     onTap: () async {
-                                      await _user.fetchUserData();
+                                      await _user.fetchUserData(context);
                                       if (context.mounted) {
                                         Navigator.of(context).push(
                                           MaterialPageRoute(

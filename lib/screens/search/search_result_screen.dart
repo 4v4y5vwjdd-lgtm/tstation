@@ -113,15 +113,17 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
         _query = _query.copyWith(position: Optional(await getCurrentPosition()));
       }
 
-      response =
-          await Order.search(query: _query.toQuery()..addAll({'limit': '5', 'page': (page ?? _page).toString()}));
+      if (context.mounted) {
+        response = await Order.search(context,
+            query: _query.toQuery()..addAll({'limit': '5', 'page': (page ?? _page).toString()}));
+      }
     } on InternetConnectionException catch (_) {
       if (context.mounted) {
         showNoInternetDialog(context: context);
       }
     } catch (e, s) {
       GetIt.instance.get<Logger>().e('Failed to search.', error: e, stackTrace: s);
-      AppToast.warn('未能搜尋');
+      if (context.mounted) AppToast.warn(L10n.of(context)!.failedToSearch);
     } finally {
       if (mounted) context.loaderOverlay.hide();
     }

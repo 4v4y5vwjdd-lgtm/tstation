@@ -83,6 +83,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                 value: 0,
                 onTap: () async {
                   await Order.finishDealreminder(
+                    context,
                     id: widget.order.id,
                   ).then((value) {
                     remindedDialog(
@@ -989,6 +990,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                               ),
                               onPressed: () async {
                                 await Order.finishDealreminder(
+                                  context,
                                   id: widget.order.id,
                                 ).then((value) {
                                   remindedDialog(

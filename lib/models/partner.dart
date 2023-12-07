@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
+
+import '../l10n/l10n.dart';
 import '../services/api.dart';
 import 'user_title.dart';
 import '../../../utils/toast.dart';
@@ -54,10 +57,12 @@ class Partner {
     );
   }
 
-  static Future<Map<String, dynamic>> fetchPartnerScores({
+  static Future<Map<String, dynamic>> fetchPartnerScores(
+    BuildContext context, {
     required int id,
   }) async {
     var res = await Api().get(
+      context: context,
       path: '/api/review/score/$id',
     );
     if (res?.success ?? false) {
@@ -68,8 +73,11 @@ class Partner {
     }
   }
 
-  static Future<List<dynamic>> getReportReason() async {
+  static Future<List<dynamic>> getReportReason(
+    BuildContext context,
+  ) async {
     var res = await Api().get(
+      context: context,
       path: '/api/report/reason/user',
     );
     if (res?.success ?? false) {
@@ -80,14 +88,15 @@ class Partner {
     }
   }
 
-  static Future<void> reportUser({
+  static Future<void> reportUser(
+    BuildContext context, {
     required int id,
     String? comment,
     required String reasonId,
     List<String>? images,
   }) async {
     try {
-      var res = await Api().post(path: '/api/report/user', payload: {
+      var res = await Api().post(context: context, path: '/api/report/user', payload: {
         'id': id,
         'comment': comment,
         'reasons': reasonId,
@@ -99,7 +108,7 @@ class Partner {
         AppToast.alert(res?.message ?? '');
       }
     } on TimeoutException catch (_) {
-      AppToast.alert('Timeout');
+      if (context.mounted) AppToast.alert(L10n.of(context)!.timeout);
     }
   }
 }

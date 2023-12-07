@@ -300,7 +300,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           width: 3,
                         ),
                         Text(
-                          widget.order.ownerId != _user.id ? '此任務因爲審核失敗已被管理員警告' : '此任務因審核失敗而對其他人不可見',
+                          widget.order.ownerId != _user.id
+                              ? L10n.of(context)!.dealWarned
+                              : L10n.of(context)!.dealInvisible,
                           style: const TextStyle(
                             color: Color(0xfff5bd00),
                             fontSize: 13,
@@ -526,7 +528,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           ),
                           onPressed: () async {
                             if (_user.isLoggedIn) {
-                              Partner partner = (await Order.fetchOwnerData(id: widget.order.id))[0];
+                              Partner partner = (await Order.fetchOwnerData(context, id: widget.order.id))[0];
                               if (context.mounted) {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(

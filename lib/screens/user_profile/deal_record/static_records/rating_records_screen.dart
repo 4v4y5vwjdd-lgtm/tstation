@@ -56,6 +56,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
     _isFetching = true;
     try {
       PaginatedData<List<Review>>? record = await Review.fetchPartnerReviews(
+        context,
         userId: widget.userId,
         isPost: widget.isPost,
         query: {

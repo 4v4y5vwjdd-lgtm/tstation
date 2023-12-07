@@ -103,6 +103,7 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
                   }
 
                   var res = await Api().put(
+                    context: context,
                     path: '/api/user',
                     payload: payload,
                   );
@@ -112,7 +113,7 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
                       errorMsg = formatErrorMap(res?.validationErrors());
                     });
                   } else {
-                    await _user.fetchUserData();
+                    if (context.mounted) await _user.fetchUserData(context);
                     setState(() {});
                     if (context.mounted) {
                       AppToast.success(L10n.of(context)!.userProfUpdated);

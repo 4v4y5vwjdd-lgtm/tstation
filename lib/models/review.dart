@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 import '../services/api.dart';
 
 import 'order.dart';
@@ -43,12 +45,14 @@ class Review {
     );
   }
 
-  static Future<PaginatedData<List<Review>>?> fetchPartnerReviews({
+  static Future<PaginatedData<List<Review>>?> fetchPartnerReviews(
+    BuildContext context, {
     required int userId,
     required bool isPost,
     Map<String, String?>? query,
   }) async {
     var res = await Api().get(
+      context: context,
       path: '/api/review/${isPost ? 'post' : 'do'}/$userId',
       queries: query,
     );
@@ -62,7 +66,9 @@ class Review {
     );
   }
 
-  Future<Order?> deal() async {
-    return (await Order.getDealById(id: dealId));
+  Future<Order?> deal(
+    BuildContext context,
+  ) async {
+    return (await Order.getDealById(context, id: dealId));
   }
 }

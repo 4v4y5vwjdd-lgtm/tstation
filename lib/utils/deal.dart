@@ -57,7 +57,7 @@ Future<Widget> pagePresetByStatus({
         ),
         secondaryButtonColor: AppColor.primary.withOpacity(0.7),
         secondaryButtonAction: () async {
-          await Order.publishDeal(id: order.id);
+          await Order.publishDeal(context, id: order.id);
           if (context.mounted) {
             Navigator.of(context).pushReplacement(
               MaterialPageRoute(
@@ -90,7 +90,7 @@ Future<Widget> pagePresetByStatus({
                 order: order,
               );
             } else {
-              await Order.unpublishDeal(id: order.id);
+              await Order.unpublishDeal(context, id: order.id);
               if (context.mounted) {
                 Navigator.of(context).pushReplacement(
                   MaterialPageRoute(
@@ -130,110 +130,144 @@ Future<Widget> pagePresetByStatus({
       });
     case 14:
       context.loaderOverlay.show();
-      Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
-      Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
-      Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
+      Payment? payment = await Payment.fetchPaymentDetails(context, id: order.id);
       if (context.mounted) {
-        context.loaderOverlay.hide();
+        Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(context, id: order.id);
+        if (context.mounted) {
+          Partner partner = (await Order.fetchApplicantsData(context, id: order.id))[0][0];
+          if (context.mounted) {
+            context.loaderOverlay.hide();
+          }
+          return WaitingDealScreen(
+            order: order,
+            payment: payment,
+            replyDetails: replyDetails,
+            partner: partner,
+            isOwner: true,
+          );
+        }
       }
-      return WaitingDealScreen(
-        order: order,
-        payment: payment,
-        replyDetails: replyDetails,
-        partner: partner,
-        isOwner: true,
-      );
     case 15:
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Payment? payment = (await Payment.fetchPaymentDetails(id: order.id));
-      Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
       if (context.mounted) {
-        context.loaderOverlay.hide();
+        Payment? payment = (await Payment.fetchPaymentDetails(context, id: order.id));
+        if (context.mounted) {
+          Partner partner = (await Order.fetchApplicantsData(context, id: order.id))[0][0];
+          if (context.mounted) {
+            context.loaderOverlay.hide();
+          }
+          return ReviewScreen(
+            order: order,
+            partner: partner,
+            payment: payment,
+            isOwner: true,
+          );
+        }
       }
-      return ReviewScreen(
-        order: order,
-        partner: partner,
-        payment: payment,
-        isOwner: true,
-      );
     case 16:
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
-      Payment? payment;
-      Order? cancelledOrder;
-      if (replyDetails != null) {
-        payment = await Payment.fetchPaymentDetails(id: replyDetails['deal_id']);
-        cancelledOrder = (await Order.getDealById(id: replyDetails['deal_id']));
-      }
-      Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
       if (context.mounted) {
-        context.loaderOverlay.hide();
+        Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(context, id: order.id);
+        Payment? payment;
+        Order? cancelledOrder;
+        if (replyDetails != null) {
+          if (context.mounted) {
+            payment = await Payment.fetchPaymentDetails(context, id: replyDetails['deal_id']);
+            if (context.mounted) {
+              cancelledOrder = (await Order.getDealById(context, id: replyDetails['deal_id']));
+            }
+            if (context.mounted) {
+              Partner partner = (await Order.fetchApplicantsData(context, id: order.id))[0][0];
+              if (context.mounted) {
+                context.loaderOverlay.hide();
+              }
+              return ReplyScreen(
+                order: order,
+                partner: partner,
+                payment: payment,
+                replyDetails: replyDetails,
+                cancelledOrder: cancelledOrder,
+                isOwner: true,
+              );
+            }
+          }
+        }
       }
-      return ReplyScreen(
-        order: order,
-        partner: partner,
-        payment: payment,
-        replyDetails: replyDetails,
-        cancelledOrder: cancelledOrder,
-        isOwner: true,
-      );
     case 17:
     case 25:
     case 34:
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Map<String, dynamic>? declinedDetails = await Order.getDeclinedDetails(id: order.id);
       if (context.mounted) {
-        context.loaderOverlay.hide();
+        Map<String, dynamic>? declinedDetails = await Order.getDeclinedDetails(context, id: order.id);
+        if (context.mounted) {
+          context.loaderOverlay.hide();
+        }
+        return ClosedDealScreen(
+          order: order,
+          declinedDetails: declinedDetails,
+        );
       }
-      return ClosedDealScreen(
-        order: order,
-        declinedDetails: declinedDetails,
-      );
     case 18:
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Payment? payment = (await Payment.fetchPaymentDetails(id: order.id));
-      Review? review = (await Order.getReview(userId: user.id!, dealId: order.id));
-      Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
       if (context.mounted) {
-        context.loaderOverlay.hide();
+        Payment? payment = (await Payment.fetchPaymentDetails(context, id: order.id));
+        if (context.mounted) {
+          Review? review = (await Order.getReview(context, userId: user.id!, dealId: order.id));
+          if (context.mounted) {
+            Partner partner = (await Order.fetchApplicantsData(context, id: order.id))[0][0];
+            if (context.mounted) {
+              context.loaderOverlay.hide();
+            }
+            return CompletedDealScreen(
+              order: order,
+              partner: partner,
+              payment: payment,
+              review: review,
+            );
+          }
+        }
       }
-      return CompletedDealScreen(
-        order: order,
-        partner: partner,
-        payment: payment,
-        review: review,
-      );
     case 19:
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
-      Payment? payment;
-      Order? cancelledOrder;
-      if (replyDetails != null) {
-        payment = await Payment.fetchPaymentDetails(id: replyDetails['deal_id']);
-        cancelledOrder = (await Order.getDealById(id: replyDetails['deal_id']));
-      }
-      Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
-      Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
       if (context.mounted) {
-        context.loaderOverlay.hide();
+        Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(context, id: order.id);
+        Payment? payment;
+        Order? cancelledOrder;
+        if (replyDetails != null) {
+          if (context.mounted) {
+            payment = await Payment.fetchPaymentDetails(context, id: replyDetails['deal_id']);
+            if (context.mounted) {
+              cancelledOrder = (await Order.getDealById(context, id: replyDetails['deal_id']));
+            }
+            if (context.mounted) {
+              Partner dealer = (await Order.fetchOwnerData(context, id: order.id))[0];
+              if (context.mounted) {
+                Partner doer = (await Order.fetchApplicantsData(context, id: order.id))[0][0];
+                if (context.mounted) {
+                  context.loaderOverlay.hide();
+                }
+                return CancelledDealScreen(
+                  order: cancelledOrder,
+                  payment: payment,
+                  replyDetails: replyDetails,
+                  dealer: dealer,
+                  doer: doer,
+                );
+              }
+            }
+          }
+        }
       }
-      return CancelledDealScreen(
-        order: cancelledOrder,
-        payment: payment,
-        replyDetails: replyDetails ?? {},
-        dealer: dealer,
-        doer: doer,
-      );
     case 20:
       return ViewOrderScreen(
         order: order,
@@ -313,7 +347,7 @@ Future<Widget> pagePresetByStatus({
                         backgroundColor: AppColor.secondary,
                       ),
                       onPressed: () async {
-                        await Order.cancelApplication(id: order.id).then((value) {
+                        await Order.cancelApplication(context, id: order.id).then((value) {
                           Navigator.of(context).popUntil(
                             (route) => route.isFirst,
                           );
@@ -339,158 +373,204 @@ Future<Widget> pagePresetByStatus({
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
-      Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
       if (context.mounted) {
-        context.loaderOverlay.hide();
+        Payment? payment = await Payment.fetchPaymentDetails(context, id: order.id);
+        if (context.mounted) {
+          Partner partner = (await Order.fetchOwnerData(context, id: order.id))[0];
+          if (context.mounted) {
+            context.loaderOverlay.hide();
+          }
+          return WaitingDealScreen(
+            order: order,
+            partner: partner,
+            replyDetails: null,
+            payment: payment,
+            isOwner: false,
+          );
+        }
       }
-      return WaitingDealScreen(
-        order: order,
-        partner: partner,
-        replyDetails: null,
-        payment: payment,
-        isOwner: false,
-      );
     case 22:
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
-      Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
       if (context.mounted) {
-        context.loaderOverlay.hide();
+        Payment? payment = await Payment.fetchPaymentDetails(context, id: order.id);
+        if (context.mounted) {
+          Partner partner = (await Order.fetchOwnerData(context, id: order.id))[0];
+          if (context.mounted) {
+            context.loaderOverlay.hide();
+          }
+          return WaitingDealScreen(
+            order: order,
+            partner: partner,
+            replyDetails: null,
+            payment: payment,
+            isOwner: false,
+            enableReminder: true,
+          );
+        }
       }
-      return WaitingDealScreen(
-        order: order,
-        partner: partner,
-        replyDetails: null,
-        payment: payment,
-        isOwner: false,
-        enableReminder: true,
-      );
     case 23:
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
-      Payment? payment = (await Payment.fetchPaymentDetails(id: order.id));
       if (context.mounted) {
-        context.loaderOverlay.hide();
+        Partner partner = (await Order.fetchOwnerData(context, id: order.id))[0];
+        if (context.mounted) {
+          Payment? payment = (await Payment.fetchPaymentDetails(context, id: order.id));
+          if (context.mounted) {
+            context.loaderOverlay.hide();
+          }
+          return ReviewScreen(
+            order: order,
+            partner: partner,
+            isOwner: false,
+            payment: payment,
+          );
+        }
       }
-      return ReviewScreen(
-        order: order,
-        partner: partner,
-        isOwner: false,
-        payment: payment,
-      );
     case 26:
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
-      Payment? payment;
-      Order? cancelledOrder;
-      if (replyDetails != null) {
-        payment = await Payment.fetchPaymentDetails(id: replyDetails['deal_id']);
-        cancelledOrder = (await Order.getDealById(id: replyDetails['deal_id']));
-      }
-      Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
-      Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
       if (context.mounted) {
-        context.loaderOverlay.hide();
+        Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(context, id: order.id);
+        Payment? payment;
+        Order? cancelledOrder;
+        if (replyDetails != null) {
+          if (context.mounted) {
+            payment = await Payment.fetchPaymentDetails(context, id: replyDetails['deal_id']);
+            if (context.mounted) {
+              cancelledOrder = (await Order.getDealById(context, id: replyDetails['deal_id']));
+            }
+            if (context.mounted) {
+              Partner dealer = (await Order.fetchOwnerData(context, id: order.id))[0];
+              if (context.mounted) {
+                Partner doer = (await Order.fetchApplicantsData(context, id: order.id))[0][0];
+                if (context.mounted) {
+                  context.loaderOverlay.hide();
+                }
+                return CancelledDealScreen(
+                  order: cancelledOrder,
+                  payment: payment,
+                  replyDetails: replyDetails,
+                  dealer: dealer,
+                  doer: doer,
+                );
+              }
+            }
+          }
+        }
       }
-      return CancelledDealScreen(
-        order: cancelledOrder,
-        payment: payment,
-        replyDetails: replyDetails ?? {},
-        dealer: dealer,
-        doer: doer,
-      );
     case 28:
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
-      Payment? payment;
-      if (replyDetails != null) {
-        payment = await Payment.fetchPaymentDetails(id: replyDetails['deal_id']);
-      }
       if (context.mounted) {
-        context.loaderOverlay.hide();
+        Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(context, id: order.id);
+        Payment? payment;
+        if (replyDetails != null) {
+          if (context.mounted) {
+            payment = await Payment.fetchPaymentDetails(context, id: replyDetails['deal_id']);
+          }
+          if (context.mounted) {
+            context.loaderOverlay.hide();
+          }
+          return FailedDealScreen(
+            order: order,
+            payment: payment,
+            isOwner: true,
+            replyDetails: replyDetails,
+          );
+        }
       }
-      return FailedDealScreen(
-        order: order,
-        payment: payment,
-        isOwner: true,
-        replyDetails: replyDetails ?? {},
-      );
     case 29:
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Payment? payment = (await Payment.fetchPaymentDetails(id: order.id));
-      Review? review = (await Order.getReview(userId: user.id!, dealId: order.id));
-      Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
       if (context.mounted) {
-        context.loaderOverlay.hide();
+        Payment? payment = (await Payment.fetchPaymentDetails(context, id: order.id));
+        if (context.mounted) {
+          Review? review = (await Order.getReview(context, userId: user.id!, dealId: order.id));
+          if (context.mounted) {
+            Partner partner = (await Order.fetchOwnerData(context, id: order.id))[0];
+            if (context.mounted) {
+              context.loaderOverlay.hide();
+            }
+            return CompletedDealScreen(
+              order: order,
+              partner: partner,
+              payment: payment,
+              review: review,
+            );
+          }
+        }
       }
-      return CompletedDealScreen(
-        order: order,
-        partner: partner,
-        payment: payment,
-        review: review,
-      );
     case 30:
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
-      Payment? payment;
-      if (replyDetails != null) {
-        payment = await Payment.fetchPaymentDetails(id: replyDetails['deal_id']);
-      }
       if (context.mounted) {
-        context.loaderOverlay.hide();
+        Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(context, id: order.id);
+        Payment? payment;
+        if (replyDetails != null) {
+          if (context.mounted) {
+            payment = await Payment.fetchPaymentDetails(context, id: replyDetails['deal_id']);
+          }
+          if (context.mounted) {
+            context.loaderOverlay.hide();
+          }
+          return FailedDealScreen(
+            order: order,
+            payment: payment,
+            isOwner: false,
+            replyDetails: replyDetails,
+          );
+        }
       }
-      return FailedDealScreen(
-        order: order,
-        payment: payment,
-        isOwner: false,
-        replyDetails: replyDetails ?? {},
-      );
     case 32:
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
-      Payment? payment;
-      Order? cancelledOrder;
-      if (replyDetails != null) {
-        payment = await Payment.fetchPaymentDetails(id: replyDetails['deal_id']);
-        cancelledOrder = order.statusId == 19 ? (await Order.getDealById(id: replyDetails['deal_id'])) : null;
-      }
-      Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
       if (context.mounted) {
-        context.loaderOverlay.hide();
+        Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(context, id: order.id);
+        Payment? payment;
+        Order? cancelledOrder;
+        if (replyDetails != null) {
+          if (context.mounted) {
+            payment = await Payment.fetchPaymentDetails(context, id: replyDetails['deal_id']);
+            if (context.mounted) {
+              cancelledOrder =
+                  order.statusId == 19 ? (await Order.getDealById(context, id: replyDetails['deal_id'])) : null;
+            }
+            if (context.mounted) {
+              Partner partner = (await Order.fetchOwnerData(context, id: order.id))[0];
+              if (context.mounted) {
+                context.loaderOverlay.hide();
+              }
+              return ReplyScreen(
+                order: order,
+                partner: partner,
+                payment: payment,
+                replyDetails: replyDetails,
+                cancelledOrder: cancelledOrder,
+                isOwner: false,
+              );
+            }
+          }
+        }
       }
-      return ReplyScreen(
-        order: order,
-        partner: partner,
-        payment: payment,
-        replyDetails: replyDetails,
-        cancelledOrder: cancelledOrder,
-        isOwner: false,
-      );
     default:
       return Container();
   }
+  return Container();
 }
 
 Future<String> getApproxLocByLang(Order order, BuildContext context) async {
   if (order.address == null) {
     return L10n.of(context)!.anyLocation;
   } else {
-    final address = await order.address?.getApproximateAddress();
+    final address = await order.address?.getApproximateAddress(context);
     final languageVariants = {
       SupportedLocale.en: [address?.name.en, address?.name.zhHk, address?.name.zhCn],
       SupportedLocale.zhCn: [address?.name.zhCn, address?.name.zhHk, address?.name.en],

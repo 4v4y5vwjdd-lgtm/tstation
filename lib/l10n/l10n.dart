@@ -949,19 +949,19 @@ abstract class L10n {
   /// No description provided for @receiveNumber.
   ///
   /// In en, this message translates to:
-  /// **'Receive Number'**
+  /// **'Payment Receive Number'**
   String get receiveNumber;
 
   /// No description provided for @receiveMethod.
   ///
   /// In en, this message translates to:
-  /// **'Receive Method'**
+  /// **'Payment Receive Method'**
   String get receiveMethod;
 
   /// No description provided for @receiveTime.
   ///
   /// In en, this message translates to:
-  /// **'Receive Time'**
+  /// **'Payment Received Time'**
   String get receiveTime;
 
   /// No description provided for @proposedBy.
@@ -1479,6 +1479,150 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Press again to quit'**
   String get pressAgainToQuit;
+
+  /// No description provided for @googleServiceException.
+  ///
+  /// In en, this message translates to:
+  /// **'Google\'s service is temporarily unavailable.'**
+  String get googleServiceException;
+
+  /// No description provided for @unknownError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown Error'**
+  String get unknownError;
+
+  /// No description provided for @dealWarned.
+  ///
+  /// In en, this message translates to:
+  /// **'This DEAL is warned by the admin as it failed the verification process.'**
+  String get dealWarned;
+
+  /// No description provided for @dealInvisible.
+  ///
+  /// In en, this message translates to:
+  /// **'This DEAL is invisible to other users as it failed the verification process.'**
+  String get dealInvisible;
+
+  /// No description provided for @selectLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Location'**
+  String get selectLocation;
+
+  /// No description provided for @selectCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Category'**
+  String get selectCategory;
+
+  /// No description provided for @maxCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {You can select 1 category at maximum} other {You can select {count} categories at maximum}}'**
+  String maxCategory(num count);
+
+  /// No description provided for @extraFeeAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra Fee Amount'**
+  String get extraFeeAmount;
+
+  /// No description provided for @enterFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the amount of fee...'**
+  String get enterFee;
+
+  /// No description provided for @cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get cancelled;
+
+  /// No description provided for @closeDealTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Once the DEAL is closed it can no longer be applied. \nThis action cannot be undone.'**
+  String get closeDealTip;
+
+  /// No description provided for @pwdEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Password cannot be empty.'**
+  String get pwdEmpty;
+
+  /// No description provided for @enterPwd.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get enterPwd;
+
+  /// No description provided for @completeDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete DEAL'**
+  String get completeDeal;
+
+  /// No description provided for @canAddPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add photo'**
+  String get canAddPhoto;
+
+  /// No description provided for @selectReceiveMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select the payment receive method'**
+  String get selectReceiveMethod;
+
+  /// No description provided for @cannotComplainNotComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already complaint about doer not completing twice.\nPlease contact our customer support to handle it this time.'**
+  String get cannotComplainNotComplete;
+
+  /// No description provided for @contactCs.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get contactCs;
+
+  /// No description provided for @reminded.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminded'**
+  String get reminded;
+
+  /// No description provided for @remindedDealer.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ve reminded the dealer that your\'ve completed the DEAL.'**
+  String get remindedDealer;
+
+  /// No description provided for @connectToInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the Internet before proceeding...'**
+  String get connectToInternet;
+
+  /// No description provided for @failToConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to connect.'**
+  String get failToConnect;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @slowNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow Network'**
+  String get slowNetwork;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
