@@ -341,14 +341,14 @@ class L10nEn extends L10n {
 
   @override
   String times(num count) {
-    String temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count times',
       two: 'twice',
       one: 'once',
     );
-    return temp0;
+    return '$_temp0';
   }
 
   @override
@@ -607,13 +607,13 @@ class L10nEn extends L10n {
 
   @override
   String application(num count) {
-    String temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count applications',
       one: '1 application',
     );
-    return temp0;
+    return '$_temp0';
   }
 
   @override
@@ -648,13 +648,13 @@ class L10nEn extends L10n {
 
   @override
   String maxPhoto(num count) {
-    String temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'You can only select $count photos',
       one: 'You can only select 1 photo',
     );
-    return temp0;
+    return '$_temp0';
   }
 
   @override
