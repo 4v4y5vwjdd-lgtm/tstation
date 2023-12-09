@@ -183,6 +183,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                       context.loaderOverlay.show();
                       try {
                         var res = await Api().put(
+                          context: context,
                           path: '/api/user',
                           payload: {
                             'old_password': _oldPwdController.text,
@@ -196,8 +197,8 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                             errorMsg = formatErrorMap(res?.validationErrors());
                           });
                         } else {
-                          AppToast.success('已更改密碼');
                           if (context.mounted) {
+                            AppToast.success(L10n.of(context)!.pwdUpdated);
                             Navigator.of(context).pop();
                             Navigator.of(context).pushReplacement(
                               MaterialPageRoute(

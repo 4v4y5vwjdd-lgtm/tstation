@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 import '../config/definition.dart';
 import '../enums/payment_method.dart';
 import '../services/api.dart';
@@ -41,10 +43,12 @@ class Payment {
     );
   }
 
-  static Future<Payment?> fetchPaymentDetails({
+  static Future<Payment?> fetchPaymentDetails(
+    BuildContext context, {
     required int id,
   }) async {
     var res = await Api().get(
+      context: context,
       path: '/api/order/payment/$id',
     );
     if (res?.success ?? false) {

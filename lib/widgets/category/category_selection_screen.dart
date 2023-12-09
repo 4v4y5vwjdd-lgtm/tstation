@@ -59,15 +59,15 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
-          '選擇分類',
-          style: TextStyle(fontSize: 18.0, color: Colors.white),
+        title: Text(
+          L10n.of(context)!.selectCategory,
+          style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
       ),
       body: Padding(
         padding: const EdgeInsets.all(12.0),
         child: FutureBuilder(
-          future: MainCategory.fetch(),
+          future: MainCategory.fetch(context),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.done) {
               if (snapshot.hasError) {
@@ -85,7 +85,7 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
                       ), // spacing for the floating button
                       children: [
                         Text(
-                          '可選最多${widget.max}個類別',
+                          L10n.of(context)!.maxCategory(widget.max),
                           style: const TextStyle(color: AppColor.hint),
                         ),
                         for (MainCategory category in snapshot.data ?? [])

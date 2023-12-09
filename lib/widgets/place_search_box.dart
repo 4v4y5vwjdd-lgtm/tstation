@@ -50,10 +50,10 @@ class PlaceSearchBox extends StatelessWidget {
             (error, stackTrace) {
               if (error.runtimeType is TypeError) {
                 // map key does not exists
-                AppToast.info('Google 暫時未能提供服務');
+                AppToast.info(L10n.of(context)!.googleServiceException);
                 return [];
               }
-              AppToast.info('未知的錯誤');
+              AppToast.info(L10n.of(context)!.unknownError);
               return [];
             },
           );
@@ -74,6 +74,7 @@ class PlaceSearchBox extends StatelessWidget {
             child: TextFormField(
               controller: textEditingController,
               focusNode: focusNode,
+              style: const TextStyle(fontSize: 14),
               decoration: decoration ??
                   InputDecoration(
                     isDense: true,
@@ -83,14 +84,15 @@ class PlaceSearchBox extends StatelessWidget {
                     ),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(5.0)),
                     suffixIcon: IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () {
-                          textEditingController.clear();
-                          onCleared?.call();
-                        }),
+                      icon: const Icon(Icons.close),
+                      onPressed: () {
+                        textEditingController.clear();
+                        onCleared?.call();
+                      },
+                    ),
                     hintText: L10n.of(context)!.searchLocation,
                     hintStyle: const TextStyle(
-                      fontSize: 15,
+                      fontSize: 14,
                     ),
                   ),
               onFieldSubmitted: (String value) {

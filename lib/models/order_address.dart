@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 import '../enums/preset_address_type.dart';
 import '../services/api.dart';
 
@@ -53,7 +55,7 @@ class OrderAddress extends Address {
     );
   }
 
-  Future<OrderPresetAddress?>? getApproximateAddress() async {
+  Future<OrderPresetAddress?>? getApproximateAddress(BuildContext context) async {
     int id;
     PresetAddressType type;
 
@@ -74,7 +76,12 @@ class OrderAddress extends Address {
       type = PresetAddressType.country;
     }
 
-    return Api().get(path: '/api/location/by-type/${type.name}/${id.toString()}')?.then((res) {
+    return Api()
+        .get(
+      context: context,
+      path: '/api/location/by-type/${type.name}/$id',
+    )
+        ?.then((res) {
       return OrderPresetAddress(
         type: type,
         id: id,
@@ -97,6 +104,7 @@ class OrderAddress extends Address {
     int? provinceCode,
     int? cityCode,
     int? areaCode,
+    int? streetCode,
     int? radius,
   }) {
     return OrderAddress(
@@ -109,6 +117,7 @@ class OrderAddress extends Address {
       provinceCode: provinceCode,
       cityCode: cityCode,
       areaCode: areaCode,
+      streetCode: streetCode,
       radius: radius,
     );
   }
@@ -121,11 +130,14 @@ class OrderAddress extends Address {
     return {
       'id': id,
       'google_map_id': googleMapId,
-      'country_id': countryCode,
-      'province_id': provinceCode,
-      'region_id': cityCode,
-      'city_id': areaCode,
+      'country_code': countryCode,
+      'province_code': provinceCode,
+      'city_code': cityCode,
+      'area_code': areaCode,
+      'street_code': streetCode,
       'radius': radius,
+      'latitude': latitude,
+      'longitude': longitude,
     }..removeWhere((key, value) => !removeNull && value == null);
   }
 
@@ -151,6 +163,7 @@ class OrderAddress extends Address {
         other.provinceCode == provinceCode &&
         other.cityCode == cityCode &&
         other.areaCode == areaCode &&
+        other.streetCode == streetCode &&
         other.radius == radius;
   }
 
@@ -165,6 +178,7 @@ class OrderAddress extends Address {
         provinceCode,
         cityCode,
         areaCode,
+        streetCode,
         radius,
       );
 }

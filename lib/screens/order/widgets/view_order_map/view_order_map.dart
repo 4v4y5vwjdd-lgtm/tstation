@@ -120,6 +120,7 @@ class OrderMapState extends State<ViewOrderMap> {
           MaterialPageRoute(
             builder: (context) => FullMapScreen(
               order: widget.order,
+              orderMarker: _markers['1']!,
             ),
           ),
         );
@@ -182,6 +183,7 @@ class OrderMapState extends State<ViewOrderMap> {
                       MaterialPageRoute(
                         builder: (context) => FullMapScreen(
                           order: widget.order,
+                          orderMarker: _markers['1']!,
                         ),
                       ),
                     );
@@ -197,30 +199,19 @@ class OrderMapState extends State<ViewOrderMap> {
 
   Future<Map<String, Marker>> _generateMarkers() async {
     Map<String, Marker> markers = {};
-    final currentposition = await getCurrentPosition();
-    List<Map<String, dynamic>> data = [
-      {
-        'id': '1',
-        'position': LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
-        'assetPath': 'assets/images/dealicon.png',
-        'infoWindow': InfoWindow(title: '\$${widget.order.price.toString()}')
-      },
-      {
-        'id': '2',
-        'position': LatLng(currentposition!.latitude, currentposition.longitude),
-        'assetPath': 'assets/images/myicon.png',
-        'infoWindow': const InfoWindow(title: 'Your location')
-      },
-    ];
+    Map<String, dynamic> data = {
+      'id': '1',
+      'position': LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
+      'assetPath': 'assets/images/dealicon.png',
+      'infoWindow': InfoWindow(title: '\$${widget.order.price.toString()}')
+    };
 
-    for (int i = 0; i < data.length; i++) {
-      markers[i.toString()] = Marker(
-        markerId: MarkerId(i.toString()),
-        position: data[i]['position'],
-        infoWindow: data[i]['infoWindow'],
-        icon: BitmapDescriptor.fromBytes(await getBytesFromAsset(data[i]['assetPath'], 80)),
-      );
-    }
+    markers['1'] = Marker(
+      markerId: const MarkerId('1'),
+      position: data['position'],
+      infoWindow: data['infoWindow'],
+      icon: BitmapDescriptor.fromBytes(await getBytesFromAsset(data['assetPath'], 80)),
+    );
     return markers;
   }
 

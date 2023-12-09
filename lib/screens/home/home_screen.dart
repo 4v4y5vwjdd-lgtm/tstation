@@ -62,14 +62,14 @@ class _HomeScreenState extends State<HomeScreen> {
     _page++;
     PaginatedData<List<Order>>? response;
     try {
-      response = await Order.search(query: {
+      response = await Order.search(context, query: {
         'limit': '10',
         'page': _page.toString(),
         'sort_time': 'DESC',
       });
     } on InternetConnectionException catch (_) {
     } catch (e) {
-      AppToast.warn('沒有結果');
+      if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
     } finally {
       if (context.mounted) {
         context.loaderOverlay.hide();
@@ -410,7 +410,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   });
                                 }
                               : () {
-                                  Order.viewDeal(id: order.id);
+                                  Order.viewDeal(context, id: order.id);
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
                                       builder: (context) => ViewOrderScreen(

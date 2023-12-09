@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
@@ -44,9 +45,11 @@ class _RatingRecordState extends State<RatingRecord> {
 
   @override
   void initState() {
-    future = widget.review.deal();
+    future = widget.review.deal(context);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      payment = await Payment.fetchPaymentDetails(id: widget.review.dealId);
+      await Future.delayed(Duration.zero, () async {
+        payment = await Payment.fetchPaymentDetails(context, id: widget.review.dealId);
+      });
       setState(() {});
     });
     super.initState();
@@ -62,8 +65,8 @@ class _RatingRecordState extends State<RatingRecord> {
             if (snapshot.data != null) {
               context.loaderOverlay.show();
               partner = widget.isPost
-                  ? (await Order.fetchApplicantsData(id: snapshot.data!.id))[0][0]
-                  : (await Order.fetchOwnerData(id: snapshot.data!.id))[0];
+                  ? (await Order.fetchApplicantsData(context, id: snapshot.data!.id))[0][0]
+                  : (await Order.fetchOwnerData(context, id: snapshot.data!.id))[0];
               if (context.mounted) {
                 Navigator.of(context).push(
                   MaterialPageRoute(
@@ -190,19 +193,19 @@ class _RatingRecordState extends State<RatingRecord> {
                 ),
                 Row(
                   children: [
-                    const Text(
-                      '評語: ',
-                      style: TextStyle(
+                    Text(
+                      '${L10n.of(context)!.rComment}: ',
+                      style: const TextStyle(
                         color: AppColor.primary,
                         fontSize: 13,
                       ),
-                      strutStyle: StrutStyle(
+                      strutStyle: const StrutStyle(
                         height: 1.5,
                       ),
                     ),
                     Expanded(
                       child: Text(
-                        widget.review.description ?? '沒有評語',
+                        widget.review.description ?? L10n.of(context)!.noRComment,
                         style: TextStyle(
                           color: AppColor.paragraph,
                           fontSize: 13,

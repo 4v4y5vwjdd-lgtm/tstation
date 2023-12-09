@@ -36,7 +36,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   final User _user = _getIt.get<User>();
   Map<String, dynamic> _counts = {};
 
-  Widget? badgeContent(String status) {
+  Widget? _badgeContent(String status) {
     if (_counts[status] != 0 && _counts[status] != null) {
       return Padding(
         padding:
@@ -59,8 +59,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
         if (_user.isLoggedIn) {
-          await _user.fetchUserData();
-          _counts = await Order.getStatusCount(id: _user.id!);
+          await _user.fetchUserData(context);
+          if (context.mounted) {
+            _counts = await Order.getStatusCount(context, id: _user.id!);
+          }
         }
         if (_user.description == null) {
           _controller = null;
@@ -103,7 +105,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           width: MediaQuery.of(context).size.width * 0.28,
                           child: GestureDetector(
                             onTap: () async {
-                              await _user.fetchUserData();
+                              await _user.fetchUserData(context);
                               if (context.mounted) {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
@@ -132,7 +134,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 children: [
                                   GestureDetector(
                                     onTap: () async {
-                                      await _user.fetchUserData();
+                                      await _user.fetchUserData(context);
                                       if (context.mounted) {
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
@@ -309,7 +311,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         L10n.of(context)!.create,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 12,
+                          fontSize: 13,
                         ),
                       ),
                     ),
@@ -333,7 +335,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         L10n.of(context)!.payment,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 12,
+                          fontSize: 13,
                         ),
                       ),
                     ),
@@ -442,7 +444,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               ),
                               textAlign: TextAlign.center,
                             ),
-                            badgeContent: badgeContent(OrderStatus.dealerPost.fieldName),
+                            badgeContent: _badgeContent(OrderStatus.dealerPost.fieldName),
                           ),
                         ),
                         SizedBox(
@@ -470,7 +472,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               ),
                               textAlign: TextAlign.center,
                             ),
-                            badgeContent: badgeContent(OrderStatus.dealerApply.fieldName),
+                            badgeContent: _badgeContent(OrderStatus.dealerApply.fieldName),
                           ),
                         ),
                         SizedBox(
@@ -498,7 +500,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               ),
                               textAlign: TextAlign.center,
                             ),
-                            badgeContent: badgeContent(OrderStatus.dealerWaiting.fieldName),
+                            badgeContent: _badgeContent(OrderStatus.dealerWaiting.fieldName),
                           ),
                         ),
                         SizedBox(
@@ -526,7 +528,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               ),
                               textAlign: TextAlign.center,
                             ),
-                            badgeContent: badgeContent(OrderStatus.dealerRate.fieldName),
+                            badgeContent: _badgeContent(OrderStatus.dealerRate.fieldName),
                           ),
                         ),
                         SizedBox(
@@ -554,7 +556,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               ),
                               textAlign: TextAlign.center,
                             ),
-                            badgeContent: badgeContent(OrderStatus.dealerReply.fieldName),
+                            badgeContent: _badgeContent(OrderStatus.dealerReply.fieldName),
                           ),
                         ),
                       ],
@@ -650,7 +652,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               ),
                               textAlign: TextAlign.center,
                             ),
-                            badgeContent: badgeContent(OrderStatus.doerApplying.fieldName),
+                            badgeContent: _badgeContent(OrderStatus.doerApplying.fieldName),
                           ),
                         ),
                         SizedBox(
@@ -678,7 +680,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               ),
                               textAlign: TextAlign.center,
                             ),
-                            badgeContent: badgeContent(OrderStatus.doerProcessing.fieldName),
+                            badgeContent: _badgeContent(OrderStatus.doerProcessing.fieldName),
                           ),
                         ),
                         SizedBox(
@@ -706,7 +708,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               ),
                               textAlign: TextAlign.center,
                             ),
-                            badgeContent: badgeContent(OrderStatus.doerPaying.fieldName),
+                            badgeContent: _badgeContent(OrderStatus.doerPaying.fieldName),
                           ),
                         ),
                         SizedBox(
@@ -734,7 +736,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               ),
                               textAlign: TextAlign.center,
                             ),
-                            badgeContent: badgeContent(OrderStatus.doerRating.fieldName),
+                            badgeContent: _badgeContent(OrderStatus.doerRating.fieldName),
                           ),
                         ),
                         SizedBox(
@@ -762,7 +764,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               ),
                               textAlign: TextAlign.center,
                             ),
-                            badgeContent: badgeContent(OrderStatus.doerReplying.fieldName),
+                            badgeContent: _badgeContent(OrderStatus.doerReplying.fieldName),
                           ),
                         ),
                       ],

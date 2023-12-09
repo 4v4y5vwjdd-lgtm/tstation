@@ -176,6 +176,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   });
 
                                   var res = await Api().post(
+                                    context: context,
                                     path: '/api/auth/otp',
                                     payload: {
                                       'phone': {
@@ -224,6 +225,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ? {'password': _passwdController.text}
                                 : {'otp': _otpController.text};
                             var res = await Api().post(
+                              context: context,
                               path: '/api/auth/login',
                               payload: {
                                 'phone': {
@@ -240,16 +242,16 @@ class _LoginScreenState extends State<LoginScreen> {
                               });
                             } else {
                               _getIt.get<User>().login(token: res!.data!['token']);
-                              _getIt.get<User>().fetchUserData().then((_) {
-                                if (context.mounted) {
+                              if (context.mounted) {
+                                _getIt.get<User>().fetchUserData(context).then((_) {
                                   Navigator.of(context).pushAndRemoveUntil(
                                     MaterialPageRoute(
                                       builder: (context) => DealAppLayout(index: 4),
                                     ),
                                     (route) => false,
                                   );
-                                }
-                              });
+                                });
+                              }
                             }
                           },
                           label: WhiteText(L10n.of(context)!.login),

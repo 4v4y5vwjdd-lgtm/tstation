@@ -21,8 +21,15 @@ import '../../utils/location.dart';
 var logger = GetIt.instance.get<Logger>();
 
 class FullMapScreen extends StatefulWidget {
-  const FullMapScreen({super.key, this.onAddressChanged, this.searchBox, required this.order});
+  const FullMapScreen({
+    super.key,
+    this.onAddressChanged,
+    this.searchBox,
+    required this.order,
+    required this.orderMarker,
+  });
   final Order order;
+  final Marker orderMarker;
 
   final void Function(Address address)? onAddressChanged;
 
@@ -128,9 +135,9 @@ class OrderFullMapState extends State<FullMapScreen> {
           body: Stack(
             children: [
               GoogleMap(
-                onMapCreated: (GoogleMapController controller) async {
+                onMapCreated: (GoogleMapController controller) {
                   _mapController = controller;
-                  await _generateMarkers();
+                  _generateMarkers();
                 },
                 compassEnabled: true,
                 initialCameraPosition: CameraPosition(
@@ -239,34 +246,26 @@ class OrderFullMapState extends State<FullMapScreen> {
   }
 
   Future<void> _generateMarkers() async {
+    _markers['1'] = widget.orderMarker;
+    setState(() {});
     final currentposition = await getCurrentPosition();
-    List<Map<String, dynamic>> data = [
-      {
-        'id': '1',
-        'position': LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
-        'assetPath': 'assets/images/dealicon.png',
-        'infoWindow': InfoWindow(title: '\$${widget.order.price.toString()}')
-      },
-      {
-        'id': '2',
-        'position': LatLng(currentposition!.latitude, currentposition.longitude),
-        'assetPath': 'assets/images/myicon.png',
-        'infoWindow': const InfoWindow(title: 'Your location')
-      },
-    ];
+    Map<String, dynamic> data = {
+      'id': '2',
+      'position': LatLng(currentposition!.latitude, currentposition.longitude),
+      'assetPath': 'assets/images/myicon.png',
+      'infoWindow': const InfoWindow(title: 'Your location')
+    };
 
-    for (int i = 0; i < data.length; i++) {
-      Uint8List markerIconBytes = await getBytesFromAsset(data[i]['assetPath'], 80);
-      BitmapDescriptor markerIcon = BitmapDescriptor.fromBytes(markerIconBytes);
+    Uint8List markerIconBytes = await getBytesFromAsset(data['assetPath'], 80);
+    BitmapDescriptor markerIcon = BitmapDescriptor.fromBytes(markerIconBytes);
 
-      _markers[i.toString()] = Marker(
-        markerId: MarkerId(i.toString()),
-        position: data[i]['position'],
-        infoWindow: data[i]['infoWindow'],
-        icon: markerIcon,
-      );
-      setState(() {});
-    }
+    _markers['2'] = Marker(
+      markerId: const MarkerId('2'),
+      position: data['position'],
+      infoWindow: data['infoWindow'],
+      icon: markerIcon,
+    );
+    setState(() {});
   }
 
   Future<Uint8List> getBytesFromAsset(String path, int width) async {

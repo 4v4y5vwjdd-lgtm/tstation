@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../styles/color.dart';
 
 /// A checkbox `FormField`
@@ -33,7 +34,7 @@ class CheckboxFormField extends FormField<bool> {
                 subtitle: state.hasError
                     ? Builder(
                         builder: (BuildContext context) => Text(
-                          state.errorText ?? 'Required',
+                          state.errorText ?? L10n.of(context)!.required,
                           style: const TextStyle(color: AppColor.error),
                         ),
                       )

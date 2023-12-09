@@ -91,6 +91,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                       try {
                         if (phone.isValidNumber()) {
                           await Api().post(
+                            context: context,
                             path: '/api/user/phone',
                             payload: {
                               'phone': {
@@ -146,6 +147,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                       });
                       try {
                         var res = await Api().post(
+                          context: context,
                           path: '/api/auth/otp',
                           payload: {
                             'phone': {
@@ -194,6 +196,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                       context.loaderOverlay.show();
                       try {
                         var res = await Api().put(
+                          context: context,
                           path: '/api/user',
                           payload: {
                             'phone': {
@@ -209,9 +212,9 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                             errorMsg = formatErrorMap(res?.validationErrors());
                           });
                         } else {
-                          AppToast.success('已更新電話號碼');
                           if (context.mounted) {
-                            await _user.fetchUserData().then((value) {
+                            AppToast.success(L10n.of(context)!.phoneUpdated);
+                            await _user.fetchUserData(context).then((value) {
                               Navigator.of(context).pop();
                               Navigator.of(context).pushReplacement(
                                 MaterialPageRoute(

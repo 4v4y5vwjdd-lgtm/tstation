@@ -62,6 +62,7 @@ class _TitleChangeScreenState extends State<TitleChangeScreen> {
                 context.loaderOverlay.show();
                 try {
                   var res = await Api().put(
+                    context: context,
                     path: '/api/user',
                     payload: {
                       'title_id': _isMale ? 1 : 2,
@@ -72,7 +73,7 @@ class _TitleChangeScreenState extends State<TitleChangeScreen> {
                   if (!(res?.success ?? false)) {
                     AppToast.alert('Error');
                   } else {
-                    await _user.fetchUserData();
+                    if (context.mounted) await _user.fetchUserData(context);
                     setState(() {});
                     if (context.mounted) {
                       AppToast.success(L10n.of(context)!.userProfUpdated);

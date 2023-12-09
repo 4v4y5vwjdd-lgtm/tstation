@@ -277,7 +277,7 @@ class L10nEn extends L10n {
   String get dealDetail => 'DEAL Details';
 
   @override
-  String get doer => 'DEAL Doer';
+  String get doer => 'Doer';
 
   @override
   String get name => 'Name';
@@ -301,7 +301,7 @@ class L10nEn extends L10n {
   String get paymentTime => 'Payment Time';
 
   @override
-  String get doerFinishTip => 'If DEAL doer finished the DEAL press <Done>';
+  String get doerFinishTip => 'If doer finished the DEAL press <Done>';
 
   @override
   String get proposeCancelDeal => 'Propose Cancel DEAL';
@@ -442,13 +442,13 @@ class L10nEn extends L10n {
   String get notCompleteSubmitTip => 'Please communicate with doer before submitting';
 
   @override
-  String get receiveNumber => 'Receive Number';
+  String get receiveNumber => 'Payment Receive Number';
 
   @override
-  String get receiveMethod => 'Receive Method';
+  String get receiveMethod => 'Payment Receive Method';
 
   @override
-  String get receiveTime => 'Receive Time';
+  String get receiveTime => 'Payment Received Time';
 
   @override
   String proposedBy(String by) {
@@ -626,7 +626,7 @@ class L10nEn extends L10n {
   String get acceptApplication => 'Accept Application';
 
   @override
-  String get chosenDoer => 'Chosen DEAL doer';
+  String get chosenDoer => 'Chosen doer';
 
   @override
   String get finishForYou => 'Will finish the task for you!';
@@ -722,4 +722,159 @@ class L10nEn extends L10n {
 
   @override
   String get failedToSearch => 'Failed To Search';
+
+  @override
+  String get pressAgainToQuit => 'Press again to quit';
+
+  @override
+  String get googleServiceException => 'Google\'s service is temporarily unavailable.';
+
+  @override
+  String get unknownError => 'Unknown Error';
+
+  @override
+  String get dealWarned => 'This DEAL is warned by the admin as it failed the verification process.';
+
+  @override
+  String get dealInvisible => 'This DEAL is invisible to other users as it failed the verification process.';
+
+  @override
+  String get selectLocation => 'Select Location';
+
+  @override
+  String get selectCategory => 'Select Category';
+
+  @override
+  String maxCategory(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You can select $count categories at maximum',
+      one: 'You can select 1 category at maximum',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get extraFeeAmount => 'Extra Fee Amount';
+
+  @override
+  String get enterFee => 'Enter the amount of fee...';
+
+  @override
+  String get cancelled => 'Cancelled';
+
+  @override
+  String get closeDealTip => 'Once the DEAL is closed it can no longer be applied. \nThis action cannot be undone.';
+
+  @override
+  String get pwdEmpty => 'Password cannot be empty.';
+
+  @override
+  String get enterPwd => 'Enter your password';
+
+  @override
+  String get completeDeal => 'Complete DEAL';
+
+  @override
+  String get canAddPhoto => 'You can add photo';
+
+  @override
+  String get selectReceiveMethod => 'Please select the payment receive method';
+
+  @override
+  String get cannotComplainNotComplete => 'You have already complaint about doer not completing twice.\nPlease contact our customer support to handle it this time.';
+
+  @override
+  String get contactCs => 'Contact';
+
+  @override
+  String get reminded => 'Reminded';
+
+  @override
+  String get remindedDealer => 'We\'ve reminded the dealer that your\'ve completed the DEAL.';
+
+  @override
+  String get connectToInternet => 'Connect to the Internet before proceeding...';
+
+  @override
+  String get failToConnect => 'Failed to connect';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get slowNetwork => 'Slow Network';
+
+  @override
+  String get failedToRetrieve => 'Failed to retrieve record';
+
+  @override
+  String get dealer => 'Dealer';
+
+  @override
+  String get noDetailComment => 'No Detail Comment';
+
+  @override
+  String get response => 'Response';
+
+  @override
+  String get waitFor => 'Wait for ';
+
+  @override
+  String get noDetailResponse => 'No Detail Response';
+
+  @override
+  String get postRatings => 'Post DEAL Ratings';
+
+  @override
+  String get doRatings => 'Do DEAL Ratings';
+
+  @override
+  String get startTime => 'Start Time';
+
+  @override
+  String get dealerReview => 'Dealer Review';
+
+  @override
+  String get doerReview => 'Doer Review';
+
+  @override
+  String get rComment => 'Comment';
+
+  @override
+  String get noRComment => 'No Comment';
+
+  @override
+  String get changeToApply => 'The DEAL status will be automatically changed to <To Be Applied>';
+
+  @override
+  String get proposeNotCompleteCount => 'Not complete count';
+
+  @override
+  String get noRespondTip => 'If you fail to respond within 3 days, the system will automatically confirm that the DEAL has not been completed.';
+
+  @override
+  String get agreeNotCompleteTip => 'Agreeing means that the DEAL has not been completed and therefore no task fee will be paid.';
+
+  @override
+  String get selectRatingException => 'Please select ratings';
+
+  @override
+  String get reviewSubmitted => 'Review Submitted';
+
+  @override
+  String get phoneUpdated => 'Phone Number Updated';
+
+  @override
+  String get pwdUpdated => 'Password Updated';
+
+  @override
+  String get langUpdated => 'Language Updated';
+
+  @override
+  String get doerComplete => 'Doer has completed';
+
+  @override
+  String get toBeAccepted => 'To Be Accepted';
 }

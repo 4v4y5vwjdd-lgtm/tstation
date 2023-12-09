@@ -55,11 +55,11 @@ class CompletedDealScreen extends StatelessWidget {
         title: Text(
           !enablePaymentDetails
               ? isPartnerOwner
-                  ? '發DEAL評級'
-                  : '做DEAL評級'
+                  ? L10n.of(context)!.postRatings
+                  : L10n.of(context)!.doRatings
               : isOwner
-                  ? '發DEAL評級'
-                  : '做DEAL評級',
+                  ? L10n.of(context)!.postRatings
+                  : L10n.of(context)!.doRatings,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -167,7 +167,7 @@ class CompletedDealScreen extends StatelessWidget {
                                   ),
                                 ] else ...[
                                   Text(
-                                    '開始時間: ${payment?.paymentTime ?? ''}',
+                                    '${L10n.of(context)!.startTime}: ${payment?.paymentTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -306,7 +306,9 @@ class CompletedDealScreen extends StatelessWidget {
                               height: 200,
                               child: Center(
                                 child: Text(
-                                  isOwner ? '等待做DEAL者評價...' : '等待發DEAL者評價...',
+                                  isOwner
+                                      ? '${L10n.of(context)!.waitFor}${L10n.of(context)!.doerReview}...'
+                                      : '${L10n.of(context)!.waitFor}${L10n.of(context)!.dealerReview}...',
                                   style: const TextStyle(color: AppColor.primary),
                                 ),
                               ),
@@ -351,11 +353,11 @@ class CompletedDealScreen extends StatelessWidget {
                                           Text(
                                             !enablePaymentDetails
                                                 ? isPartnerOwner
-                                                    ? '做者: '
-                                                    : '發者: '
+                                                    ? '${L10n.of(context)!.doer}: '
+                                                    : '${L10n.of(context)!.dealer}: '
                                                 : isOwner
-                                                    ? '做者: '
-                                                    : '發者: ',
+                                                    ? '${L10n.of(context)!.doer}: '
+                                                    : '${L10n.of(context)!.dealer}: ',
                                             style: const TextStyle(
                                               color: AppColor.primary,
                                               fontSize: 13,
@@ -400,13 +402,13 @@ class CompletedDealScreen extends StatelessWidget {
                                       child: Row(
                                         mainAxisAlignment: MainAxisAlignment.center,
                                         children: [
-                                          const Text(
-                                            '評語: ',
-                                            style: TextStyle(
+                                          Text(
+                                            '${L10n.of(context)!.rComment}: ',
+                                            style: const TextStyle(
                                               color: AppColor.primary,
                                               fontSize: 13,
                                             ),
-                                            strutStyle: StrutStyle(
+                                            strutStyle: const StrutStyle(
                                               height: 1.5,
                                             ),
                                           ),
@@ -425,9 +427,9 @@ class CompletedDealScreen extends StatelessWidget {
                                                     padding: const EdgeInsets.fromLTRB(15, 20, 15, 0),
                                                     child: Column(
                                                       children: [
-                                                        const Text(
-                                                          '評語',
-                                                          style: TextStyle(
+                                                        Text(
+                                                          L10n.of(context)!.rComment,
+                                                          style: const TextStyle(
                                                             color: AppColor.primary,
                                                             fontSize: 18,
                                                           ),
@@ -439,14 +441,14 @@ class CompletedDealScreen extends StatelessWidget {
                                                         const SizedBox(
                                                           height: 10,
                                                         ),
-                                                        Text(review?.description ?? '沒有評語'),
+                                                        Text(review?.description ?? L10n.of(context)!.noRComment),
                                                       ],
                                                     ),
                                                   ),
                                                 );
                                               },
                                               child: Text(
-                                                review?.description ?? '沒有評語',
+                                                review?.description ?? L10n.of(context)!.noRComment,
                                                 style: TextStyle(
                                                   color: AppColor.paragraph,
                                                   fontSize: 13,

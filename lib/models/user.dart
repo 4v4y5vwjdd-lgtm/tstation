@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
@@ -62,31 +63,39 @@ class User {
     _lstorage.delete(key: 'userToken');
   }
 
-  static Future<void> initialize() async {
+  static Future<void> initialize(
+    BuildContext context,
+  ) async {
     final user = GetIt.instance.get<User>();
     if (user.isLoggedIn) {
       try {
-        await user.fetchUserData();
-        await Api().post(
-          path: '/api/auth/check-registration',
-          payload: {
-            'country': user.phoneCountryCode,
-            'number': user.phoneNumber,
-          },
-        )?.then((res) {
-          if (!res.data!['is_registered']) {
-            user.logout();
-          }
-        });
+        await user.fetchUserData(context);
+        if (context.mounted) {
+          await Api().post(
+            context: context,
+            path: '/api/auth/check-registration',
+            payload: {
+              'country': user.phoneCountryCode,
+              'number': user.phoneNumber,
+            },
+          )?.then((res) {
+            if (!res.data!['is_registered']) {
+              user.logout();
+            }
+          });
+        }
       } catch (_) {
         return;
       }
     }
   }
 
-  Future<void> fetchUserData() async {
+  Future<void> fetchUserData(
+    BuildContext context,
+  ) async {
     try {
       var res = await Api().get(
+        context: context,
         path: '/api/user',
       );
       if (res == null) return; // No internet connection
@@ -116,13 +125,15 @@ class User {
     }
   }
 
-  static Future<PaginatedData<List<Order>>?> fetchUserDealHistory({
+  static Future<PaginatedData<List<Order>>?> fetchUserDealHistory(
+    BuildContext context, {
     required int userId,
     OrderStatus? status,
     required int page,
   }) async {
     try {
       var res = await Api().get(
+        context: context,
         path: '/api/user/orders',
         queries: {
           'user_id': userId.toString(),
@@ -144,12 +155,14 @@ class User {
     }
   }
 
-  static Future<PaginatedData<List<Order>>?> fetchUserAcceptDealHistory({
+  static Future<PaginatedData<List<Order>>?> fetchUserAcceptDealHistory(
+    BuildContext context, {
     required int userId,
     OrderStatus? acceptStatus,
     required int page,
   }) async {
     var res = await Api().get(
+      context: context,
       path: '/api/user/orders/accept',
       queries: acceptStatus == null
           ? {

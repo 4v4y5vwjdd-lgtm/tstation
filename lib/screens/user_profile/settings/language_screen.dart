@@ -71,15 +71,15 @@ class LanguageScreen extends StatelessWidget {
                           AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
                         });
                         lstorage.write(key: 'lang', value: 'zhHK');
-                        AppToast.success('已更新語言');
+                        AppToast.success(L10n.of(context)!.langUpdated);
                         Navigator.of(context).pop();
                       },
-                      child: const Row(
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            '繁體中文',
-                            style: TextStyle(
+                            L10n.of(context)!.zhHk,
+                            style: const TextStyle(
                               color: Colors.black,
                               fontSize: 16,
                             ),
@@ -105,15 +105,15 @@ class LanguageScreen extends StatelessWidget {
                           AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
                         });
                         lstorage.write(key: 'lang', value: 'zh');
-                        AppToast.success('已更新語言');
+                        AppToast.success(L10n.of(context)!.langUpdated);
                         Navigator.of(context).pop();
                       },
-                      child: const Row(
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            '简体中文',
-                            style: TextStyle(
+                            L10n.of(context)!.zhCH,
+                            style: const TextStyle(
                               color: Colors.black,
                               fontSize: 16,
                             ),
@@ -139,15 +139,15 @@ class LanguageScreen extends StatelessWidget {
                           AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
                         });
                         lstorage.write(key: 'lang', value: 'en');
-                        AppToast.success('已更新語言');
+                        AppToast.success(L10n.of(context)!.langUpdated);
                         Navigator.of(context).pop();
                       },
-                      child: const Row(
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            'English',
-                            style: TextStyle(
+                            L10n.of(context)!.en,
+                            style: const TextStyle(
                               color: Colors.black,
                               fontSize: 16,
                               fontWeight: FontWeight.w400,

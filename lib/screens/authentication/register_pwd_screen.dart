@@ -140,6 +140,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                         return;
                       }
                       var res = await Api().put(
+                        context: context,
                         path: '/api/user',
                         payload: {
                           'new_password': _pwdController.text,
@@ -154,8 +155,8 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                           AppToast.success(L10n.of(context)!.pwdSet);
                         }
 
-                        await _getIt.get<User>().fetchUserData().then((_) {
-                          if (context.mounted) {
+                        if (context.mounted) {
+                          await _getIt.get<User>().fetchUserData(context).then((_) {
                             Navigator.of(context).pushAndRemoveUntil(
                               MaterialPageRoute(
                                 builder: (context) {
@@ -164,8 +165,8 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                               ),
                               (route) => false,
                             );
-                          }
-                        });
+                          });
+                        }
                       }
                     },
                     label: Text(

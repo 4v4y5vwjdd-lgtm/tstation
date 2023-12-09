@@ -154,7 +154,7 @@ class CancelledDealScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  '${L10n.of(context)!.proposeCancelDeal}: ${replyDetails['cancel_user_id'] == dealer.id ? '發者' : '做者'}',
+                                  '${L10n.of(context)!.proposeCancelDeal}: ${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.dealer : L10n.of(context)!.doer}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -285,7 +285,7 @@ class CancelledDealScreen extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            '提出 (${replyDetails['cancel_user_id'] == dealer.id ? '發者' : '做者'}): ',
+                            '${L10n.of(context)!.proposedBy(replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.dealer : L10n.of(context)!.doer)}: ',
                             style: const TextStyle(
                               color: AppColor.primary,
                               fontSize: 14,
@@ -326,9 +326,9 @@ class CancelledDealScreen extends StatelessWidget {
                       const SizedBox(
                         height: 10,
                       ),
-                      const Text(
-                        '原因: ',
-                        style: TextStyle(
+                      Text(
+                        '${L10n.of(context)!.reason}: ',
+                        style: const TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,
                         ),
@@ -362,7 +362,7 @@ class CancelledDealScreen extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        replyDetails['comment'] ?? '沒有詳細説明',
+                        replyDetails['comment'] ?? L10n.of(context)!.noDetailComment,
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.paragraph,
@@ -374,7 +374,7 @@ class CancelledDealScreen extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            '回應 (${replyDetails['cancel_user_id'] == dealer.id ? '做者' : '發者'}): ',
+                            '${L10n.of(context)!.response} (${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.doer : L10n.of(context)!.dealer}): ',
                             style: const TextStyle(
                               color: AppColor.primary,
                               fontSize: 14,
@@ -415,16 +415,16 @@ class CancelledDealScreen extends StatelessWidget {
                       const SizedBox(
                         height: 10,
                       ),
-                      const Text(
-                        '回應: ',
-                        style: TextStyle(
+                      Text(
+                        '${L10n.of(context)!.response}: ',
+                        style: const TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,
                         ),
                       ),
                       Text(
                         replyDetails['agree'] == null
-                            ? '等待${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.doer : '發DEAL者'}回應...'
+                            ? '${L10n.of(context)!.waitFor}${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.doer : L10n.of(context)!.dealer}${L10n.of(context)!.response}...'
                             : replyDetails['agree'] == 0
                                 ? '#${L10n.of(context)!.disagree}'
                                 : '#${L10n.of(context)!.agree}',
@@ -445,8 +445,8 @@ class CancelledDealScreen extends StatelessWidget {
                       ),
                       Text(
                         replyDetails['agree'] == null
-                            ? '等待${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.doer : '發DEAL者'}回應...'
-                            : replyDetails['response'] ?? '沒有詳細回應',
+                            ? '${L10n.of(context)!.waitFor}${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.doer : L10n.of(context)!.dealer}${L10n.of(context)!.response}...'
+                            : replyDetails['response'] ?? L10n.of(context)!.noDetailResponse,
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.paragraph,

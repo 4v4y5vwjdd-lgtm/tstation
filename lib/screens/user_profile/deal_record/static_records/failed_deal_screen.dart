@@ -135,7 +135,7 @@ class FailedDealScreen extends StatelessWidget {
                                   ),
                                 ],
                                 Text(
-                                  '退款時間: ${localTimezone(DateTime.parse(replyDetails['created_at']))}',
+                                  '${L10n.of(context)!.refundTime}: ${localTimezone(DateTime.parse(replyDetails['created_at']))}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -299,7 +299,7 @@ class FailedDealScreen extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        replyDetails['comment'] ?? '沒有詳細説明',
+                        replyDetails['comment'] ?? L10n.of(context)!.noDetailComment,
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.paragraph,
@@ -333,7 +333,7 @@ class FailedDealScreen extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        replyDetails['response'] ?? '沒有詳細回應',
+                        replyDetails['response'] ?? L10n.of(context)!.noDetailResponse,
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.paragraph,

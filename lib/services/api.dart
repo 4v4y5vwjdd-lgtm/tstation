@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
@@ -9,6 +10,7 @@ import 'package:requests/requests.dart';
 
 import '../../config/definition.dart';
 import '../enums/network_status.dart';
+import '../l10n/l10n.dart';
 import '../models/user.dart';
 import '../utils/exception.dart';
 import '../utils/network.dart';
@@ -39,12 +41,14 @@ class Api {
 
   Future<DealResponse>? get({
     required String path,
+    required BuildContext context,
     Map<String, String>? headers,
     Map<String, String?>? queries,
   }) {
     try {
       return request(
         method: 'get',
+        context: context,
         path: path,
         headers: headers,
         queries: queries,
@@ -56,6 +60,7 @@ class Api {
 
   Future<DealResponse>? post({
     required String path,
+    required BuildContext context,
     Map<String, String>? headers,
     Map<String, dynamic>? queries,
     Map<String, dynamic>? payload,
@@ -63,6 +68,7 @@ class Api {
     try {
       return request(
         method: 'post',
+        context: context,
         path: path,
         headers: headers,
         queries: queries,
@@ -75,6 +81,7 @@ class Api {
 
   Future<DealResponse>? put({
     required String path,
+    required BuildContext context,
     Map<String, String>? headers,
     Map<String, dynamic>? queries,
     Map<String, dynamic>? payload,
@@ -82,6 +89,7 @@ class Api {
     try {
       return request(
         method: 'put',
+        context: context,
         path: path,
         headers: headers,
         queries: queries,
@@ -94,6 +102,7 @@ class Api {
 
   Future<DealResponse>? delete({
     required String path,
+    required BuildContext context,
     Map<String, String>? headers,
     Map<String, dynamic>? queries,
     Map<String, dynamic>? payload,
@@ -101,6 +110,7 @@ class Api {
     try {
       return request(
         method: 'delete',
+        context: context,
         path: path,
         headers: headers,
         queries: queries,
@@ -123,6 +133,7 @@ class Api {
     Map<String, String>? headers,
     Map<String, dynamic>? queries,
     Map<String, dynamic>? payload,
+    required BuildContext context,
   }) async {
     ConnectivityResult status = await Connectivity().checkConnectivity();
     if (await NetworkStatusService.getNetworkStatus(status) == NetworkStatus.offline) {
@@ -135,7 +146,7 @@ class Api {
     if (!isTiming) {
       isTiming = true;
       timer = Timer.periodic(const Duration(seconds: 10), (timer) {
-        AppToast.alert('網絡緩慢');
+        AppToast.alert(L10n.of(context)!.slowNetwork);
       });
     }
 

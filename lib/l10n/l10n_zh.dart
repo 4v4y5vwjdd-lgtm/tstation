@@ -711,10 +711,165 @@ class L10nZh extends L10n {
   String get priceLimit => '任务金额不得少于1元';
 
   @override
-  String get timeout => 'Timeout';
+  String get timeout => '操作逾时';
 
   @override
-  String get failedToSearch => 'Failed To Search';
+  String get failedToSearch => '无法搜寻';
+
+  @override
+  String get pressAgainToQuit => '再按一次退出';
+
+  @override
+  String get googleServiceException => 'Google 暂时未能提供服务';
+
+  @override
+  String get unknownError => '未知的错误';
+
+  @override
+  String get dealWarned => '此任务因未经审核已被管理员警告';
+
+  @override
+  String get dealInvisible => '此任务因未经审核而对其他人不可见';
+
+  @override
+  String get selectLocation => '选择区域';
+
+  @override
+  String get selectCategory => '选择类别';
+
+  @override
+  String maxCategory(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最多可选$count个类别',
+      one: '最多可选1个类别',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get extraFeeAmount => '加码金额';
+
+  @override
+  String get enterFee => '输入金额...';
+
+  @override
+  String get cancelled => '已取消';
+
+  @override
+  String get closeDealTip => '关闭任务后该任务将不能再被申请\n此操作不能被撤销';
+
+  @override
+  String get pwdEmpty => '密码不得为空';
+
+  @override
+  String get enterPwd => '输入密码';
+
+  @override
+  String get completeDeal => '任务完成';
+
+  @override
+  String get canAddPhoto => '可添加相片';
+
+  @override
+  String get selectReceiveMethod => '请选择收款方式';
+
+  @override
+  String get cannotComplainNotComplete => '您已经提出两次没有完成\n请联络客服处理本次投诉';
+
+  @override
+  String get contactCs => '联络客服';
+
+  @override
+  String get reminded => '已提醒';
+
+  @override
+  String get remindedDealer => '已联络发DEAL者确认完成任务';
+
+  @override
+  String get connectToInternet => '请连接网络后继续...';
+
+  @override
+  String get failToConnect => '连接失败';
+
+  @override
+  String get retry => '重试';
+
+  @override
+  String get slowNetwork => '网路缓慢';
+
+  @override
+  String get failedToRetrieve => '无法取得记录';
+
+  @override
+  String get dealer => '发者';
+
+  @override
+  String get noDetailComment => '没有详细说明';
+
+  @override
+  String get response => '回应';
+
+  @override
+  String get waitFor => '等待';
+
+  @override
+  String get noDetailResponse => '没有详细回应';
+
+  @override
+  String get postRatings => '发DEAL评级';
+
+  @override
+  String get doRatings => '做DEAL评级';
+
+  @override
+  String get startTime => '开始时间';
+
+  @override
+  String get dealerReview => '发者评价';
+
+  @override
+  String get doerReview => '做者评价';
+
+  @override
+  String get rComment => '评语';
+
+  @override
+  String get noRComment => '没有评语';
+
+  @override
+  String get changeToApply => '系统已为你把任务转为<待申请>';
+
+  @override
+  String get proposeNotCompleteCount => '提出没有完成次数';
+
+  @override
+  String get noRespondTip => '3天内未能作出回应系统会自动确认任务没有完成';
+
+  @override
+  String get agreeNotCompleteTip => '同意代表任务没有完成因此不会获得任务费';
+
+  @override
+  String get selectRatingException => '请选择评分';
+
+  @override
+  String get reviewSubmitted => '已递交评价';
+
+  @override
+  String get phoneUpdated => 'Phone Number Updated';
+
+  @override
+  String get pwdUpdated => 'Password Updated';
+
+  @override
+  String get langUpdated => 'Language Updated';
+
+  @override
+  String get doerComplete => 'Doer has completed';
+
+  @override
+  String get toBeAccepted => 'To Be Accepted';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1424,4 +1579,165 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get priceLimit => '任務金額不得少於1元';
+
+  @override
+  String get timeout => '操作逾時';
+
+  @override
+  String get failedToSearch => '無法搜尋';
+
+  @override
+  String get pressAgainToQuit => '再按一次退出';
+
+  @override
+  String get googleServiceException => 'Google 暫時未能提供服務';
+
+  @override
+  String get unknownError => '未知的錯誤';
+
+  @override
+  String get dealWarned => '此任務因未經審核已被管理員警告';
+
+  @override
+  String get dealInvisible => '此任務因未經審核而對其他人不可見';
+
+  @override
+  String get selectLocation => '選擇區域';
+
+  @override
+  String get selectCategory => '選擇類別';
+
+  @override
+  String maxCategory(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最多可選$count個類別',
+      one: '最多可選1個類別',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get extraFeeAmount => '加碼金額';
+
+  @override
+  String get enterFee => '輸入金額...';
+
+  @override
+  String get cancelled => '已取消';
+
+  @override
+  String get closeDealTip => '關閉任務後該任務將不能再被申請\n此操作不能被撤銷';
+
+  @override
+  String get pwdEmpty => '密碼不得爲空';
+
+  @override
+  String get enterPwd => '輸入密碼';
+
+  @override
+  String get completeDeal => '任務完成';
+
+  @override
+  String get canAddPhoto => '可添加相片';
+
+  @override
+  String get selectReceiveMethod => '請選擇收款方式';
+
+  @override
+  String get cannotComplainNotComplete => '您已經提出兩次沒有完成\n請聯絡客服處理本次投訴';
+
+  @override
+  String get contactCs => '聯絡客服';
+
+  @override
+  String get reminded => '已提醒';
+
+  @override
+  String get remindedDealer => '已聯絡發DEAL者確認完成任務';
+
+  @override
+  String get connectToInternet => '請連接網絡後繼續...';
+
+  @override
+  String get failToConnect => '連接失敗';
+
+  @override
+  String get retry => '重試';
+
+  @override
+  String get slowNetwork => '網路緩慢';
+
+  @override
+  String get failedToRetrieve => '無法取得記錄';
+
+  @override
+  String get dealer => '發者';
+
+  @override
+  String get noDetailComment => '沒有詳細説明';
+
+  @override
+  String get response => '回應';
+
+  @override
+  String get waitFor => '等待';
+
+  @override
+  String get noDetailResponse => '沒有詳細回應';
+
+  @override
+  String get postRatings => '發DEAL評級';
+
+  @override
+  String get doRatings => '做DEAL評級';
+
+  @override
+  String get startTime => '開始時間';
+
+  @override
+  String get dealerReview => '發者評價';
+
+  @override
+  String get doerReview => '做者評價';
+
+  @override
+  String get rComment => '評語';
+
+  @override
+  String get noRComment => '沒有評語';
+
+  @override
+  String get changeToApply => '系統已為你把任務轉為<待申請>';
+
+  @override
+  String get proposeNotCompleteCount => '提出沒有完成次數';
+
+  @override
+  String get noRespondTip => '3天內未能作出回應系統會自動確認任務沒有完成';
+
+  @override
+  String get agreeNotCompleteTip => '同意代表任務沒有完成因此不會獲得任務費';
+
+  @override
+  String get selectRatingException => '請選擇評分';
+
+  @override
+  String get reviewSubmitted => '已遞交評價';
+
+  @override
+  String get phoneUpdated => '已更改電話號碼';
+
+  @override
+  String get pwdUpdated => '已更改密碼';
+
+  @override
+  String get langUpdated => '已更改語言';
+
+  @override
+  String get doerComplete => '做者已完成';
+
+  @override
+  String get toBeAccepted => '待接受';
 }

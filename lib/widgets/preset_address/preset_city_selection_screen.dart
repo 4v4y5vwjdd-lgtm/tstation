@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../enums/preset_address_type.dart';
 import '../../enums/supported_locale.dart';
+import '../../l10n/l10n.dart';
 import '../../models/address.dart';
 import '../../models/translation.dart';
 import '../../services/api.dart';
 
+import '../../styles/color.dart';
+import '../../styles/scroll_behavior.dart';
 import 'component/preset_city_option_button.dart';
 
 class PresetCitySelectionScreen extends StatefulWidget {
@@ -38,6 +41,7 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
   List<PresetAddress> cityList = [];
   List<PresetAddress> areaList = [];
   List<PresetAddress> streetList = [];
+  // Expanded tile index: -1 -> all closed
   List<int> selected = [-1, -1, -1];
 
   Future<List<PresetAddress>?> _fetchLocationPreset(
@@ -45,6 +49,7 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
     String? parentCode,
   }) async {
     var res = await Api().get(
+      context: context,
       path: '/api/location/${locationType.toString()}',
       queries: {
         locationType.toParentCode(): parentCode,
@@ -108,152 +113,195 @@ class _PresetCitySelectionScreenState extends State<PresetCitySelectionScreen> {
           icon: const Icon(Icons.arrow_back_ios_outlined, color: Colors.white),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
-          '選擇區域',
-          style: TextStyle(fontSize: 18.0, color: Colors.white),
+        title: Text(
+          L10n.of(context)!.selectLocation,
+          style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            ListView.builder(
-              key: Key('builder ${selected[0].toString()}'),
-              padding: const EdgeInsets.only(left: 10.0),
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: provinceList.length,
-              itemBuilder: (context, pIndex) {
-                return ExpansionTile(
-                  key: Key(pIndex.toString()),
-                  initiallyExpanded: pIndex == selected[0],
-                  title: Text(provinceList[pIndex].name),
-                  onExpansionChanged: ((newState) async {
-                    if (newState) {
-                      cityList = (await _fetchLocationPreset(
-                            PresetAddressType.city,
-                            parentCode: provinceList[pIndex].provinceCode.toString(),
-                          )) ??
-                          [];
-                      setState(() {
-                        selected[0] = pIndex;
-                      });
-                    } else {
-                      setState(() {
-                        selected = [-1, -1, -1];
-                      });
-                    }
-                  }),
-                  children: [
-                    ListView.builder(
-                      key: Key('builder ${selected[1].toString()}'),
-                      shrinkWrap: true,
-                      padding: const EdgeInsets.only(left: 10),
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: cityList.length,
-                      itemBuilder: (context, cIndex) {
-                        return ExpansionTile(
-                          key: Key(cIndex.toString()),
-                          initiallyExpanded: cIndex == selected[1],
-                          title: Text(cityList[cIndex].name),
-                          onExpansionChanged: ((newState) async {
-                            if (newState) {
-                              areaList = (await _fetchLocationPreset(
-                                    PresetAddressType.area,
-                                    parentCode: cityList[cIndex].cityCode.toString(),
-                                  )) ??
-                                  [];
-                              setState(() {
-                                selected[1] = cIndex;
-                              });
-                            } else {
-                              setState(() {
-                                selected[1] = -1;
-                                selected[2] = -1;
-                              });
-                            }
-                          }),
-                          children: [
-                            ListView.builder(
-                              key: Key('builder ${selected[2].toString()}'),
-                              shrinkWrap: true,
-                              padding: const EdgeInsets.only(left: 10),
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: areaList.length,
-                              itemBuilder: (context, aIndex) {
-                                if (widget.countryCode != 3) {
-                                  return PresetCityOptionButton(
-                                    option: areaList[aIndex],
-                                    isSelected: _selectedOptions.contains(areaList[aIndex]),
-                                    canSelect: (isSelected) => isSelected || _selectedOptions.length < widget.max,
-                                    onPressed: (isSelected, option) async {
-                                      if (isSelected && option != null) {
-                                        _selectedOptions.add(option);
-                                      } else {
-                                        _selectedOptions.remove(option);
-                                      }
-                                      widget.onChanged?.call(_selectedOptions);
-                                    },
-                                  );
-                                } else {
-                                  return ExpansionTile(
-                                    key: Key(aIndex.toString()),
-                                    initiallyExpanded: aIndex == selected[2],
-                                    title: Text(areaList[aIndex].name),
-                                    onExpansionChanged: ((newState) async {
-                                      if (newState) {
-                                        streetList = (await _fetchLocationPreset(
-                                              PresetAddressType.street,
-                                              parentCode: areaList[aIndex].areaCode.toString(),
-                                            )) ??
-                                            [];
-                                        setState(() {
-                                          selected[2] = aIndex;
-                                        });
-                                      } else {
-                                        setState(() {
-                                          selected[2] = -1;
-                                        });
-                                      }
-                                    }),
-                                    children: [
-                                      ListView.builder(
-                                        shrinkWrap: true,
-                                        padding: const EdgeInsets.only(left: 10),
-                                        physics: const NeverScrollableScrollPhysics(),
-                                        itemCount: streetList.length,
-                                        itemBuilder: (context, sIndex) {
-                                          return PresetCityOptionButton(
-                                            option: streetList[sIndex],
-                                            isSelected: _selectedOptions.contains(streetList[sIndex]),
-                                            canSelect: (isSelected) =>
-                                                isSelected || _selectedOptions.length < widget.max,
-                                            onPressed: (isSelected, option) async {
-                                              if (isSelected && option != null) {
-                                                _selectedOptions.add(option);
-                                              } else {
-                                                _selectedOptions.remove(option);
-                                              }
-                                              widget.onChanged?.call(_selectedOptions);
-                                            },
-                                          );
-                                        },
-                                      )
-                                    ],
-                                  );
-                                }
-                              },
-                            )
-                          ],
-                        );
-                      },
-                    )
-                  ],
-                );
-              },
-            ),
-          ],
+      body: ScrollConfiguration(
+        behavior: DisableScrollGlow(),
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              ListView.builder(
+                key: Key('builder ${selected[0].toString()}'),
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: provinceList.length,
+                itemBuilder: (context, pIndex) {
+                  return ExpansionTile(
+                    key: Key(pIndex.toString()),
+                    shape: const Border(),
+                    collapsedShape: const Border(),
+                    initiallyExpanded: pIndex == selected[0],
+                    title: _optionButton(provinceList[pIndex], pIndex == selected[0]),
+                    collapsedIconColor: AppColor.paragraph.withOpacity(0.7),
+                    onExpansionChanged: (expanded) async {
+                      if (expanded) {
+                        cityList.clear();
+                        cityList = await _fetchLocationPreset(
+                              PresetAddressType.city,
+                              parentCode: provinceList[pIndex].provinceCode.toString(),
+                            ) ??
+                            [];
+                        setState(() {
+                          selected[0] = pIndex;
+                          selected[1] = -1;
+                          selected[2] = -1;
+                        });
+                      } else {
+                        setState(() {
+                          selected = [-1, -1, -1];
+                        });
+                      }
+                    },
+                    children: [
+                      ListView.builder(
+                        key: Key('builder ${selected[1].toString()}'),
+                        shrinkWrap: true,
+                        padding: const EdgeInsets.only(left: 20),
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: cityList.length,
+                        itemBuilder: (context, cIndex) {
+                          return cityList.isNotEmpty
+                              ? ExpansionTile(
+                                  key: Key(cIndex.toString()),
+                                  shape: const Border(),
+                                  collapsedShape: const Border(),
+                                  initiallyExpanded: cIndex == selected[1],
+                                  title: _optionButton(cityList[cIndex], cIndex == selected[1]),
+                                  collapsedIconColor: AppColor.paragraph.withOpacity(0.7),
+                                  onExpansionChanged: (expanded) async {
+                                    if (expanded) {
+                                      areaList.clear();
+                                      areaList = await _fetchLocationPreset(
+                                            PresetAddressType.area,
+                                            parentCode: cityList[cIndex].cityCode.toString(),
+                                          ) ??
+                                          [];
+                                      setState(() {
+                                        selected[1] = cIndex;
+                                        selected[2] = -1;
+                                      });
+                                    } else {
+                                      setState(() {
+                                        selected[1] = -1;
+                                        selected[2] = -1;
+                                      });
+                                    }
+                                  },
+                                  children: [
+                                    ListView.builder(
+                                      key: Key('builder ${selected[2].toString()}'),
+                                      shrinkWrap: true,
+                                      padding: const EdgeInsets.only(left: 20),
+                                      physics: const NeverScrollableScrollPhysics(),
+                                      itemCount: areaList.length,
+                                      itemBuilder: (context, aIndex) {
+                                        if (widget.countryCode != 3) {
+                                          return areaList.isNotEmpty
+                                              ? Theme(
+                                                  data: ThemeData(
+                                                    splashColor: Colors.transparent,
+                                                    highlightColor: Colors.transparent,
+                                                  ),
+                                                  child: ExpansionTile(
+                                                    collapsedIconColor: Colors.transparent,
+                                                    iconColor: Colors.transparent,
+                                                    shape: const Border(),
+                                                    collapsedShape: const Border(),
+                                                    key: Key(aIndex.toString()),
+                                                    title: _optionButton(areaList[aIndex], true),
+                                                  ),
+                                                )
+                                              : Container();
+                                        } else {
+                                          return areaList.isNotEmpty
+                                              ? ExpansionTile(
+                                                  key: Key(aIndex.toString()),
+                                                  shape: const Border(),
+                                                  collapsedShape: const Border(),
+                                                  initiallyExpanded: aIndex == selected[2],
+                                                  title: _optionButton(areaList[aIndex], aIndex == selected[2]),
+                                                  collapsedIconColor: AppColor.paragraph.withOpacity(0.7),
+                                                  onExpansionChanged: (expanded) async {
+                                                    if (expanded) {
+                                                      streetList.clear();
+                                                      streetList = await _fetchLocationPreset(
+                                                            PresetAddressType.street,
+                                                            parentCode: areaList[aIndex].areaCode.toString(),
+                                                          ) ??
+                                                          [];
+                                                      setState(() {
+                                                        selected[2] = aIndex;
+                                                      });
+                                                    } else {
+                                                      setState(() {
+                                                        selected[2] = -1;
+                                                      });
+                                                    }
+                                                  },
+                                                  children: [
+                                                    ListView.builder(
+                                                      shrinkWrap: true,
+                                                      padding: const EdgeInsets.only(left: 20),
+                                                      physics: const NeverScrollableScrollPhysics(),
+                                                      itemCount: streetList.length,
+                                                      itemBuilder: (context, sIndex) {
+                                                        return streetList.isNotEmpty
+                                                            ? Theme(
+                                                                data: ThemeData(
+                                                                  splashColor: Colors.transparent,
+                                                                  highlightColor: Colors.transparent,
+                                                                ),
+                                                                child: ExpansionTile(
+                                                                  collapsedIconColor: Colors.transparent,
+                                                                  iconColor: Colors.transparent,
+                                                                  shape: const Border(),
+                                                                  collapsedShape: const Border(),
+                                                                  key: Key(sIndex.toString()),
+                                                                  title: _optionButton(streetList[sIndex], true),
+                                                                ),
+                                                              )
+                                                            : Container();
+                                                      },
+                                                    )
+                                                  ],
+                                                )
+                                              : Container();
+                                        }
+                                      },
+                                    )
+                                  ],
+                                )
+                              : Container();
+                        },
+                      )
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  PresetCityOptionButton _optionButton(PresetAddress address, bool focus) {
+    return PresetCityOptionButton(
+      option: address,
+      focus: focus,
+      isSelected: _selectedOptions.contains(address),
+      canSelect: (isSelected) => isSelected || _selectedOptions.length < widget.max,
+      onPressed: (isSelected, option) async {
+        if (isSelected && option != null) {
+          _selectedOptions.add(option);
+        } else {
+          _selectedOptions.remove(option);
+        }
+        widget.onChanged?.call(_selectedOptions);
+      },
     );
   }
 }
