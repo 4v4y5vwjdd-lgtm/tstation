@@ -40,6 +40,13 @@ class AppLocalization {
         return SupportedLocale.en;
     }
   }
+
+  static Map<String, String> countryMap = {
+    '852': '1',
+    '86': '3',
+  };
+
+  static String? currentCountryCode;
 }
 
 class AppConnectivity {

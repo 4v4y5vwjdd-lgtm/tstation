@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
+import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
@@ -241,9 +242,12 @@ class _LoginScreenState extends State<LoginScreen> {
                                 errorMsg = formatErrorMap(res?.validationErrors());
                               });
                             } else {
-                              _getIt.get<User>().login(token: res!.data!['token']);
+                              User user = _getIt.get<User>();
+                              user.login(token: res!.data!['token']);
                               if (context.mounted) {
-                                _getIt.get<User>().fetchUserData(context).then((_) {
+                                user.fetchUserData(context).then((_) {
+                                  AppLocalization.currentCountryCode =
+                                      AppLocalization.countryMap[user.phoneCountryCode];
                                   Navigator.of(context).pushAndRemoveUntil(
                                     MaterialPageRoute(
                                       builder: (context) => DealAppLayout(index: 4),

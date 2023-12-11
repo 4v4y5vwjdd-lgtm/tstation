@@ -4,14 +4,11 @@ enum Gender {
 
   /// [id] ID of table "titles"
   static Gender fromId(int id) {
-    switch (id) {
-      case 1:
-        return male;
-      case 2:
-        return female;
-      default:
-        return male;
-    }
+    Map<int, Gender> gender = {
+      1: male,
+      2: female,
+    };
+    return gender[id] ?? male;
   }
 
   const Gender(this.id);

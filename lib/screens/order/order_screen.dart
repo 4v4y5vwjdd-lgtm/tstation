@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../utils/toast.dart';
+import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
 import '../../models/order.dart';
@@ -15,7 +16,6 @@ import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/dialog.dart';
-import '../../utils/exception.dart';
 import '../../utils/misc.dart';
 import '../../utils/validation.dart';
 import '../../widgets/category/components/category_form_field.dart';

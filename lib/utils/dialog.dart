@@ -6,6 +6,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
 import 'package:geolocator/geolocator.dart';
+import 'package:get_it/get_it.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 import 'package:timeago/timeago.dart' as timeago;
@@ -22,6 +23,7 @@ import '../config/definition.dart';
 import '../enums/payment_method.dart';
 import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
+import '../main.dart';
 import '../models/partner.dart';
 import '../models/payment.dart';
 import '../screens/user_profile/deal_record/accept_application_screen.dart';
@@ -31,6 +33,7 @@ import '../screens/user_profile/deal_record/not_complete_screen.dart';
 import '../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
 import '../screens/user_profile/deal_record/review_screen.dart';
+import '../services/local_storage.dart';
 import '../styles/color.dart';
 import '../widgets/navigation.dart';
 
@@ -1845,5 +1848,195 @@ void showNoInternetDialog({
         ),
       ),
     ],
+  );
+}
+
+void languageSwitch(BuildContext context) {
+  LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
+  Dialogs.materialDialog(
+    context: context,
+    dialogShape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(8),
+    ),
+    title: L10n.of(context)!.langSetting,
+    titleStyle: const TextStyle(
+      color: AppColor.primary,
+      fontSize: 18,
+    ),
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    customView: Column(
+      children: [
+        Divider(
+          color: AppColor.paragraph,
+          height: 0,
+        ),
+        TextButton(
+          child: Text(
+            L10n.of(context)!.zhHk,
+            style: const TextStyle(
+              color: Colors.black,
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+          onPressed: () {
+            DealApp.setLocale(context, const Locale('zh', 'HK'));
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
+            });
+            lstorage.write(key: 'lang', value: 'zhHK');
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => DealAppLayout(index: 0),
+              ),
+              (route) => false,
+            );
+          },
+        ),
+        Divider(
+          color: AppColor.paragraph,
+          height: 0,
+        ),
+        TextButton(
+          child: Text(
+            L10n.of(context)!.zhCH,
+            style: const TextStyle(
+              color: Colors.black,
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+          onPressed: () {
+            DealApp.setLocale(context, const Locale('zh'));
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
+            });
+            lstorage.write(key: 'lang', value: 'zh');
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => DealAppLayout(index: 0),
+              ),
+              (route) => false,
+            );
+          },
+        ),
+        Divider(
+          color: AppColor.paragraph,
+          height: 0,
+        ),
+        TextButton(
+          child: Text(
+            L10n.of(context)!.en,
+            style: const TextStyle(
+              color: Colors.black,
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+          onPressed: () {
+            DealApp.setLocale(context, const Locale('en'));
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
+            });
+            lstorage.write(key: 'lang', value: 'en');
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => DealAppLayout(index: 0),
+              ),
+              (route) => false,
+            );
+          },
+        ),
+      ],
+    ),
+  );
+}
+
+void countrySwitch(BuildContext context) {
+  LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
+  Dialogs.materialDialog(
+    dialogShape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(8),
+    ),
+    context: context,
+    title: '選擇地區',
+    titleStyle: const TextStyle(
+      color: AppColor.primary,
+      fontSize: 18,
+    ),
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    customView: Column(
+      children: [
+        Divider(
+          color: AppColor.paragraph,
+          height: 0,
+        ),
+        TextButton(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  '香港',
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                if (AppLocalization.currentCountryCode == '1')
+                  const Icon(
+                    Icons.check,
+                    color: AppColor.primary,
+                  ),
+              ],
+            ),
+          ),
+          onPressed: () {
+            lstorage.write(key: 'country', value: '1');
+            AppLocalization.currentCountryCode = '1';
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => DealAppLayout(index: 0),
+              ),
+              (route) => false,
+            );
+          },
+        ),
+        Divider(
+          color: AppColor.paragraph,
+          height: 0,
+        ),
+        TextButton(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  '中國',
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                if (AppLocalization.currentCountryCode == '3')
+                  const Icon(
+                    Icons.check,
+                    color: AppColor.primary,
+                  ),
+              ],
+            ),
+          ),
+          onPressed: () {
+            lstorage.write(key: 'country', value: '3');
+            AppLocalization.currentCountryCode = '3';
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => DealAppLayout(index: 0),
+              ),
+              (route) => false,
+            );
+          },
+        ),
+      ],
+    ),
   );
 }

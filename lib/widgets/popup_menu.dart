@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 
 class PopupMenu extends StatelessWidget {
   final List<PopupMenuItem> items;
-  const PopupMenu({super.key, required this.items});
+  final Color? iconColor;
+  const PopupMenu({
+    super.key,
+    required this.items,
+    this.iconColor = Colors.white,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -10,9 +15,9 @@ class PopupMenu extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(5),
       ),
-      icon: const Icon(
+      icon: Icon(
         Icons.more_vert,
-        color: Colors.white,
+        color: iconColor,
       ),
       position: PopupMenuPosition.under,
       itemBuilder: (BuildContext context) {

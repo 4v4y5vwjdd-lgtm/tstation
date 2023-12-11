@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -12,8 +13,10 @@ import '../screens/search/search_screen.dart';
 import '../screens/user_profile/profile_screen.dart';
 import '../screens/user_profile/settings/setting_screen.dart';
 import '../styles/color.dart';
+import '../utils/dialog.dart';
 import '../widgets/side_menu.dart';
 import '../../../utils/toast.dart';
+import 'popup_menu.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -41,6 +44,39 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     _currentIndex = widget.index;
     super.initState();
   }
+
+  late Map<String, Function> popupButton = {
+    '地區': () {
+      countrySwitch(context);
+    },
+    '我的': () {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (context) => DealAppLayout(index: 4),
+        ),
+        (route) => false,
+      );
+    },
+    L10n.of(context)!.setting: () {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => const SettingScreen(),
+        ),
+      );
+    },
+    L10n.of(context)!.language: () {
+      languageSwitch(context);
+    },
+    if (_getIt.get<User>().isLoggedIn)
+      L10n.of(context)!.logout: () {
+        _getIt.get<User>().logout();
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => DealAppLayout(index: 0),
+          ),
+        );
+      },
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -91,28 +127,47 @@ class _DealAppLayoutState extends State<DealAppLayout> {
             ),
           ),
           actions: [
-            Builder(
-              builder: (BuildContext context) {
-                return IconButton(
-                  icon: _currentIndex == 4
-                      ? const Icon(
-                          Icons.settings,
-                          color: AppColor.primary,
-                        )
-                      : const Icon(
-                          Icons.more_horiz,
-                          color: AppColor.primary,
-                        ),
-                  onPressed: () => _currentIndex == 4
-                      ? Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const SettingScreen(),
-                          ),
-                        )
-                      : Scaffold.of(context).openEndDrawer(),
-                );
-              },
-            )
+            _currentIndex == 4
+                ? IconButton(
+                    icon: const Icon(
+                      Icons.settings,
+                      color: AppColor.primary,
+                    ),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const SettingScreen(),
+                      ),
+                    ),
+                  )
+                : PopupMenu(
+                    iconColor: AppColor.primary,
+                    items: popupButton.entries
+                        .mapIndexed((index, entry) {
+                          String key = entry.key;
+                          void Function()? value = entry.value as void Function()?;
+
+                          return MapEntry(
+                            index,
+                            PopupMenuItem(
+                              value: index,
+                              onTap: value,
+                              child: Row(
+                                children: [
+                                  Text(
+                                    key,
+                                    style: const TextStyle(
+                                      color: Colors.black,
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        })
+                        .map((entry) => entry.value)
+                        .toList(),
+                  ),
           ],
         ),
         body: widget.pages[_currentIndex],
@@ -153,7 +208,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
   void _onItemClick(int index) {
     if (!_getIt<User>().isLoggedIn && widget.pages[index] is UserProfileScreen) {
-      Navigator.pushNamed(context, '/login');
+      Navigator.pushNamed(context as BuildContext, '/login');
     } else {
       setState(() {
         _currentIndex = index;

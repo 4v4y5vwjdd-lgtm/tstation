@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
+import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
 import '../../../utils/dialog.dart';
-import '../../../utils/exception.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../settings/security_screen.dart';

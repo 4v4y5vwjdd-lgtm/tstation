@@ -5,16 +5,12 @@ enum PaymentGateway {
   wechatPay(2);
 
   static Translation? fromId(int? id) {
-    switch (id) {
-      case 1:
-        return const Translation('AliPay', en: 'AliPay', zhHk: '支付寶', zhCn: '支付宝');
-      case 2:
-        return const Translation('WeChatPay', en: 'WeChatPay', zhHk: '微信支付', zhCn: '微信支付');
-      case null:
-        return null;
-      default:
-        return const Translation('AliPay', en: 'AliPay', zhHk: '支付寶', zhCn: '支付宝');
-    }
+    Map<int?, Translation?> paymentGateway = {
+      1: const Translation('AliPay', en: 'AliPay', zhHk: '支付寶', zhCn: '支付宝'),
+      2: const Translation('WeChatPay', en: 'WeChatPay', zhHk: '微信支付', zhCn: '微信支付'),
+      null: null,
+    };
+    return paymentGateway[id];
   }
 
   const PaymentGateway(this.id);

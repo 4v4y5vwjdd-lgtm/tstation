@@ -4,12 +4,12 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../../enums/account_settings.dart';
+import '../../../../exceptions/no_internet_exception.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/user.dart';
 import '../../../../services/api.dart';
 import '../../../../styles/color.dart';
 import '../../../../utils/dialog.dart';
-import '../../../../utils/exception.dart';
 import '../../../../utils/misc.dart';
 import '../../../../utils/toast.dart';
 import '../user_info_screen.dart';

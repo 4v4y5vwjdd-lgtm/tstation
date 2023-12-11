@@ -15,21 +15,15 @@ enum AccountSettings {
   final String fieldName;
 
   String toLocalizedString(BuildContext context) {
-    switch (this) {
-      case username:
-        return L10n.of(context)!.username;
-      case AccountSettings.dob:
-        return L10n.of(context)!.birth;
-      case AccountSettings.title:
-        return 'Title';
-      case AccountSettings.firstname:
-        return L10n.of(context)!.firstname;
-      case AccountSettings.lastname:
-        return L10n.of(context)!.lastname;
-      case AccountSettings.email:
-        return L10n.of(context)!.email;
-      case AccountSettings.description:
-        return L10n.of(context)!.des;
-    }
+    Map<AccountSettings, String> localizedName = {
+      username: L10n.of(context)!.username,
+      dob: L10n.of(context)!.birth,
+      title: L10n.of(context)!.userTitle,
+      firstname: L10n.of(context)!.firstname,
+      lastname: L10n.of(context)!.lastname,
+      email: L10n.of(context)!.email,
+      description: L10n.of(context)!.des,
+    };
+    return localizedName[this] ?? 'Invalid Type';
   }
 }

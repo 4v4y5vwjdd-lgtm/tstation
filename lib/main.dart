@@ -43,6 +43,7 @@ Future<void> main() async {
   );
   Locale locale = localeFromLocal(await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ??
       AppLocalization.defaultLocale.locale;
+  AppLocalization.currentCountryCode = await GetIt.instance.get<LocalStorage>().read(key: 'country') ?? '1';
   runApp(
     DealApp(locale: locale),
   );

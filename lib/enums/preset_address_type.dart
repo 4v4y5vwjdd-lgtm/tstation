@@ -7,32 +7,26 @@ enum PresetAddressType {
 
   @override
   String toString() {
-    switch (this) {
-      case PresetAddressType.country:
-        return 'countries';
-      case PresetAddressType.province:
-        return 'provinces';
-      case PresetAddressType.city:
-        return 'cities';
-      case PresetAddressType.area:
-        return 'areas';
-      case PresetAddressType.street:
-        return 'streets';
-    }
+    Map<PresetAddressType, String> addresstype = {
+      PresetAddressType.country: 'countries',
+      PresetAddressType.province: 'provinces',
+      PresetAddressType.city: 'cities',
+      PresetAddressType.area: 'areas',
+      PresetAddressType.street: 'streets',
+    };
+
+    return addresstype[this] ?? 'Invalid Type';
   }
 
   String toParentCode() {
-    switch (this) {
-      case PresetAddressType.country:
-        return 'country_code';
-      case PresetAddressType.province:
-        return 'country_code';
-      case PresetAddressType.city:
-        return 'province_code';
-      case PresetAddressType.area:
-        return 'city_code';
-      case PresetAddressType.street:
-        return 'area_code';
-    }
+    Map<PresetAddressType, String> parentCodes = {
+      PresetAddressType.country: 'country_code',
+      PresetAddressType.province: 'country_code',
+      PresetAddressType.city: 'province_code',
+      PresetAddressType.area: 'city_code',
+      PresetAddressType.street: 'area_code',
+    };
+
+    return parentCodes[this] ?? 'Invalid Type';
   }
 }

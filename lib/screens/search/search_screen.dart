@@ -177,6 +177,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       keyword: Optional(_keywordContoller.text),
                       status: const Optional(OrderStatus.dealerApply),
                     );
+                    print(_query);
 
                     return SearchResultScreen(
                       query: _query,

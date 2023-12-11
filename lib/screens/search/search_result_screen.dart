@@ -11,6 +11,7 @@ import '../../config/definition.dart';
 import '../../enums/network_status.dart';
 import '../../enums/sorting_order.dart';
 import '../../enums/supported_locale.dart';
+import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/optional.dart';
 import '../../models/order.dart';
@@ -21,7 +22,6 @@ import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/deal.dart';
 import '../../utils/dialog.dart';
-import '../../utils/exception.dart';
 import '../../utils/location.dart';
 import '../../utils/network.dart';
 import '../../utils/toast.dart';
@@ -113,6 +113,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
         _query = _query.copyWith(position: Optional(await getCurrentPosition()));
       }
 
+      print(_query.toQuery());
       if (context.mounted) {
         response = await Order.search(context,
             query: _query.toQuery()..addAll({'limit': '5', 'page': (page ?? _page).toString()}));
