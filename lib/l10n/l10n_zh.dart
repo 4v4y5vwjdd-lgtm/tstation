@@ -857,19 +857,19 @@ class L10nZh extends L10n {
   String get reviewSubmitted => '已递交评价';
 
   @override
-  String get phoneUpdated => 'Phone Number Updated';
+  String get phoneUpdated => '已更改电话号码';
 
   @override
-  String get pwdUpdated => 'Password Updated';
+  String get pwdUpdated => '已更改密码';
 
   @override
-  String get langUpdated => 'Language Updated';
+  String get langUpdated => '已更改语言';
 
   @override
-  String get doerComplete => 'Doer has completed';
+  String get doerComplete => '做者已完成';
 
   @override
-  String get toBeAccepted => 'To Be Accepted';
+  String get toBeAccepted => '待接受';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
