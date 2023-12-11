@@ -301,7 +301,13 @@ class L10nEn extends L10n {
   String get paymentTime => 'Payment Time';
 
   @override
-  String get doerFinishTip => 'If doer finished the DEAL press <Done>';
+  String get doerFinishTip => 'If doer completed the DEAL press <Done>';
+
+  @override
+  String get doerFinishTip2 => 'If you\'ve completed the DEAL press <Complete DEAL>';
+
+  @override
+  String get finishTimeLimit => 'You need to wait for at least 30 minutes to confirm <Complete DEAL>. If you\'ve completed the DEAL within 30 minutes please contact the dealer to confirm.';
 
   @override
   String get proposeCancelDeal => 'Propose Cancel DEAL';
@@ -852,7 +858,10 @@ class L10nEn extends L10n {
   String get proposeNotCompleteCount => 'Not complete count';
 
   @override
-  String get noRespondTip => 'If you fail to respond within 3 days, the system will automatically confirm that the DEAL has not been completed.';
+  String get noRespondTip => 'If you failed to respond within 3 days, the system will automatically confirm that the DEAL has not been completed.';
+
+  @override
+  String get noRespondTip2 => 'If doer failed to respond within 3 days, the system will automatically confirm that the DEAL has not been completed.';
 
   @override
   String get agreeNotCompleteTip => 'Agreeing means that the DEAL has not been completed and therefore no task fee will be paid.';
@@ -877,4 +886,24 @@ class L10nEn extends L10n {
 
   @override
   String get toBeAccepted => 'To Be Accepted';
+
+  @override
+  String get remindConfirm => 'Remind to confirm';
+
+  @override
+  String waitForRespond(String by) {
+    return 'Waiting for $by\'s reply...';
+  }
+
+  @override
+  String get cantComplete => 'Cannot Complete';
+
+  @override
+  String get waitForDealerConfirm => 'Waiting for dealer to confirm...';
+
+  @override
+  String get dealerNotConfirmTip => 'If dealer does not confirm within 3 days, the system will automatically confirm that the DEAL has been completed.';
+
+  @override
+  String get waitingReply => 'Waiting for reply...';
 }

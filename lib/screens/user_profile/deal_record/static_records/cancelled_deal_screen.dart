@@ -424,7 +424,11 @@ class CancelledDealScreen extends StatelessWidget {
                       ),
                       Text(
                         replyDetails['agree'] == null
-                            ? '${L10n.of(context)!.waitFor}${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.doer : L10n.of(context)!.dealer}${L10n.of(context)!.response}...'
+                            ? L10n.of(context)!.waitForRespond(
+                                replyDetails['cancel_user_id'] == dealer.id
+                                    ? L10n.of(context)!.doer
+                                    : L10n.of(context)!.dealer,
+                              )
                             : replyDetails['agree'] == 0
                                 ? '#${L10n.of(context)!.disagree}'
                                 : '#${L10n.of(context)!.agree}',
@@ -445,7 +449,11 @@ class CancelledDealScreen extends StatelessWidget {
                       ),
                       Text(
                         replyDetails['agree'] == null
-                            ? '${L10n.of(context)!.waitFor}${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.doer : L10n.of(context)!.dealer}${L10n.of(context)!.response}...'
+                            ? L10n.of(context)!.waitForRespond(
+                                replyDetails['cancel_user_id'] == dealer.id
+                                    ? L10n.of(context)!.doer
+                                    : L10n.of(context)!.dealer,
+                              )
                             : replyDetails['response'] ?? L10n.of(context)!.noDetailResponse,
                         style: TextStyle(
                           fontSize: 14,

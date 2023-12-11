@@ -91,12 +91,12 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                     );
                   });
                 },
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      '提醒確認',
-                      style: TextStyle(
+                      L10n.of(context)!.remindConfirm,
+                      style: const TextStyle(
                         color: Colors.black,
                         fontSize: 15,
                       ),
@@ -132,7 +132,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                       doerFinish != null
                           ? (doerFinish! && widget.isOwner)
                               ? widget.order.acceptStatusId == 32
-                                  ? '${L10n.of(context)!.waitFor}做Deal者回應'
+                                  ? L10n.of(context)!.waitForRespond(L10n.of(context)!.doer)
                                   : L10n.of(context)!.notComplete
                               : L10n.of(context)!.cancelDeal
                           : '',
@@ -172,8 +172,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                       widget.isOwner
                           ? L10n.of(context)!.done
                           : canFinish
-                              ? L10n.of(context)!.completedDeal
-                              : '尚未能完成',
+                              ? L10n.of(context)!.completeDeal
+                              : L10n.of(context)!.cantComplete,
                       style: TextStyle(
                         color: widget.isOwner
                             ? Colors.black
@@ -352,38 +352,38 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   if (widget.replyDetails != null && widget.replyDetails?.isNotEmpty == true) ...[
                                     if (widget.isOwner) ...[
                                       widget.replyDetails?['agree'] == null
-                                          ? const Text(
-                                              '等候做DEAL者回應...',
-                                              style: TextStyle(
+                                          ? Text(
+                                              L10n.of(context)!.waitForRespond(L10n.of(context)!.doer),
+                                              style: const TextStyle(
                                                 fontSize: 12,
                                                 color: AppColor.primary,
                                               ),
                                             )
-                                          : const Text(
-                                              '如做DEAL者完成任務請按<確定完成>',
-                                              style: TextStyle(
+                                          : Text(
+                                              L10n.of(context)!.doerFinishTip,
+                                              style: const TextStyle(
                                                 fontSize: 12,
                                                 color: AppColor.primary,
                                               ),
                                             ),
-                                      const Text(
-                                        '如做DEAL者3天內沒有回應系統將會為你自動確認任務沒有完成',
-                                        style: TextStyle(
+                                      Text(
+                                        L10n.of(context)!.noRespondTip2,
+                                        style: const TextStyle(
                                           fontSize: 12,
                                           color: AppColor.primary,
                                         ),
                                       ),
                                     ] else ...[
-                                      const Text(
-                                        '等候發DEAL者確認...',
-                                        style: TextStyle(
+                                      Text(
+                                        L10n.of(context)!.waitForDealerConfirm,
+                                        style: const TextStyle(
                                           fontSize: 12,
                                           color: AppColor.primary,
                                         ),
                                       ),
-                                      const Text(
-                                        '如發DEAL者3天內沒有確認系統將會為你自動確認任務完成',
-                                        style: TextStyle(
+                                      Text(
+                                        L10n.of(context)!.dealerNotConfirmTip,
+                                        style: const TextStyle(
                                           fontSize: 12,
                                           color: AppColor.primary,
                                         ),
@@ -392,7 +392,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   ] else ...[
                                     widget.order.acceptStatusId == 21
                                         ? Text(
-                                            widget.isOwner ? L10n.of(context)!.doerFinishTip : '如完成任務請按<任務完成>',
+                                            widget.isOwner
+                                                ? L10n.of(context)!.doerFinishTip
+                                                : L10n.of(context)!.doerFinishTip2,
                                             style: const TextStyle(
                                               fontSize: 12,
                                               color: AppColor.primary,
@@ -405,9 +407,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                                 padding: const EdgeInsets.only(top: 4.0),
                                                 child: SizedBox(
                                                   width: MediaQuery.of(context).size.width * 0.9,
-                                                  child: const Text(
-                                                    '需至少等待30分鐘才可按下<任務完成>，如在30分鐘内完成請聯絡發DEAL者確認完成',
-                                                    style: TextStyle(
+                                                  child: Text(
+                                                    L10n.of(context)!.finishTimeLimit,
+                                                    style: const TextStyle(
                                                       fontSize: 12,
                                                       color: AppColor.primary,
                                                     ),
@@ -556,7 +558,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                       ),
                                     ] else ...[
                                       Text(
-                                        '${L10n.of(context)!.doer}: 待回應...',
+                                        '${L10n.of(context)!.doer}: ${L10n.of(context)!.waitingReply}',
                                         style: const TextStyle(
                                           fontSize: 14,
                                           color: AppColor.primary,
@@ -733,7 +735,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                             Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: Text(
-                                widget.isOwner ? L10n.of(context)!.doer : '發DEAL者',
+                                widget.isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer,
                                 style: const TextStyle(
                                   fontSize: 18,
                                   color: Colors.black,
@@ -881,7 +883,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     doerFinish != null
                                         ? (doerFinish! && widget.isOwner)
                                             ? widget.order.acceptStatusId == 32
-                                                ? '${L10n.of(context)!.waitFor}做Deal者回應'
+                                                ? L10n.of(context)!.waitForRespond(L10n.of(context)!.doer)
                                                 : L10n.of(context)!.notComplete
                                             : L10n.of(context)!.cancelDeal
                                         : '',
@@ -936,7 +938,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                         widget.isOwner
                                             ? L10n.of(context)!.done
                                             : time == null
-                                                ? L10n.of(context)!.completedDeal
+                                                ? L10n.of(context)!.completeDeal
                                                 : '${time.min == null ? '00' : time.min.toString().padLeft(2, '0')} : ${time.sec.toString().padLeft(2, '0')}',
                                         style: TextStyle(
                                           color: widget.isOwner
@@ -984,9 +986,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                               highlightElevation: 0,
                               backgroundColor: AppColor.primary.withOpacity(0.9),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                              label: const Text(
-                                '提醒確認',
-                                style: TextStyle(color: Colors.white),
+                              label: Text(
+                                L10n.of(context)!.remindConfirm,
+                                style: const TextStyle(color: Colors.white),
                               ),
                               onPressed: () async {
                                 await Order.finishDealreminder(

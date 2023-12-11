@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
 
@@ -130,6 +131,9 @@ class _OrderScreenState extends State<OrderScreen> {
                   field: TextFormField(
                     controller: _priceController,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+                    ],
                     autovalidateMode: AutovalidateMode.onUserInteraction,
                     textInputAction: TextInputAction.done,
                     decoration: OlDealInputDecoration(
@@ -355,7 +359,6 @@ class _OrderScreenState extends State<OrderScreen> {
         completer.complete(null);
       }
     } else {
-      print(_getOrder().toJson());
       var order = _getOrder().toJson()..removeWhere((k, v) => v == null);
       order['id'] = widget.order!.id;
       if (order['address'] != null && order['address']['google_map_id'] != null) {

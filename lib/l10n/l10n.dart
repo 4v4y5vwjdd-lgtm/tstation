@@ -685,8 +685,20 @@ abstract class L10n {
   /// No description provided for @doerFinishTip.
   ///
   /// In en, this message translates to:
-  /// **'If doer finished the DEAL press <Done>'**
+  /// **'If doer completed the DEAL press <Done>'**
   String get doerFinishTip;
+
+  /// No description provided for @doerFinishTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'If you\'ve completed the DEAL press <Complete DEAL>'**
+  String get doerFinishTip2;
+
+  /// No description provided for @finishTimeLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You need to wait for at least 30 minutes to confirm <Complete DEAL>. If you\'ve completed the DEAL within 30 minutes please contact the dealer to confirm.'**
+  String get finishTimeLimit;
 
   /// No description provided for @proposeCancelDeal.
   ///
@@ -1717,8 +1729,14 @@ abstract class L10n {
   /// No description provided for @noRespondTip.
   ///
   /// In en, this message translates to:
-  /// **'If you fail to respond within 3 days, the system will automatically confirm that the DEAL has not been completed.'**
+  /// **'If you failed to respond within 3 days, the system will automatically confirm that the DEAL has not been completed.'**
   String get noRespondTip;
+
+  /// No description provided for @noRespondTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'If doer failed to respond within 3 days, the system will automatically confirm that the DEAL has not been completed.'**
+  String get noRespondTip2;
 
   /// No description provided for @agreeNotCompleteTip.
   ///
@@ -1767,6 +1785,42 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'To Be Accepted'**
   String get toBeAccepted;
+
+  /// No description provided for @remindConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind to confirm'**
+  String get remindConfirm;
+
+  /// No description provided for @waitForRespond.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {by}\'s reply...'**
+  String waitForRespond(String by);
+
+  /// No description provided for @cantComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot Complete'**
+  String get cantComplete;
+
+  /// No description provided for @waitForDealerConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for dealer to confirm...'**
+  String get waitForDealerConfirm;
+
+  /// No description provided for @dealerNotConfirmTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If dealer does not confirm within 3 days, the system will automatically confirm that the DEAL has been completed.'**
+  String get dealerNotConfirmTip;
+
+  /// No description provided for @waitingReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for reply...'**
+  String get waitingReply;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
