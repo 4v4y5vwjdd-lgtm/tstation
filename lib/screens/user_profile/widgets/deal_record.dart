@@ -65,7 +65,8 @@ class _DealRecordState extends State<DealRecord> {
       child: Container(
         alignment: Alignment.center,
         color: Colors.transparent,
-        height: 185,
+        height: 195,
+        padding: const EdgeInsets.only(top: 3),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

@@ -99,6 +99,8 @@
     "paymentMethod": "付款方式",
     "paymentTime": "付款时间",
     "doerFinishTip": "如做DEAL者完成任务请按<确定完成>",
+    "doerFinishTip2": "如完成任务请按<任务完成>",
+    "finishTimeLimit": "需至少等待30分钟才可按下<任务完成>，如在30分钟内完成请联络发DEAL者确认完成",
     "proposeCancelDeal": "提出取消合作",
     "cancelDealConfirm": "确定要取消合作?",
     "cancelDealRecordTip": "*取消合作将会记录在你的个人评级档案",
@@ -285,6 +287,7 @@
     "changeToApply": "系统已为你把任务转为<待申请>",
     "proposeNotCompleteCount": "提出没有完成次数",
     "noRespondTip": "3天内未能作出回应系统会自动确认任务没有完成",
+    "noRespondTip2": "如做DEAL者3天内没有回应系统将会为你自动确认任务没有完成",
     "agreeNotCompleteTip": "同意代表任务没有完成因此不会获得任务费",
     "selectRatingException": "请选择评分",
     "reviewSubmitted": "已递交评价",
@@ -292,5 +295,18 @@
     "pwdUpdated": "已更改密码", 
     "langUpdated": "已更改语言",
     "doerComplete": "做者已完成",
-    "toBeAccepted": "待接受"
+    "toBeAccepted": "待接受",
+    "remindConfirm": "提醒确认",
+    "waitForRespond": "等待{by}回应...",
+    "@waitForRespond": {
+        "placeholders": {
+            "by": {
+                "type": "String"
+            }
+        }
+    },
+    "cantComplete": "尚未能完成",
+    "waitForDealerConfirm": "等待发DEAL者确认...",
+    "dealerNotConfirmTip": "如发DEAL者3天内没有确认系统将会为你自动确认任务完成",
+    "waitingReply": "待回应..."
 }

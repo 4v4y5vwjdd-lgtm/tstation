@@ -101,7 +101,9 @@
   "paymentNumber": "Payment Number",
   "paymentMethod": "Payment Method",
   "paymentTime": "Payment Time",
-  "doerFinishTip": "If doer finished the DEAL press <Done>",
+  "doerFinishTip": "If doer completed the DEAL press <Done>",
+  "doerFinishTip2": "If you've completed the DEAL press <Complete DEAL>",
+  "finishTimeLimit": "You need to wait for at least 30 minutes to confirm <Complete DEAL>. If you've completed the DEAL within 30 minutes please contact the dealer to confirm.",
   "proposeCancelDeal": "Propose Cancel DEAL",
   "cancelDealConfirm": "Are you sure to cancel the DEAL?",
   "cancelDealRecordTip": "*Cancelling a DEAL will be recorded in your rating profile",
@@ -287,7 +289,8 @@
   "noRComment": "No Comment",
   "changeToApply": "The DEAL status will be automatically changed to <To Be Applied>",
   "proposeNotCompleteCount": "Not complete count",
-  "noRespondTip": "If you fail to respond within 3 days, the system will automatically confirm that the DEAL has not been completed.",
+  "noRespondTip": "If you failed to respond within 3 days, the system will automatically confirm that the DEAL has not been completed.",
+  "noRespondTip2": "If doer failed to respond within 3 days, the system will automatically confirm that the DEAL has not been completed.",
   "agreeNotCompleteTip": "Agreeing means that the DEAL has not been completed and therefore no task fee will be paid.",
   "selectRatingException": "Please select ratings",
   "reviewSubmitted": "Review Submitted",
@@ -295,5 +298,18 @@
   "pwdUpdated": "Password Updated",
   "langUpdated": "Language Updated",
   "doerComplete": "Doer has completed",
-  "toBeAccepted": "To Be Accepted"
+  "toBeAccepted": "To Be Accepted",
+  "remindConfirm": "Remind to confirm",
+  "waitForRespond": "Waiting for {by}'s reply...",
+  "@waitForRespond": {
+      "placeholders": {
+          "by": {
+              "type": "String"
+          }
+      }
+  },
+  "cantComplete": "Cannot Complete",
+  "waitForDealerConfirm": "Waiting for dealer to confirm...",
+  "dealerNotConfirmTip": "If dealer does not confirm within 3 days, the system will automatically confirm that the DEAL has been completed.",
+  "waitingReply": "Waiting for reply..."
 }

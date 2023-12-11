@@ -304,6 +304,12 @@ class L10nZh extends L10n {
   String get doerFinishTip => '如做DEAL者完成任务请按<确定完成>';
 
   @override
+  String get doerFinishTip2 => '如完成任务请按<任务完成>';
+
+  @override
+  String get finishTimeLimit => '需至少等待30分钟才可按下<任务完成>，如在30分钟内完成请联络发DEAL者确认完成';
+
+  @override
   String get proposeCancelDeal => '提出取消合作';
 
   @override
@@ -848,6 +854,9 @@ class L10nZh extends L10n {
   String get noRespondTip => '3天内未能作出回应系统会自动确认任务没有完成';
 
   @override
+  String get noRespondTip2 => '如做DEAL者3天内没有回应系统将会为你自动确认任务没有完成';
+
+  @override
   String get agreeNotCompleteTip => '同意代表任务没有完成因此不会获得任务费';
 
   @override
@@ -857,19 +866,39 @@ class L10nZh extends L10n {
   String get reviewSubmitted => '已递交评价';
 
   @override
-  String get phoneUpdated => 'Phone Number Updated';
+  String get phoneUpdated => '已更改电话号码';
 
   @override
-  String get pwdUpdated => 'Password Updated';
+  String get pwdUpdated => '已更改密码';
 
   @override
-  String get langUpdated => 'Language Updated';
+  String get langUpdated => '已更改语言';
 
   @override
-  String get doerComplete => 'Doer has completed';
+  String get doerComplete => '做者已完成';
 
   @override
-  String get toBeAccepted => 'To Be Accepted';
+  String get toBeAccepted => '待接受';
+
+  @override
+  String get remindConfirm => '提醒确认';
+
+  @override
+  String waitForRespond(String by) {
+    return '等待$by回应...';
+  }
+
+  @override
+  String get cantComplete => '尚未能完成';
+
+  @override
+  String get waitForDealerConfirm => '等待发DEAL者确认...';
+
+  @override
+  String get dealerNotConfirmTip => '如发DEAL者3天内没有确认系统将会为你自动确认任务完成';
+
+  @override
+  String get waitingReply => '待回应...';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1172,6 +1201,12 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get doerFinishTip => '如做DEAL者完成任務請按<確定完成>';
+
+  @override
+  String get doerFinishTip2 => '如完成任務請按<任務完成>';
+
+  @override
+  String get finishTimeLimit => '需至少等待30分鐘才可按下<任務完成>，如在30分鐘内完成請聯絡發DEAL者確認完成';
 
   @override
   String get proposeCancelDeal => '提出取消合作';
@@ -1718,6 +1753,9 @@ class L10nZhHk extends L10nZh {
   String get noRespondTip => '3天內未能作出回應系統會自動確認任務沒有完成';
 
   @override
+  String get noRespondTip2 => '如做DEAL者3天內沒有回應系統將會為你自動確認任務沒有完成';
+
+  @override
   String get agreeNotCompleteTip => '同意代表任務沒有完成因此不會獲得任務費';
 
   @override
@@ -1740,4 +1778,24 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get toBeAccepted => '待接受';
+
+  @override
+  String get remindConfirm => '提醒確認';
+
+  @override
+  String waitForRespond(String by) {
+    return '等待$by回應...';
+  }
+
+  @override
+  String get cantComplete => '尚未能完成';
+
+  @override
+  String get waitForDealerConfirm => '等待發DEAL者確認...';
+
+  @override
+  String get dealerNotConfirmTip => '如發DEAL者3天內沒有確認系統將會為你自動確認任務完成';
+
+  @override
+  String get waitingReply => '待回應...';
 }

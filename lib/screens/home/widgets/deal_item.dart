@@ -171,7 +171,7 @@ class _DealItemState extends State<DealItem> {
                           SizedBox(
                             width: MediaQuery.of(context).size.width * 0.51,
                             child: Wrap(
-                              runSpacing: 8,
+                              runSpacing: 4,
                               children: List.generate(
                                 widget.order.categories.length,
                                 (index) {
