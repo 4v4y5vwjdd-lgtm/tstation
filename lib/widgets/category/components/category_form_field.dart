@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../enums/supported_locale.dart';
 import '../../../../models/category.dart';
 import '../../../config/definition.dart';
+import '../../../enums/category_type.dart';
 import '../category_selection_screen.dart';
 
 import 'category_option.dart';
@@ -93,8 +94,8 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
                 widget.onChanged?.call(_getCategories());
               });
             },
-            option: category is MainCategory
-                ? CategoryOption.fromCategory(category)
+            option: category.type == CategoryType.mainCategory
+                ? CategoryOption.fromCategory(category as MainCategory)
                 : CategoryOption.fromSubcategory(category as SubCategory),
             child: Container(
               alignment: Alignment.center,

@@ -36,6 +36,14 @@ abstract class Category {
       }
     }).onError((error, stackTrace) => null);
   }
+
+  static Category fromJson(Map<String, dynamic> json) {
+    if (json['category_id'] != null) {
+      return MainCategory.fromJson(json);
+    } else {
+      return SubCategory.fromJson(json);
+    }
+  }
 }
 
 class MainCategory extends Category {

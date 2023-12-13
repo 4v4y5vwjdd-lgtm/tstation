@@ -28,6 +28,7 @@ class Order {
     required this.finalPrice,
     required this.categories,
     this.address,
+    this.approxAddress,
     this.applicantsId,
     this.finalApplicant,
     this.cancelApplicantsId,
@@ -56,6 +57,7 @@ class Order {
   final List<Map<String, num>> priceHistory;
   final List<Category> categories;
   final OrderAddress? address;
+  final String? approxAddress;
   final List<Map<String, num>>? applicantsId;
   final List<Map<String, num>>? cancelApplicantsId;
   final int? finalApplicant;
@@ -100,6 +102,9 @@ class Order {
         ]
       ],
       address: json['address'] == null ? null : OrderAddress.fromJson(json['address']),
+      approxAddress: json['address'] == null || json['address']['approx_address'] == null
+          ? null
+          : Translation.fromFieldName('approx_address', json['address']).get(AppLocalization.currentLocale!),
       applicantsId: json['deal_applicants'] == null || json['deal_applicants'] == []
           ? null
           : (json['deal_applicants'] as List).map((e) => Map<String, num>.from(e)).toList(),

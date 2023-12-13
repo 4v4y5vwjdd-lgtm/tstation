@@ -9,7 +9,6 @@ import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../styles/color.dart';
 import '../../../styles/text.dart';
-import '../../../utils/deal.dart';
 import '../../../utils/misc.dart';
 
 class DealItem extends StatefulWidget {
@@ -28,24 +27,6 @@ class DealItem extends StatefulWidget {
 }
 
 class _DealItemState extends State<DealItem> {
-  String presetAddress = '';
-  @override
-  void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      try {
-        presetAddress = await getApproxLocByLang(widget.order, context);
-      } catch (e) {
-        if (context.mounted) {
-          presetAddress = L10n.of(context)!.failDisplay;
-        }
-      }
-      if (mounted) {
-        setState(() {});
-      }
-    });
-    super.initState();
-  }
-
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -228,7 +209,7 @@ class _DealItemState extends State<DealItem> {
                                 child: SizedBox(
                                   width: MediaQuery.of(context).size.width * 0.25,
                                   child: Text(
-                                    presetAddress == '' ? '...' : presetAddress,
+                                    widget.order.approxAddress ?? L10n.of(context)!.anyLocation,
                                     style: const TextStyle(
                                       fontSize: 14,
                                       color: AppColor.primary,
@@ -291,10 +272,11 @@ class _DealItemState extends State<DealItem> {
             const SizedBox(
               height: 20,
             ),
-            const Divider(
-              thickness: 1.1,
-              height: 0,
-            ),
+            if (!widget.isLast)
+              const Divider(
+                thickness: 1.1,
+                height: 0,
+              ),
           ],
         ),
       ),

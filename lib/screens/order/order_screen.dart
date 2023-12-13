@@ -367,6 +367,7 @@ class _OrderScreenState extends State<OrderScreen> {
         order['address']['region_code'] = null;
         order['address']['city_code'] = null;
       }
+      print(order);
       try {
         await Api()
             .post(

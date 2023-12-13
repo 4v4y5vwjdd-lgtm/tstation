@@ -109,7 +109,9 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
                               minListHeight: 50.0,
                               maxListHeight: 150.0,
                               backgroundColor: Colors.white.withAlpha(224),
+                              type: MapAddress,
                               onSelected: (address) {
+                                address as MapAddress;
                                 _mapKey.currentState?.moveCamera(false, address.latitude, address.longitude, 16.0);
                                 _selectedAddress = address;
                                 _locationController.text = address.name;

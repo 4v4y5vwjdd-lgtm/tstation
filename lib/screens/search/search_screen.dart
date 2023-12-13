@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../../widgets/category/components/category_form_field.dart';
+import '../../enums/category_type.dart';
 import '../../enums/order_status.dart';
 import '../../enums/sorting_order.dart';
 import '../../l10n/l10n.dart';
+import '../../models/address.dart';
+import '../../models/category.dart';
 import '../../models/optional.dart';
 import '../../models/search_query.dart';
 import '../../screens/search/widgets/titled_range_slider.dart';
 import '../../styles/color.dart';
-import '../../styles/input_decorations.dart';
+import '../../widgets/category/components/category_option.dart';
+import '../../widgets/keyword_box.dart';
 import '../../widgets/place_search_box.dart';
 import '../../widgets/toggle_formfield.dart';
 import '../order/widgets/titled_form_field.dart';
@@ -26,6 +30,7 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _keywordContoller = TextEditingController();
+  final List<CategoryOption> _categories = [];
 
   late SearchQuery _query;
 
@@ -74,18 +79,76 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
           TitledTextFormField.nopad(
             title: Text(
+              L10n.of(context)!.keyword,
+            ),
+            field: SizedBox(
+              height: 40.0,
+              width: MediaQuery.of(context).size.width,
+              child: KeywordBox(
+                minListHeight: 100.0,
+                maxListHeight: 160,
+                onSelected: (category) {
+                  _categories.add(
+                    category.type == CategoryType.mainCategory
+                        ? CategoryOption.fromCategory(category as MainCategory)
+                        : CategoryOption.fromSubcategory(category as SubCategory),
+                  );
+                  _query = _query.copyWith(categories: Optional(_categories));
+                },
+                onChanged: (value) => _query = _query.copyWith(keyword: Optional(value)),
+                onCleared: () {
+                  _query = _query.copyWith(keyword: const Optional(null));
+                  _query = _query.copyWith(categories: const Optional(null));
+                },
+              ),
+            ),
+          ),
+          const Divider(
+            thickness: 1.1,
+            height: 28,
+          ),
+          TitledTextFormField.nopad(
+            title: Text(L10n.of(context)!.category),
+            field: CategoryFormField(
+              capacity: 5,
+              boxHeight: 38,
+              onChanged: (categories) => _query = _query.copyWith(categories: Optional(categories)),
+            ),
+          ),
+          const Divider(
+            thickness: 1.1,
+            height: 28,
+          ),
+          TitledRangeSlider(
+            const RangeValues(0.0, 1000.0),
+            title: '${L10n.of(context)!.taskFee} ',
+            upperCap: 1000.0,
+            onChanged: (range) => _query = _query.copyWith(priceRange: Optional(range)),
+          ),
+          const Divider(
+            thickness: 1.1,
+            height: 28,
+          ),
+          TitledTextFormField.nopad(
+            title: Text(
               L10n.of(context)!.area,
             ),
             field: SizedBox(
               height: 40.0,
               width: MediaQuery.of(context).size.width,
               child: PlaceSearchBox(
-                minListHeight: 250.0,
+                minListHeight: 100.0,
+                maxListHeight: 160,
+                type: PresetAddress,
                 onSelected: (address) {
-                  _query = _query.copyWith(placeId: Optional(address.googleMapId));
+                  _query = _query.copyWith(
+                    address: Optional(
+                      (address as PresetAddress).toJson()..removeWhere((k, v) => v == null),
+                    ),
+                  );
                 },
                 onCleared: () {
-                  _query = _query.copyWith(placeId: const Optional(null));
+                  _query = _query.copyWith(address: const Optional(null));
                 },
               ),
             ),
@@ -119,46 +182,6 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
             ],
           ),
-          const Divider(
-            thickness: 1.1,
-            height: 28,
-          ),
-          TitledTextFormField.nopad(
-            title: Text(L10n.of(context)!.category),
-            field: CategoryFormField(
-              capacity: 5,
-              boxHeight: 38,
-              onChanged: (categories) => _query = _query.copyWith(categories: Optional(categories)),
-            ),
-          ),
-          const Divider(
-            thickness: 1.1,
-            height: 28,
-          ),
-          TitledRangeSlider(
-            const RangeValues(0.0, 1000.0),
-            title: '${L10n.of(context)!.taskFee} ',
-            upperCap: 1000.0,
-            onChanged: (range) => _query = _query.copyWith(priceRange: Optional(range)),
-          ),
-          const Divider(
-            thickness: 1.1,
-            height: 28,
-          ),
-          Text(L10n.of(context)!.keyword),
-          const SizedBox(
-            height: 8,
-          ),
-          TextFormField(
-            controller: _keywordContoller,
-            decoration: const OlDealInputDecoration(
-              isDense: true,
-              contentPadding: EdgeInsets.symmetric(
-                vertical: 10.0,
-                horizontal: 10.0,
-              ),
-            ),
-          ),
           const SizedBox(
             height: 20,
           ),
@@ -171,24 +194,24 @@ class _SearchScreenState extends State<SearchScreen> {
               backgroundColor: AppColor.primary.withOpacity(0.7),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
               onPressed: () async {
-                Navigator.of(context).push(MaterialPageRoute(
-                  builder: (context) {
-                    _query = _query.copyWith(
-                      keyword: Optional(_keywordContoller.text),
-                      status: const Optional(OrderStatus.dealerApply),
-                    );
-                    print(_query);
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) {
+                      _query = _query.copyWith(
+                        status: const Optional(OrderStatus.dealerApply),
+                      );
 
-                    return SearchResultScreen(
-                      query: _query,
-                      onQueryChanged: (option, ordering) {
-                        setState(() {
-                          _updateSortingOption(option, ordering);
-                        });
-                      },
-                    );
-                  },
-                ));
+                      return SearchResultScreen(
+                        query: _query,
+                        onQueryChanged: (option, ordering) {
+                          setState(() {
+                            _updateSortingOption(option, ordering);
+                          });
+                        },
+                      );
+                    },
+                  ),
+                );
               },
               label: Text(
                 L10n.of(context)!.search,

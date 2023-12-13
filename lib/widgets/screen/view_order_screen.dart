@@ -21,7 +21,6 @@ import '../../screens/user_profile/deal_record/report_screen.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
-import '../../utils/deal.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
@@ -73,7 +72,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
       widget.secondaryButtonColor != null || widget.secondaryButtonText != null || widget.secondaryButtonAction != null;
   late final hasMainFloatingButton =
       widget.floatingButtonColor != null || widget.floatingButtonText != null || widget.floatingButtonAction != null;
-  String presetAddress = '';
   bool mapVisible = true;
   List<PopupMenuItem> popupMenuButtons = [];
 
@@ -174,14 +172,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             ),
         ];
       });
-      if (context.mounted) {
-        presetAddress = await getApproxLocByLang(widget.order, context);
-      }
-      try {} catch (e) {
-        if (context.mounted) {
-          presetAddress = L10n.of(context)!.failDisplay;
-        }
-      }
       setState(() {});
     });
     numberOfImg = widget.order.imageUrls.length;
@@ -411,7 +401,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   ),
                                   Flexible(
                                     child: Text(
-                                      presetAddress,
+                                      widget.order.approxAddress ?? L10n.of(context)!.anyLocation,
                                       style: const TextStyle(
                                         color: AppColor.primary,
                                         fontSize: 14,

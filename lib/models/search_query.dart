@@ -9,6 +9,7 @@ import '../enums/sorting_order.dart';
 import '../screens/search/enums/sorting_option.dart';
 import '../widgets/category/components/category_option.dart';
 
+import 'address.dart';
 import 'optional.dart';
 
 class SearchQuery {
@@ -20,6 +21,7 @@ class SearchQuery {
   final double? radius;
   final String? keyword;
   final OrderStatus? status;
+  final Map<String, dynamic>? address;
 
   SearchQuery({
     this.googleMapId,
@@ -30,6 +32,7 @@ class SearchQuery {
     this.keyword,
     this.position,
     this.status,
+    this.address,
   });
 
   Map<String, String?> toQuery() {
@@ -45,8 +48,9 @@ class SearchQuery {
       'prange_to': priceRange?.end.toString(),
       'keywords': keyword,
       'status': status?.id.toString(),
-      'categories': categories?.map((e) => jsonEncode('${e.type.queryText},${e.id}')).toList().toString()
-    }..removeWhere((key, value) => value == null || value.isEmpty || value == 'NONE');
+      'categories': categories?.map((e) => jsonEncode('${e.type.queryText},${e.id}')).toList().toString(),
+      'address': jsonEncode(address)
+    }..removeWhere((key, value) => value == null || value.isEmpty || value == 'NONE' || value == 'null');
   }
 
   SearchQuery copyWith({
@@ -58,6 +62,7 @@ class SearchQuery {
     Optional<double>? radius,
     Optional<String>? keyword,
     Optional<OrderStatus>? status,
+    Optional<Map<String, dynamic>>? address,
   }) {
     return SearchQuery(
       position: position == null ? this.position : position.value,
@@ -68,6 +73,7 @@ class SearchQuery {
       radius: radius == null ? this.radius : radius.value,
       keyword: keyword == null ? this.keyword : keyword.value,
       status: status == null ? this.status : status.value,
+      address: address == null ? this.address : address.value,
     );
   }
 }

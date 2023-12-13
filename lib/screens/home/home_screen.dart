@@ -1,5 +1,6 @@
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -16,11 +17,10 @@ import '../../models/paginated_data.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
-import '../../styles/text.dart';
 import '../../utils/deal.dart';
 import '../../utils/dialog.dart';
+import '../../utils/location.dart';
 import '../../utils/network.dart';
-import '../../widgets/icon_text_button.dart';
 import '../../widgets/navigation.dart';
 import '../../widgets/network_aware.dart';
 import '../authentication/authentication_screen.dart';
@@ -39,7 +39,10 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
-  final _scrollController = ScrollController();
+  final List<ScrollController> _scrollController = [
+    ScrollController(),
+    ScrollController(),
+  ];
   late final TabController _tabController = TabController(
     length: 2,
     vsync: this,
@@ -50,40 +53,61 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   );
   final User _user = _getIt.get<User>();
   int _currentPage = 0;
+  bool _isFetching = false;
 
-  int _page = 0;
-  List<Order> _orders = [];
+  final Map<SortingOption, int> _page = {
+    SortingOption.time: 1,
+    SortingOption.distance: 1,
+  };
+  final Map<SortingOption, List<Order>> _orders = {
+    SortingOption.time: [],
+    SortingOption.distance: [],
+  };
   PaginatedData<List<Order>>? _response;
+  SortingOption currentPageSorting = SortingOption.time;
 
   Future<void> _refresh() async {
     setState(() {
-      _orders.clear();
-      _page = 0;
-      _searchNextPage(SortingOption.time).then(
-        (response) => setState(() {
-          _response = response;
-
-          if (_response != null) _orders = response!.data;
-        }),
+      _isFetching = false;
+      _orders[currentPageSorting]!.clear();
+      _page.update(
+        currentPageSorting,
+        (value) => 1,
+        ifAbsent: () => 1,
       );
+      _search(currentPageSorting);
     });
   }
 
-  Future<PaginatedData<List<Order>>?> _searchNextPage(SortingOption option) async {
-    _page++;
+  Future<void> _search(SortingOption option) async {
+    if (_isFetching) return;
+    _isFetching = true;
     PaginatedData<List<Order>>? response;
     try {
       Map<String, String> query = {
         'limit': '10',
-        'page': _page.toString(),
-        'country_code': AppLocalization.currentCountryCode ?? '1',
+        'page': _page[option].toString(),
+        'country_code': AppLocalization.currentCountryCode!,
       };
       if (option == SortingOption.distance) {
         query['sort_distance'] = 'ASC';
+        Position? currentPosition = await getCurrentPosition();
+        query['pos_lat'] = currentPosition!.latitude.toString();
+        query['pos_lng'] = currentPosition.longitude.toString();
       } else if (option == SortingOption.time) {
         query['sort_time'] = 'DESC';
       }
-      response = await Order.search(context, query: query);
+      if (context.mounted) response = await Order.search(context, query: query);
+      _response = response;
+      if (_response != null) _orders[currentPageSorting]!.addAll(_response!.data);
+      setState(() {
+        _page.update(
+          option,
+          (value) => ++value,
+          ifAbsent: () => 1,
+        );
+        _isFetching = false;
+      });
     } on InternetConnectionException catch (_) {
     } catch (e) {
       if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
@@ -92,7 +116,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         context.loaderOverlay.hide();
       }
     }
-    return response;
   }
 
   bool isApplying(List<Map<String, num>>? applicantsId, int? userId) {
@@ -118,32 +141,40 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      _searchNextPage(SortingOption.time).then(
-        (response) => setState(() {
-          _response = response;
-
-          if (_response != null) _orders = response!.data;
-        }),
-      );
+      _search(SortingOption.time);
       AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
     });
 
     // Controller for fetching on scroll
-    _scrollController.addListener(() {
-      if (_response == null || (_response != null && !_response!.hasNextPage())) {
-        return;
+    for (var controller in _scrollController) {
+      controller.addListener(() {
+        if (_response == null || (_response != null && !_response!.hasNextPage())) {
+          return;
+        }
+
+        if (controller.position.maxScrollExtent == controller.offset) {
+          context.loaderOverlay.show();
+          _search(currentPageSorting);
+        }
+      });
+    }
+
+    _tabController.addListener(() {
+      if (_tabController.index != _currentPage) {
+        _pageController.animateToPage(
+          _currentPage,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.ease,
+        );
       }
-
-      if (_scrollController.position.maxScrollExtent == _scrollController.offset) {
-        context.loaderOverlay.show();
-        _searchNextPage(SortingOption.time).then((response) {
-          if (!mounted) return;
-          setState(() {
-            _response = response;
-
-            if (_response != null) _orders.addAll(_response!.data);
-          });
-        });
+    });
+    _pageController.addListener(() {
+      if (_pageController.page != _currentPage) {
+        _tabController.animateTo(
+          _currentPage,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.ease,
+        );
       }
     });
 
@@ -152,180 +183,178 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    return ScrollConfiguration(
-      behavior: DisableScrollGlow(),
-      child: SingleChildScrollView(
-        child: Column(
-          children: [
-            Container(
-              color: AppColor.primary,
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 5.0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        ElevatedButton(
-                          onPressed: () {
-                            Navigator.of(context).pushAndRemoveUntil(
-                              MaterialPageRoute(
-                                builder: (context) => DealAppLayout(index: 1),
-                              ),
-                              (route) => false,
-                            );
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
+    return Column(
+      children: [
+        Container(
+          height: 60,
+          color: AppColor.primary,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    ElevatedButton(
+                      onPressed: () {
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(
+                            builder: (context) => DealAppLayout(index: 1),
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                'assets/images/btn/search.png',
-                                height: 25,
-                              ),
-                              const Text(
-                                '搜尋',
-                                style: TextStyle(
-                                  color: AppColor.primary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        ElevatedButton(
-                          onPressed: () {},
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                'assets/images/btn/cat.png',
-                                height: 25,
-                              ),
-                              const Text(
-                                '類別',
-                                style: TextStyle(color: AppColor.primary),
-                              ),
-                            ],
-                          ),
-                        ),
-                        ElevatedButton(
-                          onPressed: () {},
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                'assets/images/btn/area.png',
-                                height: 25,
-                              ),
-                              const Text(
-                                '區域',
-                                style: TextStyle(color: AppColor.primary),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              width: MediaQuery.of(context).size.width,
-              height: 40,
-              alignment: Alignment.center,
-              color: Colors.grey.shade100,
-              child: TabBar(
-                onTap: (value) async {
-                  setState(() {
-                    _currentPage = value;
-                    _pageController.animateToPage(
-                      _currentPage,
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.ease,
-                    );
-                  });
-                },
-                controller: _tabController,
-                indicatorColor: AppColor.secondary,
-                tabAlignment: TabAlignment.fill,
-                tabs: [
-                  Tab(
-                    child: Text(
-                      L10n.of(context)!.latest,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: AppColor.paragraph,
+                          (route) => false,
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
                       ),
-                      softWrap: false,
-                      overflow: TextOverflow.fade,
-                    ),
-                  ),
-                  Tab(
-                    child: Text(
-                      L10n.of(context)!.nearby,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: AppColor.paragraph,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset(
+                            'assets/images/btn/search.png',
+                            height: 25,
+                          ),
+                          const Text(
+                            '搜尋',
+                            style: TextStyle(
+                              color: AppColor.primary,
+                            ),
+                          ),
+                        ],
                       ),
-                      softWrap: false,
-                      overflow: TextOverflow.fade,
                     ),
-                  ),
-                ],
+                    ElevatedButton(
+                      onPressed: () {},
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset(
+                            'assets/images/btn/cat.png',
+                            height: 25,
+                          ),
+                          const Text(
+                            '類別',
+                            style: TextStyle(color: AppColor.primary),
+                          ),
+                        ],
+                      ),
+                    ),
+                    ElevatedButton(
+                      onPressed: () async {},
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset(
+                            'assets/images/btn/area.png',
+                            height: 25,
+                          ),
+                          const Text(
+                            '區域',
+                            style: TextStyle(color: AppColor.primary),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            StreamProvider<NetworkStatus>(
-              create: (context) => NetworkStatusService().networkStatusController.stream,
-              initialData: NetworkStatus.online,
-              child: NetworkAware(
-                action: () {
-                  // Call initState again -> refresh the page to fetch the data again when connected
-                  Navigator.of(context).pushAndRemoveUntil(
-                    MaterialPageRoute(
-                      builder: (context) => DealAppLayout(index: 0),
-                    ),
-                    (route) => false,
-                  );
-                },
-                onlineChild: ExpandablePageView(
+            ],
+          ),
+        ),
+        Container(
+          width: MediaQuery.of(context).size.width,
+          height: 40,
+          alignment: Alignment.center,
+          color: Colors.grey.shade100,
+          child: TabBar(
+            onTap: (value) async {
+              setState(() {
+                _currentPage = value;
+                currentPageSorting = _currentPage == 0 ? SortingOption.time : SortingOption.distance;
+                _pageController.animateToPage(
+                  _currentPage,
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.ease,
+                );
+              });
+              await _search(currentPageSorting);
+            },
+            controller: _tabController,
+            indicatorColor: AppColor.secondary,
+            tabAlignment: TabAlignment.fill,
+            tabs: [
+              Tab(
+                child: Text(
+                  L10n.of(context)!.latest,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppColor.paragraph,
+                  ),
+                  softWrap: false,
+                  overflow: TextOverflow.fade,
+                ),
+              ),
+              Tab(
+                child: Text(
+                  L10n.of(context)!.nearby,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppColor.paragraph,
+                  ),
+                  softWrap: false,
+                  overflow: TextOverflow.fade,
+                ),
+              ),
+            ],
+          ),
+        ),
+        StreamProvider<NetworkStatus>(
+          create: (context) => NetworkStatusService().networkStatusController.stream,
+          initialData: NetworkStatus.online,
+          child: NetworkAware(
+            action: () {
+              // Call initState again -> refresh the page to fetch the data again when connected
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(
+                  builder: (context) => DealAppLayout(index: 0),
+                ),
+                (route) => false,
+              );
+            },
+            onlineChild: ScrollConfiguration(
+              behavior: DisableScrollGlow(),
+              child: Expanded(
+                child: ExpandablePageView(
                   pageSnapping: true,
-                  onPageChanged: (value) {
-                    // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
+                  controller: _pageController,
+                  onPageChanged: (value) async {
                     setState(() {
                       _currentPage = value;
-                      _tabController.animateTo(
-                        _currentPage,
-                        duration: const Duration(
-                          milliseconds: 300,
-                        ),
-                      );
+                      currentPageSorting = _currentPage == 0 ? SortingOption.time : SortingOption.distance;
                     });
+                    await _search(currentPageSorting);
                   },
-                  scrollBehavior: DisableScrollGlow(),
                   children: [
                     RefreshIndicator(
                       onRefresh: _refresh,
                       child: SizedBox(
-                        height: MediaQuery.of(context).size.height * 0.76 - 40,
+                        height: MediaQuery.of(context).size.height - 250,
                         width: MediaQuery.of(context).size.width,
                         child: ListView.builder(
                           physics: const AlwaysScrollableScrollPhysics(),
-                          controller: _scrollController,
-                          itemCount: _orders.length,
+                          controller: _scrollController[0],
+                          itemCount: _orders[SortingOption.time]!.length,
                           itemBuilder: (context, index) {
-                            Order order = _orders[index];
+                            Order order = _orders[SortingOption.time]![index];
                             int priceHistoryLength = order.priceHistory.length;
                             bool isPriceUpdated = priceHistoryLength > 1 &&
                                 order.priceHistory[priceHistoryLength - 2]['price']! < order.price;
@@ -353,7 +382,126 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               color: AppColor.secondary,
                               child: DealItem(
                                 order: order,
-                                isLast: order == _orders.last,
+                                isLast: order == _orders[SortingOption.time]!.last,
+                                onTap: isOwner
+                                    ? () async {
+                                        await pagePresetByStatus(
+                                          order: order,
+                                          user: _user,
+                                          isCreatedDeals: true,
+                                          context: context,
+                                        ).then((page) {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (context) => page,
+                                            ),
+                                          );
+                                        });
+                                      }
+                                    : () {
+                                        Order.viewDeal(context, id: order.id);
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (context) => ViewOrderScreen(
+                                              order: order,
+                                              floatingButtonColor: !isOwner
+                                                  ? apply || cancelledDeal
+                                                      ? AppColor.paragraph.withOpacity(0.3)
+                                                      : AppColor.primary
+                                                  : null,
+                                              reportable: true,
+                                              floatingButtonText: !isOwner
+                                                  ? apply
+                                                      ? Text(
+                                                          L10n.of(context)!.applied,
+                                                          style: TextStyle(
+                                                            color: AppColor.paragraph.withOpacity(0.7),
+                                                          ),
+                                                        )
+                                                      : cancelledDeal
+                                                          ? Text(
+                                                              L10n.of(context)!.cannotApply,
+                                                              style: TextStyle(
+                                                                color: AppColor.paragraph.withOpacity(0.7),
+                                                              ),
+                                                            )
+                                                          : Text(
+                                                              L10n.of(context)!.apply,
+                                                              style: const TextStyle(
+                                                                color: Colors.white,
+                                                              ),
+                                                            )
+                                                  : null,
+                                              floatingButtonAction: !isOwner
+                                                  ? apply || cancelledDeal
+                                                      ? null
+                                                      : () async {
+                                                          if (!_user.isLoggedIn) {
+                                                            AppToast.warn(L10n.of(context)!.notLoggedIn);
+                                                            Navigator.of(context).push(
+                                                              MaterialPageRoute(
+                                                                builder: (context) => const AuthenticationScreen(),
+                                                              ),
+                                                            );
+                                                            return;
+                                                          }
+                                                          applyConfirmationDialog(
+                                                            context: context,
+                                                            order: order,
+                                                          );
+                                                        }
+                                                  : null,
+                                              btnDescription:
+                                                  cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                    RefreshIndicator(
+                      onRefresh: _refresh,
+                      child: SizedBox(
+                        height: MediaQuery.of(context).size.height * 0.75 - 40,
+                        width: MediaQuery.of(context).size.width,
+                        child: ListView.builder(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          controller: _scrollController[1],
+                          itemCount: _orders[SortingOption.distance]!.length,
+                          itemBuilder: (context, index) {
+                            Order order = _orders[SortingOption.distance]![index];
+                            int priceHistoryLength = order.priceHistory.length;
+                            bool isPriceUpdated = priceHistoryLength > 1 &&
+                                order.priceHistory[priceHistoryLength - 2]['price']! < order.price;
+                            bool isOwner = order.ownerId == _user.id;
+                            bool apply = isApplying(
+                              order.applicantsId,
+                              _user.id,
+                            );
+                            bool cancelledDeal = isCancelledDeal(
+                              order.cancelApplicantsId,
+                              _user.id,
+                            );
+
+                            return Ribbon(
+                              /// Small length to minimize Ribbon size to make it seems that it is not rendered,
+                              /// as the plugin does not include option to hide itself
+                              farLength: isPriceUpdated ? 48 : 0.1,
+                              nearLength: 0,
+                              title: isPriceUpdated ? L10n.of(context)!.extra : '',
+                              titleStyle: TextStyle(
+                                fontSize: 12,
+                                color: AppColor.paragraph,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              color: AppColor.secondary,
+                              child: DealItem(
+                                order: order,
+                                isLast: order == _orders[SortingOption.distance]!.last,
                                 onTap: isOwner
                                     ? () async {
                                         await pagePresetByStatus(
@@ -436,12 +584,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ],
                 ),
-                offlineChild: Container(),
               ),
-            )
-          ],
-        ),
-      ),
+            ),
+            offlineChild: Container(),
+          ),
+        )
+      ],
     );
   }
 }

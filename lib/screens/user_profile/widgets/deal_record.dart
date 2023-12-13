@@ -11,7 +11,6 @@ import '../../../models/order.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/text.dart';
-import '../../../utils/deal.dart';
 import '../../../utils/misc.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -39,24 +38,6 @@ class DealRecord extends StatefulWidget {
 
 class _DealRecordState extends State<DealRecord> {
   User user = _getIt.get<User>();
-  String presetAddress = '';
-  @override
-  void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      try {
-        presetAddress = await getApproxLocByLang(widget.order, context);
-      } catch (e) {
-        if (context.mounted) {
-          presetAddress = L10n.of(context)!.failDisplay;
-        }
-      }
-      if (mounted) {
-        setState(() {});
-      }
-    });
-
-    super.initState();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -258,7 +239,7 @@ class _DealRecordState extends State<DealRecord> {
                                       ),
                                       Expanded(
                                         child: Text(
-                                          presetAddress,
+                                          widget.order.approxAddress ?? L10n.of(context)!.anyLocation,
                                           style: const TextStyle(
                                             fontSize: 12,
                                             color: AppColor.primary,

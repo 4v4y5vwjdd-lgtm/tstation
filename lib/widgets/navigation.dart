@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import 'package:get_it/get_it.dart';
 
+import '../config/definition.dart';
 import '../l10n/l10n.dart';
 import '../models/user.dart';
 import '../screens/home/home_screen.dart';
@@ -45,8 +46,124 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     super.initState();
   }
 
+  late List<PopupMenuItem> popupMenuItems = [
+    PopupMenuItem(
+      value: 0,
+      onTap: () {
+        countrySwitch(context);
+      },
+      child: Row(
+        children: [
+          const Icon(
+            Icons.location_on,
+            size: 15,
+          ),
+          Text(
+            AppLocalization.currentCountryCode == '1' ? '香港' : '中國',
+            style: const TextStyle(fontSize: 14),
+          ),
+          const Icon(
+            Icons.keyboard_arrow_down_outlined,
+            color: AppColor.primary,
+            size: 18,
+          ),
+        ],
+      ),
+    ),
+    PopupMenuItem(
+      value: 1,
+      onTap: () {
+        countrySwitch(context);
+      },
+      child: Row(
+        children: [
+          Image.asset(
+            'assets/images/btn/user.png',
+            height: 15,
+          ),
+          const Text(
+            '我的',
+            style: TextStyle(fontSize: 14),
+          ),
+          const SizedBox(
+            width: 18,
+          ),
+        ],
+      ),
+    ),
+    PopupMenuItem(
+      value: 2,
+      onTap: () {
+        countrySwitch(context);
+      },
+      child: Row(
+        children: [
+          const Icon(
+            Icons.location_on,
+            size: 15,
+          ),
+          Text(
+            AppLocalization.currentCountryCode == '1' ? '香港' : '中國',
+            style: const TextStyle(fontSize: 14),
+          ),
+          const Icon(
+            Icons.keyboard_arrow_down_outlined,
+            color: AppColor.primary,
+            size: 18,
+          ),
+        ],
+      ),
+    ),
+    PopupMenuItem(
+      value: 3,
+      onTap: () {
+        countrySwitch(context);
+      },
+      child: Row(
+        children: [
+          const Icon(
+            Icons.location_on,
+            size: 15,
+          ),
+          Text(
+            AppLocalization.currentCountryCode == '1' ? '香港' : '中國',
+            style: const TextStyle(fontSize: 14),
+          ),
+          const Icon(
+            Icons.keyboard_arrow_down_outlined,
+            color: AppColor.primary,
+            size: 18,
+          ),
+        ],
+      ),
+    ),
+    PopupMenuItem(
+      value: 4,
+      onTap: () {
+        countrySwitch(context);
+      },
+      child: Row(
+        children: [
+          const Icon(
+            Icons.location_on,
+            size: 15,
+          ),
+          Text(
+            AppLocalization.currentCountryCode == '1' ? '香港' : '中國',
+            style: const TextStyle(fontSize: 14),
+          ),
+          const Icon(
+            Icons.keyboard_arrow_down_outlined,
+            color: AppColor.primary,
+            size: 18,
+          ),
+        ],
+      ),
+    ),
+  ];
+
   late Map<String, Function> popupButton = {
-    '地區': () {
+    (AppLocalization.currentCountryCode == '1' ? '香港' : '中國'): () {
       countrySwitch(context);
     },
     '我的': () {
@@ -141,6 +258,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                   )
                 : PopupMenu(
                     iconColor: AppColor.primary,
+                    // items: popupMenuItems,
                     items: popupButton.entries
                         .mapIndexed((index, entry) {
                           String key = entry.key;
@@ -208,7 +326,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
   void _onItemClick(int index) {
     if (!_getIt<User>().isLoggedIn && widget.pages[index] is UserProfileScreen) {
-      Navigator.pushNamed(context as BuildContext, '/login');
+      Navigator.pushNamed(context, '/login');
     } else {
       setState(() {
         _currentIndex = index;

@@ -1,10 +1,6 @@
-import 'package:flutter/material.dart';
 
-import '../enums/preset_address_type.dart';
-import '../services/api.dart';
 
 import 'address.dart';
-import 'order_preset_address.dart';
 import 'translation.dart';
 
 /// A dataclass representing table "deal_address".
@@ -53,44 +49,6 @@ class OrderAddress extends Address {
       streetCode: int.tryParse(json['street_code'] ?? 'null'),
       radius: json['radius'],
     );
-  }
-
-  Future<OrderPresetAddress?>? getApproximateAddress(BuildContext context) async {
-    int id;
-    PresetAddressType type;
-
-    if (streetCode != null) {
-      id = streetCode!;
-      type = PresetAddressType.street;
-    } else if (areaCode != null) {
-      id = areaCode!;
-      type = PresetAddressType.area;
-    } else if (cityCode != null) {
-      id = cityCode!;
-      type = PresetAddressType.city;
-    } else if (provinceCode != null) {
-      id = provinceCode!;
-      type = PresetAddressType.province;
-    } else {
-      id = countryCode!;
-      type = PresetAddressType.country;
-    }
-
-    return Api()
-        .get(
-      context: context,
-      path: '/api/location/by-type/${type.name}/$id',
-    )
-        ?.then((res) {
-      return OrderPresetAddress(
-        type: type,
-        id: id,
-        name: Translation.fromFieldName(
-          'name',
-          res.data!['location'],
-        ),
-      );
-    });
   }
 
   @override

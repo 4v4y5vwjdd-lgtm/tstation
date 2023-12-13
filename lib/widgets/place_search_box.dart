@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../models/address.dart';
 import '../services/google_map_api.dart';
+import '../utils/location.dart';
 import '../utils/toast.dart';
 
 class PlaceSearchBox extends StatelessWidget {
@@ -18,9 +19,10 @@ class PlaceSearchBox extends StatelessWidget {
     this.decoration,
     this.onSelected,
     this.onCleared,
+    required this.type,
   });
 
-  /// The max height of the autocomplete suggestion list.
+  /// The min height of the autocomplete suggestion list.
   final double minListHeight;
 
   /// The max height of the autocomplete suggestion list.
@@ -29,11 +31,16 @@ class PlaceSearchBox extends StatelessWidget {
   final FocusNode? focusNode;
   final Color? backgroundColor;
   final InputDecoration? decoration;
-  final Function(MapAddress address)? onSelected;
+  final Function(Address address)? onSelected;
+  final Type type;
 
   final VoidCallback? onCleared;
-  String _getDisplayString(MapAddress address) {
-    return '${address.name}, ${address.formattedAddress}';
+  String _getDisplayString(Address address) {
+    if (address.runtimeType == MapAddress) {
+      return '${address.name}, ${(address as MapAddress).formattedAddress}';
+    } else {
+      return '${address.name}';
+    }
   }
 
   @override
@@ -41,22 +48,29 @@ class PlaceSearchBox extends StatelessWidget {
     // LayoutBuilder is needed to make RawAutocomplete's autocomplete list to respect the parent width constraints.
     // See: https://stackoverflow.com/a/76134055
     return LayoutBuilder(builder: (context, constraints) {
-      return RawAutocomplete<MapAddress>(
+      return RawAutocomplete<Address>(
         optionsBuilder: (TextEditingValue textEditingValue) {
-          return textSearch(
-            textEditingValue.text,
-            language: Localizations.localeOf(context).toString(),
-          ).onError(
-            (error, stackTrace) {
-              if (error.runtimeType is TypeError) {
-                // map key does not exists
-                AppToast.info(L10n.of(context)!.googleServiceException);
+          if (type == MapAddress) {
+            return textSearch(
+              textEditingValue.text,
+              language: Localizations.localeOf(context).toString(),
+            ).onError(
+              (error, stackTrace) {
+                if (error.runtimeType is TypeError) {
+                  // map key does not exists
+                  AppToast.info(L10n.of(context)!.googleServiceException);
+                  return [];
+                }
+                AppToast.info(L10n.of(context)!.unknownError);
                 return [];
-              }
-              AppToast.info(L10n.of(context)!.unknownError);
-              return [];
-            },
-          );
+              },
+            );
+          } else {
+            return locationSearchAutoComplete(
+              context,
+              textEditingValue.text,
+            );
+          }
         },
         textEditingController: textEditingController,
         focusNode: focusNode,
@@ -102,7 +116,7 @@ class PlaceSearchBox extends StatelessWidget {
           );
         },
         optionsViewBuilder:
-            (BuildContext context, AutocompleteOnSelected<MapAddress> onSelected, Iterable<MapAddress> options) {
+            (BuildContext context, AutocompleteOnSelected<Address> onSelected, Iterable<Address> options) {
           return Align(
             alignment: Alignment.topLeft,
             child: ConstrainedBox(
@@ -121,7 +135,7 @@ class PlaceSearchBox extends StatelessWidget {
                   padding: const EdgeInsets.all(2.0),
                   itemCount: options.length,
                   itemBuilder: (BuildContext context, int index) {
-                    final MapAddress option = options.elementAt(index);
+                    final Address option = options.elementAt(index);
                     return GestureDetector(
                       onTap: () => onSelected(option),
                       child: ListTile(

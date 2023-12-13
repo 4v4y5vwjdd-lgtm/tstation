@@ -3,8 +3,6 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
 
-import '../config/definition.dart';
-import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
 import '../models/order.dart';
 import '../models/partner.dart';
@@ -564,20 +562,6 @@ Future<Widget> pagePresetByStatus({
       return Container();
   }
   return Container();
-}
-
-Future<String> getApproxLocByLang(Order order, BuildContext context) async {
-  if (order.address == null) {
-    return L10n.of(context)!.anyLocation;
-  } else {
-    final address = await order.address?.getApproximateAddress(context);
-    final languageVariants = {
-      SupportedLocale.en: [address?.name.en, address?.name.zhHk, address?.name.zhCn],
-      SupportedLocale.zhCn: [address?.name.zhCn, address?.name.zhHk, address?.name.en],
-      SupportedLocale.zhHk: [address?.name.zhHk, address?.name.zhCn, address?.name.en],
-    };
-    return languageVariants[AppLocalization.currentLocale]!.firstWhere((variant) => variant != null)!;
-  }
 }
 
 // TODO: fix

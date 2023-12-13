@@ -1,10 +1,17 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 
 import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../config/definition.dart';
+import '../models/address.dart';
+import 'package:http/http.dart' as http;
+import '../services/api.dart';
 import 'permission.dart';
 
 Logger _logger = GetIt.instance.get<Logger>();
@@ -37,4 +44,25 @@ Future<Position?> getCurrentPosition() async {
         return await Geolocator.getCurrentPosition();
     }
   }
+}
+
+Future<Iterable<PresetAddress>> locationSearchAutoComplete(BuildContext context, String query) async {
+  return http
+      .get(
+    Uri.https(
+      'app.udealideal.com',
+      '/api/location/search/auto-complete',
+      {
+        'name': query,
+        'country_code': AppLocalization.currentCountryCode,
+      }..removeWhere((key, value) => value == null),
+    ),
+    headers: Api().defaultHeaders,
+  )
+      .then((value) {
+    var results = (json.decode(value.body)['data']['locations'] as List).cast<Map<String, dynamic>>();
+    return results.map(
+      (addr) => PresetAddress.fromJson(addr),
+    );
+  });
 }

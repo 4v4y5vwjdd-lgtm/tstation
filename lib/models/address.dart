@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 
+import '../config/definition.dart';
 import '../enums/preset_address_type.dart';
 import 'optional.dart';
+import 'translation.dart';
 
 abstract class Address<T> {
   T get name;
@@ -155,6 +157,35 @@ class PresetAddress extends Address {
       streetCode: areaCode == null ? this.streetCode : areaCode.value,
       latitude: latitude == null ? this.latitude : latitude.value,
       longitude: longitude == null ? this.longitude : longitude.value,
+    );
+  }
+
+  static PresetAddress fromJson(Map<String, dynamic> json) {
+    PresetAddressType type;
+
+    if (json['area_code'] != null) {
+      type = PresetAddressType.street;
+    } else if (json['city_code'] != null) {
+      type = PresetAddressType.area;
+    } else if (json['province_code'] != null) {
+      type = PresetAddressType.city;
+    } else if (json['country_code'] != null) {
+      type = PresetAddressType.province;
+    } else {
+      type = PresetAddressType.country;
+    }
+
+    return PresetAddress(
+      name: Translation.fromFieldName('name', json).get(AppLocalization.currentLocale!),
+      type: type,
+      countryCode:
+          int.tryParse(type == PresetAddressType.country ? json['code'].toString() : json['country_code'].toString()),
+      provinceCode:
+          int.tryParse(type == PresetAddressType.province ? json['code'].toString() : json['province_code'].toString()),
+      cityCode: int.tryParse(type == PresetAddressType.city ? json['code'].toString() : json['city_code'].toString()),
+      areaCode: int.tryParse(type == PresetAddressType.area ? json['code'].toString() : json['area_code'].toString()),
+      streetCode:
+          int.tryParse(type == PresetAddressType.street ? json['code'].toString() : json['street_code'].toString()),
     );
   }
 

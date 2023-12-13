@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
 import '../../../../models/address.dart';
@@ -43,15 +44,21 @@ class OrderFullMapState extends State<FullMapScreen> {
   final Map<String, Marker> _markers = {};
   late GoogleMapController _mapController;
   bool isVisible = true;
+  bool noCurrentPosition = true;
 
   /// Whether the camera movement should be ignore (i.e. don't invoke `rGeocoding`)
   bool _ignoreCameraMove = false;
   LatLng _cameraLatLnt = const LatLng(22.3027, 114.1772);
 
   Future<void> moveCurrentPosition({required bool updateLocation}) async {
+    if (noCurrentPosition) context.loaderOverlay.show();
     await getCurrentPosition().then((position) {
       if (position == null) return;
       moveCamera(updateLocation, position.latitude, position.longitude, 16.0);
+      setState(() {
+        noCurrentPosition = false;
+      });
+      context.loaderOverlay.hide();
     }).onError((error, stackTrace) {
       AppToast.info(error.toString());
       if (kDebugMode) {

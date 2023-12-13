@@ -113,10 +113,28 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
         _query = _query.copyWith(position: Optional(await getCurrentPosition()));
       }
 
-      print(_query.toQuery());
+      print(
+        _query.toQuery()
+          ..addAll(
+            {
+              'limit': '5',
+              'page': (page ?? _page).toString(),
+              'country_code': AppLocalization.currentCountryCode,
+            },
+          ),
+      );
       if (context.mounted) {
-        response = await Order.search(context,
-            query: _query.toQuery()..addAll({'limit': '5', 'page': (page ?? _page).toString()}));
+        response = await Order.search(
+          context,
+          query: _query.toQuery()
+            ..addAll(
+              {
+                'limit': '5',
+                'page': (page ?? _page).toString(),
+                'country_code': AppLocalization.currentCountryCode,
+              },
+            ),
+        );
       }
     } on InternetConnectionException catch (_) {
       if (context.mounted) {

@@ -1,0 +1,136 @@
+import 'dart:math';
+
+import '../models/category.dart';
+import 'package:flutter/material.dart';
+
+import '../config/definition.dart';
+import '../l10n/l10n.dart';
+import '../utils/category.dart';
+
+class KeywordBox extends StatelessWidget {
+  const KeywordBox({
+    super.key,
+    required this.minListHeight,
+    this.maxListHeight,
+    this.textEditingController,
+    this.focusNode,
+    this.backgroundColor,
+    this.decoration,
+    this.onSelected,
+    this.onCleared,
+    this.onChanged,
+  });
+
+  /// The min height of the autocomplete suggestion list.
+  final double minListHeight;
+
+  /// The max height of the autocomplete suggestion list.
+  final double? maxListHeight;
+  final TextEditingController? textEditingController;
+  final FocusNode? focusNode;
+  final Color? backgroundColor;
+  final InputDecoration? decoration;
+  final Function(Category category)? onSelected;
+  final Function(String value)? onChanged;
+
+  final VoidCallback? onCleared;
+  String _getDisplayString(Category category) {
+    return category.name.get(AppLocalization.currentLocale!);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // LayoutBuilder is needed to make RawAutocomplete's autocomplete list to respect the parent width constraints.
+    // See: https://stackoverflow.com/a/76134055
+    return LayoutBuilder(builder: (context, constraints) {
+      return RawAutocomplete<Category>(
+        optionsBuilder: (TextEditingValue textEditingValue) {
+          return categorySearchAutoComplete(
+            context,
+            textEditingValue.text,
+          );
+        },
+        textEditingController: textEditingController,
+        focusNode: focusNode,
+        onSelected: (option) => onSelected?.call(option),
+        displayStringForOption: _getDisplayString,
+        fieldViewBuilder: (
+          BuildContext context,
+          TextEditingController textEditingController,
+          FocusNode focusNode,
+          VoidCallback onFieldSubmitted,
+        ) {
+          return Container(
+            color: backgroundColor ?? Colors.white,
+            height: 35.0,
+            child: TextFormField(
+              controller: textEditingController,
+              focusNode: focusNode,
+              style: const TextStyle(fontSize: 14),
+              onChanged: (value) => onChanged?.call(value),
+              decoration: decoration ??
+                  InputDecoration(
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 6.0,
+                      horizontal: 15.0,
+                    ),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(5.0)),
+                    suffixIcon: IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () {
+                        textEditingController.clear();
+                        onCleared?.call();
+                      },
+                    ),
+                    hintText: L10n.of(context)!.searchLocation,
+                    hintStyle: const TextStyle(
+                      fontSize: 14,
+                    ),
+                  ),
+              onFieldSubmitted: (String value) {
+                onFieldSubmitted();
+              },
+            ),
+          );
+        },
+        optionsViewBuilder:
+            (BuildContext context, AutocompleteOnSelected<Category> onSelected, Iterable<Category> options) {
+          return Align(
+            alignment: Alignment.topLeft,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: constraints.maxWidth,
+                minHeight: 50.0,
+                maxHeight: min(
+                  options.length * minListHeight,
+                  maxListHeight ?? MediaQuery.of(context).size.height,
+                ),
+              ),
+              child: Material(
+                elevation: 4.0,
+                borderRadius: BorderRadius.circular(5.0),
+                child: ListView.builder(
+                  padding: const EdgeInsets.all(2.0),
+                  itemCount: options.length,
+                  itemBuilder: (BuildContext context, int index) {
+                    final Category option = options.elementAt(index);
+                    return GestureDetector(
+                      onTap: () => onSelected(option),
+                      child: ListTile(
+                        title: Text(
+                          _getDisplayString(option),
+                          style: const TextStyle(fontSize: 13.0),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          );
+        },
+      );
+    });
+  }
+}
