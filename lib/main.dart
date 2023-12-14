@@ -7,6 +7,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
+import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timeago/timeago.dart' as timeago;
 
@@ -114,37 +115,73 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           valueColor: AlwaysStoppedAnimation<Color>(AppColor.primary),
         ),
       ),
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'UdealIdeal',
-        locale: _locale,
-        localizationsDelegates: L10n.localizationsDelegates,
-        supportedLocales: L10n.supportedLocales,
-        theme: ThemeData(
-          primarySwatch: AppColor.theme,
-          useMaterial3: false,
-        ),
-        home: CustomSplashScreen(
-          logo: const Image(
-            image: AssetImage(
-              'assets/images/icon/default.png',
-            ),
+      child: RefreshConfiguration(
+        headerBuilder: () => WaterDropHeader(
+          complete: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.check,
+                color: AppColor.paragraph,
+              ),
+              const SizedBox(
+                width: 10,
+              ),
+              Text(
+                '已重新整理',
+                style: TextStyle(color: AppColor.paragraph),
+              ),
+            ],
           ),
-          loadingIndicator: const Padding(
-            padding: EdgeInsets.only(top: 20.0),
-            child: SizedBox(
-              width: 35,
-              height: 35,
-              child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(AppColor.primary),
+        ),
+        footerBuilder: () => ClassicFooter(
+          loadStyle: LoadStyle.ShowWhenLoading,
+          completeDuration: const Duration(milliseconds: 1500),
+          canLoadingText: '上拉以加載更多',
+          noDataText: '沒有更多資料',
+          loadingText: '加載中...',
+          noMoreIcon: Icon(
+            Icons.clear,
+            color: AppColor.paragraph,
+          ),
+        ),
+        maxUnderScrollExtent: 100,
+        footerTriggerDistance: 80,
+        enableLoadingWhenFailed: true,
+        hideFooterWhenNotFull: false,
+        enableBallisticLoad: false,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'UdealIdeal',
+          locale: _locale,
+          localizationsDelegates: L10n.localizationsDelegates,
+          supportedLocales: L10n.supportedLocales,
+          theme: ThemeData(
+            primarySwatch: AppColor.theme,
+            useMaterial3: false,
+          ),
+          home: CustomSplashScreen(
+            logo: const Image(
+              image: AssetImage(
+                'assets/images/icon/default.png',
               ),
             ),
+            loadingIndicator: const Padding(
+              padding: EdgeInsets.only(top: 20.0),
+              child: SizedBox(
+                width: 35,
+                height: 35,
+                child: CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation<Color>(AppColor.primary),
+                ),
+              ),
+            ),
+            future: initialize(),
+            done: DealAppLayout(index: 0),
           ),
-          future: initialize(),
-          done: DealAppLayout(index: 0),
+          routes: routes,
+          scrollBehavior: const CustomScrollBehavior(),
         ),
-        routes: routes,
-        scrollBehavior: const CustomScrollBehavior(),
       ),
     );
   }

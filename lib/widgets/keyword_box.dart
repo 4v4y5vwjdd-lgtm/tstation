@@ -83,7 +83,7 @@ class KeywordBox extends StatelessWidget {
                         onCleared?.call();
                       },
                     ),
-                    hintText: L10n.of(context)!.searchLocation,
+                    hintText: '${L10n.of(context)!.keyword}...',
                     hintStyle: const TextStyle(
                       fontSize: 14,
                     ),

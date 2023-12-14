@@ -311,5 +311,6 @@
   "cantComplete": "Cannot Complete",
   "waitForDealerConfirm": "Waiting for dealer to confirm...",
   "dealerNotConfirmTip": "If dealer does not confirm within 3 days, the system will automatically confirm that the DEAL has been completed.",
-  "waitingReply": "Waiting for reply..."
+  "waitingReply": "Waiting for reply...",
+  "findSomeGoodStuff": "Find some good stuff..."
 }

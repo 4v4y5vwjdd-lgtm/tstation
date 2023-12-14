@@ -21,7 +21,7 @@ Future<Iterable<Category>> categorySearchAutoComplete(BuildContext context, Stri
       .then((value) {
     var results = (json.decode(value.body)['data']['categories'] as List).cast<Map<String, dynamic>>();
     return results.map(
-      (cat) => cat['category_id'] != null ? MainCategory.fromJson(cat) : SubCategory.fromJson(cat),
+      (cat) => cat['category_id'] == null ? MainCategory.fromJson(cat) : SubCategory.fromJson(cat),
     );
   });
 }

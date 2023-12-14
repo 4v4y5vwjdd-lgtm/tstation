@@ -1821,6 +1821,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Waiting for reply...'**
   String get waitingReply;
+
+  /// No description provided for @findSomeGoodStuff.
+  ///
+  /// In en, this message translates to:
+  /// **'Find some good stuff...'**
+  String get findSomeGoodStuff;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -5,6 +5,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
+import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 import 'package:ribbon_widget/ribbon_widget.dart';
 
 import '../../../utils/toast.dart';
@@ -39,10 +40,10 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
-  final List<ScrollController> _scrollController = [
-    ScrollController(),
-    ScrollController(),
-  ];
+  final Map<SortingOption, RefreshController> _refreshController = {
+    SortingOption.time: RefreshController(initialRefresh: false),
+    SortingOption.distance: RefreshController(initialRefresh: false),
+  };
   late final TabController _tabController = TabController(
     length: 2,
     vsync: this,
@@ -68,15 +69,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Future<void> _refresh() async {
     setState(() {
-      _isFetching = false;
       _orders[currentPageSorting]!.clear();
+      _isFetching = false;
       _page.update(
         currentPageSorting,
         (value) => 1,
         ifAbsent: () => 1,
       );
-      _search(currentPageSorting);
     });
+    _search(currentPageSorting);
+    _refreshController[currentPageSorting]!.refreshCompleted(resetFooterState: true);
   }
 
   Future<void> _search(SortingOption option) async {
@@ -108,6 +110,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         );
         _isFetching = false;
       });
+      if (!_response!.hasNextPage()) {
+        _refreshController[option]!.loadNoData();
+      } else {
+        _refreshController[option]!.loadComplete();
+      }
     } on InternetConnectionException catch (_) {
     } catch (e) {
       if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
@@ -145,20 +152,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
     });
 
-    // Controller for fetching on scroll
-    for (var controller in _scrollController) {
-      controller.addListener(() {
-        if (_response == null || (_response != null && !_response!.hasNextPage())) {
-          return;
-        }
-
-        if (controller.position.maxScrollExtent == controller.offset) {
-          context.loaderOverlay.show();
-          _search(currentPageSorting);
-        }
-      });
-    }
-
     _tabController.addListener(() {
       if (_tabController.index != _currentPage) {
         _pageController.animateToPage(
@@ -184,9 +177,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   @override
   Widget build(BuildContext context) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          height: 60,
           color: AppColor.primary,
           child: Column(
             children: [
@@ -271,7 +264,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
         Container(
-          width: MediaQuery.of(context).size.width,
           height: 40,
           alignment: Alignment.center,
           color: Colors.grey.shade100,
@@ -332,258 +324,262 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             },
             onlineChild: ScrollConfiguration(
               behavior: DisableScrollGlow(),
-              child: Expanded(
-                child: ExpandablePageView(
-                  pageSnapping: true,
-                  controller: _pageController,
-                  onPageChanged: (value) async {
-                    setState(() {
-                      _currentPage = value;
-                      currentPageSorting = _currentPage == 0 ? SortingOption.time : SortingOption.distance;
-                    });
-                    await _search(currentPageSorting);
-                  },
-                  children: [
-                    RefreshIndicator(
+              child: ExpandablePageView(
+                pageSnapping: true,
+                controller: _pageController,
+                onPageChanged: (value) async {
+                  setState(() {
+                    _currentPage = value;
+                    currentPageSorting = _currentPage == 0 ? SortingOption.time : SortingOption.distance;
+                  });
+                  await _search(currentPageSorting);
+                },
+                children: [
+                  SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.7,
+                    child: SmartRefresher(
+                      controller: _refreshController[SortingOption.time]!,
+                      enablePullDown: true,
+                      enablePullUp: true,
                       onRefresh: _refresh,
-                      child: SizedBox(
-                        height: MediaQuery.of(context).size.height - 250,
-                        width: MediaQuery.of(context).size.width,
-                        child: ListView.builder(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          controller: _scrollController[0],
-                          itemCount: _orders[SortingOption.time]!.length,
-                          itemBuilder: (context, index) {
-                            Order order = _orders[SortingOption.time]![index];
-                            int priceHistoryLength = order.priceHistory.length;
-                            bool isPriceUpdated = priceHistoryLength > 1 &&
-                                order.priceHistory[priceHistoryLength - 2]['price']! < order.price;
-                            bool isOwner = order.ownerId == _user.id;
-                            bool apply = isApplying(
-                              order.applicantsId,
-                              _user.id,
-                            );
-                            bool cancelledDeal = isCancelledDeal(
-                              order.cancelApplicantsId,
-                              _user.id,
-                            );
+                      onLoading: () {
+                        _search(SortingOption.time);
+                      },
+                      child: ListView.builder(
+                        itemCount: _orders[SortingOption.time]!.length,
+                        itemBuilder: (context, index) {
+                          Order order = _orders[SortingOption.time]![index];
+                          int priceHistoryLength = order.priceHistory.length;
+                          bool isPriceUpdated = priceHistoryLength > 1 &&
+                              order.priceHistory[priceHistoryLength - 2]['price']! < order.price;
+                          bool isOwner = order.ownerId == _user.id;
+                          bool apply = isApplying(
+                            order.applicantsId,
+                            _user.id,
+                          );
+                          bool cancelledDeal = isCancelledDeal(
+                            order.cancelApplicantsId,
+                            _user.id,
+                          );
 
-                            return Ribbon(
-                              /// Small length to minimize Ribbon size to make it seems that it is not rendered,
-                              /// as the plugin does not include option to hide itself
-                              farLength: isPriceUpdated ? 48 : 0.1,
-                              nearLength: 0,
-                              title: isPriceUpdated ? L10n.of(context)!.extra : '',
-                              titleStyle: TextStyle(
-                                fontSize: 12,
-                                color: AppColor.paragraph,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              color: AppColor.secondary,
-                              child: DealItem(
-                                order: order,
-                                isLast: order == _orders[SortingOption.time]!.last,
-                                onTap: isOwner
-                                    ? () async {
-                                        await pagePresetByStatus(
-                                          order: order,
-                                          user: _user,
-                                          isCreatedDeals: true,
-                                          context: context,
-                                        ).then((page) {
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(
-                                              builder: (context) => page,
-                                            ),
-                                          );
-                                        });
-                                      }
-                                    : () {
-                                        Order.viewDeal(context, id: order.id);
+                          return Ribbon(
+                            /// Small length to minimize Ribbon size to make it seems that it is not rendered,
+                            /// as the plugin does not include option to hide itself
+                            farLength: isPriceUpdated ? 48 : 0.1,
+                            nearLength: 0,
+                            title: isPriceUpdated ? L10n.of(context)!.extra : '',
+                            titleStyle: TextStyle(
+                              fontSize: 12,
+                              color: AppColor.paragraph,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            color: AppColor.secondary,
+                            child: DealItem(
+                              order: order,
+                              isLast: order == _orders[SortingOption.time]!.last,
+                              onTap: isOwner
+                                  ? () async {
+                                      await pagePresetByStatus(
+                                        order: order,
+                                        user: _user,
+                                        isCreatedDeals: true,
+                                        context: context,
+                                      ).then((page) {
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
-                                            builder: (context) => ViewOrderScreen(
-                                              order: order,
-                                              floatingButtonColor: !isOwner
-                                                  ? apply || cancelledDeal
-                                                      ? AppColor.paragraph.withOpacity(0.3)
-                                                      : AppColor.primary
-                                                  : null,
-                                              reportable: true,
-                                              floatingButtonText: !isOwner
-                                                  ? apply
-                                                      ? Text(
-                                                          L10n.of(context)!.applied,
-                                                          style: TextStyle(
-                                                            color: AppColor.paragraph.withOpacity(0.7),
-                                                          ),
-                                                        )
-                                                      : cancelledDeal
-                                                          ? Text(
-                                                              L10n.of(context)!.cannotApply,
-                                                              style: TextStyle(
-                                                                color: AppColor.paragraph.withOpacity(0.7),
-                                                              ),
-                                                            )
-                                                          : Text(
-                                                              L10n.of(context)!.apply,
-                                                              style: const TextStyle(
-                                                                color: Colors.white,
-                                                              ),
-                                                            )
-                                                  : null,
-                                              floatingButtonAction: !isOwner
-                                                  ? apply || cancelledDeal
-                                                      ? null
-                                                      : () async {
-                                                          if (!_user.isLoggedIn) {
-                                                            AppToast.warn(L10n.of(context)!.notLoggedIn);
-                                                            Navigator.of(context).push(
-                                                              MaterialPageRoute(
-                                                                builder: (context) => const AuthenticationScreen(),
-                                                              ),
-                                                            );
-                                                            return;
-                                                          }
-                                                          applyConfirmationDialog(
-                                                            context: context,
-                                                            order: order,
-                                                          );
-                                                        }
-                                                  : null,
-                                              btnDescription:
-                                                  cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
-                                            ),
+                                            builder: (context) => page,
                                           ),
                                         );
-                                      },
-                              ),
-                            );
-                          },
-                        ),
+                                      });
+                                    }
+                                  : () {
+                                      Order.viewDeal(context, id: order.id);
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (context) => ViewOrderScreen(
+                                            order: order,
+                                            floatingButtonColor: !isOwner
+                                                ? apply || cancelledDeal
+                                                    ? AppColor.paragraph.withOpacity(0.3)
+                                                    : AppColor.primary
+                                                : null,
+                                            reportable: true,
+                                            floatingButtonText: !isOwner
+                                                ? apply
+                                                    ? Text(
+                                                        L10n.of(context)!.applied,
+                                                        style: TextStyle(
+                                                          color: AppColor.paragraph.withOpacity(0.7),
+                                                        ),
+                                                      )
+                                                    : cancelledDeal
+                                                        ? Text(
+                                                            L10n.of(context)!.cannotApply,
+                                                            style: TextStyle(
+                                                              color: AppColor.paragraph.withOpacity(0.7),
+                                                            ),
+                                                          )
+                                                        : Text(
+                                                            L10n.of(context)!.apply,
+                                                            style: const TextStyle(
+                                                              color: Colors.white,
+                                                            ),
+                                                          )
+                                                : null,
+                                            floatingButtonAction: !isOwner
+                                                ? apply || cancelledDeal
+                                                    ? null
+                                                    : () async {
+                                                        if (!_user.isLoggedIn) {
+                                                          AppToast.warn(L10n.of(context)!.notLoggedIn);
+                                                          Navigator.of(context).push(
+                                                            MaterialPageRoute(
+                                                              builder: (context) => const AuthenticationScreen(),
+                                                            ),
+                                                          );
+                                                          return;
+                                                        }
+                                                        applyConfirmationDialog(
+                                                          context: context,
+                                                          order: order,
+                                                        );
+                                                      }
+                                                : null,
+                                            btnDescription:
+                                                cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                            ),
+                          );
+                        },
                       ),
                     ),
-                    RefreshIndicator(
+                  ),
+                  SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.7,
+                    child: SmartRefresher(
+                      controller: _refreshController[SortingOption.distance]!,
+                      enablePullDown: true,
+                      enablePullUp: true,
                       onRefresh: _refresh,
-                      child: SizedBox(
-                        height: MediaQuery.of(context).size.height * 0.75 - 40,
-                        width: MediaQuery.of(context).size.width,
-                        child: ListView.builder(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          controller: _scrollController[1],
-                          itemCount: _orders[SortingOption.distance]!.length,
-                          itemBuilder: (context, index) {
-                            Order order = _orders[SortingOption.distance]![index];
-                            int priceHistoryLength = order.priceHistory.length;
-                            bool isPriceUpdated = priceHistoryLength > 1 &&
-                                order.priceHistory[priceHistoryLength - 2]['price']! < order.price;
-                            bool isOwner = order.ownerId == _user.id;
-                            bool apply = isApplying(
-                              order.applicantsId,
-                              _user.id,
-                            );
-                            bool cancelledDeal = isCancelledDeal(
-                              order.cancelApplicantsId,
-                              _user.id,
-                            );
+                      onLoading: () {
+                        _search(SortingOption.distance);
+                      },
+                      child: ListView.builder(
+                        itemCount: _orders[SortingOption.distance]!.length,
+                        itemBuilder: (context, index) {
+                          Order order = _orders[SortingOption.distance]![index];
+                          int priceHistoryLength = order.priceHistory.length;
+                          bool isPriceUpdated = priceHistoryLength > 1 &&
+                              order.priceHistory[priceHistoryLength - 2]['price']! < order.price;
+                          bool isOwner = order.ownerId == _user.id;
+                          bool apply = isApplying(
+                            order.applicantsId,
+                            _user.id,
+                          );
+                          bool cancelledDeal = isCancelledDeal(
+                            order.cancelApplicantsId,
+                            _user.id,
+                          );
 
-                            return Ribbon(
-                              /// Small length to minimize Ribbon size to make it seems that it is not rendered,
-                              /// as the plugin does not include option to hide itself
-                              farLength: isPriceUpdated ? 48 : 0.1,
-                              nearLength: 0,
-                              title: isPriceUpdated ? L10n.of(context)!.extra : '',
-                              titleStyle: TextStyle(
-                                fontSize: 12,
-                                color: AppColor.paragraph,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              color: AppColor.secondary,
-                              child: DealItem(
-                                order: order,
-                                isLast: order == _orders[SortingOption.distance]!.last,
-                                onTap: isOwner
-                                    ? () async {
-                                        await pagePresetByStatus(
-                                          order: order,
-                                          user: _user,
-                                          isCreatedDeals: true,
-                                          context: context,
-                                        ).then((page) {
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(
-                                              builder: (context) => page,
-                                            ),
-                                          );
-                                        });
-                                      }
-                                    : () {
-                                        Order.viewDeal(context, id: order.id);
+                          return Ribbon(
+                            /// Small length to minimize Ribbon size to make it seems that it is not rendered,
+                            /// as the plugin does not include option to hide itself
+                            farLength: isPriceUpdated ? 48 : 0.1,
+                            nearLength: 0,
+                            title: isPriceUpdated ? L10n.of(context)!.extra : '',
+                            titleStyle: TextStyle(
+                              fontSize: 12,
+                              color: AppColor.paragraph,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            color: AppColor.secondary,
+                            child: DealItem(
+                              order: order,
+                              isLast: order == _orders[SortingOption.distance]!.last,
+                              onTap: isOwner
+                                  ? () async {
+                                      await pagePresetByStatus(
+                                        order: order,
+                                        user: _user,
+                                        isCreatedDeals: true,
+                                        context: context,
+                                      ).then((page) {
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
-                                            builder: (context) => ViewOrderScreen(
-                                              order: order,
-                                              floatingButtonColor: !isOwner
-                                                  ? apply || cancelledDeal
-                                                      ? AppColor.paragraph.withOpacity(0.3)
-                                                      : AppColor.primary
-                                                  : null,
-                                              reportable: true,
-                                              floatingButtonText: !isOwner
-                                                  ? apply
-                                                      ? Text(
-                                                          L10n.of(context)!.applied,
-                                                          style: TextStyle(
-                                                            color: AppColor.paragraph.withOpacity(0.7),
-                                                          ),
-                                                        )
-                                                      : cancelledDeal
-                                                          ? Text(
-                                                              L10n.of(context)!.cannotApply,
-                                                              style: TextStyle(
-                                                                color: AppColor.paragraph.withOpacity(0.7),
-                                                              ),
-                                                            )
-                                                          : Text(
-                                                              L10n.of(context)!.apply,
-                                                              style: const TextStyle(
-                                                                color: Colors.white,
-                                                              ),
-                                                            )
-                                                  : null,
-                                              floatingButtonAction: !isOwner
-                                                  ? apply || cancelledDeal
-                                                      ? null
-                                                      : () async {
-                                                          if (!_user.isLoggedIn) {
-                                                            AppToast.warn(L10n.of(context)!.notLoggedIn);
-                                                            Navigator.of(context).push(
-                                                              MaterialPageRoute(
-                                                                builder: (context) => const AuthenticationScreen(),
-                                                              ),
-                                                            );
-                                                            return;
-                                                          }
-                                                          applyConfirmationDialog(
-                                                            context: context,
-                                                            order: order,
-                                                          );
-                                                        }
-                                                  : null,
-                                              btnDescription:
-                                                  cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
-                                            ),
+                                            builder: (context) => page,
                                           ),
                                         );
-                                      },
-                              ),
-                            );
-                          },
-                        ),
+                                      });
+                                    }
+                                  : () {
+                                      Order.viewDeal(context, id: order.id);
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (context) => ViewOrderScreen(
+                                            order: order,
+                                            floatingButtonColor: !isOwner
+                                                ? apply || cancelledDeal
+                                                    ? AppColor.paragraph.withOpacity(0.3)
+                                                    : AppColor.primary
+                                                : null,
+                                            reportable: true,
+                                            floatingButtonText: !isOwner
+                                                ? apply
+                                                    ? Text(
+                                                        L10n.of(context)!.applied,
+                                                        style: TextStyle(
+                                                          color: AppColor.paragraph.withOpacity(0.7),
+                                                        ),
+                                                      )
+                                                    : cancelledDeal
+                                                        ? Text(
+                                                            L10n.of(context)!.cannotApply,
+                                                            style: TextStyle(
+                                                              color: AppColor.paragraph.withOpacity(0.7),
+                                                            ),
+                                                          )
+                                                        : Text(
+                                                            L10n.of(context)!.apply,
+                                                            style: const TextStyle(
+                                                              color: Colors.white,
+                                                            ),
+                                                          )
+                                                : null,
+                                            floatingButtonAction: !isOwner
+                                                ? apply || cancelledDeal
+                                                    ? null
+                                                    : () async {
+                                                        if (!_user.isLoggedIn) {
+                                                          AppToast.warn(L10n.of(context)!.notLoggedIn);
+                                                          Navigator.of(context).push(
+                                                            MaterialPageRoute(
+                                                              builder: (context) => const AuthenticationScreen(),
+                                                            ),
+                                                          );
+                                                          return;
+                                                        }
+                                                        applyConfirmationDialog(
+                                                          context: context,
+                                                          order: order,
+                                                        );
+                                                      }
+                                                : null,
+                                            btnDescription:
+                                                cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                            ),
+                          );
+                        },
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
             offlineChild: Container(),

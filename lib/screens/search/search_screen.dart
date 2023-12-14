@@ -31,6 +31,8 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _keywordContoller = TextEditingController();
   final List<CategoryOption> _categories = [];
+  int? _index;
+  bool searchTitle = true;
 
   late SearchQuery _query;
 
@@ -87,18 +89,28 @@ class _SearchScreenState extends State<SearchScreen> {
               child: KeywordBox(
                 minListHeight: 100.0,
                 maxListHeight: 160,
+                focusNode: FocusNode(),
+                textEditingController: _keywordContoller,
                 onSelected: (category) {
                   _categories.add(
                     category.type == CategoryType.mainCategory
                         ? CategoryOption.fromCategory(category as MainCategory)
                         : CategoryOption.fromSubcategory(category as SubCategory),
                   );
-                  _query = _query.copyWith(categories: Optional(_categories));
+                  _index = _categories.length - 1;
+                  searchTitle = false;
                 },
-                onChanged: (value) => _query = _query.copyWith(keyword: Optional(value)),
+                onChanged: (value) {
+                  if (_index != null && _categories.contains(_categories[_index!])) {
+                    _categories.removeAt(_index!);
+                  }
+                  searchTitle = true;
+                },
                 onCleared: () {
-                  _query = _query.copyWith(keyword: const Optional(null));
-                  _query = _query.copyWith(categories: const Optional(null));
+                  if (_index != null && _categories.contains(_categories[_index!])) {
+                    _categories.removeAt(_index!);
+                  }
+                  searchTitle = true;
                 },
               ),
             ),
@@ -112,7 +124,8 @@ class _SearchScreenState extends State<SearchScreen> {
             field: CategoryFormField(
               capacity: 5,
               boxHeight: 38,
-              onChanged: (categories) => _query = _query.copyWith(categories: Optional(categories)),
+              onChanged: (categories) => _categories.addAll(categories),
+              onDeleted: (category) => _categories.removeWhere((e) => e == category),
             ),
           ),
           const Divider(
@@ -198,6 +211,8 @@ class _SearchScreenState extends State<SearchScreen> {
                   MaterialPageRoute(
                     builder: (context) {
                       _query = _query.copyWith(
+                        categories: Optional(_categories.toSet().toList()),
+                        keyword: searchTitle ? Optional(_keywordContoller.text) : const Optional(null),
                         status: const Optional(OrderStatus.dealerApply),
                       );
 

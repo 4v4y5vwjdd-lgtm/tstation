@@ -308,5 +308,6 @@
     "cantComplete": "尚未能完成",
     "waitForDealerConfirm": "等待發DEAL者確認...",
     "dealerNotConfirmTip": "如發DEAL者3天內沒有確認系統將會為你自動確認任務完成",
-    "waitingReply": "待回應..."
+    "waitingReply": "待回應...",
+    "findSomeGoodStuff": "找好東西..."
 }

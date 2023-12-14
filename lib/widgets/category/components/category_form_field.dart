@@ -19,11 +19,13 @@ class CategoryFormField extends StatefulWidget {
     this.initialValues,
     this.validator,
     this.onSaved,
+    this.onDeleted,
   });
 
   final double? boxWidth;
   final double? boxHeight;
   final void Function(List<CategoryOption> categories)? onChanged;
+  final void Function(CategoryOption category)? onDeleted;
   final List<Category>? initialValues;
   final int capacity;
   final String? Function(List<CategoryOption>? categories)? validator;
@@ -55,6 +57,7 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
                         _categoryBoxes.remove(box);
                         state.didChange(_getCategories());
                         widget.onChanged?.call(_getCategories());
+                        widget.onDeleted?.call(box.option);
                       });
                     },
                     child: Container(
@@ -91,7 +94,7 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
             onDeleted: (box) {
               setState(() {
                 _categoryBoxes.remove(box);
-                widget.onChanged?.call(_getCategories());
+                widget.onDeleted?.call(box.option);
               });
             },
             option: category.type == CategoryType.mainCategory

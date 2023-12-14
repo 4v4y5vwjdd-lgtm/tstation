@@ -9,7 +9,6 @@ import '../enums/sorting_order.dart';
 import '../screens/search/enums/sorting_option.dart';
 import '../widgets/category/components/category_option.dart';
 
-import 'address.dart';
 import 'optional.dart';
 
 class SearchQuery {
