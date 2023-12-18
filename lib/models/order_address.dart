@@ -1,5 +1,5 @@
-
-
+import '../config/definition.dart';
+import '../enums/preset_address_type.dart';
 import 'address.dart';
 import 'translation.dart';
 
@@ -77,6 +77,30 @@ class OrderAddress extends Address {
       areaCode: areaCode,
       streetCode: streetCode,
       radius: radius,
+    );
+  }
+
+  PresetAddress toPresetAddress() {
+    PresetAddressType type;
+    if (streetCode != null) {
+      type = PresetAddressType.street;
+    } else if (areaCode != null) {
+      type = PresetAddressType.area;
+    } else if (cityCode != null) {
+      type = PresetAddressType.city;
+    } else if (provinceCode != null) {
+      type = PresetAddressType.province;
+    } else {
+      type = PresetAddressType.country;
+    }
+    return PresetAddress(
+      name: name.get(AppLocalization.currentLocale!),
+      type: type,
+      countryCode: int.tryParse(countryCode.toString()),
+      provinceCode: int.tryParse(provinceCode.toString()),
+      cityCode: int.tryParse(cityCode.toString()),
+      areaCode: int.tryParse(areaCode.toString()),
+      streetCode: int.tryParse(streetCode.toString()),
     );
   }
 

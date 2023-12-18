@@ -22,6 +22,9 @@ class DealRecord extends StatefulWidget {
   final bool enableReminder;
   final String? displayStatus;
   final Function()? onTap;
+  final List<Function()>? buttonsOnPressed;
+  final List<Color>? buttonsColors;
+  final List<String>? buttonsTexts;
   const DealRecord({
     super.key,
     required this.order,
@@ -30,6 +33,9 @@ class DealRecord extends StatefulWidget {
     this.enableReminder = false,
     this.displayStatus,
     this.onTap,
+    this.buttonsOnPressed,
+    this.buttonsColors,
+    this.buttonsTexts,
   });
 
   @override
@@ -45,16 +51,31 @@ class _DealRecordState extends State<DealRecord> {
       onTap: widget.onTap,
       child: Container(
         alignment: Alignment.center,
-        color: Colors.transparent,
-        height: 195,
-        padding: const EdgeInsets.only(top: 3),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: const Color.fromRGBO(255, 255, 255, 1),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.18),
+              spreadRadius: 1,
+              blurRadius: 2,
+              offset: const Offset(0, 0),
+            ),
+          ],
+        ),
+        // height: 195,
+        padding: const EdgeInsets.fromLTRB(10, 20, 10, 15),
+        child: Column(
           children: [
             Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     // Image
                     Container(
@@ -111,7 +132,7 @@ class _DealRecordState extends State<DealRecord> {
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.58,
+                        width: MediaQuery.of(context).size.width * 0.54,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
@@ -161,7 +182,7 @@ class _DealRecordState extends State<DealRecord> {
                       ),
                       // Title
                       SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.58,
+                        width: MediaQuery.of(context).size.width * 0.54,
                         child: Text(
                           widget.order.title,
                           style: const TextStyle(
@@ -177,7 +198,7 @@ class _DealRecordState extends State<DealRecord> {
                       ),
                       // Categories
                       SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.58,
+                        width: MediaQuery.of(context).size.width * 0.54,
                         child: Wrap(
                           runSpacing: 2.5,
                           spacing: 5,
@@ -198,14 +219,14 @@ class _DealRecordState extends State<DealRecord> {
                         height: 12,
                       ),
                       SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.58,
+                        width: MediaQuery.of(context).size.width * 0.54,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             // Location
                             SizedBox(
-                              width: MediaQuery.of(context).size.width * 0.38,
+                              width: MediaQuery.of(context).size.width * 0.34,
                               child: Column(
                                 children: [
                                   Row(
@@ -327,6 +348,42 @@ class _DealRecordState extends State<DealRecord> {
                 ),
               ],
             ),
+            const SizedBox(
+              height: 10,
+            ),
+            if (widget.buttonsOnPressed != null)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  for (int i = 0; i < widget.buttonsOnPressed!.length; i++) ...[
+                    OutlinedButton(
+                      onPressed: widget.buttonsOnPressed![i],
+                      style: ButtonStyle(
+                        shape: MaterialStateProperty.all(
+                          RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8.0),
+                          ),
+                        ),
+                        side: MaterialStateProperty.all(
+                          BorderSide(
+                            color: widget.buttonsColors![i],
+                          ),
+                        ),
+                      ),
+                      child: Text(
+                        widget.buttonsTexts![i],
+                        style: TextStyle(
+                          color: widget.buttonsColors![i],
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(
+                      width: 5,
+                    ),
+                  ],
+                ],
+              )
           ],
         ),
       ),

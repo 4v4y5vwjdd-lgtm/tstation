@@ -3,27 +3,25 @@ import 'package:flutter/material.dart';
 import '../../../models/address.dart';
 import '../../../styles/color.dart';
 
-class PresetCityOptionButton extends StatefulWidget {
-  const PresetCityOptionButton({
+class PresetAddressOptionButton extends StatefulWidget {
+  const PresetAddressOptionButton({
     super.key,
     required this.option,
     this.isSelected = false,
-    required this.focus,
     required this.canSelect,
     this.onPressed,
   });
 
   final PresetAddress? option;
   final bool isSelected;
-  final bool focus;
   final bool Function(bool isSelected) canSelect;
   final void Function(bool isSelected, PresetAddress? option)? onPressed;
 
   @override
-  State<PresetCityOptionButton> createState() => _PresetCityOptionButtonState();
+  State<PresetAddressOptionButton> createState() => _PresetAddressOptionButtonState();
 }
 
-class _PresetCityOptionButtonState extends State<PresetCityOptionButton> {
+class _PresetAddressOptionButtonState extends State<PresetAddressOptionButton> {
   late bool _isSelected;
 
   @override
@@ -52,12 +50,15 @@ class _PresetCityOptionButtonState extends State<PresetCityOptionButton> {
         side: MaterialStateProperty.all(
           const BorderSide(
             color: AppColor.primary,
-            // color: widget.focus ? AppColor.primary : AppColor.primary.withOpacity(0.3),
           ),
         ),
         padding: MaterialStateProperty.all(
           const EdgeInsets.only(left: 5),
         ),
+        backgroundColor: MaterialStateProperty.all(
+          _isSelected ? AppColor.primary : Colors.transparent,
+        ),
+        splashFactory: NoSplash.splashFactory,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -66,9 +67,8 @@ class _PresetCityOptionButtonState extends State<PresetCityOptionButton> {
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
             child: Text(
               widget.option!.name,
-              style: const TextStyle(
-                // color: widget.focus ? AppColor.primary : AppColor.primary.withOpacity(0.3),
-                color: AppColor.primary,
+              style: TextStyle(
+                color: _isSelected ? Colors.white : AppColor.primary,
                 fontSize: 16,
               ),
             ),

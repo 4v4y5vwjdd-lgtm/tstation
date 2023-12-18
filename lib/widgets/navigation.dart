@@ -19,7 +19,6 @@ import '../screens/user_profile/profile_screen.dart';
 import '../screens/user_profile/settings/setting_screen.dart';
 import '../styles/color.dart';
 import '../utils/dialog.dart';
-import '../widgets/side_menu.dart';
 import '../../../utils/toast.dart';
 import 'popup_menu.dart';
 import 'screen/deal_list_screen.dart';
@@ -228,7 +227,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         }
       },
       child: Scaffold(
-        endDrawer: const RightSlideMenu(),
         appBar: AppBar(
           elevation: 2,
           backgroundColor: Colors.white,

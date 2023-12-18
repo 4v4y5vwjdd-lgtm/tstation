@@ -134,21 +134,10 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
             ],
           ),
         ),
-        footerBuilder: () => ClassicFooter(
-          loadStyle: LoadStyle.ShowWhenLoading,
-          completeDuration: const Duration(milliseconds: 1500),
-          canLoadingText: '上拉以加載更多',
-          noDataText: '沒有更多資料',
-          loadingText: '加載中...',
-          noMoreIcon: Icon(
-            Icons.clear,
-            color: AppColor.paragraph,
-          ),
-        ),
         maxUnderScrollExtent: 100,
         footerTriggerDistance: 80,
         enableLoadingWhenFailed: true,
-        hideFooterWhenNotFull: false,
+        hideFooterWhenNotFull: true,
         enableBallisticLoad: false,
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
