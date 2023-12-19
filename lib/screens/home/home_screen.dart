@@ -352,7 +352,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       onLoading: () {
                         _search(SortingOption.time);
                       },
-                      footer: buildCustomFooter(
+                      footer: customFooter(
                         hide: _orders[SortingOption.time]!.isNotEmpty && _orders[SortingOption.time]!.length < 4,
                       ),
                       child: _isFetching
@@ -484,7 +484,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       onLoading: () {
                         _search(SortingOption.distance);
                       },
-                      footer: buildCustomFooter(
+                      footer: customFooter(
                         hide:
                             _orders[SortingOption.distance]!.isNotEmpty && _orders[SortingOption.distance]!.length < 4,
                       ),

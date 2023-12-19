@@ -139,7 +139,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
                   onRefresh: _refresh,
                   onLoading: _fetch,
                   controller: _refreshController,
-                  footer: buildCustomFooter(
+                  footer: customFooter(
                     hide: _orders.isNotEmpty && _orders.length < 4,
                   ),
                   child: ListView.builder(
@@ -149,6 +149,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
                         children: [
                           DealRecord(
                             order: _orders[index],
+                            buttonsOnPressed: const [],
                             displayStatus:
                                 widget.isCreatedDeals ? _orders[index].statusName : _orders[index].acceptStatusName,
                             onTap: () async {
@@ -167,13 +168,6 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
                               }
                             },
                           ),
-                          index != _orders.length - 1 || _orders.length < 4
-                              ? const Divider(
-                                  thickness: 1.1,
-                                  height: 0,
-                                  indent: 0,
-                                )
-                              : Container(),
                         ],
                       );
                     },

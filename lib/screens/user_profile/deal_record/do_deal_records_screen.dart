@@ -20,6 +20,7 @@ import '../../../models/payment.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
@@ -71,6 +72,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
   );
 
   bool _isFetching = false; // Scroll fetching loading
+  bool canFinish = false; // Scroll fetching loading
 
   late int _currentPage = widget.tabindex;
   User user = _getIt.get<User>();
@@ -324,7 +326,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                             onLoading: () {
                               _fetch(OrderStatus.doerApplying);
                             },
-                            footer: buildCustomFooter(
+                            footer: customFooter(
                               hide: _orders[OrderStatus.doerApplying]!.isNotEmpty &&
                                   _orders[OrderStatus.doerApplying]!.length < 4,
                             ),
@@ -334,129 +336,43 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                 : ListView.builder(
                                     itemCount: _orders[OrderStatus.doerApplying]!.length,
                                     itemBuilder: (context, index) {
-                                      return Column(
-                                        children: [
-                                          DealRecord(
-                                            order: _orders[OrderStatus.doerApplying]![index],
-                                            onTap: () {
-                                              Navigator.of(context).push(
-                                                MaterialPageRoute(builder: (context) {
-                                                  return ViewOrderScreen(
-                                                    order: _orders[OrderStatus.doerApplying]![index],
-                                                    floatingButtonText: Text(
-                                                      L10n.of(context)!.cancelApply,
-                                                      style: TextStyle(color: Colors.white),
-                                                    ),
-                                                    floatingButtonAction: () {
-                                                      Dialogs.materialDialog(
-                                                        context: context,
-                                                        customViewPosition: CustomViewPosition.BEFORE_ACTION,
-                                                        customView: Padding(
-                                                            padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                                                            child: Column(
-                                                              children: [
-                                                                Text(
-                                                                  L10n.of(context)!.cancelApply,
-                                                                  style: TextStyle(
-                                                                    color: AppColor.primary,
-                                                                    fontSize: 20,
-                                                                  ),
-                                                                ),
-                                                                Divider(
-                                                                  color: AppColor.secondary,
-                                                                  thickness: 2,
-                                                                ),
-                                                                SizedBox(
-                                                                  height: 20,
-                                                                ),
-                                                                Text(
-                                                                  L10n.of(context)!.sureCancelApply,
-                                                                  style: TextStyle(color: AppColor.paragraph),
-                                                                ),
-                                                                SizedBox(
-                                                                  height: 8,
-                                                                ),
-                                                                Text(
-                                                                  '*${L10n.of(context)!.cancelApplyTip}',
-                                                                  style: TextStyle(
-                                                                    color: AppColor.paragraph.withOpacity(0.7),
-                                                                    fontSize: 12,
-                                                                    fontStyle: FontStyle.italic,
-                                                                  ),
-                                                                ),
-                                                              ],
-                                                            )),
-                                                        actions: [
-                                                          Row(
-                                                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                                            children: [
-                                                              SizedBox(
-                                                                width: MediaQuery.of(context).size.width * 0.32,
-                                                                height: 35,
-                                                                child: OutlinedButton(
-                                                                  style: OutlinedButton.styleFrom(
-                                                                    backgroundColor: Colors.transparent,
-                                                                  ),
-                                                                  onPressed: () {
-                                                                    Navigator.of(context).pop();
-                                                                  },
-                                                                  child: Text(
-                                                                    L10n.of(context)!.no,
-                                                                    style: TextStyle(
-                                                                      color: AppColor.paragraph,
-                                                                      fontSize: 14,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                              SizedBox(
-                                                                width: MediaQuery.of(context).size.width * 0.32,
-                                                                height: 35,
-                                                                child: ElevatedButton(
-                                                                  style: ElevatedButton.styleFrom(
-                                                                    elevation: 0,
-                                                                    backgroundColor: AppColor.secondary,
-                                                                  ),
-                                                                  onPressed: () async {
-                                                                    await Order.cancelApplication(context,
-                                                                            id: _orders[OrderStatus.doerApplying]![
-                                                                                    index]
-                                                                                .id)
-                                                                        .then((value) {
-                                                                      Navigator.of(context).popUntil(
-                                                                        (route) => route.isFirst,
-                                                                      );
-                                                                    });
-                                                                  },
-                                                                  child: Text(
-                                                                    L10n.of(context)!.yes,
-                                                                    style: TextStyle(
-                                                                      color: AppColor.paragraph,
-                                                                      fontSize: 14,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        ],
-                                                      );
-                                                    },
-                                                    floatingButtonColor: AppColor.primary,
-                                                  );
-                                                }),
-                                              );
-                                            },
-                                          ),
-                                          index != _orders[OrderStatus.doerApplying]!.length - 1 ||
-                                                  _orders[OrderStatus.doerApplying]!.length < 4
-                                              ? const Divider(
-                                                  thickness: 1.1,
-                                                  height: 0,
-                                                  indent: 0,
-                                                )
-                                              : Container(),
+                                      Order order = _orders[OrderStatus.doerApplying]![index];
+                                      return DealRecord(
+                                        order: order,
+                                        buttonsOnPressed: [
+                                          () {
+                                            cancelApplyDialog(
+                                              context: context,
+                                              id: order.id,
+                                            );
+                                          },
                                         ],
+                                        buttonsTexts: [
+                                          L10n.of(context)!.cancelApply,
+                                        ],
+                                        buttonsColors: [
+                                          AppColor.primary,
+                                        ],
+                                        onTap: () {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(builder: (context) {
+                                              return ViewOrderScreen(
+                                                order: _orders[OrderStatus.doerApplying]![index],
+                                                floatingButtonText: Text(
+                                                  L10n.of(context)!.cancelApply,
+                                                  style: TextStyle(color: Colors.white),
+                                                ),
+                                                floatingButtonAction: () {
+                                                  cancelApplyDialog(
+                                                    context: context,
+                                                    id: order.id,
+                                                  );
+                                                },
+                                                floatingButtonColor: AppColor.primary,
+                                              );
+                                            }),
+                                          );
+                                        },
                                       );
                                     },
                                   ),
@@ -472,7 +388,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                             onLoading: () {
                               _fetch(OrderStatus.doerProcessing);
                             },
-                            footer: buildCustomFooter(
+                            footer: customFooter(
                               hide: _orders[OrderStatus.doerProcessing]!.isNotEmpty &&
                                   _orders[OrderStatus.doerProcessing]!.length < 4,
                             ),
@@ -484,45 +400,60 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                     shrinkWrap: true,
                                     itemBuilder: (context, index) {
                                       Order order = _orders[OrderStatus.doerProcessing]![index];
-                                      return Column(
-                                        children: [
-                                          DealRecord(
-                                            order: order,
-                                            onTap: () async {
-                                              context.loaderOverlay.show();
-                                              Payment? payment =
-                                                  await Payment.fetchPaymentDetails(context, id: order.id);
-                                              if (context.mounted) {
-                                                Partner partner =
-                                                    (await Order.fetchOwnerData(context, id: order.id))[0];
-                                                if (context.mounted) {
-                                                  context.loaderOverlay.hide();
-                                                  Navigator.of(context).push(
-                                                    MaterialPageRoute(
-                                                      builder: (context) {
-                                                        return WaitingDealScreen(
-                                                          order: order,
-                                                          partner: partner,
-                                                          replyDetails: null,
-                                                          payment: payment,
-                                                          isOwner: false,
-                                                        );
-                                                      },
-                                                    ),
-                                                  );
-                                                }
-                                              }
-                                            },
-                                          ),
-                                          index != _orders[OrderStatus.doerProcessing]!.length - 1 ||
-                                                  _orders[OrderStatus.doerProcessing]!.length < 4
-                                              ? const Divider(
-                                                  thickness: 1.1,
-                                                  height: 0,
-                                                  indent: 0,
-                                                )
-                                              : Container(),
+                                      return DealRecord(
+                                        order: order,
+                                        buttonsOnPressed: [
+                                          () {
+                                            if (canFinish) {
+                                              showDoerFinishDealDialog(
+                                                context: context,
+                                                id: order.id,
+                                              );
+                                            } else {
+                                              return;
+                                            }
+                                          },
+                                          () {
+                                            dealDisputeDialog(
+                                              order: order,
+                                              partner: order.owner!,
+                                              isOwner: false,
+                                              doerFinish: order.payment?.finishTime != null,
+                                              context: context,
+                                            );
+                                          }
                                         ],
+                                        buttonsTexts: [
+                                          canFinish ? L10n.of(context)!.completeDeal : L10n.of(context)!.cantComplete,
+                                          L10n.of(context)!.cancelDeal,
+                                        ],
+                                        buttonsColors: [
+                                          canFinish ? AppColor.primary : AppColor.paragraph.withOpacity(0.5),
+                                          AppColor.error,
+                                        ],
+                                        onTap: () async {
+                                          context.loaderOverlay.show();
+                                          Payment? payment = await Payment.fetchPaymentDetails(context, id: order.id);
+                                          if (context.mounted) {
+                                            Partner partner = (await Order.fetchOwnerData(context, id: order.id))[0];
+                                            if (context.mounted) {
+                                              context.loaderOverlay.hide();
+                                              Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (context) {
+                                                    return WaitingDealScreen(
+                                                      order: order,
+                                                      partner: partner,
+                                                      replyDetails: null,
+                                                      payment: payment,
+                                                      isOwner: false,
+                                                    );
+                                                  },
+                                                ),
+                                              );
+                                            }
+                                          }
+                                        },
                                       );
                                     },
                                   ),
@@ -538,7 +469,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                             onLoading: () {
                               _fetch(OrderStatus.doerPaying);
                             },
-                            footer: buildCustomFooter(
+                            footer: customFooter(
                               hide: _orders[OrderStatus.doerPaying]!.isNotEmpty &&
                                   _orders[OrderStatus.doerPaying]!.length < 4,
                             ),
@@ -549,46 +480,49 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                     itemCount: _orders[OrderStatus.doerPaying]!.length,
                                     itemBuilder: (context, index) {
                                       Order order = _orders[OrderStatus.doerPaying]![index];
-                                      return Column(
-                                        children: [
-                                          DealRecord(
-                                            order: order,
-                                            onTap: () async {
-                                              context.loaderOverlay.show();
-                                              Payment? payment =
-                                                  await Payment.fetchPaymentDetails(context, id: order.id);
-                                              if (context.mounted) {
-                                                Partner partner =
-                                                    (await Order.fetchOwnerData(context, id: order.id))[0];
-                                                if (context.mounted) {
-                                                  context.loaderOverlay.hide();
-                                                  Navigator.of(context).push(
-                                                    MaterialPageRoute(
-                                                      builder: (context) {
-                                                        return WaitingDealScreen(
-                                                          order: order,
-                                                          partner: partner,
-                                                          replyDetails: null,
-                                                          payment: payment,
-                                                          isOwner: false,
-                                                          enableReminder: true,
-                                                        );
-                                                      },
-                                                    ),
-                                                  );
-                                                }
-                                              }
-                                            },
-                                          ),
-                                          index != _orders[OrderStatus.doerPaying]!.length - 1 ||
-                                                  _orders[OrderStatus.doerPaying]!.length < 4
-                                              ? const Divider(
-                                                  thickness: 1.1,
-                                                  height: 0,
-                                                  indent: 0,
-                                                )
-                                              : Container(),
+                                      return DealRecord(
+                                        order: order,
+                                        buttonsOnPressed: [
+                                          () async {
+                                            await Order.finishDealreminder(
+                                              context,
+                                              id: order.id,
+                                            ).then((value) {
+                                              remindedDialog(
+                                                context: context,
+                                              );
+                                            });
+                                          }
                                         ],
+                                        buttonsTexts: [
+                                          L10n.of(context)!.remindConfirm,
+                                        ],
+                                        buttonsColors: [
+                                          AppColor.primary,
+                                        ],
+                                        onTap: () async {
+                                          context.loaderOverlay.show();
+                                          if (context.mounted) {
+                                            Partner partner = (await Order.fetchOwnerData(context, id: order.id))[0];
+                                            if (context.mounted) {
+                                              context.loaderOverlay.hide();
+                                              Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (context) {
+                                                    return WaitingDealScreen(
+                                                      order: order,
+                                                      partner: partner,
+                                                      replyDetails: null,
+                                                      payment: order.payment,
+                                                      isOwner: false,
+                                                      enableReminder: true,
+                                                    );
+                                                  },
+                                                ),
+                                              );
+                                            }
+                                          }
+                                        },
                                       );
                                     },
                                   ),
@@ -604,7 +538,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                             onLoading: () {
                               _fetch(OrderStatus.doerRating);
                             },
-                            footer: buildCustomFooter(
+                            footer: customFooter(
                               hide: _orders[OrderStatus.doerRating]!.isNotEmpty &&
                                   _orders[OrderStatus.doerRating]!.length < 4,
                             ),
@@ -615,43 +549,29 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                     itemCount: _orders[OrderStatus.doerRating]!.length,
                                     itemBuilder: (context, index) {
                                       Order order = _orders[OrderStatus.doerRating]![index];
-                                      return Column(
-                                        children: [
-                                          DealRecord(
-                                            order: order,
-                                            onTap: () async {
-                                              context.loaderOverlay.show();
-                                              Partner partner = (await Order.fetchOwnerData(context, id: order.id))[0];
-                                              if (context.mounted) {
-                                                Payment? payment =
-                                                    (await Payment.fetchPaymentDetails(context, id: order.id));
-                                                if (context.mounted) {
-                                                  Navigator.of(context).push(
-                                                    MaterialPageRoute(
-                                                      builder: (context) {
-                                                        return ReviewScreen(
-                                                          order: order,
-                                                          partner: partner,
-                                                          isOwner: false,
-                                                          payment: payment,
-                                                        );
-                                                      },
-                                                    ),
+                                      return DealRecord(
+                                        order: order,
+                                        buttonsOnPressed: [],
+                                        onTap: () async {
+                                          context.loaderOverlay.show();
+                                          Partner partner = (await Order.fetchOwnerData(context, id: order.id))[0];
+
+                                          if (context.mounted) {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (context) {
+                                                  return ReviewScreen(
+                                                    order: order,
+                                                    partner: partner,
+                                                    isOwner: false,
+                                                    payment: order.payment,
                                                   );
-                                                  context.loaderOverlay.hide();
-                                                }
-                                              }
-                                            },
-                                          ),
-                                          index != _orders[OrderStatus.doerRating]!.length - 1 ||
-                                                  _orders[OrderStatus.doerRating]!.length < 4
-                                              ? const Divider(
-                                                  thickness: 1.1,
-                                                  height: 0,
-                                                  indent: 0,
-                                                )
-                                              : Container(),
-                                        ],
+                                                },
+                                              ),
+                                            );
+                                            context.loaderOverlay.hide();
+                                          }
+                                        },
                                       );
                                     },
                                   ),
@@ -667,7 +587,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                             onLoading: () {
                               _fetch(OrderStatus.doerReplying);
                             },
-                            footer: buildCustomFooter(
+                            footer: customFooter(
                               hide: _orders[OrderStatus.doerReplying]!.isNotEmpty &&
                                   _orders[OrderStatus.doerReplying]!.length < 4,
                             ),
@@ -678,60 +598,48 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                     itemCount: _orders[OrderStatus.doerReplying]!.length,
                                     itemBuilder: (context, index) {
                                       Order order = _orders[OrderStatus.doerReplying]![index];
-                                      return Column(
-                                        children: [
-                                          DealRecord(
-                                            order: order,
-                                            onTap: () async {
-                                              context.loaderOverlay.show();
-                                              Map<String, dynamic>? replyDetails =
-                                                  await Order.getDealReplyDetails(context, id: order.id);
-                                              Payment? payment;
-                                              Order? cancelledOrder;
+                                      return DealRecord(
+                                        order: order,
+                                        buttonsOnPressed: [],
+                                        onTap: () async {
+                                          context.loaderOverlay.show();
+                                          Map<String, dynamic>? replyDetails = order.replyDetails;
+                                          Payment? payment;
+                                          Order? cancelledOrder;
+                                          if (context.mounted) {
+                                            if (replyDetails != null) {
+                                              payment = await Payment.fetchPaymentDetails(
+                                                context,
+                                                id: replyDetails['deal_id'],
+                                              );
                                               if (context.mounted) {
-                                                if (replyDetails != null) {
-                                                  payment = await Payment.fetchPaymentDetails(context,
-                                                      id: replyDetails['deal_id']);
-                                                  if (context.mounted) {
-                                                    cancelledOrder = order.statusId == 19
-                                                        ? (await Order.getDealById(context,
-                                                            id: replyDetails['deal_id']))
-                                                        : null;
-                                                  }
-                                                }
-                                                if (context.mounted) {
-                                                  Partner partner =
-                                                      (await Order.fetchOwnerData(context, id: order.id))[0];
-                                                  if (context.mounted) {
-                                                    Navigator.of(context).push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) {
-                                                          return ReplyScreen(
-                                                            order: order,
-                                                            partner: partner,
-                                                            payment: payment,
-                                                            replyDetails: replyDetails,
-                                                            cancelledOrder: cancelledOrder,
-                                                            isOwner: false,
-                                                          );
-                                                        },
-                                                      ),
-                                                    );
-                                                    context.loaderOverlay.hide();
-                                                  }
-                                                }
+                                                cancelledOrder = order.statusId == 19
+                                                    ? (await Order.getDealById(context, id: replyDetails['deal_id']))
+                                                    : null;
                                               }
-                                            },
-                                          ),
-                                          index != _orders[OrderStatus.doerReplying]!.length - 1 ||
-                                                  _orders[OrderStatus.doerReplying]!.length < 4
-                                              ? const Divider(
-                                                  thickness: 1.1,
-                                                  height: 0,
-                                                  indent: 0,
-                                                )
-                                              : Container(),
-                                        ],
+                                            }
+                                            if (context.mounted) {
+                                              Partner partner = (await Order.fetchOwnerData(context, id: order.id))[0];
+                                              if (context.mounted) {
+                                                Navigator.of(context).push(
+                                                  MaterialPageRoute(
+                                                    builder: (context) {
+                                                      return ReplyScreen(
+                                                        order: order,
+                                                        partner: partner,
+                                                        payment: payment,
+                                                        replyDetails: replyDetails,
+                                                        cancelledOrder: cancelledOrder,
+                                                        isOwner: false,
+                                                      );
+                                                    },
+                                                  ),
+                                                );
+                                                context.loaderOverlay.hide();
+                                              }
+                                            }
+                                          }
+                                        },
                                       );
                                     },
                                   ),

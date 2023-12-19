@@ -112,7 +112,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                     ? null
                     : widget.replyDetails?['count'] != 2
                         ? () {
-                            notCompleteDialog(
+                            dealDisputeDialog(
                               order: widget.order,
                               partner: widget.partner,
                               isOwner: widget.isOwner,
@@ -149,7 +149,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                 onTap: widget.isOwner
                     ? () {
                         final GlobalKey formKey = GlobalKey<FormState>();
-                        finsishDealDialog(
+                        finishDealDialog(
                           context: context,
                           order: widget.order,
                           partner: widget.partner,
@@ -897,7 +897,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                       ? null
                                       : widget.replyDetails?['count'] != 2
                                           ? () {
-                                              notCompleteDialog(
+                                              dealDisputeDialog(
                                                 order: widget.order,
                                                 partner: widget.partner,
                                                 isOwner: widget.isOwner,
@@ -952,7 +952,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                           ? () {
                                               final GlobalKey formKey = GlobalKey<FormState>();
 
-                                              finsishDealDialog(
+                                              finishDealDialog(
                                                 context: context,
                                                 order: widget.order,
                                                 partner: widget.partner,

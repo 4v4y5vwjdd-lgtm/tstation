@@ -251,7 +251,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                     onRefresh: _refresh,
                     onLoading: _search,
                     controller: _refreshController,
-                    footer: buildCustomFooter(
+                    footer: customFooter(
                       hide: _orders.isNotEmpty && _orders.length < 4,
                     ),
                     child: ListView.builder(

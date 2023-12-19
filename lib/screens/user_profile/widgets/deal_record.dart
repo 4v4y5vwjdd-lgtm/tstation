@@ -22,6 +22,9 @@ class DealRecord extends StatefulWidget {
   final bool enableReminder;
   final String? displayStatus;
   final Function()? onTap;
+
+  /// Can be used to determine the type of decoration,
+  /// When it is not null, box shadow will be display and vice versa
   final List<Function()>? buttonsOnPressed;
   final List<Color>? buttonsColors;
   final List<String>? buttonsTexts;
@@ -51,24 +54,25 @@ class _DealRecordState extends State<DealRecord> {
       onTap: widget.onTap,
       child: Container(
         alignment: Alignment.center,
-        margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        margin: widget.buttonsOnPressed == null ? null : const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: const Color.fromRGBO(255, 255, 255, 1),
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.18),
-              spreadRadius: 1,
-              blurRadius: 2,
-              offset: const Offset(0, 0),
-            ),
-          ],
+          boxShadow: widget.buttonsOnPressed == null
+              ? null
+              : [
+                  BoxShadow(
+                    color: Colors.grey.withOpacity(0.18),
+                    spreadRadius: 1,
+                    blurRadius: 2,
+                    offset: const Offset(0, 0),
+                  ),
+                ],
         ),
-        // height: 195,
-        padding: const EdgeInsets.fromLTRB(10, 20, 10, 15),
+        padding: const EdgeInsets.fromLTRB(10, 15, 10, 15),
         child: Column(
           children: [
             Row(
@@ -127,7 +131,7 @@ class _DealRecordState extends State<DealRecord> {
                 ),
                 // Date
                 Padding(
-                  padding: const EdgeInsets.only(top: 8.0),
+                  padding: const EdgeInsets.only(top: 5.0),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
@@ -293,46 +297,13 @@ class _DealRecordState extends State<DealRecord> {
                           ],
                         ),
                       ),
-                      widget.order.applicantsId != null &&
-                              widget.order.applicantsId!.isNotEmpty &&
-                              widget.enableApplicantCount
-                          ? SizedBox(
-                              width: MediaQuery.of(context).size.width * 0.58,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Container(
-                                    height: 24,
-                                    margin: const EdgeInsets.only(top: 3),
-                                    padding: const EdgeInsets.symmetric(horizontal: 5),
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      color: AppColor.secondary,
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    child: Text(
-                                      L10n.of(context)!.application(
-                                        widget.order.applicantsId!.length +
-                                            (widget.order.cancelApplicantsId?.length ?? 0),
-                                      ),
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColor.paragraph,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            )
-                          : Container(),
                       widget.order.statusId == 14 &&
                               widget.order.reminded &&
                               widget.order.ownerId == user.id &&
                               widget.enableReminder
                           ? Container(
                               padding: const EdgeInsets.only(top: 10),
-                              width: MediaQuery.of(context).size.width * 0.58,
+                              width: MediaQuery.of(context).size.width * 0.54,
                               child: Text(
                                 L10n.of(context)!.doerComplete,
                                 style: const TextStyle(

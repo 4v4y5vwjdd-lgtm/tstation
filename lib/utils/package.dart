@@ -3,7 +3,7 @@ import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
 import '../styles/color.dart';
 
-ClassicFooter? buildCustomFooter({bool hide = false}) {
+ClassicFooter? customFooter({bool hide = false}) {
   return ClassicFooter(
     loadStyle: LoadStyle.ShowWhenLoading,
     canLoadingText: '上拉以加載更多',

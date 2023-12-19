@@ -13,6 +13,7 @@ import 'category.dart';
 import 'order_address.dart';
 import 'paginated_data.dart';
 import 'partner.dart';
+import 'payment.dart';
 import 'review.dart';
 
 /// A dataclass representing table "deals"/deal JSON response.
@@ -43,6 +44,9 @@ class Order {
     required this.imageUrls,
     this.evident,
     this.verify,
+    this.payment,
+    this.replyDetails,
+    this.owner,
     required this.createTime,
     required this.updateTime,
     required this.reminded,
@@ -60,7 +64,6 @@ class Order {
   final String? approxAddress;
   final List<Map<String, num>>? applicantsId;
   final List<Map<String, num>>? cancelApplicantsId;
-  final int? finalApplicant;
   final String? details;
   final int? statusId;
   final String? statusName;
@@ -73,6 +76,10 @@ class Order {
   final List<Uri?> imageUrls;
   final Uri? evident;
   final String? verify;
+  final Payment? payment;
+  final Map<String, dynamic>? replyDetails;
+  final Partner? finalApplicant;
+  final Partner? owner;
   final DateTime createTime;
   final DateTime updateTime;
 
@@ -111,7 +118,6 @@ class Order {
       cancelApplicantsId: json['cancel_applications'] == null
           ? null
           : (json['cancel_applications'] as List).map((e) => Map<String, num>.from(e)).toList(),
-      finalApplicant: json['applicant_final_id'],
       statusId: json['status'] == null ? null : json['status']['id'],
       statusName: json['status'] == null
           ? null
@@ -151,6 +157,10 @@ class Order {
               .firstOrNull
           : null,
       verify: json['verify'],
+      payment: json['payment'] == null ? null : Payment.fromJson(json['payment']),
+      replyDetails: json['reply'],
+      owner: json['owner'] == null ? null : Partner.fromJson(json['owner']),
+      finalApplicant: json['final_applicant'] == null ? null : Partner.fromJson(json['final_applicant']),
       createTime: toUtc(json['created_at']),
       updateTime: toUtc(json['updated_at']),
       reminded: json['reminded'] == 1,
@@ -566,7 +576,6 @@ class Order {
       path: '/api/order/reply/$id',
     );
     if (res?.success ?? false) {
-      print(res?.data);
       return res?.data!;
     } else {
       AppToast.alert(res?.message ?? '');

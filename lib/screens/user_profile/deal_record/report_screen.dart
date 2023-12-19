@@ -88,7 +88,6 @@ class _ReportScreenState extends State<ReportScreen> {
   @override
   void initState() {
     future = fetchReasons();
-    print(widget.partner);
     super.initState();
   }
 

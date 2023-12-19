@@ -451,7 +451,7 @@ class L10nZh extends L10n {
 
   @override
   String proposedBy(String by) {
-    return '提出 ($by者)';
+    return '提出 ($by)';
   }
 
   @override
@@ -1353,7 +1353,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String proposedBy(String by) {
-    return '提出 ($by者)';
+    return '提出 ($by)';
   }
 
   @override

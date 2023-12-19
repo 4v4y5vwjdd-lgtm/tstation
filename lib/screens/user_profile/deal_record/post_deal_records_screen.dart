@@ -73,7 +73,6 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
 
   late int _currentPage = widget.tabIndex;
   late OrderStatus _currentPageStatus = _getStatusFromIndex(_currentPage);
-
   PaginatedData<List<Order>>? _response;
   final GlobalKey formKey = GlobalKey<FormState>();
 
@@ -321,7 +320,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                             onLoading: () {
                               _fetch(OrderStatus.dealerPost);
                             },
-                            footer: buildCustomFooter(
+                            footer: customFooter(
                               hide: _orders[OrderStatus.dealerPost]!.isNotEmpty &&
                                   _orders[OrderStatus.dealerPost]!.length < 4,
                             ),
@@ -432,7 +431,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                             onLoading: () {
                               _fetch(OrderStatus.dealerApply);
                             },
-                            footer: buildCustomFooter(
+                            footer: customFooter(
                               hide: _orders[OrderStatus.dealerApply]!.isNotEmpty &&
                                   _orders[OrderStatus.dealerApply]!.length < 4,
                             ),
@@ -448,6 +447,50 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                         children: [
                                           DealRecord(
                                             order: order,
+                                            buttonsTexts: [
+                                              applied
+                                                  ? '${L10n.of(context)!.view}${L10n.of(context)!.application((order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0))}'
+                                                  : L10n.of(context)!.extraFee,
+                                              applied ? L10n.of(context)!.userCloseDeal : L10n.of(context)!.unpublish,
+                                            ],
+                                            buttonsColors: const [AppColor.primary, AppColor.error],
+                                            buttonsOnPressed: [
+                                              () {
+                                                if (applied) {
+                                                  viewApplicationDialog(
+                                                    order: order,
+                                                    context: context,
+                                                  );
+                                                } else {
+                                                  showPriceUpdateModal(
+                                                    order: order,
+                                                    originalPrice: order.price,
+                                                    formKey: formKey as GlobalKey<FormState>,
+                                                    context: context,
+                                                  );
+                                                }
+                                              },
+                                              () async {
+                                                if (applied) {
+                                                  final TextEditingController controller = TextEditingController();
+                                                  closeDealDialog(
+                                                    context: context,
+                                                    controller: controller,
+                                                    formKey: formKey as GlobalKey<FormState>,
+                                                    order: order,
+                                                  );
+                                                } else {
+                                                  await Order.unpublishDeal(context, id: order.id);
+                                                  if (context.mounted) {
+                                                    Navigator.of(context).pushReplacement(
+                                                      MaterialPageRoute(
+                                                        builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
+                                                      ),
+                                                    );
+                                                  }
+                                                }
+                                              },
+                                            ],
                                             onTap: () {
                                               Navigator.of(context).push(
                                                 MaterialPageRoute(
@@ -537,7 +580,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                             onLoading: () {
                               _fetch(OrderStatus.dealerWaiting);
                             },
-                            footer: buildCustomFooter(
+                            footer: customFooter(
                               hide: _orders[OrderStatus.dealerWaiting]!.isNotEmpty &&
                                   _orders[OrderStatus.dealerWaiting]!.length < 4,
                             ),
@@ -548,44 +591,73 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                     itemCount: _orders[OrderStatus.dealerWaiting]!.length,
                                     itemBuilder: (context, index) {
                                       Order order = _orders[OrderStatus.dealerWaiting]![index];
-                                      return Column(
-                                        children: [
-                                          DealRecord(
-                                            order: order,
-                                            enableReminder: true,
-                                            onTap: () async {
-                                              context.loaderOverlay.show();
-                                              if (!context.mounted) return;
-                                              Payment? payment =
-                                                  await Payment.fetchPaymentDetails(context, id: order.id);
-                                              if (!context.mounted) return;
-                                              Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(
-                                                context,
-                                                id: order.id,
-                                              );
-                                              if (!context.mounted) return;
-                                              Partner partner = (await Order.fetchApplicantsData(
-                                                context,
-                                                id: order.id,
-                                              ))[0][0];
-                                              if (!context.mounted) return;
-                                              context.loaderOverlay.hide();
-                                              Navigator.of(context).push(
-                                                MaterialPageRoute(
-                                                  builder: (context) {
-                                                    return WaitingDealScreen(
-                                                      order: order,
-                                                      payment: payment,
-                                                      replyDetails: replyDetails,
-                                                      partner: partner,
-                                                      isOwner: true,
-                                                    );
-                                                  },
-                                                ),
-                                              );
-                                            },
-                                          ),
+                                      bool doerFinish = order.payment!.finishTime != null;
+                                      final GlobalKey dialogFormKey = GlobalKey<FormState>();
+                                      final TextEditingController controller = TextEditingController();
+                                      return DealRecord(
+                                        order: order,
+                                        enableReminder: true,
+                                        buttonsTexts: [
+                                          L10n.of(context)!.done,
+                                          doerFinish
+                                              ? order.acceptStatusId == 32
+                                                  ? L10n.of(context)!.waitForRespond(L10n.of(context)!.doer)
+                                                  : L10n.of(context)!.notComplete
+                                              : L10n.of(context)!.cancelDeal,
                                         ],
+                                        buttonsOnPressed: [
+                                          () {
+                                            finishDealDialog(
+                                              context: context,
+                                              order: order,
+                                              partner: order.finalApplicant!,
+                                              formKey: dialogFormKey as GlobalKey<FormState>,
+                                              controller: controller,
+                                            );
+                                          },
+                                          () {
+                                            if (doerFinish && order.acceptStatusId == 32) {
+                                              return;
+                                            } else if (order.replyDetails?['count'] != 2) {
+                                              dealDisputeDialog(
+                                                order: order,
+                                                partner: order.finalApplicant!,
+                                                isOwner: true,
+                                                doerFinish: doerFinish,
+                                                context: context,
+                                              );
+                                            } else {
+                                              maxNotCompleteCountDialog(
+                                                context: context,
+                                              );
+                                            }
+                                          }
+                                        ],
+                                        buttonsColors: [
+                                          AppColor.primary,
+                                          doerFinish && order.acceptStatusId == 32
+                                              ? AppColor.paragraph.withOpacity(0.5)
+                                              : AppColor.error
+                                        ],
+                                        onTap: () async {
+                                          context.loaderOverlay.show();
+
+                                          if (!context.mounted) return;
+                                          context.loaderOverlay.hide();
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (context) {
+                                                return WaitingDealScreen(
+                                                  order: order,
+                                                  payment: order.payment,
+                                                  replyDetails: order.replyDetails,
+                                                  partner: order.finalApplicant!,
+                                                  isOwner: true,
+                                                );
+                                              },
+                                            ),
+                                          );
+                                        },
                                       );
                                     },
                                   ),
@@ -601,7 +673,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                             onLoading: () {
                               _fetch(OrderStatus.dealerRate);
                             },
-                            footer: buildCustomFooter(
+                            footer: customFooter(
                               hide: _orders[OrderStatus.dealerRate]!.isNotEmpty &&
                                   _orders[OrderStatus.dealerRate]!.length < 4,
                             ),
@@ -616,21 +688,16 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                         children: [
                                           DealRecord(
                                             order: order,
+                                            buttonsOnPressed: const [],
                                             onTap: () async {
                                               context.loaderOverlay.show();
-                                              Payment? payment =
-                                                  (await Payment.fetchPaymentDetails(context, id: order.id));
-                                              if (!context.mounted) return;
-                                              Partner partner =
-                                                  (await Order.fetchApplicantsData(context, id: order.id))[0][0];
-                                              if (!context.mounted) return;
                                               Navigator.of(context).push(
                                                 MaterialPageRoute(
                                                   builder: (context) {
                                                     return ReviewScreen(
                                                       order: order,
-                                                      partner: partner,
-                                                      payment: payment,
+                                                      partner: order.finalApplicant!,
+                                                      payment: order.payment,
                                                       isOwner: true,
                                                     );
                                                   },
@@ -655,7 +722,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                             onLoading: () {
                               _fetch(OrderStatus.dealerReply);
                             },
-                            footer: buildCustomFooter(
+                            footer: customFooter(
                               hide: _orders[OrderStatus.dealerReply]!.isNotEmpty &&
                                   _orders[OrderStatus.dealerReply]!.length < 4,
                             ),
@@ -670,10 +737,10 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                         children: [
                                           DealRecord(
                                             order: _orders[OrderStatus.dealerReply]![index],
+                                            buttonsOnPressed: const [],
                                             onTap: () async {
                                               context.loaderOverlay.show();
-                                              Map<String, dynamic>? replyDetails =
-                                                  await Order.getDealReplyDetails(context, id: order.id);
+                                              Map<String, dynamic>? replyDetails = order.replyDetails;
                                               Payment? payment;
                                               Order? cancelledOrder;
                                               if (replyDetails != null) {
@@ -684,15 +751,12 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                 cancelledOrder =
                                                     (await Order.getDealById(context, id: replyDetails['deal_id']));
                                                 if (!context.mounted) return;
-                                                Partner partner =
-                                                    (await Order.fetchApplicantsData(context, id: order.id))[0][0];
-                                                if (!context.mounted) return;
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
                                                     builder: (context) {
                                                       return ReplyScreen(
                                                         order: order,
-                                                        partner: partner,
+                                                        partner: order.finalApplicant!,
                                                         payment: payment,
                                                         replyDetails: replyDetails,
                                                         cancelledOrder: cancelledOrder,
