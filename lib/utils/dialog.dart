@@ -2136,3 +2136,35 @@ void cancelApplyDialog({
     ],
   );
 }
+
+void reportDialog(BuildContext context) {
+  Dialogs.materialDialog(
+    context: context,
+    title: '舉報已提交',
+    msg: '我們會盡快跟進，如日需要更多資料會聯絡閣下。',
+    msgAlign: TextAlign.center,
+    actions: [
+      ElevatedButton(
+        onPressed: () async {
+          Navigator.of(context).pop();
+        },
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          backgroundColor: AppColor.primary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(5),
+          ),
+          padding: EdgeInsets.zero,
+          fixedSize: const Size(75, 5),
+        ),
+        child: Text(
+          L10n.of(context)!.close,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+          ),
+        ),
+      ),
+    ],
+  );
+}

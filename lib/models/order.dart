@@ -479,7 +479,7 @@ class Order {
     }
   }
 
-  static Future<void> reportDeal(
+  static Future<bool> reportDeal(
     BuildContext context, {
     required int id,
     int? userId,
@@ -497,11 +497,14 @@ class Order {
       });
       if (res?.success ?? false) {
         AppToast.success(res?.message ?? '');
+        return true;
       } else {
         AppToast.alert(res?.message ?? '');
+        return false;
       }
     } on TimeoutException catch (_) {
       AppToast.alert('Timeout');
+      return false;
     }
   }
 

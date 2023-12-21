@@ -88,7 +88,7 @@ class Partner {
     }
   }
 
-  static Future<void> reportUser(
+  static Future<bool> reportUser(
     BuildContext context, {
     required int id,
     String? comment,
@@ -104,11 +104,14 @@ class Partner {
       });
       if (res?.success ?? false) {
         AppToast.success(res?.message ?? '');
+        return true;
       } else {
         AppToast.alert(res?.message ?? '');
+        return false;
       }
     } on TimeoutException catch (_) {
       if (context.mounted) AppToast.alert(L10n.of(context)!.timeout);
+      return false;
     }
   }
 }

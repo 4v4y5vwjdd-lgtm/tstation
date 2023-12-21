@@ -188,14 +188,17 @@ class User {
   }
 
   static Future<List<Map<String, dynamic>>> fetchFavorites(BuildContext context) async {
-    var res = await Api().get(
-      path: '/api/user/favorites',
-      context: context,
-    );
-    if (res?.success ?? false) {
-      print(json.decode(res?.data!['favorites']['deals']));
-      return List<Map<String, dynamic>>.from(json.decode(res?.data!['favorites']['deals']));
-    } else {
+    try {
+      var res = await Api().get(
+        path: '/api/user/favorites',
+        context: context,
+      );
+      if (res?.success ?? false) {
+        return List<Map<String, dynamic>>.from(json.decode(res?.data!['favorites']['deals']));
+      } else {
+        return [];
+      }
+    } catch (e) {
       return [];
     }
   }

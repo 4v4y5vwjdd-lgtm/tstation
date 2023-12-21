@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:timeago/timeago.dart' as timeago;
@@ -89,7 +90,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           break;
         }
       }
-
+      setState(() {});
       await Future.delayed(Duration.zero, () {
         popupMenuButtons = [
           if (widget.floatingButtonText != null)
@@ -797,24 +798,21 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                       Column(
                         children: [
                           widget.btnDescription != null
-                              ? Row(
-                                  children: [
-                                    Expanded(
-                                      child: Padding(
-                                        padding: const EdgeInsets.fromLTRB(12, 6, 0, 0),
-                                        child: Text(
-                                          widget.btnDescription!,
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 12,
-                                            fontStyle: FontStyle.italic,
-                                          ),
-                                          textAlign: TextAlign.center,
-                                          maxLines: 2,
-                                        ),
+                              ? SizedBox(
+                                  width: 200,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(bottom: 5),
+                                    child: Text(
+                                      widget.btnDescription!,
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 10,
+                                        fontStyle: FontStyle.italic,
                                       ),
+                                      textAlign: TextAlign.center,
+                                      maxLines: 2,
                                     ),
-                                  ],
+                                  ),
                                 )
                               : Container(),
                           Row(

@@ -7,6 +7,7 @@ import 'package:get_it/get_it.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:material_dialogs/dialogs.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
@@ -18,8 +19,10 @@ import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
+import '../../../widgets/navigation.dart';
 import '../../../widgets/screen/view_order_screen.dart';
 import '../../order/widgets/form_fields/photo_form_field.dart';
 import '../widgets/deal_record.dart';
@@ -583,6 +586,9 @@ class _ReportScreenState extends State<ReportScreen> {
                             images: _selectedImages?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
                           ).then((value) {
                             Navigator.of(context).pop();
+                            // if (!value) {
+                            //   reportDialog(context);
+                            // }
                             context.loaderOverlay.hide();
                           });
                         } else if (widget.partner != null) {
@@ -594,6 +600,9 @@ class _ReportScreenState extends State<ReportScreen> {
                             images: _selectedImages?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
                           ).then((value) {
                             Navigator.of(context).pop();
+                            // if (value) {
+                            //   reportDialog(context);
+                            // }
                             context.loaderOverlay.hide();
                           });
                         }
