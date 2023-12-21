@@ -22,12 +22,10 @@ class DealRecord extends StatefulWidget {
   final bool enableReminder;
   final String? displayStatus;
   final Function()? onTap;
-
-  /// Can be used to determine the type of decoration,
-  /// When it is not null, box shadow will be display and vice versa
   final List<Function()>? buttonsOnPressed;
   final List<Color>? buttonsColors;
   final List<String>? buttonsTexts;
+  final bool showBorder;
   const DealRecord({
     super.key,
     required this.order,
@@ -39,6 +37,7 @@ class DealRecord extends StatefulWidget {
     this.buttonsOnPressed,
     this.buttonsColors,
     this.buttonsTexts,
+    this.showBorder = false,
   });
 
   @override
@@ -54,23 +53,23 @@ class _DealRecordState extends State<DealRecord> {
       onTap: widget.onTap,
       child: Container(
         alignment: Alignment.center,
-        margin: widget.buttonsOnPressed == null ? null : const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        margin: widget.showBorder ? const EdgeInsets.symmetric(horizontal: 10, vertical: 8) : null,
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: const Color.fromRGBO(255, 255, 255, 1),
           ),
-          boxShadow: widget.buttonsOnPressed == null
-              ? null
-              : [
+          boxShadow: widget.showBorder
+              ? [
                   BoxShadow(
                     color: Colors.grey.withOpacity(0.18),
                     spreadRadius: 1,
                     blurRadius: 2,
                     offset: const Offset(0, 0),
                   ),
-                ],
+                ]
+              : null,
         ),
         padding: const EdgeInsets.fromLTRB(10, 15, 10, 15),
         child: Column(

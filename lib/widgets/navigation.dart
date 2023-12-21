@@ -301,6 +301,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           ],
         ),
         body: widget.pages[_currentIndex],
+        resizeToAvoidBottomInset: false,
         bottomNavigationBar: BottomNavigationBar(
           type: BottomNavigationBarType.fixed,
           selectedItemColor: AppColor.primary,

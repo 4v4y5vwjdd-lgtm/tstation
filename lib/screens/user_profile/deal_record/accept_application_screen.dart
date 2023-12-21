@@ -112,7 +112,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                     id: widget.order.id,
                   );
                   if (context.mounted) {
-                    Order? newOrder = await Order.getDealById(context, id: widget.order.id);
+                    Order? newOrder = await Order.getDealById(context, ids: widget.order.id);
                     if (context.mounted) {
                       Navigator.of(context).pushReplacement(
                         MaterialPageRoute(

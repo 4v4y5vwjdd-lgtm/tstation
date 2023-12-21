@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -183,6 +184,19 @@ class User {
     } else {
       AppToast.alert(res?.message ?? '');
       return null;
+    }
+  }
+
+  static Future<List<Map<String, dynamic>>> fetchFavorites(BuildContext context) async {
+    var res = await Api().get(
+      path: '/api/user/favorites',
+      context: context,
+    );
+    if (res?.success ?? false) {
+      print(json.decode(res?.data!['favorites']['deals']));
+      return List<Map<String, dynamic>>.from(json.decode(res?.data!['favorites']['deals']));
+    } else {
+      return [];
     }
   }
 

@@ -44,6 +44,7 @@ class Order {
     required this.imageUrls,
     this.evident,
     this.verify,
+    this.views,
     this.payment,
     this.replyDetails,
     this.owner,
@@ -76,6 +77,7 @@ class Order {
   final List<Uri?> imageUrls;
   final Uri? evident;
   final String? verify;
+  final int? views;
   final Payment? payment;
   final Map<String, dynamic>? replyDetails;
   final Partner? finalApplicant;
@@ -157,6 +159,7 @@ class Order {
               .firstOrNull
           : null,
       verify: json['verify'],
+      views: json['views'],
       payment: json['payment'] == null ? null : Payment.fromJson(json['payment']),
       replyDetails: json['reply'],
       owner: json['owner'] == null ? null : Partner.fromJson(json['owner']),
@@ -167,16 +170,34 @@ class Order {
     );
   }
 
-  static Future<Order?> getDealById(
+  static Future<dynamic> getDealById(
     BuildContext context, {
-    required int id,
+    required dynamic ids,
+    int? page,
   }) async {
+    Map<String, String> query;
+    if (ids.runtimeType == int) {
+      query = {
+        'id': ids.toString(),
+      };
+    } else {
+      query = {
+        for (var id in ids) 'id[${ids.indexOf(id)}]': id.toString(),
+        'page': page.toString(),
+      };
+    }
     var res = await Api().get(
       context: context,
-      path: '/api/order/$id',
+      path: '/api/order/by-id',
+      queries: query,
     );
     if (res?.success ?? false) {
-      return Order.fromJson(res!.data!);
+      return ids.runtimeType == int
+          ? Order.fromJson(res!.data!['deals'])
+          : PaginatedData.fromDealResponse(
+              res!.data!['deals'],
+              [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
+            );
     } else {
       AppToast.alert(res?.message ?? '');
     }

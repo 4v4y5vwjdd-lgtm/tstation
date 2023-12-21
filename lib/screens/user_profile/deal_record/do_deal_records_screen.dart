@@ -5,8 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:material_dialogs/dialogs.dart';
-import 'package:material_dialogs/shared/types.dart';
 import 'package:provider/provider.dart';
 
 import '../../../enums/network_status.dart';
@@ -72,7 +70,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
   );
 
   bool _isFetching = false; // Scroll fetching loading
-  bool canFinish = false; // Scroll fetching loading
+  bool canFinish = true;
 
   late int _currentPage = widget.tabindex;
   User user = _getIt.get<User>();
@@ -339,6 +337,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                       Order order = _orders[OrderStatus.doerApplying]![index];
                                       return DealRecord(
                                         order: order,
+                                        showBorder: true,
                                         buttonsOnPressed: [
                                           () {
                                             cancelApplyDialog(
@@ -360,7 +359,10 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                 order: _orders[OrderStatus.doerApplying]![index],
                                                 floatingButtonText: Text(
                                                   L10n.of(context)!.cancelApply,
-                                                  style: TextStyle(color: Colors.white),
+                                                  style: TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 13,
+                                                  ),
                                                 ),
                                                 floatingButtonAction: () {
                                                   cancelApplyDialog(
@@ -402,6 +404,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                       Order order = _orders[OrderStatus.doerProcessing]![index];
                                       return DealRecord(
                                         order: order,
+                                        showBorder: true,
                                         buttonsOnPressed: [
                                           () {
                                             if (canFinish) {
@@ -482,6 +485,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                       Order order = _orders[OrderStatus.doerPaying]![index];
                                       return DealRecord(
                                         order: order,
+                                        showBorder: true,
                                         buttonsOnPressed: [
                                           () async {
                                             await Order.finishDealreminder(
@@ -551,6 +555,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                       Order order = _orders[OrderStatus.doerRating]![index];
                                       return DealRecord(
                                         order: order,
+                                        showBorder: true,
                                         buttonsOnPressed: [],
                                         onTap: () async {
                                           context.loaderOverlay.show();
@@ -600,6 +605,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                       Order order = _orders[OrderStatus.doerReplying]![index];
                                       return DealRecord(
                                         order: order,
+                                        showBorder: true,
                                         buttonsOnPressed: [],
                                         onTap: () async {
                                           context.loaderOverlay.show();
@@ -614,7 +620,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                               );
                                               if (context.mounted) {
                                                 cancelledOrder = order.statusId == 19
-                                                    ? (await Order.getDealById(context, id: replyDetails['deal_id']))
+                                                    ? (await Order.getDealById(context, ids: replyDetails['deal_id']))
                                                     : null;
                                               }
                                             }

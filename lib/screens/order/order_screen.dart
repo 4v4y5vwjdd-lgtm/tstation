@@ -235,7 +235,7 @@ class _OrderScreenState extends State<OrderScreen> {
                                 context.loaderOverlay.show();
                                 await updateDeal(context).then((dealId) async {
                                   if (dealId != null) {
-                                    Order? order = await Order.getDealById(context, id: dealId);
+                                    Order? order = await Order.getDealById(context, ids: dealId);
                                     if (order?.statusId == 12 || order?.statusId == 34) {
                                       if (context.mounted) await Order.unpublishDeal(context, id: dealId);
                                     }
@@ -277,7 +277,7 @@ class _OrderScreenState extends State<OrderScreen> {
                                   context.loaderOverlay.show();
                                   await updateDeal(context).then((dealId) async {
                                     if (dealId != null) {
-                                      Order? order = await Order.getDealById(context, id: dealId);
+                                      Order? order = await Order.getDealById(context, ids: dealId);
                                       if (order?.statusId == 11 || order?.statusId == 34) {
                                         if (context.mounted) await Order.publishDeal(context, id: dealId);
                                       }

@@ -126,25 +126,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     }
   }
 
-  bool isApplying(List<Map<String, num>>? applicantsId, int? userId) {
-    if (applicantsId == null) {
-      return false;
-    }
-
-    return applicantsId.any((applicantId) => applicantId.containsValue(userId));
-  }
-
-  bool isCancelledDeal(List<Map<String, num>>? cancelapplicantsId, int? userId) {
-    if (cancelapplicantsId == null) {
-      return false;
-    }
-
-    int count = cancelapplicantsId
-        .where((cancelapplicantId) => cancelapplicantId.containsKey('id') && cancelapplicantId['id'] == userId)
-        .length;
-    return count >= 2;
-  }
-
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -427,6 +408,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                                               L10n.of(context)!.applied,
                                                               style: TextStyle(
                                                                 color: AppColor.paragraph.withOpacity(0.7),
+                                                                fontSize: 13,
                                                               ),
                                                             )
                                                           : cancelledDeal
@@ -434,12 +416,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                                                   L10n.of(context)!.cannotApply,
                                                                   style: TextStyle(
                                                                     color: AppColor.paragraph.withOpacity(0.7),
+                                                                    fontSize: 13,
                                                                   ),
                                                                 )
                                                               : Text(
                                                                   L10n.of(context)!.apply,
                                                                   style: const TextStyle(
                                                                     color: Colors.white,
+                                                                    fontSize: 13,
                                                                   ),
                                                                 )
                                                       : null,
@@ -560,6 +544,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                                               L10n.of(context)!.applied,
                                                               style: TextStyle(
                                                                 color: AppColor.paragraph.withOpacity(0.7),
+                                                                fontSize: 13,
                                                               ),
                                                             )
                                                           : cancelledDeal
@@ -567,12 +552,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                                                   L10n.of(context)!.cannotApply,
                                                                   style: TextStyle(
                                                                     color: AppColor.paragraph.withOpacity(0.7),
+                                                                    fontSize: 13,
                                                                   ),
                                                                 )
                                                               : Text(
                                                                   L10n.of(context)!.apply,
                                                                   style: const TextStyle(
                                                                     color: Colors.white,
+                                                                    fontSize: 13,
                                                                   ),
                                                                 )
                                                       : null,

@@ -17,6 +17,7 @@ import '../order/order_screen.dart';
 
 import 'deal_record/all_record_screen.dart';
 import 'deal_record/do_deal_records_screen.dart';
+import 'deal_record/favorite_screen.dart';
 import 'deal_record/post_deal_records_screen.dart';
 import 'info_edit/user_info_screen.dart';
 import 'payment_record/payment_history_screen.dart';
@@ -289,7 +290,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   SizedBox(
-                    width: MediaQuery.of(context).size.width * 0.45,
+                    width: MediaQuery.of(context).size.width * 0.29,
                     child: ElevatedButton.icon(
                       onPressed: () {
                         Navigator.of(context)
@@ -317,7 +318,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     ),
                   ),
                   SizedBox(
-                    width: MediaQuery.of(context).size.width * 0.45,
+                    width: MediaQuery.of(context).size.width * 0.29,
                     child: ElevatedButton.icon(
                       onPressed: () {
                         Navigator.of(context).push(
@@ -334,6 +335,34 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       label: Text(
                         L10n.of(context)!.payment,
                         style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: MediaQuery.of(context).size.width * 0.29,
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.of(context)
+                            .push(
+                          MaterialPageRoute(
+                            builder: (context) => const FavoriteScreen(),
+                          ),
+                        )
+                            .then((value) {
+                          _controller?.dismissInfoPopup();
+                        });
+                      },
+                      icon: const Icon(
+                        Icons.bookmark,
+                        color: Colors.white,
+                        size: 23,
+                      ),
+                      label: const Text(
+                        '收藏',
+                        style: TextStyle(
                           color: Colors.white,
                           fontSize: 13,
                         ),

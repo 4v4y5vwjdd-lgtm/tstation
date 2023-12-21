@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
@@ -9,6 +10,7 @@ import '../models/partner.dart';
 import '../models/payment.dart';
 import '../models/review.dart';
 import '../models/user.dart';
+import '../screens/authentication/authentication_screen.dart';
 import '../screens/order/order_screen.dart';
 import '../widgets/screen/view_order_screen.dart';
 import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
@@ -21,6 +23,7 @@ import '../screens/user_profile/deal_record/static_records/failed_deal_screen.da
 import '../screens/user_profile/deal_record/waiting_deal_screen.dart';
 import '../styles/color.dart';
 import 'dialog.dart';
+import 'toast.dart';
 
 Future<Widget> pagePresetByStatus({
   required Order order,
@@ -37,6 +40,7 @@ Future<Widget> pagePresetByStatus({
           L10n.of(context)!.edit,
           style: TextStyle(
             color: AppColor.paragraph,
+            fontSize: 13,
           ),
         ),
         floatingButtonColor: AppColor.secondary.withOpacity(0.7),
@@ -51,7 +55,10 @@ Future<Widget> pagePresetByStatus({
         },
         secondaryButtonText: Text(
           L10n.of(context)!.publish,
-          style: const TextStyle(color: Colors.white),
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+          ),
         ),
         secondaryButtonColor: AppColor.primary.withOpacity(0.7),
         secondaryButtonAction: () async {
@@ -74,6 +81,7 @@ Future<Widget> pagePresetByStatus({
             applied ? L10n.of(context)!.userCloseDeal : L10n.of(context)!.unpublish,
             style: const TextStyle(
               color: Colors.white,
+              fontSize: 13,
             ),
           ),
           floatingButtonColor: AppColor.error.withOpacity(0.9),
@@ -101,11 +109,17 @@ Future<Widget> pagePresetByStatus({
           secondaryButtonText: applied
               ? Text(
                   '${L10n.of(context)!.view}${L10n.of(context)!.application((order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0))}',
-                  style: TextStyle(color: AppColor.paragraph),
+                  style: TextStyle(
+                    color: AppColor.paragraph,
+                    fontSize: 13,
+                  ),
                 )
               : Text(
                   L10n.of(context)!.extraFee,
-                  style: const TextStyle(color: Colors.white),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                  ),
                 ),
           secondaryButtonAction: applied
               ? () {
@@ -176,7 +190,7 @@ Future<Widget> pagePresetByStatus({
           if (context.mounted) {
             payment = await Payment.fetchPaymentDetails(context, id: replyDetails['deal_id']);
             if (context.mounted) {
-              cancelledOrder = (await Order.getDealById(context, id: replyDetails['deal_id']));
+              cancelledOrder = (await Order.getDealById(context, ids: replyDetails['deal_id']));
             }
             if (context.mounted) {
               Partner partner = (await Order.fetchApplicantsData(context, id: order.id))[0][0];
@@ -245,7 +259,7 @@ Future<Widget> pagePresetByStatus({
           if (context.mounted) {
             payment = await Payment.fetchPaymentDetails(context, id: replyDetails['deal_id']);
             if (context.mounted) {
-              cancelledOrder = (await Order.getDealById(context, id: replyDetails['deal_id']));
+              cancelledOrder = (await Order.getDealById(context, ids: replyDetails['deal_id']));
             }
             if (context.mounted) {
               Partner dealer = (await Order.fetchOwnerData(context, id: order.id))[0];
@@ -271,7 +285,10 @@ Future<Widget> pagePresetByStatus({
         order: order,
         floatingButtonText: Text(
           context.mounted ? L10n.of(context)!.cancelApply : '',
-          style: const TextStyle(color: Colors.white),
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+          ),
         ),
         floatingButtonAction: () {
           Dialogs.materialDialog(
@@ -439,7 +456,7 @@ Future<Widget> pagePresetByStatus({
           if (context.mounted) {
             payment = await Payment.fetchPaymentDetails(context, id: replyDetails['deal_id']);
             if (context.mounted) {
-              cancelledOrder = (await Order.getDealById(context, id: replyDetails['deal_id']));
+              cancelledOrder = (await Order.getDealById(context, ids: replyDetails['deal_id']));
             }
             if (context.mounted) {
               Partner dealer = (await Order.fetchOwnerData(context, id: order.id))[0];
@@ -539,7 +556,7 @@ Future<Widget> pagePresetByStatus({
             payment = await Payment.fetchPaymentDetails(context, id: replyDetails['deal_id']);
             if (context.mounted) {
               cancelledOrder =
-                  order.statusId == 19 ? (await Order.getDealById(context, id: replyDetails['deal_id'])) : null;
+                  order.statusId == 19 ? (await Order.getDealById(context, ids: replyDetails['deal_id'])) : null;
             }
             if (context.mounted) {
               Partner partner = (await Order.fetchOwnerData(context, id: order.id))[0];
@@ -559,9 +576,83 @@ Future<Widget> pagePresetByStatus({
         }
       }
     default:
-      return Container();
+      final User user = GetIt.instance.get<User>();
+      bool apply = isApplying(
+        order.applicantsId,
+        user.id,
+      );
+      bool cancelledDeal = isCancelledDeal(
+        order.cancelApplicantsId,
+        user.id,
+      );
+      if (!context.mounted) return Container();
+      return ViewOrderScreen(
+        order: order,
+        floatingButtonColor: apply || cancelledDeal ? AppColor.paragraph.withOpacity(0.3) : AppColor.primary,
+        reportable: true,
+        floatingButtonText: apply
+            ? Text(
+                L10n.of(context)!.applied,
+                style: TextStyle(
+                  color: AppColor.paragraph.withOpacity(0.7),
+                  fontSize: 13,
+                ),
+              )
+            : cancelledDeal
+                ? Text(
+                    L10n.of(context)!.cannotApply,
+                    style: TextStyle(
+                      color: AppColor.paragraph.withOpacity(0.7),
+                      fontSize: 13,
+                    ),
+                  )
+                : Text(
+                    L10n.of(context)!.apply,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                    ),
+                  ),
+        floatingButtonAction: apply || cancelledDeal
+            ? null
+            : () async {
+                if (!user.isLoggedIn) {
+                  AppToast.warn(L10n.of(context)!.notLoggedIn);
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const AuthenticationScreen(),
+                    ),
+                  );
+                  return;
+                }
+                applyConfirmationDialog(
+                  context: context,
+                  order: order,
+                );
+              },
+        btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
+      );
   }
   return Container();
+}
+
+bool isApplying(List<Map<String, num>>? applicantsId, int? userId) {
+  if (applicantsId == null) {
+    return false;
+  }
+
+  return applicantsId.any((applicantId) => applicantId.containsValue(userId));
+}
+
+bool isCancelledDeal(List<Map<String, num>>? cancelapplicantsId, int? userId) {
+  if (cancelapplicantsId == null) {
+    return false;
+  }
+
+  int count = cancelapplicantsId
+      .where((cancelapplicantId) => cancelapplicantId.containsKey('id') && cancelapplicantId['id'] == userId)
+      .length;
+  return count >= 2;
 }
 
 // TODO: fix

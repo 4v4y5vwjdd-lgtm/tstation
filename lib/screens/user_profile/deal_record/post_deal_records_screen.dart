@@ -12,7 +12,6 @@ import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
-import '../../../models/partner.dart';
 import '../../../models/payment.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
@@ -335,6 +334,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                         children: [
                                           DealRecord(
                                             order: order,
+                                            showBorder: true,
                                             buttonsOnPressed: [
                                               () {
                                                 Navigator.of(context).push(
@@ -382,6 +382,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                       L10n.of(context)!.edit,
                                                       style: TextStyle(
                                                         color: AppColor.paragraph,
+                                                        fontSize: 13,
                                                       ),
                                                     ),
                                                     floatingButtonColor: AppColor.secondary.withOpacity(0.7),
@@ -396,7 +397,10 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                     },
                                                     secondaryButtonText: Text(
                                                       L10n.of(context)!.publish,
-                                                      style: const TextStyle(color: Colors.white),
+                                                      style: const TextStyle(
+                                                        color: Colors.white,
+                                                        fontSize: 13,
+                                                      ),
                                                     ),
                                                     secondaryButtonColor: AppColor.primary.withOpacity(0.7),
                                                     secondaryButtonAction: () async {
@@ -447,6 +451,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                         children: [
                                           DealRecord(
                                             order: order,
+                                            showBorder: true,
                                             buttonsTexts: [
                                               applied
                                                   ? '${L10n.of(context)!.view}${L10n.of(context)!.application((order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0))}'
@@ -503,6 +508,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                             : L10n.of(context)!.unpublish,
                                                         style: const TextStyle(
                                                           color: Colors.white,
+                                                          fontSize: 13,
                                                         ),
                                                       ),
                                                       floatingButtonColor: AppColor.error.withOpacity(0.9),
@@ -531,11 +537,14 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                       secondaryButtonText: applied
                                                           ? Text(
                                                               '${L10n.of(context)!.view}${L10n.of(context)!.application((order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0))}',
-                                                              style: TextStyle(color: AppColor.paragraph),
+                                                              style: TextStyle(color: AppColor.paragraph, fontSize: 12),
                                                             )
                                                           : Text(
                                                               L10n.of(context)!.extraFee,
-                                                              style: const TextStyle(color: Colors.white),
+                                                              style: const TextStyle(
+                                                                color: Colors.white,
+                                                                fontSize: 13,
+                                                              ),
                                                             ),
                                                       secondaryButtonAction: applied
                                                           ? () {
@@ -597,6 +606,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                       return DealRecord(
                                         order: order,
                                         enableReminder: true,
+                                        showBorder: true,
                                         buttonsTexts: [
                                           L10n.of(context)!.done,
                                           doerFinish
@@ -688,7 +698,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                         children: [
                                           DealRecord(
                                             order: order,
-                                            buttonsOnPressed: const [],
+                                            showBorder: true,
                                             onTap: () async {
                                               context.loaderOverlay.show();
                                               Navigator.of(context).push(
@@ -737,7 +747,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                         children: [
                                           DealRecord(
                                             order: _orders[OrderStatus.dealerReply]![index],
-                                            buttonsOnPressed: const [],
+                                            showBorder: true,
                                             onTap: () async {
                                               context.loaderOverlay.show();
                                               Map<String, dynamic>? replyDetails = order.replyDetails;
@@ -749,7 +759,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                     id: replyDetails['deal_id']);
                                                 if (!context.mounted) return;
                                                 cancelledOrder =
-                                                    (await Order.getDealById(context, id: replyDetails['deal_id']));
+                                                    (await Order.getDealById(context, ids: replyDetails['deal_id']));
                                                 if (!context.mounted) return;
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(

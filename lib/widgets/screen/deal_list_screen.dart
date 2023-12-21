@@ -212,6 +212,7 @@ class _DealListScreenState extends State<DealListScreen> {
                                               L10n.of(context)!.applied,
                                               style: TextStyle(
                                                 color: AppColor.paragraph.withOpacity(0.7),
+                                                fontSize: 13,
                                               ),
                                             )
                                           : cancelledDeal
@@ -219,12 +220,14 @@ class _DealListScreenState extends State<DealListScreen> {
                                                   L10n.of(context)!.cannotApply,
                                                   style: TextStyle(
                                                     color: AppColor.paragraph.withOpacity(0.7),
+                                                    fontSize: 13,
                                                   ),
                                                 )
                                               : Text(
                                                   L10n.of(context)!.apply,
                                                   style: const TextStyle(
                                                     color: Colors.white,
+                                                    fontSize: 13,
                                                   ),
                                                 )
                                       : null,

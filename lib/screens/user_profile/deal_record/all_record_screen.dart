@@ -38,7 +38,6 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
 
   int _page = 1; // API pagination
   bool _isFetching = false; // Scroll fetching loading
-  final ScrollController _scrollController = ScrollController();
   PaginatedData<List<Order>>? _response;
   final ptr.RefreshController _refreshController = ptr.RefreshController(initialRefresh: false);
 
@@ -101,12 +100,6 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
   }
 
   @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -149,7 +142,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
                         children: [
                           DealRecord(
                             order: _orders[index],
-                            buttonsOnPressed: const [],
+                            showBorder: true,
                             displayStatus:
                                 widget.isCreatedDeals ? _orders[index].statusName : _orders[index].acceptStatusName,
                             onTap: () async {

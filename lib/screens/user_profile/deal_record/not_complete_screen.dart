@@ -448,7 +448,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                           comment: _controller.text == '' ? null : _controller.text,
                           reasonId: json.encode(selectedReasonIds),
                         ).then((value) async {
-                          newOrder = await Order.getDealById(context, id: widget.order.id);
+                          newOrder = await Order.getDealById(context, ids: widget.order.id);
                           if (context.mounted) {
                             replyDetails = await Order.getDealReplyDetails(context, id: widget.order.id);
                           }

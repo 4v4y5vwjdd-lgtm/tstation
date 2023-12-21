@@ -2055,23 +2055,23 @@ void cancelApplyDialog({
           children: [
             Text(
               L10n.of(context)!.cancelApply,
-              style: TextStyle(
+              style: const TextStyle(
                 color: AppColor.primary,
                 fontSize: 20,
               ),
             ),
-            Divider(
+            const Divider(
               color: AppColor.secondary,
               thickness: 2,
             ),
-            SizedBox(
+            const SizedBox(
               height: 20,
             ),
             Text(
               L10n.of(context)!.sureCancelApply,
               style: TextStyle(color: AppColor.paragraph),
             ),
-            SizedBox(
+            const SizedBox(
               height: 8,
             ),
             Text(
