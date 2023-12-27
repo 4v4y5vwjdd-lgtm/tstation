@@ -5,17 +5,12 @@ class CheckboxFormField extends FormField<bool> {
   CheckboxFormField({
     super.key,
     required Widget title,
-    FormFieldSetter<bool>? onSaved,
-    FormFieldValidator<bool>? validator,
-    bool initialValue = false,
-    bool enabled = true,
-    AutovalidateMode? autovalidateMode,
+    super.onSaved,
+    super.validator,
+    bool super.initialValue = false,
+    super.enabled,
+    super.autovalidateMode,
   }) : super(
-            onSaved: onSaved,
-            validator: validator,
-            initialValue: initialValue,
-            enabled: enabled,
-            autovalidateMode: autovalidateMode,
             builder: (FormFieldState<bool> state) {
               return CheckboxListTile(
                 dense: state.hasError,

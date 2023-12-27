@@ -25,19 +25,18 @@ class _SettingScreenState extends State<SettingScreen> {
   final User _user = _getIt.get<User>();
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
-        if (_user.isLoggedIn) {
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(
-              builder: (context) => DealAppLayout(index: 4),
-            ),
-            (route) => false,
-          );
-        } else {
-          Navigator.of(context).pop();
-        }
-        return true;
+    return PopScope(
+      onPopInvoked: (didPop) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (_user.isLoggedIn) {
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => DealAppLayout(index: 4),
+              ),
+              (route) => false,
+            );
+          }
+        });
       },
       child: Scaffold(
         appBar: AppBar(
@@ -45,16 +44,18 @@ class _SettingScreenState extends State<SettingScreen> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              if (_user.isLoggedIn) {
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(
-                    builder: (context) => DealAppLayout(index: 4),
-                  ),
-                  (route) => false,
-                );
-              } else {
-                Navigator.of(context).pop();
-              }
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (_user.isLoggedIn) {
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(
+                      builder: (context) => DealAppLayout(index: 4),
+                    ),
+                    (route) => false,
+                  );
+                } else {
+                  Navigator.of(context).pop();
+                }
+              });
             },
           ),
           title: Text(

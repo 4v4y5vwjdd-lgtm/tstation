@@ -55,7 +55,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   );
   final User _user = _getIt.get<User>();
   int _currentPage = 0;
-  bool _isFetching = false;
+  bool _isFetching = false; // to avoid duplicate attemps at fetching from api
+  bool _isLoading = true; // for init loading display
 
   final Map<SortingOption, int> _page = {
     SortingOption.time: 1,
@@ -123,6 +124,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
+      setState(() {
+        _isLoading = false;
+      });
     }
   }
 
@@ -130,8 +134,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      _search(SortingOption.time);
       AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
+      await _search(SortingOption.time);
     });
 
     _tabController.addListener(() {
@@ -159,138 +163,150 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   @override
   Widget build(BuildContext context) {
     return Column(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        Container(
-          color: AppColor.primary,
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 5.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    ElevatedButton(
-                      onPressed: () {
-                        Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute(
-                            builder: (context) => DealAppLayout(index: 1),
-                          ),
-                          (route) => false,
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Image.asset(
-                            'assets/images/btn/search.png',
-                            height: 25,
-                          ),
-                          const Text(
-                            '搜尋',
-                            style: TextStyle(
-                              color: AppColor.primary,
+        Expanded(
+          /// To synchronize the building of all widget in this screen,
+          /// as for most cases, the ListView will be built slower than the others,
+          /// causing a visual glitch because of the use of Expanded
+          child: _isLoading
+              ? Container()
+              : Container(
+                  color: AppColor.primary,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 5.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            ElevatedButton(
+                              onPressed: () {
+                                Navigator.of(context).pushAndRemoveUntil(
+                                  MaterialPageRoute(
+                                    builder: (context) => DealAppLayout(index: 1),
+                                  ),
+                                  (route) => false,
+                                );
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Image.asset(
+                                    'assets/images/btn/search.png',
+                                    height: 25,
+                                  ),
+                                  const Text(
+                                    '搜尋',
+                                    style: TextStyle(
+                                      color: AppColor.primary,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                            ElevatedButton(
+                              onPressed: () {},
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Image.asset(
+                                    'assets/images/btn/cat.png',
+                                    height: 25,
+                                  ),
+                                  const Text(
+                                    '類別',
+                                    style: TextStyle(color: AppColor.primary),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            ElevatedButton(
+                              onPressed: () async {},
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Image.asset(
+                                    'assets/images/btn/area.png',
+                                    height: 25,
+                                  ),
+                                  const Text(
+                                    '區域',
+                                    style: TextStyle(color: AppColor.primary),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+        ),
+
+        /// See above documentation
+        _isLoading
+            ? Container()
+            : Container(
+                height: 40,
+                alignment: Alignment.center,
+                color: Colors.grey.shade100,
+                child: TabBar(
+                  onTap: (value) async {
+                    setState(() {
+                      _currentPage = value;
+                      currentPageSorting = _currentPage == 0 ? SortingOption.time : SortingOption.distance;
+                      _pageController.animateToPage(
+                        _currentPage,
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.ease,
+                      );
+                    });
+                    await _search(currentPageSorting);
+                  },
+                  controller: _tabController,
+                  indicatorColor: AppColor.secondary,
+                  tabAlignment: TabAlignment.fill,
+                  tabs: [
+                    Tab(
+                      child: Text(
+                        L10n.of(context)!.latest,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColor.paragraph,
+                        ),
+                        softWrap: false,
+                        overflow: TextOverflow.fade,
                       ),
                     ),
-                    ElevatedButton(
-                      onPressed: () {},
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Image.asset(
-                            'assets/images/btn/cat.png',
-                            height: 25,
-                          ),
-                          const Text(
-                            '類別',
-                            style: TextStyle(color: AppColor.primary),
-                          ),
-                        ],
-                      ),
-                    ),
-                    ElevatedButton(
-                      onPressed: () async {},
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Image.asset(
-                            'assets/images/btn/area.png',
-                            height: 25,
-                          ),
-                          const Text(
-                            '區域',
-                            style: TextStyle(color: AppColor.primary),
-                          ),
-                        ],
+                    Tab(
+                      child: Text(
+                        L10n.of(context)!.nearby,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColor.paragraph,
+                        ),
+                        softWrap: false,
+                        overflow: TextOverflow.fade,
                       ),
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
-        ),
-        Container(
-          height: 40,
-          alignment: Alignment.center,
-          color: Colors.grey.shade100,
-          child: TabBar(
-            onTap: (value) async {
-              setState(() {
-                _currentPage = value;
-                currentPageSorting = _currentPage == 0 ? SortingOption.time : SortingOption.distance;
-                _pageController.animateToPage(
-                  _currentPage,
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.ease,
-                );
-              });
-              await _search(currentPageSorting);
-            },
-            controller: _tabController,
-            indicatorColor: AppColor.secondary,
-            tabAlignment: TabAlignment.fill,
-            tabs: [
-              Tab(
-                child: Text(
-                  L10n.of(context)!.latest,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: AppColor.paragraph,
-                  ),
-                  softWrap: false,
-                  overflow: TextOverflow.fade,
-                ),
-              ),
-              Tab(
-                child: Text(
-                  L10n.of(context)!.nearby,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: AppColor.paragraph,
-                  ),
-                  softWrap: false,
-                  overflow: TextOverflow.fade,
-                ),
-              ),
-            ],
-          ),
-        ),
         StreamProvider<NetworkStatus>(
           create: (context) => NetworkStatusService().networkStatusController.stream,
           initialData: NetworkStatus.online,
@@ -324,7 +340,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 },
                 children: [
                   SizedBox(
-                    height: MediaQuery.of(context).size.height * 0.7,
+                    height: MediaQuery.of(context).size.height * 0.7 - 3,
                     child: SmartRefresher(
                       controller: _refreshController[SortingOption.time]!,
                       enablePullDown: true,
@@ -338,12 +354,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                       child: _isFetching
                           ? SizedBox(
-                              height: MediaQuery.of(context).size.height * 0.7,
+                              height: MediaQuery.of(context).size.height * 0.7 - 3,
                               child: const Center(
                                 child: CircularProgressIndicator(),
                               ),
                             )
                           : ListView.builder(
+                              shrinkWrap: true,
                               itemCount: _orders[SortingOption.time]!.length,
                               itemBuilder: (context, index) {
                                 Order order = _orders[SortingOption.time]![index];
@@ -361,7 +378,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 );
 
                                 return Ribbon(
-                                  /// Small length to minimize Ribbon size to make it seems that it is not rendered,
+                                  /// Small length to minimize Ribbon size to make it appears that it is not rendered,
                                   /// as the plugin does not include option to hide itself
                                   farLength: isPriceUpdated ? 48 : 0.1,
                                   nearLength: 0,
@@ -459,7 +476,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ),
                   SizedBox(
-                    height: MediaQuery.of(context).size.height * 0.7,
+                    height: MediaQuery.of(context).size.height * 0.7 - 3,
                     child: SmartRefresher(
                       controller: _refreshController[SortingOption.distance]!,
                       enablePullDown: true,
@@ -474,12 +491,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                       child: _isFetching
                           ? SizedBox(
-                              height: MediaQuery.of(context).size.height * 0.7,
+                              height: MediaQuery.of(context).size.height * 0.7 - 3,
                               child: const Center(
                                 child: CircularProgressIndicator(),
                               ),
                             )
                           : ListView.builder(
+                              shrinkWrap: true,
                               itemCount: _orders[SortingOption.distance]!.length,
                               itemBuilder: (context, index) {
                                 Order order = _orders[SortingOption.distance]![index];

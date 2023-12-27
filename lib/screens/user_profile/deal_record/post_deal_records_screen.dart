@@ -166,15 +166,16 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(
-            builder: (context) => DealAppLayout(index: 4),
-          ),
-          (route) => false,
-        );
-        return true;
+    return PopScope(
+      onPopInvoked: (didPop) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (context) => DealAppLayout(index: 4),
+            ),
+            (route) => false,
+          );
+        });
       },
       child: Scaffold(
         appBar: AppBar(
@@ -182,12 +183,14 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(
-                  builder: (context) => DealAppLayout(index: 4),
-                ),
-                (route) => false,
-              );
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder: (context) => DealAppLayout(index: 4),
+                  ),
+                  (route) => false,
+                );
+              });
             },
           ),
           title: Text(
@@ -367,10 +370,15 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                               L10n.of(context)!.publish,
                                               L10n.of(context)!.deleteDeal,
                                             ],
-                                            buttonsColors: const [
+                                            buttonsColors: [
                                               AppColor.primary,
                                               AppColor.primary,
-                                              AppColor.error,
+                                              AppColor.paragraph.withOpacity(0.7),
+                                            ],
+                                            buttonOutlined: const [
+                                              false,
+                                              false,
+                                              true,
                                             ],
                                             onTap: () {
                                               Navigator.of(context).push(
@@ -458,7 +466,14 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                   : L10n.of(context)!.extraFee,
                                               applied ? L10n.of(context)!.userCloseDeal : L10n.of(context)!.unpublish,
                                             ],
-                                            buttonsColors: const [AppColor.primary, AppColor.error],
+                                            buttonsColors: [
+                                              AppColor.primary,
+                                              AppColor.paragraph.withOpacity(0.7),
+                                            ],
+                                            buttonOutlined: const [
+                                              false,
+                                              true,
+                                            ],
                                             buttonsOnPressed: [
                                               () {
                                                 if (applied) {
@@ -647,7 +662,11 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                           AppColor.primary,
                                           doerFinish && order.acceptStatusId == 32
                                               ? AppColor.paragraph.withOpacity(0.5)
-                                              : AppColor.error
+                                              : AppColor.paragraph
+                                        ],
+                                        buttonOutlined: const [
+                                          false,
+                                          true,
                                         ],
                                         onTap: () async {
                                           context.loaderOverlay.show();

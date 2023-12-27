@@ -6,6 +6,7 @@ import '../../../models/translation.dart';
 import '../../../utils/toast.dart';
 import '../config/definition.dart';
 import '../enums/supported_locale.dart';
+import '../l10n/l10n.dart';
 import '../services/api.dart';
 
 import '../utils/misc.dart';
@@ -175,31 +176,36 @@ class Order {
     required dynamic ids,
     int? page,
   }) async {
-    Map<String, String> query;
-    if (ids.runtimeType == int) {
-      query = {
-        'id': ids.toString(),
-      };
-    } else {
-      query = {
-        for (var id in ids) 'id[${ids.indexOf(id)}]': id.toString(),
-        'page': page.toString(),
-      };
-    }
-    var res = await Api().get(
-      context: context,
-      path: '/api/order/by-id',
-      queries: query,
-    );
-    if (res?.success ?? false) {
-      return ids.runtimeType == int
-          ? Order.fromJson(res!.data!['deals'])
-          : PaginatedData.fromDealResponse(
-              res!.data!['deals'],
-              [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
-            );
-    } else {
-      AppToast.alert(res?.message ?? '');
+    try {
+      Map<String, String> query;
+      if (ids.runtimeType == int) {
+        query = {
+          'id': ids.toString(),
+        };
+      } else {
+        query = {
+          for (var id in ids) 'id[${ids.indexOf(id)}]': id.toString(),
+          'page': page.toString(),
+        };
+      }
+      var res = await Api().get(
+        context: context,
+        path: '/api/order/by-id',
+        queries: query,
+      );
+      if (res?.success ?? false) {
+        return ids.runtimeType == int
+            ? Order.fromJson(res!.data!['deals']['data'][0])
+            : PaginatedData.fromDealResponse(
+                res!.data!['deals'],
+                [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
+              );
+      } else {
+        AppToast.alert(res?.message ?? '');
+      }
+    } catch (e) {
+      if (context.mounted) AppToast.alert(L10n.of(context)!.unknownError);
+      return null;
     }
     return null;
   }

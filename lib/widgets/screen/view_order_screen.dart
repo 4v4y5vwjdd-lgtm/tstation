@@ -2,7 +2,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
-import 'package:loader_overlay/loader_overlay.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:timeago/timeago.dart' as timeago;
@@ -26,6 +25,7 @@ import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
+import '../../utils/network.dart';
 import '../../utils/toast.dart';
 import '../category/components/category_option.dart';
 import '../popup_menu.dart';
@@ -193,13 +193,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
-        setState(() {
-          mapVisible = false;
+    return PopScope(
+      onPopInvoked: (didPop) async {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          setState(() {
+            mapVisible = false;
+          });
         });
-        Navigator.of(context).pop();
-        return true;
       },
       child: Scaffold(
         appBar: AppBar(
@@ -699,8 +699,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         ),
                       ],
                       if (hasMainFloatingButton || hasSecondaryButton)
-                        const SizedBox(
-                          height: 75,
+                        SizedBox(
+                          height: widget.btnDescription != null ? 100 : 65,
                         ),
                     ],
                   ),
@@ -760,8 +760,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           final box = context.findRenderObject() as RenderBox?;
 
                           await Share.share(
-                            'Check out this DEAL \nwww.google.com',
-                            subject: 'DEAL',
+                            buildAppUri(path: 'deal/${widget.order.id}').toString(),
+                            subject: widget.order.title,
                             sharePositionOrigin: box!.localToGlobal(Offset.zero) & box.size,
                           );
                         },

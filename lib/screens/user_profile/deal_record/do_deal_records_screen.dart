@@ -170,15 +170,16 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(
-            builder: (context) => DealAppLayout(index: 4),
-          ),
-          (route) => false,
-        );
-        return true;
+    return PopScope(
+      onPopInvoked: (didPop) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (context) => DealAppLayout(index: 4),
+            ),
+            (route) => false,
+          );
+        });
       },
       child: Scaffold(
         appBar: AppBar(
@@ -186,12 +187,14 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(
-                  builder: (context) => DealAppLayout(index: 4),
-                ),
-                (route) => false,
-              );
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder: (context) => DealAppLayout(index: 4),
+                  ),
+                  (route) => false,
+                );
+              });
             },
           ),
           title: Text(
@@ -432,7 +435,11 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                         ],
                                         buttonsColors: [
                                           canFinish ? AppColor.primary : AppColor.paragraph.withOpacity(0.5),
-                                          AppColor.error,
+                                          AppColor.paragraph.withOpacity(0.7),
+                                        ],
+                                        buttonOutlined: [
+                                          false,
+                                          true,
                                         ],
                                         onTap: () async {
                                           context.loaderOverlay.show();
@@ -504,6 +511,9 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                         buttonsColors: [
                                           AppColor.primary,
                                         ],
+                                        buttonOutlined: [
+                                          false,
+                                        ],
                                         onTap: () async {
                                           context.loaderOverlay.show();
                                           if (context.mounted) {
@@ -556,7 +566,6 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                       return DealRecord(
                                         order: order,
                                         showBorder: true,
-                                        buttonsOnPressed: [],
                                         onTap: () async {
                                           context.loaderOverlay.show();
                                           Partner partner = (await Order.fetchOwnerData(context, id: order.id))[0];
@@ -606,7 +615,6 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                       return DealRecord(
                                         order: order,
                                         showBorder: true,
-                                        buttonsOnPressed: [],
                                         onTap: () async {
                                           context.loaderOverlay.show();
                                           Map<String, dynamic>? replyDetails = order.replyDetails;

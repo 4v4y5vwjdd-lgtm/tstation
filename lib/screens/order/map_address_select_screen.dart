@@ -49,8 +49,14 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
   }
 
   void _onScreenClose() {
-    widget.onClosed?.call(_getOrder());
-    Navigator.of(context).pop();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      widget.onClosed?.call(_getOrder());
+      if (mounted) {
+        setState(() {
+          isVisible = false;
+        });
+      }
+    });
   }
 
   @override
@@ -61,13 +67,9 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
-        setState(() {
-          isVisible = false;
-        });
+    return PopScope(
+      onPopInvoked: (didPop) {
         _onScreenClose();
-        return true;
       },
       child: Scaffold(
         appBar: AppBar(
@@ -75,10 +77,8 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_outlined, color: Colors.white),
             onPressed: () {
-              setState(() {
-                isVisible = false;
-              });
               _onScreenClose();
+              Navigator.of(context).pop();
             },
           ),
           title: Text(
@@ -159,7 +159,10 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 0.0, horizontal: 18.0),
                   width: double.infinity,
                   child: FloatingActionButton.extended(
-                    onPressed: _onScreenClose,
+                    onPressed: () {
+                      _onScreenClose();
+                      Navigator.of(context).pop();
+                    },
                     heroTag: null,
                     elevation: 0,
                     highlightElevation: 0,

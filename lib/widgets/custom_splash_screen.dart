@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../utils/network.dart';
+
 class CustomSplashScreen extends StatefulWidget {
   /// Logo of the splash view.
   final Widget logo;
@@ -14,14 +16,16 @@ class CustomSplashScreen extends StatefulWidget {
   final Future future;
 
   final Widget done;
+  final Uri? initialUri;
   const CustomSplashScreen({
-    Key? key,
+    super.key,
     required this.logo,
     required this.loadingIndicator,
     required this.future,
     required this.done,
     this.showStatusBar = true,
-  }) : super(key: key);
+    this.initialUri,
+  });
 
   @override
   State<CustomSplashScreen> createState() => _CustomSplashScreenState();
@@ -51,11 +55,15 @@ class _CustomSplashScreenState extends State<CustomSplashScreen> {
     hideStatusBar(widget.showStatusBar);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await widget.future.then((value) {
-        Navigator.of(context).pushReplacement(
+        Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(
             builder: (context) => widget.done,
           ),
+          (route) => false,
         );
+        if (widget.initialUri != null) {
+          handleDeepLink(widget.initialUri!);
+        }
       });
     });
     super.initState();

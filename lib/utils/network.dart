@@ -1,9 +1,17 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 
 import '../../config/definition.dart';
 import '../enums/network_status.dart';
+import '../l10n/l10n.dart';
+import '../main.dart';
+import '../models/order.dart';
+import '../models/user.dart';
+import 'deal.dart';
+import 'toast.dart';
 
 /// Checks whether the device is connected to the internet continuously
 class NetworkStatusService {
@@ -43,4 +51,30 @@ Uri buildAppUri({
     queryParameters: queryParameters,
     fragment: fragment,
   );
+}
+
+void handleDeepLink(Uri deepLink) async {
+  final User user = GetIt.instance.get<User>();
+  final path = deepLink.path;
+
+  if (path.startsWith('/deal/')) {
+    final dealId = path.split('/').last;
+    Order? order = await Order.getDealById(navigatorKey.currentContext!, ids: int.tryParse(dealId));
+    if (order == null) {
+      AppToast.alert('Deal Not Found.');
+      return;
+    }
+    if (!navigatorKey.currentContext!.mounted) return;
+    Widget page = await pagePresetByStatus(
+      order: order,
+      user: user,
+      isCreatedDeals: order.ownerId == user.id,
+      context: navigatorKey.currentContext!,
+    );
+    navigatorKey.currentState!.push(
+      MaterialPageRoute(
+        builder: (context) => page,
+      ),
+    );
+  }
 }

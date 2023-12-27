@@ -12,6 +12,7 @@ import '../../l10n/l10n.dart';
 import '../../models/order.dart';
 import '../../styles/color.dart';
 import '../../styles/text.dart';
+import '../../utils/dialog.dart';
 import '../../widgets/icon_text_button.dart';
 import '../order/order_screen.dart';
 
@@ -241,7 +242,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                         3,
                                       ),
                                       dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
-                                      customContent: Container(
+                                      customContent: () => Container(
                                         width: MediaQuery.of(context).size.width * 0.9,
                                         decoration: BoxDecoration(
                                           color: Colors.white,
@@ -321,11 +322,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     width: MediaQuery.of(context).size.width * 0.29,
                     child: ElevatedButton.icon(
                       onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const PaymentHistoryScreen(),
-                          ),
-                        );
+                        // Navigator.of(context).push(
+                        //   MaterialPageRoute(
+                        //     builder: (context) => const PaymentHistoryScreen(),
+                        //   ),
+                        // );
+                        captchaDialog(context);
                       },
                       icon: const Icon(
                         Icons.attach_money,

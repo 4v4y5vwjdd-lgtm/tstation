@@ -44,6 +44,18 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
     );
   }
 
+  PresetAddress? _initialValue() {
+    if (_selectedAddress != null && _selectedAddress is PresetAddress) {
+      return _selectedAddress as PresetAddress;
+    } else if (widget.order.address != null && widget.order.address is OrderAddress) {
+      OrderAddress orderAddress = widget.order.address as OrderAddress;
+      if (orderAddress.googleMapId == null) {
+        return orderAddress.toPresetAddress();
+      }
+    }
+    return null;
+  }
+
   @override
   void initState() {
     _selectedAddress = widget.order.address;
@@ -150,11 +162,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                         builder: (context) => PresetAddressSelectionScreen(
                           countryCode: int.tryParse(AppLocalization.currentCountryCode!)!,
                           max: 1,
-                          initialValue: _selectedAddress != null && _selectedAddress.runtimeType == PresetAddress
-                              ? _selectedAddress as PresetAddress
-                              : widget.order.address != null
-                                  ? (widget.order.address as OrderAddress).toPresetAddress()
-                                  : null,
+                          initialValue: _initialValue(),
                           onChanged: (options) {
                             if (options == null) {
                               return;

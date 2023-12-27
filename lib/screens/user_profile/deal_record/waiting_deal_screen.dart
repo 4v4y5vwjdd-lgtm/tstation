@@ -200,40 +200,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        elevation: 0.0,
-        actions: <Widget>[
-          PopupMenu(
-            items: popupMenuButtons.reversed.toList(),
-          ),
-        ],
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (context) {
-                return widget.isOwner
-                    ? const PostDealRecordsScreen(tabIndex: 2)
-                    : widget.order.acceptStatusId == 21
-                        ? const DoDealRecordsScreen(tabindex: 1)
-                        : const DoDealRecordsScreen(tabindex: 2);
-              }),
-            );
-          },
-        ),
-        title: Text(
-          widget.isOwner ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
-          style: const TextStyle(
-            fontSize: 18.0,
-            color: Colors.white,
-          ),
-        ),
-        centerTitle: true,
-      ),
-      resizeToAvoidBottomInset: false,
-      body: WillPopScope(
-        onWillPop: () async {
+    return PopScope(
+      onPopInvoked: (didPop) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(builder: (context) {
               return widget.isOwner
@@ -243,9 +212,43 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                       : const DoDealRecordsScreen(tabindex: 2);
             }),
           );
-          return true;
-        },
-        child: ScrollConfiguration(
+        });
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          elevation: 0.0,
+          actions: <Widget>[
+            PopupMenu(
+              items: popupMenuButtons.reversed.toList(),
+            ),
+          ],
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+            onPressed: () {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(builder: (context) {
+                    return widget.isOwner
+                        ? const PostDealRecordsScreen(tabIndex: 2)
+                        : widget.order.acceptStatusId == 21
+                            ? const DoDealRecordsScreen(tabindex: 1)
+                            : const DoDealRecordsScreen(tabindex: 2);
+                  }),
+                );
+              });
+            },
+          ),
+          title: Text(
+            widget.isOwner ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
+            style: const TextStyle(
+              fontSize: 18.0,
+              color: Colors.white,
+            ),
+          ),
+          centerTitle: true,
+        ),
+        resizeToAvoidBottomInset: false,
+        body: ScrollConfiguration(
           behavior: DisableScrollGlow(),
           child: SingleChildScrollView(
             child: Padding(
