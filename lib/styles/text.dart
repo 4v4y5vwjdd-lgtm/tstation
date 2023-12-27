@@ -24,11 +24,11 @@ class UnderlineText extends StatefulWidget {
   final Color color;
 
   const UnderlineText({
-    Key? key,
+    super.key,
     required this.text,
     required this.style,
     required this.color,
-  }) : super(key: key);
+  });
 
   @override
   State<UnderlineText> createState() => _UnderlineTextState();

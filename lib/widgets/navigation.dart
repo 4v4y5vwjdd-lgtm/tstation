@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:double_back_to_close_app/double_back_to_close_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -44,10 +45,12 @@ class DealAppLayout extends StatefulWidget {
 class _DealAppLayoutState extends State<DealAppLayout> {
   int _currentIndex = 0;
   int lastTime = 0;
+  DateTime? currentBackPressTime;
   final TextEditingController _keywordController = TextEditingController();
   @override
   void initState() {
     _currentIndex = widget.index;
+    setState(() {});
     super.initState();
   }
 
@@ -210,21 +213,21 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
-        if (!Platform.isAndroid) {
-          return true;
-        }
-        int diff = DateTime.now().second - lastTime;
-        if (diff >= 0 && diff < 2) {
-          lastTime = 0;
-          SystemNavigator.pop();
-          return true;
-        } else {
-          lastTime = DateTime.now().second;
+    return PopScope(
+      key: ValueKey(DateTime.timestamp()),
+      canPop: false,
+      onPopInvoked: (didPop) {
+        if (!Platform.isAndroid) SystemNavigator.pop();
+        DateTime now = DateTime.now();
+        if (currentBackPressTime == null || now.difference(currentBackPressTime!) > const Duration(seconds: 2)) {
+          currentBackPressTime = now;
           AppToast.warn(L10n.of(context)!.pressAgainToQuit);
-          return false;
+          return;
         }
+        setState(() {
+          currentBackPressTime = null;
+        });
+        SystemNavigator.pop();
       },
       child: Scaffold(
         appBar: AppBar(

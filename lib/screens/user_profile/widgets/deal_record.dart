@@ -25,6 +25,7 @@ class DealRecord extends StatefulWidget {
   final List<Function()>? buttonsOnPressed;
   final List<Color>? buttonsColors;
   final List<String>? buttonsTexts;
+  final List<bool>? buttonOutlined;
   final bool showBorder;
   const DealRecord({
     super.key,
@@ -37,6 +38,7 @@ class DealRecord extends StatefulWidget {
     this.buttonsOnPressed,
     this.buttonsColors,
     this.buttonsTexts,
+    this.buttonOutlined,
     this.showBorder = false,
   });
 
@@ -339,11 +341,16 @@ class _DealRecordState extends State<DealRecord> {
                             color: widget.buttonsColors![i],
                           ),
                         ),
+                        backgroundColor: (widget.buttonOutlined?[i] ?? true)
+                            ? null
+                            : MaterialStateProperty.all(
+                                widget.buttonsColors![i],
+                              ),
                       ),
                       child: Text(
                         widget.buttonsTexts![i],
                         style: TextStyle(
-                          color: widget.buttonsColors![i],
+                          color: (widget.buttonOutlined?[i] ?? true) ? widget.buttonsColors![i] : Colors.white,
                           fontSize: 13,
                         ),
                       ),

@@ -128,13 +128,15 @@ class OrderFullMapState extends State<FullMapScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
-        setState(() {
-          isVisible = false;
+    return PopScope(
+      onPopInvoked: (didPop) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            setState(() {
+              isVisible = false;
+            });
+          }
         });
-        Navigator.of(context).pop();
-        return true;
       },
       child: Visibility(
         visible: isVisible,

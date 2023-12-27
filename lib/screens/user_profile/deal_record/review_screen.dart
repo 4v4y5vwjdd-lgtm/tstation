@@ -81,14 +81,15 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (context) {
-            return widget.isOwner ? const PostDealRecordsScreen(tabIndex: 3) : const DoDealRecordsScreen(tabindex: 3);
-          }),
-        );
-        return true;
+    return PopScope(
+      onPopInvoked: (didPop) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) {
+              return widget.isOwner ? const PostDealRecordsScreen(tabIndex: 3) : const DoDealRecordsScreen(tabindex: 3);
+            }),
+          );
+        });
       },
       child: Scaffold(
         appBar: AppBar(
@@ -96,13 +97,15 @@ class _ReviewScreenState extends State<ReviewScreen> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              Navigator.of(context).pushReplacement(
-                MaterialPageRoute(builder: (context) {
-                  return widget.isOwner
-                      ? const PostDealRecordsScreen(tabIndex: 3)
-                      : const DoDealRecordsScreen(tabindex: 3);
-                }),
-              );
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(builder: (context) {
+                    return widget.isOwner
+                        ? const PostDealRecordsScreen(tabIndex: 3)
+                        : const DoDealRecordsScreen(tabindex: 3);
+                  }),
+                );
+              });
             },
           ),
           title: Text(

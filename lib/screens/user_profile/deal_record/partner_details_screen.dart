@@ -258,7 +258,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                       3,
                                     ),
                                     dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
-                                    customContent: Container(
+                                    customContent: () => Container(
                                       width: MediaQuery.of(context).size.width * 0.9,
                                       decoration: BoxDecoration(
                                         color: Colors.white,

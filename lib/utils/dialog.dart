@@ -9,6 +9,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
+import 'package:slider_captcha/slider_captcha.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:hl_image_picker/hl_image_picker.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -38,6 +39,8 @@ import '../styles/color.dart';
 import '../widgets/navigation.dart';
 
 import 'location.dart';
+
+/// Every dialogs / modals used in this project
 
 void showPriceUpdateModal({
   required Order order,
@@ -2146,7 +2149,7 @@ void reportDialog(BuildContext context) {
     actions: [
       ElevatedButton(
         onPressed: () async {
-          Navigator.of(context).pop();
+          Navigator.pop(navigatorKey.currentContext!);
         },
         style: ElevatedButton.styleFrom(
           elevation: 0,
@@ -2166,5 +2169,28 @@ void reportDialog(BuildContext context) {
         ),
       ),
     ],
+  );
+}
+
+void captchaDialog(BuildContext context) {
+  SliderController controller = SliderController();
+  Dialogs.materialDialog(
+    context: context,
+    customView: SliderCaptcha(
+      controller: controller,
+      image: Image.asset(
+        'assets/images/default_background.png',
+        fit: BoxFit.fitWidth,
+      ),
+      colorBar: AppColor.primary,
+      colorCaptChar: AppColor.primary,
+      onConfirm: (confirm) async {
+        if (confirm) {
+          Navigator.of(context).pop();
+        } else {
+          controller.create();
+        }
+      },
+    ),
   );
 }

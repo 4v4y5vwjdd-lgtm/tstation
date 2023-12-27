@@ -135,7 +135,7 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
                       mainAxisSize: MainAxisSize.min,
                       children: [categoryBox],
                     );
-                  }).toList(),
+                  }),
                   if (_categoryBoxes.length < widget.capacity)
                     Container(
                       width: widget.boxWidth,
