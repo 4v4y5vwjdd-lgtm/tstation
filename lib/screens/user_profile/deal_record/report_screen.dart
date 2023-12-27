@@ -584,7 +584,9 @@ class _ReportScreenState extends State<ReportScreen> {
                             images: _selectedImages?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
                           ).then((value) {
                             Navigator.of(context).pop();
-                            reportDialog(context);
+                            if (value) {
+                              reportDialog(context);
+                            }
 
                             context.loaderOverlay.hide();
                           });
@@ -597,7 +599,9 @@ class _ReportScreenState extends State<ReportScreen> {
                             images: _selectedImages?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
                           ).then((value) {
                             Navigator.of(context).pop();
-                            reportDialog(context);
+                            if (value) {
+                              reportDialog(context);
+                            }
 
                             context.loaderOverlay.hide();
                           });
