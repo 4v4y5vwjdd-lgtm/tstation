@@ -87,12 +87,12 @@ Future<Widget> pagePresetByStatus({
           floatingButtonColor: AppColor.paragraph.withOpacity(0.5),
           floatingButtonAction: () async {
             if (applied) {
-              final GlobalKey formKey = GlobalKey<FormState>();
+              final GlobalKey<FormState> formKey = GlobalKey<FormState>();
               final TextEditingController controller = TextEditingController();
               closeDealDialog(
                 context: context,
                 controller: controller,
-                formKey: formKey as GlobalKey<FormState>,
+                formKey: formKey,
                 order: order,
               );
             } else {

@@ -12,7 +12,6 @@ import '../../l10n/l10n.dart';
 import '../../models/order.dart';
 import '../../styles/color.dart';
 import '../../styles/text.dart';
-import '../../utils/dialog.dart';
 import '../../widgets/icon_text_button.dart';
 import '../order/order_screen.dart';
 
@@ -21,6 +20,7 @@ import 'deal_record/do_deal_records_screen.dart';
 import 'deal_record/favorite_screen.dart';
 import 'deal_record/post_deal_records_screen.dart';
 import 'info_edit/user_info_screen.dart';
+import 'payment_record/payment_history_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -321,12 +321,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     width: MediaQuery.of(context).size.width * 0.29,
                     child: ElevatedButton.icon(
                       onPressed: () {
-                        // Navigator.of(context).push(
-                        //   MaterialPageRoute(
-                        //     builder: (context) => const PaymentHistoryScreen(),
-                        //   ),
-                        // );
-                        captchaDialog(context);
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const PaymentHistoryScreen(),
+                          ),
+                        );
                       },
                       icon: const Icon(
                         Icons.attach_money,

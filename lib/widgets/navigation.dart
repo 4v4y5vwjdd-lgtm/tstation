@@ -21,7 +21,7 @@ import '../styles/color.dart';
 import '../utils/dialog.dart';
 import '../../../utils/toast.dart';
 import 'popup_menu.dart';
-import 'screen/deal_list_screen.dart';
+import '../screens/home/widgets/deal_list_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 

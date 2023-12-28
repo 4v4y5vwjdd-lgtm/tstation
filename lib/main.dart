@@ -100,8 +100,6 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
 
   void _handleIncomingLinks() {
     if (!kIsWeb) {
-      // It will handle app links while the app is already started - be it in
-      // the foreground or in the background.
       _sub = uriLinkStream.listen((Uri? uri) {
         if (!mounted) return;
         setState(() {

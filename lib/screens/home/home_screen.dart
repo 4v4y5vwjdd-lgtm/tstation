@@ -340,7 +340,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 },
                 children: [
                   SizedBox(
-                    height: MediaQuery.of(context).size.height * 0.7,
+                    height: MediaQuery.of(context).size.height * 0.7 - 3,
                     child: SmartRefresher(
                       controller: _refreshController[SortingOption.time]!,
                       enablePullDown: true,

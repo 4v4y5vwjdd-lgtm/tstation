@@ -573,38 +573,47 @@ class _ReportScreenState extends State<ReportScreen> {
                         if (!validateReason) {
                           return;
                         }
-                        context.loaderOverlay.show();
                         if (widget.order != null) {
-                          await Order.reportDeal(
-                            context,
-                            id: widget.order!.id,
-                            userId: user.isLoggedIn ? user.id : null,
-                            comment: _controller.text,
-                            reasonId: json.encode(selectedReasonIds),
-                            images: _selectedImages?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
-                          ).then((value) {
-                            Navigator.of(context).pop();
-                            if (value) {
-                              reportDialog(context);
-                            }
-
-                            context.loaderOverlay.hide();
-                          });
+                          captchaDialog(
+                            context: context,
+                            onConfirm: () async {
+                              context.loaderOverlay.show();
+                              await Order.reportDeal(
+                                context,
+                                id: widget.order!.id,
+                                userId: user.isLoggedIn ? user.id : null,
+                                comment: _controller.text,
+                                reasonId: json.encode(selectedReasonIds),
+                                images: _selectedImages?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
+                              ).then((value) {
+                                Navigator.of(context).pop();
+                                if (value) {
+                                  reportDialog(context);
+                                }
+                                context.loaderOverlay.hide();
+                              });
+                            },
+                          );
                         } else if (widget.partner != null) {
-                          await Partner.reportUser(
-                            context,
-                            id: widget.partner!.id,
-                            comment: _controller.text,
-                            reasonId: json.encode(selectedReasonIds),
-                            images: _selectedImages?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
-                          ).then((value) {
-                            Navigator.of(context).pop();
-                            if (value) {
-                              reportDialog(context);
-                            }
-
-                            context.loaderOverlay.hide();
-                          });
+                          captchaDialog(
+                            context: context,
+                            onConfirm: () async {
+                              context.loaderOverlay.show();
+                              await Partner.reportUser(
+                                context,
+                                id: widget.partner!.id,
+                                comment: _controller.text,
+                                reasonId: json.encode(selectedReasonIds),
+                                images: _selectedImages?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
+                              ).then((value) {
+                                Navigator.of(context).pop();
+                                if (value) {
+                                  reportDialog(context);
+                                }
+                                context.loaderOverlay.hide();
+                              });
+                            },
+                          );
                         }
                       },
                     ),
