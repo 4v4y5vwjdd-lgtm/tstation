@@ -287,10 +287,10 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                             onTap: isOwner
                                 ? () async {
                                     await pagePresetByStatus(
+                                      context: context,
                                       order: _orders[index],
                                       user: _user,
                                       isCreatedDeals: true,
-                                      context: context,
                                     ).then((page) {
                                       Navigator.of(context).push(
                                         MaterialPageRoute(
@@ -306,7 +306,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                           order: _orders[index],
                                           floatingButtonColor: !isOwner
                                               ? apply || cancelledDeal
-                                                  ? AppColor.paragraph.withOpacity(0.3)
+                                                  ? AppColor.paragraph.withOpacity(0.2)
                                                   : AppColor.primary
                                               : null,
                                           floatingButtonText: !isOwner
@@ -314,20 +314,23 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                                   ? Text(
                                                       L10n.of(context)!.applied,
                                                       style: TextStyle(
-                                                        color: AppColor.paragraph.withOpacity(0.7),
+                                                        color: AppColor.paragraph.withOpacity(0.5),
+                                                        fontSize: 13,
                                                       ),
                                                     )
                                                   : cancelledDeal
                                                       ? Text(
                                                           L10n.of(context)!.cannotApply,
                                                           style: TextStyle(
-                                                            color: AppColor.paragraph.withOpacity(0.7),
+                                                            color: AppColor.paragraph.withOpacity(0.5),
+                                                            fontSize: 13,
                                                           ),
                                                         )
                                                       : Text(
                                                           L10n.of(context)!.apply,
                                                           style: const TextStyle(
                                                             color: Colors.white,
+                                                            fontSize: 13,
                                                           ),
                                                         )
                                               : null,

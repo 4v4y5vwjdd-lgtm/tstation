@@ -52,7 +52,6 @@ class Review {
     Map<String, String?>? query,
   }) async {
     var res = await Api().get(
-      context: context,
       path: '/api/review/${isPost ? 'post' : 'do'}/$userId',
       queries: query,
     );

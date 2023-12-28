@@ -52,6 +52,7 @@ void showPriceUpdateModal({
   final TextEditingController priceController = TextEditingController();
   priceController.clear();
   showModalBottomSheet(
+    context: context,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.only(
         topLeft: Radius.circular(8),
@@ -59,7 +60,6 @@ void showPriceUpdateModal({
       ),
     ),
     isScrollControlled: true,
-    context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, setState) {
         return Padding(
@@ -1956,10 +1956,10 @@ void languageSwitch(BuildContext context) {
 void countrySwitch(BuildContext context) {
   LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
   Dialogs.materialDialog(
+    context: context,
     dialogShape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(8),
     ),
-    context: context,
     title: '選擇地區',
     titleStyle: const TextStyle(
       color: AppColor.primary,

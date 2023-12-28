@@ -4,7 +4,7 @@ import 'l10n.dart';
 
 /// The translations for Chinese (`zh`).
 class L10nZh extends L10n {
-  L10nZh([String locale = 'zh']) : super(locale);
+  L10nZh([super.locale = 'zh']);
 
   @override
   String get homePage => '主页';
@@ -55,9 +55,6 @@ class L10nZh extends L10n {
   String get accept => '接受';
 
   @override
-  String get search => '搜寻';
-
-  @override
   String get keyword => '关键字';
 
   @override
@@ -67,22 +64,10 @@ class L10nZh extends L10n {
   String get specifyRange => '指定范围';
 
   @override
-  String get searchLocation => '搜寻地点';
-
-  @override
   String get region => '区域';
 
   @override
-  String get latest => '最新';
-
-  @override
-  String get distance => '距离';
-
-  @override
   String get sorting => '排序';
-
-  @override
-  String get filter => '筛选';
 
   @override
   String get extra => '加码';
@@ -497,6 +482,12 @@ class L10nZh extends L10n {
   String get home => '首页';
 
   @override
+  String get search => '搜寻';
+
+  @override
+  String get latest => '最新';
+
+  @override
   String get nearby => '附近';
 
   @override
@@ -551,10 +542,16 @@ class L10nZh extends L10n {
   String get sort => '排序';
 
   @override
+  String get distance => '距离';
+
+  @override
   String get time => '时间';
 
   @override
   String get area => '区域';
+
+  @override
+  String get searchLocation => '搜寻地点';
 
   @override
   String get confirm => '确定';
@@ -605,14 +602,17 @@ class L10nZh extends L10n {
   String get searchResult => '搜寻结果';
 
   @override
+  String get filter => '筛选';
+
+  @override
   String application(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count个申请',
       one: '1个申请',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -647,13 +647,13 @@ class L10nZh extends L10n {
 
   @override
   String maxPhoto(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '最多只能选择$count张照片',
       one: '最多只能选择1张照片',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -705,9 +705,6 @@ class L10nZh extends L10n {
   String get enterPhoneNumber => '请先输入电话号码';
 
   @override
-  String get noResult => '没有结果';
-
-  @override
   String get cannotApply => '无法申请';
 
   @override
@@ -721,6 +718,9 @@ class L10nZh extends L10n {
 
   @override
   String get failedToSearch => '无法搜寻';
+
+  @override
+  String get noResult => '没有结果';
 
   @override
   String get pressAgainToQuit => '再按一次退出';
@@ -745,13 +745,13 @@ class L10nZh extends L10n {
 
   @override
   String maxCategory(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '最多可选$count个类别',
       one: '最多可选1个类别',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -902,6 +902,15 @@ class L10nZh extends L10n {
 
   @override
   String get findSomeGoodStuff => '找好东西...';
+
+  @override
+  String get noMore => '已到底';
+
+  @override
+  String get loading => '加载中...';
+
+  @override
+  String get pullToLoadMore => '上拉以加载更多';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -957,9 +966,6 @@ class L10nZhHk extends L10nZh {
   String get accept => '接受';
 
   @override
-  String get search => '搜尋';
-
-  @override
   String get keyword => '關鍵字';
 
   @override
@@ -969,22 +975,10 @@ class L10nZhHk extends L10nZh {
   String get specifyRange => '指定範圍';
 
   @override
-  String get searchLocation => '搜尋地點';
-
-  @override
   String get region => '區域';
 
   @override
-  String get latest => '最新';
-
-  @override
-  String get distance => '距離';
-
-  @override
   String get sorting => '排序';
-
-  @override
-  String get filter => '篩選';
 
   @override
   String get extra => '加碼';
@@ -1399,6 +1393,12 @@ class L10nZhHk extends L10nZh {
   String get home => '首頁';
 
   @override
+  String get search => '搜尋';
+
+  @override
+  String get latest => '最新';
+
+  @override
   String get nearby => '附近';
 
   @override
@@ -1453,10 +1453,16 @@ class L10nZhHk extends L10nZh {
   String get sort => '排序';
 
   @override
+  String get distance => '距離';
+
+  @override
   String get time => '時間';
 
   @override
   String get area => '區域';
+
+  @override
+  String get searchLocation => '搜尋地點';
 
   @override
   String get confirm => '確定';
@@ -1507,14 +1513,17 @@ class L10nZhHk extends L10nZh {
   String get searchResult => '搜尋結果';
 
   @override
+  String get filter => '篩選';
+
+  @override
   String application(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count個申請',
       one: '1個申請',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -1549,13 +1558,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String maxPhoto(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '最多只能選擇$count張照片',
       one: '最多只能選擇1張照片',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -1607,9 +1616,6 @@ class L10nZhHk extends L10nZh {
   String get enterPhoneNumber => '請先輸入電話號碼';
 
   @override
-  String get noResult => '沒有結果';
-
-  @override
   String get cannotApply => '無法申請';
 
   @override
@@ -1623,6 +1629,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get failedToSearch => '無法搜尋';
+
+  @override
+  String get noResult => '沒有結果';
 
   @override
   String get pressAgainToQuit => '再按一次退出';
@@ -1647,13 +1656,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String maxCategory(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '最多可選$count個類別',
       one: '最多可選1個類別',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -1804,4 +1813,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get findSomeGoodStuff => '找好東西...';
+
+  @override
+  String get noMore => '已到底';
+
+  @override
+  String get loading => '加載中...';
+
+  @override
+  String get pullToLoadMore => '上拉以加載更多';
 }

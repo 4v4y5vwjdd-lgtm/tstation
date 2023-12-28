@@ -421,11 +421,11 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                           },
                                           () {
                                             dealDisputeDialog(
+                                              context: context,
                                               order: order,
                                               partner: order.owner!,
                                               isOwner: false,
                                               doerFinish: order.payment?.finishTime != null,
-                                              context: context,
                                             );
                                           }
                                         ],

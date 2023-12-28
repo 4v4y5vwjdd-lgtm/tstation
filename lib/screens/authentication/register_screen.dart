@@ -122,7 +122,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             });
 
                             var res = await Api().post(
-                              context: context,
                               path: '/api/auth/otp',
                               payload: {
                                 'phone': {
@@ -167,7 +166,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             closeKeyboard();
 
                             var res = await Api().post(
-                              context: context,
                               path: '/api/auth/register',
                               payload: {
                                 'phone': {

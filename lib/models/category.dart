@@ -20,7 +20,6 @@ abstract class Category {
   ) {
     return Api()
         .get(
-      context: context,
       path: '/api/category/${type.queryText}/$id',
     )
         ?.then((res) {
@@ -75,7 +74,7 @@ class MainCategory extends Category {
   static Future<List<MainCategory>> fetch(
     BuildContext context,
   ) async {
-    var response = await Api().get(context: context, path: '/api/category');
+    var response = await Api().get(path: '/api/category');
     return (response?.data!['category'] as List).map((e) => MainCategory.fromJson(e)).toList();
   }
 

@@ -146,10 +146,10 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                             showBorder: true,
                             onTap: () async {
                               Widget page = await pagePresetByStatus(
+                                context: context,
                                 order: order,
                                 user: user,
                                 isCreatedDeals: order.ownerId == user.id,
-                                context: context,
                               );
                               if (context.mounted) {
                                 Navigator.of(context).push(

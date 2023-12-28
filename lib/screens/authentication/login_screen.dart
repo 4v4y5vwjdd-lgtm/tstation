@@ -177,7 +177,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                   });
 
                                   var res = await Api().post(
-                                    context: context,
                                     path: '/api/auth/otp',
                                     payload: {
                                       'phone': {
@@ -226,7 +225,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ? {'password': _passwdController.text}
                                 : {'otp': _otpController.text};
                             var res = await Api().post(
-                              context: context,
                               path: '/api/auth/login',
                               payload: {
                                 'phone': {

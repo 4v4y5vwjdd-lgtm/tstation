@@ -331,7 +331,6 @@ class _OrderScreenState extends State<OrderScreen> {
       try {
         await Api()
             .post(
-          context: context,
           path: '/api/order',
           payload: _getOrder().toJson()..removeWhere((k, v) => v == null),
         )
@@ -370,7 +369,6 @@ class _OrderScreenState extends State<OrderScreen> {
       try {
         await Api()
             .post(
-          context: context,
           path: '/api/order/update',
           payload: order,
         )

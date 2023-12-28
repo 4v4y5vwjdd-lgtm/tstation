@@ -183,7 +183,6 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                       context.loaderOverlay.show();
                       try {
                         var res = await Api().put(
-                          context: context,
                           path: '/api/user',
                           payload: {
                             'old_password': _oldPwdController.text,

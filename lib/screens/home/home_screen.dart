@@ -163,7 +163,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   @override
   Widget build(BuildContext context) {
     return Column(
-      mainAxisAlignment: MainAxisAlignment.end,
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
         Expanded(
           /// To synchronize the building of all widget in this screen,
@@ -340,7 +340,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 },
                 children: [
                   SizedBox(
-                    height: MediaQuery.of(context).size.height * 0.7 - 3,
+                    height: MediaQuery.of(context).size.height * 0.7,
                     child: SmartRefresher(
                       controller: _refreshController[SortingOption.time]!,
                       enablePullDown: true,
@@ -395,10 +395,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     onTap: isOwner
                                         ? () async {
                                             await pagePresetByStatus(
+                                              context: context,
                                               order: order,
                                               user: _user,
                                               isCreatedDeals: true,
-                                              context: context,
                                             ).then((page) {
                                               Navigator.of(context).push(
                                                 MaterialPageRoute(
@@ -415,7 +415,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                                   order: order,
                                                   floatingButtonColor: !isOwner
                                                       ? apply || cancelledDeal
-                                                          ? AppColor.paragraph.withOpacity(0.3)
+                                                          ? AppColor.paragraph.withOpacity(0.2)
                                                           : AppColor.primary
                                                       : null,
                                                   reportable: true,
@@ -424,7 +424,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                                           ? Text(
                                                               L10n.of(context)!.applied,
                                                               style: TextStyle(
-                                                                color: AppColor.paragraph.withOpacity(0.7),
+                                                                color: AppColor.paragraph.withOpacity(0.5),
                                                                 fontSize: 13,
                                                               ),
                                                             )
@@ -432,7 +432,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                                               ? Text(
                                                                   L10n.of(context)!.cannotApply,
                                                                   style: TextStyle(
-                                                                    color: AppColor.paragraph.withOpacity(0.7),
+                                                                    color: AppColor.paragraph.withOpacity(0.5),
                                                                     fontSize: 13,
                                                                   ),
                                                                 )
@@ -532,10 +532,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     onTap: isOwner
                                         ? () async {
                                             await pagePresetByStatus(
+                                              context: context,
                                               order: order,
                                               user: _user,
                                               isCreatedDeals: true,
-                                              context: context,
                                             ).then((page) {
                                               Navigator.of(context).push(
                                                 MaterialPageRoute(

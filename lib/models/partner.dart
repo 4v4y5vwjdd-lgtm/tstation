@@ -62,7 +62,6 @@ class Partner {
     required int id,
   }) async {
     var res = await Api().get(
-      context: context,
       path: '/api/review/score/$id',
     );
     if (res?.success ?? false) {
@@ -77,7 +76,6 @@ class Partner {
     BuildContext context,
   ) async {
     var res = await Api().get(
-      context: context,
       path: '/api/report/reason/user',
     );
     if (res?.success ?? false) {
@@ -96,7 +94,7 @@ class Partner {
     List<String>? images,
   }) async {
     try {
-      var res = await Api().post(context: context, path: '/api/report/user', payload: {
+      var res = await Api().post(path: '/api/report/user', payload: {
         'id': id,
         'comment': comment,
         'reasons': reasonId,

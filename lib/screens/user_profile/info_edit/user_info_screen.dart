@@ -71,7 +71,6 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
     try {
       if (context.mounted) {
         var res = await Api().put(
-          context: context,
           path: '/api/user',
           payload: {
             'photo': base64Encode(finalImg.readAsBytesSync()),

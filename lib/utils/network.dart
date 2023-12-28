@@ -6,7 +6,6 @@ import 'package:get_it/get_it.dart';
 
 import '../../config/definition.dart';
 import '../enums/network_status.dart';
-import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/order.dart';
 import '../models/user.dart';

@@ -103,7 +103,6 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
                   }
 
                   var res = await Api().put(
-                    context: context,
                     path: '/api/user',
                     payload: payload,
                   );

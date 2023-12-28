@@ -147,10 +147,10 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
                                 widget.isCreatedDeals ? _orders[index].statusName : _orders[index].acceptStatusName,
                             onTap: () async {
                               Widget page = await pagePresetByStatus(
+                                context: context,
                                 order: _orders[index],
                                 user: user,
                                 isCreatedDeals: widget.isCreatedDeals,
-                                context: context,
                               );
                               if (context.mounted) {
                                 Navigator.of(context).push(

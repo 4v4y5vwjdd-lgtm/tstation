@@ -189,7 +189,6 @@ class Order {
         };
       }
       var res = await Api().get(
-        context: context,
         path: '/api/order/by-id',
         queries: query,
       );
@@ -211,7 +210,7 @@ class Order {
   }
 
   static Future<PaginatedData<List<Order>>?> search(BuildContext context, {Map<String, String?>? query}) async {
-    var res = await Api().get(context: context, path: '/api/order', queries: query);
+    var res = await Api().get(path: '/api/order', queries: query);
 
     if (res == null) {
       return null;
@@ -228,7 +227,6 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      context: context,
       path: '/api/order/count/$id',
     );
     if (res?.success ?? false) {
@@ -244,7 +242,6 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      context: context,
       path: '/api/order/view/$id',
     );
     if (!(res?.success ?? false)) {
@@ -257,7 +254,6 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      context: context,
       path: '/api/order/toggle-publish/$id',
       queries: {
         'publish': '1',
@@ -273,7 +269,6 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      context: context,
       path: '/api/order/toggle-publish/$id',
       queries: {
         'publish': '0',
@@ -289,7 +284,6 @@ class Order {
     required int id,
   }) async {
     var res = await Api().delete(
-      context: context,
       path: '/api/order/delete/$id',
     );
     if (res?.success ?? false) {
@@ -305,7 +299,6 @@ class Order {
     required double price,
   }) async {
     var res = await Api().post(
-      context: context,
       path: '/api/order/price-update',
       payload: {
         'id': id,
@@ -324,7 +317,6 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      context: context,
       path: '/api/order/do/apply/$id',
     );
     if (res?.success ?? false) {
@@ -340,7 +332,6 @@ class Order {
     required String password,
   }) async {
     var res = await Api().post(
-      context: context,
       path: '/api/order/close',
       payload: {
         'id': id,
@@ -359,7 +350,6 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      context: context,
       path: '/api/order/applicants/$id',
     );
     if (res?.success ?? false) {
@@ -378,7 +368,6 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      context: context,
       path: '/api/order/owner/$id',
     );
     if (res?.success ?? false) {
@@ -396,7 +385,6 @@ class Order {
     required int paymentMethod,
   }) async {
     var res = await Api().post(
-      context: context,
       path: '/api/order/accept',
       payload: {
         'deal_id': dealId,
@@ -417,7 +405,6 @@ class Order {
     required int dealId,
   }) async {
     var res = await Api().get(
-      context: context,
       path: '/api/user/reviews/$userId/$dealId',
     );
     if (res?.success ?? false) {
@@ -438,7 +425,7 @@ class Order {
     required int id,
     required String password,
   }) async {
-    var res = await Api().post(context: context, path: '/api/order/finish', payload: {
+    var res = await Api().post(path: '/api/order/finish', payload: {
       'id': id,
       'password': password,
     });
@@ -455,7 +442,7 @@ class Order {
     String? comment,
     required String reasonId,
   }) async {
-    var res = await Api().post(context: context, path: '/api/order/cancel', payload: {
+    var res = await Api().post(path: '/api/order/cancel', payload: {
       'id': id,
       'comment': comment,
       'reason_id': reasonId,
@@ -473,7 +460,7 @@ class Order {
     String? comment,
     required String reasonId,
   }) async {
-    var res = await Api().post(context: context, path: '/api/order/not-completed', payload: {
+    var res = await Api().post(path: '/api/order/not-completed', payload: {
       'id': id,
       'comment': comment,
       'reason_id': reasonId,
@@ -494,7 +481,7 @@ class Order {
     List<String>? images,
   }) async {
     try {
-      var res = await Api().post(context: context, path: '/api/report/order', payload: {
+      var res = await Api().post(path: '/api/report/order', payload: {
         'id': id,
         'reporter_id': userId,
         'comment': comment,
@@ -521,7 +508,6 @@ class Order {
     String? image,
   }) async {
     var res = await Api().post(
-      context: context,
       path: '/api/order/doerFinish',
       payload: {
         'id': id,
@@ -541,7 +527,6 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      context: context,
       path: '/api/order/do/cancel-application/$id',
     );
     if (res?.success ?? false) {
@@ -556,7 +541,6 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      context: context,
       path: '/api/reply/reason/cancel/$id',
     );
     if (res?.success ?? false) {
@@ -571,7 +555,6 @@ class Order {
     BuildContext context,
   ) async {
     var res = await Api().get(
-      context: context,
       path: '/api/reply/reason/not-completed',
     );
     if (res?.success ?? false) {
@@ -586,7 +569,6 @@ class Order {
     BuildContext context,
   ) async {
     var res = await Api().get(
-      context: context,
       path: '/api/report/reason/order',
     );
     if (res?.success ?? false) {
@@ -602,7 +584,6 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      context: context,
       path: '/api/order/reply/$id',
     );
     if (res?.success ?? false) {
@@ -618,7 +599,6 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      context: context,
       path: '/api/order/declined/$id',
     );
     if (res?.success ?? false) {
@@ -636,7 +616,6 @@ class Order {
     String? response,
   }) async {
     var res = await Api().post(
-      context: context,
       path: '/api/reply',
       payload: {
         'id': id,
@@ -659,7 +638,6 @@ class Order {
     String? response,
   }) async {
     var res = await Api().post(
-      context: context,
       path: '/api/reply/not-completed',
       payload: {
         'id': id,
@@ -680,7 +658,6 @@ class Order {
     required int id,
   }) async {
     var res = await Api().get(
-      context: context,
       path: '/api/order/do/reminder/$id',
     );
     if (res?.success ?? false) {

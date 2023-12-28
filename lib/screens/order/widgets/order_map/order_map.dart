@@ -178,7 +178,10 @@ class OrderMapState extends State<OrderMap> {
                 icon: const Icon(Icons.person),
                 onPressed: () async {
                   context.loaderOverlay.show();
-                  await moveCurrentPosition(updateLocation: true, context: context);
+                  await moveCurrentPosition(
+                    context: context,
+                    updateLocation: true,
+                  );
                 },
               ),
             ),

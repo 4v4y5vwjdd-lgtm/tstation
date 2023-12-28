@@ -284,9 +284,9 @@ class _DealRecordState extends State<DealRecord> {
                             Expanded(
                               child: Text(
                                 priceFormat(
+                                  context: context,
                                   price: widget.order.price,
                                   locale: Localizations.localeOf(context).toString(),
-                                  context: context,
                                 ),
                                 style: TextStyle(
                                   fontSize: 15,

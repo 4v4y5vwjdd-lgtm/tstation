@@ -62,7 +62,6 @@ class _TitleChangeScreenState extends State<TitleChangeScreen> {
                 context.loaderOverlay.show();
                 try {
                   var res = await Api().put(
-                    context: context,
                     path: '/api/user',
                     payload: {
                       'title_id': _isMale ? 1 : 2,

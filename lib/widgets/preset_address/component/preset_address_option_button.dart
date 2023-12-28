@@ -8,12 +8,14 @@ class PresetAddressOptionButton extends StatefulWidget {
     super.key,
     required this.option,
     this.isSelected = false,
+    this.all = false,
     required this.canSelect,
     this.onPressed,
   });
 
   final PresetAddress? option;
   final bool isSelected;
+  final bool all;
   final bool Function(bool isSelected) canSelect;
   final void Function(bool isSelected, PresetAddress? option)? onPressed;
 
@@ -51,7 +53,7 @@ class _PresetAddressOptionButtonState extends State<PresetAddressOptionButton> {
         ),
         padding: const EdgeInsets.all(8),
         child: Text(
-          widget.option!.name,
+          widget.all ? '全${widget.option!.name}' : widget.option!.name,
           style: TextStyle(
             color: _isSelected ? Colors.white : AppColor.primary,
             fontSize: 14,

@@ -4,7 +4,7 @@ import 'l10n.dart';
 
 /// The translations for English (`en`).
 class L10nEn extends L10n {
-  L10nEn([String locale = 'en']) : super(locale);
+  L10nEn([super.locale = 'en']);
 
   @override
   String get homePage => 'Home';
@@ -55,9 +55,6 @@ class L10nEn extends L10n {
   String get accept => 'Accept';
 
   @override
-  String get search => 'Search';
-
-  @override
   String get keyword => 'Keyword';
 
   @override
@@ -67,22 +64,10 @@ class L10nEn extends L10n {
   String get specifyRange => 'Specify range';
 
   @override
-  String get searchLocation => 'Search Location';
-
-  @override
   String get region => 'Region';
 
   @override
-  String get latest => 'Latest';
-
-  @override
-  String get distance => 'Distance';
-
-  @override
   String get sorting => 'Sorting';
-
-  @override
-  String get filter => 'Filter';
 
   @override
   String get extra => 'Extra';
@@ -184,7 +169,7 @@ class L10nEn extends L10n {
   String get birth => 'Birthday';
 
   @override
-  String get mr => 'Mr.';
+  String get mr => 'Mr';
 
   @override
   String get miss => 'Miss';
@@ -347,14 +332,14 @@ class L10nEn extends L10n {
 
   @override
   String times(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count times',
       two: 'twice',
       one: 'once',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -504,6 +489,12 @@ class L10nEn extends L10n {
   String get home => 'Home';
 
   @override
+  String get search => 'Search';
+
+  @override
+  String get latest => 'Latest';
+
+  @override
   String get nearby => 'Nearby';
 
   @override
@@ -558,10 +549,16 @@ class L10nEn extends L10n {
   String get sort => 'Sort By';
 
   @override
+  String get distance => 'Distance';
+
+  @override
   String get time => 'Time';
 
   @override
   String get area => 'Area';
+
+  @override
+  String get searchLocation => 'Search Location';
 
   @override
   String get confirm => 'Confirm';
@@ -612,14 +609,17 @@ class L10nEn extends L10n {
   String get searchResult => 'Search Result';
 
   @override
+  String get filter => 'Filter';
+
+  @override
   String application(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count applications',
       one: '1 application',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -654,13 +654,13 @@ class L10nEn extends L10n {
 
   @override
   String maxPhoto(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'You can only select $count photos',
       one: 'You can only select 1 photo',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -712,9 +712,6 @@ class L10nEn extends L10n {
   String get enterPhoneNumber => 'Please enter a phone number';
 
   @override
-  String get noResult => 'No Matching Result';
-
-  @override
   String get cannotApply => 'Cannot Apply';
 
   @override
@@ -728,6 +725,9 @@ class L10nEn extends L10n {
 
   @override
   String get failedToSearch => 'Failed To Search';
+
+  @override
+  String get noResult => 'No Matching Result';
 
   @override
   String get pressAgainToQuit => 'Press again to quit';
@@ -752,13 +752,13 @@ class L10nEn extends L10n {
 
   @override
   String maxCategory(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'You can select $count categories at maximum',
       one: 'You can select 1 category at maximum',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -909,4 +909,13 @@ class L10nEn extends L10n {
 
   @override
   String get findSomeGoodStuff => 'Find some good stuff...';
+
+  @override
+  String get noMore => 'You\'ve reached the end';
+
+  @override
+  String get loading => 'Loading...';
+
+  @override
+  String get pullToLoadMore => 'Pull to load more';
 }

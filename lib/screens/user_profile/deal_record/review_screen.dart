@@ -487,7 +487,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
                           context.loaderOverlay.show();
                           try {
                             var res = await Api().post(
-                              context: context,
                               path: '/api/review',
                               payload: {
                                 'deal_id': widget.order.id,

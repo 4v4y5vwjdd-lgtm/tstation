@@ -182,10 +182,10 @@ class _DealListScreenState extends State<DealListScreen> {
                     onTap: isOwner
                         ? () async {
                             await pagePresetByStatus(
+                              context: context,
                               order: order,
                               user: _user,
                               isCreatedDeals: true,
-                              context: context,
                             ).then((page) {
                               Navigator.of(context).push(
                                 MaterialPageRoute(

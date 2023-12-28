@@ -48,7 +48,6 @@ class Payment {
     required int id,
   }) async {
     var res = await Api().get(
-      context: context,
       path: '/api/order/payment/$id',
     );
     if (res?.success ?? false) {

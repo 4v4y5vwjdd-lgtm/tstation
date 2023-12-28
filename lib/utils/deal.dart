@@ -84,7 +84,7 @@ Future<Widget> pagePresetByStatus({
               fontSize: 13,
             ),
           ),
-          floatingButtonColor: AppColor.error.withOpacity(0.9),
+          floatingButtonColor: AppColor.paragraph.withOpacity(0.5),
           floatingButtonAction: () async {
             if (applied) {
               final GlobalKey formKey = GlobalKey<FormState>();
@@ -124,17 +124,17 @@ Future<Widget> pagePresetByStatus({
           secondaryButtonAction: applied
               ? () {
                   viewApplicationDialog(
-                    order: order,
                     context: context,
+                    order: order,
                   );
                 }
               : () {
                   // Apply page bottom modal
                   showPriceUpdateModal(
+                    context: context,
                     order: order,
                     originalPrice: order.price,
                     formKey: GlobalKey<FormState>(),
-                    context: context,
                   );
                 },
           secondaryButtonColor: applied ? AppColor.secondary.withOpacity(0.7) : AppColor.primary.withOpacity(0.7),

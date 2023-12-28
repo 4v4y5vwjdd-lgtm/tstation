@@ -37,7 +37,6 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
 
   Future<void> _proceed(PhoneNumber phoneNumber) async {
     Api().post(
-      context: context,
       path: '/api/auth/check-registration',
       payload: {'country': phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''), 'number': phoneNumber.number},
     )?.then((res) {

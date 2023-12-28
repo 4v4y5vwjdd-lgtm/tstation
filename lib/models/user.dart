@@ -73,7 +73,6 @@ class User {
         await user.fetchUserData(context);
         if (context.mounted) {
           await Api().post(
-            context: context,
             path: '/api/auth/check-registration',
             payload: {
               'country': user.phoneCountryCode,
@@ -96,7 +95,6 @@ class User {
   ) async {
     try {
       var res = await Api().get(
-        context: context,
         path: '/api/user',
       );
       if (res == null) return; // No internet connection
@@ -134,7 +132,6 @@ class User {
   }) async {
     try {
       var res = await Api().get(
-        context: context,
         path: '/api/user/orders',
         queries: {
           'user_id': userId.toString(),
@@ -163,7 +160,6 @@ class User {
     required int page,
   }) async {
     var res = await Api().get(
-      context: context,
       path: '/api/user/orders/accept',
       queries: acceptStatus == null
           ? {
@@ -191,7 +187,6 @@ class User {
     try {
       var res = await Api().get(
         path: '/api/user/favorites',
-        context: context,
       );
       if (res?.success ?? false) {
         return List<Map<String, dynamic>>.from(json.decode(res?.data!['favorites']['deals']));

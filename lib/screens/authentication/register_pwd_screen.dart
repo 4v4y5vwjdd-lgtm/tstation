@@ -140,7 +140,6 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                         return;
                       }
                       var res = await Api().put(
-                        context: context,
                         path: '/api/user',
                         payload: {
                           'new_password': _pwdController.text,

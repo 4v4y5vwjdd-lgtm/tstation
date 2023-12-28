@@ -53,7 +53,6 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
     String? parentCode,
   }) async {
     var res = await Api().get(
-      context: context,
       path: '/api/location/${locationType.toString()}',
       queries: {
         locationType.toParentCode(): parentCode,
@@ -98,29 +97,27 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
           ) ??
           [];
       if (widget.initialValue != null) {
+        cityList = await _fetchLocationPreset(
+              PresetAddressType.city,
+              parentCode: widget.initialValue!.provinceCode.toString(),
+            ) ??
+            [];
         initialCode[PresetAddressType.province] = widget.initialValue!.provinceCode!;
         PresetAddressType type = widget.initialValue!.type;
         if (type == PresetAddressType.city || type == PresetAddressType.area || type == PresetAddressType.street) {
-          cityList = await _fetchLocationPreset(
-                PresetAddressType.city,
-                parentCode: widget.initialValue!.provinceCode.toString(),
+          areaList = await _fetchLocationPreset(
+                PresetAddressType.area,
+                parentCode: widget.initialValue!.cityCode.toString(),
               ) ??
               [];
           initialCode[PresetAddressType.city] = widget.initialValue!.cityCode!;
           if (type == PresetAddressType.area || type == PresetAddressType.street) {
-            areaList = await _fetchLocationPreset(
-                  PresetAddressType.area,
-                  parentCode: widget.initialValue!.cityCode.toString(),
-                ) ??
-                [];
-            initialCode[PresetAddressType.area] = widget.initialValue!.areaCode!;
-          }
-          if (type == PresetAddressType.street) {
             streetList = await _fetchLocationPreset(
                   PresetAddressType.street,
                   parentCode: widget.initialValue!.areaCode.toString(),
                 ) ??
                 [];
+            initialCode[PresetAddressType.area] = widget.initialValue!.areaCode!;
           }
         }
       }
@@ -217,6 +214,17 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                           }
                         },
                         children: [
+                          Padding(
+                            padding: const EdgeInsets.only(left: 30.0),
+                            child: ExpansionTile(
+                              collapsedIconColor: Colors.transparent,
+                              iconColor: Colors.transparent,
+                              shape: const Border(),
+                              collapsedShape: const Border(),
+                              key: Key('${pIndex}_all'),
+                              title: _optionButton(provinceList[pIndex], index: pIndex, all: true),
+                            ),
+                          ),
                           ListView.builder(
                             key: Key('builder ${selected[1].toString()}'),
                             shrinkWrap: true,
@@ -253,6 +261,17 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                                         }
                                       },
                                       children: [
+                                        Padding(
+                                          padding: const EdgeInsets.only(left: 30.0),
+                                          child: ExpansionTile(
+                                            collapsedIconColor: Colors.transparent,
+                                            iconColor: Colors.transparent,
+                                            shape: const Border(),
+                                            collapsedShape: const Border(),
+                                            key: Key('${cIndex}_all'),
+                                            title: _optionButton(cityList[cIndex], index: cIndex, all: true),
+                                          ),
+                                        ),
                                         ListView.builder(
                                           key: Key('builder ${selected[2].toString()}'),
                                           shrinkWrap: true,
@@ -301,6 +320,18 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                                                         }
                                                       },
                                                       children: [
+                                                        Padding(
+                                                          padding: const EdgeInsets.only(left: 30.0),
+                                                          child: ExpansionTile(
+                                                            collapsedIconColor: Colors.transparent,
+                                                            iconColor: Colors.transparent,
+                                                            shape: const Border(),
+                                                            collapsedShape: const Border(),
+                                                            key: Key('${aIndex}_all'),
+                                                            title: _optionButton(areaList[aIndex],
+                                                                index: aIndex, all: true),
+                                                          ),
+                                                        ),
                                                         ListView.builder(
                                                           shrinkWrap: true,
                                                           padding: const EdgeInsets.only(left: 30),
@@ -346,57 +377,62 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
     );
   }
 
-  PresetAddressOptionButton _optionButton(PresetAddress address, {int? index}) {
+  PresetAddressOptionButton _optionButton(PresetAddress address, {int? index, bool all = false}) {
     return PresetAddressOptionButton(
       key: ValueKey(DateTime.now().millisecondsSinceEpoch),
       option: address,
       isSelected: _selectedOptions == address,
+      all: all,
       canSelect: (isSelected) => true,
       onPressed: (isSelected, option) async {
         if (isSelected && option != null) {
-          switch (option.type) {
-            case PresetAddressType.country:
-            // no country option
-            case PresetAddressType.province:
-              cityList.clear();
-              cityList = await _fetchLocationPreset(
-                    PresetAddressType.city,
-                    parentCode: address.provinceCode.toString(),
-                  ) ??
-                  [];
-              selected[0] = index ?? -1;
-              selected[1] = -1;
-              selected[2] = -1;
-              break;
-            case PresetAddressType.city:
-              areaList.clear();
-              areaList = await _fetchLocationPreset(
-                    PresetAddressType.area,
-                    parentCode: address.cityCode.toString(),
-                  ) ??
-                  [];
-              selected[1] = index ?? -1;
-              selected[2] = -1;
-              break;
-            case PresetAddressType.area:
-              if (widget.countryCode == 3) {
-                streetList.clear();
-                streetList = await _fetchLocationPreset(
-                      PresetAddressType.street,
-                      parentCode: address.areaCode.toString(),
+          if (!all) {
+            switch (option.type) {
+              case PresetAddressType.country:
+              // no country option
+              case PresetAddressType.province:
+                cityList.clear();
+                cityList = await _fetchLocationPreset(
+                      PresetAddressType.city,
+                      parentCode: address.provinceCode.toString(),
                     ) ??
                     [];
-                selected[2] = index ?? -1;
-              }
-              break;
-            case PresetAddressType.street:
-            // no need to handle expansion
+                selected[0] = index ?? -1;
+                selected[1] = -1;
+                selected[2] = -1;
+                break;
+              case PresetAddressType.city:
+                areaList.clear();
+                areaList = await _fetchLocationPreset(
+                      PresetAddressType.area,
+                      parentCode: address.cityCode.toString(),
+                    ) ??
+                    [];
+                selected[1] = index ?? -1;
+                selected[2] = -1;
+                break;
+              case PresetAddressType.area:
+                if (widget.countryCode == 3) {
+                  streetList.clear();
+                  streetList = await _fetchLocationPreset(
+                        PresetAddressType.street,
+                        parentCode: address.areaCode.toString(),
+                      ) ??
+                      [];
+                  selected[2] = index ?? -1;
+                }
+                break;
+              case PresetAddressType.street:
+              // no need to handle expansion
+            }
           }
           setState(() {
             _selectedOptions = option;
           });
         } else {
-          _selectedOptions = null;
+          setState(() {
+            _selectedOptions = null;
+          });
         }
       },
     );

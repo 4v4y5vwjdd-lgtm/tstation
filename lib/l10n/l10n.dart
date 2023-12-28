@@ -190,12 +190,6 @@ abstract class L10n {
   /// **'Accept'**
   String get accept;
 
-  /// No description provided for @search.
-  ///
-  /// In en, this message translates to:
-  /// **'Search'**
-  String get search;
-
   /// No description provided for @keyword.
   ///
   /// In en, this message translates to:
@@ -214,41 +208,17 @@ abstract class L10n {
   /// **'Specify range'**
   String get specifyRange;
 
-  /// No description provided for @searchLocation.
-  ///
-  /// In en, this message translates to:
-  /// **'Search Location'**
-  String get searchLocation;
-
   /// No description provided for @region.
   ///
   /// In en, this message translates to:
   /// **'Region'**
   String get region;
 
-  /// No description provided for @latest.
-  ///
-  /// In en, this message translates to:
-  /// **'Latest'**
-  String get latest;
-
-  /// No description provided for @distance.
-  ///
-  /// In en, this message translates to:
-  /// **'Distance'**
-  String get distance;
-
   /// No description provided for @sorting.
   ///
   /// In en, this message translates to:
   /// **'Sorting'**
   String get sorting;
-
-  /// No description provided for @filter.
-  ///
-  /// In en, this message translates to:
-  /// **'Filter'**
-  String get filter;
 
   /// No description provided for @extra.
   ///
@@ -451,7 +421,7 @@ abstract class L10n {
   /// No description provided for @mr.
   ///
   /// In en, this message translates to:
-  /// **'Mr.'**
+  /// **'Mr'**
   String get mr;
 
   /// No description provided for @miss.
@@ -1066,6 +1036,18 @@ abstract class L10n {
   /// **'Home'**
   String get home;
 
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @latest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get latest;
+
   /// No description provided for @nearby.
   ///
   /// In en, this message translates to:
@@ -1174,6 +1156,12 @@ abstract class L10n {
   /// **'Sort By'**
   String get sort;
 
+  /// No description provided for @distance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get distance;
+
   /// No description provided for @time.
   ///
   /// In en, this message translates to:
@@ -1185,6 +1173,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Area'**
   String get area;
+
+  /// No description provided for @searchLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Location'**
+  String get searchLocation;
 
   /// No description provided for @confirm.
   ///
@@ -1281,6 +1275,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Search Result'**
   String get searchResult;
+
+  /// No description provided for @filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filter;
 
   /// No description provided for @application.
   ///
@@ -1450,12 +1450,6 @@ abstract class L10n {
   /// **'Please enter a phone number'**
   String get enterPhoneNumber;
 
-  /// No description provided for @noResult.
-  ///
-  /// In en, this message translates to:
-  /// **'No Matching Result'**
-  String get noResult;
-
   /// No description provided for @cannotApply.
   ///
   /// In en, this message translates to:
@@ -1485,6 +1479,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Failed To Search'**
   String get failedToSearch;
+
+  /// No description provided for @noResult.
+  ///
+  /// In en, this message translates to:
+  /// **'No Matching Result'**
+  String get noResult;
 
   /// No description provided for @pressAgainToQuit.
   ///
@@ -1827,6 +1827,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Find some good stuff...'**
   String get findSomeGoodStuff;
+
+  /// No description provided for @noMore.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve reached the end'**
+  String get noMore;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get loading;
+
+  /// No description provided for @pullToLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull to load more'**
+  String get pullToLoadMore;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

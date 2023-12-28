@@ -340,6 +340,12 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                             showBorder: true,
                                             buttonsOnPressed: [
                                               () {
+                                                deleteDealDialog(
+                                                  context: context,
+                                                  order: order,
+                                                );
+                                              },
+                                              () {
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
                                                     builder: (context) => OrderScreen(
@@ -358,27 +364,21 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                   );
                                                 }
                                               },
-                                              () {
-                                                deleteDealDialog(
-                                                  order: order,
-                                                  context: context,
-                                                );
-                                              }
                                             ],
                                             buttonsTexts: [
+                                              L10n.of(context)!.deleteDeal,
                                               L10n.of(context)!.edit,
                                               L10n.of(context)!.publish,
-                                              L10n.of(context)!.deleteDeal,
                                             ],
                                             buttonsColors: [
-                                              AppColor.primary,
-                                              AppColor.primary,
                                               AppColor.paragraph.withOpacity(0.7),
+                                              AppColor.primary,
+                                              AppColor.primary,
                                             ],
                                             buttonOutlined: const [
-                                              false,
-                                              false,
                                               true,
+                                              false,
+                                              false,
                                             ],
                                             onTap: () {
                                               Navigator.of(context).push(
@@ -461,35 +461,20 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                             order: order,
                                             showBorder: true,
                                             buttonsTexts: [
+                                              applied ? L10n.of(context)!.userCloseDeal : L10n.of(context)!.unpublish,
                                               applied
                                                   ? '${L10n.of(context)!.view}${L10n.of(context)!.application((order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0))}'
                                                   : L10n.of(context)!.extraFee,
-                                              applied ? L10n.of(context)!.userCloseDeal : L10n.of(context)!.unpublish,
                                             ],
                                             buttonsColors: [
-                                              AppColor.primary,
                                               AppColor.paragraph.withOpacity(0.7),
+                                              AppColor.primary,
                                             ],
                                             buttonOutlined: const [
-                                              false,
                                               true,
+                                              false,
                                             ],
                                             buttonsOnPressed: [
-                                              () {
-                                                if (applied) {
-                                                  viewApplicationDialog(
-                                                    order: order,
-                                                    context: context,
-                                                  );
-                                                } else {
-                                                  showPriceUpdateModal(
-                                                    order: order,
-                                                    originalPrice: order.price,
-                                                    formKey: formKey as GlobalKey<FormState>,
-                                                    context: context,
-                                                  );
-                                                }
-                                              },
                                               () async {
                                                 if (applied) {
                                                   final TextEditingController controller = TextEditingController();
@@ -510,6 +495,21 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                   }
                                                 }
                                               },
+                                              () {
+                                                if (applied) {
+                                                  viewApplicationDialog(
+                                                    context: context,
+                                                    order: order,
+                                                  );
+                                                } else {
+                                                  showPriceUpdateModal(
+                                                    context: context,
+                                                    order: order,
+                                                    originalPrice: order.price,
+                                                    formKey: formKey as GlobalKey<FormState>,
+                                                  );
+                                                }
+                                              },
                                             ],
                                             onTap: () {
                                               Navigator.of(context).push(
@@ -526,7 +526,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                           fontSize: 13,
                                                         ),
                                                       ),
-                                                      floatingButtonColor: AppColor.error.withOpacity(0.9),
+                                                      floatingButtonColor: AppColor.paragraph.withOpacity(0.5),
                                                       floatingButtonAction: () async {
                                                         if (applied) {
                                                           final TextEditingController controller =
@@ -564,17 +564,17 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                       secondaryButtonAction: applied
                                                           ? () {
                                                               viewApplicationDialog(
-                                                                order: order,
                                                                 context: context,
+                                                                order: order,
                                                               );
                                                             }
                                                           : () {
                                                               // Apply page bottom modal
                                                               showPriceUpdateModal(
+                                                                context: context,
                                                                 order: order,
                                                                 originalPrice: order.price,
                                                                 formKey: formKey as GlobalKey<FormState>,
-                                                                context: context,
                                                               );
                                                             },
                                                       secondaryButtonColor: applied
@@ -623,14 +623,31 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                         enableReminder: true,
                                         showBorder: true,
                                         buttonsTexts: [
-                                          L10n.of(context)!.done,
                                           doerFinish
                                               ? order.acceptStatusId == 32
                                                   ? L10n.of(context)!.waitForRespond(L10n.of(context)!.doer)
                                                   : L10n.of(context)!.notComplete
                                               : L10n.of(context)!.cancelDeal,
+                                          L10n.of(context)!.done,
                                         ],
                                         buttonsOnPressed: [
+                                          () {
+                                            if (doerFinish && order.acceptStatusId == 32) {
+                                              return;
+                                            } else if (order.replyDetails?['count'] != 2) {
+                                              dealDisputeDialog(
+                                                context: context,
+                                                order: order,
+                                                partner: order.finalApplicant!,
+                                                isOwner: true,
+                                                doerFinish: doerFinish,
+                                              );
+                                            } else {
+                                              maxNotCompleteCountDialog(
+                                                context: context,
+                                              );
+                                            }
+                                          },
                                           () {
                                             finishDealDialog(
                                               context: context,
@@ -640,33 +657,16 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                               controller: controller,
                                             );
                                           },
-                                          () {
-                                            if (doerFinish && order.acceptStatusId == 32) {
-                                              return;
-                                            } else if (order.replyDetails?['count'] != 2) {
-                                              dealDisputeDialog(
-                                                order: order,
-                                                partner: order.finalApplicant!,
-                                                isOwner: true,
-                                                doerFinish: doerFinish,
-                                                context: context,
-                                              );
-                                            } else {
-                                              maxNotCompleteCountDialog(
-                                                context: context,
-                                              );
-                                            }
-                                          }
                                         ],
                                         buttonsColors: [
-                                          AppColor.primary,
                                           doerFinish && order.acceptStatusId == 32
-                                              ? AppColor.paragraph.withOpacity(0.5)
-                                              : AppColor.paragraph
+                                              ? AppColor.paragraph.withOpacity(0.3)
+                                              : AppColor.paragraph.withOpacity(0.7),
+                                          AppColor.primary,
                                         ],
                                         buttonOutlined: const [
-                                          false,
                                           true,
+                                          false,
                                         ],
                                         onTap: () async {
                                           context.loaderOverlay.show();

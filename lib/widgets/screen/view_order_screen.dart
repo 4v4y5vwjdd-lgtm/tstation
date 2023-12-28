@@ -134,8 +134,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
               value: 2,
               onTap: () {
                 deleteDealDialog(
-                  order: widget.order,
                   context: context,
+                  order: widget.order,
                 );
               },
               child: Row(
@@ -779,7 +779,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         onTap: () async {
                           var res = await Api().get(
                             path: '/api/user/favorites/${widget.order.id}',
-                            context: context,
                           );
                           if (res?.success ?? false) {
                             AppToast.success(res!.message);

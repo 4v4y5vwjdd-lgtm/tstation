@@ -113,11 +113,11 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                     : widget.replyDetails?['count'] != 2
                         ? () {
                             dealDisputeDialog(
+                              context: context,
                               order: widget.order,
                               partner: widget.partner,
                               isOwner: widget.isOwner,
                               doerFinish: doerFinish,
-                              context: context,
                             );
                           }
                         : () {
@@ -879,8 +879,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   elevation: 0,
                                   highlightElevation: 0,
                                   backgroundColor: widget.order.acceptStatusId == 32
-                                      ? AppColor.paragraph.withOpacity(0.3)
-                                      : AppColor.error.withOpacity(0.9),
+                                      ? AppColor.paragraph.withOpacity(0.2)
+                                      : AppColor.paragraph.withOpacity(0.5),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                   label: Text(
                                     doerFinish != null
@@ -892,7 +892,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                         : '',
                                     style: TextStyle(
                                       color: widget.order.acceptStatusId == 32
-                                          ? AppColor.paragraph.withOpacity(0.7)
+                                          ? AppColor.paragraph.withOpacity(0.5)
                                           : Colors.white,
                                     ),
                                   ),
@@ -901,11 +901,11 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                       : widget.replyDetails?['count'] != 2
                                           ? () {
                                               dealDisputeDialog(
+                                                context: context,
                                                 order: widget.order,
                                                 partner: widget.partner,
                                                 isOwner: widget.isOwner,
                                                 doerFinish: doerFinish,
-                                                context: context,
                                               );
                                             }
                                           : () {

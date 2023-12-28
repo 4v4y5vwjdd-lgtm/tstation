@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:double_back_to_close_app/double_back_to_close_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -304,7 +303,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           ],
         ),
         body: widget.pages[_currentIndex],
-        resizeToAvoidBottomInset: false,
+        resizeToAvoidBottomInset: _currentIndex == 0 ? false : true,
         bottomNavigationBar: BottomNavigationBar(
           type: BottomNavigationBarType.fixed,
           selectedItemColor: AppColor.primary,
