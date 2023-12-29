@@ -201,7 +201,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     'assets/images/btn/search.png',
                                     height: 25,
                                   ),
-                                  const Text(
+                                  Text(
                                     '搜尋',
                                     style: TextStyle(
                                       color: AppColor.primary,
@@ -223,7 +223,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     'assets/images/btn/cat.png',
                                     height: 25,
                                   ),
-                                  const Text(
+                                  Text(
                                     '類別',
                                     style: TextStyle(color: AppColor.primary),
                                   ),
@@ -243,7 +243,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     'assets/images/btn/area.png',
                                     height: 25,
                                   ),
-                                  const Text(
+                                  Text(
                                     '區域',
                                     style: TextStyle(color: AppColor.primary),
                                   ),

@@ -171,7 +171,7 @@ class _DealRecordState extends State<DealRecord> {
                                               user.id == widget.order.ownerId
                                           ? L10n.of(context)!.toBeAccepted
                                           : widget.displayStatus!.replaceAll(RegExp(r'\.'), ''),
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: AppColor.primary,
                                         fontSize: 13,
                                       ),
@@ -242,7 +242,7 @@ class _DealRecordState extends State<DealRecord> {
                                           ? Padding(
                                               padding: const EdgeInsets.only(top: 3.0),
                                               child: ColorFiltered(
-                                                colorFilter: const ColorFilter.mode(
+                                                colorFilter: ColorFilter.mode(
                                                   AppColor.secondary,
                                                   BlendMode.srcIn,
                                                 ),
@@ -252,8 +252,8 @@ class _DealRecordState extends State<DealRecord> {
                                                 ),
                                               ),
                                             )
-                                          : const Padding(
-                                              padding: EdgeInsets.only(top: 3.5),
+                                          : Padding(
+                                              padding: const EdgeInsets.only(top: 3.5),
                                               child: Icon(
                                                 Icons.location_pin,
                                                 color: AppColor.secondary,
@@ -266,7 +266,7 @@ class _DealRecordState extends State<DealRecord> {
                                       Expanded(
                                         child: Text(
                                           widget.order.approxAddress ?? L10n.of(context)!.anyLocation,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 12,
                                             color: AppColor.primary,
                                           ),
@@ -307,7 +307,7 @@ class _DealRecordState extends State<DealRecord> {
                               width: MediaQuery.of(context).size.width * 0.54,
                               child: Text(
                                 L10n.of(context)!.doerComplete,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   color: AppColor.primary,
                                 ),

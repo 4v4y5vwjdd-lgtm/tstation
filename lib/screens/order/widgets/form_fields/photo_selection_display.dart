@@ -57,7 +57,7 @@ class PhotoSelectionDisplay extends StatelessWidget {
                 shape: const CircleBorder(),
               ),
               child: ColorFiltered(
-                colorFilter: const ColorFilter.mode(
+                colorFilter: ColorFilter.mode(
                   AppColor.primary,
                   BlendMode.srcIn,
                 ),

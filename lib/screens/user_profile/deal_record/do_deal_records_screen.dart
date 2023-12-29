@@ -1,4 +1,4 @@
-// ignore_for_file: prefer_const_constructors, prefer_const_literals_to_create_immutables
+// ignore_for_file: prefer__ructors, prefer__literals_to_create_immutables
 
 import 'package:flutter/material.dart';
 
@@ -199,7 +199,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
           ),
           title: Text(
             L10n.of(context)!.doDeal,
-            style: TextStyle(fontSize: 18.0, color: Colors.white),
+            style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,
         ),
@@ -362,7 +362,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                 order: _orders[OrderStatus.doerApplying]![index],
                                                 floatingButtonText: Text(
                                                   L10n.of(context)!.cancelApply,
-                                                  style: TextStyle(
+                                                  style: const TextStyle(
                                                     color: Colors.white,
                                                     fontSize: 13,
                                                   ),
@@ -437,7 +437,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                           canFinish ? AppColor.primary : AppColor.paragraph.withOpacity(0.5),
                                           AppColor.paragraph.withOpacity(0.7),
                                         ],
-                                        buttonOutlined: [
+                                        buttonOutlined: const [
                                           false,
                                           true,
                                         ],
@@ -511,7 +511,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                         buttonsColors: [
                                           AppColor.primary,
                                         ],
-                                        buttonOutlined: [
+                                        buttonOutlined: const [
                                           false,
                                         ],
                                         onTap: () async {

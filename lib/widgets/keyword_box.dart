@@ -40,9 +40,9 @@ class KeywordBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // LayoutBuilder is needed to make RawAutocomplete's autocomplete list to respect the parent width constraints.
+    // LayoutBuilder is needed to make RawAutocomplete's autocomplete list to respect the parent width raints.
     // See: https://stackoverflow.com/a/76134055
-    return LayoutBuilder(builder: (context, constraints) {
+    return LayoutBuilder(builder: (context, raints) {
       return RawAutocomplete<Category>(
         optionsBuilder: (TextEditingValue textEditingValue) {
           return categorySearchAutoComplete(
@@ -100,7 +100,7 @@ class KeywordBox extends StatelessWidget {
             alignment: Alignment.topLeft,
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                maxWidth: constraints.maxWidth,
+                maxWidth: raints.maxWidth,
                 minHeight: 50.0,
                 maxHeight: min(
                   options.length * minListHeight,

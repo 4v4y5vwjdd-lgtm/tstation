@@ -100,9 +100,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 Navigator.of(context).pushReplacement(
                   MaterialPageRoute(builder: (context) {
-                    return widget.isOwner
-                        ? const PostDealRecordsScreen(tabIndex: 3)
-                        : const DoDealRecordsScreen(tabindex: 3);
+                    return widget.isOwner ? const PostDealRecordsScreen(tabIndex: 3) : const DoDealRecordsScreen(tabindex: 3);
                   }),
                 );
               });

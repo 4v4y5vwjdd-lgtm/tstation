@@ -11,7 +11,7 @@ mixin GreyTextMixin {
 }
 
 mixin HintTextMixin {
-  TextStyle? get style => const TextStyle(color: AppColor.hint);
+  TextStyle? get style => TextStyle(color: AppColor.hint);
 }
 
 class WhiteText = Text with WhiteTextMixin;

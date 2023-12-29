@@ -417,8 +417,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                       if (context.mounted) {
                                                         Navigator.of(context).pushReplacement(
                                                           MaterialPageRoute(
-                                                            builder: (context) =>
-                                                                const PostDealRecordsScreen(tabIndex: 1),
+                                                            builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
                                                           ),
                                                         );
                                                       }

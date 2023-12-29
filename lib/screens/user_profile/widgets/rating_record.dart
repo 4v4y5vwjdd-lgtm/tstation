@@ -115,18 +115,18 @@ class _RatingRecordState extends State<RatingRecord> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const VerticalDivider(
+                                VerticalDivider(
                                   thickness: 1.5,
                                   color: AppColor.secondary,
                                 ),
-                                const Icon(
+                                Icon(
                                   Icons.person_sharp,
                                   color: AppColor.primary,
                                   size: 20,
                                 ),
                                 Text(
                                   widget.review.reviewerName,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
                                     color: AppColor.primary,
                                   ),
@@ -144,7 +144,7 @@ class _RatingRecordState extends State<RatingRecord> {
                               text: widget.isPost
                                   ? snapshot.data!.statusName!.replaceAll(RegExp(r'\.'), '')
                                   : snapshot.data!.acceptStatusName!.replaceAll(RegExp(r'\.'), ''),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColor.primary,
                                 height: 1.5,
                               ),
@@ -175,7 +175,7 @@ class _RatingRecordState extends State<RatingRecord> {
                           ),
                           Text(
                             widget.review.criteria![i].toString(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColor.primary,
                               fontSize: 13,
                             ),
@@ -195,7 +195,7 @@ class _RatingRecordState extends State<RatingRecord> {
                   children: [
                     Text(
                       '${L10n.of(context)!.rComment}: ',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColor.primary,
                         fontSize: 13,
                       ),

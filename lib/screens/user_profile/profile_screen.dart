@@ -148,7 +148,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     },
                                     child: UnderlineText(
                                       text: _user.username,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         height: 1.3,
                                         fontSize: 18,
                                         color: AppColor.primary,
@@ -158,7 +158,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   ),
                                   if (_user.showTitle)
                                     _user.title?.id == 1
-                                        ? const Icon(
+                                        ? Icon(
                                             Icons.male,
                                             color: AppColor.primary,
                                             size: 20,
@@ -178,7 +178,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   children: [
                                     Text(
                                       L10n.of(context)!.ageTitle,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: AppColor.primary,
                                         fontSize: 12,
                                       ),
@@ -203,7 +203,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 children: [
                                   Text(
                                     L10n.of(context)!.register,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColor.primary,
                                       fontSize: 12,
                                     ),

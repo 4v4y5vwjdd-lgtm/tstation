@@ -22,7 +22,7 @@ class TermsCheckboxFormField extends StatelessWidget {
               text: L10n.of(context)!.agreeTerms1,
             ),
             TextSpan(
-                style: const TextStyle(color: AppColor.primary),
+                style: TextStyle(color: AppColor.primary),
                 text: L10n.of(context)!.agreeTerms2,
                 recognizer: TapGestureRecognizer()
                   ..onTap = () async {

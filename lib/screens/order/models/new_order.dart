@@ -11,7 +11,7 @@ import '../../../models/user.dart';
 import '../../../widgets/category/components/category_option.dart';
 
 class NewOrder {
-  const NewOrder({
+  NewOrder({
     this.title,
     this.price,
     this.categories,

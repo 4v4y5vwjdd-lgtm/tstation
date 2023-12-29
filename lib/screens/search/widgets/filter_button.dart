@@ -25,7 +25,7 @@ class ExpandedFilterButton extends StatelessWidget {
           onPressed: onPressed,
           style: ButtonStyle(
             side: MaterialStateProperty.all(
-              const BorderSide(
+              BorderSide(
                 color: AppColor.primary,
                 width: 1.0,
                 style: BorderStyle.solid,

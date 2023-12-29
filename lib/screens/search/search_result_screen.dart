@@ -196,7 +196,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
               SizedBox(
                 width: MediaQuery.of(context).size.width * 0.2,
                 child: OutlinedButton(
-                  style: const ButtonStyle(
+                  style: ButtonStyle(
                     side: MaterialStatePropertyAll(
                       BorderSide(
                         color: AppColor.primary,

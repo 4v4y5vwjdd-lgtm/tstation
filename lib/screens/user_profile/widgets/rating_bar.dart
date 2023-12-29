@@ -45,7 +45,7 @@ class _TextRatingBarState extends State<TextRatingBar> {
               children: [
                 Text(
                   widget.text,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColor.primary,
                     fontSize: 13,
                   ),

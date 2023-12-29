@@ -76,7 +76,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           const SizedBox(
             width: 5,
           ),
-          const Icon(
+          Icon(
             Icons.keyboard_arrow_down_outlined,
             color: AppColor.primary,
             size: 18,
@@ -286,7 +286,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           actions: [
             _currentIndex == 4
                 ? IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.settings,
                       color: AppColor.primary,
                     ),

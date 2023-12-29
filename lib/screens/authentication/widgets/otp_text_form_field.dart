@@ -89,11 +89,11 @@ class _OtpTextInputFieldState extends State<OtpTextInputField> {
             }
             widget.onRequestOtp(_startTimer);
           },
-          // style: const ButtonStyle(splashFactory: NoSplash.splashFactory),
+          // style:  ButtonStyle(splashFactory: NoSplash.splashFactory),
           child: _isTimerActivated()
               ? Text(
                   '${L10n.of(context)!.sendOtp}（${widget.retryTime - _timer!.tick}）',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColor.disabled,
                     fontSize: 14,
                   ),

@@ -265,7 +265,7 @@ class FailedDealScreen extends StatelessWidget {
                       ),
                       Text(
                         '${L10n.of(context)!.proposedReasons}: ',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,
                         ),
@@ -293,7 +293,7 @@ class FailedDealScreen extends StatelessWidget {
                       ),
                       Text(
                         '${L10n.of(context)!.detailComment}: ',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,
                         ),
@@ -310,7 +310,7 @@ class FailedDealScreen extends StatelessWidget {
                       ),
                       Text(
                         '${L10n.of(context)!.doer}: ',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,
                         ),
@@ -327,7 +327,7 @@ class FailedDealScreen extends StatelessWidget {
                       ),
                       Text(
                         '${L10n.of(context)!.detailResponse}: ',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,
                         ),

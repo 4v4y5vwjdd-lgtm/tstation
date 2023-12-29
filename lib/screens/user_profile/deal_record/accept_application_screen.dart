@@ -279,7 +279,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                         Text('${L10n.of(context)!.username}: '),
                                         Text(
                                           widget.partner.username,
-                                          style: const TextStyle(color: AppColor.primary),
+                                          style: TextStyle(color: AppColor.primary),
                                         ),
                                       ],
                                     ),
@@ -288,7 +288,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                         Text('${L10n.of(context)!.userTitle2}: '),
                                         Text(
                                           widget.partner.title.name.get(AppLocalization.currentLocale!),
-                                          style: const TextStyle(color: AppColor.primary),
+                                          style: TextStyle(color: AppColor.primary),
                                         ),
                                       ],
                                     ),
@@ -297,7 +297,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                     ),
                                     Text(
                                       L10n.of(context)!.finishForYou,
-                                      style: const TextStyle(color: AppColor.primary),
+                                      style: TextStyle(color: AppColor.primary),
                                     ),
                                   ],
                                 ),

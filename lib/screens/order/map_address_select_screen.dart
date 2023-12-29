@@ -130,7 +130,7 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
                     TitledTextFormField(
                       title: Text(L10n.of(context)!.selectedLocation),
                       field: TextFormField(
-                        style: const TextStyle(color: AppColor.primary),
+                        style: TextStyle(color: AppColor.primary),
                         decoration: InputDecoration(
                             isDense: true,
                             border: InputBorder.none,

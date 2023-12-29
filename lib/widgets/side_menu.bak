@@ -17,7 +17,7 @@ import 'navigation.dart';
 GetIt _getIt = GetIt.instance;
 
 class RightSlideMenu extends StatefulWidget {
-  const RightSlideMenu({super.key});
+   RightSlideMenu({super.key});
 
   @override
   State<RightSlideMenu> createState() => _RightSlideMenuState();
@@ -34,7 +34,7 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
           padding: EdgeInsets.zero,
           children: <Widget>[
             DrawerHeader(
-              decoration: const BoxDecoration(
+              decoration:  BoxDecoration(
                 color: Colors.white,
                 image: DecorationImage(
                   image: AssetImage('assets/images/icon_100.png'),
@@ -43,24 +43,24 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
               child: Container(),
             ),
             ListTile(
-              leading: const Icon(Icons.settings),
+              leading:  Icon(Icons.settings),
               title: Text(L10n.of(context)!.setting),
               onTap: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (context) => const SettingScreen(),
+                    builder: (context) =>  SettingScreen(),
                   ),
                 );
               },
             ),
             ListTile(
-              leading: const Icon(Icons.translate),
+              leading:  Icon(Icons.translate),
               title: Text(L10n.of(context)!.language),
               onTap: () {
                 Dialogs.materialDialog(
                   context: context,
                   title: L10n.of(context)!.langSetting,
-                  titleStyle: const TextStyle(
+                  titleStyle:  TextStyle(
                     color: AppColor.primary,
                     fontSize: 18,
                   ),
@@ -74,13 +74,13 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
                       TextButton(
                         child: Text(
                           L10n.of(context)!.zhHk,
-                          style: const TextStyle(
+                          style:  TextStyle(
                             color: Colors.black,
                             fontWeight: FontWeight.w400,
                           ),
                         ),
                         onPressed: () {
-                          DealApp.setLocale(context, const Locale('zh', 'HK'));
+                          DealApp.setLocale(context,  Locale('zh', 'HK'));
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
                           });
@@ -100,13 +100,13 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
                       TextButton(
                         child: Text(
                           L10n.of(context)!.zhCH,
-                          style: const TextStyle(
+                          style:  TextStyle(
                             color: Colors.black,
                             fontWeight: FontWeight.w400,
                           ),
                         ),
                         onPressed: () {
-                          DealApp.setLocale(context, const Locale('zh'));
+                          DealApp.setLocale(context,  Locale('zh'));
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
                           });
@@ -126,13 +126,13 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
                       TextButton(
                         child: Text(
                           L10n.of(context)!.en,
-                          style: const TextStyle(
+                          style:  TextStyle(
                             color: Colors.black,
                             fontWeight: FontWeight.w400,
                           ),
                         ),
                         onPressed: () {
-                          DealApp.setLocale(context, const Locale('en'));
+                          DealApp.setLocale(context,  Locale('en'));
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
                           });
@@ -152,7 +152,7 @@ class _RightSlideMenuState extends State<RightSlideMenu> {
             ),
             _getIt<User>().isLoggedIn
                 ? ListTile(
-                    leading: const Icon(Icons.exit_to_app),
+                    leading:  Icon(Icons.exit_to_app),
                     title: Text(L10n.of(context)!.logout),
                     onTap: () {
                       _getIt.get<User>().logout();

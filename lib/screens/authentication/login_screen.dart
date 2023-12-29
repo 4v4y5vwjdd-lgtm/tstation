@@ -11,6 +11,7 @@ import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
+import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../widgets/navigation.dart';
 
@@ -223,42 +224,47 @@ class _LoginScreenState extends State<LoginScreen> {
                 children: [
                   TextButton(
                     onPressed: () async {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => OtpInputScreen(
-                            phoneNumber: _phoneNumber,
-                            title: L10n.of(context)!.otpLogin,
-                            onCompleted: (pin) async {
-                              var res = await Api().post(
-                                path: '/api/auth/login',
-                                payload: {
-                                  'phone': {
-                                    'country': _phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
-                                    'number': _phoneNumber.number,
-                                  },
-                                  'otp': pin,
-                                },
-                              );
-                              return res;
-                            },
-                            onSuccess: (res) {
-                              User user = _getIt.get<User>();
-                              user.login(token: res.data!['token']);
-                              if (context.mounted) {
-                                user.fetchUserData(context).then((_) {
-                                  AppLocalization.currentCountryCode =
-                                      AppLocalization.countryMap[user.phoneCountryCode];
-                                  Navigator.of(context).pushAndRemoveUntil(
-                                    MaterialPageRoute(
-                                      builder: (context) => DealAppLayout(index: 4),
-                                    ),
-                                    (route) => false,
+                      captchaDialog(
+                        context: context,
+                        onConfirm: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => OtpInputScreen(
+                                phoneNumber: _phoneNumber,
+                                title: L10n.of(context)!.otpLogin,
+                                onCompleted: (pin) async {
+                                  var res = await Api().post(
+                                    path: '/api/auth/login',
+                                    payload: {
+                                      'phone': {
+                                        'country': _phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
+                                        'number': _phoneNumber.number,
+                                      },
+                                      'otp': pin,
+                                    },
                                   );
-                                });
-                              }
-                            },
-                          ),
-                        ),
+                                  return res;
+                                },
+                                onSuccess: (res) {
+                                  User user = _getIt.get<User>();
+                                  user.login(token: res.data!['token']);
+                                  if (context.mounted) {
+                                    user.fetchUserData(context).then((_) {
+                                      AppLocalization.currentCountryCode =
+                                          AppLocalization.countryMap[user.phoneCountryCode];
+                                      Navigator.of(context).pushAndRemoveUntil(
+                                        MaterialPageRoute(
+                                          builder: (context) => DealAppLayout(index: 4),
+                                        ),
+                                        (route) => false,
+                                      );
+                                    });
+                                  }
+                                },
+                              ),
+                            ),
+                          );
+                        },
                       );
                     },
                     style: TextButton.styleFrom(foregroundColor: AppColor.paragraph),

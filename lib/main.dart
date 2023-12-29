@@ -20,6 +20,7 @@ import 'config/routes.dart';
 import 'enums/network_status.dart';
 import 'l10n/l10n.dart';
 import 'models/user.dart';
+import 'services/api.dart';
 import 'services/local_storage.dart';
 import 'styles/color.dart';
 import 'styles/scroll_behavior.dart';
@@ -86,6 +87,20 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   }
 
   Future<void> initialize() async {
+    var res = await Api().get(path: '/api/settings');
+    if (res?.success ?? false) {
+      AppColor.key.forEach((color, value) {
+        final colorKey = '${AppColor.key[color]}_color';
+        final colorValue = res?.data!['settings'][colorKey];
+
+        if (colorValue != null) {
+          final colorInt = int.parse(colorValue, radix: 16);
+          color = Color(colorInt);
+        }
+      });
+    } else {
+      AppToast.alert(res?.message ?? '');
+    }
     ConnectivityResult status = await Connectivity().checkConnectivity();
     NetworkStatusService.getNetworkStatus(status).then((isOnline) {
       if (isOnline == NetworkStatus.offline) AppToast.alert(L10n.of(context)!.noConnection);
@@ -168,7 +183,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     return GlobalLoaderOverlay(
       overlayColor: Colors.grey.withOpacity(0.5),
       useDefaultLoading: false,
-      overlayWidgetBuilder: (progress) => const Center(
+      overlayWidgetBuilder: (progress) => Center(
         child: CircularProgressIndicator(
           valueColor: AlwaysStoppedAnimation<Color>(AppColor.primary),
         ),
@@ -215,8 +230,8 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
                   'assets/images/icon/default.png',
                 ),
               ),
-              loadingIndicator: const Padding(
-                padding: EdgeInsets.only(top: 20.0),
+              loadingIndicator: Padding(
+                padding: const EdgeInsets.only(top: 20.0),
                 child: SizedBox(
                   width: 35,
                   height: 35,

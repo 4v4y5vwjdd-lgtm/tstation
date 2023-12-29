@@ -187,7 +187,7 @@ class _ReportScreenState extends State<ReportScreen> {
                                               Text('${L10n.of(context)!.username}: '),
                                               Text(
                                                 widget.partner!.username,
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   color: AppColor.primary,
                                                 ),
                                               ),
@@ -206,7 +206,7 @@ class _ReportScreenState extends State<ReportScreen> {
                                                 DateFormat('yyyy-MM-dd')
                                                     .format(DateTime.parse(widget.partner!.registerDate))
                                                     .toString(),
-                                                style: const TextStyle(color: AppColor.primary),
+                                                style: TextStyle(color: AppColor.primary),
                                                 strutStyle: const StrutStyle(
                                                   height: 1.4,
                                                 ),

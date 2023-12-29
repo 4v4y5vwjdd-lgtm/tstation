@@ -357,21 +357,21 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                       widget.replyDetails?['agree'] == null
                                           ? Text(
                                               L10n.of(context)!.waitForRespond(L10n.of(context)!.doer),
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 12,
                                                 color: AppColor.primary,
                                               ),
                                             )
                                           : Text(
                                               L10n.of(context)!.doerFinishTip,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 12,
                                                 color: AppColor.primary,
                                               ),
                                             ),
                                       Text(
                                         L10n.of(context)!.noRespondTip2,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 12,
                                           color: AppColor.primary,
                                         ),
@@ -379,14 +379,14 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     ] else ...[
                                       Text(
                                         L10n.of(context)!.waitForDealerConfirm,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 12,
                                           color: AppColor.primary,
                                         ),
                                       ),
                                       Text(
                                         L10n.of(context)!.dealerNotConfirmTip,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 12,
                                           color: AppColor.primary,
                                         ),
@@ -398,7 +398,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                             widget.isOwner
                                                 ? L10n.of(context)!.doerFinishTip
                                                 : L10n.of(context)!.doerFinishTip2,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 12,
                                               color: AppColor.primary,
                                             ),
@@ -412,7 +412,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                                   width: MediaQuery.of(context).size.width * 0.9,
                                                   child: Text(
                                                     L10n.of(context)!.finishTimeLimit,
-                                                    style: const TextStyle(
+                                                    style: TextStyle(
                                                       fontSize: 12,
                                                       color: AppColor.primary,
                                                     ),
@@ -484,7 +484,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   children: [
                                     Text(
                                       '${L10n.of(context)!.proposedReasons}: ',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 14,
                                         color: AppColor.primary,
                                       ),
@@ -512,7 +512,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     ),
                                     Text(
                                       '${L10n.of(context)!.detailComment}: ',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 14,
                                         color: AppColor.primary,
                                       ),
@@ -530,7 +530,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     if (widget.replyDetails?['agree'] != null) ...[
                                       Text(
                                         '${L10n.of(context)!.doer}:',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 14,
                                           color: AppColor.primary,
                                         ),
@@ -547,7 +547,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                       ),
                                       Text(
                                         '${L10n.of(context)!.detailResponse}: ',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 14,
                                           color: AppColor.primary,
                                         ),
@@ -562,7 +562,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     ] else ...[
                                       Text(
                                         '${L10n.of(context)!.doer}: ${L10n.of(context)!.waitingReply}',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 14,
                                           color: AppColor.primary,
                                         ),
@@ -785,13 +785,13 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                             padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
                                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                             minimumSize: const Size(0, 0),
-                                            side: const BorderSide(
+                                            side: BorderSide(
                                               color: AppColor.primary,
                                             ),
                                           ),
                                           child: Text(
                                             widget.partner.username,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               color: AppColor.primary,
                                               fontSize: 13,
                                               fontWeight: FontWeight.w400,
@@ -840,13 +840,13 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                             padding: const EdgeInsets.all(3.0),
                                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                             minimumSize: const Size(0, 0),
-                                            side: const BorderSide(
+                                            side: BorderSide(
                                               color: AppColor.primary,
                                             ),
                                           ),
                                           child: Text(
                                             L10n.of(context)!.callNow,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               color: AppColor.primary,
                                               fontSize: 13,
                                               fontWeight: FontWeight.w400,

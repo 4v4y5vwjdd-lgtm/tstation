@@ -263,7 +263,7 @@ class DealResponse {
 }
 
 class ResponseInfo {
-  const ResponseInfo({
+  ResponseInfo({
     this.status,
     this.contentLength,
     this.headers,

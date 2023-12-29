@@ -186,7 +186,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                         width: MediaQuery.of(context).size.width * 0.9,
                                         child: Text(
                                           L10n.of(context)!.afterCancelDealTip,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 12,
                                             color: AppColor.primary,
                                           ),

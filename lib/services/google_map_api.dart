@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../models/address.dart';
 
-const Map<String, String> _header = {
+Map<String, String> _header = {
   'Access-Control-Allow-Origin': '*',
   'Content-type': 'application/json',
   'Accept': 'application/json',

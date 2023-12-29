@@ -7,7 +7,7 @@ import '../enums/supported_locale.dart';
 import '../services/api.dart';
 
 class AppLocalization {
-  static const SupportedLocale defaultLocale = SupportedLocale.zhHk;
+  static SupportedLocale defaultLocale = SupportedLocale.zhHk;
   static SupportedLocale? currentLocale;
   static List<Country>? supportedCountries;
 

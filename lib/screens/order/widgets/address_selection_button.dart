@@ -115,7 +115,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
                     backgroundColor: isAny ? AppColor.primary : Colors.transparent,
-                    side: const BorderSide(color: AppColor.primary),
+                    side: BorderSide(color: AppColor.primary),
                     splashFactory: NoSplash.splashFactory,
                   ),
                   onPressed: () {
@@ -146,7 +146,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
                     backgroundColor: isPresetAddress ? AppColor.primary : Colors.transparent,
-                    side: const BorderSide(color: AppColor.primary),
+                    side: BorderSide(color: AppColor.primary),
                     splashFactory: NoSplash.splashFactory,
                   ),
                   onPressed: () {
@@ -203,7 +203,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
                     backgroundColor: isMapAddress ? AppColor.primary : Colors.transparent,
-                    side: const BorderSide(color: AppColor.primary),
+                    side: BorderSide(color: AppColor.primary),
                     splashFactory: NoSplash.splashFactory,
                   ),
                   onPressed: () {
@@ -249,7 +249,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
           TitledTextFormField(
             title: Text(L10n.of(context)!.selectedLocation),
             field: TextFormField(
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColor.primary,
                 fontSize: 14,
               ),
@@ -289,7 +289,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                   TextSpan(text: L10n.of(context)!.specifyRange),
                   TextSpan(
                     text: '\n${L10n.of(context)!.mapRange800}',
-                    style: const TextStyle(color: AppColor.hint, fontSize: 11),
+                    style: TextStyle(color: AppColor.hint, fontSize: 11),
                   ),
                 ]),
               ),

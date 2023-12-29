@@ -16,8 +16,7 @@ class HorizontalIconTextButton extends StatefulWidget {
   });
 
   @override
-  State<HorizontalIconTextButton> createState() =>
-      _HorizontalIconTextButtonState();
+  State<HorizontalIconTextButton> createState() => _HorizontalIconTextButtonState();
 }
 
 class _HorizontalIconTextButtonState extends State<HorizontalIconTextButton> {

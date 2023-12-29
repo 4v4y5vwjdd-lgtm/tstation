@@ -16,25 +16,24 @@ class ToggleFormField extends FormField<bool> {
     super.enabled,
     super.autovalidateMode,
     Function(bool? value)? onChanged,
-  }) : super(
-            builder: (FormFieldState<bool> state) {
-              return SwitchListTile(
-                title: title,
-                dense: state.hasError,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 0.0),
-                value: state.value ?? initialValue,
-                subtitle: state.hasError
-                    ? Builder(
-                        builder: (BuildContext context) => Text(
-                          state.errorText ?? L10n.of(context)!.required,
-                          style: const TextStyle(color: AppColor.error),
-                        ),
-                      )
-                    : null,
-                onChanged: (value) {
-                  onChanged?.call(value);
-                  state.didChange(value);
-                },
-              );
-            });
+  }) : super(builder: (FormFieldState<bool> state) {
+          return SwitchListTile(
+            title: title,
+            dense: state.hasError,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 0.0),
+            value: state.value ?? initialValue,
+            subtitle: state.hasError
+                ? Builder(
+                    builder: (BuildContext context) => Text(
+                      state.errorText ?? L10n.of(context)!.required,
+                      style: TextStyle(color: AppColor.error),
+                    ),
+                  )
+                : null,
+            onChanged: (value) {
+              onChanged?.call(value);
+              state.didChange(value);
+            },
+          );
+        });
 }

@@ -16,15 +16,12 @@ class Translation {
     Map<String, dynamic> json,
   ) {
     if (json[fieldName]['en'] == null) {
-      _logger.f(
-          'field \'$fieldName\' does not contains the translation for English.');
+      _logger.f('field \'$fieldName\' does not contains the translation for English.');
     }
 
     return Translation(
       fieldName,
-      en: kDebugMode
-          ? json[fieldName]['en']
-          : json[fieldName]['en'] ?? 'Undefinded',
+      en: kDebugMode ? json[fieldName]['en'] : json[fieldName]['en'] ?? 'Undefinded',
       zhCn: json[fieldName]['zh'],
       zhHk: json[fieldName]['zh-Hant'],
     );

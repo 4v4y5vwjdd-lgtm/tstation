@@ -165,7 +165,7 @@ class ClosedDealScreen extends StatelessWidget {
                         ),
                         Text(
                           '${L10n.of(context)!.failedReason}: ',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             color: AppColor.primary,
                           ),
@@ -193,7 +193,7 @@ class ClosedDealScreen extends StatelessWidget {
                         ),
                         Text(
                           '${L10n.of(context)!.detailComment}: ',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             color: AppColor.primary,
                           ),

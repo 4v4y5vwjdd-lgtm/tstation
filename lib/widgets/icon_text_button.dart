@@ -36,9 +36,9 @@ class IconTextButton extends StatelessWidget {
       onPressed: onPress,
       child: badges.Badge(
         showBadge: badgeContent != null,
-        badgeStyle: const badges.BadgeStyle(
+        badgeStyle: badges.BadgeStyle(
           badgeColor: AppColor.secondary,
-          borderSide: BorderSide(
+          borderSide: const BorderSide(
             color: Colors.white,
             width: 1.5,
           ),

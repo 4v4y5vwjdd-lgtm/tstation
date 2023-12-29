@@ -45,17 +45,16 @@ class SortingOptionButton extends StatelessWidget {
         onPressed?.call(SortingOrder.values[(SortingOrder.values.indexOf(value) + 1) % 3]);
       },
       style: ButtonStyle(
-          side: const MaterialStatePropertyAll(
+          side: MaterialStatePropertyAll(
             BorderSide(
               color: AppColor.primary,
               width: 1.0,
               style: BorderStyle.solid,
             ),
           ),
-          backgroundColor: _isOrdringNone() ? null : const MaterialStatePropertyAll(AppColor.primary),
-          foregroundColor: _isOrdringNone()
-              ? const MaterialStatePropertyAll(AppColor.primary)
-              : const MaterialStatePropertyAll(Colors.white)),
+          backgroundColor: _isOrdringNone() ? null : MaterialStatePropertyAll(AppColor.primary),
+          foregroundColor:
+              _isOrdringNone() ? MaterialStatePropertyAll(AppColor.primary) : const MaterialStatePropertyAll(Colors.white)),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

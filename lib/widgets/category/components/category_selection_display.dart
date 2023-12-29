@@ -52,7 +52,7 @@ class CategorySelectionDisplay extends StatelessWidget {
                 shape: const CircleBorder(),
                 splashFactory: NoSplash.splashFactory,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.close,
                 color: AppColor.primary,
                 size: 14.0,

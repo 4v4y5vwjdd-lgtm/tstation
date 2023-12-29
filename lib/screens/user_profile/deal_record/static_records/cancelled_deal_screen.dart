@@ -286,7 +286,7 @@ class CancelledDealScreen extends StatelessWidget {
                         children: [
                           Text(
                             '${L10n.of(context)!.proposedBy(replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.dealer : L10n.of(context)!.doer)}: ',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColor.primary,
                               fontSize: 14,
                             ),
@@ -298,7 +298,7 @@ class CancelledDealScreen extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 minimumSize: const Size(0, 0),
-                                side: const BorderSide(
+                                side: BorderSide(
                                   color: AppColor.primary,
                                 ),
                               ),
@@ -313,7 +313,7 @@ class CancelledDealScreen extends StatelessWidget {
                               },
                               child: Text(
                                 replyDetails['cancel_user_id'] == dealer.id ? dealer.username : doer.username,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColor.primary,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w400,
@@ -328,7 +328,7 @@ class CancelledDealScreen extends StatelessWidget {
                       ),
                       Text(
                         '${L10n.of(context)!.reason}: ',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,
                         ),
@@ -356,7 +356,7 @@ class CancelledDealScreen extends StatelessWidget {
                       ),
                       Text(
                         '${L10n.of(context)!.detailComment}: ',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,
                         ),
@@ -375,7 +375,7 @@ class CancelledDealScreen extends StatelessWidget {
                         children: [
                           Text(
                             '${L10n.of(context)!.response} (${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.doer : L10n.of(context)!.dealer}): ',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColor.primary,
                               fontSize: 14,
                             ),
@@ -387,7 +387,7 @@ class CancelledDealScreen extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 minimumSize: const Size(0, 0),
-                                side: const BorderSide(
+                                side: BorderSide(
                                   color: AppColor.primary,
                                 ),
                               ),
@@ -402,7 +402,7 @@ class CancelledDealScreen extends StatelessWidget {
                               },
                               child: Text(
                                 replyDetails['cancel_user_id'] == dealer.id ? doer.username : dealer.username,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColor.primary,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w400,
@@ -417,7 +417,7 @@ class CancelledDealScreen extends StatelessWidget {
                       ),
                       Text(
                         '${L10n.of(context)!.response}: ',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,
                         ),
@@ -442,7 +442,7 @@ class CancelledDealScreen extends StatelessWidget {
                       ),
                       Text(
                         '${L10n.of(context)!.detailResponse}: ',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,
                         ),

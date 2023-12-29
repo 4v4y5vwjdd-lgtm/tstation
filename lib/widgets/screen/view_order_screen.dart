@@ -355,7 +355,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                           ),
                                           UnderlineText(
                                             text: ('\$${currency.format(widget.order.price)}'),
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 20,
                                               color: AppColor.primary,
                                             ),
@@ -378,7 +378,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                           ),
                                           UnderlineText(
                                             text: ('\$${currency.format(widget.order.price)}').split('.')[0],
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 20,
                                               color: AppColor.primary,
                                             ),
@@ -387,7 +387,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                           if (('\$${currency.format(widget.order.price)}').split('.').length > 1)
                                             UnderlineText(
                                               text: '.${('\$${currency.format(widget.order.price)}').split('.')[1]}',
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 14,
                                                 color: AppColor.primary,
                                                 height: 1.65,
@@ -419,7 +419,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                         Flexible(
                                           child: Text(
                                             widget.order.approxAddress ?? L10n.of(context)!.anyLocation,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               color: AppColor.primary,
                                               fontSize: 14,
                                             ),
@@ -562,14 +562,14 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     width: MediaQuery.of(context).size.width * 0.9,
                                     child: Text(
                                       widget.order.details ?? '',
-                                      style: const TextStyle(color: AppColor.primary),
+                                      style: TextStyle(color: AppColor.primary),
                                       softWrap: true,
                                     ),
                                   ),
                                 ] else ...[
                                   Text(
                                     L10n.of(context)!.notProvided,
-                                    style: const TextStyle(color: AppColor.primary),
+                                    style: TextStyle(color: AppColor.primary),
                                   ),
                                 ]
                               ],
@@ -641,7 +641,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     ),
                                     Text(
                                       widget.order.address!.fullAddress.get(AppLocalization.currentLocale!),
-                                      style: const TextStyle(color: AppColor.primary),
+                                      style: TextStyle(color: AppColor.primary),
                                       maxLines: 2,
                                     ),
                                   ],
@@ -655,7 +655,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               child: Row(
                                 children: [
                                   ColorFiltered(
-                                    colorFilter: const ColorFilter.mode(
+                                    colorFilter: ColorFilter.mode(
                                       AppColor.secondary,
                                       BlendMode.srcIn,
                                     ),
@@ -766,7 +766,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           );
                         },
                         text: '分享',
-                        child: const Icon(
+                        child: Icon(
                           Icons.share,
                           color: AppColor.primary,
                           size: 20,

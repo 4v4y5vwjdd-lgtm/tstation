@@ -164,7 +164,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                               children: [
                                 UnderlineText(
                                   text: widget.partner.username,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     height: 1.3,
                                     fontSize: 18,
                                     color: AppColor.primary,
@@ -173,7 +173,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 ),
                                 if (widget.partner.showTitle)
                                   widget.partner.title.id == 1
-                                      ? const Icon(
+                                      ? Icon(
                                           Icons.male,
                                           color: AppColor.primary,
                                           size: 20,
@@ -193,7 +193,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 children: [
                                   Text(
                                     L10n.of(context)!.ageTitle,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColor.primary,
                                       fontSize: 12,
                                     ),
@@ -218,7 +218,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                               children: [
                                 Text(
                                   L10n.of(context)!.register,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColor.primary,
                                     fontSize: 12,
                                   ),
@@ -326,7 +326,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                       children: [
                         UnderlineText(
                           text: L10n.of(context)!.ratingsRecord,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColor.primary,
                             fontSize: 18,
                           ),
@@ -343,7 +343,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 AppLocalization.currentLocale == SupportedLocale.en
                                     ? L10n.of(context)!.postDeal.replaceAll(RegExp(' '), '\n')
                                     : '${L10n.of(context)!.postDeal.substring(0, 1)}\n${L10n.of(context)!.postDeal.substring(1)}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 18,
                                   color: AppColor.primary,
                                 ),
@@ -371,7 +371,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                         ),
                                         Text(
                                           '${!isFetching ? score['create']['good'] : 0}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: AppColor.primary,
                                             fontSize: 20,
                                           ),
@@ -383,7 +383,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                     ),
                                     Text(
                                       L10n.of(context)!.good,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: AppColor.primary,
                                         fontSize: 13,
                                       ),
@@ -391,7 +391,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   ],
                                 ),
                               ),
-                              const VerticalDivider(
+                              VerticalDivider(
                                 thickness: 1.2,
                                 color: AppColor.secondary,
                               ),
@@ -417,7 +417,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                         ),
                                         Text(
                                           '${!isFetching ? score['create']['mid'] : 0}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: AppColor.primary,
                                             fontSize: 20,
                                           ),
@@ -429,7 +429,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                     ),
                                     Text(
                                       L10n.of(context)!.mid,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: AppColor.primary,
                                         fontSize: 13,
                                       ),
@@ -437,7 +437,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   ],
                                 ),
                               ),
-                              const VerticalDivider(
+                              VerticalDivider(
                                 thickness: 1.2,
                                 color: AppColor.secondary,
                               ),
@@ -463,7 +463,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                         ),
                                         Text(
                                           '${!isFetching ? score['create']['bad'] : 0}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: AppColor.primary,
                                             fontSize: 20,
                                           ),
@@ -475,7 +475,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                     ),
                                     Text(
                                       L10n.of(context)!.bad,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: AppColor.primary,
                                         fontSize: 13,
                                       ),
@@ -598,7 +598,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 AppLocalization.currentLocale == SupportedLocale.en
                                     ? L10n.of(context)!.doDeal.replaceAll(RegExp(' '), '\n')
                                     : '${L10n.of(context)!.doDeal.substring(0, 1)}\n${L10n.of(context)!.doDeal.substring(1)}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 18,
                                   color: AppColor.primary,
                                 ),
@@ -626,7 +626,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                         ),
                                         Text(
                                           '${!isFetching ? score['accept']['good'] : 0}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: AppColor.primary,
                                             fontSize: 20,
                                           ),
@@ -638,7 +638,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                     ),
                                     Text(
                                       L10n.of(context)!.good,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: AppColor.primary,
                                         fontSize: 13,
                                       ),
@@ -646,7 +646,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   ],
                                 ),
                               ),
-                              const VerticalDivider(
+                              VerticalDivider(
                                 thickness: 1.2,
                                 color: AppColor.secondary,
                               ),
@@ -672,7 +672,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                         ),
                                         Text(
                                           '${!isFetching ? score['accept']['mid'] : 0}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: AppColor.primary,
                                             fontSize: 20,
                                           ),
@@ -684,7 +684,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                     ),
                                     Text(
                                       L10n.of(context)!.mid,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: AppColor.primary,
                                         fontSize: 13,
                                       ),
@@ -692,7 +692,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   ],
                                 ),
                               ),
-                              const VerticalDivider(
+                              VerticalDivider(
                                 thickness: 1.2,
                                 color: AppColor.secondary,
                               ),
@@ -718,7 +718,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                         ),
                                         Text(
                                           '${!isFetching ? score['accept']['bad'] : 0}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: AppColor.primary,
                                             fontSize: 20,
                                           ),
@@ -730,7 +730,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                     ),
                                     Text(
                                       L10n.of(context)!.bad,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: AppColor.primary,
                                         fontSize: 13,
                                       ),

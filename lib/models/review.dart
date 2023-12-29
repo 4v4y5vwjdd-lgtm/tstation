@@ -17,7 +17,7 @@ class Review {
   final DateTime createTime;
   final DateTime updateTime;
 
-  const Review({
+  Review({
     required this.id,
     required this.dealId,
     required this.reviewerId,

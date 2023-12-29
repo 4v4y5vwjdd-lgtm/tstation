@@ -300,12 +300,12 @@ Future<Widget> pagePresetByStatus({
                 children: [
                   Text(
                     L10n.of(context)!.cancelApply,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColor.primary,
                       fontSize: 20,
                     ),
                   ),
-                  const Divider(
+                  Divider(
                     color: AppColor.secondary,
                     thickness: 2,
                   ),

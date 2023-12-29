@@ -3,7 +3,7 @@ import '../enums/gender.dart';
 import 'translation.dart';
 
 class UserTitle {
-  const UserTitle({
+  UserTitle({
     required this.id,
     required this.name,
     required this.gender,

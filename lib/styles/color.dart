@@ -2,29 +2,41 @@ import 'package:flutter/material.dart';
 
 /// Color scheme of the Application
 class AppColor {
-  static const Color primary = Color(0xff00affa);
-  static const Color secondary = Color.fromARGB(255, 255, 223, 13);
+  static Color primary = const Color(0xff00affa);
 
-  static const Color hint = Color.fromARGB(255, 100, 100, 100);
-  static const Color disabled = Colors.grey;
-  static final Color url = Colors.blueAccent.shade700;
+  static Color secondary = const Color(0xffffdf0d);
 
-  static const Color success = Color(0xFF14A44D);
-  static const Color warning = Color(0xFFE4A11B);
-  static const Color error = Color(0xFFDC4C64);
-  static Color paragraph = Colors.grey.shade600;
+  static Color hint = const Color(0xff646464);
+  static Color disabled = const Color(0xff9e9e9e);
+  static Color url = const Color(0xff2962ff);
 
-  static final MaterialColor theme =
-      MaterialColor(AppColor.primary.value, const <int, Color>{
-    50: Color(0xFFE0F5FE),
-    100: Color(0xFFB3E7FE),
-    200: Color(0xFF80D7FD),
-    300: Color(0xFF4DC7FC),
-    400: Color(0xFF26BBFB),
+  static Color success = const Color(0xff14a44d);
+  static Color warning = const Color(0xffe4a11b);
+  static Color error = const Color(0xffdc4c64);
+  static Color paragraph = const Color(0xff757575);
+
+  static Map<Color, String> key = {
+    primary: 'primary',
+    secondary: 'secondary',
+    hint: 'hint',
+    disabled: 'disabled',
+    url: 'url',
+    success: 'success',
+    warning: 'warning',
+    error: 'error',
+    paragraph: 'paragraph',
+  };
+
+  static final MaterialColor theme = MaterialColor(AppColor.primary.value, <int, Color>{
+    50: const Color(0xFFE0F5FE),
+    100: const Color(0xFFB3E7FE),
+    200: const Color(0xFF80D7FD),
+    300: const Color(0xFF4DC7FC),
+    400: const Color(0xFF26BBFB),
     500: AppColor.primary,
-    600: Color(0xFF00A8F9),
-    700: Color(0xFF009FF9),
-    800: Color(0xFF0096F8),
-    900: Color(0xFF0086F6),
+    600: const Color(0xFF00A8F9),
+    700: const Color(0xFF009FF9),
+    800: const Color(0xFF0096F8),
+    900: const Color(0xFF0086F6),
   });
 }

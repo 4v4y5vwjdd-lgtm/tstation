@@ -309,7 +309,7 @@ class CompletedDealScreen extends StatelessWidget {
                                   isOwner
                                       ? '${L10n.of(context)!.waitFor}${L10n.of(context)!.doerReview}...'
                                       : '${L10n.of(context)!.waitFor}${L10n.of(context)!.dealerReview}...',
-                                  style: const TextStyle(color: AppColor.primary),
+                                  style: TextStyle(color: AppColor.primary),
                                 ),
                               ),
                             )
@@ -338,7 +338,7 @@ class CompletedDealScreen extends StatelessWidget {
                                                 : review?.rating == 'mid'
                                                     ? L10n.of(context)!.mid
                                                     : L10n.of(context)!.bad,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               color: AppColor.primary,
                                             ),
                                           ),
@@ -358,7 +358,7 @@ class CompletedDealScreen extends StatelessWidget {
                                                 : isOwner
                                                     ? '${L10n.of(context)!.doer}: '
                                                     : '${L10n.of(context)!.dealer}: ',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               color: AppColor.primary,
                                               fontSize: 13,
                                             ),
@@ -381,12 +381,12 @@ class CompletedDealScreen extends StatelessWidget {
                                                   padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
                                                   minimumSize: const Size(0, 0),
                                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                  side: const BorderSide(
+                                                  side: BorderSide(
                                                     color: AppColor.primary,
                                                   )),
                                               child: Text(
                                                 redirectTarget?.username ?? partner.username,
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   color: AppColor.primary,
                                                   fontSize: 13,
                                                   fontWeight: FontWeight.w400,
@@ -404,7 +404,7 @@ class CompletedDealScreen extends StatelessWidget {
                                         children: [
                                           Text(
                                             '${L10n.of(context)!.rComment}: ',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               color: AppColor.primary,
                                               fontSize: 13,
                                             ),
@@ -429,12 +429,12 @@ class CompletedDealScreen extends StatelessWidget {
                                                       children: [
                                                         Text(
                                                           L10n.of(context)!.rComment,
-                                                          style: const TextStyle(
+                                                          style: TextStyle(
                                                             color: AppColor.primary,
                                                             fontSize: 18,
                                                           ),
                                                         ),
-                                                        const Divider(
+                                                        Divider(
                                                           thickness: 1.2,
                                                           color: AppColor.secondary,
                                                         ),

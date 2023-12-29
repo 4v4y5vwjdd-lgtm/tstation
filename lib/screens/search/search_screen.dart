@@ -161,7 +161,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   );
                 },
                 onCleared: () {
-                  _query = _query.copyWith(address: const Optional(null));
+                  _query = _query.copyWith(address: Optional(null));
                 },
               ),
             ),
@@ -180,7 +180,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       TextSpan(text: L10n.of(context)!.specifyRange),
                       TextSpan(
                         text: '\n${L10n.of(context)!.mapRange800}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColor.hint,
                           fontSize: 11,
                         ),
@@ -212,8 +212,8 @@ class _SearchScreenState extends State<SearchScreen> {
                     builder: (context) {
                       _query = _query.copyWith(
                         categories: Optional(_categories.toSet().toList()),
-                        keyword: searchTitle ? Optional(_keywordContoller.text) : const Optional(null),
-                        status: const Optional(OrderStatus.dealerApply),
+                        keyword: searchTitle ? Optional(_keywordContoller.text) : Optional(null),
+                        status: Optional(OrderStatus.dealerApply),
                       );
 
                       return SearchResultScreen(

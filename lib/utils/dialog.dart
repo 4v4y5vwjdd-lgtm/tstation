@@ -73,12 +73,12 @@ void showPriceUpdateModal({
                 ),
                 Text(
                   L10n.of(context)!.extraFee,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColor.primary,
                     fontSize: 18,
                   ),
                 ),
-                const Divider(
+                Divider(
                   thickness: 1.2,
                   color: AppColor.secondary,
                 ),
@@ -132,7 +132,7 @@ void showPriceUpdateModal({
                         contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                         floatingLabelBehavior: FloatingLabelBehavior.always,
                         labelText: L10n.of(context)!.extraFeeAmount,
-                        labelStyle: const TextStyle(
+                        labelStyle: TextStyle(
                           color: AppColor.primary,
                           fontSize: 16,
                         ),
@@ -251,12 +251,12 @@ void viewApplicationDialog({
                     ),
                     Text(
                       '${L10n.of(context)!.total}${L10n.of(context)!.application(applicantListLength)}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColor.primary,
                         fontSize: 18,
                       ),
                     ),
-                    const Divider(
+                    Divider(
                       thickness: 1.2,
                       color: AppColor.secondary,
                     ),
@@ -630,7 +630,7 @@ void Function()? closeDealDialog({
                 ),
                 floatingLabelBehavior: FloatingLabelBehavior.always,
                 labelText: L10n.of(context)!.enterPwd,
-                labelStyle: const TextStyle(
+                labelStyle: TextStyle(
                   fontSize: 16,
                   color: AppColor.primary,
                 ),
@@ -735,7 +735,7 @@ void Function()? finishDealDialog({
   Dialogs.materialDialog(
     context: context,
     title: L10n.of(context)!.completeDeal,
-    titleStyle: const TextStyle(
+    titleStyle: TextStyle(
       color: AppColor.primary,
       fontSize: 17,
     ),
@@ -769,7 +769,7 @@ void Function()? finishDealDialog({
                 ),
                 floatingLabelBehavior: FloatingLabelBehavior.always,
                 labelText: L10n.of(context)!.enterPwd,
-                labelStyle: const TextStyle(
+                labelStyle: TextStyle(
                   fontSize: 16,
                   color: AppColor.primary,
                 ),
@@ -887,12 +887,12 @@ void showDistanceLimitationDialog({
         children: [
           Text(
             L10n.of(context)!.apply800Alert,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColor.primary,
               fontSize: 17,
             ),
           ),
-          const Divider(
+          Divider(
             color: AppColor.secondary,
             thickness: 2,
           ),
@@ -964,13 +964,13 @@ void showDoerFinishDealDialog({
         children: [
           Text(
             L10n.of(context)!.completeDeal,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColor.primary,
               fontSize: 17,
             ),
           ),
           // 调整标题和线之间的间距
-          const Divider(
+          Divider(
             color: AppColor.secondary,
             thickness: 2,
           ),
@@ -979,7 +979,7 @@ void showDoerFinishDealDialog({
           ),
           Text(
             L10n.of(context)!.canAddPhoto,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColor.primary,
             ),
           ),
@@ -1047,7 +1047,7 @@ void showDoerFinishDealDialog({
           ),
           Text(
             L10n.of(context)!.selectReceiveMethod,
-            style: const TextStyle(color: AppColor.primary),
+            style: TextStyle(color: AppColor.primary),
           ),
           StatefulBuilder(builder: (context, setState) {
             return Form(
@@ -1295,12 +1295,12 @@ void applyConfirmationDialog({
               children: [
                 Text(
                   L10n.of(context)!.apply,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColor.primary,
                     fontSize: 17,
                   ),
                 ),
-                const Divider(
+                Divider(
                   color: AppColor.secondary,
                   thickness: 2,
                 ),
@@ -1386,12 +1386,12 @@ void applyConfirmationDialog({
             children: [
               Text(
                 L10n.of(context)!.apply,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColor.primary,
                   fontSize: 17,
                 ),
               ),
-              const Divider(
+              Divider(
                 color: AppColor.secondary,
                 thickness: 2,
               ),
@@ -1557,13 +1557,13 @@ void dealDisputeDialog({
                       ? '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}'
                       : L10n.of(context)!.proposeCancelDeal
                   : '',
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColor.primary,
                 fontSize: 17,
               ),
             ),
             // 调整标题和线之间的间距
-            const Divider(
+            Divider(
               color: AppColor.secondary,
               thickness: 2,
             ),
@@ -1678,13 +1678,13 @@ void maxNotCompleteCountDialog({
           children: [
             Text(
               L10n.of(context)!.proposeCancelDeal,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColor.primary,
                 fontSize: 17,
               ),
             ),
             // 调整标题和线之间的间距
-            const Divider(
+            Divider(
               color: AppColor.secondary,
               thickness: 2,
             ),
@@ -1761,13 +1761,13 @@ void remindedDialog({
           children: [
             Text(
               L10n.of(context)!.reminded,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColor.primary,
                 fontSize: 20,
               ),
             ),
             // 调整标题和线之间的间距
-            const Divider(
+            Divider(
               color: AppColor.secondary,
               thickness: 2,
             ),
@@ -1863,7 +1863,7 @@ void languageSwitch(BuildContext context) {
       borderRadius: BorderRadius.circular(8),
     ),
     title: L10n.of(context)!.langSetting,
-    titleStyle: const TextStyle(
+    titleStyle: TextStyle(
       color: AppColor.primary,
       fontSize: 18,
     ),
@@ -1961,7 +1961,7 @@ void countrySwitch(BuildContext context) {
       borderRadius: BorderRadius.circular(8),
     ),
     title: '選擇地區',
-    titleStyle: const TextStyle(
+    titleStyle: TextStyle(
       color: AppColor.primary,
       fontSize: 18,
     ),
@@ -1986,7 +1986,7 @@ void countrySwitch(BuildContext context) {
                   ),
                 ),
                 if (AppLocalization.currentCountryCode == '1')
-                  const Icon(
+                  Icon(
                     Icons.check,
                     color: AppColor.primary,
                   ),
@@ -2022,7 +2022,7 @@ void countrySwitch(BuildContext context) {
                   ),
                 ),
                 if (AppLocalization.currentCountryCode == '3')
-                  const Icon(
+                  Icon(
                     Icons.check,
                     color: AppColor.primary,
                   ),
@@ -2058,12 +2058,12 @@ void cancelApplyDialog({
           children: [
             Text(
               L10n.of(context)!.cancelApply,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColor.primary,
                 fontSize: 20,
               ),
             ),
-            const Divider(
+            Divider(
               color: AppColor.secondary,
               thickness: 2,
             ),

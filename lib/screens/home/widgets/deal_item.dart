@@ -185,7 +185,7 @@ class _DealItemState extends State<DealItem> {
                               // No circle dot icon in flutter default library
                               if (widget.order.address?.radius != 0 && widget.order.address != null) ...[
                                 ColorFiltered(
-                                  colorFilter: const ColorFilter.mode(
+                                  colorFilter: ColorFilter.mode(
                                     AppColor.secondary,
                                     BlendMode.srcIn,
                                   ),
@@ -195,7 +195,7 @@ class _DealItemState extends State<DealItem> {
                                   ),
                                 ),
                               ] else ...[
-                                const Icon(
+                                Icon(
                                   Icons.location_pin,
                                   color: AppColor.secondary,
                                   size: 14,
@@ -210,7 +210,7 @@ class _DealItemState extends State<DealItem> {
                                   width: MediaQuery.of(context).size.width * 0.25,
                                   child: Text(
                                     widget.order.approxAddress ?? L10n.of(context)!.anyLocation,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 14,
                                       color: AppColor.primary,
                                     ),
@@ -233,7 +233,7 @@ class _DealItemState extends State<DealItem> {
                                 children: [
                                   UnderlineText(
                                     text: ('\$${currency.format(widget.order.price)}').split('.')[0],
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 20,
                                       color: AppColor.primary,
                                     ),
@@ -242,7 +242,7 @@ class _DealItemState extends State<DealItem> {
                                   if (('\$${currency.format(widget.order.price)}').split('.').length > 1)
                                     UnderlineText(
                                       text: '.${('\$${currency.format(widget.order.price)}').split('.')[1]}',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 14,
                                         color: AppColor.primary,
                                         height: 1.65,
@@ -257,7 +257,7 @@ class _DealItemState extends State<DealItem> {
                                   price: widget.order.price,
                                   locale: Localizations.localeOf(context).toString(),
                                 ),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 20,
                                   color: AppColor.primary,
                                 ),

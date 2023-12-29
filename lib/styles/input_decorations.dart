@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'color.dart';
 
 mixin UlInputDecorationMixin {
-  TextStyle? get labelStyle => const TextStyle(color: AppColor.hint);
+  TextStyle? get labelStyle => TextStyle(color: AppColor.hint);
 
   Color? get fillColor => Colors.white;
 
@@ -11,24 +11,23 @@ mixin UlInputDecorationMixin {
         borderSide: BorderSide(color: Colors.grey),
       );
 
-  TextStyle? get errorStyle => const TextStyle(color: AppColor.error);
+  TextStyle? get errorStyle => TextStyle(color: AppColor.error);
 
-  InputBorder? get errorBorder => const UnderlineInputBorder(
+  InputBorder? get errorBorder => UnderlineInputBorder(
         borderSide: BorderSide(color: AppColor.error, width: 1.5),
       );
 
-  InputBorder? get focusedErrorBorder => const UnderlineInputBorder(
+  InputBorder? get focusedErrorBorder => UnderlineInputBorder(
         borderSide: BorderSide(color: AppColor.error, width: 1.5),
       );
 
-  FloatingLabelBehavior? get floatingLabelBehavior =>
-      FloatingLabelBehavior.never;
+  FloatingLabelBehavior? get floatingLabelBehavior => FloatingLabelBehavior.never;
 }
 
 class UlDealInputDecoration = InputDecoration with UlInputDecorationMixin;
 
 mixin OlInputDecorationMixin {
-  TextStyle? get labelStyle => const TextStyle(color: AppColor.hint);
+  TextStyle? get labelStyle => TextStyle(color: AppColor.hint);
 
   Color? get fillColor => Colors.white;
 
@@ -38,18 +37,17 @@ mixin OlInputDecorationMixin {
         borderSide: BorderSide(color: Colors.grey),
       );
 
-  TextStyle? get errorStyle => const TextStyle(color: AppColor.error);
+  TextStyle? get errorStyle => TextStyle(color: AppColor.error);
 
-  InputBorder? get errorBorder => const OutlineInputBorder(
+  InputBorder? get errorBorder => OutlineInputBorder(
         borderSide: BorderSide(color: AppColor.error, width: 1.5),
       );
 
-  InputBorder? get focusedErrorBorder => const OutlineInputBorder(
+  InputBorder? get focusedErrorBorder => OutlineInputBorder(
         borderSide: BorderSide(color: AppColor.error, width: 1.5),
       );
 
-  FloatingLabelBehavior? get floatingLabelBehavior =>
-      FloatingLabelBehavior.never;
+  FloatingLabelBehavior? get floatingLabelBehavior => FloatingLabelBehavior.never;
 }
 
 class OlDealInputDecoration = InputDecoration with OlInputDecorationMixin;

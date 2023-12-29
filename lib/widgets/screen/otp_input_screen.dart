@@ -144,7 +144,7 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
                                 child: Center(
                                   child: Text(
                                     field.errorText ?? '',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColor.error,
                                       fontWeight: FontWeight.w500,
                                       fontSize: 15,
