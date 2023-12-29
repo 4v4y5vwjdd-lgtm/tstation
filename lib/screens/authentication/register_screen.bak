@@ -17,8 +17,6 @@ import 'register_pwd_screen.dart';
 import 'widgets/otp_text_form_field.dart';
 import 'widgets/terms_form_field.dart';
 
-GetIt getIt = GetIt.instance;
-
 class RegisterScreen extends StatefulWidget {
   final PhoneNumber phoneNumber;
   const RegisterScreen({

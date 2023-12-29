@@ -2203,8 +2203,8 @@ void captchaDialog({
               const Duration(milliseconds: 500),
             );
             if (confirm && context.mounted) {
-              onConfirm();
               Navigator.of(context).pop();
+              onConfirm();
             } else {
               AppToast.alert('驗證失敗');
               controller.create();

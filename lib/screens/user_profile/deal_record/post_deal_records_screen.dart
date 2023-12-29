@@ -167,6 +167,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
   @override
   Widget build(BuildContext context) {
     return PopScope(
+      canPop: false,
       onPopInvoked: (didPop) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           Navigator.of(context).pushAndRemoveUntil(

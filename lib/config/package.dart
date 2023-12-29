@@ -1,4 +1,8 @@
+import 'package:flutter/material.dart';
+import 'package:pinput/pinput.dart';
 import 'package:timeago/timeago.dart';
+
+import '../styles/color.dart';
 
 /// Config for packages / plugins
 
@@ -109,3 +113,38 @@ class CustomZhMessages implements LookupMessages {
   @override
   String wordSeparator() => '';
 }
+
+final defaultPinTheme = PinTheme(
+  width: 45,
+  height: 45,
+  textStyle: const TextStyle(
+    fontSize: 18,
+    color: Colors.black,
+    fontWeight: FontWeight.w400,
+  ),
+  decoration: BoxDecoration(
+    border: Border.all(
+      color: AppColor.paragraph.withOpacity(0.5),
+      width: 0.5,
+    ),
+    borderRadius: BorderRadius.circular(5),
+  ),
+);
+final focusedPinTheme = defaultPinTheme.copyDecorationWith(
+  border: Border.all(
+    color: AppColor.primary.withOpacity(0.7),
+  ),
+  borderRadius: BorderRadius.circular(8),
+);
+
+final submittedPinTheme = defaultPinTheme.copyWith(
+  decoration: defaultPinTheme.decoration!.copyWith(
+    color: AppColor.primary.withOpacity(0.1),
+  ),
+);
+final errorPinTheme = defaultPinTheme.copyDecorationWith(
+  border: Border.all(
+    color: AppColor.error.withOpacity(0.7),
+  ),
+  borderRadius: BorderRadius.circular(8),
+);

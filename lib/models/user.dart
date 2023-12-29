@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:intl_phone_field/phone_number.dart';
 import 'package:logger/logger.dart';
 
 import '../../../utils/toast.dart';
@@ -195,6 +196,27 @@ class User {
       }
     } catch (e) {
       return [];
+    }
+  }
+
+  static Future<bool> getOtp(PhoneNumber phoneNumber) async {
+    try {
+      var res = await Api().post(
+        path: '/api/auth/otp',
+        payload: {
+          'phone': {
+            'country': phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
+            'number': phoneNumber.number,
+          },
+        },
+      );
+      if (res?.success ?? false) {
+        return true;
+      } else {
+        return false;
+      }
+    } catch (e) {
+      return false;
     }
   }
 

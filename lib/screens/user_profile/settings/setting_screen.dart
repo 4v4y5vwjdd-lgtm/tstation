@@ -26,6 +26,7 @@ class _SettingScreenState extends State<SettingScreen> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
+      canPop: false,
       onPopInvoked: (didPop) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (_user.isLoggedIn) {

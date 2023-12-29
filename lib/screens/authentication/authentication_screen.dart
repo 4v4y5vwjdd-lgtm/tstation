@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
@@ -6,6 +7,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
+import '../../models/user.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
@@ -13,8 +15,11 @@ import '../../styles/text.dart';
 import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
 
+import '../../widgets/screen/otp_input_screen.dart';
 import 'login_screen.dart';
-import 'register_screen.dart';
+import 'register_pwd_screen.dart';
+
+GetIt getIt = GetIt.instance;
 
 class AuthenticationScreen extends StatefulWidget {
   const AuthenticationScreen({
@@ -36,10 +41,12 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
   Map<String, dynamic>? errorMsg = {};
 
   Future<void> _proceed(PhoneNumber phoneNumber) async {
+    String countryCode = phoneNumber.countryCode.replaceAll(RegExp(r'\D'), '');
+    String number = phoneNumber.number;
     Api().post(
       path: '/api/auth/check-registration',
-      payload: {'country': phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''), 'number': phoneNumber.number},
-    )?.then((res) {
+      payload: {'country': countryCode, 'number': number},
+    )?.then((res) async {
       if (!mounted) {
         return;
       } else if (!res.success) {
@@ -59,9 +66,36 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
       } else {
         Navigator.push(
           context,
-          MaterialPageRoute<void>(
-            builder: (BuildContext context) => RegisterScreen(
-              phoneNumber: _phoneNumber,
+          MaterialPageRoute(
+            builder: (context) => OtpInputScreen(
+              phoneNumber: phoneNumber,
+              title: L10n.of(context)!.newAccReg,
+              onCompleted: (pin) async {
+                var res2 = await Api().post(
+                  path: '/api/auth/register',
+                  payload: {
+                    'phone': {
+                      'country': countryCode,
+                      'number': number,
+                    },
+                    'otp': pin,
+                  },
+                );
+                return res2;
+              },
+              onSuccess: (completedRes) {
+                getIt.get<User>().login(token: completedRes.data!['token']);
+
+                if (context.mounted) {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) {
+                        return const RegisterPwdScreen();
+                      },
+                    ),
+                  );
+                }
+              },
             ),
           ),
         );

@@ -12,10 +12,9 @@ import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/misc.dart';
-import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
 
-import 'widgets/otp_text_form_field.dart';
+import '../../widgets/screen/otp_input_screen.dart';
 import 'widgets/terms_form_field.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -52,11 +51,10 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   bool _pwdObscure = true;
-  _LoginMode _loginMode = _LoginMode.password;
+  final _LoginMode _loginMode = _LoginMode.password;
 
   late PhoneNumber _phoneNumber;
   final TextEditingController _passwdController = TextEditingController();
-  final TextEditingController _otpController = TextEditingController();
 
   Map<String, dynamic>? errorMsg;
   bool isRequesting = false;
@@ -70,7 +68,6 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void dispose() {
     _passwdController.dispose();
-    _otpController.dispose();
     super.dispose();
   }
 
@@ -129,75 +126,35 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       // Password / OTP
-                      _loginMode == _LoginMode.password
-                          ? Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: TextFormField(
-                                controller: _passwdController,
-                                obscureText: _pwdObscure,
-                                onChanged: (value) {
-                                  setState(() {
-                                    errorMsg?['password'] = null;
-                                  });
-                                },
-                                decoration: InputDecoration(
-                                  floatingLabelBehavior: FloatingLabelBehavior.always,
-                                  labelStyle: TextStyle(
-                                    color: AppColor.theme,
-                                  ),
-                                  errorText: errorMsg?['password'],
-                                  label: Text(L10n.of(context)!.pwd),
-                                  suffixIcon: IconButton(
-                                    icon: _pwdObscure ? const Icon(Icons.visibility) : const Icon(Icons.visibility_off),
-                                    onPressed: () {
-                                      setState(
-                                        () => _pwdObscure = !_pwdObscure,
-                                      );
-                                    },
-                                  ),
-                                ),
-                                validator: (String? value) => null,
-                              ),
-                            )
-                          : Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: OtpTextInputField(
-                                enable: true,
-                                errorMsg: errorMsg?['otp'],
-                                onChange: () {
-                                  setState(() {
-                                    errorMsg?['otp'] = null;
-                                  });
-                                },
-                                isRequesting: isRequesting,
-                                onRequestOtp: (startTimerCb) async {
-                                  closeKeyboard();
-                                  setState(() {
-                                    isRequesting = true;
-                                  });
-
-                                  var res = await Api().post(
-                                    path: '/api/auth/otp',
-                                    payload: {
-                                      'phone': {
-                                        'country': _phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
-                                        'number': _phoneNumber.number,
-                                      },
-                                    },
-                                  );
-
-                                  if (!(res?.success ?? false)) {
-                                    AppToast.alert(res?.message ?? '');
-                                    setState(() {
-                                      isRequesting = false;
-                                    });
-                                  } else {
-                                    startTimerCb();
-                                  }
-                                },
-                                controller: _otpController,
-                              ),
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: TextFormField(
+                          controller: _passwdController,
+                          obscureText: _pwdObscure,
+                          onChanged: (value) {
+                            setState(() {
+                              errorMsg?['password'] = null;
+                            });
+                          },
+                          decoration: InputDecoration(
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                            labelStyle: TextStyle(
+                              color: AppColor.theme,
                             ),
+                            errorText: errorMsg?['password'],
+                            label: Text(L10n.of(context)!.pwd),
+                            suffixIcon: IconButton(
+                              icon: _pwdObscure ? const Icon(Icons.visibility) : const Icon(Icons.visibility_off),
+                              onPressed: () {
+                                setState(
+                                  () => _pwdObscure = !_pwdObscure,
+                                );
+                              },
+                            ),
+                          ),
+                          validator: (String? value) => null,
+                        ),
+                      ),
                       const TermsCheckboxFormField(),
                     ],
                   ),
@@ -221,9 +178,6 @@ class _LoginScreenState extends State<LoginScreen> {
                             if (!_formKey.currentState!.validate()) return;
                             closeKeyboard();
 
-                            var credential = _loginMode == _LoginMode.password
-                                ? {'password': _passwdController.text}
-                                : {'otp': _otpController.text};
                             var res = await Api().post(
                               path: '/api/auth/login',
                               payload: {
@@ -231,7 +185,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   'country': _phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
                                   'number': _phoneNumber.number,
                                 },
-                                ...credential,
+                                'password': _passwdController.text,
                               },
                             );
 
@@ -268,9 +222,45 @@ class _LoginScreenState extends State<LoginScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   TextButton(
-                    onPressed: () => setState(() {
-                      _loginMode = _loginMode.nextMode();
-                    }),
+                    onPressed: () async {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => OtpInputScreen(
+                            phoneNumber: _phoneNumber,
+                            title: L10n.of(context)!.otpLogin,
+                            onCompleted: (pin) async {
+                              var res = await Api().post(
+                                path: '/api/auth/login',
+                                payload: {
+                                  'phone': {
+                                    'country': _phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
+                                    'number': _phoneNumber.number,
+                                  },
+                                  'otp': pin,
+                                },
+                              );
+                              return res;
+                            },
+                            onSuccess: (res) {
+                              User user = _getIt.get<User>();
+                              user.login(token: res.data!['token']);
+                              if (context.mounted) {
+                                user.fetchUserData(context).then((_) {
+                                  AppLocalization.currentCountryCode =
+                                      AppLocalization.countryMap[user.phoneCountryCode];
+                                  Navigator.of(context).pushAndRemoveUntil(
+                                    MaterialPageRoute(
+                                      builder: (context) => DealAppLayout(index: 4),
+                                    ),
+                                    (route) => false,
+                                  );
+                                });
+                              }
+                            },
+                          ),
+                        ),
+                      );
+                    },
                     style: TextButton.styleFrom(foregroundColor: AppColor.paragraph),
                     child: Text(_loginMode.nextMode().toLocalizedString(context)),
                   ),

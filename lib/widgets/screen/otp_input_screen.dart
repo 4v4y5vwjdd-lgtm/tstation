@@ -1,26 +1,32 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
+import 'package:intl_phone_field/phone_number.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:pinput/pinput.dart';
 
+import '../../config/package.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/user.dart';
-import '../../screens/user_profile/settings/security_screen.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../utils/dialog.dart';
 import '../../utils/toast.dart';
 
 class OtpInputScreen extends StatefulWidget {
-  final String countryCode;
-  final String number;
+  final PhoneNumber phoneNumber;
+  final Future<DealResponse?> Function(String pin)? onCompleted;
+  final Function(DealResponse res)? onSuccess;
+  final String? title;
+  final String? successMsg;
   const OtpInputScreen({
     super.key,
-    required this.countryCode,
-    required this.number,
+    this.onCompleted,
+    this.onSuccess,
+    this.title,
+    this.successMsg,
+    required this.phoneNumber,
   });
 
   @override
@@ -30,7 +36,6 @@ class OtpInputScreen extends StatefulWidget {
 class _OtpInputScreenState extends State<OtpInputScreen> {
   Map<String, dynamic>? errorMsg;
   Timer? _timer;
-  final User _user = GetIt.instance.get<User>();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final GlobalKey<FormFieldState> _fieldKey = GlobalKey<FormFieldState>();
   bool validate = true;
@@ -48,7 +53,9 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
   }
 
   /// Starts the "retry timer" count down
-  void _startTimer() {
+  void _startTimer() async {
+    bool success = await User.getOtp(widget.phoneNumber);
+    if (!success) return;
     _timer = Timer.periodic(
       const Duration(seconds: 1),
       (Timer timer) {
@@ -63,41 +70,6 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final defaultPinTheme = PinTheme(
-      width: 45,
-      height: 45,
-      textStyle: const TextStyle(
-        fontSize: 18,
-        color: Colors.black,
-        fontWeight: FontWeight.w400,
-      ),
-      decoration: BoxDecoration(
-        border: Border.all(
-          color: AppColor.paragraph.withOpacity(0.5),
-          width: 0.5,
-        ),
-        borderRadius: BorderRadius.circular(5),
-      ),
-    );
-
-    final focusedPinTheme = defaultPinTheme.copyDecorationWith(
-      border: Border.all(
-        color: AppColor.primary.withOpacity(0.7),
-      ),
-      borderRadius: BorderRadius.circular(8),
-    );
-
-    final submittedPinTheme = defaultPinTheme.copyWith(
-      decoration: defaultPinTheme.decoration!.copyWith(
-        color: AppColor.primary.withOpacity(0.1),
-      ),
-    );
-    final errorPinTheme = defaultPinTheme.copyDecorationWith(
-      border: Border.all(
-        color: AppColor.error.withOpacity(0.7),
-      ),
-      borderRadius: BorderRadius.circular(8),
-    );
     return Scaffold(
       appBar: AppBar(
         elevation: 0.0,
@@ -117,19 +89,33 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
       ),
       body: Column(
         mainAxisSize: MainAxisSize.max,
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Column(
             children: [
-              Text(
-                '輸入驗證碼',
-                style: TextStyle(fontSize: 20),
+              if (widget.title != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 5.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        widget.title!,
+                        style: const TextStyle(fontSize: 25),
+                      ),
+                    ],
+                  ),
+                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '輸入驗證碼',
+                    style: TextStyle(fontSize: 16, color: AppColor.paragraph),
+                  ),
+                ],
               ),
             ],
-          ),
-          const SizedBox(
-            height: 10,
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -170,7 +156,9 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
                       ),
                       child: Pinput(
                         autofocus: true,
+                        listenForMultipleSmsOnAndroid: true,
                         androidSmsAutofillMethod: AndroidSmsAutofillMethod.smsUserConsentApi,
+                        obscureText: true,
                         forceErrorState: !validate,
                         length: 6,
                         defaultPinTheme: defaultPinTheme,
@@ -178,17 +166,9 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
                         submittedPinTheme: submittedPinTheme,
                         errorPinTheme: errorPinTheme,
                         onCompleted: (value) async {
+                          DealResponse? res;
                           try {
-                            var res = await Api().put(
-                              path: '/api/user',
-                              payload: {
-                                'phone': {
-                                  'country': widget.countryCode,
-                                  'number': widget.number,
-                                },
-                                'otp': value,
-                              },
-                            );
+                            res = await widget.onCompleted?.call(value);
                             if (!(res?.success ?? false)) {
                               setState(() {
                                 validate = false;
@@ -200,16 +180,8 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
                                   validate = true;
                                   field.didChange(true);
                                 });
-                                AppToast.success(L10n.of(context)!.phoneUpdated);
-                                await _user.fetchUserData(context).then((value) {
-                                  Navigator.of(context).pop();
-                                  Navigator.of(context).pop();
-                                  Navigator.of(context).pushReplacement(
-                                    MaterialPageRoute(
-                                      builder: (context) => const SecurityScreen(),
-                                    ),
-                                  );
-                                });
+                                AppToast.success(widget.successMsg ?? res!.message);
+                                widget.onSuccess?.call(res!);
                               }
                             }
                           } on InternetConnectionException catch (_) {
@@ -229,43 +201,53 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
             ],
           ),
           const SizedBox(
-            height: 50,
+            height: 70,
           ),
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Column(
             children: [
-              Text('沒有收到驗證碼?'),
-            ],
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              TextButton(
-                onPressed: () async {
-                  if (_isTimerActivated()) {
-                    return;
-                  }
-                  _startTimer();
-                },
-                // style: const ButtonStyle(splashFactory: NoSplash.splashFactory),
-                child: _isTimerActivated()
-                    ? Text(
-                        '${L10n.of(context)!.sendOtp}(${30 - _timer!.tick})',
-                        style: const TextStyle(
-                          color: AppColor.disabled,
-                          fontSize: 14,
-                        ),
-                      )
-                    : Text(
-                        L10n.of(context)!.sendOtp,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: !_isTimerActivated() ? AppColor.primary : AppColor.disabled,
-                        ),
-                      ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '沒有收到驗證碼?',
+                    style: TextStyle(fontSize: 14, color: AppColor.paragraph),
+                  ),
+                ],
               ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: () async {
+                      if (_isTimerActivated()) {
+                        return;
+                      }
+                      _startTimer();
+                    },
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(0, 0),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: _isTimerActivated()
+                        ? Text(
+                            '${L10n.of(context)!.sendOtp}(${30 - _timer!.tick})',
+                            style: TextStyle(
+                              color: AppColor.disabled.withOpacity(0.6),
+                              fontSize: 14,
+                            ),
+                          )
+                        : Text(
+                            L10n.of(context)!.sendOtp,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: !_isTimerActivated() ? AppColor.primary : AppColor.disabled.withOpacity(0.6),
+                            ),
+                          ),
+                  ),
+                ],
+              )
             ],
-          )
+          ),
         ],
       ),
     );
