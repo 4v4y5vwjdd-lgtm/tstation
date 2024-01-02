@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:material_dialogs/dialogs.dart';
 import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 
@@ -10,6 +11,7 @@ import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
+import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/deal.dart';
 import '../../../utils/network.dart';
@@ -29,12 +31,16 @@ class FavoriteScreen extends StatefulWidget {
 
 class _FavoriteScreenState extends State<FavoriteScreen> {
   final List<Order> _orders = [];
+  final List<Order> _inactiveOrders = [];
   List<dynamic> _ids = [];
   PaginatedData<List<Order>>? _response;
   final ptr.RefreshController _refreshController = ptr.RefreshController(initialRefresh: false);
   bool _isFetching = false;
   int _page = 1;
   final User user = GetIt.instance.get<User>();
+  bool selectMode = false;
+  List<String> selected = [];
+  bool selectedAll = false;
 
   Future<void> _fetch(bool refresh) async {
     if (_isFetching) return;
@@ -46,6 +52,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
       });
     }
     try {
+      if (_ids.isEmpty) return;
       if (context.mounted) {
         response = await Order.getDealById(
           context,
@@ -74,11 +81,18 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
   Future<void> _refresh() async {
     setState(() {
       _orders.clear();
+      _inactiveOrders.clear();
       _isFetching = false;
       _page = 1;
     });
 
-    _fetch(true);
+    await _fetch(true);
+    for (var order in _orders) {
+      if (order.statusId != 12 || (order.verify != 'pending' && order.verify != 'verify')) {
+        _inactiveOrders.add(order);
+      }
+    }
+    _orders.removeWhere((order) => order.statusId != 12 || (order.verify != 'pending' && order.verify != 'verify'));
     _refreshController.refreshCompleted(resetFooterState: true);
   }
 
@@ -87,6 +101,12 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       await _fetch(true);
+      for (var order in _orders) {
+        if (order.statusId != 12 || (order.verify != 'pending' && order.verify != 'verify')) {
+          _inactiveOrders.add(order);
+        }
+      }
+      _orders.removeWhere((order) => order.statusId != 12 || (order.verify != 'pending' && order.verify != 'verify'));
       if (context.mounted) context.loaderOverlay.hide();
     });
     super.initState();
@@ -94,82 +114,420 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        elevation: 0.0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () {
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) => DealAppLayout(index: 4),
-              ),
-              (route) => false,
+    return PopScope(
+      onPopInvoked: (didPop) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          if (_inactiveOrders.isNotEmpty) {
+            await User.massRemoveFavorites(
+              context,
+              [for (var order in _inactiveOrders) order.id.toString()],
             );
-          },
+          }
+          if (!context.mounted) return;
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (context) => DealAppLayout(index: 4),
+            ),
+            (route) => false,
+          );
+        });
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          elevation: 0.0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+            onPressed: () async {
+              if (_inactiveOrders.isNotEmpty) {
+                await User.massRemoveFavorites(
+                  context,
+                  [for (var order in _inactiveOrders) order.id.toString()],
+                );
+              }
+              if (!context.mounted) return;
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(
+                  builder: (context) => DealAppLayout(index: 4),
+                ),
+                (route) => false,
+              );
+            },
+          ),
+          title: const Text(
+            '收藏',
+            style: TextStyle(fontSize: 18.0, color: Colors.white),
+          ),
+          centerTitle: true,
         ),
-        title: const Text(
-          '收藏',
-          style: TextStyle(fontSize: 18.0, color: Colors.white),
-        ),
-        centerTitle: true,
-      ),
-      body: ScrollConfiguration(
-        behavior: DisableScrollGlow(),
-        child: SingleChildScrollView(
-          child: StreamProvider<NetworkStatus>(
-            create: (context) => NetworkStatusService().networkStatusController.stream,
-            initialData: NetworkStatus.online,
-            child: NetworkAware(
-              onlineChild: SizedBox(
-                width: MediaQuery.of(context).size.width,
-                height: MediaQuery.of(context).size.height * 0.9,
-                child: ptr.SmartRefresher(
-                  enablePullDown: true,
-                  enablePullUp: true,
-                  onRefresh: _refresh,
-                  onLoading: () {
-                    _fetch(false);
-                  },
-                  controller: _refreshController,
-                  footer: customFooter(
-                    hide: _orders.isNotEmpty && _orders.length < 4,
-                  ),
-                  child: ListView.builder(
-                    itemCount: _orders.length,
-                    itemBuilder: (context, index) {
-                      Order order = _orders[index];
-                      return Column(
-                        children: [
-                          DealRecord(
-                            order: order,
-                            showBorder: true,
-                            onTap: () async {
-                              Widget page = await pagePresetByStatus(
-                                context: context,
-                                order: order,
-                                user: user,
-                                isCreatedDeals: order.ownerId == user.id,
-                              );
-                              if (context.mounted) {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => page,
-                                  ),
-                                );
-                              }
-                            },
-                          ),
-                        ],
-                      );
-                    },
+        body: StreamProvider<NetworkStatus>(
+          create: (context) => NetworkStatusService().networkStatusController.stream,
+          initialData: NetworkStatus.online,
+          child: NetworkAware(
+            onlineChild: Stack(
+              children: [
+                SizedBox(
+                  width: MediaQuery.of(context).size.width,
+                  height: MediaQuery.of(context).size.height * 0.9,
+                  child: ScrollConfiguration(
+                    behavior: DisableScrollGlow(),
+                    child: ptr.SmartRefresher(
+                      enablePullDown: true,
+                      enablePullUp: true,
+                      onRefresh: _refresh,
+                      onLoading: () {
+                        _fetch(false);
+                      },
+                      controller: _refreshController,
+                      footer: customFooter(
+                        hide: _orders.isNotEmpty && _orders.length < 4,
+                      ),
+                      child: _orders.isEmpty && _inactiveOrders.isEmpty
+                          ? SizedBox(
+                              width: MediaQuery.of(context).size.width,
+                              height: MediaQuery.of(context).size.height * 0.9,
+                              child: const Center(
+                                child: Text('尚未有收藏'),
+                              ),
+                            )
+                          : SingleChildScrollView(
+                              child: Column(
+                                children: [
+                                  _inactiveOrders.isNotEmpty
+                                      ? Container(
+                                          decoration: BoxDecoration(
+                                            border: Border.all(
+                                              color: AppColor.primary,
+                                              width: 3,
+                                            ),
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Container(
+                                                color: AppColor.primary,
+                                                padding: const EdgeInsets.all(5),
+                                                child: const Text(
+                                                  '以下任務已失效，將會自動移岀收藏',
+                                                  style: TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 14,
+                                                  ),
+                                                ),
+                                              ),
+                                              for (var order in _inactiveOrders)
+                                                Stack(
+                                                  children: [
+                                                    GestureDetector(
+                                                      onTap: selectMode
+                                                          ? () {
+                                                              String id = order.id.toString();
+                                                              setState(() {
+                                                                selected.contains(id)
+                                                                    ? selected.remove(id)
+                                                                    : selected.add(id);
+                                                              });
+                                                            }
+                                                          : null,
+                                                      child: DealRecord(
+                                                        order: order,
+                                                        showBorder: true,
+                                                        inactive: true,
+                                                        onLongPress: () {
+                                                          setState(() {
+                                                            selectMode = !selectMode;
+                                                            selected.clear();
+                                                          });
+                                                        },
+                                                        onTap: () async {
+                                                          Widget page = await pagePresetByStatus(
+                                                            context: context,
+                                                            order: order,
+                                                            user: user,
+                                                            isCreatedDeals: order.ownerId == user.id,
+                                                          );
+                                                          if (context.mounted) {
+                                                            Navigator.of(context).push(
+                                                              MaterialPageRoute(
+                                                                builder: (context) => page,
+                                                              ),
+                                                            );
+                                                          }
+                                                        },
+                                                      ),
+                                                    ),
+                                                    if (selectMode)
+                                                      Positioned(
+                                                        bottom: 12,
+                                                        right: 12,
+                                                        child: OutlinedButton(
+                                                          onPressed: () {
+                                                            String id = order.id.toString();
+                                                            setState(() {
+                                                              selected.contains(id)
+                                                                  ? selected.remove(id)
+                                                                  : selected.add(id);
+                                                            });
+                                                          },
+                                                          style: OutlinedButton.styleFrom(
+                                                            shape: const CircleBorder(),
+                                                            side: BorderSide(
+                                                              color: AppColor.primary,
+                                                            ),
+                                                            minimumSize: const Size(0, 0),
+                                                            padding: const EdgeInsets.all(5),
+                                                            backgroundColor: selected.contains(order.id.toString())
+                                                                ? AppColor.primary
+                                                                : Colors.white,
+                                                          ),
+                                                          child: Icon(
+                                                            Icons.check,
+                                                            size: 14,
+                                                            color: selected.contains(order.id.toString())
+                                                                ? Colors.white
+                                                                : AppColor.primary,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                  ],
+                                                ),
+                                            ],
+                                          ),
+                                        )
+                                      : Container(),
+                                  for (var order in _orders)
+                                    Stack(
+                                      children: [
+                                        DealRecord(
+                                          onLongPress: () {
+                                            setState(() {
+                                              selectMode = !selectMode;
+                                              selected.clear();
+                                            });
+                                          },
+                                          order: order,
+                                          showBorder: true,
+                                          onTap: () async {
+                                            Widget page = await pagePresetByStatus(
+                                              context: context,
+                                              order: order,
+                                              user: user,
+                                              isCreatedDeals: order.ownerId == user.id,
+                                            );
+                                            if (context.mounted) {
+                                              Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (context) => page,
+                                                ),
+                                              );
+                                            }
+                                          },
+                                        ),
+                                        if (selectMode)
+                                          Positioned(
+                                            bottom: 12,
+                                            right: 12,
+                                            child: OutlinedButton(
+                                              onPressed: () {
+                                                String id = order.id.toString();
+                                                setState(() {
+                                                  selected.contains(id) ? selected.remove(id) : selected.add(id);
+                                                });
+                                              },
+                                              style: OutlinedButton.styleFrom(
+                                                shape: const CircleBorder(),
+                                                side: BorderSide(
+                                                  color: AppColor.primary,
+                                                ),
+                                                minimumSize: const Size(0, 0),
+                                                padding: const EdgeInsets.all(5),
+                                                backgroundColor: selected.contains(order.id.toString())
+                                                    ? AppColor.primary
+                                                    : Colors.white,
+                                              ),
+                                              child: Icon(
+                                                Icons.check,
+                                                size: 14,
+                                                color: selected.contains(order.id.toString())
+                                                    ? Colors.white
+                                                    : AppColor.primary,
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  if (selectMode)
+                                    const SizedBox(
+                                      height: 70,
+                                    ),
+                                ],
+                              ),
+                            ),
+                    ),
                   ),
                 ),
-              ),
-              offlineChild: RefreshIndicator(
-                onRefresh: _refresh,
-                child: const NoRecord(),
-              ),
+                if (selectMode)
+                  Positioned(
+                    bottom: 0,
+                    child: Container(
+                      width: MediaQuery.of(context).size.width,
+                      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          width: 0.5,
+                          color: AppColor.paragraph.withOpacity(0.6),
+                        ),
+                        color: Colors.white,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          TextButton(
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(0, 0),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              padding: EdgeInsets.zero,
+                              splashFactory: NoSplash.splashFactory,
+                            ),
+                            onPressed: () {
+                              setState(() {
+                                selectedAll = !selectedAll;
+                                if (selectedAll) {
+                                  selected.addAll([for (var order in _orders) order.id.toString()]);
+                                  selected.addAll([for (var order in _inactiveOrders) order.id.toString()]);
+                                } else {
+                                  selected.clear();
+                                }
+                              });
+                            },
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(3),
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: selectedAll ? Colors.white : AppColor.primary,
+                                    ),
+                                    color: selectedAll ? AppColor.primary : Colors.white,
+                                  ),
+                                  child: Icon(
+                                    Icons.check,
+                                    size: 14,
+                                    color: selectedAll ? Colors.white : AppColor.primary,
+                                  ),
+                                ),
+                                const SizedBox(
+                                  width: 5,
+                                ),
+                                Text(
+                                  '全選',
+                                  style: TextStyle(
+                                    color: AppColor.primary,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(left: 10),
+                            child: SizedBox(
+                              width: 220,
+                              height: 40,
+                              child: FloatingActionButton.extended(
+                                // Disable scaling animation
+                                heroTag: null,
+                                elevation: 0,
+                                highlightElevation: 0,
+                                backgroundColor: AppColor.primary.withOpacity(0.7),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                                label: const Text(
+                                  '取消收藏',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                onPressed: () {
+                                  Dialogs.materialDialog(
+                                    context: context,
+                                    title: '取消收藏',
+                                    msg: '確定取消收藏?',
+                                    actions: [
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                        children: [
+                                          SizedBox(
+                                            width: MediaQuery.of(context).size.width * 0.32,
+                                            height: 35,
+                                            child: OutlinedButton(
+                                              style: OutlinedButton.styleFrom(
+                                                backgroundColor: Colors.transparent,
+                                                foregroundColor: AppColor.paragraph,
+                                              ),
+                                              onPressed: () {
+                                                Navigator.of(context).pop();
+                                              },
+                                              child: Text(
+                                                L10n.of(context)!.close,
+                                                style: TextStyle(
+                                                  color: AppColor.paragraph,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          StatefulBuilder(
+                                            builder: (context, setState) {
+                                              return SizedBox(
+                                                width: MediaQuery.of(context).size.width * 0.32,
+                                                height: 35,
+                                                child: ElevatedButton(
+                                                  style: ElevatedButton.styleFrom(
+                                                    elevation: 0,
+                                                    backgroundColor: AppColor.primary,
+                                                  ),
+                                                  onPressed: () async {
+                                                    await User.massRemoveFavorites(
+                                                      context,
+                                                      selected,
+                                                    ).then((value) {
+                                                      Navigator.of(context).pop();
+                                                      Navigator.of(context).pushReplacement(
+                                                        MaterialPageRoute(
+                                                          builder: (context) => const FavoriteScreen(),
+                                                        ),
+                                                      );
+                                                    });
+                                                  },
+                                                  child: Text(
+                                                    L10n.of(context)!.confirm,
+                                                    style: const TextStyle(
+                                                      color: Colors.white,
+                                                      fontSize: 13,
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  );
+                                },
+                              ),
+                            ),
+                          )
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            offlineChild: RefreshIndicator(
+              onRefresh: _refresh,
+              child: const NoRecord(),
             ),
           ),
         ),

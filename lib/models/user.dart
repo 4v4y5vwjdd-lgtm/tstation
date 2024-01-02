@@ -8,6 +8,7 @@ import 'package:logger/logger.dart';
 
 import '../../../utils/toast.dart';
 import '../enums/order_status.dart';
+import '../l10n/l10n.dart';
 import '../services/api.dart';
 import '../services/local_storage.dart';
 
@@ -196,6 +197,29 @@ class User {
       }
     } catch (e) {
       return [];
+    }
+  }
+
+  static Future<void> massRemoveFavorites(
+    BuildContext context,
+    List<String> ids,
+  ) async {
+    try {
+      var res = await Api().delete(
+        path: '/api/user/favorites',
+        queries: {
+          for (var id in ids) 'id[${ids.indexOf(id)}]': id,
+        },
+      );
+      if (res?.success ?? false) {
+        AppToast.success(res!.message);
+      } else {
+        if (!context.mounted) return;
+        AppToast.alert(L10n.of(context)!.unknownError);
+      }
+    } catch (e) {
+      if (!context.mounted) return;
+      AppToast.alert(L10n.of(context)!.unknownError);
     }
   }
 

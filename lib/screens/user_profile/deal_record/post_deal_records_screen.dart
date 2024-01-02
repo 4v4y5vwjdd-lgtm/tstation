@@ -167,7 +167,6 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: false,
       onPopInvoked: (didPop) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           Navigator.of(context).pushAndRemoveUntil(
@@ -417,7 +416,8 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                       if (context.mounted) {
                                                         Navigator.of(context).pushReplacement(
                                                           MaterialPageRoute(
-                                                            builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
+                                                            builder: (context) =>
+                                                                const PostDealRecordsScreen(tabIndex: 1),
                                                           ),
                                                         );
                                                       }

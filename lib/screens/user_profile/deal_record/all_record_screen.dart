@@ -140,27 +140,28 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
                     itemBuilder: (context, index) {
                       return Column(
                         children: [
-                          DealRecord(
-                            order: _orders[index],
-                            showBorder: true,
-                            displayStatus:
-                                widget.isCreatedDeals ? _orders[index].statusName : _orders[index].acceptStatusName,
-                            onTap: () async {
-                              Widget page = await pagePresetByStatus(
-                                context: context,
-                                order: _orders[index],
-                                user: user,
-                                isCreatedDeals: widget.isCreatedDeals,
-                              );
-                              if (context.mounted) {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => page,
-                                  ),
+                          if (_orders[index].statusId != 35 && _orders[index].acceptStatusId != 36)
+                            DealRecord(
+                              order: _orders[index],
+                              showBorder: true,
+                              displayStatus:
+                                  widget.isCreatedDeals ? _orders[index].statusName : _orders[index].acceptStatusName,
+                              onTap: () async {
+                                Widget page = await pagePresetByStatus(
+                                  context: context,
+                                  order: _orders[index],
+                                  user: user,
+                                  isCreatedDeals: widget.isCreatedDeals,
                                 );
-                              }
-                            },
-                          ),
+                                if (context.mounted) {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => page,
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
                         ],
                       );
                     },

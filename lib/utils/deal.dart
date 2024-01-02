@@ -575,6 +575,7 @@ Future<Widget> pagePresetByStatus({
           }
         }
       }
+
     default:
       final User user = GetIt.instance.get<User>();
       bool apply = isApplying(
