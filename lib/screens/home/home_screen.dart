@@ -89,7 +89,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     PaginatedData<List<Order>>? response;
     try {
       Map<String, String> query = {
-        'limit': '10',
         'page': _page[option].toString(),
         'country_code': AppLocalization.currentCountryCode!,
       };

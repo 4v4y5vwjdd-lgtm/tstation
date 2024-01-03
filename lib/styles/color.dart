@@ -15,17 +15,50 @@ class AppColor {
   static Color error = const Color(0xffdc4c64);
   static Color paragraph = const Color(0xff757575);
 
-  static Map<Color, String> key = {
-    primary: 'primary',
-    secondary: 'secondary',
-    hint: 'hint',
-    disabled: 'disabled',
-    url: 'url',
-    success: 'success',
-    warning: 'warning',
-    error: 'error',
-    paragraph: 'paragraph',
-  };
+  static List<String> key = [
+    'primary',
+    'secondary',
+    'hint',
+    'disabled',
+    'url',
+    'success',
+    'warning',
+    'error',
+    'paragraph',
+  ];
+  static void setProperty(String key, Color value) {
+    switch (key) {
+      case 'primary':
+        primary = value;
+        break;
+      case 'secondary':
+        secondary = value;
+        break;
+      case 'hint':
+        hint = value;
+        break;
+      case 'disabled':
+        disabled = value;
+        break;
+      case 'url':
+        url = value;
+        break;
+      case 'success':
+        success = value;
+        break;
+      case 'warning':
+        warning = value;
+        break;
+      case 'error':
+        error = value;
+        break;
+      case 'paragraph':
+        paragraph = value;
+        break;
+      default:
+        throw Exception('Invalid color key: $key');
+    }
+  }
 
   static final MaterialColor theme = MaterialColor(AppColor.primary.value, <int, Color>{
     50: const Color(0xFFE0F5FE),

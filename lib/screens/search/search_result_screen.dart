@@ -122,7 +122,6 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
           query: _query.toQuery()
             ..addAll(
               {
-                'limit': '5',
                 'page': (page ?? _page).toString(),
                 'country_code': AppLocalization.currentCountryCode,
               },

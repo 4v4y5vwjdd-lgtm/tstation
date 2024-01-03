@@ -50,7 +50,6 @@ Future<void> main() async {
   );
   Locale locale = localeFromLocal(await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ??
       AppLocalization.defaultLocale.locale;
-  AppLocalization.currentCountryCode = await GetIt.instance.get<LocalStorage>().read(key: 'country') ?? '1';
   runApp(
     DealApp(
       locale: locale,
@@ -87,15 +86,26 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   }
 
   Future<void> initialize() async {
+    LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
     var res = await Api().get(path: '/api/settings');
     if (res?.success ?? false) {
-      AppColor.key.forEach((color, value) {
-        final colorKey = '${AppColor.key[color]}_color';
-        final colorValue = res?.data!['settings'][colorKey];
+      final settings = res?.data!['settings'];
+      if (await lstorage.read(key: 'country') == null) {
+        AppLocalization.currentCountryCode = settings['country_code'];
+        lstorage.write(key: 'country', value: AppLocalization.currentCountryCode!);
+      } else {
+        AppLocalization.currentCountryCode = await lstorage.read(key: 'country');
+      }
 
-        if (colorValue != null) {
-          final colorInt = int.parse(colorValue, radix: 16);
-          color = Color(colorInt);
+      final newColor = AppColor.key.map((k) {
+        final colorValue = settings['${k}_color']?.toString().replaceFirst(RegExp(r'#'), 'ff');
+        final colorInt = int.parse(colorValue!, radix: 16);
+        return Color(colorInt);
+      }).toList();
+
+      AppColor.key.asMap().forEach((index, key) {
+        if (index < newColor.length) {
+          AppColor.setProperty(key, newColor[index]);
         }
       });
     } else {
