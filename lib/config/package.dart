@@ -114,6 +114,7 @@ class CustomZhMessages implements LookupMessages {
   String wordSeparator() => '';
 }
 
+/// Theme for the SMS package
 final defaultPinTheme = PinTheme(
   width: 45,
   height: 45,

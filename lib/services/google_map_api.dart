@@ -1,9 +1,12 @@
 import 'dart:convert';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:http/http.dart' as http;
 
+import '../config/definition.dart';
+import '../exceptions/google_map_api_disabled_exception.dart';
 import '../models/address.dart';
 
 Map<String, String> _header = {
@@ -29,6 +32,9 @@ Future<Iterable<MapAddress>> textSearch(
   String? region,
   String? type,
 }) {
+  if (!(GoogleMapApi.active ?? false)) {
+    throw GoogleMapApiDisabledException();
+  }
   return http
       .get(
     Uri.https(
@@ -67,6 +73,9 @@ Future<Iterable<MapAddress>> rGeocoding(
   String? resultType,
   String? locationType,
 }) {
+  if (!(GoogleMapApi.active ?? false)) {
+    throw GoogleMapApiDisabledException();
+  }
   return http
       .get(
     Uri.https(

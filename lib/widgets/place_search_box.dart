@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../exceptions/google_map_api_disabled_exception.dart';
 import '../l10n/l10n.dart';
 import '../models/address.dart';
 import '../services/google_map_api.dart';
@@ -56,9 +57,14 @@ class PlaceSearchBox extends StatelessWidget {
               language: Localizations.localeOf(context).toString(),
             ).onError(
               (error, stackTrace) {
+                print('bruh');
                 if (error.runtimeType is TypeError) {
                   // map key does not exists
                   AppToast.info(L10n.of(context)!.googleServiceException);
+                  return [];
+                }
+                if (error.runtimeType is GoogleMapApiDisabledException) {
+                  AppToast.alert('谷歌地圖服務未啓用');
                   return [];
                 }
                 AppToast.info(L10n.of(context)!.unknownError);

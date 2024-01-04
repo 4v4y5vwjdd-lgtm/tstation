@@ -108,6 +108,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           AppColor.setProperty(key, newColor[index]);
         }
       });
+      GoogleMapApi.active = settings['google_map_status'] == 'active';
     } else {
       AppToast.alert(res?.message ?? '');
     }

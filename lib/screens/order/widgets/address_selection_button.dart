@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../config/definition.dart';
+import '../../../exceptions/google_map_api_disabled_exception.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/address.dart';
 import '../../../models/optional.dart';
@@ -180,6 +181,10 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                                 widget.onChanged?.call(_getOrder());
                               });
                             }).onError((error, stackTrace) {
+                              if (error.runtimeType is GoogleMapApiDisabledException) {
+                                AppToast.alert('谷歌地圖服務未啓用');
+                                return;
+                              }
                               AppToast.warn(L10n.of(context)!.addressNotFound);
                             });
                           },

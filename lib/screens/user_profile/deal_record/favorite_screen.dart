@@ -196,7 +196,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                       ? Container(
                                           decoration: BoxDecoration(
                                             border: Border.all(
-                                              color: AppColor.primary,
+                                              color: AppColor.paragraph.withOpacity(0.5),
                                               width: 3,
                                             ),
                                           ),
@@ -204,7 +204,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
                                               Container(
-                                                color: AppColor.primary,
+                                                color: AppColor.paragraph.withOpacity(0.5),
                                                 padding: const EdgeInsets.all(5),
                                                 child: const Text(
                                                   '以下任務已失效，將會自動移岀收藏',

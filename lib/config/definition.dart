@@ -28,16 +28,12 @@ class AppLocalization {
   }
 
   static SupportedLocale getCurrentLocale(BuildContext context) {
-    switch (Localizations.localeOf(context).toString()) {
-      case 'en':
-        return SupportedLocale.en;
-      case 'zh':
-        return SupportedLocale.zhCn;
-      case 'zh_HK':
-        return SupportedLocale.zhHk;
-      default:
-        return SupportedLocale.en;
-    }
+    Map<String, SupportedLocale> locale = {
+      'en': SupportedLocale.en,
+      'zh': SupportedLocale.zhCn,
+      'zh_HK': SupportedLocale.zhHk,
+    };
+    return locale[Localizations.localeOf(context).toString()]!;
   }
 
   static Map<String, String> countryMap = {
@@ -52,4 +48,8 @@ class AppConnectivity {
   /// URL `host name` of the API server
   static final String appHost =
       dotenv.env['ENV'] == 'production' ? dotenv.env['APP_HOST']! : dotenv.env['APP_DEV_HOST']!;
+}
+
+class GoogleMapApi {
+  static bool? active;
 }

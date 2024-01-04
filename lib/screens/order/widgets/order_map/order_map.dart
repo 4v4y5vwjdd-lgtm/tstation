@@ -9,6 +9,8 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
+import '../../../../exceptions/google_map_api_disabled_exception.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../models/address.dart';
 import '../../../../services/google_map_api.dart';
 import '../../../../utils/location.dart';
@@ -98,6 +100,17 @@ class OrderMapState extends State<OrderMap> {
       language: Localizations.localeOf(context).toString(),
     ).then((codings) {
       widget.onAddressChanged?.call(codings.first);
+    }).onError((error, stackTrace) {
+      if (error.runtimeType is TypeError) {
+        // map key does not exists
+        AppToast.info(L10n.of(context)!.googleServiceException);
+        return;
+      }
+      if (error.runtimeType is GoogleMapApiDisabledException) {
+        AppToast.alert('谷歌地圖服務未啓用');
+        return;
+      }
+      AppToast.info(L10n.of(context)!.unknownError);
     });
   }
 
