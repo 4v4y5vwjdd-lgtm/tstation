@@ -55,7 +55,7 @@ dependencies:
   http: ^0.13.6
   info_popup: ^4.3.1
   intl: any
-  intl_phone_field: ^3.1.0
+  intl_phone_field: ^3.2.0
   loader_overlay: ^4.0.0
   logger: ^2.0.1
   material_dialogs: ^1.1.4

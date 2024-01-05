@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:intl_phone_field/country_picker_dialog.dart';
 
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
@@ -163,6 +164,13 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                           autofocus: true,
                           invalidNumberMessage: L10n.of(context)!.invalidPhoneNumber,
                           initialCountryCode: AppLocalization.defaultCountry.code,
+                          countries: AppLocalization.supportedCountries,
+                          pickerDialogStyle: PickerDialogStyle(
+                            searchFieldInputDecoration: InputDecoration(
+                              hintText: L10n.of(context)!.searchCountry,
+                            ),
+                          ),
+                          languageCode: AppLocalization.languageCode[AppLocalization.currentLocale]!,
                           decoration: UlDealInputDecoration(
                             label: Text(L10n.of(context)!.phoneNumber),
                             errorText: errorMsg?['phone'],

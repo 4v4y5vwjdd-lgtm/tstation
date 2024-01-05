@@ -2175,43 +2175,54 @@ void reportDialog(BuildContext context) {
 void captchaDialog({
   required BuildContext context,
   required Function() onConfirm,
-}) {
+}) async {
   SliderController controller = SliderController();
-  showAdaptiveDialog(
-    context: context,
-    builder: (context) => Align(
-      alignment: Alignment.center,
-      child: SizedBox(
-        width: MediaQuery.of(context).size.width * 0.85,
-        child: SliderCaptcha(
-          title: '滑動拼圖到對應位置以驗證您不是機器人',
-          titleStyle: const TextStyle(
-            color: Colors.white,
-            fontSize: 12,
-            decoration: TextDecoration.none,
-            fontWeight: FontWeight.w400,
-          ),
-          controller: controller,
-          image: Image.asset(
-            'assets/images/slider-photo-sample.jpeg',
-            fit: BoxFit.fitWidth,
-          ),
-          colorBar: AppColor.primary.withOpacity(0.9),
-          colorCaptChar: AppColor.primary.withOpacity(0.9),
-          onConfirm: (confirm) async {
-            await Future.delayed(
-              const Duration(milliseconds: 500),
+  context.loaderOverlay.show();
+  await precacheImage(
+    const NetworkImage(
+      'https://app.udealideal.com/cms/images/captcha_image.jpg',
+    ),
+    context,
+  ).then((value) {
+    context.loaderOverlay.hide();
+    showAdaptiveDialog(
+      context: context,
+      builder: (context) => Align(
+        alignment: Alignment.center,
+        child: SizedBox(
+          width: MediaQuery.of(context).size.width * 0.85,
+          child: StatefulBuilder(builder: (context, setState) {
+            return SliderCaptcha(
+              title: '滑動拼圖到對應位置以驗證您不是機器人',
+              titleStyle: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                decoration: TextDecoration.none,
+                fontWeight: FontWeight.w400,
+              ),
+              controller: controller,
+              image: Image.network(
+                'https://app.udealideal.com/cms/images/captcha_image.jpg',
+                fit: BoxFit.fitWidth,
+              ),
+              colorBar: AppColor.primary.withOpacity(0.9),
+              colorCaptChar: AppColor.primary.withOpacity(0.9),
+              onConfirm: (confirm) async {
+                await Future.delayed(
+                  const Duration(milliseconds: 500),
+                );
+                if (confirm && context.mounted) {
+                  Navigator.of(context).pop();
+                  onConfirm();
+                } else {
+                  AppToast.alert('驗證失敗');
+                  controller.create();
+                }
+              },
             );
-            if (confirm && context.mounted) {
-              Navigator.of(context).pop();
-              onConfirm();
-            } else {
-              AppToast.alert('驗證失敗');
-              controller.create();
-            }
-          },
+          }),
         ),
       ),
-    ),
-  );
+    );
+  });
 }

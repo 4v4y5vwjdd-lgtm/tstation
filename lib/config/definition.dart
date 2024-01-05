@@ -36,6 +36,12 @@ class AppLocalization {
     return locale[Localizations.localeOf(context).toString()]!;
   }
 
+  static Map<SupportedLocale, String> languageCode = {
+    SupportedLocale.en: 'en',
+    SupportedLocale.zhCn: 'zh',
+    SupportedLocale.zhHk: 'yue',
+  };
+
   static Map<String, String> countryMap = {
     '852': '1',
     '86': '3',

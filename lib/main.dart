@@ -121,6 +121,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     timeago.setLocaleMessages('zh', CustomZhHKMessages());
     timeago.setLocaleMessages('zh_CN', CustomZhMessages());
     if (context.mounted) AppLocalization.supportedCountries = await AppLocalization.getSupportedCountries(context);
+    print(AppLocalization.supportedCountries);
     if (context.mounted) await User.initialize(context);
   }
 

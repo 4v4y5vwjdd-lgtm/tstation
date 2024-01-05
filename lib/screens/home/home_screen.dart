@@ -210,7 +210,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               ),
                             ),
                             ElevatedButton(
-                              onPressed: () {},
+                              onPressed: () {
+                                captchaDialog(context: context, onConfirm: () {});
+                              },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.white,
                                 fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
