@@ -32,7 +32,7 @@ class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _keywordContoller = TextEditingController();
   final List<CategoryOption> _categories = [];
   int? _index;
-  bool searchTitle = true;
+  bool searchCategory = false;
 
   late SearchQuery _query;
 
@@ -98,19 +98,16 @@ class _SearchScreenState extends State<SearchScreen> {
                         : CategoryOption.fromSubcategory(category as SubCategory),
                   );
                   _index = _categories.length - 1;
-                  searchTitle = false;
                 },
                 onChanged: (value) {
                   if (_index != null && _categories.contains(_categories[_index!])) {
                     _categories.removeAt(_index!);
                   }
-                  searchTitle = true;
                 },
                 onCleared: () {
                   if (_index != null && _categories.contains(_categories[_index!])) {
                     _categories.removeAt(_index!);
                   }
-                  searchTitle = true;
                 },
               ),
             ),
@@ -124,8 +121,20 @@ class _SearchScreenState extends State<SearchScreen> {
             field: CategoryFormField(
               capacity: 5,
               boxHeight: 38,
-              onChanged: (categories) => _categories.addAll(categories),
-              onDeleted: (category) => _categories.removeWhere((e) => e == category),
+              onChanged: (categories) {
+                setState(() {
+                  _categories.addAll(categories);
+                  searchCategory = true;
+                });
+              },
+              onDeleted: (category) {
+                _categories.removeWhere((e) => e == category);
+                if (_categories.isEmpty) {
+                  setState(() {
+                    searchCategory = false;
+                  });
+                }
+              },
             ),
           ),
           const Divider(
@@ -212,9 +221,11 @@ class _SearchScreenState extends State<SearchScreen> {
                     builder: (context) {
                       _query = _query.copyWith(
                         categories: Optional(_categories.toSet().toList()),
-                        keyword: searchTitle ? Optional(_keywordContoller.text) : Optional(null),
+                        keyword: Optional(_keywordContoller.text),
                         status: Optional(OrderStatus.dealerApply),
+                        searchCategory: Optional(searchCategory),
                       );
+                      print(_query.toQuery().toString());
 
                       return SearchResultScreen(
                         query: _query,
