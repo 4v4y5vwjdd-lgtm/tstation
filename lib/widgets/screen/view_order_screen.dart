@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
@@ -195,13 +196,12 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      onPopInvoked: (didPop) async {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          setState(() {
-            mapVisible = false;
-          });
+    return CustomWillPopScope(
+      onWillPop: () async {
+        setState(() {
+          mapVisible = false;
         });
+        return true;
       },
       child: Scaffold(
         appBar: AppBar(

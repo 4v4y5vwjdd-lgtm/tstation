@@ -1,4 +1,5 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
 
@@ -200,19 +201,18 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      onPopInvoked: (didPop) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (context) {
-              return widget.isOwner
-                  ? const PostDealRecordsScreen(tabIndex: 2)
-                  : widget.order.acceptStatusId == 21
-                      ? const DoDealRecordsScreen(tabindex: 1)
-                      : const DoDealRecordsScreen(tabindex: 2);
-            }),
-          );
-        });
+    return CustomWillPopScope(
+      onWillPop: () async {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (context) {
+            return widget.isOwner
+                ? const PostDealRecordsScreen(tabIndex: 2)
+                : widget.order.acceptStatusId == 21
+                    ? const DoDealRecordsScreen(tabindex: 1)
+                    : const DoDealRecordsScreen(tabindex: 2);
+          }),
+        );
+        return true;
       },
       child: Scaffold(
         appBar: AppBar(
@@ -225,17 +225,15 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(builder: (context) {
-                    return widget.isOwner
-                        ? const PostDealRecordsScreen(tabIndex: 2)
-                        : widget.order.acceptStatusId == 21
-                            ? const DoDealRecordsScreen(tabindex: 1)
-                            : const DoDealRecordsScreen(tabindex: 2);
-                  }),
-                );
-              });
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(builder: (context) {
+                  return widget.isOwner
+                      ? const PostDealRecordsScreen(tabIndex: 2)
+                      : widget.order.acceptStatusId == 21
+                          ? const DoDealRecordsScreen(tabindex: 1)
+                          : const DoDealRecordsScreen(tabindex: 2);
+                }),
+              );
             },
           ),
           title: Text(

@@ -1,5 +1,4 @@
-import 'dart:io';
-
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -212,21 +211,20 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      key: ValueKey(DateTime.timestamp()),
-      canPop: false,
-      onPopInvoked: (didPop) {
-        if (!Platform.isAndroid) SystemNavigator.pop();
+    return CustomWillPopScope(
+      canReturn: false,
+      onWillPop: () async {
         DateTime now = DateTime.now();
         if (currentBackPressTime == null || now.difference(currentBackPressTime!) > const Duration(seconds: 2)) {
           currentBackPressTime = now;
           AppToast.warn(L10n.of(context)!.pressAgainToQuit);
-          return;
+          return false;
         }
         setState(() {
           currentBackPressTime = null;
         });
         SystemNavigator.pop();
+        return true;
       },
       child: Scaffold(
         appBar: AppBar(

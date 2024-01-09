@@ -1,3 +1,4 @@
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
@@ -67,9 +68,10 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      onPopInvoked: (didPop) {
+    return CustomWillPopScope(
+      onWillPop: () async {
         _onScreenClose();
+        return true;
       },
       child: Scaffold(
         appBar: AppBar(
