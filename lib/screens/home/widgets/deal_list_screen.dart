@@ -13,6 +13,7 @@ import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
+import '../../../utils/package.dart';
 import '../../authentication/authentication_screen.dart';
 import 'deal_item.dart';
 import '../../search/enums/sorting_option.dart';
@@ -147,6 +148,9 @@ class _DealListScreenState extends State<DealListScreen> {
             enablePullUp: true,
             onRefresh: _refresh,
             onLoading: _search,
+            footer: customFooter(
+              hide: _orders.isNotEmpty && _orders.length < 4,
+            ),
             child: ListView.builder(
               itemCount: _orders.length,
               itemBuilder: (context, index) {
@@ -178,7 +182,6 @@ class _DealListScreenState extends State<DealListScreen> {
                   color: AppColor.secondary,
                   child: DealItem(
                     order: order,
-                    isLast: order == _orders.last,
                     onTap: isOwner
                         ? () async {
                             await pagePresetByStatus(

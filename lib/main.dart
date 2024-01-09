@@ -50,18 +50,24 @@ Future<void> main() async {
   );
   Locale locale = localeFromLocal(await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ??
       AppLocalization.defaultLocale.locale;
+  DealResponse? res = await Api().get(path: '/api/settings');
+  NetworkAssets.captchaImagePath = res?.data!['settings']['captcha_image_path'];
+  NetworkAssets.logoImagePath = res?.data!['settings']['app_logo_path'];
   runApp(
     DealApp(
       locale: locale,
+      initResponse: res,
     ),
   );
 }
 
 class DealApp extends StatefulWidget {
   final Locale locale;
+  final DealResponse? initResponse;
   const DealApp({
     super.key,
     required this.locale,
+    this.initResponse,
   });
 
   @override
@@ -87,31 +93,28 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
 
   Future<void> initialize() async {
     LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
-    var res = await Api().get(path: '/api/settings');
-    if (res?.success ?? false) {
-      final settings = res?.data!['settings'];
-      if (await lstorage.read(key: 'country') == null) {
-        AppLocalization.currentCountryCode = settings['country_code'];
-        lstorage.write(key: 'country', value: AppLocalization.currentCountryCode!);
-      } else {
-        AppLocalization.currentCountryCode = await lstorage.read(key: 'country');
-      }
 
-      final newColor = AppColor.key.map((k) {
-        final colorValue = settings['${k}_color']?.toString().replaceFirst(RegExp(r'#'), 'ff');
-        final colorInt = int.parse(colorValue!, radix: 16);
-        return Color(colorInt);
-      }).toList();
-
-      AppColor.key.asMap().forEach((index, key) {
-        if (index < newColor.length) {
-          AppColor.setProperty(key, newColor[index]);
-        }
-      });
-      GoogleMapApi.active = settings['google_map_status'] == 'active';
+    final settings = widget.initResponse?.data!['settings'];
+    if (await lstorage.read(key: 'country') == null) {
+      AppLocalization.currentCountryCode = settings['country_code'];
+      lstorage.write(key: 'country', value: AppLocalization.currentCountryCode!);
     } else {
-      AppToast.alert(res?.message ?? '');
+      AppLocalization.currentCountryCode = await lstorage.read(key: 'country');
     }
+
+    final newColor = AppColor.key.map((k) {
+      final colorValue = settings['${k}_color']?.toString().replaceFirst(RegExp(r'#'), 'ff');
+      final colorInt = int.parse(colorValue!, radix: 16);
+      return Color(colorInt);
+    }).toList();
+
+    AppColor.key.asMap().forEach((index, key) {
+      if (index < newColor.length) {
+        AppColor.setProperty(key, newColor[index]);
+      }
+    });
+    GoogleMapApi.active = settings['google_map_status'] == 'active';
+
     ConnectivityResult status = await Connectivity().checkConnectivity();
     NetworkStatusService.getNetworkStatus(status).then((isOnline) {
       if (isOnline == NetworkStatus.offline) AppToast.alert(L10n.of(context)!.noConnection);
@@ -121,7 +124,6 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     timeago.setLocaleMessages('zh', CustomZhHKMessages());
     timeago.setLocaleMessages('zh_CN', CustomZhMessages());
     if (context.mounted) AppLocalization.supportedCountries = await AppLocalization.getSupportedCountries(context);
-    print(AppLocalization.supportedCountries);
     if (context.mounted) await User.initialize(context);
   }
 
@@ -237,11 +239,17 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           ),
           home: Builder(builder: (context) {
             return CustomSplashScreen(
-              logo: const Image(
-                image: AssetImage(
-                  'assets/images/icon/default.png',
-                ),
-              ),
+              logo: NetworkAssets.logoImagePath != null
+                  ? Image(
+                      image: NetworkImage(
+                        NetworkAssets.logoImagePath!,
+                      ),
+                      height: 60,
+                      width: 60,
+                    )
+                  : const Image(
+                      image: AssetImage('assets/images/icon/default.png'),
+                    ),
               loadingIndicator: Padding(
                 padding: const EdgeInsets.only(top: 20.0),
                 child: SizedBox(

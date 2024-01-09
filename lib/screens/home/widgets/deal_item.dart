@@ -13,12 +13,10 @@ import '../../../utils/misc.dart';
 
 class DealItem extends StatefulWidget {
   final Order order;
-  final bool isLast;
   final void Function()? onTap;
   const DealItem({
     super.key,
     required this.order,
-    required this.isLast,
     this.onTap,
   });
 
@@ -272,11 +270,10 @@ class _DealItemState extends State<DealItem> {
             const SizedBox(
               height: 20,
             ),
-            if (!widget.isLast)
-              const Divider(
-                thickness: 1.1,
-                height: 0,
-              ),
+            const Divider(
+              thickness: 1.1,
+              height: 0,
+            ),
           ],
         ),
       ),

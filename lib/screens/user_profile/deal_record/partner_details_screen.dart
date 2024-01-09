@@ -116,11 +116,17 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                   ],
                 ),
               ],
-        title: Image.asset(
-          'assets/images/icon_100.png',
-          width: 40,
-          height: 40,
-        ),
+        title: NetworkAssets.logoImagePath != null
+            ? Image.network(
+                NetworkAssets.logoImagePath!,
+                width: 40,
+                height: 40,
+              )
+            : Image.asset(
+                'assets/images/icon_100.png',
+                width: 40,
+                height: 40,
+              ),
         centerTitle: true,
       ),
       // Dismiss popup when tap anywhere on screen other than the popup content

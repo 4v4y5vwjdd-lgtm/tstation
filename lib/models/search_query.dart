@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:geolocator/geolocator.dart';
 
+import '../config/definition.dart';
 import '../enums/order_status.dart';
 import '../enums/sorting_order.dart';
 import '../screens/search/enums/sorting_option.dart';
@@ -52,6 +53,7 @@ class SearchQuery {
       'categories': categories?.map((e) => jsonEncode('${e.type.queryText},${e.id}')).toList().toString(),
       'address': jsonEncode(address),
       'search_category': (searchCategory ?? false) ? '1' : '0',
+      'country_code': AppLocalization.currentCountryCode,
     }..removeWhere((key, value) => value == null || value.isEmpty || value == 'NONE' || value == 'null');
   }
 

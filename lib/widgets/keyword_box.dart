@@ -19,6 +19,9 @@ class KeywordBox extends StatelessWidget {
     this.onSelected,
     this.onCleared,
     this.onChanged,
+    this.onSubmitted,
+    this.canClear = true,
+    this.hintText,
   });
 
   /// The min height of the autocomplete suggestion list.
@@ -32,6 +35,9 @@ class KeywordBox extends StatelessWidget {
   final InputDecoration? decoration;
   final Function(Category category)? onSelected;
   final Function(String value)? onChanged;
+  final Function()? onSubmitted;
+  final bool canClear;
+  final String? hintText;
 
   final VoidCallback? onCleared;
   String _getDisplayString(Category category) {
@@ -77,13 +83,17 @@ class KeywordBox extends StatelessWidget {
                     ),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(5.0)),
                     suffixIcon: IconButton(
-                      icon: const Icon(Icons.close),
+                      icon: Icon(canClear ? Icons.close : Icons.search),
                       onPressed: () {
-                        textEditingController.clear();
-                        onCleared?.call();
+                        if (canClear) {
+                          textEditingController.clear();
+                          onCleared?.call();
+                        } else {
+                          onSubmitted?.call();
+                        }
                       },
                     ),
-                    hintText: '${L10n.of(context)!.keyword}...',
+                    hintText: '${hintText ?? L10n.of(context)!.keyword}...',
                     hintStyle: const TextStyle(
                       fontSize: 14,
                     ),

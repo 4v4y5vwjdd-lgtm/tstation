@@ -5,8 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 
 import '../config/definition.dart';
+import '../enums/category_type.dart';
+import '../enums/order_status.dart';
 import '../enums/sorting_order.dart';
 import '../l10n/l10n.dart';
+import '../models/category.dart';
+import '../models/optional.dart';
 import '../models/search_query.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
@@ -19,14 +23,21 @@ import '../screens/user_profile/settings/setting_screen.dart';
 import '../styles/color.dart';
 import '../utils/dialog.dart';
 import '../../../utils/toast.dart';
+import 'category/components/category_option.dart';
+import 'keyword_box.dart';
 import 'popup_menu.dart';
 import '../screens/home/widgets/deal_list_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
 class DealAppLayout extends StatefulWidget {
-  DealAppLayout({super.key, required this.index});
+  DealAppLayout({
+    super.key,
+    required this.index,
+    this.lastIndex,
+  });
   final int index;
+  final int? lastIndex;
 
   final List<Widget> pages = [
     const HomeScreen(),
@@ -45,6 +56,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   int lastTime = 0;
   DateTime? currentBackPressTime;
   final TextEditingController _keywordController = TextEditingController();
+  final List<CategoryOption> _categories = [];
   @override
   void initState() {
     _currentIndex = widget.index;
@@ -53,39 +65,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   }
 
   late List<PopupMenuEntry> popupMenuItems = [
-    PopupMenuItem(
-      value: 0,
-      onTap: () {
-        countrySwitch(context);
-      },
-      child: Row(
-        children: [
-          Image.asset(
-            'assets/images/btn/near_inactive.png',
-            height: 18,
-            width: 18,
-          ),
-          const SizedBox(
-            width: 3,
-          ),
-          Text(
-            AppLocalization.currentCountryCode == '1' ? '香港' : '中國',
-            style: const TextStyle(fontSize: 15),
-          ),
-          const SizedBox(
-            width: 5,
-          ),
-          Icon(
-            Icons.keyboard_arrow_down_outlined,
-            color: AppColor.primary,
-            size: 18,
-          ),
-        ],
-      ),
-    ),
-    const PopupMenuDivider(
-      height: 5,
-    ),
     PopupMenuItem(
       value: 1,
       onTap: () {
@@ -214,92 +193,176 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     return CustomWillPopScope(
       canReturn: false,
       onWillPop: () async {
-        DateTime now = DateTime.now();
-        if (currentBackPressTime == null || now.difference(currentBackPressTime!) > const Duration(seconds: 2)) {
-          currentBackPressTime = now;
-          AppToast.warn(L10n.of(context)!.pressAgainToQuit);
-          return false;
+        if (widget.lastIndex != null) {
+          Navigator.of(context).pushAndRemoveUntil(
+            PageRouteBuilder(
+              pageBuilder: (context, animation1, animation2) => DealAppLayout(index: widget.lastIndex!),
+              transitionDuration: Duration.zero,
+              reverseTransitionDuration: Duration.zero,
+            ),
+            (route) => false,
+          );
+          return true;
+        } else {
+          DateTime now = DateTime.now();
+          if (currentBackPressTime == null || now.difference(currentBackPressTime!) > const Duration(seconds: 2)) {
+            currentBackPressTime = now;
+            AppToast.warn(L10n.of(context)!.pressAgainToQuit);
+            return false;
+          }
+          setState(() {
+            currentBackPressTime = null;
+          });
+          SystemNavigator.pop();
+          return true;
         }
-        setState(() {
-          currentBackPressTime = null;
-        });
-        SystemNavigator.pop();
-        return true;
       },
       child: Scaffold(
-        appBar: AppBar(
-          elevation: 2,
-          backgroundColor: Colors.white,
-          leading: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Image.asset('assets/images/icon_100.png'),
-          ),
-          title: SizedBox(
-            height: 40,
-            child: TextField(
-              controller: _keywordController,
-              textAlignVertical: TextAlignVertical.center,
-              onChanged: (value) {
-                // Change icon
-                setState(() {});
-              },
-              onSubmitted: (value) {
-                if (value != '') {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => SearchResultScreen(
-                        query: SearchQuery(
-                          keyword: value,
-                          radius: 0,
-                          sortingOptions: Map.fromIterable(
-                            SortingOption.values,
-                            value: (e) => SortingOrder.none,
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }
-              },
-              decoration: InputDecoration(
-                hintText: L10n.of(context)!.findSomeGoodStuff,
-                hintStyle: const TextStyle(fontSize: 14),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                border: const OutlineInputBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(5)),
-                ),
-                suffixIcon: IconButton(
-                  icon: _keywordController.text != '' ? const Icon(Icons.close) : const Icon(Icons.search),
-                  iconSize: 16.0,
+        appBar: _currentIndex == 1
+            ? AppBar(
+                actions: [
+                  PopupMenu(
+                    iconColor: AppColor.primary,
+                    items: popupMenuItems,
+                  )
+                ],
+                titleSpacing: 0,
+                automaticallyImplyLeading: false,
+                leading: IconButton(
+                  icon: const Icon(
+                    Icons.arrow_back_ios,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                   onPressed: () {
-                    if (_keywordController.text != '') {
-                      _keywordController.clear();
-                      setState(() {});
+                    if (widget.lastIndex != null) {
+                      Navigator.of(context).pushAndRemoveUntil(
+                        PageRouteBuilder(
+                          pageBuilder: (context, animation1, animation2) => DealAppLayout(index: widget.lastIndex!),
+                          transitionDuration: Duration.zero,
+                          reverseTransitionDuration: Duration.zero,
+                        ),
+                        (route) => false,
+                      );
                     }
                   },
                 ),
-              ),
-            ),
-          ),
-          actions: [
-            _currentIndex == 4
-                ? IconButton(
-                    icon: Icon(
-                      Icons.settings,
-                      color: AppColor.primary,
-                    ),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const SettingScreen(),
+                title: const Text(
+                  '尋找任務',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                  ),
+                ),
+                centerTitle: true,
+                elevation: 2,
+              )
+            : AppBar(
+                elevation: 2,
+                backgroundColor: Colors.white,
+                titleSpacing: 0,
+                leading: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 8, 0, 8),
+                  child: NetworkAssets.logoImagePath != null
+                      ? Image.network(
+                          NetworkAssets.logoImagePath!,
+                          width: 40,
+                          height: 40,
+                        )
+                      : Image.asset(
+                          'assets/images/icon_100.png',
+                          width: 40,
+                          height: 40,
+                        ),
+                ),
+                title: Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        countrySwitch(context);
+                      },
+                      child: Text(
+                        AppLocalization.currentCountryCode == '1' ? '香港' : '中國',
+                        style: const TextStyle(fontSize: 14),
                       ),
                     ),
-                  )
-                : PopupMenu(
-                    iconColor: AppColor.primary,
-                    items: popupMenuItems,
-                  ),
-          ],
-        ),
+                    GestureDetector(
+                      onTap: () {
+                        countrySwitch(context);
+                      },
+                      child: Icon(
+                        Icons.keyboard_arrow_down_outlined,
+                        color: AppColor.primary,
+                        size: 16,
+                      ),
+                    ),
+                    Expanded(
+                      child: SizedBox(
+                        height: 40,
+                        child: KeywordBox(
+                          minListHeight: 100.0,
+                          maxListHeight: 160,
+                          focusNode: FocusNode(),
+                          textEditingController: _keywordController,
+                          onSelected: (category) {
+                            _categories.add(
+                              category.type == CategoryType.mainCategory
+                                  ? CategoryOption.fromCategory(category as MainCategory)
+                                  : CategoryOption.fromSubcategory(category as SubCategory),
+                            );
+                          },
+                          canClear: false,
+                          hintText: L10n.of(context)!.findSomeGoodStuff,
+                          onSubmitted: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) {
+                                  SearchQuery query = SearchQuery(
+                                    sortingOptions: Map.fromIterable(
+                                      SortingOption.values,
+                                      value: (e) => SortingOrder.none,
+                                    ),
+                                  );
+                                  query = query.copyWith(
+                                    categories: Optional(_categories.toSet().toList()),
+                                    keyword: Optional(_keywordController.text),
+                                    status: Optional(OrderStatus.dealerApply),
+                                    searchCategory: Optional(false),
+                                  );
+                                  return SearchResultScreen(
+                                    query: query,
+                                    onWillPop: () {
+                                      _keywordController.clear();
+                                    },
+                                  );
+                                },
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                actions: [
+                  _currentIndex == 4
+                      ? IconButton(
+                          icon: Icon(
+                            Icons.settings,
+                            color: AppColor.primary,
+                          ),
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const SettingScreen(),
+                            ),
+                          ),
+                        )
+                      : PopupMenu(
+                          iconColor: AppColor.primary,
+                          items: popupMenuItems,
+                        ),
+                ],
+              ),
         body: widget.pages[_currentIndex],
         resizeToAvoidBottomInset: _currentIndex == 0 ? false : true,
         bottomNavigationBar: BottomNavigationBar(
@@ -332,10 +395,17 @@ class _DealAppLayoutState extends State<DealAppLayout> {
               label: L10n.of(context)!.search,
             ),
             BottomNavigationBarItem(
-              icon: Image.asset(
-                'assets/images/icon_100.png',
-                height: 20,
-              ),
+              icon: NetworkAssets.logoImagePath != null
+                  ? Image.network(
+                      NetworkAssets.logoImagePath!,
+                      width: 20,
+                      height: 20,
+                    )
+                  : Image.asset(
+                      'assets/images/icon_100.png',
+                      width: 20,
+                      height: 20,
+                    ),
               label: L10n.of(context)!.latest,
             ),
             BottomNavigationBarItem(
@@ -372,6 +442,19 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     if (!_getIt<User>().isLoggedIn && widget.pages[index] is UserProfileScreen) {
       Navigator.pushNamed(context, '/login');
     } else {
+      if (index == 1) {
+        Navigator.of(context).pushAndRemoveUntil(
+          PageRouteBuilder(
+            pageBuilder: (context, animation1, animation2) => DealAppLayout(
+              index: 1,
+              lastIndex: _currentIndex,
+            ),
+            transitionDuration: Duration.zero,
+            reverseTransitionDuration: Duration.zero,
+          ),
+          (route) => false,
+        );
+      }
       setState(() {
         _currentIndex = index;
       });

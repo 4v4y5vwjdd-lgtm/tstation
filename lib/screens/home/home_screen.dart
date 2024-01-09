@@ -184,7 +184,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               onPressed: () {
                                 Navigator.of(context).pushAndRemoveUntil(
                                   MaterialPageRoute(
-                                    builder: (context) => DealAppLayout(index: 1),
+                                    builder: (context) => DealAppLayout(
+                                      index: 1,
+                                      lastIndex: 0,
+                                    ),
                                   ),
                                   (route) => false,
                                 );
@@ -356,9 +359,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       child: _isFetching
                           ? SizedBox(
                               height: MediaQuery.of(context).size.height * 0.7 - 3,
-                              child: const Center(
-                                child: CircularProgressIndicator(),
-                              ),
+                              child: _isLoading
+                                  ? null
+                                  : const Center(
+                                      child: CircularProgressIndicator(),
+                                    ),
                             )
                           : ListView.builder(
                               shrinkWrap: true,
@@ -392,7 +397,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   color: AppColor.secondary,
                                   child: DealItem(
                                     order: order,
-                                    isLast: order == _orders[SortingOption.time]!.last,
                                     onTap: isOwner
                                         ? () async {
                                             await pagePresetByStatus(
@@ -493,9 +497,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       child: _isFetching
                           ? SizedBox(
                               height: MediaQuery.of(context).size.height * 0.7 - 3,
-                              child: const Center(
-                                child: CircularProgressIndicator(),
-                              ),
+                              child: _isLoading
+                                  ? null
+                                  : const Center(
+                                      child: CircularProgressIndicator(),
+                                    ),
                             )
                           : ListView.builder(
                               shrinkWrap: true,
@@ -529,7 +535,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   color: AppColor.secondary,
                                   child: DealItem(
                                     order: order,
-                                    isLast: order == _orders[SortingOption.distance]!.last,
                                     onTap: isOwner
                                         ? () async {
                                             await pagePresetByStatus(

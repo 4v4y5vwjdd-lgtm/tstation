@@ -224,11 +224,17 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
               Navigator.of(context).pop();
             },
           ),
-          title: Image.asset(
-            'assets/images/icon_100.png',
-            width: 40,
-            height: 40,
-          ),
+          title: NetworkAssets.logoImagePath != null
+              ? Image.network(
+                  NetworkAssets.logoImagePath!,
+                  width: 40,
+                  height: 40,
+                )
+              : Image.asset(
+                  'assets/images/icon_100.png',
+                  width: 40,
+                  height: 40,
+                ),
           centerTitle: true,
         ),
         body: Stack(
