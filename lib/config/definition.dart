@@ -56,11 +56,9 @@ class AppConnectivity {
       dotenv.env['ENV'] == 'production' ? dotenv.env['APP_HOST']! : dotenv.env['APP_DEV_HOST']!;
 }
 
-class NetworkAssets {
+class Global {
   static String? captchaImagePath;
   static String? logoImagePath;
-}
-
-class GoogleMapApi {
-  static bool? active;
+  static bool? mapSearchActive;
+  static int? lastIndex;
 }

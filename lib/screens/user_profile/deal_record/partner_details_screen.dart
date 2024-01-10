@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
@@ -14,6 +15,7 @@ import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../styles/text.dart';
 import '../../../utils/dialog.dart';
+import '../../../utils/network.dart';
 import '../../../widgets/popup_menu.dart';
 import 'partner_do_deal_screen.dart';
 import 'partner_post_deal_screen.dart';
@@ -100,7 +102,15 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                     ),
                     PopupMenuItem(
                       value: 1,
-                      onTap: () {},
+                      onTap: () async {
+                        final box = context.findRenderObject() as RenderBox?;
+
+                        await Share.share(
+                          buildAppUri(path: 'user/${widget.partner.id}').toString(),
+                          subject: widget.partner.username,
+                          sharePositionOrigin: box!.localToGlobal(Offset.zero) & box.size,
+                        );
+                      },
                       child: Row(
                         children: [
                           Text(
@@ -116,9 +126,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                   ],
                 ),
               ],
-        title: NetworkAssets.logoImagePath != null
+        title: Global.logoImagePath != null
             ? Image.network(
-                NetworkAssets.logoImagePath!,
+                Global.logoImagePath!,
                 width: 40,
                 height: 40,
               )

@@ -51,8 +51,8 @@ Future<void> main() async {
   Locale locale = localeFromLocal(await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ??
       AppLocalization.defaultLocale.locale;
   DealResponse? res = await Api().get(path: '/api/settings');
-  NetworkAssets.captchaImagePath = res?.data!['settings']['captcha_image_path'];
-  NetworkAssets.logoImagePath = res?.data!['settings']['app_logo_path'];
+  Global.captchaImagePath = res?.data!['settings']['captcha_image_path'];
+  Global.logoImagePath = res?.data!['settings']['app_logo_path'];
   runApp(
     DealApp(
       locale: locale,
@@ -113,7 +113,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
         AppColor.setProperty(key, newColor[index]);
       }
     });
-    GoogleMapApi.active = settings['google_map_status'] == 'active';
+    Global.mapSearchActive = settings['google_map_status'] == 'active';
 
     ConnectivityResult status = await Connectivity().checkConnectivity();
     NetworkStatusService.getNetworkStatus(status).then((isOnline) {
@@ -239,10 +239,10 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           ),
           home: Builder(builder: (context) {
             return CustomSplashScreen(
-              logo: NetworkAssets.logoImagePath != null
+              logo: Global.logoImagePath != null
                   ? Image(
                       image: NetworkImage(
-                        NetworkAssets.logoImagePath!,
+                        Global.logoImagePath!,
                       ),
                       height: 60,
                       width: 60,

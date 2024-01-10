@@ -263,9 +263,9 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                 titleSpacing: 0,
                 leading: Padding(
                   padding: const EdgeInsets.fromLTRB(8, 8, 0, 8),
-                  child: NetworkAssets.logoImagePath != null
+                  child: Global.logoImagePath != null
                       ? Image.network(
-                          NetworkAssets.logoImagePath!,
+                          Global.logoImagePath!,
                           width: 40,
                           height: 40,
                         )
@@ -395,9 +395,9 @@ class _DealAppLayoutState extends State<DealAppLayout> {
               label: L10n.of(context)!.search,
             ),
             BottomNavigationBarItem(
-              icon: NetworkAssets.logoImagePath != null
+              icon: Global.logoImagePath != null
                   ? Image.network(
-                      NetworkAssets.logoImagePath!,
+                      Global.logoImagePath!,
                       width: 20,
                       height: 20,
                     )
@@ -443,11 +443,14 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       Navigator.pushNamed(context, '/login');
     } else {
       if (index == 1) {
+        setState(() {
+          Global.lastIndex = _currentIndex;
+        });
         Navigator.of(context).pushAndRemoveUntil(
           PageRouteBuilder(
             pageBuilder: (context, animation1, animation2) => DealAppLayout(
               index: 1,
-              lastIndex: _currentIndex,
+              lastIndex: Global.lastIndex,
             ),
             transitionDuration: Duration.zero,
             reverseTransitionDuration: Duration.zero,

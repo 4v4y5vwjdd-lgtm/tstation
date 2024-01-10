@@ -8,7 +8,9 @@ import '../../config/definition.dart';
 import '../enums/network_status.dart';
 import '../main.dart';
 import '../models/order.dart';
+import '../models/partner.dart';
 import '../models/user.dart';
+import '../screens/user_profile/deal_record/partner_details_screen.dart';
 import 'deal.dart';
 import 'toast.dart';
 
@@ -73,6 +75,20 @@ void handleDeepLink(Uri deepLink) async {
     navigatorKey.currentState!.push(
       MaterialPageRoute(
         builder: (context) => page,
+      ),
+    );
+  }
+  if (path.startsWith('/user/')) {
+    final userId = path.split('/').last;
+    Partner? partner = await Partner.fetchPartnerById(int.parse(userId));
+    if (partner == null) {
+      AppToast.alert('User Not Found.');
+      return;
+    }
+    if (!navigatorKey.currentContext!.mounted) return;
+    navigatorKey.currentState!.push(
+      MaterialPageRoute(
+        builder: (context) => PartnerDetailsScreen(partner: partner),
       ),
     );
   }

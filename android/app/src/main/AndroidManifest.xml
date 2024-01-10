@@ -51,11 +51,10 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https"/>
-                <data
-                    android:host="app.udealideal.com"
-                    android:pathPrefix="/deal"
-                />
+                <data android:scheme="https" />
+                <data android:host="app.udealideal.com" />
+                <data android:pathPrefix="/deal" />
+                <data android:pathPrefix="/user" />
             </intent-filter>
         </activity>
 

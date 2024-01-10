@@ -2177,11 +2177,11 @@ void captchaDialog({
   required Function() onConfirm,
 }) async {
   SliderController controller = SliderController();
-  if (NetworkAssets.captchaImagePath != null) {
+  if (Global.captchaImagePath != null) {
     context.loaderOverlay.show();
     await precacheImage(
       NetworkImage(
-        NetworkAssets.captchaImagePath!,
+        Global.captchaImagePath!,
       ),
       context,
     );
@@ -2204,9 +2204,9 @@ void captchaDialog({
               fontWeight: FontWeight.w400,
             ),
             controller: controller,
-            image: NetworkAssets.captchaImagePath != null
+            image: Global.captchaImagePath != null
                 ? Image.network(
-                    NetworkAssets.captchaImagePath!,
+                    Global.captchaImagePath!,
                     fit: BoxFit.fitWidth,
                   )
                 : Image.asset(

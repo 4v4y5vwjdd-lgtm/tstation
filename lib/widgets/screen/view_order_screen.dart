@@ -224,9 +224,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
               Navigator.of(context).pop();
             },
           ),
-          title: NetworkAssets.logoImagePath != null
+          title: Global.logoImagePath != null
               ? Image.network(
-                  NetworkAssets.logoImagePath!,
+                  Global.logoImagePath!,
                   width: 40,
                   height: 40,
                 )

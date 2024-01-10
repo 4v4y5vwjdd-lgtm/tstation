@@ -32,7 +32,7 @@ Future<Iterable<MapAddress>> textSearch(
   String? region,
   String? type,
 }) {
-  if (!(GoogleMapApi.active ?? false)) {
+  if (!(Global.mapSearchActive ?? false)) {
     throw GoogleMapApiDisabledException();
   }
   return http
@@ -73,7 +73,7 @@ Future<Iterable<MapAddress>> rGeocoding(
   String? resultType,
   String? locationType,
 }) {
-  if (!(GoogleMapApi.active ?? false)) {
+  if (!(Global.mapSearchActive ?? false)) {
     throw GoogleMapApiDisabledException();
   }
   return http
