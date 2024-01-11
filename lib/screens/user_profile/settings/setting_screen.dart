@@ -1,3 +1,4 @@
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
@@ -25,19 +26,17 @@ class _SettingScreenState extends State<SettingScreen> {
   final User _user = _getIt.get<User>();
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: false,
-      onPopInvoked: (didPop) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (_user.isLoggedIn) {
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) => DealAppLayout(index: 4),
-              ),
-              (route) => false,
-            );
-          }
-        });
+    return CustomWillPopScope(
+      onWillPop: () async {
+        if (_user.isLoggedIn) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (context) => DealAppLayout(index: 4),
+            ),
+            (route) => false,
+          );
+        }
+        return true;
       },
       child: Scaffold(
         appBar: AppBar(
@@ -45,18 +44,16 @@ class _SettingScreenState extends State<SettingScreen> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (_user.isLoggedIn) {
-                  Navigator.of(context).pushAndRemoveUntil(
-                    MaterialPageRoute(
-                      builder: (context) => DealAppLayout(index: 4),
-                    ),
-                    (route) => false,
-                  );
-                } else {
-                  Navigator.of(context).pop();
-                }
-              });
+              if (_user.isLoggedIn) {
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder: (context) => DealAppLayout(index: 4),
+                  ),
+                  (route) => false,
+                );
+              } else {
+                Navigator.of(context).pop();
+              }
             },
           ),
           title: Text(

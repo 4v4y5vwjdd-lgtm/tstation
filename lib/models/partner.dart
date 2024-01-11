@@ -72,6 +72,21 @@ class Partner {
     }
   }
 
+  static Future<Partner?> fetchPartnerById(int id) async {
+    var res = await Api().get(
+      path: '/api/user',
+      queries: {
+        'id': id.toString(),
+      },
+    );
+    if (res?.success ?? false) {
+      return Partner.fromJson(res!.data!);
+    } else {
+      AppToast.alert(res?.message ?? '');
+      return null;
+    }
+  }
+
   static Future<List<dynamic>> getReportReason(
     BuildContext context,
   ) async {

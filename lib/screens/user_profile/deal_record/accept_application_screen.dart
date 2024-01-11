@@ -63,11 +63,17 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: Image.asset(
-          'assets/images/icon_100.png',
-          width: 40,
-          height: 40,
-        ),
+        title: Global.logoImagePath != null
+            ? Image.network(
+                Global.logoImagePath!,
+                width: 40,
+                height: 40,
+              )
+            : Image.asset(
+                'assets/images/icon_100.png',
+                width: 40,
+                height: 40,
+              ),
         centerTitle: true,
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,

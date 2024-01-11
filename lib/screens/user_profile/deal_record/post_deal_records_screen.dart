@@ -1,3 +1,4 @@
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 
 import 'package:expandable_page_view/expandable_page_view.dart';
@@ -166,16 +167,15 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      onPopInvoked: (didPop) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(
-              builder: (context) => DealAppLayout(index: 4),
-            ),
-            (route) => false,
-          );
-        });
+    return CustomWillPopScope(
+      onWillPop: () async {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (context) => DealAppLayout(index: 4),
+          ),
+          (route) => false,
+        );
+        return true;
       },
       child: Scaffold(
         appBar: AppBar(
@@ -183,14 +183,12 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(
-                    builder: (context) => DealAppLayout(index: 4),
-                  ),
-                  (route) => false,
-                );
-              });
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(
+                  builder: (context) => DealAppLayout(index: 4),
+                ),
+                (route) => false,
+              );
             },
           ),
           title: Text(

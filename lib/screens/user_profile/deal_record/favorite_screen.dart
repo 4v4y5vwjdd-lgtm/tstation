@@ -1,3 +1,4 @@
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -114,23 +115,22 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      onPopInvoked: (didPop) {
-        WidgetsBinding.instance.addPostFrameCallback((_) async {
-          if (_inactiveOrders.isNotEmpty) {
-            await User.massRemoveFavorites(
-              context,
-              [for (var order in _inactiveOrders) order.id.toString()],
-            );
-          }
-          if (!context.mounted) return;
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(
-              builder: (context) => DealAppLayout(index: 4),
-            ),
-            (route) => false,
+    return CustomWillPopScope(
+      onWillPop: () async {
+        if (_inactiveOrders.isNotEmpty) {
+          await User.massRemoveFavorites(
+            context,
+            [for (var order in _inactiveOrders) order.id.toString()],
           );
-        });
+        }
+        if (!context.mounted) return false;
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (context) => DealAppLayout(index: 4),
+          ),
+          (route) => false,
+        );
+        return true;
       },
       child: Scaffold(
         appBar: AppBar(
@@ -153,9 +153,12 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
               );
             },
           ),
-          title: const Text(
-            '收藏',
-            style: TextStyle(fontSize: 18.0, color: Colors.white),
+          title: Text(
+            L10n.of(context)!.favorite,
+            style: const TextStyle(
+              fontSize: 18.0,
+              color: Colors.white,
+            ),
           ),
           centerTitle: true,
         ),

@@ -31,6 +31,7 @@ dependencies:
   badges: ^3.1.1
   cached_network_image: ^3.3.0
   connectivity_plus: ^5.0.2
+  custom_will_pop_scope: ^2.1.1
   double_back_to_close_app: ^2.1.0
   email_validator: ^2.1.17
   expandable_page_view: ^1.0.17

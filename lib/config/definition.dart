@@ -15,12 +15,12 @@ class AppLocalization {
 
   static Future<List<Country>?> getSupportedCountries(BuildContext context) async {
     try {
-      List countryCodes = ((await Api().get(
+      List countries = (await Api().get(
         path: '/api/location/countries',
       ))
-              ?.data!['location'])
-          .map((e) => e['dialing_code'])
-          .toList();
+          ?.data!['location'];
+      countryMap = {for (var country in countries) country['dialing_code'].toString(): country['code'].toString()};
+      List countryCodes = countries.map((e) => e['dialing_code']).toList();
       return intl_phone.countries.where((e) => countryCodes.contains(e.dialCode)).toList();
     } catch (_) {
       return null;
@@ -42,12 +42,10 @@ class AppLocalization {
     SupportedLocale.zhHk: 'yue',
   };
 
-  static Map<String, String> countryMap = {
-    '852': '1',
-    '86': '3',
-  };
+  static Map<String, String>? countryMap;
 
   static String? currentCountryCode;
+  static String currentLanguageCode = AppLocalization.languageCode[AppLocalization.currentLocale]!;
 }
 
 class AppConnectivity {
@@ -56,6 +54,9 @@ class AppConnectivity {
       dotenv.env['ENV'] == 'production' ? dotenv.env['APP_HOST']! : dotenv.env['APP_DEV_HOST']!;
 }
 
-class GoogleMapApi {
-  static bool? active;
+class Global {
+  static String? captchaImagePath;
+  static String? logoImagePath;
+  static bool? mapSearchActive;
+  static int? lastIndex;
 }

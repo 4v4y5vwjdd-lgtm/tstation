@@ -918,4 +918,22 @@ class L10nEn extends L10n {
 
   @override
   String get pullToLoadMore => 'Pull to load more';
+
+  @override
+  String get favorite => 'Favorite';
+
+  @override
+  String get favorited => 'Favorited';
+
+  @override
+  String get refreshed => 'Refreshed';
+
+  @override
+  String get profile2 => 'Profile';
+
+  @override
+  String get mapRangeSearch => 'You will have to be within the 800 meters of the location';
+
+  @override
+  String get searchDeal => 'Search DEAL';
 }

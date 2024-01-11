@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
@@ -195,13 +196,12 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      onPopInvoked: (didPop) async {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          setState(() {
-            mapVisible = false;
-          });
+    return CustomWillPopScope(
+      onWillPop: () async {
+        setState(() {
+          mapVisible = false;
         });
+        return true;
       },
       child: Scaffold(
         appBar: AppBar(
@@ -224,11 +224,17 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
               Navigator.of(context).pop();
             },
           ),
-          title: Image.asset(
-            'assets/images/icon_100.png',
-            width: 40,
-            height: 40,
-          ),
+          title: Global.logoImagePath != null
+              ? Image.network(
+                  Global.logoImagePath!,
+                  width: 40,
+                  height: 40,
+                )
+              : Image.asset(
+                  'assets/images/icon_100.png',
+                  width: 40,
+                  height: 40,
+                ),
           centerTitle: true,
         ),
         body: Stack(
@@ -768,7 +774,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               sharePositionOrigin: box!.localToGlobal(Offset.zero) & box.size,
                             );
                           },
-                          text: '分享',
+                          text: L10n.of(context)!.share,
                           child: Icon(
                             Icons.share,
                             color: AppColor.primary,
@@ -790,7 +796,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               isFavorite = !isFavorite;
                             });
                           },
-                          text: isFavorite ? '已收藏' : '收藏',
+                          text: isFavorite ? L10n.of(context)!.favorited : L10n.of(context)!.favorite,
                           child: Icon(
                             isFavorite ? Icons.bookmark : Icons.bookmark_add_outlined,
                             color: AppColor.primary,

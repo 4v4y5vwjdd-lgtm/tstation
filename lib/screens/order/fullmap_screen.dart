@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -141,15 +142,14 @@ class OrderFullMapState extends State<FullMapScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      onPopInvoked: (didPop) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
-            setState(() {
-              isVisible = false;
-            });
-          }
-        });
+    return CustomWillPopScope(
+      onWillPop: () async {
+        if (mounted) {
+          setState(() {
+            isVisible = false;
+          });
+        }
+        return true;
       },
       child: Visibility(
         visible: isVisible,

@@ -18,3 +18,24 @@ ClassicFooter? customFooter({bool hide = false}) {
     ),
   );
 }
+
+WaterDropHeader customHeader() {
+  return WaterDropHeader(
+    complete: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(
+          Icons.check,
+          color: AppColor.paragraph,
+        ),
+        const SizedBox(
+          width: 10,
+        ),
+        Text(
+          L10n.of(navigatorKey.currentContext!)!.refreshed,
+          style: TextStyle(color: AppColor.paragraph),
+        ),
+      ],
+    ),
+  );
+}

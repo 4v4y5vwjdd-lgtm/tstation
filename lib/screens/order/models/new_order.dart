@@ -63,7 +63,7 @@ class NewOrder {
       'details': details,
       'images': images?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
       'address': address?.toJson(),
-      'country_code': AppLocalization.countryMap[user.phoneCountryCode],
+      'country_code': AppLocalization.countryMap![user.phoneCountryCode],
     };
   }
 

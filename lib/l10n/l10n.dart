@@ -1845,6 +1845,42 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Pull to load more'**
   String get pullToLoadMore;
+
+  /// No description provided for @favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite'**
+  String get favorite;
+
+  /// No description provided for @favorited.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorited'**
+  String get favorited;
+
+  /// No description provided for @refreshed.
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshed'**
+  String get refreshed;
+
+  /// No description provided for @profile2.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profile2;
+
+  /// No description provided for @mapRangeSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'You will have to be within the 800 meters of the location'**
+  String get mapRangeSearch;
+
+  /// No description provided for @searchDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Search DEAL'**
+  String get searchDeal;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

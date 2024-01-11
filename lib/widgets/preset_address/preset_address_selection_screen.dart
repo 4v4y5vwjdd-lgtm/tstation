@@ -1,3 +1,4 @@
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
@@ -132,11 +133,10 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      onPopInvoked: (didPop) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          widget.onChanged?.call(_selectedOptions);
-        });
+    return CustomWillPopScope(
+      onWillPop: () async {
+        widget.onChanged?.call(_selectedOptions);
+        return true;
       },
       child: Scaffold(
         appBar: AppBar(

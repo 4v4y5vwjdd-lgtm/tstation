@@ -1955,92 +1955,67 @@ void languageSwitch(BuildContext context) {
 
 void countrySwitch(BuildContext context) {
   LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
+  ;
   Dialogs.materialDialog(
     context: context,
     dialogShape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(8),
     ),
-    title: '選擇地區',
+    title: L10n.of(context)!.selectLocation,
     titleStyle: TextStyle(
       color: AppColor.primary,
       fontSize: 18,
     ),
     customViewPosition: CustomViewPosition.BEFORE_ACTION,
-    customView: Column(
-      children: [
-        Divider(
-          color: AppColor.paragraph,
-          height: 0,
-        ),
-        TextButton(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  '香港',
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                if (AppLocalization.currentCountryCode == '1')
-                  Icon(
-                    Icons.check,
-                    color: AppColor.primary,
-                  ),
-              ],
+    customView: ListView.builder(
+      shrinkWrap: true,
+      itemCount: AppLocalization.supportedCountries!.length,
+      itemBuilder: (context, index) {
+        final country = AppLocalization.supportedCountries![index];
+        final countryCode = AppLocalization.countryMap![country.dialCode];
+        final countryName = country.nameTranslations[AppLocalization.currentLanguageCode];
+
+        return Column(
+          children: [
+            Divider(
+              color: AppColor.paragraph,
+              height: 0,
             ),
-          ),
-          onPressed: () {
-            lstorage.write(key: 'country', value: '1');
-            AppLocalization.currentCountryCode = '1';
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) => DealAppLayout(index: 0),
-              ),
-              (route) => false,
-            );
-          },
-        ),
-        Divider(
-          color: AppColor.paragraph,
-          height: 0,
-        ),
-        TextButton(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  '中國',
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.w400,
-                  ),
+            TextButton(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      countryName!,
+                      style: const TextStyle(
+                        color: Colors.black,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                    if (AppLocalization.currentCountryCode == countryCode)
+                      Icon(
+                        Icons.check,
+                        color: AppColor.primary,
+                      ),
+                  ],
                 ),
-                if (AppLocalization.currentCountryCode == '3')
-                  Icon(
-                    Icons.check,
-                    color: AppColor.primary,
-                  ),
-              ],
-            ),
-          ),
-          onPressed: () {
-            lstorage.write(key: 'country', value: '3');
-            AppLocalization.currentCountryCode = '3';
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) => DealAppLayout(index: 0),
               ),
-              (route) => false,
-            );
-          },
-        ),
-      ],
+              onPressed: () {
+                lstorage.write(key: 'country', value: countryCode!);
+                AppLocalization.currentCountryCode = countryCode;
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder: (context) => DealAppLayout(index: 0),
+                  ),
+                  (route) => false,
+                );
+              },
+            ),
+          ],
+        );
+      },
     ),
   );
 }
@@ -2177,52 +2152,59 @@ void captchaDialog({
   required Function() onConfirm,
 }) async {
   SliderController controller = SliderController();
-  context.loaderOverlay.show();
-  await precacheImage(
-    const NetworkImage(
-      'https://app.udealideal.com/cms/images/captcha_image.jpg',
-    ),
-    context,
-  ).then((value) {
-    context.loaderOverlay.hide();
-    showAdaptiveDialog(
-      context: context,
-      builder: (context) => Align(
-        alignment: Alignment.center,
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width * 0.85,
-          child: StatefulBuilder(builder: (context, setState) {
-            return SliderCaptcha(
-              title: '滑動拼圖到對應位置以驗證您不是機器人',
-              titleStyle: const TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                decoration: TextDecoration.none,
-                fontWeight: FontWeight.w400,
-              ),
-              controller: controller,
-              image: Image.network(
-                'https://app.udealideal.com/cms/images/captcha_image.jpg',
-                fit: BoxFit.fitWidth,
-              ),
-              colorBar: AppColor.primary.withOpacity(0.9),
-              colorCaptChar: AppColor.primary.withOpacity(0.9),
-              onConfirm: (confirm) async {
-                await Future.delayed(
-                  const Duration(milliseconds: 500),
-                );
-                if (confirm && context.mounted) {
-                  Navigator.of(context).pop();
-                  onConfirm();
-                } else {
-                  AppToast.alert('驗證失敗');
-                  controller.create();
-                }
-              },
-            );
-          }),
-        ),
+  if (Global.captchaImagePath != null) {
+    context.loaderOverlay.show();
+    await precacheImage(
+      NetworkImage(
+        Global.captchaImagePath!,
       ),
+      context,
     );
-  });
+    if (!context.mounted) return;
+    context.loaderOverlay.hide();
+  }
+  showAdaptiveDialog(
+    context: context,
+    builder: (context) => Align(
+      alignment: Alignment.center,
+      child: SizedBox(
+        width: MediaQuery.of(context).size.width * 0.85,
+        child: StatefulBuilder(builder: (context, setState) {
+          return SliderCaptcha(
+            title: '滑動拼圖到對應位置以驗證您不是機器人',
+            titleStyle: const TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              decoration: TextDecoration.none,
+              fontWeight: FontWeight.w400,
+            ),
+            controller: controller,
+            image: Global.captchaImagePath != null
+                ? Image.network(
+                    Global.captchaImagePath!,
+                    fit: BoxFit.fitWidth,
+                  )
+                : Image.asset(
+                    'assets/images/slider-photo-sample.jpeg',
+                    fit: BoxFit.fitWidth,
+                  ),
+            colorBar: AppColor.primary.withOpacity(0.9),
+            colorCaptChar: AppColor.primary.withOpacity(0.9),
+            onConfirm: (confirm) async {
+              await Future.delayed(
+                const Duration(milliseconds: 500),
+              );
+              if (confirm && context.mounted) {
+                Navigator.of(context).pop();
+                onConfirm();
+              } else {
+                AppToast.alert('驗證失敗');
+                controller.create();
+              }
+            },
+          );
+        }),
+      ),
+    ),
+  );
 }
