@@ -911,6 +911,24 @@ class L10nZh extends L10n {
 
   @override
   String get pullToLoadMore => '上拉以加载更多';
+
+  @override
+  String get favorite => '收藏';
+
+  @override
+  String get favorited => 'Favorited';
+
+  @override
+  String get refreshed => '已重新整理';
+
+  @override
+  String get profile2 => '我的';
+
+  @override
+  String get mapRangeSearch => '您需要在地点附近800米范围内';
+
+  @override
+  String get searchDeal => '寻找任务';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1822,4 +1840,22 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get pullToLoadMore => '上拉以加載更多';
+
+  @override
+  String get favorite => '收藏';
+
+  @override
+  String get favorited => '已收藏';
+
+  @override
+  String get refreshed => '已重新整理';
+
+  @override
+  String get profile2 => '我的';
+
+  @override
+  String get mapRangeSearch => '您需要在地點附近800米範圍內';
+
+  @override
+  String get searchDeal => '尋找任務';
 }

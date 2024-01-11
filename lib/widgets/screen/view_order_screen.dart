@@ -774,7 +774,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               sharePositionOrigin: box!.localToGlobal(Offset.zero) & box.size,
                             );
                           },
-                          text: '分享',
+                          text: L10n.of(context)!.share,
                           child: Icon(
                             Icons.share,
                             color: AppColor.primary,
@@ -796,7 +796,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               isFavorite = !isFavorite;
                             });
                           },
-                          text: isFavorite ? '已收藏' : '收藏',
+                          text: isFavorite ? L10n.of(context)!.favorited : L10n.of(context)!.favorite,
                           child: Icon(
                             isFavorite ? Icons.bookmark : Icons.bookmark_add_outlined,
                             color: AppColor.primary,

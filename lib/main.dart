@@ -27,6 +27,7 @@ import 'styles/scroll_behavior.dart';
 import '../utils/toast.dart';
 import 'utils/misc.dart';
 import 'utils/network.dart';
+import 'utils/package.dart';
 import 'widgets/custom_splash_screen.dart';
 import 'widgets/navigation.dart';
 
@@ -203,24 +204,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
         ),
       ),
       child: RefreshConfiguration(
-        headerBuilder: () => WaterDropHeader(
-          complete: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.check,
-                color: AppColor.paragraph,
-              ),
-              const SizedBox(
-                width: 10,
-              ),
-              Text(
-                '已重新整理',
-                style: TextStyle(color: AppColor.paragraph),
-              ),
-            ],
-          ),
-        ),
+        headerBuilder: () => customHeader(),
         maxUnderScrollExtent: 100,
         footerTriggerDistance: 80,
         enableLoadingWhenFailed: true,

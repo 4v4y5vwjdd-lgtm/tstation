@@ -200,7 +200,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               if (context.mounted) {
                                 user.fetchUserData(context).then((_) {
                                   AppLocalization.currentCountryCode =
-                                      AppLocalization.countryMap[user.phoneCountryCode];
+                                      AppLocalization.countryMap![user.phoneCountryCode];
                                   Navigator.of(context).pushAndRemoveUntil(
                                     MaterialPageRoute(
                                       builder: (context) => DealAppLayout(index: 4),
@@ -251,7 +251,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   if (context.mounted) {
                                     user.fetchUserData(context).then((_) {
                                       AppLocalization.currentCountryCode =
-                                          AppLocalization.countryMap[user.phoneCountryCode];
+                                          AppLocalization.countryMap![user.phoneCountryCode];
                                       Navigator.of(context).pushAndRemoveUntil(
                                         MaterialPageRoute(
                                           builder: (context) => DealAppLayout(index: 4),

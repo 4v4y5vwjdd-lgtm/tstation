@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:get_it/get_it.dart';
+import 'package:intl_phone_field/countries.dart';
 
 import '../config/definition.dart';
 import '../enums/category_type.dart';
 import '../enums/order_status.dart';
 import '../enums/sorting_order.dart';
+import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
 import '../models/category.dart';
 import '../models/optional.dart';
@@ -26,6 +28,7 @@ import '../../../utils/toast.dart';
 import 'category/components/category_option.dart';
 import 'keyword_box.dart';
 import 'popup_menu.dart';
+import 'package:intl_phone_field/countries.dart' as intl_phone;
 import '../screens/home/widgets/deal_list_screen.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -57,11 +60,26 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   DateTime? currentBackPressTime;
   final TextEditingController _keywordController = TextEditingController();
   final List<CategoryOption> _categories = [];
+  final Country currentCountry = intl_phone.countries
+      .where((e) =>
+          e.dialCode ==
+          AppLocalization.countryMap!.entries
+              .firstWhere(
+                (entry) => entry.value == AppLocalization.currentCountryCode,
+              )
+              .key)
+      .first;
   @override
   void initState() {
     _currentIndex = widget.index;
     setState(() {});
     super.initState();
+  }
+
+  @override
+  void didChangeDependencies() {
+    AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
+    super.didChangeDependencies();
   }
 
   late List<PopupMenuEntry> popupMenuItems = [
@@ -93,9 +111,12 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           const SizedBox(
             width: 5,
           ),
-          const Text(
-            '我的',
-            style: TextStyle(fontSize: 15),
+          Text(
+            L10n.of(context)!.profile2,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+            ),
           ),
         ],
       ),
@@ -124,7 +145,10 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           ),
           Text(
             L10n.of(context)!.setting,
-            style: const TextStyle(fontSize: 15),
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+            ),
           ),
         ],
       ),
@@ -149,7 +173,10 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           ),
           Text(
             L10n.of(context)!.language,
-            style: const TextStyle(fontSize: 15),
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+            ),
           ),
         ],
       ),
@@ -180,7 +207,10 @@ class _DealAppLayoutState extends State<DealAppLayout> {
             ),
             Text(
               L10n.of(context)!.logout,
-              style: const TextStyle(fontSize: 15),
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+              ),
             ),
           ],
         ),
@@ -247,11 +277,11 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                     }
                   },
                 ),
-                title: const Text(
-                  '尋找任務',
-                  style: TextStyle(
+                title: Text(
+                  L10n.of(context)!.searchDeal,
+                  style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 20,
+                    fontSize: 18,
                   ),
                 ),
                 centerTitle: true,
@@ -282,8 +312,13 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                         countrySwitch(context);
                       },
                       child: Text(
-                        AppLocalization.currentCountryCode == '1' ? '香港' : '中國',
-                        style: const TextStyle(fontSize: 14),
+                        AppLocalization.getCurrentLocale(context) == SupportedLocale.en
+                            ? currentCountry.code
+                            : currentCountry.nameTranslations[AppLocalization.currentLanguageCode]!,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
                     ),
                     GestureDetector(

@@ -153,9 +153,12 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
               );
             },
           ),
-          title: const Text(
-            '收藏',
-            style: TextStyle(fontSize: 18.0, color: Colors.white),
+          title: Text(
+            L10n.of(context)!.favorite,
+            style: const TextStyle(
+              fontSize: 18.0,
+              color: Colors.white,
+            ),
           ),
           centerTitle: true,
         ),

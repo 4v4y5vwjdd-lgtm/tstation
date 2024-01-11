@@ -116,36 +116,39 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
     _isFetching = true;
     PaginatedData<List<Order>>? response;
 
-    if (_query.sortingOptions![SortingOption.distance] != SortingOrder.none) {
-      _query = _query.copyWith(position: Optional(await getCurrentPosition()));
-    }
-    if (context.mounted) {
-      response = await Order.search(
-        context,
-        query: _query.toQuery()
-          ..addAll(
-            {
-              'page': (page ?? _page).toString(),
-            },
-          ),
-      );
-    }
-    _response = response;
-    if (_response != null) _orders.addAll(_response!.data);
-    setState(() {
-      _page++;
-      _isFetching = false;
-    });
-    if (!_response!.hasNextPage()) {
-      _refreshController.loadNoData();
-    } else {
-      _refreshController.loadComplete();
-    }
-    try {} on InternetConnectionException catch (_) {
+    try {
+      if (_query.sortingOptions![SortingOption.distance] != SortingOrder.none) {
+        _query = _query.copyWith(position: Optional(await getCurrentPosition()));
+      }
+      if (context.mounted) {
+        response = await Order.search(
+          context,
+          query: _query.toQuery()
+            ..addAll(
+              {
+                'page': (page ?? _page).toString(),
+              },
+            ),
+        );
+      }
+      _response = response;
+      if (_response != null) _orders.addAll(_response!.data);
+      setState(() {
+        _page++;
+        _isFetching = false;
+      });
+      if (!_response!.hasNextPage()) {
+        _refreshController.loadNoData();
+      } else {
+        _refreshController.loadComplete();
+      }
+    } on InternetConnectionException catch (_) {
       // Handled by NetworkAware
     } catch (e, s) {
       GetIt.instance.get<Logger>().e('Failed to search.', error: e, stackTrace: s);
       if (context.mounted) AppToast.warn(L10n.of(context)!.failedToSearch);
+    } finally {
+      if (context.mounted) context.loaderOverlay.hide();
     }
   }
 
@@ -164,7 +167,6 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       await _search();
-      if (context.mounted) context.loaderOverlay.hide();
     });
     super.initState();
   }
@@ -183,7 +185,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
             icon: const Icon(Icons.arrow_back_ios_outlined, color: Colors.white),
             onPressed: () {
               widget.onWillPop?.call();
-              Navigator.of(context).pop;
+              Navigator.of(context).pop();
             },
           ),
           title: Text(
@@ -191,7 +193,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
         ),
-        body: _orders.isEmpty
+        body: _orders.isEmpty && !_isFetching
             ? NoRecord(
                 customText: L10n.of(context)!.noResult,
               )
@@ -239,6 +241,8 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                             setState(() {
                               _page = 1;
                             });
+                            context.loaderOverlay.show();
+                            _orders.clear();
                             _search();
                           },
                         ),
@@ -265,22 +269,22 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                             onLoading: _search,
                             controller: _refreshController,
                             footer: customFooter(
-                              hide: _orders.isNotEmpty && _orders.length < 4,
+                              hide: (_orders.isNotEmpty && _orders.length < 4) || _isFetching,
                             ),
                             child: ListView.builder(
                               itemCount: _orders.length,
                               itemBuilder: (context, index) {
-                                int priceHistoryLength = _orders[index].priceHistory.length;
+                                Order order = _orders[index];
+                                int priceHistoryLength = order.priceHistory.length;
                                 bool isPriceUpdated = priceHistoryLength > 1 &&
-                                    _orders[index].priceHistory[priceHistoryLength - 2]['price']! <
-                                        _orders[index].price;
-                                bool isOwner = _orders[index].ownerId == _user.id;
+                                    order.priceHistory[priceHistoryLength - 2]['price']! < order.price;
+                                bool isOwner = order.ownerId == _user.id;
                                 bool apply = isApplying(
-                                  _orders[index].applicantsId,
+                                  order.applicantsId,
                                   _user.id,
                                 );
                                 bool cancelledDeal = isCancelledDeal(
-                                  _orders[index].cancelApplicantsId,
+                                  order.cancelApplicantsId,
                                   _user.id,
                                 );
                                 return Ribbon(
@@ -296,12 +300,12 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                   ),
                                   color: AppColor.secondary,
                                   child: DealItem(
-                                    order: _orders[index],
+                                    order: order,
                                     onTap: isOwner
                                         ? () async {
                                             await pagePresetByStatus(
                                               context: context,
-                                              order: _orders[index],
+                                              order: order,
                                               user: _user,
                                               isCreatedDeals: true,
                                             ).then((page) {
@@ -316,7 +320,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                             Navigator.of(context).push(
                                               MaterialPageRoute(
                                                 builder: (context) => ViewOrderScreen(
-                                                  order: _orders[index],
+                                                  order: order,
                                                   floatingButtonColor: !isOwner
                                                       ? apply || cancelledDeal
                                                           ? AppColor.paragraph.withOpacity(0.2)
@@ -362,7 +366,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                                               }
                                                               applyConfirmationDialog(
                                                                 context: context,
-                                                                order: _orders[index],
+                                                                order: order,
                                                               );
                                                             }
                                                       : null,

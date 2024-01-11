@@ -1955,6 +1955,7 @@ void languageSwitch(BuildContext context) {
 
 void countrySwitch(BuildContext context) {
   LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
+  ;
   Dialogs.materialDialog(
     context: context,
     dialogShape: RoundedRectangleBorder(
@@ -1966,81 +1967,55 @@ void countrySwitch(BuildContext context) {
       fontSize: 18,
     ),
     customViewPosition: CustomViewPosition.BEFORE_ACTION,
-    customView: Column(
-      children: [
-        Divider(
-          color: AppColor.paragraph,
-          height: 0,
-        ),
-        TextButton(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  '香港',
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                if (AppLocalization.currentCountryCode == '1')
-                  Icon(
-                    Icons.check,
-                    color: AppColor.primary,
-                  ),
-              ],
+    customView: ListView.builder(
+      shrinkWrap: true,
+      itemCount: AppLocalization.supportedCountries!.length,
+      itemBuilder: (context, index) {
+        final country = AppLocalization.supportedCountries![index];
+        final countryCode = AppLocalization.countryMap![country.dialCode];
+        final countryName = country.nameTranslations[AppLocalization.currentLanguageCode];
+
+        return Column(
+          children: [
+            Divider(
+              color: AppColor.paragraph,
+              height: 0,
             ),
-          ),
-          onPressed: () {
-            lstorage.write(key: 'country', value: '1');
-            AppLocalization.currentCountryCode = '1';
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) => DealAppLayout(index: 0),
-              ),
-              (route) => false,
-            );
-          },
-        ),
-        Divider(
-          color: AppColor.paragraph,
-          height: 0,
-        ),
-        TextButton(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  '中國',
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.w400,
-                  ),
+            TextButton(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      countryName!,
+                      style: const TextStyle(
+                        color: Colors.black,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                    if (AppLocalization.currentCountryCode == countryCode)
+                      Icon(
+                        Icons.check,
+                        color: AppColor.primary,
+                      ),
+                  ],
                 ),
-                if (AppLocalization.currentCountryCode == '3')
-                  Icon(
-                    Icons.check,
-                    color: AppColor.primary,
-                  ),
-              ],
-            ),
-          ),
-          onPressed: () {
-            lstorage.write(key: 'country', value: '3');
-            AppLocalization.currentCountryCode = '3';
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) => DealAppLayout(index: 0),
               ),
-              (route) => false,
-            );
-          },
-        ),
-      ],
+              onPressed: () {
+                lstorage.write(key: 'country', value: countryCode!);
+                AppLocalization.currentCountryCode = countryCode;
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder: (context) => DealAppLayout(index: 0),
+                  ),
+                  (route) => false,
+                );
+              },
+            ),
+          ],
+        );
+      },
     ),
   );
 }

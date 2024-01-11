@@ -307,13 +307,14 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       icon: const Icon(
                         Icons.edit_document,
                         color: Colors.white,
-                        size: 23,
+                        size: 20,
                       ),
                       label: Text(
                         L10n.of(context)!.create,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 13,
+                          fontWeight: FontWeight.w400,
                         ),
                       ),
                     ),
@@ -331,13 +332,14 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       icon: const Icon(
                         Icons.attach_money,
                         color: Colors.white,
-                        size: 23,
+                        size: 20,
                       ),
                       label: Text(
                         L10n.of(context)!.payment,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 13,
+                          fontWeight: FontWeight.w400,
                         ),
                       ),
                     ),
@@ -359,13 +361,14 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       icon: const Icon(
                         Icons.bookmark,
                         color: Colors.white,
-                        size: 23,
+                        size: 20,
                       ),
-                      label: const Text(
-                        '收藏',
-                        style: TextStyle(
+                      label: Text(
+                        L10n.of(context)!.favorite,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 13,
+                          fontWeight: FontWeight.w400,
                         ),
                       ),
                     ),

@@ -188,7 +188,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     children: [
                       TextSpan(text: L10n.of(context)!.specifyRange),
                       TextSpan(
-                        text: '\n${L10n.of(context)!.mapRange800}',
+                        text: '\n${L10n.of(context)!.mapRangeSearch}',
                         style: TextStyle(
                           color: AppColor.hint,
                           fontSize: 11,
