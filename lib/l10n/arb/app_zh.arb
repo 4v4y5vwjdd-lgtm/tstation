@@ -243,7 +243,7 @@
   "unknownError": "未知的错误",
   "dealWarned": "此任务因未经审核已被管理员警告",
   "dealInvisible": "此任务因未经审核而对其他人不可见",
-  "selectLocation": "选择区域",
+  "selectLocation": "选择地区",
   "selectCategory": "选择类别",
   "maxCategory": "{count, plural, =1 {最多可选1个类别} other {最多可选{count}个类别}}",
   "extraFeeAmount": "加码金额",

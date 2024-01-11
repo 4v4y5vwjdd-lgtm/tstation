@@ -243,7 +243,7 @@
   "unknownError": "未知的錯誤",
   "dealWarned": "此任務因未經審核已被管理員警告",
   "dealInvisible": "此任務因未經審核而對其他人不可見",
-  "selectLocation": "選擇區域",
+  "selectLocation": "選擇地區",
   "selectCategory": "選擇類別",
   "maxCategory": "{count, plural, =1 {最多可選1個類別} other {最多可選{count}個類別}}",
   "extraFeeAmount": "加碼金額",

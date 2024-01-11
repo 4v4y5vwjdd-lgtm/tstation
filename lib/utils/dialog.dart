@@ -1961,7 +1961,7 @@ void countrySwitch(BuildContext context) {
     dialogShape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(8),
     ),
-    title: '選擇地區',
+    title: L10n.of(context)!.selectLocation,
     titleStyle: TextStyle(
       color: AppColor.primary,
       fontSize: 18,
