@@ -12,7 +12,6 @@ import '../models/partner.dart';
 import '../models/user.dart';
 import '../screens/user_profile/deal_record/partner_details_screen.dart';
 import 'deal.dart';
-import 'toast.dart';
 
 /// Checks whether the device is connected to the internet continuously
 class NetworkStatusService {
@@ -61,10 +60,7 @@ void handleDeepLink(Uri deepLink) async {
   if (path.startsWith('/deal/')) {
     final dealId = path.split('/').last;
     Order? order = await Order.getDealById(navigatorKey.currentContext!, ids: int.tryParse(dealId));
-    if (order == null) {
-      AppToast.alert('Deal Not Found.');
-      return;
-    }
+    if (order == null) return;
     if (!navigatorKey.currentContext!.mounted) return;
     Widget page = await pagePresetByStatus(
       order: order,
@@ -81,10 +77,7 @@ void handleDeepLink(Uri deepLink) async {
   if (path.startsWith('/user/')) {
     final userId = path.split('/').last;
     Partner? partner = await Partner.fetchPartnerById(int.parse(userId));
-    if (partner == null) {
-      AppToast.alert('User Not Found.');
-      return;
-    }
+    if (partner == null) return;
     if (!navigatorKey.currentContext!.mounted) return;
     navigatorKey.currentState!.push(
       MaterialPageRoute(

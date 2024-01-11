@@ -225,7 +225,6 @@ class _SearchScreenState extends State<SearchScreen> {
                         status: Optional(OrderStatus.dealerApply),
                         searchCategory: Optional(searchCategory),
                       );
-                      print(_query.toQuery().toString());
 
                       return SearchResultScreen(
                         query: _query,

@@ -656,7 +656,7 @@ bool isCancelledDeal(List<Map<String, num>>? cancelapplicantsId, int? userId) {
   return count >= 2;
 }
 
-// TODO: fix
+// TODO
 Map<String, dynamic> categoryToMap(String input) {
   // Extracting category and subcategory IDs
   List<String> ids = [];

@@ -143,6 +143,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           _latestUri = null;
           if (err is FormatException) {
             _err = err;
+            AppToast.alert(_err.toString());
           } else {
             _err = null;
           }
@@ -160,10 +161,10 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
         if (!mounted) return;
         setState(() => _initialUri = uri);
       } on PlatformException {
-        AppToast.alert('falied to get initial uri');
+        AppToast.alert('Failed to get initial uri');
       } on FormatException catch (err) {
         if (!mounted) return;
-        AppToast.alert('malformed initial uri');
+        AppToast.alert('Malformed initial uri');
         setState(() => _err = err);
       }
     }
@@ -180,9 +181,9 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
 
   @override
   void initState() {
+    WidgetsBinding.instance.addObserver(this);
     _handleIncomingLinks();
     _handleInitialUri();
-    WidgetsBinding.instance.addObserver(this);
     super.initState();
   }
 

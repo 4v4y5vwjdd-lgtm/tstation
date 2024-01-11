@@ -44,16 +44,12 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
   bool showAge = false;
 
   TextInputType _keyboardType() {
-    switch (widget.fieldType) {
-      case AccountSettings.email:
-        return TextInputType.emailAddress;
-      case AccountSettings.description:
-        return TextInputType.multiline;
-      case AccountSettings.dob:
-        return TextInputType.none;
-      default:
-        return TextInputType.text;
-    }
+    Map<AccountSettings, TextInputType> type = {
+      AccountSettings.email: TextInputType.emailAddress,
+      AccountSettings.description: TextInputType.multiline,
+      AccountSettings.dob: TextInputType.none,
+    };
+    return type[widget.fieldType] ?? TextInputType.text;
   }
 
   @override

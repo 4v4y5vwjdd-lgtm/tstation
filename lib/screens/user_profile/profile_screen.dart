@@ -73,7 +73,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         }
       } catch (_) {}
     });
-    print(AppColor.primary);
     super.initState();
   }
 

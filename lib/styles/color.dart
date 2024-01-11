@@ -27,37 +27,36 @@ class AppColor {
     'paragraph',
   ];
   static void setProperty(String key, Color value) {
-    switch (key) {
-      case 'primary':
+    Map<String, Function> update = {
+      'primary': () {
         primary = value;
-        break;
-      case 'secondary':
+      },
+      'secondary': () {
         secondary = value;
-        break;
-      case 'hint':
+      },
+      'hint': () {
         hint = value;
-        break;
-      case 'disabled':
+      },
+      'disabled': () {
         disabled = value;
-        break;
-      case 'url':
+      },
+      'url': () {
         url = value;
-        break;
-      case 'success':
+      },
+      'success': () {
         success = value;
-        break;
-      case 'warning':
+      },
+      'warning': () {
         warning = value;
-        break;
-      case 'error':
+      },
+      'error': () {
         error = value;
-        break;
-      case 'paragraph':
+      },
+      'paragraph': () {
         paragraph = value;
-        break;
-      default:
-        throw Exception('Invalid color key: $key');
-    }
+      },
+    };
+    update[key]!();
   }
 
   static final MaterialColor theme = MaterialColor(AppColor.primary.value, <int, Color>{

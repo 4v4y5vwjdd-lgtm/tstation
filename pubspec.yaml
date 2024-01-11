@@ -32,6 +32,7 @@ dependencies:
   cached_network_image: ^3.3.0
   connectivity_plus: ^5.0.2
   custom_will_pop_scope: ^2.1.1
+  delete_un_used_assets: ^1.0.1
   double_back_to_close_app: ^2.1.0
   email_validator: ^2.1.17
   expandable_page_view: ^1.0.17
@@ -77,6 +78,7 @@ dependencies:
   url_launcher: ^6.1.10
 
 dev_dependencies:
+  dart_code_metrics: ^5.6.0
   dependency_validator: ^3.0.0
   flutter_lints: ^3.0.1
   import_sorter: any
