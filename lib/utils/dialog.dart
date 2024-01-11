@@ -1955,7 +1955,6 @@ void languageSwitch(BuildContext context) {
 
 void countrySwitch(BuildContext context) {
   LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
-  ;
   Dialogs.materialDialog(
     context: context,
     dialogShape: RoundedRectangleBorder(
@@ -1973,7 +1972,9 @@ void countrySwitch(BuildContext context) {
       itemBuilder: (context, index) {
         final country = AppLocalization.supportedCountries![index];
         final countryCode = AppLocalization.countryMap![country.dialCode];
-        final countryName = country.nameTranslations[AppLocalization.currentLanguageCode];
+        final countryName = AppLocalization.getCurrentLocale(context) == SupportedLocale.en
+            ? country.name
+            : country.nameTranslations[AppLocalization.currentLanguageCode]!;
 
         return Column(
           children: [
@@ -1988,7 +1989,7 @@ void countrySwitch(BuildContext context) {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      countryName!,
+                      countryName,
                       style: const TextStyle(
                         color: Colors.black,
                         fontWeight: FontWeight.w400,

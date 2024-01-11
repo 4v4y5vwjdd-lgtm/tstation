@@ -601,7 +601,7 @@ abstract class L10n {
   /// No description provided for @dealDetail.
   ///
   /// In en, this message translates to:
-  /// **'DEAL Details'**
+  /// **'deal Details'**
   String get dealDetail;
 
   /// No description provided for @doer.
@@ -655,37 +655,37 @@ abstract class L10n {
   /// No description provided for @doerFinishTip.
   ///
   /// In en, this message translates to:
-  /// **'If doer completed the DEAL press <Done>'**
+  /// **'If doer completed the deal press <Done>'**
   String get doerFinishTip;
 
   /// No description provided for @doerFinishTip2.
   ///
   /// In en, this message translates to:
-  /// **'If you\'ve completed the DEAL press <Complete DEAL>'**
+  /// **'If you\'ve completed the deal press <Complete deal>'**
   String get doerFinishTip2;
 
   /// No description provided for @finishTimeLimit.
   ///
   /// In en, this message translates to:
-  /// **'You need to wait for at least 30 minutes to confirm <Complete DEAL>. If you\'ve completed the DEAL within 30 minutes please contact the dealer to confirm.'**
+  /// **'You need to wait for at least 30 minutes to confirm <Complete deal>. If you\'ve completed the deal within 30 minutes please contact the dealer to confirm.'**
   String get finishTimeLimit;
 
   /// No description provided for @proposeCancelDeal.
   ///
   /// In en, this message translates to:
-  /// **'Propose Cancel DEAL'**
+  /// **'Propose Cancel deal'**
   String get proposeCancelDeal;
 
   /// No description provided for @cancelDealConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure to cancel the DEAL?'**
+  /// **'Are you sure to cancel the deal?'**
   String get cancelDealConfirm;
 
   /// No description provided for @cancelDealRecordTip.
   ///
   /// In en, this message translates to:
-  /// **'*Cancelling a DEAL will be recorded in your rating profile'**
+  /// **'*Cancelling a deal will be recorded in your rating profile'**
   String get cancelDealRecordTip;
 
   /// No description provided for @no.
@@ -703,7 +703,7 @@ abstract class L10n {
   /// No description provided for @afterCancelDealTip.
   ///
   /// In en, this message translates to:
-  /// **'After cancelling the DEAL, its status will be changed to <To Be Applied>'**
+  /// **'After cancelling the deal, its status will be changed to <To Be Applied>'**
   String get afterCancelDealTip;
 
   /// No description provided for @cancelReasons.
@@ -853,13 +853,13 @@ abstract class L10n {
   /// No description provided for @postDeal.
   ///
   /// In en, this message translates to:
-  /// **'Post DEAL'**
+  /// **'Post deal'**
   String get postDeal;
 
   /// No description provided for @doDeal.
   ///
   /// In en, this message translates to:
-  /// **'Do DEAL'**
+  /// **'Do deal'**
   String get doDeal;
 
   /// No description provided for @personalInformation.
@@ -955,7 +955,7 @@ abstract class L10n {
   /// No description provided for @closedDeal.
   ///
   /// In en, this message translates to:
-  /// **'Closed DEAL'**
+  /// **'Closed deal'**
   String get closedDeal;
 
   /// No description provided for @closeTime.
@@ -979,7 +979,7 @@ abstract class L10n {
   /// No description provided for @completedDeal.
   ///
   /// In en, this message translates to:
-  /// **'Completed DEAL'**
+  /// **'Completed deal'**
   String get completedDeal;
 
   /// No description provided for @receivedRatings.
@@ -991,7 +991,7 @@ abstract class L10n {
   /// No description provided for @failedDeal.
   ///
   /// In en, this message translates to:
-  /// **'Failed DEAL'**
+  /// **'Failed deal'**
   String get failedDeal;
 
   /// No description provided for @refundTime.
@@ -1027,7 +1027,7 @@ abstract class L10n {
   /// No description provided for @cancelApplyTip.
   ///
   /// In en, this message translates to:
-  /// **'The same DEAL can only be applied twice'**
+  /// **'The same deal can only be applied twice'**
   String get cancelApplyTip;
 
   /// No description provided for @home.
@@ -1207,7 +1207,7 @@ abstract class L10n {
   /// No description provided for @userCloseDeal.
   ///
   /// In en, this message translates to:
-  /// **'Close DEAL'**
+  /// **'Close deal'**
   String get userCloseDeal;
 
   /// No description provided for @ageTitle.
@@ -1375,13 +1375,13 @@ abstract class L10n {
   /// No description provided for @deleteDeal.
   ///
   /// In en, this message translates to:
-  /// **'Delete DEAL'**
+  /// **'Delete deal'**
   String get deleteDeal;
 
   /// No description provided for @sureDelete.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure to delete the DEAL? This action is irreversible.'**
+  /// **'Are you sure to delete the deal? This action is irreversible.'**
   String get sureDelete;
 
   /// No description provided for @notLoggedIn.
@@ -1459,7 +1459,7 @@ abstract class L10n {
   /// No description provided for @cannotApplyTip.
   ///
   /// In en, this message translates to:
-  /// **'You have already applied for this DEAL twice / You or the dealer have cooperated and cancelled this DEAL before'**
+  /// **'You have already applied for this deal twice / You or the dealer have cooperated and cancelled this deal before'**
   String get cannotApplyTip;
 
   /// No description provided for @priceLimit.
@@ -1507,13 +1507,13 @@ abstract class L10n {
   /// No description provided for @dealWarned.
   ///
   /// In en, this message translates to:
-  /// **'This DEAL is warned by the admin as it failed the verification process.'**
+  /// **'This deal is warned by the admin as it failed the verification process.'**
   String get dealWarned;
 
   /// No description provided for @dealInvisible.
   ///
   /// In en, this message translates to:
-  /// **'This DEAL is invisible to other users as it failed the verification process.'**
+  /// **'This deal is invisible to other users as it failed the verification process.'**
   String get dealInvisible;
 
   /// No description provided for @selectLocation.
@@ -1555,7 +1555,7 @@ abstract class L10n {
   /// No description provided for @closeDealTip.
   ///
   /// In en, this message translates to:
-  /// **'Once the DEAL is closed it can no longer be applied. \nThis action cannot be undone.'**
+  /// **'Once the deal is closed it can no longer be applied. \nThis action cannot be undone.'**
   String get closeDealTip;
 
   /// No description provided for @pwdEmpty.
@@ -1573,7 +1573,7 @@ abstract class L10n {
   /// No description provided for @completeDeal.
   ///
   /// In en, this message translates to:
-  /// **'Complete DEAL'**
+  /// **'Complete deal'**
   String get completeDeal;
 
   /// No description provided for @canAddPhoto.
@@ -1609,7 +1609,7 @@ abstract class L10n {
   /// No description provided for @remindedDealer.
   ///
   /// In en, this message translates to:
-  /// **'We\'ve reminded the dealer that your\'ve completed the DEAL.'**
+  /// **'We\'ve reminded the dealer that your\'ve completed the deal.'**
   String get remindedDealer;
 
   /// No description provided for @connectToInternet.
@@ -1675,13 +1675,13 @@ abstract class L10n {
   /// No description provided for @postRatings.
   ///
   /// In en, this message translates to:
-  /// **'Post DEAL Ratings'**
+  /// **'Post deal Ratings'**
   String get postRatings;
 
   /// No description provided for @doRatings.
   ///
   /// In en, this message translates to:
-  /// **'Do DEAL Ratings'**
+  /// **'Do deal Ratings'**
   String get doRatings;
 
   /// No description provided for @startTime.
@@ -1717,7 +1717,7 @@ abstract class L10n {
   /// No description provided for @changeToApply.
   ///
   /// In en, this message translates to:
-  /// **'The DEAL status will be automatically changed to <To Be Applied>'**
+  /// **'The deal status will be automatically changed to <To Be Applied>'**
   String get changeToApply;
 
   /// No description provided for @proposeNotCompleteCount.
@@ -1729,19 +1729,19 @@ abstract class L10n {
   /// No description provided for @noRespondTip.
   ///
   /// In en, this message translates to:
-  /// **'If you failed to respond within 3 days, the system will automatically confirm that the DEAL has not been completed.'**
+  /// **'If you failed to respond within 3 days, the system will automatically confirm that the deal has not been completed.'**
   String get noRespondTip;
 
   /// No description provided for @noRespondTip2.
   ///
   /// In en, this message translates to:
-  /// **'If doer failed to respond within 3 days, the system will automatically confirm that the DEAL has not been completed.'**
+  /// **'If doer failed to respond within 3 days, the system will automatically confirm that the deal has not been completed.'**
   String get noRespondTip2;
 
   /// No description provided for @agreeNotCompleteTip.
   ///
   /// In en, this message translates to:
-  /// **'Agreeing means that the DEAL has not been completed and therefore no task fee will be paid.'**
+  /// **'Agreeing means that the deal has not been completed and therefore no task fee will be paid.'**
   String get agreeNotCompleteTip;
 
   /// No description provided for @selectRatingException.
@@ -1813,7 +1813,7 @@ abstract class L10n {
   /// No description provided for @dealerNotConfirmTip.
   ///
   /// In en, this message translates to:
-  /// **'If dealer does not confirm within 3 days, the system will automatically confirm that the DEAL has been completed.'**
+  /// **'If dealer does not confirm within 3 days, the system will automatically confirm that the deal has been completed.'**
   String get dealerNotConfirmTip;
 
   /// No description provided for @waitingReply.
@@ -1879,8 +1879,14 @@ abstract class L10n {
   /// No description provided for @searchDeal.
   ///
   /// In en, this message translates to:
-  /// **'Search DEAL'**
+  /// **'Search deal'**
   String get searchDeal;
+
+  /// No description provided for @cancelledDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled deal'**
+  String get cancelledDeal;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

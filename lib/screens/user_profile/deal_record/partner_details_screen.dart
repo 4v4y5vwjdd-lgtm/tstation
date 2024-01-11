@@ -10,6 +10,8 @@ import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
+import '../../../models/review.dart';
+import '../../../models/translation.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -43,10 +45,24 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
   Map<String, dynamic> count = {};
   Map<String, dynamic> score = {};
   bool isFetching = true;
+  List<String> postCriteria = [];
+  List<String> doCriteria = [];
+
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
+      Map<String, List<dynamic>> criteria = (await Review.getCriteria(context));
+      for (var reason in criteria['post'] ?? []) {
+        postCriteria.add(
+          Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!),
+        );
+      }
+      for (var reason in criteria['do'] ?? []) {
+        doCriteria.add(
+          Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!),
+        );
+      }
       await Future.delayed(Duration.zero, () async {
         count = await Order.getStatusCount(context, id: widget.partner.id);
         if (context.mounted) score = await Partner.fetchPartnerScores(context, id: widget.partner.id);
@@ -95,10 +111,14 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                             style: const TextStyle(
                               color: Colors.black,
                               fontSize: 15,
+                              fontWeight: FontWeight.w400,
                             ),
                           ),
                         ],
                       ),
+                    ),
+                    const PopupMenuDivider(
+                      height: 5,
                     ),
                     PopupMenuItem(
                       value: 1,
@@ -118,6 +138,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                             style: const TextStyle(
                               color: Colors.black,
                               fontSize: 15,
+                              fontWeight: FontWeight.w400,
                             ),
                           ),
                         ],
@@ -511,34 +532,19 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                               ? Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                   children: [
-                                    Text(
-                                      '付款速度 ${score['create']['c1']}',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColor.paragraph,
+                                    for (int i = 0; i < postCriteria.length; i++)
+                                      SizedBox(
+                                        width: MediaQuery.of(context).size.width * 0.18,
+                                        child: Text(
+                                          '${postCriteria[i]} ${score['create']['c${i + 1}']}',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: AppColor.paragraph,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                          maxLines: 3,
+                                        ),
                                       ),
-                                    ),
-                                    Text(
-                                      '態度友善 ${score['create']['c2']}',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColor.paragraph,
-                                      ),
-                                    ),
-                                    Text(
-                                      '描述相符 ${score['create']['c3']}',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColor.paragraph,
-                                      ),
-                                    ),
-                                    Text(
-                                      '合作順利 ${score['create']['c4']}',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColor.paragraph,
-                                      ),
-                                    ),
                                   ],
                                 )
                               : Container(),
@@ -570,7 +576,8 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   padding: EdgeInsets.zero,
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                child: Text('${L10n.of(context)!.completedDeal} ${count['dealer_done'] ?? 0}'),
+                                child: Text(
+                                    '${L10n.of(context)!.completedDeal.replaceAll(RegExp(r' deal'), '')} ${count['dealer_done'] ?? 0}'),
                               ),
                             ),
                             Container(
@@ -597,7 +604,8 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   padding: EdgeInsets.zero,
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                child: Text('${L10n.of(context)!.cancelDeal} ${count['dealer_cancel_dealing'] ?? 0}'),
+                                child: Text(
+                                    '${L10n.of(context)!.cancelledDeal.replaceAll(RegExp(r' deal'), '')} ${count['dealer_cancel_dealing'] ?? 0}'),
                               ),
                             )
                           ],
@@ -766,34 +774,19 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                               ? Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                   children: [
-                                    Text(
-                                      '完成效率 ${score['accept']['c1']}',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColor.paragraph,
+                                    for (int i = 0; i < doCriteria.length; i++)
+                                      SizedBox(
+                                        width: MediaQuery.of(context).size.width * 0.18,
+                                        child: Text(
+                                          '${doCriteria[i]} ${score['accept']['c${i + 1}']}',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: AppColor.paragraph,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                          maxLines: 3,
+                                        ),
                                       ),
-                                    ),
-                                    Text(
-                                      '態度友善 ${score['accept']['c2']}',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColor.paragraph,
-                                      ),
-                                    ),
-                                    Text(
-                                      '認真處理 ${score['accept']['c3']}',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColor.paragraph,
-                                      ),
-                                    ),
-                                    Text(
-                                      '能力勝任 ${score['accept']['c4']}',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColor.paragraph,
-                                      ),
-                                    ),
                                   ],
                                 )
                               : Container(),
@@ -825,7 +818,10 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   padding: EdgeInsets.zero,
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                child: Text('${L10n.of(context)!.completedDeal} ${count['doer_done'] ?? 0}'),
+                                child: Text(
+                                  '${L10n.of(context)!.completedDeal.replaceAll(RegExp(r' deal'), '')} ${count['doer_done'] ?? 0}',
+                                  textAlign: TextAlign.center,
+                                ),
                               ),
                             ),
                             Container(
@@ -852,7 +848,8 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   padding: EdgeInsets.zero,
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                child: Text('${L10n.of(context)!.failedDeal} ${count['doer_fail'] ?? 0}'),
+                                child: Text(
+                                    '${L10n.of(context)!.failedDeal.replaceAll(RegExp(r' deal'), '')} ${count['doer_fail'] ?? 0}'),
                               ),
                             ),
                             Container(
@@ -879,7 +876,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   padding: EdgeInsets.zero,
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                child: Text('${L10n.of(context)!.cancelDeal} ${count['doer_cancel_dealing'] ?? 0}'),
+                                child: Text(
+                                  '${L10n.of(context)!.cancelledDeal.replaceAll(RegExp(r' deal'), '')} ${count['doer_cancel_dealing'] ?? 0}',
+                                ),
                               ),
                             )
                           ],

@@ -360,7 +360,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         _search(SortingOption.time);
                       },
                       footer: customFooter(
-                        hide: _orders[SortingOption.time]!.isNotEmpty && _orders[SortingOption.time]!.length < 4,
+                        hide: _orders[SortingOption.time]!.isNotEmpty && _orders[SortingOption.time]!.length < 3,
                       ),
                       child: _isFetching
                           ? SizedBox(

@@ -259,7 +259,7 @@ class L10nEn extends L10n {
   String get callNow => 'Call Now';
 
   @override
-  String get dealDetail => 'DEAL Details';
+  String get dealDetail => 'deal Details';
 
   @override
   String get doer => 'Doer';
@@ -286,22 +286,22 @@ class L10nEn extends L10n {
   String get paymentTime => 'Payment Time';
 
   @override
-  String get doerFinishTip => 'If doer completed the DEAL press <Done>';
+  String get doerFinishTip => 'If doer completed the deal press <Done>';
 
   @override
-  String get doerFinishTip2 => 'If you\'ve completed the DEAL press <Complete DEAL>';
+  String get doerFinishTip2 => 'If you\'ve completed the deal press <Complete deal>';
 
   @override
-  String get finishTimeLimit => 'You need to wait for at least 30 minutes to confirm <Complete DEAL>. If you\'ve completed the DEAL within 30 minutes please contact the dealer to confirm.';
+  String get finishTimeLimit => 'You need to wait for at least 30 minutes to confirm <Complete deal>. If you\'ve completed the deal within 30 minutes please contact the dealer to confirm.';
 
   @override
-  String get proposeCancelDeal => 'Propose Cancel DEAL';
+  String get proposeCancelDeal => 'Propose Cancel deal';
 
   @override
-  String get cancelDealConfirm => 'Are you sure to cancel the DEAL?';
+  String get cancelDealConfirm => 'Are you sure to cancel the deal?';
 
   @override
-  String get cancelDealRecordTip => '*Cancelling a DEAL will be recorded in your rating profile';
+  String get cancelDealRecordTip => '*Cancelling a deal will be recorded in your rating profile';
 
   @override
   String get no => 'No';
@@ -310,7 +310,7 @@ class L10nEn extends L10n {
   String get yes => 'Yes';
 
   @override
-  String get afterCancelDealTip => 'After cancelling the DEAL, its status will be changed to <To Be Applied>';
+  String get afterCancelDealTip => 'After cancelling the deal, its status will be changed to <To Be Applied>';
 
   @override
   String get cancelReasons => 'Cancel Reasons';
@@ -394,10 +394,10 @@ class L10nEn extends L10n {
   String get currentlyNoRecord => 'Currently No Record';
 
   @override
-  String get postDeal => 'Post DEAL';
+  String get postDeal => 'Post deal';
 
   @override
-  String get doDeal => 'Do DEAL';
+  String get doDeal => 'Do deal';
 
   @override
   String get personalInformation => 'Personal Information';
@@ -447,7 +447,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get closedDeal => 'Closed DEAL';
+  String get closedDeal => 'Closed deal';
 
   @override
   String get closeTime => 'Close Time';
@@ -459,13 +459,13 @@ class L10nEn extends L10n {
   String get failedReason => 'Failed Reason';
 
   @override
-  String get completedDeal => 'Completed DEAL';
+  String get completedDeal => 'Completed deal';
 
   @override
   String get receivedRatings => 'Received Ratings';
 
   @override
-  String get failedDeal => 'Failed DEAL';
+  String get failedDeal => 'Failed deal';
 
   @override
   String get refundTime => 'Refund Time';
@@ -483,7 +483,7 @@ class L10nEn extends L10n {
   String get sureCancelApply => 'Are you sure to cancel the application?';
 
   @override
-  String get cancelApplyTip => 'The same DEAL can only be applied twice';
+  String get cancelApplyTip => 'The same deal can only be applied twice';
 
   @override
   String get home => 'Home';
@@ -573,7 +573,7 @@ class L10nEn extends L10n {
   String get extraFee => 'Extra Task Fee';
 
   @override
-  String get userCloseDeal => 'Close DEAL';
+  String get userCloseDeal => 'Close deal';
 
   @override
   String get ageTitle => 'Age';
@@ -673,10 +673,10 @@ class L10nEn extends L10n {
   String get noConnection => 'No Internet Connection';
 
   @override
-  String get deleteDeal => 'Delete DEAL';
+  String get deleteDeal => 'Delete deal';
 
   @override
-  String get sureDelete => 'Are you sure to delete the DEAL? This action is irreversible.';
+  String get sureDelete => 'Are you sure to delete the deal? This action is irreversible.';
 
   @override
   String get notLoggedIn => 'You are not logged in';
@@ -715,7 +715,7 @@ class L10nEn extends L10n {
   String get cannotApply => 'Cannot Apply';
 
   @override
-  String get cannotApplyTip => 'You have already applied for this DEAL twice / You or the dealer have cooperated and cancelled this DEAL before';
+  String get cannotApplyTip => 'You have already applied for this deal twice / You or the dealer have cooperated and cancelled this deal before';
 
   @override
   String get priceLimit => 'Price must be at least \$1';
@@ -739,10 +739,10 @@ class L10nEn extends L10n {
   String get unknownError => 'Unknown Error';
 
   @override
-  String get dealWarned => 'This DEAL is warned by the admin as it failed the verification process.';
+  String get dealWarned => 'This deal is warned by the admin as it failed the verification process.';
 
   @override
-  String get dealInvisible => 'This DEAL is invisible to other users as it failed the verification process.';
+  String get dealInvisible => 'This deal is invisible to other users as it failed the verification process.';
 
   @override
   String get selectLocation => 'Select Location';
@@ -771,7 +771,7 @@ class L10nEn extends L10n {
   String get cancelled => 'Cancelled';
 
   @override
-  String get closeDealTip => 'Once the DEAL is closed it can no longer be applied. \nThis action cannot be undone.';
+  String get closeDealTip => 'Once the deal is closed it can no longer be applied. \nThis action cannot be undone.';
 
   @override
   String get pwdEmpty => 'Password cannot be empty.';
@@ -780,7 +780,7 @@ class L10nEn extends L10n {
   String get enterPwd => 'Enter your password';
 
   @override
-  String get completeDeal => 'Complete DEAL';
+  String get completeDeal => 'Complete deal';
 
   @override
   String get canAddPhoto => 'You can add photo';
@@ -798,7 +798,7 @@ class L10nEn extends L10n {
   String get reminded => 'Reminded';
 
   @override
-  String get remindedDealer => 'We\'ve reminded the dealer that your\'ve completed the DEAL.';
+  String get remindedDealer => 'We\'ve reminded the dealer that your\'ve completed the deal.';
 
   @override
   String get connectToInternet => 'Connect to the Internet before proceeding...';
@@ -831,10 +831,10 @@ class L10nEn extends L10n {
   String get noDetailResponse => 'No Detail Response';
 
   @override
-  String get postRatings => 'Post DEAL Ratings';
+  String get postRatings => 'Post deal Ratings';
 
   @override
-  String get doRatings => 'Do DEAL Ratings';
+  String get doRatings => 'Do deal Ratings';
 
   @override
   String get startTime => 'Start Time';
@@ -852,19 +852,19 @@ class L10nEn extends L10n {
   String get noRComment => 'No Comment';
 
   @override
-  String get changeToApply => 'The DEAL status will be automatically changed to <To Be Applied>';
+  String get changeToApply => 'The deal status will be automatically changed to <To Be Applied>';
 
   @override
   String get proposeNotCompleteCount => 'Not complete count';
 
   @override
-  String get noRespondTip => 'If you failed to respond within 3 days, the system will automatically confirm that the DEAL has not been completed.';
+  String get noRespondTip => 'If you failed to respond within 3 days, the system will automatically confirm that the deal has not been completed.';
 
   @override
-  String get noRespondTip2 => 'If doer failed to respond within 3 days, the system will automatically confirm that the DEAL has not been completed.';
+  String get noRespondTip2 => 'If doer failed to respond within 3 days, the system will automatically confirm that the deal has not been completed.';
 
   @override
-  String get agreeNotCompleteTip => 'Agreeing means that the DEAL has not been completed and therefore no task fee will be paid.';
+  String get agreeNotCompleteTip => 'Agreeing means that the deal has not been completed and therefore no task fee will be paid.';
 
   @override
   String get selectRatingException => 'Please select ratings';
@@ -902,7 +902,7 @@ class L10nEn extends L10n {
   String get waitForDealerConfirm => 'Waiting for dealer to confirm...';
 
   @override
-  String get dealerNotConfirmTip => 'If dealer does not confirm within 3 days, the system will automatically confirm that the DEAL has been completed.';
+  String get dealerNotConfirmTip => 'If dealer does not confirm within 3 days, the system will automatically confirm that the deal has been completed.';
 
   @override
   String get waitingReply => 'Waiting for reply...';
@@ -935,5 +935,8 @@ class L10nEn extends L10n {
   String get mapRangeSearch => 'You will have to be within the 800 meters of the location';
 
   @override
-  String get searchDeal => 'Search DEAL';
+  String get searchDeal => 'Search deal';
+
+  @override
+  String get cancelledDeal => 'Cancelled deal';
 }

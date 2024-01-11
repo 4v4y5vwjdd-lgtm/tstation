@@ -738,7 +738,7 @@ class L10nZh extends L10n {
   String get dealInvisible => '此任务因未经审核而对其他人不可见';
 
   @override
-  String get selectLocation => '选择区域';
+  String get selectLocation => '选择地区';
 
   @override
   String get selectCategory => '选择类别';
@@ -929,6 +929,9 @@ class L10nZh extends L10n {
 
   @override
   String get searchDeal => '寻找任务';
+
+  @override
+  String get cancelledDeal => '取消合作';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1667,7 +1670,7 @@ class L10nZhHk extends L10nZh {
   String get dealInvisible => '此任務因未經審核而對其他人不可見';
 
   @override
-  String get selectLocation => '選擇區域';
+  String get selectLocation => '選擇地區';
 
   @override
   String get selectCategory => '選擇類別';
@@ -1858,4 +1861,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get searchDeal => '尋找任務';
+
+  @override
+  String get cancelledDeal => '取消合作';
 }

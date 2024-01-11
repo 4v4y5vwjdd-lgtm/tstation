@@ -322,7 +322,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                             },
                             footer: customFooter(
                               hide: _orders[OrderStatus.dealerPost]!.isNotEmpty &&
-                                  _orders[OrderStatus.dealerPost]!.length < 4,
+                                  _orders[OrderStatus.dealerPost]!.length < 3,
                             ),
                             controller: _refreshController[OrderStatus.dealerPost]!,
                             child: _orders[OrderStatus.dealerPost]!.isEmpty

@@ -310,5 +310,6 @@
   "refreshed": "已重新整理",
   "profile2": "我的",
   "mapRangeSearch": "您需要在地点附近800米范围内",
-  "searchDeal": "寻找任务"
+  "searchDeal": "寻找任务",
+  "cancelledDeal": "取消合作"
 }

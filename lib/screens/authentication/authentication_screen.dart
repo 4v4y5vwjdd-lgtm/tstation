@@ -170,7 +170,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                               hintText: L10n.of(context)!.searchCountry,
                             ),
                           ),
-                          languageCode: AppLocalization.languageCode[AppLocalization.currentLocale]!,
+                          languageCode: AppLocalization.currentLanguageCode,
                           decoration: UlDealInputDecoration(
                             label: Text(L10n.of(context)!.phoneNumber),
                             errorText: errorMsg?['phone'],

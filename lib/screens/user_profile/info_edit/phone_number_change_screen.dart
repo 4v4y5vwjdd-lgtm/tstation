@@ -96,7 +96,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                       labelText: L10n.of(context)!.searchCountry,
                     ),
                   ),
-                  languageCode: AppLocalization.languageCode[AppLocalization.currentLocale]!,
+                  languageCode: AppLocalization.currentLanguageCode,
                   invalidNumberMessage: L10n.of(context)!.invalidPhoneNumber,
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                   countries: AppLocalization.supportedCountries,

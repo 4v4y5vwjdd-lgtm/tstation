@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/api.dart';
 
+import '../utils/toast.dart';
 import 'order.dart';
 import 'paginated_data.dart';
 
@@ -63,6 +64,23 @@ class Review {
       res.data!['reviews'],
       [for (var review in res.data!['reviews']['data']) Review.fromJson(review)],
     );
+  }
+
+  static Future<Map<String, List<dynamic>>> getCriteria(
+    BuildContext context,
+  ) async {
+    var res = await Api().get(
+      path: '/api/review/criteria',
+    );
+    if (res?.success ?? false) {
+      return {
+        'post': res?.data!['post'],
+        'do': res?.data!['do'],
+      };
+    } else {
+      AppToast.alert(res?.message ?? '');
+      return {};
+    }
   }
 
   Future<Order?> deal(BuildContext context) async {

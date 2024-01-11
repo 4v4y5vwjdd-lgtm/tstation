@@ -5,11 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
+import '../../../config/definition.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
+import '../../../models/review.dart';
+import '../../../models/translation.dart';
 import '../../../models/user.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
@@ -53,19 +56,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey();
   bool validate = true;
   List<double?> ratings = List<double?>.filled(4, null);
-  late List<String> ratingTexts = widget.isOwner
-      ? [
-          '完成效率',
-          '態度友善',
-          '認真處理',
-          '能力勝任',
-        ]
-      : [
-          '付款速度',
-          '態度友善',
-          '描述相符',
-          '合作順利',
-        ];
+  List<String> ratingTexts = [];
   final User _user = _getIt.get<User>();
 
   void validateRating() {
@@ -78,6 +69,28 @@ class _ReviewScreenState extends State<ReviewScreen> {
     setState(() {
       validate = true;
     });
+  }
+
+  @override
+  void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      context.loaderOverlay.show();
+      List criteria = [];
+
+      if (widget.isOwner) {
+        criteria = (await Review.getCriteria(context))['do']!;
+      } else {
+        criteria = (await Review.getCriteria(context))['post']!;
+      }
+      for (var c in criteria) {
+        ratingTexts.add(
+          Translation.fromFieldName('name', c).get(AppLocalization.currentLocale!),
+        );
+      }
+      setState(() {});
+      if (context.mounted) context.loaderOverlay.hide();
+    });
+    super.initState();
   }
 
   @override
@@ -392,7 +405,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   ),
                                   child: SizedBox(
                                     height: 140,
-                                    width: MediaQuery.of(context).size.width * 0.6,
+                                    width: MediaQuery.of(context).size.width * 0.68,
                                     child: ListView.builder(
                                       itemCount: ratingTexts.length,
                                       itemBuilder: (context, index) {
