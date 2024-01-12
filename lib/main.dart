@@ -2,9 +2,7 @@ import 'dart:async';
 
 import 'package:app_links/app_links.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
@@ -32,7 +30,6 @@ import 'widgets/custom_splash_screen.dart';
 import 'widgets/navigation.dart';
 
 GetIt _getIt = GetIt.instance;
-bool _initialUriIsHandled = false;
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {

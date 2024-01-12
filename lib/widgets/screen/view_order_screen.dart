@@ -832,7 +832,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                         child: SizedBox(
                                           width: hasSecondaryButton
                                               ? canShare
-                                                  ? 110
+                                                  ? 105
                                                   : 150
                                               : 220,
                                           height: 40,
@@ -856,7 +856,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                         child: SizedBox(
                                           width: hasMainFloatingButton
                                               ? canShare
-                                                  ? 110
+                                                  ? 105
                                                   : 150
                                               : 220,
                                           height: 40,

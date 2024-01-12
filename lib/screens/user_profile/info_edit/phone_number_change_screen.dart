@@ -60,12 +60,12 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Row(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    '輸入新電話號碼',
-                    style: TextStyle(
+                    L10n.of(context)!.enterNewPhone,
+                    style: const TextStyle(
                       color: Colors.black,
                       fontSize: 25,
                     ),
@@ -76,7 +76,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    '您將會收到6位數字的驗證碼',
+                    L10n.of(context)!.receiveOTP,
                     style: TextStyle(
                       color: AppColor.paragraph,
                       fontSize: 16,

@@ -938,6 +938,45 @@ class L10nZh extends L10n {
 
   @override
   String get locationDenied => '位置权限被拒绝';
+
+  @override
+  String get enterNewPhone => '输入新电话号码';
+
+  @override
+  String get receiveOTP => '您将会收到6位数字的验证码';
+
+  @override
+  String get captchaTip => '滑动拼图到对应位置以验证您不是机器人';
+
+  @override
+  String get enterOtp => '输入验证码';
+
+  @override
+  String get didNotReceive => '没有收到验证码?';
+
+  @override
+  String get authFailed => '验证失败';
+
+  @override
+  String get incorrectOtp => '验证码错误';
+
+  @override
+  String get resend => '重新发送';
+
+  @override
+  String get noFavorite => '尚未有收藏';
+
+  @override
+  String get inactiveFavorites => '以下任务已失效，将会自动移岀收藏';
+
+  @override
+  String get unfavorite => '取消收藏';
+
+  @override
+  String get sureToUnfavorite => '确定取消收藏?';
+
+  @override
+  String get selectAll => '全选';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1876,4 +1915,43 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get locationDenied => '位置權限被拒絕';
+
+  @override
+  String get enterNewPhone => '輸入新電話號碼';
+
+  @override
+  String get receiveOTP => '您將會收到6位數字的驗證碼';
+
+  @override
+  String get captchaTip => '滑動拼圖到對應位置以驗證您不是機器人';
+
+  @override
+  String get enterOtp => '輸入驗證碼';
+
+  @override
+  String get didNotReceive => '沒有收到驗證碼?';
+
+  @override
+  String get authFailed => '驗證失敗';
+
+  @override
+  String get incorrectOtp => '驗證碼錯誤';
+
+  @override
+  String get resend => '重新發送';
+
+  @override
+  String get noFavorite => '尚未有收藏';
+
+  @override
+  String get inactiveFavorites => '以下任務已失效，將會自動移岀收藏';
+
+  @override
+  String get unfavorite => '取消收藏';
+
+  @override
+  String get sureToUnfavorite => '確定取消收藏?';
+
+  @override
+  String get selectAll => '全選';
 }

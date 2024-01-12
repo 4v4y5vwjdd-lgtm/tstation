@@ -14,7 +14,7 @@
   "notProvided": "Not Provided",
   "apply": "Apply",
   "failDisplay": "Failed to display",
-  "setting": "Setting",
+  "setting": "Settings",
   "payment": "Payment",
   "create": "Create",
   "allRecords": "All records",
@@ -317,5 +317,18 @@
   "searchDeal": "Search deal",
   "cancelledDeal": "Cancelled deal",
   "locationDisabled": "Location services are disabled.",
-  "locationDenied": "Location permissions are permanently denied."
+  "locationDenied": "Location permissions are permanently denied.",
+  "enterNewPhone": "Enter a New Phone Number",
+  "receiveOTP": "You will receive a 6-digit one-time-passcode",
+  "captchaTip": "Slide the puzzle to prove you're not a robot",
+  "enterOtp": "Enter the OTP",
+  "didNotReceive": "Did not receive the OTP?",
+  "authFailed": "Failed Authentication",
+  "incorrectOtp": "Incorrect OTP",
+  "resend": "Resend",
+  "noFavorite": "No favorites yet",
+  "inactiveFavorites": "These deals are no longer active, they'll be remove automatically",
+  "unfavorite": "Unfavorite",
+  "sureToUnfavorite": "Are you sure you want to unfavorite?",
+  "selectAll": "Select All"
 }

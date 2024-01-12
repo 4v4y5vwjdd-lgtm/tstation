@@ -188,8 +188,8 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                           ? SizedBox(
                               width: MediaQuery.of(context).size.width,
                               height: MediaQuery.of(context).size.height * 0.9,
-                              child: const Center(
-                                child: Text('尚未有收藏'),
+                              child: Center(
+                                child: Text(L10n.of(context)!.noFavorite),
                               ),
                             )
                           : SingleChildScrollView(
@@ -423,10 +423,11 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                   width: 5,
                                 ),
                                 Text(
-                                  '全選',
+                                  L10n.of(context)!.selectAll,
                                   style: TextStyle(
                                     color: AppColor.primary,
                                     fontSize: 14,
+                                    fontWeight: FontWeight.w400,
                                   ),
                                 ),
                               ],
@@ -444,9 +445,9 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                 highlightElevation: 0,
                                 backgroundColor: AppColor.primary.withOpacity(0.7),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                                label: const Text(
-                                  '取消收藏',
-                                  style: TextStyle(
+                                label: Text(
+                                  L10n.of(context)!.unfavorite,
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 14,
                                   ),
@@ -454,8 +455,8 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                 onPressed: () {
                                   Dialogs.materialDialog(
                                     context: context,
-                                    title: '取消收藏',
-                                    msg: '確定取消收藏?',
+                                    title: L10n.of(context)!.unfavorite,
+                                    msg: L10n.of(context)!.sureToUnfavorite,
                                     actions: [
                                       Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceAround,

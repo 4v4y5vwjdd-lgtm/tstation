@@ -40,7 +40,7 @@ class L10nEn extends L10n {
   String get failDisplay => 'Failed to display';
 
   @override
-  String get setting => 'Setting';
+  String get setting => 'Settings';
 
   @override
   String get payment => 'Payment';
@@ -945,4 +945,43 @@ class L10nEn extends L10n {
 
   @override
   String get locationDenied => 'Location permissions are permanently denied.';
+
+  @override
+  String get enterNewPhone => 'Enter a New Phone Number';
+
+  @override
+  String get receiveOTP => 'You will receive a 6-digit one-time-passcode';
+
+  @override
+  String get captchaTip => 'Slide the puzzle to prove you\'re not a robot';
+
+  @override
+  String get enterOtp => 'Enter the OTP';
+
+  @override
+  String get didNotReceive => 'Did not receive the OTP?';
+
+  @override
+  String get authFailed => 'Failed Authentication';
+
+  @override
+  String get incorrectOtp => 'Incorrect OTP';
+
+  @override
+  String get resend => 'Resend';
+
+  @override
+  String get noFavorite => 'No favorites yet';
+
+  @override
+  String get inactiveFavorites => 'These deals are no longer active, they\'ll be remove automatically';
+
+  @override
+  String get unfavorite => 'Unfavorite';
+
+  @override
+  String get sureToUnfavorite => 'Are you sure you want to unfavorite?';
+
+  @override
+  String get selectAll => 'Select All';
 }

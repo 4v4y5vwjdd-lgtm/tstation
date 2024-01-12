@@ -24,13 +24,10 @@ class SortingToggleButton extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         for (var option in values.keys)
-          SizedBox(
-            width: MediaQuery.of(context).size.width * 0.2,
-            child: SortingOptionButton(
-              text: option.text(context),
-              value: values[option]!,
-              onPressed: (ordering) => onChanged?.call(option, ordering),
-            ),
+          SortingOptionButton(
+            text: option.text(context),
+            value: values[option]!,
+            onPressed: (ordering) => onChanged?.call(option, ordering),
           ),
       ],
     );

@@ -314,5 +314,18 @@
   "searchDeal": "搜尋任務",
   "cancelledDeal": "取消合作",
   "locationDisabled": "位置權限未開啟",
-  "locationDenied": "位置權限被拒絕"
+  "locationDenied": "位置權限被拒絕",
+  "enterNewPhone": "輸入新電話號碼",
+  "receiveOTP": "您將會收到6位數字的驗證碼",
+  "captchaTip": "滑動拼圖到對應位置以驗證您不是機器人",
+  "enterOtp": "輸入驗證碼",
+  "didNotReceive": "沒有收到驗證碼?",
+  "authFailed": "驗證失敗",
+  "incorrectOtp": "驗證碼錯誤",
+  "resend": "重新發送",
+  "noFavorite": "尚未有收藏",
+  "inactiveFavorites": "以下任務已失效，將會自動移岀收藏",
+  "unfavorite": "取消收藏",
+  "sureToUnfavorite": "確定取消收藏?",
+  "selectAll": "全選"
 }

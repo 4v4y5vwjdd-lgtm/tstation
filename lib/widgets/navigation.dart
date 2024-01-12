@@ -106,7 +106,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
               width: 5,
             ),
             Text(
-              L10n.of(context)!.createDeal,
+              L10n.of(context)!.createDeal.split(' ')[0],
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w400,

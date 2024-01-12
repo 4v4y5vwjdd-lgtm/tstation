@@ -83,6 +83,7 @@ class LanguageScreen extends StatelessWidget {
                             style: const TextStyle(
                               color: Colors.black,
                               fontSize: 16,
+                              fontWeight: FontWeight.w400,
                             ),
                           ),
                         ],
@@ -117,6 +118,7 @@ class LanguageScreen extends StatelessWidget {
                             style: const TextStyle(
                               color: Colors.black,
                               fontSize: 16,
+                              fontWeight: FontWeight.w400,
                             ),
                           ),
                         ],
