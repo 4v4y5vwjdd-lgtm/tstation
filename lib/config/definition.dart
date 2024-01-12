@@ -28,6 +28,7 @@ class AppLocalization {
   }
 
   static SupportedLocale getCurrentLocale(BuildContext context) {
+    print(Localizations.localeOf(context).toString());
     Map<String, SupportedLocale> locale = {
       'en': SupportedLocale.en,
       'zh': SupportedLocale.zhCn,

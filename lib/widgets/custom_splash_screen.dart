@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../main.dart';
 import '../utils/network.dart';
 
 class CustomSplashScreen extends StatefulWidget {
@@ -55,7 +56,7 @@ class _CustomSplashScreenState extends State<CustomSplashScreen> {
     hideStatusBar(widget.showStatusBar);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await widget.future.then((value) {
-        Navigator.of(context).pushAndRemoveUntil(
+        Navigator.of(navigatorKey.currentContext!).pushAndRemoveUntil(
           MaterialPageRoute(
             builder: (context) => widget.done,
           ),

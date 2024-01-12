@@ -30,7 +30,7 @@ class PhotoFormField extends StatefulWidget {
   final double? boxHeight;
   final Map<String, dynamic>? initialValues;
   final List<Uri?>? thumbnails;
-  final void Function(List<File> images)? onChanged;
+  final void Function(List<File>? images)? onChanged;
   final int capacity;
   final String? Function(List<File>? images)? validator;
   final void Function(List<File>? images)? onSaved;
@@ -94,7 +94,7 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
               ),
             );
           }
-          widget.onChanged?.call(_selectedImages);
+          widget.onChanged?.call(null);
         }
       } on SocketException catch (_) {
         if (context.mounted) {

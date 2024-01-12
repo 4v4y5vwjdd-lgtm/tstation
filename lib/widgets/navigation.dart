@@ -11,6 +11,7 @@ import '../enums/order_status.dart';
 import '../enums/sorting_order.dart';
 import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
+import '../main.dart';
 import '../models/category.dart';
 import '../models/optional.dart';
 import '../models/search_query.dart';
@@ -79,7 +80,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
   @override
   void didChangeDependencies() {
-    AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
+    AppLocalization.currentLocale = AppLocalization.getCurrentLocale(navigatorKey.currentContext!);
     super.didChangeDependencies();
   }
 

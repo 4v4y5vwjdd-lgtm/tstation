@@ -55,12 +55,12 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
       Map<String, List<dynamic>> criteria = (await Review.getCriteria(context));
       for (var reason in criteria['post'] ?? []) {
         postCriteria.add(
-          Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!),
+          Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale ?? SupportedLocale.en),
         );
       }
       for (var reason in criteria['do'] ?? []) {
         doCriteria.add(
-          Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!),
+          Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale ?? SupportedLocale.en),
         );
       }
       await Future.delayed(Duration.zero, () async {

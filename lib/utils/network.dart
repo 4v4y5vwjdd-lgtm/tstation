@@ -11,6 +11,7 @@ import '../models/order.dart';
 import '../models/partner.dart';
 import '../models/user.dart';
 import '../screens/user_profile/deal_record/partner_details_screen.dart';
+import '../widgets/navigation.dart';
 import 'deal.dart';
 
 /// Checks whether the device is connected to the internet continuously

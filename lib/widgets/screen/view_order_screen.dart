@@ -830,7 +830,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     ? Padding(
                                         padding: canShare ? const EdgeInsets.only(left: 10) : EdgeInsets.zero,
                                         child: SizedBox(
-                                          width: hasSecondaryButton ? 110 : 220,
+                                          width: hasSecondaryButton
+                                              ? canShare
+                                                  ? 110
+                                                  : 150
+                                              : 220,
                                           height: 40,
                                           child: FloatingActionButton.extended(
                                             // Disable scaling animation
@@ -850,7 +854,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     ? Padding(
                                         padding: canShare ? const EdgeInsets.only(left: 10) : EdgeInsets.zero,
                                         child: SizedBox(
-                                          width: hasMainFloatingButton ? 110 : 220,
+                                          width: hasMainFloatingButton
+                                              ? canShare
+                                                  ? 110
+                                                  : 150
+                                              : 220,
                                           height: 40,
                                           child: FloatingActionButton.extended(
                                             // Disable scaling animation
