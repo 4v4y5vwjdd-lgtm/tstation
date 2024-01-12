@@ -129,8 +129,8 @@
   "bad": "Bad",
   "cancelApply": "Cancel Application",
   "currentlyNoRecord": "Currently No Record",
-  "postDeal": "Post deal",
-  "doDeal": "Do deal",
+  "postDeal": "Post Deal",
+  "doDeal": "Do Deal",
   "personalInformation": "Personal Information",
   "privacy": "Privacy",
   "oldPwd": "Old Password",
@@ -315,5 +315,7 @@
   "profile2": "Profile",
   "mapRangeSearch": "You will have to be within the 800 meters of the location",
   "searchDeal": "Search deal",
-  "cancelledDeal": "Cancelled deal"
+  "cancelledDeal": "Cancelled deal",
+  "locationDisabled": "Location services are disabled.",
+  "locationDenied": "Location permissions are permanently denied."
 }

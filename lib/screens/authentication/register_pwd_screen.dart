@@ -31,15 +31,13 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
     return Scaffold(
       appBar: AppBar(
         elevation: 0.0,
-        title: Padding(
-          padding: const EdgeInsets.only(left: 20.0),
-          child: Text(
-            L10n.of(context)!.pwdSetting,
-            style: const TextStyle(fontSize: 18.0, color: Colors.white),
-          ),
+        title: Text(
+          L10n.of(context)!.pwdSetting,
+          style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         automaticallyImplyLeading: false,
         titleSpacing: 0,
+        centerTitle: true,
       ),
       body: SingleChildScrollView(
         child: Padding(

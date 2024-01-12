@@ -376,15 +376,30 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
-                              Text(
-                                AppLocalization.currentLocale == SupportedLocale.en
-                                    ? L10n.of(context)!.postDeal.replaceAll(RegExp(' '), '\n')
-                                    : '${L10n.of(context)!.postDeal.substring(0, 1)}\n${L10n.of(context)!.postDeal.substring(1)}',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  color: AppColor.primary,
-                                ),
+                              RichText(
                                 textAlign: TextAlign.center,
+                                text: TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: AppLocalization.currentLocale == SupportedLocale.en
+                                          ? '${L10n.of(context)!.postDeal.split(' ')[0]}\n'
+                                          : '${L10n.of(context)!.postDeal.substring(0, 1)}\n',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        color: AppColor.primary,
+                                      ),
+                                    ),
+                                    TextSpan(
+                                      text: AppLocalization.currentLocale == SupportedLocale.en
+                                          ? L10n.of(context)!.postDeal.split(' ')[1]
+                                          : L10n.of(context)!.postDeal.substring(1),
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        color: AppColor.primary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                               TextButton(
                                 onPressed: () {
@@ -618,15 +633,30 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
-                              Text(
-                                AppLocalization.currentLocale == SupportedLocale.en
-                                    ? L10n.of(context)!.doDeal.replaceAll(RegExp(' '), '\n')
-                                    : '${L10n.of(context)!.doDeal.substring(0, 1)}\n${L10n.of(context)!.doDeal.substring(1)}',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  color: AppColor.primary,
-                                ),
+                              RichText(
                                 textAlign: TextAlign.center,
+                                text: TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: AppLocalization.currentLocale == SupportedLocale.en
+                                          ? '${L10n.of(context)!.doDeal.split(' ')[0]}\n'
+                                          : '${L10n.of(context)!.doDeal.substring(0, 1)}\n',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        color: AppColor.primary,
+                                      ),
+                                    ),
+                                    TextSpan(
+                                      text: AppLocalization.currentLocale == SupportedLocale.en
+                                          ? L10n.of(context)!.doDeal.split(' ')[1]
+                                          : L10n.of(context)!.doDeal.substring(1),
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        color: AppColor.primary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                               TextButton(
                                 onPressed: () {

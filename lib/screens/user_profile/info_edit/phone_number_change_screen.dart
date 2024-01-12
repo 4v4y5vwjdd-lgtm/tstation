@@ -51,6 +51,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
             color: Colors.white,
           ),
         ),
+        centerTitle: true,
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0),

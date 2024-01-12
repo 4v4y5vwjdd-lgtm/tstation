@@ -152,6 +152,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
             L10n.of(context)!.selectLocation,
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
+          centerTitle: true,
         ),
         floatingActionButton: Container(
           margin: const EdgeInsets.only(bottom: 30),

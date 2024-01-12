@@ -9,7 +9,8 @@ import 'components/category_option.dart';
 import 'components/category_option_button.dart';
 
 class CategorySelectionScreen extends StatefulWidget {
-  const CategorySelectionScreen({super.key, required this.max, required this.initialOptions, this.onChanged, this.onClosed});
+  const CategorySelectionScreen(
+      {super.key, required this.max, required this.initialOptions, this.onChanged, this.onClosed});
 
   /// Maximum amount of selection
   final int max;
@@ -62,6 +63,7 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
           L10n.of(context)!.selectCategory,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
+        centerTitle: true,
       ),
       body: Padding(
         padding: const EdgeInsets.all(12.0),

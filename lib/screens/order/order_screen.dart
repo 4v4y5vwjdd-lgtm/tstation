@@ -89,6 +89,7 @@ class _OrderScreenState extends State<OrderScreen> {
           widget.order != null ? L10n.of(context)!.editDeal : L10n.of(context)!.createDeal,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
+        centerTitle: true,
       ),
       body: ScrollConfiguration(
         behavior: DisableScrollGlow(),

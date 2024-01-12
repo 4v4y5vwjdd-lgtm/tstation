@@ -394,10 +394,10 @@ class L10nEn extends L10n {
   String get currentlyNoRecord => 'Currently No Record';
 
   @override
-  String get postDeal => 'Post deal';
+  String get postDeal => 'Post Deal';
 
   @override
-  String get doDeal => 'Do deal';
+  String get doDeal => 'Do Deal';
 
   @override
   String get personalInformation => 'Personal Information';
@@ -939,4 +939,10 @@ class L10nEn extends L10n {
 
   @override
   String get cancelledDeal => 'Cancelled deal';
+
+  @override
+  String get locationDisabled => 'Location services are disabled.';
+
+  @override
+  String get locationDenied => 'Location permissions are permanently denied.';
 }

@@ -87,6 +87,7 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
             L10n.of(context)!.location,
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
+          centerTitle: true,
         ),
         body: Stack(
           children: [

@@ -86,6 +86,7 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
             color: Colors.white,
           ),
         ),
+        centerTitle: true,
       ),
       body: Column(
         mainAxisSize: MainAxisSize.max,

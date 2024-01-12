@@ -31,6 +31,7 @@ class LanguageScreen extends StatelessWidget {
             color: Colors.white,
           ),
         ),
+        centerTitle: true,
       ),
       body: ScrollConfiguration(
         behavior: DisableScrollGlow(),

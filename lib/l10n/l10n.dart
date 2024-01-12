@@ -853,13 +853,13 @@ abstract class L10n {
   /// No description provided for @postDeal.
   ///
   /// In en, this message translates to:
-  /// **'Post deal'**
+  /// **'Post Deal'**
   String get postDeal;
 
   /// No description provided for @doDeal.
   ///
   /// In en, this message translates to:
-  /// **'Do deal'**
+  /// **'Do Deal'**
   String get doDeal;
 
   /// No description provided for @personalInformation.
@@ -1887,6 +1887,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Cancelled deal'**
   String get cancelledDeal;
+
+  /// No description provided for @locationDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Location services are disabled.'**
+  String get locationDisabled;
+
+  /// No description provided for @locationDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permissions are permanently denied.'**
+  String get locationDenied;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

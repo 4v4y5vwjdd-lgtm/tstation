@@ -311,6 +311,8 @@
   "refreshed": "已重新整理",
   "profile2": "我的",
   "mapRangeSearch": "您需要在地点附近800米范围内",
-  "searchDeal": "寻找任务",
-  "cancelledDeal": "取消合作"
+  "searchDeal": "搜寻任务",
+  "cancelledDeal": "取消合作",
+  "locationDisabled": "位置权限未开启",
+  "locationDenied": "位置权限被拒绝"
 }

@@ -928,10 +928,16 @@ class L10nZh extends L10n {
   String get mapRangeSearch => '您需要在地点附近800米范围内';
 
   @override
-  String get searchDeal => '寻找任务';
+  String get searchDeal => '搜寻任务';
 
   @override
   String get cancelledDeal => '取消合作';
+
+  @override
+  String get locationDisabled => '位置权限未开启';
+
+  @override
+  String get locationDenied => '位置权限被拒绝';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -978,7 +984,7 @@ class L10nZhHk extends L10nZh {
   String get payment => '款項';
 
   @override
-  String get create => '創建';
+  String get create => '建立';
 
   @override
   String get allRecords => '全部記錄';
@@ -1319,10 +1325,10 @@ class L10nZhHk extends L10nZh {
   String get currentlyNoRecord => '暫時沒有任何記錄';
 
   @override
-  String get postDeal => '發DEAL';
+  String get postDeal => '發任務';
 
   @override
-  String get doDeal => '做DEAL';
+  String get doDeal => '做任務';
 
   @override
   String get personalInformation => '個人資料';
@@ -1860,8 +1866,14 @@ class L10nZhHk extends L10nZh {
   String get mapRangeSearch => '您需要在地點附近800米範圍內';
 
   @override
-  String get searchDeal => '尋找任務';
+  String get searchDeal => '搜尋任務';
 
   @override
   String get cancelledDeal => '取消合作';
+
+  @override
+  String get locationDisabled => '位置權限未開啟';
+
+  @override
+  String get locationDenied => '位置權限被拒絕';
 }

@@ -17,6 +17,7 @@ import '../models/search_query.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../screens/home/home_screen.dart';
+import '../screens/order/order_screen.dart';
 import '../screens/search/enums/sorting_option.dart';
 import '../screens/search/search_result_screen.dart';
 import '../screens/search/search_screen.dart';
@@ -83,6 +84,40 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   }
 
   late List<PopupMenuEntry> popupMenuItems = [
+    if (_getIt.get<User>().isLoggedIn) ...[
+      PopupMenuItem(
+        value: 0,
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => const OrderScreen(),
+            ),
+          );
+        },
+        child: Row(
+          children: [
+            Icon(
+              Icons.edit_document,
+              color: AppColor.paragraph,
+              size: 15,
+            ),
+            const SizedBox(
+              width: 5,
+            ),
+            Text(
+              L10n.of(context)!.createDeal,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ],
+        ),
+      ),
+      const PopupMenuDivider(
+        height: 5,
+      ),
+    ],
     PopupMenuItem(
       value: 1,
       onTap: () {
@@ -291,27 +326,14 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                 elevation: 2,
                 backgroundColor: Colors.white,
                 titleSpacing: 0,
-                leading: Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 8, 0, 8),
-                  child: Global.logoImagePath != null
-                      ? Image.network(
-                          Global.logoImagePath!,
-                          width: 40,
-                          height: 40,
-                        )
-                      : Image.asset(
-                          'assets/images/icon_100.png',
-                          width: 40,
-                          height: 40,
-                        ),
-                ),
-                title: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () {
-                        countrySwitch(context);
-                      },
-                      child: Text(
+                leading: GestureDetector(
+                  onTap: () {
+                    countrySwitch(context);
+                  },
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Text(
                         AppLocalization.getCurrentLocale(context) == SupportedLocale.en
                             ? currentCountry.code
                             : currentCountry.nameTranslations[AppLocalization.currentLanguageCode]!,
@@ -320,64 +342,60 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                           fontWeight: FontWeight.w400,
                         ),
                       ),
-                    ),
-                    GestureDetector(
-                      onTap: () {
-                        countrySwitch(context);
-                      },
-                      child: Icon(
-                        Icons.keyboard_arrow_down_outlined,
-                        color: AppColor.primary,
-                        size: 16,
+                      Padding(
+                        padding: const EdgeInsets.only(right: 3.0),
+                        child: Icon(
+                          Icons.keyboard_arrow_down_outlined,
+                          color: AppColor.primary,
+                          size: 16,
+                        ),
                       ),
-                    ),
-                    Expanded(
-                      child: SizedBox(
-                        height: 40,
-                        child: KeywordBox(
-                          minListHeight: 100.0,
-                          maxListHeight: 160,
-                          focusNode: FocusNode(),
-                          textEditingController: _keywordController,
-                          onSelected: (category) {
-                            _categories.add(
-                              category.type == CategoryType.mainCategory
-                                  ? CategoryOption.fromCategory(category as MainCategory)
-                                  : CategoryOption.fromSubcategory(category as SubCategory),
-                            );
-                          },
-                          canClear: false,
-                          hintText: L10n.of(context)!.findSomeGoodStuff,
-                          onSubmitted: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) {
-                                  SearchQuery query = SearchQuery(
-                                    sortingOptions: Map.fromIterable(
-                                      SortingOption.values,
-                                      value: (e) => SortingOrder.none,
-                                    ),
-                                  );
-                                  query = query.copyWith(
-                                    categories: Optional(_categories.toSet().toList()),
-                                    keyword: Optional(_keywordController.text),
-                                    status: Optional(OrderStatus.dealerApply),
-                                    searchCategory: Optional(false),
-                                  );
-                                  return SearchResultScreen(
-                                    query: query,
-                                    onWillPop: () {
-                                      _keywordController.clear();
-                                    },
-                                  );
-                                },
+                    ],
+                  ),
+                ),
+                title: SizedBox(
+                  height: 40,
+                  child: KeywordBox(
+                    minListHeight: 100.0,
+                    maxListHeight: 160,
+                    focusNode: FocusNode(),
+                    textEditingController: _keywordController,
+                    onSelected: (category) {
+                      _categories.add(
+                        category.type == CategoryType.mainCategory
+                            ? CategoryOption.fromCategory(category as MainCategory)
+                            : CategoryOption.fromSubcategory(category as SubCategory),
+                      );
+                    },
+                    canClear: false,
+                    hintText: L10n.of(context)!.findSomeGoodStuff,
+                    onSubmitted: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) {
+                            SearchQuery query = SearchQuery(
+                              sortingOptions: Map.fromIterable(
+                                SortingOption.values,
+                                value: (e) => SortingOrder.none,
                               ),
+                            );
+                            query = query.copyWith(
+                              categories: Optional(_categories.toSet().toList()),
+                              keyword: Optional(_keywordController.text),
+                              status: Optional(OrderStatus.dealerApply),
+                              searchCategory: Optional(false),
+                            );
+                            return SearchResultScreen(
+                              query: query,
+                              onWillPop: () {
+                                _keywordController.clear();
+                              },
                             );
                           },
                         ),
-                      ),
-                    ),
-                  ],
+                      );
+                    },
+                  ),
                 ),
                 actions: [
                   _currentIndex == 4

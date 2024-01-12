@@ -325,15 +325,15 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             ],
                           ),
                         ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(10, 12, 0, 0),
-                              child: SizedBox(
-                                width: MediaQuery.of(context).size.width * 0.7,
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+                        child: SizedBox(
+                          width: MediaQuery.of(context).size.width,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              SizedBox(
+                                width: MediaQuery.of(context).size.width * 0.68,
                                 child: Row(
                                   children: priceHistoryLength > 1 &&
                                           widget.order.priceHistory[priceHistoryLength - 2]['price']! <
@@ -408,11 +408,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                         ],
                                 ),
                               ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(0, 10, 10, 0),
-                              child: SizedBox(
-                                width: MediaQuery.of(context).size.width * 0.2,
+                              SizedBox(
+                                width: MediaQuery.of(context).size.width * 0.26,
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
@@ -459,8 +456,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   ],
                                 ),
                               ),
-                            )
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                       const SizedBox(

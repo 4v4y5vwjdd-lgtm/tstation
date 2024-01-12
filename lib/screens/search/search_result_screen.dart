@@ -192,6 +192,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
             L10n.of(context)!.searchResult,
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
+          centerTitle: true,
         ),
         body: _orders.isEmpty && !_isFetching
             ? NoRecord(
