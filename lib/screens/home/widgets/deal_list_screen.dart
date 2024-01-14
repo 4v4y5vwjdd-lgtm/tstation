@@ -65,7 +65,14 @@ class _DealListScreenState extends State<DealListScreen> {
       };
       if (widget.option == SortingOption.distance) {
         query['sort_distance'] = 'ASC';
-        Position? currentPosition = await getCurrentPosition();
+        Position? currentPosition = await getCurrentPosition().onError(
+          (error, stackTrace) {
+            context.loaderOverlay.hide();
+            AppToast.info(error.toString());
+            return;
+          },
+        );
+        ;
         query['pos_lat'] = currentPosition!.latitude.toString();
         query['pos_lng'] = currentPosition.longitude.toString();
       } else if (widget.option == SortingOption.time) {

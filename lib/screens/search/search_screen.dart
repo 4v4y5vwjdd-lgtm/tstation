@@ -67,6 +67,9 @@ class _SearchScreenState extends State<SearchScreen> {
           Text(
             L10n.of(context)!.sorting,
           ),
+          const SizedBox(
+            height: 5,
+          ),
           SortingToggleButton(
             values: _query.sortingOptions!,
             onChanged: (option, ordering) {

@@ -9,6 +9,8 @@ import 'package:logger/logger.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../config/definition.dart';
+import '../l10n/l10n.dart';
+import '../main.dart';
 import '../models/address.dart';
 import 'package:http/http.dart' as http;
 import '../services/api.dart';
@@ -21,25 +23,25 @@ Future<Position?> getCurrentPosition() async {
     // Location services are not enabled don't continue
     // accessing the position and request users of the
     // App to enable the location services.
-    _logger.w('Location services are disabled.');
-    return Future.error('Location services are disabled.');
+    _logger.w(L10n.of(navigatorKey.currentContext!)!.locationDisabled);
+    return Future.error(L10n.of(navigatorKey.currentContext!)!.locationDisabled);
   }
 
   if (!kIsWeb) {
     switch (await requestLocationPerm(openSetting: false)) {
       case PermissionStatus.denied:
-        return Future.error('Location services are disabled');
+        return Future.error(L10n.of(navigatorKey.currentContext!)!.locationDisabled);
       case PermissionStatus.permanentlyDenied:
-        return Future.error('Location permissions are permanently denied.');
+        return Future.error(L10n.of(navigatorKey.currentContext!)!.locationDenied);
       default:
         return await Geolocator.getCurrentPosition();
     }
   } else {
     switch (await Geolocator.requestPermission()) {
       case LocationPermission.denied:
-        return Future.error('Location services are disabled');
+        return Future.error(L10n.of(navigatorKey.currentContext!)!.locationDisabled);
       case LocationPermission.deniedForever:
-        return Future.error('Location permissions are permanently denied.');
+        return Future.error(L10n.of(navigatorKey.currentContext!)!.locationDenied);
       default:
         return await Geolocator.getCurrentPosition();
     }

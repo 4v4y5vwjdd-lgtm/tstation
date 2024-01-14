@@ -60,6 +60,7 @@ class _SettingScreenState extends State<SettingScreen> {
             L10n.of(context)!.setting,
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
+          centerTitle: true,
         ),
         body: ScrollConfiguration(
           behavior: DisableScrollGlow(),

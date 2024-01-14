@@ -2169,13 +2169,13 @@ void captchaDialog({
     builder: (context) => Align(
       alignment: Alignment.center,
       child: SizedBox(
-        width: MediaQuery.of(context).size.width * 0.85,
+        width: MediaQuery.of(context).size.width * 0.9,
         child: StatefulBuilder(builder: (context, setState) {
           return SliderCaptcha(
-            title: '滑動拼圖到對應位置以驗證您不是機器人',
+            title: L10n.of(context)!.captchaTip,
             titleStyle: const TextStyle(
               color: Colors.white,
-              fontSize: 12,
+              fontSize: 11,
               decoration: TextDecoration.none,
               fontWeight: FontWeight.w400,
             ),
@@ -2199,7 +2199,8 @@ void captchaDialog({
                 Navigator.of(context).pop();
                 onConfirm();
               } else {
-                AppToast.alert('驗證失敗');
+                if (!context.mounted) return;
+                AppToast.alert(L10n.of(context)!.authFailed);
                 controller.create();
               }
             },

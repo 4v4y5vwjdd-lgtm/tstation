@@ -402,7 +402,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           Padding(
                             padding: EdgeInsets.zero,
                             child: UnderlineText(
-                              text: L10n.of(context)!.create,
+                              text: L10n.of(context)!.postDeal,
                               style: TextStyle(
                                 color: AppColor.theme,
                                 fontSize: 19,
@@ -622,7 +622,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           UnderlineText(
-                            text: L10n.of(context)!.accept,
+                            text: L10n.of(context)!.doDeal,
                             style: TextStyle(
                               color: AppColor.theme,
                               fontSize: 19,

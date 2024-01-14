@@ -325,15 +325,15 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             ],
                           ),
                         ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(10, 12, 0, 0),
-                              child: SizedBox(
-                                width: MediaQuery.of(context).size.width * 0.7,
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+                        child: SizedBox(
+                          width: MediaQuery.of(context).size.width,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              SizedBox(
+                                width: MediaQuery.of(context).size.width * 0.68,
                                 child: Row(
                                   children: priceHistoryLength > 1 &&
                                           widget.order.priceHistory[priceHistoryLength - 2]['price']! <
@@ -408,11 +408,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                         ],
                                 ),
                               ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(0, 10, 10, 0),
-                              child: SizedBox(
-                                width: MediaQuery.of(context).size.width * 0.2,
+                              SizedBox(
+                                width: MediaQuery.of(context).size.width * 0.26,
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
@@ -459,8 +456,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   ],
                                 ),
                               ),
-                            )
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                       const SizedBox(
@@ -833,7 +830,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     ? Padding(
                                         padding: canShare ? const EdgeInsets.only(left: 10) : EdgeInsets.zero,
                                         child: SizedBox(
-                                          width: hasSecondaryButton ? 110 : 220,
+                                          width: hasSecondaryButton
+                                              ? canShare
+                                                  ? 105
+                                                  : 150
+                                              : 220,
                                           height: 40,
                                           child: FloatingActionButton.extended(
                                             // Disable scaling animation
@@ -853,7 +854,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     ? Padding(
                                         padding: canShare ? const EdgeInsets.only(left: 10) : EdgeInsets.zero,
                                         child: SizedBox(
-                                          width: hasMainFloatingButton ? 110 : 220,
+                                          width: hasMainFloatingButton
+                                              ? canShare
+                                                  ? 105
+                                                  : 150
+                                              : 220,
                                           height: 40,
                                           child: FloatingActionButton.extended(
                                             // Disable scaling animation

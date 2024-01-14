@@ -43,6 +43,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
             color: Colors.white,
           ),
         ),
+        centerTitle: true,
       ),
       body: SingleChildScrollView(
         child: Padding(

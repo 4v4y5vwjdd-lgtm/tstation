@@ -928,10 +928,55 @@ class L10nZh extends L10n {
   String get mapRangeSearch => '您需要在地点附近800米范围内';
 
   @override
-  String get searchDeal => '寻找任务';
+  String get searchDeal => '搜寻任务';
 
   @override
   String get cancelledDeal => '取消合作';
+
+  @override
+  String get locationDisabled => '位置权限未开启';
+
+  @override
+  String get locationDenied => '位置权限被拒绝';
+
+  @override
+  String get enterNewPhone => '输入新电话号码';
+
+  @override
+  String get receiveOTP => '您将会收到6位数字的验证码';
+
+  @override
+  String get captchaTip => '滑动拼图到对应位置以验证您不是机器人';
+
+  @override
+  String get enterOtp => '输入验证码';
+
+  @override
+  String get didNotReceive => '没有收到验证码?';
+
+  @override
+  String get authFailed => '验证失败';
+
+  @override
+  String get incorrectOtp => '验证码错误';
+
+  @override
+  String get resend => '重新发送';
+
+  @override
+  String get noFavorite => '尚未有收藏';
+
+  @override
+  String get inactiveFavorites => '以下任务已失效，将会自动移岀收藏';
+
+  @override
+  String get unfavorite => '取消收藏';
+
+  @override
+  String get sureToUnfavorite => '确定取消收藏?';
+
+  @override
+  String get selectAll => '全选';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -978,7 +1023,7 @@ class L10nZhHk extends L10nZh {
   String get payment => '款項';
 
   @override
-  String get create => '創建';
+  String get create => '建立';
 
   @override
   String get allRecords => '全部記錄';
@@ -1319,10 +1364,10 @@ class L10nZhHk extends L10nZh {
   String get currentlyNoRecord => '暫時沒有任何記錄';
 
   @override
-  String get postDeal => '發DEAL';
+  String get postDeal => '發任務';
 
   @override
-  String get doDeal => '做DEAL';
+  String get doDeal => '做任務';
 
   @override
   String get personalInformation => '個人資料';
@@ -1860,8 +1905,53 @@ class L10nZhHk extends L10nZh {
   String get mapRangeSearch => '您需要在地點附近800米範圍內';
 
   @override
-  String get searchDeal => '尋找任務';
+  String get searchDeal => '搜尋任務';
 
   @override
   String get cancelledDeal => '取消合作';
+
+  @override
+  String get locationDisabled => '位置權限未開啟';
+
+  @override
+  String get locationDenied => '位置權限被拒絕';
+
+  @override
+  String get enterNewPhone => '輸入新電話號碼';
+
+  @override
+  String get receiveOTP => '您將會收到6位數字的驗證碼';
+
+  @override
+  String get captchaTip => '滑動拼圖到對應位置以驗證您不是機器人';
+
+  @override
+  String get enterOtp => '輸入驗證碼';
+
+  @override
+  String get didNotReceive => '沒有收到驗證碼?';
+
+  @override
+  String get authFailed => '驗證失敗';
+
+  @override
+  String get incorrectOtp => '驗證碼錯誤';
+
+  @override
+  String get resend => '重新發送';
+
+  @override
+  String get noFavorite => '尚未有收藏';
+
+  @override
+  String get inactiveFavorites => '以下任務已失效，將會自動移岀收藏';
+
+  @override
+  String get unfavorite => '取消收藏';
+
+  @override
+  String get sureToUnfavorite => '確定取消收藏?';
+
+  @override
+  String get selectAll => '全選';
 }

@@ -31,6 +31,7 @@ class LanguageScreen extends StatelessWidget {
             color: Colors.white,
           ),
         ),
+        centerTitle: true,
       ),
       body: ScrollConfiguration(
         behavior: DisableScrollGlow(),
@@ -82,6 +83,7 @@ class LanguageScreen extends StatelessWidget {
                             style: const TextStyle(
                               color: Colors.black,
                               fontSize: 16,
+                              fontWeight: FontWeight.w400,
                             ),
                           ),
                         ],
@@ -116,6 +118,7 @@ class LanguageScreen extends StatelessWidget {
                             style: const TextStyle(
                               color: Colors.black,
                               fontSize: 16,
+                              fontWeight: FontWeight.w400,
                             ),
                           ),
                         ],

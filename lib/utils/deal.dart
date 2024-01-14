@@ -115,7 +115,7 @@ Future<Widget> pagePresetByStatus({
                   ),
                 )
               : Text(
-                  L10n.of(context)!.extraFee,
+                  L10n.of(context)!.extraFee.replaceAll(RegExp(r'Task '), ''),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 13,

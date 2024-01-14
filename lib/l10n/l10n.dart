@@ -163,7 +163,7 @@ abstract class L10n {
   /// No description provided for @setting.
   ///
   /// In en, this message translates to:
-  /// **'Setting'**
+  /// **'Settings'**
   String get setting;
 
   /// No description provided for @payment.
@@ -853,13 +853,13 @@ abstract class L10n {
   /// No description provided for @postDeal.
   ///
   /// In en, this message translates to:
-  /// **'Post deal'**
+  /// **'Post Deal'**
   String get postDeal;
 
   /// No description provided for @doDeal.
   ///
   /// In en, this message translates to:
-  /// **'Do deal'**
+  /// **'Do Deal'**
   String get doDeal;
 
   /// No description provided for @personalInformation.
@@ -1887,6 +1887,96 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Cancelled deal'**
   String get cancelledDeal;
+
+  /// No description provided for @locationDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Location services are disabled.'**
+  String get locationDisabled;
+
+  /// No description provided for @locationDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permissions are permanently denied.'**
+  String get locationDenied;
+
+  /// No description provided for @enterNewPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a New Phone Number'**
+  String get enterNewPhone;
+
+  /// No description provided for @receiveOTP.
+  ///
+  /// In en, this message translates to:
+  /// **'You will receive a 6-digit one-time-passcode'**
+  String get receiveOTP;
+
+  /// No description provided for @captchaTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide the puzzle to prove you\'re not a robot'**
+  String get captchaTip;
+
+  /// No description provided for @enterOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the OTP'**
+  String get enterOtp;
+
+  /// No description provided for @didNotReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not receive the OTP?'**
+  String get didNotReceive;
+
+  /// No description provided for @authFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed Authentication'**
+  String get authFailed;
+
+  /// No description provided for @incorrectOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect OTP'**
+  String get incorrectOtp;
+
+  /// No description provided for @resend.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend'**
+  String get resend;
+
+  /// No description provided for @noFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorites yet'**
+  String get noFavorite;
+
+  /// No description provided for @inactiveFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'These deals are no longer active, they\'ll be remove automatically'**
+  String get inactiveFavorites;
+
+  /// No description provided for @unfavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfavorite'**
+  String get unfavorite;
+
+  /// No description provided for @sureToUnfavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to unfavorite?'**
+  String get sureToUnfavorite;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select All'**
+  String get selectAll;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

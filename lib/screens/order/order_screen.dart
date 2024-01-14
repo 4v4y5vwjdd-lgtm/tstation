@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -42,7 +43,7 @@ class _OrderScreenState extends State<OrderScreen> {
   final TextEditingController _priceController = TextEditingController();
   final TextEditingController _contentController = TextEditingController();
   List<CategoryOption> _selectedCategories = [];
-  List<File> _selectedImages = [];
+  List<File>? _selectedImages = [];
   Address? _selectedAddress;
   bool _isLoading = true;
 
@@ -89,6 +90,7 @@ class _OrderScreenState extends State<OrderScreen> {
           widget.order != null ? L10n.of(context)!.editDeal : L10n.of(context)!.createDeal,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
+        centerTitle: true,
       ),
       body: ScrollConfiguration(
         behavior: DisableScrollGlow(),
@@ -166,6 +168,7 @@ class _OrderScreenState extends State<OrderScreen> {
                     capacity: 5,
                     boxHeight: 38,
                     onChanged: (categories) => _selectedCategories = categories,
+                    onDeleted: (category) => _selectedCategories.remove(category),
                   ),
                   padding: const EdgeInsets.symmetric(vertical: 6.0),
                 ),
@@ -218,9 +221,7 @@ class _OrderScreenState extends State<OrderScreen> {
                 AddressSelectionButton(
                   context: context,
                   order: _getOrder(),
-                  onChanged: (order) {
-                    _selectedAddress = order.address;
-                  },
+                  onChanged: (order) => _selectedAddress = order.address,
                 ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -360,11 +361,28 @@ class _OrderScreenState extends State<OrderScreen> {
     } else {
       var order = _getOrder().toJson()..removeWhere((k, v) => v == null);
       order['id'] = widget.order!.id;
-      if (order['address'] != null && order['address']['google_map_id'] != null) {
-        order['address']['country_code'] = null;
-        order['address']['province_code'] = null;
-        order['address']['region_code'] = null;
-        order['address']['city_code'] = null;
+      if (const DeepCollectionEquality().equals(_getOrder().address?.toJson(), widget.order?.address?.toJson())) {
+        // To indicate that the address do not need to be updated
+        order['address'] = null;
+      } else {
+        if (order['address'] != null && order['address']['google_map_id'] != null) {
+          order['address']['country_code'] = null;
+          order['address']['province_code'] = null;
+          order['address']['region_code'] = null;
+          order['address']['city_code'] = null;
+        }
+      }
+      bool categoryUpdate = _getOrder().categories?.length != widget.order!.categories.length;
+      if (!categoryUpdate) {
+        for (int i = 0; i < widget.order!.categories.length; i++) {
+          if (_getOrder().categories?[i].name != widget.order!.categories[i].name) {
+            categoryUpdate = true;
+            break;
+          }
+        }
+      }
+      if (!categoryUpdate) {
+        order['categories'] = null;
       }
       try {
         await Api()

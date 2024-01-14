@@ -86,6 +86,7 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
             color: Colors.white,
           ),
         ),
+        centerTitle: true,
       ),
       body: Column(
         mainAxisSize: MainAxisSize.max,
@@ -110,7 +111,7 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    '輸入驗證碼',
+                    L10n.of(context)!.enterOtp,
                     style: TextStyle(fontSize: 16, color: AppColor.paragraph),
                   ),
                 ],
@@ -127,7 +128,7 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
                   key: _fieldKey,
                   validator: (value) {
                     if (value == false) {
-                      return '驗證碼錯誤';
+                      return L10n.of(context)!.incorrectOtp;
                     }
                     return null;
                   },
@@ -209,7 +210,7 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    '沒有收到驗證碼?',
+                    L10n.of(context)!.didNotReceive,
                     style: TextStyle(fontSize: 14, color: AppColor.paragraph),
                   ),
                 ],
@@ -230,10 +231,11 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
                     ),
                     child: _isTimerActivated()
                         ? Text(
-                            '${L10n.of(context)!.sendOtp}(${30 - _timer!.tick})',
+                            '${L10n.of(context)!.resend}(${30 - _timer!.tick})',
                             style: TextStyle(
                               color: AppColor.disabled.withOpacity(0.6),
                               fontSize: 14,
+                              fontWeight: FontWeight.w400,
                             ),
                           )
                         : Text(
@@ -241,6 +243,7 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
                             style: TextStyle(
                               fontSize: 14,
                               color: !_isTimerActivated() ? AppColor.primary : AppColor.disabled.withOpacity(0.6),
+                              fontWeight: FontWeight.w400,
                             ),
                           ),
                   ),

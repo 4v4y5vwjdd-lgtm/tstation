@@ -9,10 +9,8 @@ import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 import 'package:ribbon_widget/ribbon_widget.dart';
 
-import '../../config/definition.dart';
 import '../../enums/network_status.dart';
 import '../../enums/sorting_order.dart';
-import '../../enums/supported_locale.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/optional.dart';
@@ -192,6 +190,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
             L10n.of(context)!.searchResult,
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
+          centerTitle: true,
         ),
         body: _orders.isEmpty && !_isFetching
             ? NoRecord(
@@ -219,12 +218,19 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                 style: BorderStyle.solid,
                               ),
                             ),
+                            minimumSize: MaterialStateProperty.all(
+                              const Size(75, 35),
+                            ),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            padding: MaterialStateProperty.all(
+                              EdgeInsets.zero,
+                            ),
                           ),
                           onPressed: () => Navigator.of(context).pop(),
                           child: Text(
                             '${L10n.of(context)!.filter} ${_filterCount()}',
-                            style: TextStyle(
-                              fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 11 : 13,
+                            style: const TextStyle(
+                              fontSize: 12,
                             ),
                           ),
                         ),

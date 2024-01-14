@@ -94,7 +94,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       };
       if (option == SortingOption.distance) {
         query['sort_distance'] = 'ASC';
-        Position? currentPosition = await getCurrentPosition();
+        Position? currentPosition = await getCurrentPosition().onError(
+          (error, stackTrace) {
+            context.loaderOverlay.hide();
+            AppToast.info(error.toString());
+            return;
+          },
+        );
         query['pos_lat'] = currentPosition!.latitude.toString();
         query['pos_lng'] = currentPosition.longitude.toString();
       } else if (option == SortingOption.time) {
@@ -213,9 +219,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               ),
                             ),
                             ElevatedButton(
-                              onPressed: () {
-                                captchaDialog(context: context, onConfirm: () {});
-                              },
+                              onPressed: () {},
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.white,
                                 fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
@@ -238,7 +242,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               ),
                             ),
                             ElevatedButton(
-                              onPressed: () async {},
+                              onPressed: () {
+                                Navigator.of(context).pushAndRemoveUntil(
+                                  MaterialPageRoute(
+                                    builder: (context) => DealAppLayout(index: 3),
+                                  ),
+                                  (route) => false,
+                                );
+                              },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.white,
                                 fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),

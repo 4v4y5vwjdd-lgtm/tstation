@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../config/definition.dart';
 import '../enums/sorting_order.dart';
-import '../enums/supported_locale.dart';
 import '../styles/color.dart';
 
 class SortingOptionButton extends StatelessWidget {
@@ -45,23 +43,32 @@ class SortingOptionButton extends StatelessWidget {
         onPressed?.call(SortingOrder.values[(SortingOrder.values.indexOf(value) + 1) % 3]);
       },
       style: ButtonStyle(
-          side: MaterialStatePropertyAll(
-            BorderSide(
-              color: AppColor.primary,
-              width: 1.0,
-              style: BorderStyle.solid,
-            ),
+        side: MaterialStatePropertyAll(
+          BorderSide(
+            color: AppColor.primary,
+            width: 1.0,
+            style: BorderStyle.solid,
           ),
-          backgroundColor: _isOrdringNone() ? null : MaterialStatePropertyAll(AppColor.primary),
-          foregroundColor:
-              _isOrdringNone() ? MaterialStatePropertyAll(AppColor.primary) : const MaterialStatePropertyAll(Colors.white)),
+        ),
+        backgroundColor: _isOrdringNone() ? null : MaterialStatePropertyAll(AppColor.primary),
+        foregroundColor: _isOrdringNone()
+            ? MaterialStatePropertyAll(AppColor.primary)
+            : const MaterialStatePropertyAll(Colors.white),
+        minimumSize: MaterialStateProperty.all(
+          const Size(75, 35),
+        ),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        padding: MaterialStateProperty.all(
+          EdgeInsets.zero,
+        ),
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
             text,
-            style: TextStyle(
-              fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 11 : 13,
+            style: const TextStyle(
+              fontSize: 12,
             ),
           ),
           if (!_isOrdringNone()) _getIcon()!,
