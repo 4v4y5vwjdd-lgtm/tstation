@@ -1814,9 +1814,9 @@ void showNoInternetDialog({
       ElevatedButton(
         onPressed: () async {
           context.loaderOverlay.show();
-          // This timer is for checking connectivity repeatedly until available / no connection after 10 seconds
+          // This timer is for checking connectivity repeatedly until available / no connection after 15 seconds
           Timer.periodic(const Duration(seconds: 1), (timer) async {
-            if (timer.tick == 10) {
+            if (timer.tick == 15) {
               AppToast.alert(L10n.of(context)!.failToConnect);
               timer.cancel();
               context.loaderOverlay.hide();
@@ -2166,6 +2166,7 @@ void captchaDialog({
   }
   showAdaptiveDialog(
     context: context,
+    barrierDismissible: true,
     builder: (context) => Align(
       alignment: Alignment.center,
       child: SizedBox(

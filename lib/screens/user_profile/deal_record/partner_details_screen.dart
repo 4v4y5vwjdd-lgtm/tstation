@@ -373,169 +373,172 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                           height: 10,
                         ),
                         IntrinsicHeight(
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              RichText(
-                                textAlign: TextAlign.center,
-                                text: TextSpan(
-                                  children: [
-                                    TextSpan(
-                                      text: AppLocalization.currentLocale == SupportedLocale.en
-                                          ? '${L10n.of(context)!.postDeal.split(' ')[0]}\n'
-                                          : '${L10n.of(context)!.postDeal.substring(0, 1)}\n',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        color: AppColor.primary,
-                                      ),
-                                    ),
-                                    TextSpan(
-                                      text: AppLocalization.currentLocale == SupportedLocale.en
-                                          ? L10n.of(context)!.postDeal.split(' ')[1]
-                                          : L10n.of(context)!.postDeal.substring(1),
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        color: AppColor.primary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => RatingRecordsScreen(
-                                        tabIndex: 0,
-                                        userId: widget.partner.id,
-                                        isPost: true,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Image.asset(
-                                          'assets/images/btn/king.png',
-                                          height: 30,
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 6.0),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                RichText(
+                                  textAlign: TextAlign.center,
+                                  text: TextSpan(
+                                    children: [
+                                      TextSpan(
+                                        text: AppLocalization.currentLocale == SupportedLocale.en
+                                            ? '${L10n.of(context)!.postDeal.split(' ')[0]}\n'
+                                            : '${L10n.of(context)!.postDeal.substring(0, 1)}\n',
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          color: AppColor.primary,
                                         ),
-                                        Text(
-                                          '${!isFetching ? score['create']['good'] : 0}',
-                                          style: TextStyle(
-                                            color: AppColor.primary,
-                                            fontSize: 20,
+                                      ),
+                                      TextSpan(
+                                        text: AppLocalization.currentLocale == SupportedLocale.en
+                                            ? L10n.of(context)!.postDeal.split(' ')[1]
+                                            : L10n.of(context)!.postDeal.substring(1),
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: AppColor.primary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) => RatingRecordsScreen(
+                                          tabIndex: 0,
+                                          userId: widget.partner.id,
+                                          isPost: true,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  child: Column(
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Image.asset(
+                                            'assets/images/btn/king.png',
+                                            height: 30,
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(
-                                      height: 3,
-                                    ),
-                                    Text(
-                                      L10n.of(context)!.good,
-                                      style: TextStyle(
-                                        color: AppColor.primary,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              VerticalDivider(
-                                thickness: 1.2,
-                                color: AppColor.secondary,
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => RatingRecordsScreen(
-                                        tabIndex: 1,
-                                        userId: widget.partner.id,
-                                        isPost: true,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Image.asset(
-                                          'assets/images/btn/pro.png',
-                                          height: 30,
-                                        ),
-                                        Text(
-                                          '${!isFetching ? score['create']['mid'] : 0}',
-                                          style: TextStyle(
-                                            color: AppColor.primary,
-                                            fontSize: 20,
+                                          Text(
+                                            '${!isFetching ? score['create']['good'] : 0}',
+                                            style: TextStyle(
+                                              color: AppColor.primary,
+                                              fontSize: 20,
+                                            ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(
-                                      height: 3,
-                                    ),
-                                    Text(
-                                      L10n.of(context)!.mid,
-                                      style: TextStyle(
-                                        color: AppColor.primary,
-                                        fontSize: 13,
+                                        ],
                                       ),
-                                    ),
-                                  ],
+                                      const SizedBox(
+                                        height: 3,
+                                      ),
+                                      Text(
+                                        L10n.of(context)!.good,
+                                        style: TextStyle(
+                                          color: AppColor.primary,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              VerticalDivider(
-                                thickness: 1.2,
-                                color: AppColor.secondary,
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => RatingRecordsScreen(
-                                        tabIndex: 2,
-                                        userId: widget.partner.id,
-                                        isPost: true,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Image.asset(
-                                          'assets/images/btn/new.png',
-                                          height: 30,
+                                VerticalDivider(
+                                  thickness: 1.2,
+                                  color: AppColor.secondary,
+                                ),
+                                TextButton(
+                                  onPressed: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) => RatingRecordsScreen(
+                                          tabIndex: 1,
+                                          userId: widget.partner.id,
+                                          isPost: true,
                                         ),
-                                        Text(
-                                          '${!isFetching ? score['create']['bad'] : 0}',
-                                          style: TextStyle(
-                                            color: AppColor.primary,
-                                            fontSize: 20,
+                                      ),
+                                    );
+                                  },
+                                  child: Column(
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Image.asset(
+                                            'assets/images/btn/pro.png',
+                                            height: 30,
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(
-                                      height: 3,
-                                    ),
-                                    Text(
-                                      L10n.of(context)!.bad,
-                                      style: TextStyle(
-                                        color: AppColor.primary,
-                                        fontSize: 13,
+                                          Text(
+                                            '${!isFetching ? score['create']['mid'] : 0}',
+                                            style: TextStyle(
+                                              color: AppColor.primary,
+                                              fontSize: 20,
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ),
-                                  ],
+                                      const SizedBox(
+                                        height: 3,
+                                      ),
+                                      Text(
+                                        L10n.of(context)!.mid,
+                                        style: TextStyle(
+                                          color: AppColor.primary,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
+                                VerticalDivider(
+                                  thickness: 1.2,
+                                  color: AppColor.secondary,
+                                ),
+                                TextButton(
+                                  onPressed: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) => RatingRecordsScreen(
+                                          tabIndex: 2,
+                                          userId: widget.partner.id,
+                                          isPost: true,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  child: Column(
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Image.asset(
+                                            'assets/images/btn/new.png',
+                                            height: 30,
+                                          ),
+                                          Text(
+                                            '${!isFetching ? score['create']['bad'] : 0}',
+                                            style: TextStyle(
+                                              color: AppColor.primary,
+                                              fontSize: 20,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(
+                                        height: 3,
+                                      ),
+                                      Text(
+                                        L10n.of(context)!.bad,
+                                        style: TextStyle(
+                                          color: AppColor.primary,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                         const SizedBox(
@@ -642,7 +645,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                           ? '${L10n.of(context)!.doDeal.split(' ')[0]}\n'
                                           : '${L10n.of(context)!.doDeal.substring(0, 1)}\n',
                                       style: TextStyle(
-                                        fontSize: 16,
+                                        fontSize: 20,
                                         color: AppColor.primary,
                                       ),
                                     ),
@@ -651,7 +654,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                           ? L10n.of(context)!.doDeal.split(' ')[1]
                                           : L10n.of(context)!.doDeal.substring(1),
                                       style: TextStyle(
-                                        fontSize: 18,
+                                        fontSize: 15,
                                         color: AppColor.primary,
                                       ),
                                     ),

@@ -330,5 +330,15 @@
   "inactiveFavorites": "These deals are no longer active, they'll be remove automatically",
   "unfavorite": "Unfavorite",
   "sureToUnfavorite": "Are you sure you want to unfavorite?",
-  "selectAll": "Select All"
+  "selectAll": "Select All",
+  "unpublished": "Unpublished",
+  "published": "Published",
+  "createTip": "You can draft or publish at most {count} deals.",
+  "@createTip": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }

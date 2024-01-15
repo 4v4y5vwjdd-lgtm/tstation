@@ -163,7 +163,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
           centerTitle: true,
         ),
         body: StreamProvider<NetworkStatus>(
-          create: (context) => NetworkStatusService().networkStatusController.stream,
+          create: (context) => NetworkStatusService.instance.myStream,
           initialData: NetworkStatus.online,
           child: NetworkAware(
             onlineChild: Stack(

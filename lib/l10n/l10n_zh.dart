@@ -977,6 +977,17 @@ class L10nZh extends L10n {
 
   @override
   String get selectAll => '全选';
+
+  @override
+  String get unpublished => '已取消刊登';
+
+  @override
+  String get published => '已刊登';
+
+  @override
+  String createTip(String count) {
+    return '您最多可以起草或发布$count个任务';
+  }
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1954,4 +1965,15 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get selectAll => '全選';
+
+  @override
+  String get unpublished => '已取消刊登';
+
+  @override
+  String get published => '已刊登';
+
+  @override
+  String createTip(String count) {
+    return '您最多可以起草或發佈$count個任務';
+  }
 }

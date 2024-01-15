@@ -62,7 +62,11 @@ Future<Widget> pagePresetByStatus({
         ),
         secondaryButtonColor: AppColor.primary.withOpacity(0.7),
         secondaryButtonAction: () async {
-          await Order.publishDeal(context, id: order.id);
+          await Order.publishDeal(
+            context,
+            id: order.id,
+            fromCreate: false,
+          );
           if (context.mounted) {
             Navigator.of(context).pushReplacement(
               MaterialPageRoute(
@@ -96,7 +100,11 @@ Future<Widget> pagePresetByStatus({
                 order: order,
               );
             } else {
-              await Order.unpublishDeal(context, id: order.id);
+              await Order.unpublishDeal(
+                context,
+                id: order.id,
+                fromCreate: false,
+              );
               if (context.mounted) {
                 Navigator.of(context).pushReplacement(
                   MaterialPageRoute(

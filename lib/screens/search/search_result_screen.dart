@@ -79,6 +79,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
     var count = 0;
     if (_query.keyword != null && _query.keyword!.isNotEmpty) count += 1;
     if (_query.googleMapId != null && _query.googleMapId!.isNotEmpty) count += 1;
+    if (_query.address != null && _query.address!.isNotEmpty) count += 1;
     if (_query.radius != null && _query.radius! > 0) count += 1;
     if (_query.priceRange != null) count += 1;
     if (_query.categories != null && _query.categories!.isNotEmpty) count += 1;
@@ -114,33 +115,32 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
     _isFetching = true;
     PaginatedData<List<Order>>? response;
 
-    try {
-      if (_query.sortingOptions![SortingOption.distance] != SortingOrder.none) {
-        _query = _query.copyWith(position: Optional(await getCurrentPosition()));
-      }
-      if (context.mounted) {
-        response = await Order.search(
-          context,
-          query: _query.toQuery()
-            ..addAll(
-              {
-                'page': (page ?? _page).toString(),
-              },
-            ),
-        );
-      }
-      _response = response;
-      if (_response != null) _orders.addAll(_response!.data);
-      setState(() {
-        _page++;
-        _isFetching = false;
-      });
-      if (!_response!.hasNextPage()) {
-        _refreshController.loadNoData();
-      } else {
-        _refreshController.loadComplete();
-      }
-    } on InternetConnectionException catch (_) {
+    if (_query.sortingOptions![SortingOption.distance] != SortingOrder.none) {
+      _query = _query.copyWith(position: Optional(await getCurrentPosition()));
+    }
+    if (context.mounted) {
+      response = await Order.search(
+        context,
+        query: _query.toQuery()
+          ..addAll(
+            {
+              'page': (page ?? _page).toString(),
+            },
+          ),
+      );
+    }
+    _response = response;
+    if (_response != null) _orders.addAll(_response!.data);
+    setState(() {
+      _page++;
+      _isFetching = false;
+    });
+    if (!_response!.hasNextPage()) {
+      _refreshController.loadNoData();
+    } else {
+      _refreshController.loadComplete();
+    }
+    try {} on InternetConnectionException catch (_) {
       // Handled by NetworkAware
     } catch (e, s) {
       GetIt.instance.get<Logger>().e('Failed to search.', error: e, stackTrace: s);
@@ -265,7 +265,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                     child: ScrollConfiguration(
                       behavior: DisableScrollGlow(),
                       child: StreamProvider<NetworkStatus>(
-                        create: (context) => NetworkStatusService().networkStatusController.stream,
+                        create: (context) => NetworkStatusService.instance.myStream,
                         initialData: NetworkStatus.online,
                         child: NetworkAware(
                           onlineChild: ptr.SmartRefresher(

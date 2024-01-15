@@ -240,7 +240,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                 ),
               ),
               StreamProvider<NetworkStatus>(
-                create: (context) => NetworkStatusService().networkStatusController.stream,
+                create: (context) => NetworkStatusService.instance.myStream,
                 initialData: NetworkStatus.online,
                 child: NetworkAware(
                   action: () {

@@ -282,7 +282,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                   ),
                 ),
                 StreamProvider<NetworkStatus>(
-                  create: (context) => NetworkStatusService().networkStatusController.stream,
+                  create: (context) => NetworkStatusService.instance.myStream,
                   initialData: NetworkStatus.online,
                   child: NetworkAware(
                     action: () {
@@ -353,7 +353,11 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                 );
                                               },
                                               () async {
-                                                await Order.publishDeal(context, id: order.id);
+                                                await Order.publishDeal(
+                                                  context,
+                                                  id: order.id,
+                                                  fromCreate: false,
+                                                );
                                                 if (context.mounted) {
                                                   Navigator.of(context).pushReplacement(
                                                     MaterialPageRoute(
@@ -410,7 +414,11 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                     ),
                                                     secondaryButtonColor: AppColor.primary.withOpacity(0.7),
                                                     secondaryButtonAction: () async {
-                                                      await Order.publishDeal(context, id: order.id);
+                                                      await Order.publishDeal(
+                                                        context,
+                                                        id: order.id,
+                                                        fromCreate: false,
+                                                      );
                                                       if (context.mounted) {
                                                         Navigator.of(context).pushReplacement(
                                                           MaterialPageRoute(
@@ -483,7 +491,11 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                     order: order,
                                                   );
                                                 } else {
-                                                  await Order.unpublishDeal(context, id: order.id);
+                                                  await Order.unpublishDeal(
+                                                    context,
+                                                    id: order.id,
+                                                    fromCreate: false,
+                                                  );
                                                   if (context.mounted) {
                                                     Navigator.of(context).pushReplacement(
                                                       MaterialPageRoute(
@@ -536,7 +548,11 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                             order: order,
                                                           );
                                                         } else {
-                                                          await Order.unpublishDeal(context, id: order.id);
+                                                          await Order.unpublishDeal(
+                                                            context,
+                                                            id: order.id,
+                                                            fromCreate: false,
+                                                          );
                                                           if (context.mounted) {
                                                             Navigator.of(context).pushReplacement(
                                                               MaterialPageRoute(

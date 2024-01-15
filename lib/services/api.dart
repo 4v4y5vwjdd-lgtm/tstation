@@ -8,12 +8,10 @@ import 'package:logger/logger.dart';
 import 'package:requests/requests.dart';
 
 import '../../config/definition.dart';
-import '../enums/network_status.dart';
 import '../exceptions/no_internet_exception.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/user.dart';
-import '../utils/network.dart';
 import '../../../utils/toast.dart';
 
 class Api {
@@ -127,7 +125,7 @@ class Api {
     Map<String, dynamic>? payload,
   }) async {
     ConnectivityResult status = await Connectivity().checkConnectivity();
-    if (await NetworkStatusService.getNetworkStatus(status) == NetworkStatus.offline) {
+    if (status == ConnectivityResult.none) {
       throw InternetConnectionException();
     }
     var uri = Uri.https(host, pathPrefix + path, queries);

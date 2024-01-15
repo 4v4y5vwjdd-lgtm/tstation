@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
@@ -16,25 +17,42 @@ import 'deal.dart';
 
 /// Checks whether the device is connected to the internet continuously
 class NetworkStatusService {
-  StreamController<NetworkStatus> networkStatusController = StreamController<NetworkStatus>();
+  NetworkStatusService._internal();
 
-  NetworkStatusService() {
-    Timer.periodic(const Duration(seconds: 1), (timer) async {
-      var status = await Connectivity().checkConnectivity();
-      if (networkStatusController.isPaused) {
-        networkStatusController = StreamController<NetworkStatus>();
-      }
-      networkStatusController.add(await getNetworkStatus(status));
+  static final NetworkStatusService _instance = NetworkStatusService._internal();
+
+  static NetworkStatusService get instance => _instance;
+
+  Connectivity connectivity = Connectivity();
+
+  StreamController<NetworkStatus> controller = StreamController.broadcast();
+
+  Stream<NetworkStatus> get myStream => controller.stream;
+
+  void initialise() async {
+    ConnectivityResult result = await connectivity.checkConnectivity();
+    _checkStatus(result);
+    connectivity.onConnectivityChanged.listen((result) {
+      _checkStatus(result);
     });
   }
 
-  void pause() {
-    networkStatusController.close();
+  void _checkStatus(ConnectivityResult result) async {
+    NetworkStatus isOnline = NetworkStatus.online;
+    try {
+      final result = await InternetAddress.lookup('google.com');
+      if (result.isNotEmpty && result[0].rawAddress.isNotEmpty) {
+        isOnline = NetworkStatus.offline;
+      } else {
+        isOnline = NetworkStatus.online;
+      }
+    } on SocketException catch (_) {
+      isOnline = NetworkStatus.offline;
+    }
+    controller.sink.add(isOnline);
   }
 
-  static Future<NetworkStatus> getNetworkStatus(ConnectivityResult status) async {
-    return status == ConnectivityResult.none ? NetworkStatus.offline : NetworkStatus.online;
-  }
+  void disposeStream() => controller.close();
 }
 
 /// Builds a URI on top of `APP_HOST` (server URL)

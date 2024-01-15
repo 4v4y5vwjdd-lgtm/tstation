@@ -1977,6 +1977,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Select All'**
   String get selectAll;
+
+  /// No description provided for @unpublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpublished'**
+  String get unpublished;
+
+  /// No description provided for @published.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get published;
+
+  /// No description provided for @createTip.
+  ///
+  /// In en, this message translates to:
+  /// **'You can draft or publish at most {count} deals.'**
+  String createTip(String count);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

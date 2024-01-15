@@ -120,7 +120,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
         behavior: DisableScrollGlow(),
         child: SingleChildScrollView(
           child: StreamProvider<NetworkStatus>(
-            create: (context) => NetworkStatusService().networkStatusController.stream,
+            create: (context) => NetworkStatusService.instance.myStream,
             initialData: NetworkStatus.online,
             child: NetworkAware(
               onlineChild: SizedBox(

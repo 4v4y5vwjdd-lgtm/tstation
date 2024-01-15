@@ -252,6 +252,7 @@ class Order {
   static Future<void> publishDeal(
     BuildContext context, {
     required int id,
+    required bool fromCreate,
   }) async {
     var res = await Api().get(
       path: '/api/order/toggle-publish/$id',
@@ -261,12 +262,21 @@ class Order {
     );
     if (!(res?.success ?? false)) {
       AppToast.alert(res?.message ?? '');
+    } else {
+      if (fromCreate) {
+        AppToast.success(res?.message ?? '');
+      } else {
+        if (context.mounted) {
+          AppToast.success(L10n.of(context)!.published);
+        }
+      }
     }
   }
 
   static Future<void> unpublishDeal(
     BuildContext context, {
     required int id,
+    required bool fromCreate,
   }) async {
     var res = await Api().get(
       path: '/api/order/toggle-publish/$id',
@@ -276,6 +286,14 @@ class Order {
     );
     if (!(res?.success ?? false)) {
       AppToast.alert(res?.message ?? '');
+    } else {
+      if (fromCreate) {
+        AppToast.success(res?.message ?? '');
+      } else {
+        if (context.mounted) {
+          AppToast.success(L10n.of(context)!.unpublished);
+        }
+      }
     }
   }
 

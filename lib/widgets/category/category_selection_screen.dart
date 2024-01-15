@@ -9,14 +9,21 @@ import 'components/category_option.dart';
 import 'components/category_option_button.dart';
 
 class CategorySelectionScreen extends StatefulWidget {
-  const CategorySelectionScreen(
-      {super.key, required this.max, required this.initialOptions, this.onChanged, this.onClosed});
+  const CategorySelectionScreen({
+    super.key,
+    required this.max,
+    this.initialOptions,
+    this.onChanged,
+    this.onClosed,
+    this.onSubmitted,
+  });
 
   /// Maximum amount of selection
   final int max;
-  final List<CategoryOption> initialOptions;
+  final List<CategoryOption>? initialOptions;
   final void Function(List<CategoryOption> selectedOptions)? onChanged;
   final void Function(List<CategoryOption> selectedOptions)? onClosed;
+  final void Function(List<CategoryOption> selectedOptions)? onSubmitted;
 
   @override
   State<CategorySelectionScreen> createState() => _CategorySelectionScreenState();
@@ -39,7 +46,11 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
 
   @override
   void initState() {
-    _selectedOptions = widget.initialOptions;
+    if (widget.initialOptions != null) {
+      _selectedOptions = widget.initialOptions!;
+    } else {
+      _selectedOptions = [];
+    }
     super.initState();
   }
 
@@ -132,7 +143,13 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
                         highlightElevation: 0,
                         backgroundColor: AppColor.primary.withOpacity(0.7),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                        onPressed: () => Navigator.of(context).pop(),
+                        onPressed: () {
+                          if (widget.onSubmitted != null) {
+                            widget.onSubmitted?.call(_selectedOptions);
+                          } else {
+                            Navigator.of(context).pop();
+                          }
+                        },
                         label: Text(
                           L10n.of(context)!.proceed,
                           style: const TextStyle(color: Colors.white),

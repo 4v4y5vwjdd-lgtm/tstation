@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../utils/toast.dart';
+import '../../config/definition.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
@@ -223,6 +224,22 @@ class _OrderScreenState extends State<OrderScreen> {
                   order: _getOrder(),
                   onChanged: (order) => _selectedAddress = order.address,
                 ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8.0),
+                  child: Row(
+                    children: [
+                      Text(
+                        '*${L10n.of(context)!.createTip(Global.maxDeal.toString())}',
+                        style: TextStyle(
+                          color: AppColor.paragraph,
+                          fontSize: 12,
+                        ),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                      ),
+                    ],
+                  ),
+                ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -236,9 +253,12 @@ class _OrderScreenState extends State<OrderScreen> {
                                 context.loaderOverlay.show();
                                 await updateDeal(context).then((dealId) async {
                                   if (dealId != null) {
-                                    Order? order = await Order.getDealById(context, ids: dealId);
-                                    if (order?.statusId == 12 || order?.statusId == 34) {
-                                      if (context.mounted) await Order.unpublishDeal(context, id: dealId);
+                                    if (context.mounted) {
+                                      await Order.unpublishDeal(
+                                        context,
+                                        id: dealId,
+                                        fromCreate: true,
+                                      );
                                     }
                                   }
                                   if (context.mounted) {
@@ -278,9 +298,12 @@ class _OrderScreenState extends State<OrderScreen> {
                                   context.loaderOverlay.show();
                                   await updateDeal(context).then((dealId) async {
                                     if (dealId != null) {
-                                      Order? order = await Order.getDealById(context, ids: dealId);
-                                      if (order?.statusId == 11 || order?.statusId == 34) {
-                                        if (context.mounted) await Order.publishDeal(context, id: dealId);
+                                      if (context.mounted) {
+                                        await Order.publishDeal(
+                                          context,
+                                          id: dealId,
+                                          fromCreate: true,
+                                        );
                                       }
                                     }
                                     if (context.mounted) {

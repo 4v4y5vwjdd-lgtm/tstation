@@ -60,6 +60,8 @@ dependencies:
   info_popup: ^4.3.1
   intl: any
   intl_phone_field: ^3.2.0
+  leak_tracker: ^10.0.2
+  leak_tracker_testing: ^1.0.5
   loader_overlay: ^4.0.0
   logger: ^2.0.1
   material_dialogs: ^1.1.4
@@ -77,13 +79,10 @@ dependencies:
   timeago: ^3.6.0
   timezone: ^0.9.2
   url_launcher: ^6.1.10
+  vm_service: ^14.0.0
 
 dev_dependencies:
-  dart_code_metrics: ^5.6.0
-  dependency_validator: ^3.0.0
   flutter_lints: ^3.0.1
-  import_sorter: any
-  pubspec_dependency_sorter: ^1.0.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

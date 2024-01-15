@@ -98,7 +98,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         child: Row(
           children: [
             Icon(
-              Icons.edit_document,
+              Icons.add,
               color: AppColor.paragraph,
               size: 15,
             ),

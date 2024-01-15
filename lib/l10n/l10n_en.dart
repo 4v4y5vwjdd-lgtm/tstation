@@ -984,4 +984,15 @@ class L10nEn extends L10n {
 
   @override
   String get selectAll => 'Select All';
+
+  @override
+  String get unpublished => 'Unpublished';
+
+  @override
+  String get published => 'Published';
+
+  @override
+  String createTip(String count) {
+    return 'You can draft or publish at most $count deals.';
+  }
 }

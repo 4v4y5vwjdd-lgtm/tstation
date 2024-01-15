@@ -327,5 +327,15 @@
   "inactiveFavorites": "以下任务已失效，将会自动移岀收藏",
   "unfavorite": "取消收藏",
   "sureToUnfavorite": "确定取消收藏?",
-  "selectAll": "全选"
+  "selectAll": "全选",
+  "unpublished": "已取消刊登",
+  "published": "已刊登",
+  "createTip": "您最多可以起草或发布{count}个任务",
+  "@createTip": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }

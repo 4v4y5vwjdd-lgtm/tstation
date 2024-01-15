@@ -11,10 +11,14 @@ import 'package:ribbon_widget/ribbon_widget.dart';
 import '../../../utils/toast.dart';
 import '../../config/definition.dart';
 import '../../enums/network_status.dart';
+import '../../enums/order_status.dart';
+import '../../enums/sorting_order.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
+import '../../models/optional.dart';
 import '../../models/order.dart';
 import '../../models/paginated_data.dart';
+import '../../models/search_query.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
@@ -23,13 +27,16 @@ import '../../utils/dialog.dart';
 import '../../utils/location.dart';
 import '../../utils/network.dart';
 import '../../utils/package.dart';
+import '../../widgets/category/category_selection_screen.dart';
 import '../../widgets/navigation.dart';
 import '../../widgets/network_aware.dart';
 import '../authentication/authentication_screen.dart';
 import '../../widgets/screen/view_order_screen.dart';
 
 import '../search/enums/sorting_option.dart';
+import '../search/search_result_screen.dart';
 import 'widgets/deal_item.dart';
+import 'widgets/search_area_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -170,109 +177,131 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
         Expanded(
-          /// To synchronize the building of all widget in this screen,
-          /// as for most cases, the ListView will be built slower than the others,
-          /// causing a visual glitch because of the use of Expanded
           child: _isLoading
               ? Container()
               : Container(
-                  color: AppColor.primary,
+                  color: AppColor.primary.withOpacity(0.8),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 5.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            ElevatedButton(
-                              onPressed: () {
-                                Navigator.of(context).pushAndRemoveUntil(
-                                  MaterialPageRoute(
-                                    builder: (context) => DealAppLayout(
-                                      index: 1,
-                                      lastIndex: 0,
-                                    ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          ElevatedButton(
+                            onPressed: () {
+                              Navigator.of(context).pushAndRemoveUntil(
+                                MaterialPageRoute(
+                                  builder: (context) => DealAppLayout(
+                                    index: 1,
+                                    lastIndex: 0,
                                   ),
-                                  (route) => false,
-                                );
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.white,
-                                fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Image.asset(
-                                    'assets/images/btn/search.png',
-                                    height: 20,
-                                  ),
-                                  Text(
-                                    L10n.of(context)!.search,
-                                    style: TextStyle(
-                                      color: AppColor.primary,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                                (route) => false,
+                              );
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              minimumSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
-                            ElevatedButton(
-                              onPressed: () {},
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.white,
-                                fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Image.asset(
-                                    'assets/images/btn/cat.png',
-                                    height: 20,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/images/btn/search.png',
+                                  height: 15,
+                                ),
+                                Text(
+                                  L10n.of(context)!.search,
+                                  style: TextStyle(
+                                    color: AppColor.primary,
+                                    fontSize: 14,
                                   ),
-                                  Text(
-                                    L10n.of(context)!.category,
-                                    style: TextStyle(
-                                      color: AppColor.primary,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                            ElevatedButton(
-                              onPressed: () {
-                                Navigator.of(context).pushAndRemoveUntil(
-                                  MaterialPageRoute(
-                                    builder: (context) => DealAppLayout(index: 3),
+                          ),
+                          ElevatedButton(
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => CategorySelectionScreen(
+                                    max: 5,
+                                    onSubmitted: (selectedOptions) {
+                                      SearchQuery query = SearchQuery(
+                                        sortingOptions: Map.fromIterable(
+                                          SortingOption.values,
+                                          value: (e) => SortingOrder.none,
+                                        ),
+                                      );
+                                      query = query.copyWith(
+                                        categories: Optional(selectedOptions),
+                                        searchCategory: Optional(true),
+                                        status: Optional(OrderStatus.dealerApply),
+                                      );
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (context) => SearchResultScreen(query: query),
+                                        ),
+                                      );
+                                    },
                                   ),
-                                  (route) => false,
-                                );
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.white,
-                                fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Image.asset(
-                                    'assets/images/btn/area.png',
-                                    height: 20,
-                                  ),
-                                  Text(
-                                    L10n.of(context)!.area,
-                                    style: TextStyle(
-                                      color: AppColor.primary,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                              );
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              minimumSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
-                          ],
-                        ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/images/btn/cat.png',
+                                  height: 15,
+                                ),
+                                Text(
+                                  L10n.of(context)!.category,
+                                  style: TextStyle(
+                                    color: AppColor.primary,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          ElevatedButton(
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => const SearchAreaScreen(),
+                                ),
+                              );
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              minimumSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/images/btn/area.png',
+                                  height: 15,
+                                ),
+                                Text(
+                                  L10n.of(context)!.area,
+                                  style: TextStyle(
+                                    color: AppColor.primary,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -329,7 +358,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 ),
               ),
         StreamProvider<NetworkStatus>(
-          create: (context) => NetworkStatusService().networkStatusController.stream,
+          create: (context) => NetworkStatusService.instance.myStream,
           initialData: NetworkStatus.online,
           child: NetworkAware(
             action: () {
@@ -361,7 +390,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 },
                 children: [
                   SizedBox(
-                    height: MediaQuery.of(context).size.height * 0.7 - 3,
+                    height: MediaQuery.of(context).size.height * 0.7 - 10,
                     child: SmartRefresher(
                       controller: _refreshController[SortingOption.time]!,
                       enablePullDown: true,
@@ -498,7 +527,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ),
                   SizedBox(
-                    height: MediaQuery.of(context).size.height * 0.7 - 3,
+                    height: MediaQuery.of(context).size.height * 0.7 - 10,
                     child: SmartRefresher(
                       controller: _refreshController[SortingOption.distance]!,
                       enablePullDown: true,

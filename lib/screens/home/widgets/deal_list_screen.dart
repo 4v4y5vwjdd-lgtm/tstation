@@ -135,7 +135,7 @@ class _DealListScreenState extends State<DealListScreen> {
   @override
   Widget build(BuildContext context) {
     return StreamProvider<NetworkStatus>(
-      create: (context) => NetworkStatusService().networkStatusController.stream,
+      create: (context) => NetworkStatusService.instance.myStream,
       initialData: NetworkStatus.online,
       child: NetworkAware(
         action: () {

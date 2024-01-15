@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:app_links/app_links.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -15,14 +14,12 @@ import 'package:timeago/timeago.dart' as timeago;
 import 'config/definition.dart';
 import 'config/package.dart';
 import 'config/routes.dart';
-import 'enums/network_status.dart';
 import 'l10n/l10n.dart';
 import 'models/user.dart';
 import 'services/api.dart';
 import 'services/local_storage.dart';
 import 'styles/color.dart';
 import 'styles/scroll_behavior.dart';
-import '../utils/toast.dart';
 import 'utils/misc.dart';
 import 'utils/network.dart';
 import 'utils/package.dart';
@@ -83,6 +80,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   late AppLinks _appLinks;
   Uri? initLink;
   StreamSubscription<Uri>? _linkSubscription;
+  final NetworkStatusService _connectivity = NetworkStatusService.instance;
 
   void setLocale(Locale value) {
     setState(() => _locale = value);
@@ -111,11 +109,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       }
     });
     Global.mapSearchActive = settings['google_map_status'] == 'active';
-
-    ConnectivityResult status = await Connectivity().checkConnectivity();
-    NetworkStatusService.getNetworkStatus(status).then((isOnline) {
-      if (isOnline == NetworkStatus.offline) AppToast.alert(L10n.of(context)!.noConnection);
-    });
+    Global.maxDeal = int.parse(settings['max_create']);
     tz.initializeTimeZones();
     timeago.setLocaleMessages('en', CustomEnMessages());
     timeago.setLocaleMessages('zh', CustomZhHKMessages());
@@ -137,25 +131,19 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive || state == AppLifecycleState.hidden) {
-      NetworkStatusService().pause();
-    } else if (state == AppLifecycleState.resumed) {
-      NetworkStatusService();
-    }
-  }
-
-  @override
   void initState() {
-    super.initState();
+    _connectivity.initialise();
+    _connectivity.myStream.listen(null);
     initDeepLinks();
     WidgetsBinding.instance.addObserver(this);
+    super.initState();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _linkSubscription?.cancel();
+    _connectivity.disposeStream();
     super.dispose();
   }
 
