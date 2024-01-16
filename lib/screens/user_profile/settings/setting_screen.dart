@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -5,9 +7,13 @@ import 'package:get_it/get_it.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/user.dart';
+import '../../../services/api.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
+import '../../../utils/toast.dart';
+import '../../../widgets/category/category_selection_screen.dart';
+import '../../../widgets/category/components/category_option.dart';
 import '../../../widgets/navigation.dart';
 import '../info_edit/user_info_screen.dart';
 import 'language_screen.dart';
@@ -183,6 +189,71 @@ class _SettingScreenState extends State<SettingScreen> {
                             ],
                           ),
                         ),
+                        Divider(
+                          height: 0,
+                          color: AppColor.paragraph,
+                        ),
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            minimumSize: const Size(0, 0),
+                            splashFactory: NoSplash.splashFactory,
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: () async {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => CategorySelectionScreen(
+                                  max: 5,
+                                  title: L10n.of(context)!.chooseInterest,
+                                  description: L10n.of(context)!.maxInterest,
+                                  initialOptions: _user.interest,
+                                  onSubmitted: (selectedOptions) async {
+                                    String interest = selectedOptions
+                                        .map((e) => jsonEncode({e.type.queryText: e.id}))
+                                        .toList()
+                                        .toString();
+                                    var res = await Api().put(
+                                      path: '/api/user',
+                                      payload: {
+                                        'interest': interest,
+                                      },
+                                    );
+                                    if (!(res?.success ?? false)) {
+                                      AppToast.alert(res?.validationErrors()['interest']);
+                                    } else {
+                                      if (context.mounted) await _user.fetchUserData(context);
+                                      setState(() {});
+                                      if (context.mounted) {
+                                        AppToast.success(L10n.of(context)!.userProfUpdated);
+                                        Navigator.of(context).pop();
+                                      }
+                                    }
+                                  },
+                                ),
+                              ),
+                            );
+                          },
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text(
+                                '興趣',
+                                style: TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                              Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                color: AppColor.paragraph,
+                                size: 16,
+                              )
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -203,43 +274,39 @@ class _SettingScreenState extends State<SettingScreen> {
                       ),
                     ],
                   ),
-                  child: Column(
-                    children: [
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          minimumSize: const Size(0, 0),
-                          splashFactory: NoSplash.splashFactory,
-                          foregroundColor: Colors.white,
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      minimumSize: const Size(0, 0),
+                      splashFactory: NoSplash.splashFactory,
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: () async {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const LanguageScreen(),
                         ),
-                        onPressed: () async {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => const LanguageScreen(),
-                            ),
-                          );
-                        },
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              L10n.of(context)!.language,
-                              style: const TextStyle(
-                                color: Colors.black,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              color: AppColor.paragraph,
-                              size: 16,
-                            )
-                          ],
+                      );
+                    },
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          L10n.of(context)!.language,
+                          style: const TextStyle(
+                            color: Colors.black,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w400,
+                          ),
                         ),
-                      ),
-                    ],
+                        Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          color: AppColor.paragraph,
+                          size: 16,
+                        )
+                      ],
+                    ),
                   ),
                 ),
                 if (_user.isLoggedIn)

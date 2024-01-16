@@ -995,4 +995,13 @@ class L10nEn extends L10n {
   String createTip(String count) {
     return 'You can draft or publish at most $count deals.';
   }
+
+  @override
+  String get chooseInterest => 'Choose Interest';
+
+  @override
+  String get maxInterest => 'You can choose 5 interests at maximum';
+
+  @override
+  String get skip => 'Skip';
 }

@@ -988,6 +988,15 @@ class L10nZh extends L10n {
   String createTip(String count) {
     return '您最多可以起草或发布$count个任务';
   }
+
+  @override
+  String get chooseInterest => '选择兴趣';
+
+  @override
+  String get maxInterest => '最多可选5项兴趣';
+
+  @override
+  String get skip => '略过';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1976,4 +1985,13 @@ class L10nZhHk extends L10nZh {
   String createTip(String count) {
     return '您最多可以起草或發佈$count個任務';
   }
+
+  @override
+  String get chooseInterest => '選擇興趣';
+
+  @override
+  String get maxInterest => '最多可選5項興趣';
+
+  @override
+  String get skip => '略過';
 }

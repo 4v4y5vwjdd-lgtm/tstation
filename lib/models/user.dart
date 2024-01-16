@@ -13,6 +13,8 @@ import '../services/api.dart';
 import '../services/local_storage.dart';
 
 import '../utils/fileio.dart';
+import '../widgets/category/components/category_option.dart';
+import 'category.dart';
 import 'order.dart';
 import 'paginated_data.dart';
 import 'user_title.dart';
@@ -44,6 +46,7 @@ class User {
   String? description;
   String avatar = '';
   File? avatarImage;
+  List<CategoryOption>? interest;
   String phoneCountryCode = '';
   String phoneNumber = '';
   bool showAge = false;
@@ -120,6 +123,15 @@ class User {
         userData['photo_url'],
         userData['photo'],
       );
+      if (userData['interest'] == null) {
+        interest = null;
+      } else {
+        interest = userData['interest']
+            .map<CategoryOption>((e) => e['category_id'] == null
+                ? CategoryOption.fromCategory(MainCategory.fromJson(e))
+                : CategoryOption.fromSubcategory(SubCategory.fromJson(e)))
+            .toList();
+      }
       registerDate = userData['created_at'];
     } catch (e, s) {
       _logger.e('Unexpected error occurs during user data fetching', error: e, stackTrace: s);

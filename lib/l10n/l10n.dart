@@ -1995,6 +1995,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'You can draft or publish at most {count} deals.'**
   String createTip(String count);
+
+  /// No description provided for @chooseInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Interest'**
+  String get chooseInterest;
+
+  /// No description provided for @maxInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'You can choose 5 interests at maximum'**
+  String get maxInterest;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

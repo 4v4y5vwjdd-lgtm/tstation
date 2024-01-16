@@ -337,5 +337,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "chooseInterest": "選擇興趣",
+  "maxInterest": "最多可選5項興趣",
+  "skip": "略過"
 }

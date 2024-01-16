@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
@@ -8,6 +10,7 @@ import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
+import '../../widgets/category/category_selection_screen.dart';
 import '../../widgets/navigation.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -153,16 +156,45 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                         }
 
                         if (context.mounted) {
-                          await _getIt.get<User>().fetchUserData(context).then((_) {
-                            Navigator.of(context).pushAndRemoveUntil(
-                              MaterialPageRoute(
-                                builder: (context) {
-                                  return DealAppLayout(index: 4);
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(
+                              builder: (context) => CategorySelectionScreen(
+                                max: 5,
+                                canSkip: true,
+                                title: L10n.of(context)!.chooseInterest,
+                                description: L10n.of(context)!.maxInterest,
+                                onSubmitted: (selectedOptions) async {
+                                  String interest = selectedOptions
+                                      .map((e) => jsonEncode({e.type.queryText: e.id}))
+                                      .toList()
+                                      .toString();
+                                  var res = await Api().put(
+                                    path: '/api/user',
+                                    payload: {
+                                      'interest': interest,
+                                    },
+                                  );
+                                  if (!(res?.success ?? false)) {
+                                    AppToast.alert(res?.validationErrors()['interest']);
+                                  } else {
+                                    if (context.mounted) {
+                                      AppToast.success(L10n.of(context)!.userProfUpdated);
+                                      await _getIt.get<User>().fetchUserData(context).then((_) {
+                                        Navigator.of(context).pushAndRemoveUntil(
+                                          MaterialPageRoute(
+                                            builder: (context) {
+                                              return DealAppLayout(index: 4);
+                                            },
+                                          ),
+                                          (route) => false,
+                                        );
+                                      });
+                                    }
+                                  }
                                 },
                               ),
-                              (route) => false,
-                            );
-                          });
+                            ),
+                          );
                         }
                       }
                     },

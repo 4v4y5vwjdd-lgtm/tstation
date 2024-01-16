@@ -340,5 +340,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "chooseInterest": "Choose Interest",
+  "maxInterest": "You can choose 5 interests at maximum",
+  "skip": "Skip"
 }
