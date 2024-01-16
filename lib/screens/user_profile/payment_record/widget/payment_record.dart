@@ -16,10 +16,10 @@ class PaymentRecord extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(5.0),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.33,
+                  width: MediaQuery.of(context).size.width * 0.3,
                   child: IntrinsicHeight(
                     child: Row(
                       children: [
@@ -31,7 +31,7 @@ class PaymentRecord extends StatelessWidget {
                           payment.paymentTime!,
                           style: TextStyle(
                             color: AppColor.paragraph,
-                            fontSize: 12,
+                            fontSize: 10,
                           ),
                         ),
                       ],
@@ -39,7 +39,7 @@ class PaymentRecord extends StatelessWidget {
                   ),
                 ),
                 SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.33,
+                  width: MediaQuery.of(context).size.width * 0.3,
                   child: Column(
                     children: [
                       Text(
@@ -64,16 +64,13 @@ class PaymentRecord extends StatelessWidget {
                 ),
                 SizedBox(
                   width: MediaQuery.of(context).size.width * 0.3,
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: Text(
-                      '\$123',
-                      style: TextStyle(
-                        color: AppColor.paragraph,
-                        fontSize: 12,
-                      ),
-                      textAlign: TextAlign.end,
+                  child: Text(
+                    '\$123',
+                    style: TextStyle(
+                      color: AppColor.paragraph,
+                      fontSize: 12,
                     ),
+                    textAlign: TextAlign.center,
                   ),
                 ),
               ],

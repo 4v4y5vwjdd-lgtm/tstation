@@ -224,16 +224,12 @@ class User {
         path: '/api/user/payment',
       );
       if (res?.success ?? false) {
-        switch (type) {
-          case PaymentType.pay:
-            return [for (var record in res!.data!['payment']) Payment.fromJson(record)];
-          case PaymentType.receive:
-            return [];
-          case PaymentType.refund:
-            return [];
-          default:
-            return [];
-        }
+        Map<PaymentType, dynamic> typeMap = {
+          PaymentType.pay: res!.data!['payment'],
+          PaymentType.receive: res.data!['receive'],
+          PaymentType.refund: res.data!['refund'],
+        };
+        return [for (var record in typeMap[type]) Payment.fromJson(record)];
       } else {
         return [];
       }
