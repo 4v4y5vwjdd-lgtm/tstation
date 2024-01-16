@@ -340,5 +340,7 @@
   },
   "chooseInterest": "选择兴趣",
   "maxInterest": "最多可选5项兴趣",
-  "skip": "略过"
+  "skip": "略过",
+  "interest": "兴趣",
+  "searchCategory": "搜寻类别"
 }

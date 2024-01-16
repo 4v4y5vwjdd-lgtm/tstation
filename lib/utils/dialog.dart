@@ -486,7 +486,7 @@ void imageViewer({
                   onPressed: numberOfImg > 1
                       ? () {
                           pageController.previousPage(
-                            duration: const Duration(milliseconds: 500),
+                            duration: const Duration(milliseconds: 350),
                             curve: Curves.decelerate,
                           );
                         }
@@ -510,6 +510,7 @@ void imageViewer({
                       minScale: PhotoViewComputedScale.contained * 0.8,
                       maxScale: PhotoViewComputedScale.contained * 5.0,
                     ),
+                    scrollPhysics: const BouncingScrollPhysics(),
                     loadingBuilder: (context, event) => const Center(
                       child: CircularProgressIndicator(),
                     ),
@@ -518,6 +519,7 @@ void imageViewer({
                     ),
                     pageController: pageController,
                     gaplessPlayback: true,
+                    allowImplicitScrolling: true,
                   ),
                 ),
                 IconButton(
@@ -527,7 +529,7 @@ void imageViewer({
                   onPressed: numberOfImg > 1
                       ? () {
                           pageController.nextPage(
-                            duration: const Duration(milliseconds: 500),
+                            duration: const Duration(milliseconds: 350),
                             curve: Curves.decelerate,
                           );
                         }

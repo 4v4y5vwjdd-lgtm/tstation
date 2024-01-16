@@ -1004,4 +1004,10 @@ class L10nEn extends L10n {
 
   @override
   String get skip => 'Skip';
+
+  @override
+  String get interest => 'Interest';
+
+  @override
+  String get searchCategory => 'Search Category';
 }

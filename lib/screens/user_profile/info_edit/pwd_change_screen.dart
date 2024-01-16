@@ -45,190 +45,198 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
         ),
         centerTitle: true,
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: MediaQuery.of(context).size.width,
-                  child: TextFormField(
-                    controller: _oldPwdController,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return L10n.of(context)!.required;
-                      }
-                      return null;
-                    },
-                    onChanged: (value) {
-                      setState(() {
-                        errorMsg?['old_password'] = null;
-                      });
-                    },
-                    obscureText: isObsure[0],
-                    decoration: InputDecoration(
-                      floatingLabelBehavior: FloatingLabelBehavior.always,
-                      labelText: L10n.of(context)!.oldPwd,
-                      errorText: errorMsg?['old_password'],
-                      labelStyle: TextStyle(
-                        color: AppColor.theme,
-                        fontSize: 16,
-                      ),
-                      suffixIcon: IconButton(
-                        splashColor: Colors.transparent,
-                        onPressed: () {
-                          setState(() {
-                            isObsure[0] = !isObsure[0];
-                          });
-                        },
-                        icon: Icon(
-                          isObsure[0] ? Icons.visibility : Icons.visibility_off,
-                          size: 20,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(
-                  height: 12,
-                ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width,
-                  child: TextFormField(
-                    controller: _newPwdController,
-                    validator: (value) {
-                      if (value == null || value.isEmpty || value.length < 6) {
-                        return L10n.of(context)!.pwdRequirement;
-                      }
-                      return null;
-                    },
-                    obscureText: isObsure[1],
-                    decoration: InputDecoration(
-                      floatingLabelBehavior: FloatingLabelBehavior.always,
-                      labelText: L10n.of(context)!.newPwd,
-                      labelStyle: TextStyle(
-                        color: AppColor.theme,
-                        fontSize: 16,
-                      ),
-                      suffixIcon: IconButton(
-                        splashColor: Colors.transparent,
-                        onPressed: () {
-                          setState(() {
-                            isObsure[1] = !isObsure[1];
-                          });
-                        },
-                        icon: Icon(
-                          isObsure[1] ? Icons.visibility : Icons.visibility_off,
-                          size: 20,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(
-                  height: 12,
-                ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width,
-                  child: TextFormField(
-                    controller: _confirmPwdController,
-                    validator: (value) {
-                      if (value == null || value.isEmpty || value != _newPwdController.text) {
-                        return L10n.of(context)!.confirmPwdException;
-                      }
-                      return null;
-                    },
-                    obscureText: isObsure[2],
-                    decoration: InputDecoration(
-                      floatingLabelBehavior: FloatingLabelBehavior.always,
-                      labelText: L10n.of(context)!.confirmPwd,
-                      labelStyle: TextStyle(
-                        color: AppColor.theme,
-                        fontSize: 16,
-                      ),
-                      suffixIcon: IconButton(
-                        splashColor: Colors.transparent,
-                        onPressed: () {
-                          setState(() {
-                            isObsure[2] = !isObsure[2];
-                          });
-                        },
-                        icon: Icon(
-                          isObsure[2] ? Icons.visibility : Icons.visibility_off,
-                          size: 20,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(
-                  height: 40,
-                ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width,
-                  child: FloatingActionButton.extended(
-                    heroTag: null,
-                    elevation: 0,
-                    highlightElevation: 0,
-                    backgroundColor: AppColor.primary.withOpacity(0.7),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                    onPressed: () async {
-                      closeKeyboard();
-                      if (!(_formKey.currentState as FormState).validate()) {
-                        AppToast.warn(L10n.of(context)!.generalFieldException);
-                        return;
-                      }
-                      context.loaderOverlay.show();
-                      try {
-                        var res = await Api().put(
-                          path: '/api/user',
-                          payload: {
-                            'old_password': _oldPwdController.text,
-                            'new_password': _newPwdController.text,
-                            'confirm_password': _confirmPwdController.text,
-                          },
-                          headers: Api().defaultHeaders,
-                        );
-                        if (!(res?.success ?? false)) {
-                          setState(() {
-                            errorMsg = formatErrorMap(res?.validationErrors());
-                          });
-                        } else {
-                          if (context.mounted) {
-                            AppToast.success(L10n.of(context)!.pwdUpdated);
-                            Navigator.of(context).pop();
-                            Navigator.of(context).pushReplacement(
-                              MaterialPageRoute(
-                                builder: (context) => const SecurityScreen(),
-                              ),
-                            );
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width,
+                      child: TextFormField(
+                        autofocus: true,
+                        controller: _oldPwdController,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return L10n.of(context)!.required;
                           }
-                        }
-                      } on InternetConnectionException catch (_) {
-                        if (context.mounted) {
-                          showNoInternetDialog(context: context);
-                        }
-                      } finally {
-                        if (context.mounted) {
-                          context.loaderOverlay.hide();
-                        }
-                      }
-                    },
-                    label: Text(
-                      L10n.of(context)!.save,
-                      style: const TextStyle(
-                        color: Colors.white,
+                          return null;
+                        },
+                        onChanged: (value) {
+                          setState(() {
+                            errorMsg?['old_password'] = null;
+                          });
+                        },
+                        obscureText: isObsure[0],
+                        decoration: InputDecoration(
+                          floatingLabelBehavior: FloatingLabelBehavior.always,
+                          labelText: L10n.of(context)!.oldPwd,
+                          errorText: errorMsg?['old_password'],
+                          labelStyle: TextStyle(
+                            color: AppColor.theme,
+                            fontSize: 16,
+                          ),
+                          suffixIcon: IconButton(
+                            splashColor: Colors.transparent,
+                            onPressed: () {
+                              setState(() {
+                                isObsure[0] = !isObsure[0];
+                              });
+                            },
+                            icon: Icon(
+                              isObsure[0] ? Icons.visibility : Icons.visibility_off,
+                              size: 20,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                    const SizedBox(
+                      height: 12,
+                    ),
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width,
+                      child: TextFormField(
+                        controller: _newPwdController,
+                        validator: (value) {
+                          if (value == null || value.isEmpty || value.length < 6) {
+                            return L10n.of(context)!.pwdRequirement;
+                          }
+                          return null;
+                        },
+                        obscureText: isObsure[1],
+                        decoration: InputDecoration(
+                          floatingLabelBehavior: FloatingLabelBehavior.always,
+                          labelText: L10n.of(context)!.newPwd,
+                          labelStyle: TextStyle(
+                            color: AppColor.theme,
+                            fontSize: 16,
+                          ),
+                          suffixIcon: IconButton(
+                            splashColor: Colors.transparent,
+                            onPressed: () {
+                              setState(() {
+                                isObsure[1] = !isObsure[1];
+                              });
+                            },
+                            icon: Icon(
+                              isObsure[1] ? Icons.visibility : Icons.visibility_off,
+                              size: 20,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(
+                      height: 12,
+                    ),
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width,
+                      child: TextFormField(
+                        controller: _confirmPwdController,
+                        validator: (value) {
+                          if (value == null || value.isEmpty || value != _newPwdController.text) {
+                            return L10n.of(context)!.confirmPwdException;
+                          }
+                          return null;
+                        },
+                        obscureText: isObsure[2],
+                        decoration: InputDecoration(
+                          floatingLabelBehavior: FloatingLabelBehavior.always,
+                          labelText: L10n.of(context)!.confirmPwd,
+                          labelStyle: TextStyle(
+                            color: AppColor.theme,
+                            fontSize: 16,
+                          ),
+                          suffixIcon: IconButton(
+                            splashColor: Colors.transparent,
+                            onPressed: () {
+                              setState(() {
+                                isObsure[2] = !isObsure[2];
+                              });
+                            },
+                            icon: Icon(
+                              isObsure[2] ? Icons.visibility : Icons.visibility_off,
+                              size: 20,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: SizedBox(
+                width: MediaQuery.of(context).size.width,
+                child: FloatingActionButton.extended(
+                  heroTag: null,
+                  elevation: 0,
+                  highlightElevation: 0,
+                  backgroundColor: AppColor.primary.withOpacity(0.7),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                  onPressed: () async {
+                    closeKeyboard();
+                    if (!(_formKey.currentState as FormState).validate()) {
+                      AppToast.warn(L10n.of(context)!.generalFieldException);
+                      return;
+                    }
+                    context.loaderOverlay.show();
+                    try {
+                      var res = await Api().put(
+                        path: '/api/user',
+                        payload: {
+                          'old_password': _oldPwdController.text,
+                          'new_password': _newPwdController.text,
+                          'confirm_password': _confirmPwdController.text,
+                        },
+                        headers: Api().defaultHeaders,
+                      );
+                      if (!(res?.success ?? false)) {
+                        setState(() {
+                          errorMsg = formatErrorMap(res?.validationErrors());
+                        });
+                      } else {
+                        if (context.mounted) {
+                          AppToast.success(L10n.of(context)!.pwdUpdated);
+                          Navigator.of(context).pop();
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(
+                              builder: (context) => const SecurityScreen(),
+                            ),
+                          );
+                        }
+                      }
+                    } on InternetConnectionException catch (_) {
+                      if (context.mounted) {
+                        showNoInternetDialog(context: context);
+                      }
+                    } finally {
+                      if (context.mounted) {
+                        context.loaderOverlay.hide();
+                      }
+                    }
+                  },
+                  label: Text(
+                    L10n.of(context)!.save,
+                    style: const TextStyle(
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -209,9 +209,9 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                               Container(
                                                 color: AppColor.paragraph.withOpacity(0.5),
                                                 padding: const EdgeInsets.all(5),
-                                                child: const Text(
-                                                  '以下任務已失效，將會自動移岀收藏',
-                                                  style: TextStyle(
+                                                child: Text(
+                                                  L10n.of(context)!.inactiveFavorites,
+                                                  style: const TextStyle(
                                                     color: Colors.white,
                                                     fontSize: 14,
                                                   ),

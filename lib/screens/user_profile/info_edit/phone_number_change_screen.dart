@@ -90,6 +90,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
               SizedBox(
                 width: MediaQuery.of(context).size.width,
                 child: IntlPhoneField(
+                  autofocus: true,
                   initialCountryCode: AppLocalization.defaultCountry.code,
                   controller: _phoneNumberController,
                   pickerDialogStyle: PickerDialogStyle(
@@ -217,9 +218,6 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                     ),
                   ),
                 ),
-              ),
-              SizedBox(
-                height: MediaQuery.of(context).size.height * 0.1,
               ),
             ],
           ),

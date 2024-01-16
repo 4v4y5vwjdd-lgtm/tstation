@@ -9,9 +9,9 @@ import '../../config/definition.dart';
 import '../../enums/order_status.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
-import '../../models/order.dart';
 import '../../styles/color.dart';
 import '../../styles/text.dart';
+import '../../utils/misc.dart';
 import '../../widgets/icon_text_button.dart';
 import '../order/order_screen.dart';
 
@@ -35,16 +35,14 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   InfoPopupController? _controller;
 
   final User _user = _getIt.get<User>();
-  Map<String, dynamic> _counts = {};
 
   Widget? _badgeContent(String status) {
-    if (_counts[status] != 0 && _counts[status] != null) {
+    if (_user.statusCount[status] != 0 && _user.statusCount[status] != null) {
       return Padding(
-        padding:
-            // Added padding for consistent badge sizing
-            EdgeInsets.all(_counts[status] > 9 ? 1 : 3),
+        // Added padding for consistent badge sizing
+        padding: EdgeInsets.all(_user.statusCount[status] > 9 ? 1 : 3),
         child: Text(
-          _counts[status].toString(),
+          _user.statusCount[status].toString(),
           style: TextStyle(
             color: AppColor.paragraph,
             fontSize: 11,
@@ -58,20 +56,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      try {
-        if (_user.isLoggedIn) {
-          await _user.fetchUserData(context);
-          if (context.mounted) {
-            _counts = await Order.getStatusCount(context, id: _user.id!);
-          }
-        }
-        if (_user.description == null) {
-          _controller = null;
-        }
-        if (mounted) {
-          setState(() {});
-        }
-      } catch (_) {}
+      if (_user.isLoggedIn) {
+        await _user.fetchUserData(context);
+      }
+      if (_user.description == null) {
+        _controller = null;
+      }
+      setState(() {});
     });
     super.initState();
   }
@@ -192,7 +183,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                       width: 3,
                                     ),
                                     Text(
-                                      '${(DateTime.now().year - DateTime.parse(_user.dob).year).toString()}${L10n.of(context)!.age}',
+                                      '${calculateAge(DateTime.parse(_user.dob))}${L10n.of(context)!.age}',
                                       strutStyle: const StrutStyle(
                                         height: 1.4,
                                       ),
@@ -312,7 +303,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         L10n.of(context)!.create,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 13,
+                          fontSize: 12,
                           fontWeight: FontWeight.w400,
                         ),
                       ),
@@ -337,7 +328,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         L10n.of(context)!.payment,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 13,
+                          fontSize: 12,
                           fontWeight: FontWeight.w400,
                         ),
                       ),
@@ -366,7 +357,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         L10n.of(context)!.favorite,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 13,
+                          fontSize: 12,
                           fontWeight: FontWeight.w400,
                         ),
                       ),

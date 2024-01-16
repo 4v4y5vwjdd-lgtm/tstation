@@ -72,7 +72,6 @@ class _DealListScreenState extends State<DealListScreen> {
             return;
           },
         );
-        ;
         query['pos_lat'] = currentPosition!.latitude.toString();
         query['pos_lng'] = currentPosition.longitude.toString();
       } else if (widget.option == SortingOption.time) {

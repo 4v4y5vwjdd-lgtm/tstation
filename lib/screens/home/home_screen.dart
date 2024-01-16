@@ -211,6 +211,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   'assets/images/btn/search.png',
                                   height: 15,
                                 ),
+                                const SizedBox(
+                                  width: 3,
+                                ),
                                 Text(
                                   L10n.of(context)!.search,
                                   style: TextStyle(
@@ -227,6 +230,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 MaterialPageRoute(
                                   builder: (context) => CategorySelectionScreen(
                                     max: 5,
+                                    title: L10n.of(context)!.searchCategory,
                                     onSubmitted: (selectedOptions) {
                                       SearchQuery query = SearchQuery(
                                         sortingOptions: Map.fromIterable(
@@ -261,6 +265,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   'assets/images/btn/cat.png',
                                   height: 15,
                                 ),
+                                const SizedBox(
+                                  width: 3,
+                                ),
                                 Text(
                                   L10n.of(context)!.category,
                                   style: TextStyle(
@@ -290,6 +297,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 Image.asset(
                                   'assets/images/btn/area.png',
                                   height: 15,
+                                ),
+                                const SizedBox(
+                                  width: 3,
                                 ),
                                 Text(
                                   L10n.of(context)!.area,

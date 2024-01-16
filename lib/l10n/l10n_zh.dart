@@ -997,6 +997,12 @@ class L10nZh extends L10n {
 
   @override
   String get skip => '略过';
+
+  @override
+  String get interest => '兴趣';
+
+  @override
+  String get searchCategory => '搜寻类别';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1994,4 +2000,10 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get skip => '略過';
+
+  @override
+  String get interest => '興趣';
+
+  @override
+  String get searchCategory => '搜尋類別';
 }

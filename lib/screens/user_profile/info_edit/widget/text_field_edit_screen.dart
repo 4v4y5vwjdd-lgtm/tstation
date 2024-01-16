@@ -155,6 +155,7 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
               child: Form(
                 key: _formKey,
                 child: TextFormField(
+                  autofocus: true,
                   onTap: widget.fieldType == AccountSettings.dob
                       ? () async {
                           _selectDate(context);

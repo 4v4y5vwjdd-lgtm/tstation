@@ -2013,6 +2013,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Skip'**
   String get skip;
+
+  /// No description provided for @interest.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest'**
+  String get interest;
+
+  /// No description provided for @searchCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Category'**
+  String get searchCategory;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

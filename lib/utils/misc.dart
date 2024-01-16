@@ -4,6 +4,17 @@ import 'package:timezone/timezone.dart' as timezone;
 
 import '../l10n/l10n.dart';
 
+int calculateAge(DateTime birthDate) {
+  final now = DateTime.now();
+  int age = now.year - birthDate.year;
+
+  // Check if the birth date hasn't occurred yet this year
+  if (now.month < birthDate.month || (now.month == birthDate.month && now.day < birthDate.day)) {
+    age--;
+  }
+  return age;
+}
+
 void closeKeyboard() {
   FocusManager.instance.primaryFocus?.unfocus();
 }

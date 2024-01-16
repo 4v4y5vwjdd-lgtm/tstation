@@ -367,11 +367,15 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                                 color: AppColor.primary,
                                               ),
                                             ),
-                                      Text(
-                                        L10n.of(context)!.noRespondTip2,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: AppColor.primary,
+                                      SizedBox(
+                                        width: MediaQuery.of(context).size.width * 0.9,
+                                        child: Text(
+                                          L10n.of(context)!.noRespondTip2,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: AppColor.primary,
+                                          ),
+                                          maxLines: 2,
                                         ),
                                       ),
                                     ] else ...[
@@ -884,7 +888,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     doerFinish != null
                                         ? (doerFinish! && widget.isOwner)
                                             ? widget.order.acceptStatusId == 32
-                                                ? L10n.of(context)!.waitForRespond(L10n.of(context)!.doer)
+                                                ? L10n.of(context)!
+                                                    .waitForRespond(L10n.of(context)!.doer)
+                                                    .replaceAll(RegExp(r"Doer's "), '')
                                                 : L10n.of(context)!.notComplete
                                             : L10n.of(context)!.cancelDeal
                                         : '',

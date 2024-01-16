@@ -7,6 +7,7 @@ import 'package:intl_phone_field/phone_number.dart';
 import 'package:logger/logger.dart';
 
 import '../../../utils/toast.dart';
+import '../config/definition.dart';
 import '../enums/order_status.dart';
 import '../l10n/l10n.dart';
 import '../services/api.dart';
@@ -47,6 +48,7 @@ class User {
   String avatar = '';
   File? avatarImage;
   List<CategoryOption>? interest;
+  Map<String, dynamic> statusCount = {};
   String phoneCountryCode = '';
   String phoneNumber = '';
   bool showAge = false;
@@ -132,6 +134,8 @@ class User {
                 : CategoryOption.fromSubcategory(SubCategory.fromJson(e)))
             .toList();
       }
+      if (!context.mounted) return;
+      statusCount = await Order.getStatusCount(context, id: id!);
       registerDate = userData['created_at'];
     } catch (e, s) {
       _logger.e('Unexpected error occurs during user data fetching', error: e, stackTrace: s);
@@ -148,6 +152,7 @@ class User {
       var res = await Api().get(
         path: '/api/user/orders',
         queries: {
+          'country_code': AppLocalization.currentCountryCode,
           'user_id': userId.toString(),
           'status_id': status?.id.toString(),
           'page': page.toString(),
@@ -173,18 +178,17 @@ class User {
     OrderStatus? acceptStatus,
     required int page,
   }) async {
+    Map<String, String?> queries = {
+      'country_code': AppLocalization.currentCountryCode,
+      'user_id': userId.toString(),
+      'page': page.toString(),
+    };
+    if (acceptStatus != null) {
+      queries['accept_status_id'] = acceptStatus.id.toString();
+    }
     var res = await Api().get(
       path: '/api/user/orders/accept',
-      queries: acceptStatus == null
-          ? {
-              'user_id': userId.toString(),
-              'page': page.toString(),
-            }
-          : {
-              'user_id': userId.toString(),
-              'accept_status_id': acceptStatus.id.toString(),
-              'page': page.toString(),
-            },
+      queries: queries,
     );
     if (res?.success ?? false) {
       return PaginatedData.fromDealResponse(

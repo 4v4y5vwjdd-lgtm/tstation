@@ -1,13 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:get_it/get_it.dart';
-
 import '../../../config/definition.dart';
 import '../../../enums/category_type.dart';
 import '../../../models/address.dart';
 import '../../../models/optional.dart';
-import '../../../models/user.dart';
 import '../../../widgets/category/components/category_option.dart';
 
 class NewOrder {
@@ -46,7 +43,6 @@ class NewOrder {
   }
 
   Map<String, dynamic> toJson() {
-    User user = GetIt.instance.get<User>();
     var categories_ = {'main_category': [], 'sub_category': []};
     for (CategoryOption cat in categories ?? []) {
       if (cat.type == CategoryType.mainCategory) {
@@ -63,7 +59,7 @@ class NewOrder {
       'details': details,
       'images': images?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
       'address': address?.toJson(),
-      'country_code': AppLocalization.countryMap![user.phoneCountryCode],
+      'country_code': AppLocalization.currentCountryCode,
     };
   }
 

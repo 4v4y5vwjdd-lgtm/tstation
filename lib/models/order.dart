@@ -228,6 +228,7 @@ class Order {
   }) async {
     var res = await Api().get(
       path: '/api/order/count/$id',
+      queries: {'country_code': AppLocalization.currentCountryCode},
     );
     if (res?.success ?? false) {
       return res?.data!['counts'];
@@ -258,6 +259,7 @@ class Order {
       path: '/api/order/toggle-publish/$id',
       queries: {
         'publish': '1',
+        'country_code': AppLocalization.currentCountryCode,
       },
     );
     if (!(res?.success ?? false)) {
@@ -282,6 +284,7 @@ class Order {
       path: '/api/order/toggle-publish/$id',
       queries: {
         'publish': '0',
+        'country_code': AppLocalization.currentCountryCode,
       },
     );
     if (!(res?.success ?? false)) {

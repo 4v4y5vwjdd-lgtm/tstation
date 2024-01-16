@@ -13,7 +13,6 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/category/category_selection_screen.dart';
-import '../../../widgets/category/components/category_option.dart';
 import '../../../widgets/navigation.dart';
 import '../info_edit/user_info_screen.dart';
 import 'language_screen.dart';
@@ -238,9 +237,9 @@ class _SettingScreenState extends State<SettingScreen> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text(
-                                '興趣',
-                                style: TextStyle(
+                              Text(
+                                L10n.of(context)!.interest,
+                                style: const TextStyle(
                                   color: Colors.black,
                                   fontSize: 16,
                                   fontWeight: FontWeight.w400,
