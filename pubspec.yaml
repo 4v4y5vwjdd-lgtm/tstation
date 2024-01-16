@@ -48,8 +48,6 @@ dependencies:
   flutter_native_splash: ^2.3.5
   flutter_pannable_rating_bar: ^2.7.2+1
   flutter_secure_storage: ^9.0.0
-  flutter_test:
-    sdk: flutter
   fluttertoast: ^8.2.1
   geolocator: ^10.1.0
   get_it: ^7.2.0
