@@ -335,7 +335,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       Text(
-                        AppLocalization.getCurrentLocale(context) == SupportedLocale.en
+                        AppLocalization.getCurrentLocale(navigatorKey.currentContext!) == SupportedLocale.en
                             ? currentCountry.code
                             : currentCountry.nameTranslations[AppLocalization.currentLanguageCode]!,
                         style: const TextStyle(
@@ -382,7 +382,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                             );
                             query = query.copyWith(
                               categories: Optional(_categories.toSet().toList()),
-                              keyword: Optional(_keywordController.text),
+                              keyword: Optional(_keywordController.text.trim()),
                               status: Optional(OrderStatus.dealerApply),
                               searchCategory: Optional(false),
                             );

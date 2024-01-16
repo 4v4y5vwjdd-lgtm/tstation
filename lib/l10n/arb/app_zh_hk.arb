@@ -342,5 +342,6 @@
   "maxInterest": "最多可選5項興趣",
   "skip": "略過",
   "interest": "興趣",
-  "searchCategory": "搜尋類別"
+  "searchCategory": "搜尋類別",
+  "keywordEmpty": "關鍵字不得爲空"
 }

@@ -9,6 +9,7 @@ import 'package:logger/logger.dart';
 import '../../../utils/toast.dart';
 import '../config/definition.dart';
 import '../enums/order_status.dart';
+import '../enums/payment_type.dart';
 import '../l10n/l10n.dart';
 import '../services/api.dart';
 import '../services/local_storage.dart';
@@ -18,6 +19,7 @@ import '../widgets/category/components/category_option.dart';
 import 'category.dart';
 import 'order.dart';
 import 'paginated_data.dart';
+import 'payment.dart';
 import 'user_title.dart';
 
 final Logger _logger = GetIt.instance.get<Logger>();
@@ -208,6 +210,30 @@ class User {
       );
       if (res?.success ?? false) {
         return List<Map<String, dynamic>>.from(json.decode(res?.data!['favorites']['deals']));
+      } else {
+        return [];
+      }
+    } catch (e) {
+      return [];
+    }
+  }
+
+  static Future<List<Payment>> fetchPaymentHistory(PaymentType type) async {
+    try {
+      var res = await Api().get(
+        path: '/api/user/payment',
+      );
+      if (res?.success ?? false) {
+        switch (type) {
+          case PaymentType.pay:
+            return [for (var record in res!.data!['payment']) Payment.fromJson(record)];
+          case PaymentType.receive:
+            return [];
+          case PaymentType.refund:
+            return [];
+          default:
+            return [];
+        }
       } else {
         return [];
       }

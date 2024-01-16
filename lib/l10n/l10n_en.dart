@@ -1010,4 +1010,7 @@ class L10nEn extends L10n {
 
   @override
   String get searchCategory => 'Search Category';
+
+  @override
+  String get keywordEmpty => 'Keyword cannot be empty.';
 }

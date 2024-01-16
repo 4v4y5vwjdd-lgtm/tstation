@@ -75,7 +75,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
           onPressed: () {
             Navigator.of(context).pushReplacement(
               MaterialPageRoute(builder: (context) {
-                return widget.isOwner ? const PostDealRecordsScreen(tabIndex: 4) : const DoDealRecordsScreen(tabindex: 4);
+                return widget.isOwner
+                    ? const PostDealRecordsScreen(tabIndex: 4)
+                    : const DoDealRecordsScreen(tabindex: 4);
               }),
             );
           },
@@ -239,11 +241,15 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                       fontSize: 14,
                                     ),
                                   ),
-                                  Text(
-                                    L10n.of(context)!.noRespondTip,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: AppColor.primary,
+                                  SizedBox(
+                                    width: MediaQuery.of(context).size.width * 0.9,
+                                    child: Text(
+                                      L10n.of(context)!.noRespondTip,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColor.primary,
+                                      ),
+                                      maxLines: 2,
                                     ),
                                   ),
                                 ],
@@ -281,7 +287,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                           Padding(
                             padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              L10n.of(context)!.dealDetail,
+                              capitalize(L10n.of(context)!.dealDetail),
                               style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
@@ -346,7 +352,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             padding: const EdgeInsets.all(8.0),
                             child: Text(
                               widget.cancelledOrder == null
-                                  ? '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete} - ${complainCount ?? ''}次'
+                                  ? '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete} - ${L10n.of(context)!.times(int.parse(complainCount ?? '0'))}'
                                   : L10n.of(context)!.cancelReasons,
                               style: const TextStyle(
                                 fontSize: 18,

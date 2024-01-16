@@ -2025,6 +2025,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Search Category'**
   String get searchCategory;
+
+  /// No description provided for @keywordEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyword cannot be empty.'**
+  String get keywordEmpty;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

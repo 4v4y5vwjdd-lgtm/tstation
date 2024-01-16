@@ -345,5 +345,6 @@
   "maxInterest": "You can choose 5 interests at maximum",
   "skip": "Skip",
   "interest": "Interest",
-  "searchCategory": "Search Category"
+  "searchCategory": "Search Category",
+  "keywordEmpty": "Keyword cannot be empty."
 }

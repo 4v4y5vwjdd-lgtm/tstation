@@ -404,7 +404,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                     borderRadius: BorderRadius.circular(5),
                                   ),
                                   child: SizedBox(
-                                    height: 140,
+                                    height: 146,
                                     width: MediaQuery.of(context).size.width * 0.68,
                                     child: ListView.builder(
                                       itemCount: ratingTexts.length,

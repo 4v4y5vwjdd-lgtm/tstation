@@ -43,61 +43,59 @@ class _TextRatingBarState extends State<TextRatingBar> {
         return SizedBox(
           width: MediaQuery.of(context).size.width * 0.55,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6.0),
+            padding: const EdgeInsets.symmetric(vertical: 5.0),
             child: Row(
-              mainAxisAlignment: isEn ? MainAxisAlignment.end : MainAxisAlignment.spaceEvenly,
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                Padding(
-                  padding: EdgeInsets.only(right: isEn ? 5 : 0),
+                SizedBox(
+                  width: MediaQuery.of(context).size.width * 0.2,
                   child: Text(
                     widget.text,
                     style: TextStyle(
                       color: AppColor.primary,
-                      fontSize: 13,
+                      fontSize: 12,
                     ),
+                    textAlign: TextAlign.center,
                   ),
                 ),
-                Padding(
-                  padding: EdgeInsets.only(right: isEn ? 5 : 0),
-                  child: PannableRatingBar(
-                    rate: rating ?? 0.0,
-                    valueTransformer:
-                        widget.initialValue != null ? rawValueTransformer : (value) => value.round().toDouble(),
-                    gestureType: GestureType.tapOnly,
-                    items: List.generate(
-                      5,
-                      (index) => RatingWidget(
-                        selectedColor: AppColor.secondary,
-                        unSelectedColor: Colors.grey,
-                        child: TextButton(
-                          onPressed: null,
-                          style: TextButton.styleFrom(
-                            minimumSize: const Size(0, 0),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            padding: EdgeInsets.zero,
+                PannableRatingBar(
+                  rate: rating ?? 0.0,
+                  valueTransformer:
+                      widget.initialValue != null ? rawValueTransformer : (value) => value.round().toDouble(),
+                  gestureType: GestureType.tapOnly,
+                  items: List.generate(
+                    5,
+                    (index) => RatingWidget(
+                      selectedColor: AppColor.secondary,
+                      unSelectedColor: Colors.grey,
+                      child: TextButton(
+                        onPressed: null,
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(0, 0),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          padding: EdgeInsets.zero,
+                        ),
+                        child: ColorFiltered(
+                          colorFilter: const ColorFilter.mode(
+                            Colors.grey,
+                            BlendMode.srcIn,
                           ),
-                          child: ColorFiltered(
-                            colorFilter: const ColorFilter.mode(
-                              Colors.grey,
-                              BlendMode.srcIn,
-                            ),
-                            child: Image.asset(
-                              'assets/images/square-star.png',
-                              height: 20,
-                            ),
+                          child: Image.asset(
+                            'assets/images/square-star.png',
+                            height: 20,
                           ),
                         ),
                       ),
                     ),
-                    onChanged: widget.initialValue != null
-                        ? null
-                        : (value) {
-                            setState(() {
-                              rating = value;
-                            });
-                            widget.onChanged?.call(value);
-                          },
                   ),
+                  onChanged: widget.initialValue != null
+                      ? null
+                      : (value) {
+                          setState(() {
+                            rating = value;
+                          });
+                          widget.onChanged?.call(value);
+                        },
                 ),
                 Text(
                   widget.appendText ?? (rating?.toStringAsFixed(1) ?? '0.0'),

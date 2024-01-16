@@ -11,6 +11,7 @@ class Payment {
   final int dealId;
   final int dealerId;
   final int doerId;
+  final double amount;
   final String? paymentMethod;
   final String? receiveMethod;
   final String? paymentTime;
@@ -22,6 +23,7 @@ class Payment {
     required this.dealId,
     required this.dealerId,
     required this.doerId,
+    required this.amount,
     required this.paymentMethod,
     required this.receiveMethod,
     required this.paymentTime,
@@ -35,6 +37,7 @@ class Payment {
       dealId: json['deal_id'],
       dealerId: json['dealer_id'],
       doerId: json['doer_id'],
+      amount: double.parse(json['amount'].toString()),
       paymentMethod: PaymentGateway.fromId(json['payment_method'])?.get(AppLocalization.currentLocale!),
       receiveMethod: PaymentGateway.fromId(json['receive_method'])?.get(AppLocalization.currentLocale!),
       paymentTime: localTimezone(DateTime.tryParse(json['created_at'] ?? '')),
