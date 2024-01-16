@@ -1,7 +1,6 @@
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../enums/network_status.dart';

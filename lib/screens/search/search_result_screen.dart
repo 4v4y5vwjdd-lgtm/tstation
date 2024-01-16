@@ -11,6 +11,7 @@ import 'package:ribbon_widget/ribbon_widget.dart';
 
 import '../../enums/network_status.dart';
 import '../../enums/sorting_order.dart';
+import '../../exceptions/location_service_exception.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/optional.dart';
@@ -114,34 +115,36 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
     if (_isFetching) return;
     _isFetching = true;
     PaginatedData<List<Order>>? response;
-
-    if (_query.sortingOptions![SortingOption.distance] != SortingOrder.none) {
-      _query = _query.copyWith(position: Optional(await getCurrentPosition()));
-    }
-    if (context.mounted) {
-      response = await Order.search(
-        context,
-        query: _query.toQuery()
-          ..addAll(
-            {
-              'page': (page ?? _page).toString(),
-            },
-          ),
-      );
-    }
-    _response = response;
-    if (_response != null) _orders.addAll(_response!.data);
-    setState(() {
-      _page++;
-      _isFetching = false;
-    });
-    if (!_response!.hasNextPage()) {
-      _refreshController.loadNoData();
-    } else {
-      _refreshController.loadComplete();
-    }
-    try {} on InternetConnectionException catch (_) {
+    try {
+      if (_query.sortingOptions![SortingOption.distance] != SortingOrder.none) {
+        _query = _query.copyWith(position: Optional(await getCurrentPosition()));
+      }
+      if (context.mounted) {
+        response = await Order.search(
+          context,
+          query: _query.toQuery()
+            ..addAll(
+              {
+                'page': (page ?? _page).toString(),
+              },
+            ),
+        );
+      }
+      _response = response;
+      if (_response != null) _orders.addAll(_response!.data);
+      setState(() {
+        _page++;
+        _isFetching = false;
+      });
+      if (!_response!.hasNextPage()) {
+        _refreshController.loadNoData();
+      } else {
+        _refreshController.loadComplete();
+      }
+    } on InternetConnectionException catch (_) {
       // Handled by NetworkAware
+    } on LocationServiceException catch (e) {
+      if (context.mounted) AppToast.warn(e.msg);
     } catch (e, s) {
       GetIt.instance.get<Logger>().e('Failed to search.', error: e, stackTrace: s);
       if (context.mounted) AppToast.warn(L10n.of(context)!.failedToSearch);
