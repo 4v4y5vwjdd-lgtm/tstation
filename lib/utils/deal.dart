@@ -663,28 +663,3 @@ bool isCancelledDeal(List<Map<String, num>>? cancelapplicantsId, int? userId) {
       .length;
   return count >= 2;
 }
-
-// TODO
-Map<String, dynamic> categoryToMap(String input) {
-  // Extracting category and subcategory IDs
-  List<String> ids = [];
-  RegExp idRegex = RegExp(r'id:\s(\d+)');
-  idRegex.allMatches(input).forEach((match) {
-    ids.add(match.group(1)!);
-  });
-
-  // Creating the desired map
-  Map<String, List<int>> transformedMap = {
-    'main_category': [],
-    'sub_category': [],
-  };
-
-  for (var id in ids) {
-    if (input.contains('MainCategory') && input.contains('id: $id')) {
-      transformedMap['main_category']!.add(int.parse(id));
-    } else if (input.contains('SubCategory') && input.contains('id: $id')) {
-      transformedMap['sub_category']!.add(int.parse(id));
-    }
-  }
-  return transformedMap;
-}

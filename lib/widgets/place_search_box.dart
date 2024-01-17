@@ -6,6 +6,7 @@ import '../exceptions/google_map_api_disabled_exception.dart';
 import '../l10n/l10n.dart';
 import '../models/address.dart';
 import '../services/google_map_api.dart';
+import '../styles/scroll_behavior.dart';
 import '../utils/location.dart';
 import '../utils/toast.dart';
 
@@ -65,7 +66,7 @@ class PlaceSearchBox extends StatelessWidget {
                   return [];
                 }
                 if (error.runtimeType is GoogleMapApiDisabledException) {
-                  AppToast.alert('谷歌地圖服務未啓用');
+                  AppToast.alert(L10n.of(context)!.googleServiceException);
                   return [];
                 }
                 AppToast.info(L10n.of(context)!.unknownError);
@@ -130,7 +131,6 @@ class PlaceSearchBox extends StatelessWidget {
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 maxWidth: raints.maxWidth,
-                minHeight: 50.0,
                 maxHeight: min(
                   options.length * minListHeight,
                   maxListHeight ?? MediaQuery.of(context).size.height,
@@ -139,21 +139,26 @@ class PlaceSearchBox extends StatelessWidget {
               child: Material(
                 elevation: 4.0,
                 borderRadius: BorderRadius.circular(5.0),
-                child: ListView.builder(
-                  padding: const EdgeInsets.all(2.0),
-                  itemCount: options.length,
-                  itemBuilder: (BuildContext context, int index) {
-                    final Address option = options.elementAt(index);
-                    return GestureDetector(
-                      onTap: () => onSelected(option),
-                      child: ListTile(
-                        title: Text(
-                          _getDisplayString(option),
-                          style: const TextStyle(fontSize: 13.0),
+                child: ScrollConfiguration(
+                  behavior: DisableScrollGlow(),
+                  child: ListView.builder(
+                    padding: EdgeInsets.zero,
+                    itemCount: options.length,
+                    itemBuilder: (BuildContext context, int index) {
+                      final Address option = options.elementAt(index);
+                      return GestureDetector(
+                        onTap: () => onSelected(option),
+                        child: ListTile(
+                          dense: true,
+                          visualDensity: const VisualDensity(horizontal: 0, vertical: -1),
+                          title: Text(
+                            _getDisplayString(option),
+                            style: const TextStyle(fontSize: 13.0),
+                          ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
               ),
             ),

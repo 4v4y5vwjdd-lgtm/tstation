@@ -2031,6 +2031,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Keyword cannot be empty.'**
   String get keywordEmpty;
+
+  /// No description provided for @post.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get post;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

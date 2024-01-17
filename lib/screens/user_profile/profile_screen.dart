@@ -297,10 +297,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       icon: const Icon(
                         Icons.add,
                         color: Colors.white,
-                        size: 20,
+                        size: 18,
                       ),
                       label: Text(
-                        L10n.of(context)!.create,
+                        L10n.of(context)!.post,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 12,
@@ -322,7 +322,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       icon: const Icon(
                         Icons.attach_money,
                         color: Colors.white,
-                        size: 20,
+                        size: 18,
                       ),
                       label: Text(
                         L10n.of(context)!.payment,
@@ -351,7 +351,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       icon: const Icon(
                         Icons.bookmark,
                         color: Colors.white,
-                        size: 20,
+                        size: 18,
                       ),
                       label: Text(
                         L10n.of(context)!.favorite,

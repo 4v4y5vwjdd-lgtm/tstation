@@ -271,7 +271,7 @@ class _DealItemState extends State<DealItem> {
               height: 20,
             ),
             const Divider(
-              thickness: 1.1,
+              thickness: 0.6,
               height: 0,
             ),
           ],

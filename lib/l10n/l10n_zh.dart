@@ -1006,6 +1006,9 @@ class L10nZh extends L10n {
 
   @override
   String get keywordEmpty => '关键字不得为空';
+
+  @override
+  String get post => '发布';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2012,4 +2015,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get keywordEmpty => '關鍵字不得爲空';
+
+  @override
+  String get post => '發佈';
 }

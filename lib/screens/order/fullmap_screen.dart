@@ -63,11 +63,12 @@ class OrderFullMapState extends State<FullMapScreen> {
       });
       context.loaderOverlay.hide();
     }).onError((error, stackTrace) {
+      context.loaderOverlay.hide();
       AppToast.info(error.toString());
-      if (kDebugMode) {
-        // fake position for debuging
-        moveCamera(updateLocation, 22.3027, 114.1772, 16.0);
-      }
+      // fake position for debuging
+      // if (kDebugMode) {
+      //   moveCamera(updateLocation, 22.3027, 114.1772, 16.0);
+      // }
     });
   }
 
@@ -112,7 +113,7 @@ class OrderFullMapState extends State<FullMapScreen> {
         return;
       }
       if (error.runtimeType is GoogleMapApiDisabledException) {
-        AppToast.alert('谷歌地圖服務未啓用');
+        AppToast.alert(L10n.of(context)!.googleServiceException);
         return;
       }
       AppToast.info(L10n.of(context)!.unknownError);

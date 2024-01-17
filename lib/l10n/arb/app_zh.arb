@@ -343,5 +343,6 @@
   "skip": "略过",
   "interest": "兴趣",
   "searchCategory": "搜寻类别",
-  "keywordEmpty": "关键字不得为空"
+  "keywordEmpty": "关键字不得为空",
+  "post": "发布"
 }

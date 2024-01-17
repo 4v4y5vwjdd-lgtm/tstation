@@ -182,7 +182,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                               });
                             }).onError((error, stackTrace) {
                               if (error.runtimeType is GoogleMapApiDisabledException) {
-                                AppToast.alert('谷歌地圖服務未啓用');
+                                AppToast.alert(L10n.of(context)!.googleServiceException);
                                 return;
                               }
                               AppToast.warn(L10n.of(context)!.addressNotFound);

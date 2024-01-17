@@ -417,76 +417,104 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                         ),
                 ],
               ),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => const OrderScreen(),
+              ),
+            );
+          },
+          backgroundColor: Colors.white,
+          elevation: 0,
+          shape: CircleBorder(
+            side: BorderSide(color: AppColor.primary),
+          ),
+          child: Global.logoImagePath != null
+              ? Image.network(
+                  Global.logoImagePath!,
+                  width: 30,
+                  height: 30,
+                )
+              : Image.asset(
+                  'assets/images/icon_100.png',
+                  width: 30,
+                  height: 30,
+                ),
+        ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
         body: widget.pages[_currentIndex],
         resizeToAvoidBottomInset: _currentIndex == 0 ? false : true,
-        bottomNavigationBar: BottomNavigationBar(
-          type: BottomNavigationBarType.fixed,
-          selectedItemColor: AppColor.primary,
-          unselectedItemColor: AppColor.disabled,
-          showSelectedLabels: true,
-          showUnselectedLabels: true,
-          items: <BottomNavigationBarItem>[
-            BottomNavigationBarItem(
-              icon: Image.asset(
-                'assets/images/btn/home_inactive.png',
-                height: 18,
-              ),
-              activeIcon: Image.asset(
-                'assets/images/btn/home.png',
-                height: 18,
-              ),
-              label: L10n.of(context)!.home,
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            border: Border.all(
+              width: 0.5,
+              color: AppColor.paragraph.withOpacity(0.6),
             ),
-            BottomNavigationBarItem(
-              icon: Image.asset(
-                'assets/images/btn/search_inactive.png',
-                height: 18,
+          ),
+          child: BottomNavigationBar(
+            elevation: 5,
+            backgroundColor: Colors.white,
+            type: BottomNavigationBarType.fixed,
+            selectedItemColor: AppColor.primary,
+            unselectedItemColor: AppColor.disabled,
+            showSelectedLabels: true,
+            showUnselectedLabels: true,
+            items: <BottomNavigationBarItem>[
+              BottomNavigationBarItem(
+                icon: Image.asset(
+                  'assets/images/btn/home_inactive.png',
+                  height: 18,
+                ),
+                activeIcon: Image.asset(
+                  'assets/images/btn/home.png',
+                  height: 18,
+                ),
+                label: L10n.of(context)!.home,
               ),
-              activeIcon: Image.asset(
-                'assets/images/btn/search.png',
-                height: 18,
+              BottomNavigationBarItem(
+                icon: Image.asset(
+                  'assets/images/btn/search_inactive.png',
+                  height: 18,
+                ),
+                activeIcon: Image.asset(
+                  'assets/images/btn/search.png',
+                  height: 18,
+                ),
+                label: L10n.of(context)!.search,
               ),
-              label: L10n.of(context)!.search,
-            ),
-            BottomNavigationBarItem(
-              icon: Global.logoImagePath != null
-                  ? Image.network(
-                      Global.logoImagePath!,
-                      width: 20,
-                      height: 20,
-                    )
-                  : Image.asset(
-                      'assets/images/icon_100.png',
-                      width: 20,
-                      height: 20,
-                    ),
-              label: L10n.of(context)!.latest,
-            ),
-            BottomNavigationBarItem(
-              icon: Image.asset(
-                'assets/images/btn/near_inactive.png',
-                height: 18,
+              BottomNavigationBarItem(
+                icon: const SizedBox(
+                  height: 18,
+                ),
+                label: L10n.of(context)!.post,
               ),
-              activeIcon: Image.asset(
-                'assets/images/btn/near.png',
-                height: 18,
+              BottomNavigationBarItem(
+                icon: Image.asset(
+                  'assets/images/btn/near_inactive.png',
+                  height: 18,
+                ),
+                activeIcon: Image.asset(
+                  'assets/images/btn/near.png',
+                  height: 18,
+                ),
+                label: L10n.of(context)!.nearby,
               ),
-              label: L10n.of(context)!.nearby,
-            ),
-            BottomNavigationBarItem(
-              icon: Image.asset(
-                'assets/images/btn/user_inactive.png',
-                height: 18,
+              BottomNavigationBarItem(
+                icon: Image.asset(
+                  'assets/images/btn/user_inactive.png',
+                  height: 18,
+                ),
+                activeIcon: Image.asset(
+                  'assets/images/btn/user.png',
+                  height: 18,
+                ),
+                label: L10n.of(context)!.profile,
               ),
-              activeIcon: Image.asset(
-                'assets/images/btn/user.png',
-                height: 18,
-              ),
-              label: L10n.of(context)!.profile,
-            ),
-          ],
-          currentIndex: _currentIndex,
-          onTap: _onItemClick,
+            ],
+            currentIndex: _currentIndex,
+            onTap: _onItemClick,
+          ),
         ),
       ),
     );
@@ -496,6 +524,9 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     if (!_getIt<User>().isLoggedIn && widget.pages[index] is UserProfileScreen) {
       Navigator.pushNamed(context, '/login');
     } else {
+      if (index == 2) {
+        return;
+      }
       if (index == 1) {
         setState(() {
           Global.lastIndex = _currentIndex;

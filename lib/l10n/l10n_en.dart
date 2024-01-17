@@ -1013,4 +1013,7 @@ class L10nEn extends L10n {
 
   @override
   String get keywordEmpty => 'Keyword cannot be empty.';
+
+  @override
+  String get post => 'Post';
 }

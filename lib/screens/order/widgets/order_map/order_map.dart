@@ -107,7 +107,7 @@ class OrderMapState extends State<OrderMap> {
         return;
       }
       if (error.runtimeType is GoogleMapApiDisabledException) {
-        AppToast.alert('谷歌地圖服務未啓用');
+        AppToast.alert(L10n.of(context)!.googleServiceException);
         return;
       }
       AppToast.info(L10n.of(context)!.unknownError);

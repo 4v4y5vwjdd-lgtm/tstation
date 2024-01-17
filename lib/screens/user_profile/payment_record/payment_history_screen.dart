@@ -30,13 +30,14 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
     initialPage: 0,
   );
 
+  //TODO: pagination
+  //TODO: payment type
   List<Payment> _payments = [];
   int _currentPage = 0;
 
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      print(await User.fetchPaymentHistory(PaymentType.pay));
       _payments = await User.fetchPaymentHistory(PaymentType.pay);
       setState(() {});
     });

@@ -346,5 +346,6 @@
   "skip": "Skip",
   "interest": "Interest",
   "searchCategory": "Search Category",
-  "keywordEmpty": "Keyword cannot be empty."
+  "keywordEmpty": "Keyword cannot be empty.",
+  "post": "Post"
 }
