@@ -67,6 +67,13 @@ class User {
   }
 
   void logout() async {
+    await Api()
+        .get(
+      path: '/api/user/logout',
+    )
+        ?.then((res) {
+      AppToast.success(res.message);
+    });
     _token = null;
     id = null;
     _loggedIn = false;

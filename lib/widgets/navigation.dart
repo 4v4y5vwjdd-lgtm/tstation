@@ -417,30 +417,45 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                         ),
                 ],
               ),
-        floatingActionButton: FloatingActionButton(
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => const OrderScreen(),
+        floatingActionButton: SizedBox(
+          height: 60,
+          width: 60,
+          child: FittedBox(
+            child: FloatingActionButton(
+              onPressed: () {
+                if (!_getIt.get<User>().isLoggedIn) {
+                  AppToast.info(L10n.of(context)!.notLoggedIn);
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const AuthenticationScreen(),
+                    ),
+                  );
+                } else {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const OrderScreen(),
+                    ),
+                  );
+                }
+              },
+              backgroundColor: Colors.white,
+              elevation: 0,
+              shape: CircleBorder(
+                side: BorderSide(color: AppColor.primary),
               ),
-            );
-          },
-          backgroundColor: Colors.white,
-          elevation: 0,
-          shape: CircleBorder(
-            side: BorderSide(color: AppColor.primary),
+              child: Global.logoImagePath != null
+                  ? Image.network(
+                      Global.logoImagePath!,
+                      width: 35,
+                      height: 35,
+                    )
+                  : Image.asset(
+                      'assets/images/icon_100.png',
+                      width: 35,
+                      height: 35,
+                    ),
+            ),
           ),
-          child: Global.logoImagePath != null
-              ? Image.network(
-                  Global.logoImagePath!,
-                  width: 30,
-                  height: 30,
-                )
-              : Image.asset(
-                  'assets/images/icon_100.png',
-                  width: 30,
-                  height: 30,
-                ),
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
         body: widget.pages[_currentIndex],

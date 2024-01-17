@@ -1,6 +1,4 @@
-import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -24,7 +22,6 @@ import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/deal.dart';
 import '../../utils/dialog.dart';
-import '../../utils/location.dart';
 import '../../utils/network.dart';
 import '../../utils/package.dart';
 import '../../widgets/category/category_selection_screen.dart';

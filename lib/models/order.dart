@@ -246,7 +246,9 @@ class Order {
       path: '/api/order/view/$id',
     );
     if (!(res?.success ?? false)) {
-      AppToast.alert(res?.message ?? '');
+      /// Error message not useful for frontend user
+      /// For this particular function, not logged in should be ignored,
+      /// and deal not found will be handle within ViewOrderScreen.
     }
   }
 
