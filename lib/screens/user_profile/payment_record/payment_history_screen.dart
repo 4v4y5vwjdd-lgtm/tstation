@@ -5,7 +5,6 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
-import '../../../config/definition.dart';
 import '../../../enums/network_status.dart';
 import '../../../enums/payment_type.dart';
 import '../../../exceptions/no_internet_exception.dart';
@@ -49,6 +48,11 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
     PaymentType.receive: RefreshController(),
     PaymentType.refund: RefreshController(),
   };
+  final Map<PaymentType, double> _totalAmount = {
+    PaymentType.pay: 0,
+    PaymentType.receive: 0,
+    PaymentType.refund: 0,
+  };
 
   int _currentPage = 0;
   bool _isFetching = false;
@@ -58,7 +62,6 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
     PaymentType.receive: 1,
     PaymentType.refund: 1,
   };
-  bool _isLoading = true;
 
   Future<void> _fetch(PaymentType type) async {
     if (_isFetching) return;
@@ -69,6 +72,11 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
         response = await User.fetchPaymentHistory(
           type: type,
           page: _page[type]!,
+          callback: (amount) {
+            setState(() {
+              _totalAmount[type] = amount;
+            });
+          },
         );
       }
       _response = response;
@@ -93,9 +101,6 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
-      setState(() {
-        _isLoading = false;
-      });
     }
   }
 
@@ -242,82 +247,134 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
                       scrollBehavior: DisableScrollGlow(),
                       controller: _pageController,
                       children: [
-                        SizedBox(
-                          height: MediaQuery.of(context).size.height * 0.9 - 40,
-                          width: MediaQuery.of(context).size.width,
-                          child: SmartRefresher(
-                            enablePullDown: true,
-                            enablePullUp: true,
-                            onRefresh: _refresh,
-                            onLoading: () {
-                              _fetch(PaymentType.pay);
-                            },
-                            footer: customFooter(
-                              hide: _payments[PaymentType.pay]!.isNotEmpty && _payments[PaymentType.pay]!.length < 10,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Text(
+                                '總付款: \$${_totalAmount[PaymentType.pay].toString()}',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 16,
+                                ),
+                              ),
                             ),
-                            controller: _refreshController[PaymentType.pay]!,
-                            child: _payments[PaymentType.pay]!.isEmpty
-                                ? const NoRecord()
-                                : ListView.builder(
-                                    itemCount: _payments[PaymentType.pay]!.length,
-                                    itemBuilder: (context, index) {
-                                      Payment payment = _payments[PaymentType.pay]![index];
-                                      return PaymentRecord(payment: payment);
-                                    },
-                                  ),
-                          ),
+                            SizedBox(
+                              height: MediaQuery.of(context).size.height * 0.9 - 80,
+                              child: SmartRefresher(
+                                enablePullDown: true,
+                                enablePullUp: true,
+                                onRefresh: _refresh,
+                                onLoading: () {
+                                  _fetch(PaymentType.pay);
+                                },
+                                footer: customFooter(
+                                  hide:
+                                      _payments[PaymentType.pay]!.isNotEmpty && _payments[PaymentType.pay]!.length < 10,
+                                ),
+                                controller: _refreshController[PaymentType.pay]!,
+                                child: _payments[PaymentType.pay]!.isEmpty
+                                    ? const NoRecord()
+                                    : ListView.builder(
+                                        itemCount: _payments[PaymentType.pay]!.length,
+                                        itemBuilder: (context, index) {
+                                          Payment payment = _payments[PaymentType.pay]![index];
+                                          return PaymentRecord(
+                                            payment: payment,
+                                            isOwner: true,
+                                          );
+                                        },
+                                      ),
+                              ),
+                            ),
+                          ],
                         ),
-                        SizedBox(
-                          height: MediaQuery.of(context).size.height * 0.9 - 40,
-                          width: MediaQuery.of(context).size.width,
-                          child: SmartRefresher(
-                            enablePullDown: true,
-                            enablePullUp: true,
-                            onRefresh: _refresh,
-                            onLoading: () {
-                              _fetch(PaymentType.receive);
-                            },
-                            footer: customFooter(
-                              hide: _payments[PaymentType.receive]!.isNotEmpty &&
-                                  _payments[PaymentType.receive]!.length < 10,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Text(
+                                '總收款: \$${_totalAmount[PaymentType.receive].toString()}',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 16,
+                                ),
+                              ),
                             ),
-                            controller: _refreshController[PaymentType.receive]!,
-                            child: _payments[PaymentType.receive]!.isEmpty
-                                ? const NoRecord()
-                                : ListView.builder(
-                                    itemCount: _payments[PaymentType.receive]!.length,
-                                    itemBuilder: (context, index) {
-                                      Payment payment = _payments[PaymentType.receive]![index];
-                                      return PaymentRecord(payment: payment);
-                                    },
-                                  ),
-                          ),
+                            SizedBox(
+                              height: MediaQuery.of(context).size.height * 0.9 - 40,
+                              child: SmartRefresher(
+                                enablePullDown: true,
+                                enablePullUp: true,
+                                onRefresh: _refresh,
+                                onLoading: () {
+                                  _fetch(PaymentType.receive);
+                                },
+                                footer: customFooter(
+                                  hide: _payments[PaymentType.receive]!.isNotEmpty &&
+                                      _payments[PaymentType.receive]!.length < 10,
+                                ),
+                                controller: _refreshController[PaymentType.receive]!,
+                                child: _payments[PaymentType.receive]!.isEmpty
+                                    ? const NoRecord()
+                                    : ListView.builder(
+                                        itemCount: _payments[PaymentType.receive]!.length,
+                                        itemBuilder: (context, index) {
+                                          Payment payment = _payments[PaymentType.receive]![index];
+                                          return PaymentRecord(
+                                            payment: payment,
+                                            isOwner: false,
+                                          );
+                                        },
+                                      ),
+                              ),
+                            ),
+                          ],
                         ),
-                        SizedBox(
-                          height: MediaQuery.of(context).size.height * 0.9 - 40,
-                          width: MediaQuery.of(context).size.width,
-                          child: SmartRefresher(
-                            enablePullDown: true,
-                            enablePullUp: true,
-                            onRefresh: _refresh,
-                            onLoading: () {
-                              _fetch(PaymentType.refund);
-                            },
-                            footer: customFooter(
-                              hide: _payments[PaymentType.refund]!.isNotEmpty &&
-                                  _payments[PaymentType.refund]!.length < 10,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Text(
+                                '總退款: \$${_totalAmount[PaymentType.refund].toString()}',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 16,
+                                ),
+                              ),
                             ),
-                            controller: _refreshController[PaymentType.refund]!,
-                            child: _payments[PaymentType.refund]!.isEmpty
-                                ? const NoRecord()
-                                : ListView.builder(
-                                    itemCount: _payments[PaymentType.refund]!.length,
-                                    itemBuilder: (context, index) {
-                                      Payment payment = _payments[PaymentType.refund]![index];
-                                      return PaymentRecord(payment: payment);
-                                    },
-                                  ),
-                          ),
+                            SizedBox(
+                              height: MediaQuery.of(context).size.height * 0.9 - 40,
+                              child: SmartRefresher(
+                                enablePullDown: true,
+                                enablePullUp: true,
+                                onRefresh: _refresh,
+                                onLoading: () {
+                                  _fetch(PaymentType.refund);
+                                },
+                                footer: customFooter(
+                                  hide: _payments[PaymentType.refund]!.isNotEmpty &&
+                                      _payments[PaymentType.refund]!.length < 10,
+                                ),
+                                controller: _refreshController[PaymentType.refund]!,
+                                child: _payments[PaymentType.refund]!.isEmpty
+                                    ? const NoRecord()
+                                    : ListView.builder(
+                                        itemCount: _payments[PaymentType.refund]!.length,
+                                        itemBuilder: (context, index) {
+                                          Payment payment = _payments[PaymentType.refund]![index];
+                                          return PaymentRecord(
+                                            payment: payment,
+                                            isOwner: true,
+                                          );
+                                        },
+                                      ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),

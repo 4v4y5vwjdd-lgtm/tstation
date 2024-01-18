@@ -228,6 +228,7 @@ class User {
   static Future<PaginatedData<List<Payment>>?> fetchPaymentHistory({
     required PaymentType type,
     required int page,
+    Function(double amount)? callback,
   }) async {
     var res = await Api().get(
       path: '/api/user/payment',
@@ -239,6 +240,7 @@ class User {
     if (res == null) {
       return null;
     }
+    callback?.call(double.parse(res.data!['amount'].toString()));
     return PaginatedData.fromDealResponse(
       res.data!['payments'],
       [for (var record in res.data!['payments']['data']) Payment.fromJson(record)],
