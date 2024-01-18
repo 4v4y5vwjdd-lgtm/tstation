@@ -349,5 +349,8 @@
   "pay": "付款",
   "receive": "收款",
   "refund": "退款",
-  "deal": "任务"
+  "deal": "任务",
+  "totalPay": "总付款",
+  "totalReceive": "总收款",
+  "totalRefund": "总退款"
 }

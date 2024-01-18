@@ -1031,4 +1031,13 @@ class L10nEn extends L10n {
 
   @override
   String get deal => 'Deal';
+
+  @override
+  String get totalPay => 'Total Payment Amount';
+
+  @override
+  String get totalReceive => 'Total Receive Amount';
+
+  @override
+  String get totalRefund => 'Total Refund Amount';
 }

@@ -251,9 +251,9 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Padding(
-                              padding: const EdgeInsets.all(8.0),
+                              padding: const EdgeInsets.all(12.0),
                               child: Text(
-                                '總付款: \$${_totalAmount[PaymentType.pay].toString()}',
+                                '${L10n.of(context)!.totalPay}: \$${_totalAmount[PaymentType.pay].toString()}',
                                 style: TextStyle(
                                   color: AppColor.paragraph,
                                   fontSize: 16,
@@ -294,9 +294,9 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Padding(
-                              padding: const EdgeInsets.all(8.0),
+                              padding: const EdgeInsets.all(12.0),
                               child: Text(
-                                '總收款: \$${_totalAmount[PaymentType.receive].toString()}',
+                                '${L10n.of(context)!.totalReceive}: \$${_totalAmount[PaymentType.receive].toString()}',
                                 style: TextStyle(
                                   color: AppColor.paragraph,
                                   fontSize: 16,
@@ -337,9 +337,9 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Padding(
-                              padding: const EdgeInsets.all(8.0),
+                              padding: const EdgeInsets.all(12.0),
                               child: Text(
-                                '總退款: \$${_totalAmount[PaymentType.refund].toString()}',
+                                '${L10n.of(context)!.totalRefund}: \$${_totalAmount[PaymentType.refund].toString()}',
                                 style: TextStyle(
                                   color: AppColor.paragraph,
                                   fontSize: 16,

@@ -1024,6 +1024,15 @@ class L10nZh extends L10n {
 
   @override
   String get deal => '任务';
+
+  @override
+  String get totalPay => '总付款';
+
+  @override
+  String get totalReceive => '总收款';
+
+  @override
+  String get totalRefund => '总退款';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2048,4 +2057,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get deal => '任務';
+
+  @override
+  String get totalPay => '總付款';
+
+  @override
+  String get totalReceive => '總收款';
+
+  @override
+  String get totalRefund => '總退款';
 }

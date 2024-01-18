@@ -352,5 +352,8 @@
   "pay": "Pay",
   "receive": "Receive",
   "refund": "Refund",
-  "deal": "Deal"
+  "deal": "Deal",
+  "totalPay": "Total Payment Amount",
+  "totalReceive": "Total Receive Amount",
+  "totalRefund": "Total Refund Amount"
 }

@@ -2067,6 +2067,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Deal'**
   String get deal;
+
+  /// No description provided for @totalPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Payment Amount'**
+  String get totalPay;
+
+  /// No description provided for @totalReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Receive Amount'**
+  String get totalReceive;
+
+  /// No description provided for @totalRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Refund Amount'**
+  String get totalRefund;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
