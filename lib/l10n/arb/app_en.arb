@@ -347,5 +347,10 @@
   "interest": "Interest",
   "searchCategory": "Search Category",
   "keywordEmpty": "Keyword cannot be empty.",
-  "post": "Post"
+  "post": "Post",
+  "paymentRecord": "Payment Record",
+  "pay": "Pay",
+  "receive": "Receive",
+  "refund": "Refund",
+  "deal": "Deal"
 }

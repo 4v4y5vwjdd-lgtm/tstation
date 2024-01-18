@@ -1,17 +1,26 @@
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
+import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
+import '../../../config/definition.dart';
 import '../../../enums/network_status.dart';
 import '../../../enums/payment_type.dart';
+import '../../../exceptions/no_internet_exception.dart';
+import '../../../l10n/l10n.dart';
+import '../../../models/paginated_data.dart';
 import '../../../models/payment.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/network.dart';
+import '../../../utils/package.dart';
+import '../../../utils/toast.dart';
 import '../../../widgets/navigation.dart';
 import '../../../widgets/network_aware.dart';
+import '../widgets/no_record.dart';
 import 'widget/payment_record.dart';
 
 class PaymentHistoryScreen extends StatefulWidget {
@@ -30,16 +39,91 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
     initialPage: 0,
   );
 
-  //TODO: pagination
-  //TODO: payment type
-  List<Payment> _payments = [];
+  final Map<PaymentType, List<Payment>> _payments = {
+    PaymentType.pay: [],
+    PaymentType.receive: [],
+    PaymentType.refund: [],
+  };
+  final Map<PaymentType, RefreshController> _refreshController = {
+    PaymentType.pay: RefreshController(),
+    PaymentType.receive: RefreshController(),
+    PaymentType.refund: RefreshController(),
+  };
+
   int _currentPage = 0;
+  bool _isFetching = false;
+  PaginatedData<List<Payment>>? _response;
+  final Map<PaymentType, int> _page = {
+    PaymentType.pay: 1,
+    PaymentType.receive: 1,
+    PaymentType.refund: 1,
+  };
+  bool _isLoading = true;
+
+  Future<void> _fetch(PaymentType type) async {
+    if (_isFetching) return;
+    _isFetching = true;
+    PaginatedData<List<Payment>>? response;
+    try {
+      if (context.mounted) {
+        response = await User.fetchPaymentHistory(
+          type: type,
+          page: _page[type]!,
+        );
+      }
+      _response = response;
+      if (_response != null) _payments[type]!.addAll(_response!.data);
+      setState(() {
+        _page.update(
+          type,
+          (value) => ++value,
+          ifAbsent: () => 1,
+        );
+        _isFetching = false;
+      });
+      if (!_response!.hasNextPage()) {
+        _refreshController[type]!.loadNoData();
+      } else {
+        _refreshController[type]!.loadComplete();
+      }
+    } on InternetConnectionException catch (_) {
+    } catch (e) {
+      if (context.mounted) AppToast.warn(L10n.of(context)!.unknownError);
+    } finally {
+      if (context.mounted) {
+        context.loaderOverlay.hide();
+      }
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  Future<void> _refresh() async {
+    context.loaderOverlay.show();
+    setState(() {
+      _payments[PaymentType.values[_currentPage]]!.clear();
+      _isFetching = false;
+      _page.update(
+        PaymentType.values[_currentPage],
+        (value) => 1,
+        ifAbsent: () => 1,
+      );
+    });
+    _fetch(PaymentType.values[_currentPage]);
+    _refreshController[PaymentType.values[_currentPage]]!.refreshCompleted(resetFooterState: false);
+    context.loaderOverlay.hide();
+  }
 
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      _payments = await User.fetchPaymentHistory(PaymentType.pay);
+      context.loaderOverlay.show();
+      for (PaymentType type in PaymentType.values) {
+        await _fetch(type);
+      }
       setState(() {});
+      if (context.mounted) context.loaderOverlay.hide();
     });
     super.initState();
   }
@@ -70,9 +154,12 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
               );
             },
           ),
-          title: const Text(
-            '款項紀錄',
-            style: TextStyle(fontSize: 18.0, color: Colors.white),
+          title: Text(
+            L10n.of(context)!.paymentRecord,
+            style: const TextStyle(
+              fontSize: 18.0,
+              color: Colors.white,
+            ),
           ),
           centerTitle: true,
         ),
@@ -87,34 +174,47 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
                   alignment: Alignment.center,
                   color: Colors.grey.shade100,
                   child: TabBar(
+                    onTap: (value) async {
+                      setState(() {
+                        _currentPage = value;
+                        _pageController.animateToPage(
+                          _currentPage,
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.ease,
+                        );
+                      });
+                    },
                     controller: _tabController,
                     indicatorColor: AppColor.secondary,
                     tabAlignment: TabAlignment.fill,
                     tabs: [
                       Tab(
                         child: Text(
-                          '付款',
+                          L10n.of(context)!.pay,
                           style: TextStyle(
                             fontSize: 14,
                             color: AppColor.paragraph,
+                            fontWeight: FontWeight.w400,
                           ),
                         ),
                       ),
                       Tab(
                         child: Text(
-                          '收款',
+                          L10n.of(context)!.receive,
                           style: TextStyle(
                             fontSize: 14,
                             color: AppColor.paragraph,
+                            fontWeight: FontWeight.w400,
                           ),
                         ),
                       ),
                       Tab(
                         child: Text(
-                          '退款',
+                          L10n.of(context)!.refund,
                           style: TextStyle(
                             fontSize: 14,
                             color: AppColor.paragraph,
+                            fontWeight: FontWeight.w400,
                           ),
                         ),
                       ),
@@ -145,14 +245,80 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
                         SizedBox(
                           height: MediaQuery.of(context).size.height * 0.9 - 40,
                           width: MediaQuery.of(context).size.width,
-                          child: ListView.builder(
-                            itemCount: _payments.length,
-                            itemBuilder: (context, index) {
-                              Payment payment = _payments[index];
-                              return PaymentRecord(payment: payment);
+                          child: SmartRefresher(
+                            enablePullDown: true,
+                            enablePullUp: true,
+                            onRefresh: _refresh,
+                            onLoading: () {
+                              _fetch(PaymentType.pay);
                             },
+                            footer: customFooter(
+                              hide: _payments[PaymentType.pay]!.isNotEmpty && _payments[PaymentType.pay]!.length < 10,
+                            ),
+                            controller: _refreshController[PaymentType.pay]!,
+                            child: _payments[PaymentType.pay]!.isEmpty
+                                ? const NoRecord()
+                                : ListView.builder(
+                                    itemCount: _payments[PaymentType.pay]!.length,
+                                    itemBuilder: (context, index) {
+                                      Payment payment = _payments[PaymentType.pay]![index];
+                                      return PaymentRecord(payment: payment);
+                                    },
+                                  ),
                           ),
-                        )
+                        ),
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.9 - 40,
+                          width: MediaQuery.of(context).size.width,
+                          child: SmartRefresher(
+                            enablePullDown: true,
+                            enablePullUp: true,
+                            onRefresh: _refresh,
+                            onLoading: () {
+                              _fetch(PaymentType.receive);
+                            },
+                            footer: customFooter(
+                              hide: _payments[PaymentType.receive]!.isNotEmpty &&
+                                  _payments[PaymentType.receive]!.length < 10,
+                            ),
+                            controller: _refreshController[PaymentType.receive]!,
+                            child: _payments[PaymentType.receive]!.isEmpty
+                                ? const NoRecord()
+                                : ListView.builder(
+                                    itemCount: _payments[PaymentType.receive]!.length,
+                                    itemBuilder: (context, index) {
+                                      Payment payment = _payments[PaymentType.receive]![index];
+                                      return PaymentRecord(payment: payment);
+                                    },
+                                  ),
+                          ),
+                        ),
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.9 - 40,
+                          width: MediaQuery.of(context).size.width,
+                          child: SmartRefresher(
+                            enablePullDown: true,
+                            enablePullUp: true,
+                            onRefresh: _refresh,
+                            onLoading: () {
+                              _fetch(PaymentType.refund);
+                            },
+                            footer: customFooter(
+                              hide: _payments[PaymentType.refund]!.isNotEmpty &&
+                                  _payments[PaymentType.refund]!.length < 10,
+                            ),
+                            controller: _refreshController[PaymentType.refund]!,
+                            child: _payments[PaymentType.refund]!.isEmpty
+                                ? const NoRecord()
+                                : ListView.builder(
+                                    itemCount: _payments[PaymentType.refund]!.length,
+                                    itemBuilder: (context, index) {
+                                      Payment payment = _payments[PaymentType.refund]![index];
+                                      return PaymentRecord(payment: payment);
+                                    },
+                                  ),
+                          ),
+                        ),
                       ],
                     ),
                     offlineChild: Container(),

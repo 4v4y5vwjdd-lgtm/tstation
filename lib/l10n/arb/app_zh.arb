@@ -344,5 +344,10 @@
   "interest": "兴趣",
   "searchCategory": "搜寻类别",
   "keywordEmpty": "关键字不得为空",
-  "post": "发布"
+  "post": "发布",
+  "paymentRecord": "款项记录",
+  "pay": "付款",
+  "receive": "收款",
+  "refund": "退款",
+  "deal": "任务"
 }

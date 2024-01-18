@@ -225,24 +225,24 @@ class User {
     }
   }
 
-  static Future<List<Payment>> fetchPaymentHistory(PaymentType type) async {
-    try {
-      var res = await Api().get(
-        path: '/api/user/payment',
-      );
-      if (res?.success ?? false) {
-        Map<PaymentType, dynamic> typeMap = {
-          PaymentType.pay: res!.data!['payment'],
-          PaymentType.receive: res.data!['receive'],
-          PaymentType.refund: res.data!['refund'],
-        };
-        return [for (var record in typeMap[type]) Payment.fromJson(record)];
-      } else {
-        return [];
-      }
-    } catch (e) {
-      return [];
+  static Future<PaginatedData<List<Payment>>?> fetchPaymentHistory({
+    required PaymentType type,
+    required int page,
+  }) async {
+    var res = await Api().get(
+      path: '/api/user/payment',
+      queries: {
+        'type': type.name,
+        'page': page.toString(),
+      },
+    );
+    if (res == null) {
+      return null;
     }
+    return PaginatedData.fromDealResponse(
+      res.data!['payments'],
+      [for (var record in res.data!['payments']['data']) Payment.fromJson(record)],
+    );
   }
 
   static Future<void> massRemoveFavorites(

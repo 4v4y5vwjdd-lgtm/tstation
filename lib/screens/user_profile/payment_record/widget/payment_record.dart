@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../models/payment.dart';
 import '../../../../styles/color.dart';
+import '../../../../utils/misc.dart';
 
 class PaymentRecord extends StatelessWidget {
   final Payment payment;
@@ -53,7 +55,7 @@ class PaymentRecord extends StatelessWidget {
                         height: 3,
                       ),
                       Text(
-                        '任務: ${payment.dealId.toString()}',
+                        '${L10n.of(context)!.deal}: ${payment.dealId.toString()}',
                         style: TextStyle(
                           color: AppColor.paragraph,
                           fontSize: 12,
@@ -65,7 +67,11 @@ class PaymentRecord extends StatelessWidget {
                 SizedBox(
                   width: MediaQuery.of(context).size.width * 0.3,
                   child: Text(
-                    '\$123',
+                    priceFormat(
+                      price: payment.amount,
+                      locale: Localizations.localeOf(context).toString(),
+                      context: context,
+                    ),
                     style: TextStyle(
                       color: AppColor.paragraph,
                       fontSize: 12,
