@@ -344,5 +344,13 @@
   "interest": "興趣",
   "searchCategory": "搜尋類別",
   "keywordEmpty": "關鍵字不得爲空",
-  "post": "發佈"
+  "post": "發佈",
+  "paymentRecord": "款項記錄",
+  "pay": "付款",
+  "receive": "收款",
+  "refund": "退款",
+  "deal": "任務",
+  "totalPay": "總付款",
+  "totalReceive": "總收款",
+  "totalRefund": "總退款"
 }

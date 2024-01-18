@@ -71,10 +71,10 @@ class _DealAppLayoutState extends State<DealAppLayout> {
               )
               .key)
       .first;
+
   @override
   void initState() {
     _currentIndex = widget.index;
-    setState(() {});
     super.initState();
   }
 
@@ -106,7 +106,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
               width: 5,
             ),
             Text(
-              L10n.of(context)!.createDeal.split(' ')[0],
+              L10n.of(context)!.post,
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w400,
@@ -256,6 +256,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
   @override
   Widget build(BuildContext context) {
+    bool keyboardIsOpened = MediaQuery.of(context).viewInsets.bottom >= 25.0;
     return CustomWillPopScope(
       canReturn: false,
       onWillPop: () async {
@@ -417,46 +418,50 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                         ),
                 ],
               ),
-        floatingActionButton: SizedBox(
-          height: 60,
-          width: 60,
-          child: FittedBox(
-            child: FloatingActionButton(
-              onPressed: () {
-                if (!_getIt.get<User>().isLoggedIn) {
-                  AppToast.info(L10n.of(context)!.notLoggedIn);
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => const AuthenticationScreen(),
+        floatingActionButton: keyboardIsOpened
+            ? Container()
+            : SizedBox(
+                height: 60,
+                width: 60,
+                child: FittedBox(
+                  child: FloatingActionButton(
+                    isExtended: true,
+                    heroTag: null,
+                    onPressed: () {
+                      if (!_getIt.get<User>().isLoggedIn) {
+                        AppToast.info(L10n.of(context)!.notLoggedIn);
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const AuthenticationScreen(),
+                          ),
+                        );
+                      } else {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const OrderScreen(),
+                          ),
+                        );
+                      }
+                    },
+                    backgroundColor: Colors.white,
+                    elevation: 0,
+                    shape: CircleBorder(
+                      side: BorderSide(color: AppColor.primary),
                     ),
-                  );
-                } else {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => const OrderScreen(),
-                    ),
-                  );
-                }
-              },
-              backgroundColor: Colors.white,
-              elevation: 0,
-              shape: CircleBorder(
-                side: BorderSide(color: AppColor.primary),
+                    child: Global.logoImagePath != null
+                        ? Image.network(
+                            Global.logoImagePath!,
+                            width: 35,
+                            height: 35,
+                          )
+                        : Image.asset(
+                            'assets/images/icon_100.png',
+                            width: 35,
+                            height: 35,
+                          ),
+                  ),
+                ),
               ),
-              child: Global.logoImagePath != null
-                  ? Image.network(
-                      Global.logoImagePath!,
-                      width: 35,
-                      height: 35,
-                    )
-                  : Image.asset(
-                      'assets/images/icon_100.png',
-                      width: 35,
-                      height: 35,
-                    ),
-            ),
-          ),
-        ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
         body: widget.pages[_currentIndex],
         resizeToAvoidBottomInset: _currentIndex == 0 ? false : true,
@@ -524,7 +529,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                   'assets/images/btn/user.png',
                   height: 18,
                 ),
-                label: L10n.of(context)!.profile,
+                label: L10n.of(context)!.profile2,
               ),
             ],
             currentIndex: _currentIndex,

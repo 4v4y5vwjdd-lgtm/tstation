@@ -119,7 +119,6 @@ class KeywordBox extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: BoxConstraints(
                   maxWidth: raints.maxWidth,
-                  minHeight: 50.0,
                   maxHeight: min(
                     options.length * minListHeight,
                     maxListHeight ?? MediaQuery.of(context).size.height,
@@ -136,6 +135,8 @@ class KeywordBox extends StatelessWidget {
                       return GestureDetector(
                         onTap: () => onSelected(option),
                         child: ListTile(
+                          dense: true,
+                          visualDensity: const VisualDensity(horizontal: 0, vertical: -2.5),
                           title: Text(
                             _getDisplayString(option),
                             style: const TextStyle(fontSize: 13.0),

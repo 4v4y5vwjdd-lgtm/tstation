@@ -2037,6 +2037,54 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Post'**
   String get post;
+
+  /// No description provided for @paymentRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Record'**
+  String get paymentRecord;
+
+  /// No description provided for @pay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get pay;
+
+  /// No description provided for @receive.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive'**
+  String get receive;
+
+  /// No description provided for @refund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get refund;
+
+  /// No description provided for @deal.
+  ///
+  /// In en, this message translates to:
+  /// **'Deal'**
+  String get deal;
+
+  /// No description provided for @totalPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Payment Amount'**
+  String get totalPay;
+
+  /// No description provided for @totalReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Receive Amount'**
+  String get totalReceive;
+
+  /// No description provided for @totalRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Refund Amount'**
+  String get totalRefund;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

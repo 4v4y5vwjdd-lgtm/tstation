@@ -34,7 +34,7 @@ String priceFormat({
   if (locale == 'en') {
     if (price >= 10000) {
       int k = price ~/ 1000;
-      return '${L10n.of(context)!.around}$k${L10n.of(context)!.k}';
+      return '${L10n.of(context)!.around}\$$k${L10n.of(context)!.k}';
     } else {
       return '\$${currency.format(price)}';
     }
