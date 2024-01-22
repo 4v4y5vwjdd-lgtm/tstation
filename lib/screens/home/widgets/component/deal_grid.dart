@@ -12,16 +12,11 @@ import '../../../../utils/misc.dart';
 
 class DealGrid extends StatelessWidget {
   final Order order;
-  // For drawing border
-  final int index;
-  final int length;
   final void Function()? onTap;
   const DealGrid({
     super.key,
     required this.order,
     this.onTap,
-    required this.index,
-    required this.length,
   });
 
   @override
@@ -33,30 +28,14 @@ class DealGrid extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.transparent,
           border: Border(
-            top: index > 1
-                ? BorderSide(
-                    color: AppColor.paragraph.withOpacity(0.25),
-                    width: 0.5,
-                  )
-                : BorderSide.none,
-            left: index % 2 == 1
-                ? BorderSide(
-                    color: AppColor.paragraph.withOpacity(0.25),
-                    width: 0.5,
-                  )
-                : BorderSide.none,
-            bottom: length % 2 == 1 && index == length - 2
-                ? BorderSide(
-                    color: AppColor.paragraph.withOpacity(0.25),
-                    width: 0.5,
-                  )
-                : BorderSide.none,
-            right: index == length - 1 && index % 2 == 0
-                ? BorderSide(
-                    color: AppColor.paragraph.withOpacity(0.25),
-                    width: 0.5,
-                  )
-                : BorderSide.none,
+            right: BorderSide(
+              color: AppColor.paragraph.withOpacity(0.2),
+              width: 0.5,
+            ),
+            bottom: BorderSide(
+              color: AppColor.paragraph.withOpacity(0.2),
+              width: 0.5,
+            ),
           ),
         ),
         padding: const EdgeInsets.all(8),
@@ -86,7 +65,7 @@ class DealGrid extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(
-                  height: 5,
+                  height: 8,
                 ),
                 SizedBox(
                   width: width,
@@ -104,7 +83,6 @@ class DealGrid extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 9,
                     ),
-                    textAlign: TextAlign.end,
                   ),
                 ),
                 const SizedBox(

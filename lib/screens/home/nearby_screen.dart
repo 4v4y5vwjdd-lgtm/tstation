@@ -24,10 +24,11 @@ class _NearbyScreenState extends State<NearbyScreen> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        SizedBox(
+        Container(
+          color: Colors.grey.shade100,
           height: 35,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(0, 8, 12, 0),
+            padding: const EdgeInsets.fromLTRB(0, 4, 12, 4),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [

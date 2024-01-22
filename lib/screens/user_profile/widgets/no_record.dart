@@ -11,8 +11,6 @@ class NoRecord extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       alignment: Alignment.center,
-      height: MediaQuery.of(context).size.height * 0.9 - 40,
-      width: MediaQuery.of(context).size.width,
       child: Text(
         customText ?? L10n.of(context)!.currentlyNoRecord,
         style: TextStyle(

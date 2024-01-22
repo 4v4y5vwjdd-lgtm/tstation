@@ -4,7 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:provider/provider.dart';
-import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
+import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 import 'package:ribbon_widget/ribbon_widget.dart';
 
 import '../../enums/network_status.dart';
@@ -63,7 +63,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
   PaginatedData<List<Order>>? _response;
   late SearchQuery _query;
   bool _isFetching = false;
-  final ptr.RefreshController _refreshController = ptr.RefreshController(initialRefresh: false);
+  final RefreshController _refreshController = RefreshController(initialRefresh: false);
   bool listView = true;
 
   int _filterCount() {
@@ -77,7 +77,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
     return count;
   }
 
-  Future<void> _search({int? page}) async {
+  Future<void> _search() async {
     if (_isFetching) return;
     _isFetching = true;
     PaginatedData<List<Order>>? response;
@@ -91,7 +91,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
           query: _query.toQuery()
             ..addAll(
               {
-                'page': (page ?? _page).toString(),
+                'page': _page.toString(),
               },
             ),
         );
@@ -241,101 +241,103 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
           ),
           centerTitle: true,
         ),
-        body: _orders.isEmpty && !_isFetching
-            ? NoRecord(
-                customText: L10n.of(context)!.noResult,
-              )
-            : Column(
-                children: [
-                  const SizedBox(
-                    height: 10,
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const SizedBox(
-                        width: 3,
-                      ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.2,
-                        child: OutlinedButton(
-                          style: ButtonStyle(
-                            side: MaterialStatePropertyAll(
-                              BorderSide(
-                                color: AppColor.primary,
-                                width: 1.0,
-                                style: BorderStyle.solid,
-                              ),
-                            ),
-                            minimumSize: MaterialStateProperty.all(
-                              const Size(75, 35),
-                            ),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            padding: MaterialStateProperty.all(
-                              EdgeInsets.zero,
-                            ),
-                          ),
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: Text(
-                            '${L10n.of(context)!.filter} ${_filterCount()}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                            ),
-                          ),
+        body: Column(
+          children: [
+            const SizedBox(
+              height: 10,
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const SizedBox(
+                  width: 3,
+                ),
+                SizedBox(
+                  width: MediaQuery.of(context).size.width * 0.2,
+                  child: OutlinedButton(
+                    style: ButtonStyle(
+                      side: MaterialStatePropertyAll(
+                        BorderSide(
+                          color: AppColor.primary,
+                          width: 1.0,
+                          style: BorderStyle.solid,
                         ),
                       ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.62,
-                        child: SortingToggleButton(
-                          values: _query.sortingOptions!,
-                          onChanged: (option, ordering) {
-                            widget.onQueryChanged?.call(option, ordering);
-                            for (SortingOption key in _query.sortingOptions!.keys) {
-                              _query.sortingOptions![key] = option == key ? ordering : SortingOrder.none;
-                            }
-                            setState(() {
-                              _page = 1;
-                            });
-                            context.loaderOverlay.show();
-                            _orders.clear();
-                            _search();
-                          },
-                        ),
+                      minimumSize: MaterialStateProperty.all(
+                        const Size(75, 35),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.only(right: 10.0),
-                        child: TextButton(
-                          onPressed: () {
-                            setState(() {
-                              listView = !listView;
-                            });
-                          },
-                          style: TextButton.styleFrom(
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            minimumSize: const Size(0, 0),
-                            padding: EdgeInsets.zero,
-                            splashFactory: NoSplash.splashFactory,
-                          ),
-                          child: Icon(
-                            listView ? Icons.grid_view_outlined : Icons.format_list_bulleted,
-                            color: AppColor.paragraph.withOpacity(0.8),
-                            size: 18,
-                          ),
-                        ),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: MaterialStateProperty.all(
+                        EdgeInsets.zero,
                       ),
-                    ],
+                    ),
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(
+                      '${L10n.of(context)!.filter} ${_filterCount()}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                      ),
+                    ),
                   ),
-                  const Divider(
-                    thickness: 1.1,
+                ),
+                SizedBox(
+                  width: MediaQuery.of(context).size.width * 0.62,
+                  child: SortingToggleButton(
+                    values: _query.sortingOptions!,
+                    onChanged: (option, ordering) {
+                      widget.onQueryChanged?.call(option, ordering);
+                      for (SortingOption key in _query.sortingOptions!.keys) {
+                        _query.sortingOptions![key] = option == key ? ordering : SortingOrder.none;
+                      }
+                      setState(() {
+                        _page = 1;
+                      });
+                      context.loaderOverlay.show();
+                      _orders.clear();
+                      _search();
+                    },
                   ),
-                  Expanded(
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 10.0),
+                  child: TextButton(
+                    onPressed: () {
+                      setState(() {
+                        listView = !listView;
+                      });
+                    },
+                    style: TextButton.styleFrom(
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      minimumSize: const Size(0, 0),
+                      padding: EdgeInsets.zero,
+                      splashFactory: NoSplash.splashFactory,
+                    ),
+                    child: Icon(
+                      listView ? Icons.grid_view_outlined : Icons.format_list_bulleted,
+                      color: AppColor.paragraph.withOpacity(0.8),
+                      size: 20,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const Divider(
+              thickness: 1.1,
+            ),
+            _orders.isEmpty && !_isFetching
+                ? Expanded(
+                    child: NoRecord(
+                      customText: L10n.of(context)!.noResult,
+                    ),
+                  )
+                : Expanded(
                     child: ScrollConfiguration(
                       behavior: DisableScrollGlow(),
                       child: StreamProvider<NetworkStatus>(
                         create: (context) => NetworkStatusService.instance.myStream,
                         initialData: NetworkStatus.online,
                         child: NetworkAware(
-                          onlineChild: ptr.SmartRefresher(
+                          onlineChild: SmartRefresher(
                             enablePullDown: true,
                             enablePullUp: true,
                             onRefresh: _refresh,
@@ -423,9 +425,6 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                         ),
                                         color: AppColor.secondary,
                                         child: DealGrid(
-                                          // For drawing border
-                                          index: index,
-                                          length: _orders.length,
                                           order: order,
                                           onTap: () {
                                             _itemAction(
@@ -445,8 +444,8 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                       ),
                     ),
                   ),
-                ],
-              ),
+          ],
+        ),
       ),
     );
   }

@@ -36,7 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
         SizedBox(
-          height: 80,
+          height: 90,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
@@ -173,30 +173,33 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(0, 8, 12, 0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () {
-                        setState(() {
-                          listView = !listView;
-                        });
-                      },
-                      style: TextButton.styleFrom(
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        minimumSize: const Size(0, 0),
-                        padding: EdgeInsets.zero,
-                        splashFactory: NoSplash.splashFactory,
+              Container(
+                color: Colors.grey.shade100,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 8, 12, 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () {
+                          setState(() {
+                            listView = !listView;
+                          });
+                        },
+                        style: TextButton.styleFrom(
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          minimumSize: const Size(0, 0),
+                          padding: EdgeInsets.zero,
+                          splashFactory: NoSplash.splashFactory,
+                        ),
+                        child: Icon(
+                          listView ? Icons.grid_view_outlined : Icons.format_list_bulleted,
+                          color: AppColor.paragraph.withOpacity(0.8),
+                          size: 20,
+                        ),
                       ),
-                      child: Icon(
-                        listView ? Icons.grid_view_outlined : Icons.format_list_bulleted,
-                        color: AppColor.paragraph.withOpacity(0.8),
-                        size: 20,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],

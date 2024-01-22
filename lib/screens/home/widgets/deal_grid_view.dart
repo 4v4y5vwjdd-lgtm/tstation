@@ -167,9 +167,6 @@ class _DealGridViewState extends State<DealGridView> {
                         ),
                         color: AppColor.secondary,
                         child: DealGrid(
-                          // For drawing border
-                          index: index,
-                          length: _orders.length,
                           order: order,
                           onTap: isOwner
                               ? () async {
