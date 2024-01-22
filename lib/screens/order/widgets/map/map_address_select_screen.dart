@@ -5,16 +5,15 @@ import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:logger/logger.dart';
 
-import '../../../widgets/place_search_box.dart';
-import '../../l10n/l10n.dart';
-import '../../models/address.dart';
-import '../../models/optional.dart';
-import '../../styles/color.dart';
-import '../../styles/text.dart';
-
-import 'models/new_order.dart';
-import 'widgets/order_map/order_map.dart';
-import 'widgets/titled_form_field.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../models/address.dart';
+import '../../../../models/optional.dart';
+import '../../../../styles/color.dart';
+import '../../../../styles/text.dart';
+import '../../../../widgets/place_search_box.dart';
+import '../../models/new_order.dart';
+import '../titled_form_field.dart';
+import 'create_order_map.dart';
 
 final _msgLog = GetIt.instance.get<Logger>(instanceName: 'msgLogger');
 
@@ -36,7 +35,7 @@ class MapAddressSelectScreen extends StatefulWidget {
 
 class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  final GlobalKey<OrderMapState> _mapKey = GlobalKey<OrderMapState>();
+  final GlobalKey<CreateOrderMapState> _mapKey = GlobalKey<CreateOrderMapState>();
   final TextEditingController _locationController = TextEditingController();
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
@@ -103,7 +102,7 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
                       child: SizedBox(
                         height: 450,
                         width: MediaQuery.of(context).size.width,
-                        child: OrderMap(
+                        child: CreateOrderMap(
                           key: _mapKey,
                           initialValue: widget.initialValue,
                           searchBox: PlaceSearchBox(

@@ -7,40 +7,26 @@ import 'package:flutter/services.dart';
 
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
-import '../../../../exceptions/google_map_api_disabled_exception.dart';
-import '../../../../l10n/l10n.dart';
-import '../../../../models/address.dart';
-import '../../../../models/order.dart';
-import '../../../../services/google_map_api.dart';
-import '../../../../styles/color.dart';
-import '../../../../utils/location.dart';
-import '../../../../utils/toast.dart';
-import '../../../../widgets/place_search_box.dart';
-import '../../fullmap_screen.dart';
+import '../models/order.dart';
+import '../screens/order/widgets/map/fullmap_screen.dart';
+import '../styles/color.dart';
+import '../utils/location.dart';
+import '../utils/toast.dart';
 
 class ViewOrderMap extends StatefulWidget {
   const ViewOrderMap({
     super.key,
-    this.onAddressChanged,
-    this.searchBox,
     required this.order,
   });
   final Order order;
 
-  final void Function(Address address)? onAddressChanged;
-  final PlaceSearchBox? searchBox;
-
   @override
-  State<ViewOrderMap> createState() => OrderMapState();
+  State<ViewOrderMap> createState() => ViewOrderMapState();
 }
 
-class OrderMapState extends State<ViewOrderMap> {
+class ViewOrderMapState extends State<ViewOrderMap> {
   Map<String, Marker> _markers = {};
   late GoogleMapController _mapController;
-
-  /// Whether the camera movement should be ignore (i.e. don't invoke `rGeocoding`)
-  bool _ignoreCameraMove = false;
-  LatLng _cameraLatLnt = const LatLng(22.3027, 114.1772);
 
   Future<void> moveCurrentPosition({required bool updateLocation}) async {
     await getCurrentPosition().then((position) {
@@ -59,7 +45,6 @@ class OrderMapState extends State<ViewOrderMap> {
   ///
   /// Zoom in/out the camera by [amount].
   Future<void> zoomCamera(double amount) {
-    _ignoreCameraMove = true;
     return _mapController.moveCamera(CameraUpdate.zoomBy(amount));
   }
 
@@ -69,44 +54,14 @@ class OrderMapState extends State<ViewOrderMap> {
   /// invocation of `onAddressChanged`, this function will update the state's internal varible(s)
   /// to prevent incorrect address updates.
   Future<void> moveCamera(bool updateLocation, double lat, double long, double zoom) async {
-    _ignoreCameraMove = !updateLocation;
-
     await _mapController.moveCamera(CameraUpdate.newLatLngZoom(LatLng(lat, long), zoom));
 
     // NOTE: Awaiting `moveCamera()` DOES NOT guarantee `_onCameraIdle` is invoked.
     // NOTE: I.e. `_onCameraIdle()` could be invoked after this function call.
   }
 
-  /// Callback function for `GoogleMap` `onCameraIdle`
-  ///
-  /// If [_ignoreCameraMove] if `true`, `onAddressChanged` will be called.\
-  /// Otherwise, change [_ignoreCameraMove] to `false`;
-  void _onCameraIdle() {
-    if (_ignoreCameraMove) {
-      _ignoreCameraMove = false;
-      return;
-    }
-
-    rGeocoding(_cameraLatLnt).then((codings) {
-      widget.onAddressChanged?.call(codings.first);
-    }).onError((error, stackTrace) {
-      if (error.runtimeType is TypeError) {
-        // map key does not exists
-        AppToast.info(L10n.of(context)!.googleServiceException);
-        return;
-      }
-      if (error.runtimeType is GoogleMapApiDisabledException) {
-        AppToast.alert(L10n.of(context)!.googleServiceException);
-        return;
-      }
-      AppToast.info(L10n.of(context)!.unknownError);
-    });
-  }
-
   @override
   void initState() {
-    _ignoreCameraMove = false; // ignore the GoogleMap.initialCameraPosition movement
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Although the state and the widget is already built, but _mapController may not been returned from GoogleMap widget.
       // Need to add delays to wait for the initialization.
@@ -171,10 +126,7 @@ class OrderMapState extends State<ViewOrderMap> {
                 fillColor: AppColor.primary.withOpacity(0.2),
               )
             },
-            onCameraMove: (position) {
-              _cameraLatLnt = position.target;
-            },
-            onCameraIdle: _onCameraIdle,
+            // onCameraIdle: _onCameraIdle,
           ),
           Positioned.fill(
             top: 20.0,

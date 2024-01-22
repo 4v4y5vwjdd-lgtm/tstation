@@ -11,9 +11,9 @@ import '../../../styles/color.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/preset_address/preset_address_selection_screen.dart';
 import '../../../widgets/toggle_formfield.dart';
-import '../map_address_select_screen.dart';
 import '../models/new_order.dart';
 
+import 'map/map_address_select_screen.dart';
 import 'titled_form_field.dart';
 
 class AddressSelectionButton extends StatefulWidget {

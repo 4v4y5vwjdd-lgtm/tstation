@@ -19,8 +19,8 @@ import '../../../../widgets/place_search_box.dart';
 
 var logger = GetIt.instance.get<Logger>();
 
-class OrderMap extends StatefulWidget {
-  const OrderMap({
+class CreateOrderMap extends StatefulWidget {
+  const CreateOrderMap({
     super.key,
     this.onAddressChanged,
     this.searchBox,
@@ -33,10 +33,10 @@ class OrderMap extends StatefulWidget {
   final LatLng? initialValue;
 
   @override
-  State<OrderMap> createState() => OrderMapState();
+  State<CreateOrderMap> createState() => CreateOrderMapState();
 }
 
-class OrderMapState extends State<OrderMap> {
+class CreateOrderMapState extends State<CreateOrderMap> {
   late GoogleMapController _mapController;
 
   /// Whether the camera movement should be ignore (i.e. don't invoke `rGeocoding`)

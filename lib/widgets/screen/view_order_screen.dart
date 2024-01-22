@@ -31,7 +31,7 @@ import '../../utils/toast.dart';
 import '../category/components/category_option.dart';
 import '../popup_menu.dart';
 import '../../screens/user_profile/deal_record/partner_details_screen.dart';
-import '../../screens/order/widgets/view_order_map/view_order_map.dart';
+import '../view_order_map.dart';
 import '../small_icon_text_button.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -69,8 +69,7 @@ class ViewOrderScreen extends StatefulWidget {
 
 class _ViewOrderScreenState extends State<ViewOrderScreen> {
   final User _user = _getIt.get<User>();
-  final GlobalKey<OrderMapState> _mapKey = GlobalKey<OrderMapState>();
-  final TextEditingController _locationController = TextEditingController();
+  final GlobalKey<ViewOrderMapState> _mapKey = GlobalKey<ViewOrderMapState>();
   late final int numberOfImg;
   late final priceHistoryLength = widget.order.priceHistory.length;
   late final bool hasSecondaryButton =
@@ -692,11 +691,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               visible: mapVisible,
                               child: ViewOrderMap(
                                 key: _mapKey,
-                                onAddressChanged: (address) {
-                                  setState(() {
-                                    _locationController.text = address.name;
-                                  });
-                                },
                                 order: widget.order,
                               ),
                             ),

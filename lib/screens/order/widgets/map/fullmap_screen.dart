@@ -12,15 +12,15 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
+import '../../../../exceptions/google_map_api_disabled_exception.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../models/address.dart';
+import '../../../../models/order.dart';
 import '../../../../services/google_map_api.dart';
+import '../../../../styles/color.dart';
+import '../../../../utils/location.dart';
 import '../../../../utils/toast.dart';
 import '../../../../widgets/place_search_box.dart';
-import '../../exceptions/google_map_api_disabled_exception.dart';
-import '../../l10n/l10n.dart';
-import '../../models/order.dart';
-import '../../styles/color.dart';
-import '../../utils/location.dart';
 
 var logger = GetIt.instance.get<Logger>();
 
