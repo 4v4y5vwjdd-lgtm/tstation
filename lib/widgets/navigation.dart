@@ -47,8 +47,7 @@ class DealAppLayout extends StatefulWidget {
   final List<Widget> pages = [
     const HomeScreen(),
     const SearchScreen(),
-    // Create order screen
-    Container(),
+    Container(), // Order screen
     const NearbyScreen(),
     const UserProfileScreen()
   ];
@@ -64,13 +63,15 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   final TextEditingController _keywordController = TextEditingController();
   final List<CategoryOption> _categories = [];
   final Country currentCountry = intl_phone.countries
-      .where((e) =>
-          e.dialCode ==
-          AppLocalization.countryMap!.entries
-              .firstWhere(
-                (entry) => entry.value == AppLocalization.currentCountryCode,
-              )
-              .key)
+      .where(
+        (e) =>
+            e.dialCode ==
+            AppLocalization.countryMap!.entries
+                .firstWhere(
+                  (entry) => entry.value == AppLocalization.currentCountryCode,
+                )
+                .key,
+      )
       .first;
 
   @override

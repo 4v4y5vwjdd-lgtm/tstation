@@ -70,7 +70,7 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
                     height: 40.0,
                     width: MediaQuery.of(context).size.width,
                     child: PlaceSearchBox(
-                      minListHeight: 55.0,
+                      minListHeight: 40.0,
                       maxListHeight: 275,
                       type: PresetAddress,
                       autoFocus: true,

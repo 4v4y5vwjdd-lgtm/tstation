@@ -90,7 +90,7 @@ class _SearchScreenState extends State<SearchScreen> {
               height: 40.0,
               width: MediaQuery.of(context).size.width,
               child: KeywordBox(
-                minListHeight: 45.0,
+                minListHeight: 40.0,
                 maxListHeight: 160,
                 focusNode: FocusNode(),
                 textEditingController: _keywordContoller,
@@ -162,7 +162,7 @@ class _SearchScreenState extends State<SearchScreen> {
               height: 40.0,
               width: MediaQuery.of(context).size.width,
               child: PlaceSearchBox(
-                minListHeight: 45.0,
+                minListHeight: 40.0,
                 maxListHeight: 160,
                 type: PresetAddress,
                 onSelected: (address) {
