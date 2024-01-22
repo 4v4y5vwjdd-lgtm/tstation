@@ -1,0 +1,278 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:timeago/timeago.dart' as timeago;
+
+import '../../../../config/definition.dart';
+import '../../../../enums/supported_locale.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../models/order.dart';
+import '../../../../styles/color.dart';
+import '../../../../styles/text.dart';
+import '../../../../utils/misc.dart';
+
+class DealGrid extends StatelessWidget {
+  final Order order;
+  // For drawing border
+  final int index;
+  final int length;
+  final void Function()? onTap;
+  const DealGrid({
+    super.key,
+    required this.order,
+    this.onTap,
+    required this.index,
+    required this.length,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width * 0.45;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.transparent,
+          border: Border(
+            top: index > 1
+                ? BorderSide(
+                    color: AppColor.paragraph.withOpacity(0.25),
+                    width: 0.5,
+                  )
+                : BorderSide.none,
+            left: index % 2 == 1
+                ? BorderSide(
+                    color: AppColor.paragraph.withOpacity(0.25),
+                    width: 0.5,
+                  )
+                : BorderSide.none,
+            bottom: length % 2 == 1 && index == length - 2
+                ? BorderSide(
+                    color: AppColor.paragraph.withOpacity(0.25),
+                    width: 0.5,
+                  )
+                : BorderSide.none,
+            right: index == length - 1 && index % 2 == 0
+                ? BorderSide(
+                    color: AppColor.paragraph.withOpacity(0.25),
+                    width: 0.5,
+                  )
+                : BorderSide.none,
+          ),
+        ),
+        padding: const EdgeInsets.all(8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Column(
+              children: [
+                Container(
+                  height: width,
+                  width: width,
+                  decoration: BoxDecoration(
+                    image: DecorationImage(
+                      image: order.thumbUrls.isEmpty && order.imageUrls.isEmpty
+                          ? const AssetImage('assets/images/default_post_icon.png')
+                          : NetworkImage(
+                              order.thumbUrls.isEmpty ? order.imageUrls[0].toString() : order.thumbUrls[0].toString(),
+                            ) as ImageProvider,
+                      fit: BoxFit.cover,
+                    ),
+                    borderRadius: BorderRadius.circular(5),
+                    border: Border.all(
+                      color: AppColor.paragraph.withOpacity(0.2),
+                      width: 1,
+                    ),
+                  ),
+                ),
+                const SizedBox(
+                  height: 5,
+                ),
+                SizedBox(
+                  width: width,
+                  child: Text(
+                    DateTime.now().difference(order.updateTime) >= const Duration(days: 7)
+                        ? DateFormat('yyyy-MM-dd').format(order.updateTime)
+                        : timeago.format(
+                            order.updateTime,
+                            locale: AppLocalization.currentLocale == SupportedLocale.en
+                                ? 'en'
+                                : AppLocalization.currentLocale == SupportedLocale.zhCn
+                                    ? 'zh_CN'
+                                    : 'zh',
+                          ),
+                    style: const TextStyle(
+                      fontSize: 9,
+                    ),
+                    textAlign: TextAlign.end,
+                  ),
+                ),
+                const SizedBox(
+                  height: 5,
+                ),
+                SizedBox(
+                  width: width,
+                  child: Text(
+                    order.title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 17,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(
+                  height: 5,
+                ),
+                SizedBox(
+                  width: width,
+                  child: Wrap(
+                    runSpacing: 4,
+                    children: List.generate(
+                      order.categories.length,
+                      (index) {
+                        return Container(
+                          decoration: BoxDecoration(
+                            color: AppColor.secondary,
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 4,
+                            horizontal: 6,
+                          ),
+                          margin: const EdgeInsets.only(right: 4),
+                          child: Text(
+                            order.categories[index].name.get(
+                              AppLocalization.currentLocale ?? SupportedLocale.en,
+                            ),
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: AppColor.paragraph,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
+              ],
+            ),
+            SizedBox(
+              width: width,
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      // No circle dot icon in flutter default library
+                      if (order.address?.radius != 0 && order.address != null) ...[
+                        ColorFiltered(
+                          colorFilter: ColorFilter.mode(
+                            AppColor.secondary,
+                            BlendMode.srcIn,
+                          ),
+                          child: Image.asset(
+                            'assets/images/circle-dot.png',
+                            height: 12,
+                          ),
+                        ),
+                      ] else ...[
+                        Icon(
+                          Icons.location_pin,
+                          color: AppColor.secondary,
+                          size: 14,
+                        ),
+                      ],
+                      const SizedBox(
+                        width: 3,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 2),
+                        child: SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.25,
+                          child: Text(
+                            order.approxAddress ?? L10n.of(context)!.anyLocation,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColor.primary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            softWrap: false,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(
+                    height: 10,
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.person_sharp,
+                            color: AppColor.paragraph,
+                            size: 16,
+                          ),
+                          Text(
+                            order.ownerUsername,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColor.paragraph,
+                            ),
+                          ),
+                        ],
+                      ),
+                      order.price < 10000
+                          ? Row(
+                              children: [
+                                UnderlineText(
+                                  text: ('\$${currency.format(order.price)}').split('.')[0],
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    color: AppColor.primary,
+                                  ),
+                                  color: AppColor.secondary,
+                                ),
+                                if (('\$${currency.format(order.price)}').split('.').length > 1)
+                                  UnderlineText(
+                                    text: '.${('\$${currency.format(order.price)}').split('.')[1]}',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: AppColor.primary,
+                                      height: 1.65,
+                                    ),
+                                    color: AppColor.secondary,
+                                  ),
+                              ],
+                            )
+                          : UnderlineText(
+                              text: priceFormat(
+                                context: context,
+                                price: order.price,
+                                locale: Localizations.localeOf(context).toString(),
+                              ),
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: AppColor.primary,
+                              ),
+                              color: AppColor.secondary,
+                            )
+                    ],
+                  ),
+                ],
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -31,7 +31,7 @@ import 'category/components/category_option.dart';
 import 'keyword_box.dart';
 import 'popup_menu.dart';
 import 'package:intl_phone_field/countries.dart' as intl_phone;
-import '../screens/home/widgets/deal_list_screen.dart';
+import '../screens/home/nearby_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -47,8 +47,9 @@ class DealAppLayout extends StatefulWidget {
   final List<Widget> pages = [
     const HomeScreen(),
     const SearchScreen(),
-    const DealListScreen(key: ValueKey('latest'), option: SortingOption.time),
-    const DealListScreen(key: ValueKey('nearby'), option: SortingOption.distance),
+    // Create order screen
+    Container(),
+    const NearbyScreen(),
     const UserProfileScreen()
   ];
 
@@ -251,7 +252,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           ],
         ),
       ),
-    ]
+    ],
   ];
 
   @override

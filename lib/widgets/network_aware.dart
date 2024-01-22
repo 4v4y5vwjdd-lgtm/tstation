@@ -8,8 +8,8 @@ import '../utils/dialog.dart';
 
 /// Return a different widget if network is offline
 class NetworkAware extends StatelessWidget {
-  final Widget onlineChild;
-  final Widget offlineChild;
+  final Widget? onlineChild;
+  final Widget? offlineChild;
   final Function()? action;
   const NetworkAware({
     super.key,
@@ -21,13 +21,13 @@ class NetworkAware extends StatelessWidget {
   Widget build(BuildContext context) {
     NetworkStatus networkStatus = Provider.of<NetworkStatus>(context);
     if (networkStatus == NetworkStatus.online) {
-      return onlineChild;
+      return onlineChild!;
     } else {
       // This timer is for getting the BuildContext in order to show the dialog
       Timer(const Duration(milliseconds: 100), () {
         showNoInternetDialog(context: context, action: action);
       });
-      return offlineChild;
+      return offlineChild!;
     }
   }
 }

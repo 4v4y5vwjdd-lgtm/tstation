@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 
-import '../../../enums/order_status.dart';
-import '../../../enums/sorting_order.dart';
-import '../../../l10n/l10n.dart';
-import '../../../models/address.dart';
-import '../../../models/optional.dart';
-import '../../../models/search_query.dart';
-import '../../../styles/color.dart';
-import '../../../widgets/place_search_box.dart';
-import '../../../widgets/toggle_formfield.dart';
-import '../../order/widgets/titled_form_field.dart';
-import '../../search/enums/sorting_option.dart';
-import '../../search/search_result_screen.dart';
+import '../../enums/order_status.dart';
+import '../../enums/sorting_order.dart';
+import '../../l10n/l10n.dart';
+import '../../models/address.dart';
+import '../../models/optional.dart';
+import '../../models/search_query.dart';
+import '../../styles/color.dart';
+import '../../widgets/place_search_box.dart';
+import '../../widgets/toggle_formfield.dart';
+import '../order/widgets/titled_form_field.dart';
+import '../search/enums/sorting_option.dart';
+import '../search/search_result_screen.dart';
 
 class SearchAreaScreen extends StatefulWidget {
   const SearchAreaScreen({super.key});

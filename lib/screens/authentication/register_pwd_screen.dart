@@ -42,174 +42,179 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
         titleSpacing: 0,
         centerTitle: true,
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(
-                  height: 12,
-                ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width,
-                  child: TextFormField(
-                    controller: _pwdController,
-                    validator: (value) {
-                      if (value == null || value.isEmpty || value.length < 6) {
-                        return L10n.of(context)!.pwdRequirement;
-                      }
-                      return null;
-                    },
-                    obscureText: isObsure[0],
-                    decoration: InputDecoration(
-                      floatingLabelBehavior: FloatingLabelBehavior.always,
-                      labelText: L10n.of(context)!.pwd,
-                      labelStyle: TextStyle(
-                        color: AppColor.theme,
-                        fontSize: 16,
-                      ),
-                      errorMaxLines: 2,
-                      suffixIcon: IconButton(
-                        splashColor: Colors.transparent,
-                        onPressed: () {
-                          setState(() {
-                            isObsure[0] = !isObsure[0];
-                          });
-                        },
-                        icon: Icon(
-                          isObsure[0] ? Icons.visibility : Icons.visibility_off,
-                          size: 20,
-                        ),
-                      ),
+      body: Stack(
+        children: [
+          SizedBox(
+            height: MediaQuery.of(context).size.height,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(
+                      height: 12,
                     ),
-                  ),
-                ),
-                const SizedBox(
-                  height: 12,
-                ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width,
-                  child: TextFormField(
-                    controller: _confirmPwdController,
-                    validator: (value) {
-                      if (value == null || value.isEmpty || value != _pwdController.text) {
-                        return L10n.of(context)!.confirmPwdException;
-                      }
-                      return null;
-                    },
-                    obscureText: isObsure[1],
-                    decoration: InputDecoration(
-                      floatingLabelBehavior: FloatingLabelBehavior.always,
-                      labelText: L10n.of(context)!.confirmPwd,
-                      labelStyle: TextStyle(
-                        color: AppColor.theme,
-                        fontSize: 16,
-                      ),
-                      suffixIcon: IconButton(
-                        splashColor: Colors.transparent,
-                        onPressed: () {
-                          setState(() {
-                            isObsure[1] = !isObsure[1];
-                          });
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width,
+                      child: TextFormField(
+                        autofocus: true,
+                        controller: _pwdController,
+                        validator: (value) {
+                          if (value == null || value.isEmpty || value.length < 6) {
+                            return L10n.of(context)!.pwdRequirement;
+                          }
+                          return null;
                         },
-                        icon: Icon(
-                          isObsure[1] ? Icons.visibility : Icons.visibility_off,
-                          size: 20,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(
-                  height: 20,
-                ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width,
-                  child: FloatingActionButton.extended(
-                    heroTag: null,
-                    elevation: 0,
-                    highlightElevation: 0,
-                    backgroundColor: AppColor.primary.withOpacity(0.7),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                    onPressed: () async {
-                      closeKeyboard();
-                      if (!(_formKey.currentState as FormState).validate()) {
-                        AppToast.warn(L10n.of(context)!.generalFieldException);
-                        return;
-                      }
-                      var res = await Api().put(
-                        path: '/api/user',
-                        payload: {
-                          'new_password': _pwdController.text,
-                          'confirm_password': _confirmPwdController.text,
-                        },
-                        headers: Api().defaultHeaders,
-                      );
-                      if (!(res?.success ?? false)) {
-                        AppToast.alert(res?.message ?? '');
-                      } else {
-                        if (context.mounted) {
-                          AppToast.success(L10n.of(context)!.pwdSet);
-                        }
-
-                        if (context.mounted) {
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(
-                              builder: (context) => CategorySelectionScreen(
-                                max: 5,
-                                canSkip: true,
-                                title: L10n.of(context)!.chooseInterest,
-                                description: L10n.of(context)!.maxInterest,
-                                onSubmitted: (selectedOptions) async {
-                                  String interest = selectedOptions
-                                      .map((e) => jsonEncode({e.type.queryText: e.id}))
-                                      .toList()
-                                      .toString();
-                                  var res = await Api().put(
-                                    path: '/api/user',
-                                    payload: {
-                                      'interest': interest,
-                                    },
-                                  );
-                                  if (!(res?.success ?? false)) {
-                                    AppToast.alert(res?.validationErrors()['interest']);
-                                  } else {
-                                    if (context.mounted) {
-                                      AppToast.success(L10n.of(context)!.userProfUpdated);
-                                      await _getIt.get<User>().fetchUserData(context).then((_) {
-                                        Navigator.of(context).pushAndRemoveUntil(
-                                          MaterialPageRoute(
-                                            builder: (context) {
-                                              return DealAppLayout(index: 4);
-                                            },
-                                          ),
-                                          (route) => false,
-                                        );
-                                      });
-                                    }
-                                  }
-                                },
-                              ),
+                        obscureText: isObsure[0],
+                        decoration: InputDecoration(
+                          floatingLabelBehavior: FloatingLabelBehavior.always,
+                          labelText: L10n.of(context)!.pwd,
+                          labelStyle: TextStyle(
+                            color: AppColor.theme,
+                            fontSize: 16,
+                          ),
+                          errorMaxLines: 2,
+                          suffixIcon: IconButton(
+                            splashColor: Colors.transparent,
+                            onPressed: () {
+                              setState(() {
+                                isObsure[0] = !isObsure[0];
+                              });
+                            },
+                            icon: Icon(
+                              isObsure[0] ? Icons.visibility : Icons.visibility_off,
+                              size: 20,
                             ),
-                          );
-                        }
-                      }
-                    },
-                    label: Text(
-                      L10n.of(context)!.confirm,
-                      style: const TextStyle(
-                        color: Colors.white,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                    const SizedBox(
+                      height: 12,
+                    ),
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width,
+                      child: TextFormField(
+                        controller: _confirmPwdController,
+                        validator: (value) {
+                          if (value == null || value.isEmpty || value != _pwdController.text) {
+                            return L10n.of(context)!.confirmPwdException;
+                          }
+                          return null;
+                        },
+                        obscureText: isObsure[1],
+                        decoration: InputDecoration(
+                          floatingLabelBehavior: FloatingLabelBehavior.always,
+                          labelText: L10n.of(context)!.confirmPwd,
+                          labelStyle: TextStyle(
+                            color: AppColor.theme,
+                            fontSize: 16,
+                          ),
+                          suffixIcon: IconButton(
+                            splashColor: Colors.transparent,
+                            onPressed: () {
+                              setState(() {
+                                isObsure[1] = !isObsure[1];
+                              });
+                            },
+                            icon: Icon(
+                              isObsure[1] ? Icons.visibility : Icons.visibility_off,
+                              size: 20,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Container(
+              width: MediaQuery.of(context).size.width * 0.9,
+              margin: const EdgeInsets.only(bottom: 20),
+              child: FloatingActionButton.extended(
+                heroTag: null,
+                elevation: 0,
+                highlightElevation: 0,
+                backgroundColor: AppColor.primary.withOpacity(0.7),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                onPressed: () async {
+                  closeKeyboard();
+                  if (!(_formKey.currentState as FormState).validate()) {
+                    AppToast.warn(L10n.of(context)!.generalFieldException);
+                    return;
+                  }
+                  var res = await Api().put(
+                    path: '/api/user',
+                    payload: {
+                      'new_password': _pwdController.text,
+                      'confirm_password': _confirmPwdController.text,
+                    },
+                    headers: Api().defaultHeaders,
+                  );
+                  if (!(res?.success ?? false)) {
+                    AppToast.alert(res?.message ?? '');
+                  } else {
+                    if (context.mounted) {
+                      AppToast.success(L10n.of(context)!.pwdSet);
+                    }
+
+                    if (context.mounted) {
+                      Navigator.of(context).pushReplacement(
+                        MaterialPageRoute(
+                          builder: (context) => CategorySelectionScreen(
+                            max: 5,
+                            canSkip: true,
+                            title: L10n.of(context)!.chooseInterest,
+                            description: L10n.of(context)!.maxInterest,
+                            onSubmitted: (selectedOptions) async {
+                              String interest =
+                                  selectedOptions.map((e) => jsonEncode({e.type.queryText: e.id})).toList().toString();
+                              var res = await Api().put(
+                                path: '/api/user',
+                                payload: {
+                                  'interest': interest,
+                                },
+                              );
+                              if (!(res?.success ?? false)) {
+                                AppToast.alert(res?.validationErrors()['interest']);
+                              } else {
+                                if (context.mounted) {
+                                  AppToast.success(L10n.of(context)!.userProfUpdated);
+                                  await _getIt.get<User>().fetchUserData(context).then((_) {
+                                    Navigator.of(context).pushAndRemoveUntil(
+                                      MaterialPageRoute(
+                                        builder: (context) {
+                                          return DealAppLayout(index: 4);
+                                        },
+                                      ),
+                                      (route) => false,
+                                    );
+                                  });
+                                }
+                              }
+                            },
+                          ),
+                        ),
+                      );
+                    }
+                  }
+                },
+                label: Text(
+                  L10n.of(context)!.confirm,
+                  style: const TextStyle(
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
