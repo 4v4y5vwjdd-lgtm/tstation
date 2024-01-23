@@ -82,6 +82,52 @@ class _DealRecordState extends State<DealRecord> {
           padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
           child: Column(
             children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(0, 8, 8, 0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Text(
+                      widget.disableDate
+                          ? ''
+                          : DateTime.now().difference(widget.order.updateTime) >= const Duration(days: 7)
+                              ? DateFormat('yyyy-MM-dd').format(widget.order.updateTime)
+                              : timeago.format(
+                                  widget.order.updateTime,
+                                  locale: AppLocalization.currentLocale == SupportedLocale.en
+                                      ? 'en'
+                                      : AppLocalization.currentLocale == SupportedLocale.zhCn
+                                          ? 'zh_CN'
+                                          : 'zh',
+                                ),
+                      style: const TextStyle(
+                        fontSize: 10,
+                      ),
+                      strutStyle: const StrutStyle(
+                        height: 1,
+                      ),
+                    ),
+                    widget.displayStatus != null
+                        ? Padding(
+                            padding: const EdgeInsets.only(left: 5),
+                            child: UnderlineText(
+                              text: widget.order.statusId == 12 &&
+                                      widget.order.applicantsId?.length != null &&
+                                      widget.order.applicantsId!.isNotEmpty &&
+                                      user.id == widget.order.ownerId
+                                  ? L10n.of(context)!.toBeAccepted
+                                  : widget.displayStatus!.replaceAll(RegExp(r'\.'), ''),
+                              style: TextStyle(
+                                color: AppColor.primary,
+                                fontSize: 13,
+                              ),
+                              color: AppColor.secondary,
+                            ),
+                          )
+                        : Container(),
+                  ],
+                ),
+              ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -142,52 +188,6 @@ class _DealRecordState extends State<DealRecord> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.54,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              Text(
-                                widget.disableDate
-                                    ? ''
-                                    : DateTime.now().difference(widget.order.updateTime) >= const Duration(days: 7)
-                                        ? DateFormat('yyyy-MM-dd').format(widget.order.updateTime)
-                                        : timeago.format(
-                                            widget.order.updateTime,
-                                            locale: AppLocalization.currentLocale == SupportedLocale.en
-                                                ? 'en'
-                                                : AppLocalization.currentLocale == SupportedLocale.zhCn
-                                                    ? 'zh_CN'
-                                                    : 'zh',
-                                          ),
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                ),
-                                strutStyle: const StrutStyle(
-                                  height: 1,
-                                ),
-                              ),
-                              widget.displayStatus != null
-                                  ? Padding(
-                                      padding: const EdgeInsets.only(left: 5),
-                                      child: UnderlineText(
-                                        text: widget.order.statusId == 12 &&
-                                                widget.order.applicantsId?.length != null &&
-                                                widget.order.applicantsId!.isNotEmpty &&
-                                                user.id == widget.order.ownerId
-                                            ? L10n.of(context)!.toBeAccepted
-                                            : widget.displayStatus!.replaceAll(RegExp(r'\.'), ''),
-                                        style: TextStyle(
-                                          color: AppColor.primary,
-                                          fontSize: 13,
-                                        ),
-                                        color: AppColor.secondary,
-                                      ),
-                                    )
-                                  : Container(),
-                            ],
-                          ),
-                        ),
                         const SizedBox(
                           height: 10,
                         ),
@@ -219,7 +219,7 @@ class _DealRecordState extends State<DealRecord> {
                                   '#${category.name.get(AppLocalization.currentLocale ?? SupportedLocale.en)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
-                                    fontSize: 12,
+                                    fontSize: 11,
                                   ),
                                 ),
                               ]
@@ -329,7 +329,7 @@ class _DealRecordState extends State<DealRecord> {
               const SizedBox(
                 height: 10,
               ),
-              if (widget.buttonsOnPressed != null)
+              if (widget.buttonsOnPressed != null) ...[
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
@@ -347,6 +347,7 @@ class _DealRecordState extends State<DealRecord> {
                               color: widget.buttonsColors![i],
                             ),
                           ),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           backgroundColor: (widget.buttonOutlined?[i] ?? true)
                               ? null
                               : MaterialStateProperty.all(
@@ -367,6 +368,7 @@ class _DealRecordState extends State<DealRecord> {
                     ],
                   ],
                 )
+              ]
             ],
           ),
         ),

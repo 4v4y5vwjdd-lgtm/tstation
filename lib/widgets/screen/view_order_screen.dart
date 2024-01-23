@@ -818,7 +818,10 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           SizedBox(
                             width: canShare ? null : MediaQuery.of(context).size.width * 0.925,
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              // XOR -> only return true when there is exactly one button
+                              mainAxisAlignment: hasMainFloatingButton ^ hasSecondaryButton
+                                  ? MainAxisAlignment.center
+                                  : MainAxisAlignment.spaceEvenly,
                               children: [
                                 hasMainFloatingButton
                                     ? Padding(

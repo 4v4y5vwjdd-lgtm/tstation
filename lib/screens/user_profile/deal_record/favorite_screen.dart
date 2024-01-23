@@ -269,6 +269,10 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                                               selected.contains(id)
                                                                   ? selected.remove(id)
                                                                   : selected.add(id);
+                                                              if (selected.length ==
+                                                                  _orders.length + _inactiveOrders.length) {
+                                                                selectedAll = true;
+                                                              }
                                                             });
                                                           },
                                                           style: OutlinedButton.styleFrom(
@@ -334,6 +338,9 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                                 String id = order.id.toString();
                                                 setState(() {
                                                   selected.contains(id) ? selected.remove(id) : selected.add(id);
+                                                  if (selected.length == _orders.length + _inactiveOrders.length) {
+                                                    selectedAll = true;
+                                                  }
                                                 });
                                               },
                                               style: OutlinedButton.styleFrom(

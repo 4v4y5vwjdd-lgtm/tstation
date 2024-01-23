@@ -67,12 +67,12 @@ class LanguageScreen extends StatelessWidget {
                         foregroundColor: Colors.white,
                       ),
                       onPressed: () {
+                        AppToast.success(L10n.of(context)!.langUpdated);
                         DealApp.setLocale(context, const Locale('zh', 'HK'));
                         WidgetsBinding.instance.addPostFrameCallback((_) {
                           AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
                         });
                         lstorage.write(key: 'lang', value: 'zhHK');
-                        AppToast.success(L10n.of(context)!.langUpdated);
                         Navigator.of(context).pop();
                       },
                       child: Row(
@@ -102,12 +102,12 @@ class LanguageScreen extends StatelessWidget {
                         foregroundColor: Colors.white,
                       ),
                       onPressed: () {
+                        AppToast.success(L10n.of(context)!.langUpdated);
                         DealApp.setLocale(context, const Locale('zh'));
                         WidgetsBinding.instance.addPostFrameCallback((_) {
                           AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
                         });
                         lstorage.write(key: 'lang', value: 'zh');
-                        AppToast.success(L10n.of(context)!.langUpdated);
                         Navigator.of(context).pop();
                       },
                       child: Row(
@@ -137,12 +137,12 @@ class LanguageScreen extends StatelessWidget {
                         foregroundColor: Colors.white,
                       ),
                       onPressed: () {
+                        AppToast.success(L10n.of(context)!.langUpdated);
                         DealApp.setLocale(context, const Locale('en'));
                         WidgetsBinding.instance.addPostFrameCallback((_) {
                           AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
                         });
                         lstorage.write(key: 'lang', value: 'en');
-                        AppToast.success(L10n.of(context)!.langUpdated);
                         Navigator.of(context).pop();
                       },
                       child: Row(

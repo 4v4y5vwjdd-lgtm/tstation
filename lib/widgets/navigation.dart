@@ -360,7 +360,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                 title: SizedBox(
                   height: 40,
                   child: KeywordBox(
-                    minListHeight: 100.0,
+                    minListHeight: 40.0,
                     maxListHeight: 160,
                     focusNode: FocusNode(),
                     textEditingController: _keywordController,
