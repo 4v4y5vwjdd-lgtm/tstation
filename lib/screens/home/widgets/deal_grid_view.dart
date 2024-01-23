@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -131,14 +132,11 @@ class _DealGridViewState extends State<DealGridView> {
                 ? const Center(
                     child: CircularProgressIndicator(),
                   )
-                : GridView.builder(
-                    itemCount: _orders.length,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                : MasonryGridView.builder(
+                    gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
-                      crossAxisSpacing: 0,
-                      mainAxisSpacing: 0,
-                      childAspectRatio: 0.48,
                     ),
+                    itemCount: _orders.length,
                     itemBuilder: (context, index) {
                       Order order = _orders[index];
                       int priceHistoryLength = order.priceHistory.length;
@@ -166,6 +164,7 @@ class _DealGridViewState extends State<DealGridView> {
                           fontWeight: FontWeight.bold,
                         ),
                         color: AppColor.secondary,
+                        location: RibbonLocation.topEnd,
                         child: DealGrid(
                           order: order,
                           onTap: isOwner

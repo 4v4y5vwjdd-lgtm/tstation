@@ -15,21 +15,17 @@ import '../screens/user_profile/deal_record/partner_details_screen.dart';
 
 import 'deal.dart';
 
-/// Checks whether the device is connected to the internet continuously
+/// Checks continuously whether the device is connected to the internet
 class NetworkStatusService {
   NetworkStatusService._internal();
-
   static final NetworkStatusService _instance = NetworkStatusService._internal();
-
   static NetworkStatusService get instance => _instance;
 
   Connectivity connectivity = Connectivity();
-
   StreamController<NetworkStatus> controller = StreamController.broadcast();
+  Stream<NetworkStatus> get networkStream => controller.stream;
 
-  Stream<NetworkStatus> get myStream => controller.stream;
-
-  void initialise() async {
+  void initialize() async {
     ConnectivityResult result = await connectivity.checkConnectivity();
     _checkStatus(result);
     connectivity.onConnectivityChanged.listen((result) {

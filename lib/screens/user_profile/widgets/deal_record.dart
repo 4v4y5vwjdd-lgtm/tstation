@@ -64,13 +64,10 @@ class _DealRecordState extends State<DealRecord> {
         },
         child: Container(
           alignment: Alignment.center,
-          margin: widget.showBorder ? const EdgeInsets.symmetric(horizontal: 10, vertical: 8) : null,
+          margin: widget.showBorder ? const EdgeInsets.all(8) : null,
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: const Color.fromRGBO(255, 255, 255, 1),
-            ),
+            borderRadius: BorderRadius.circular(5),
             boxShadow: widget.showBorder
                 ? [
                     BoxShadow(
@@ -82,7 +79,7 @@ class _DealRecordState extends State<DealRecord> {
                   ]
                 : null,
           ),
-          padding: const EdgeInsets.fromLTRB(10, 15, 10, 15),
+          padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
           child: Column(
             children: [
               Row(

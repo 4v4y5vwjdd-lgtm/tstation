@@ -25,8 +25,19 @@ class DealList extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        // Render for GestureDetector
-        color: Colors.transparent,
+        margin: const EdgeInsets.all(5),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(3),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.15),
+              spreadRadius: 1,
+              blurRadius: 1,
+              offset: const Offset(0, 0),
+            ),
+          ],
+        ),
         child: Column(
           children: [
             Row(
@@ -260,10 +271,6 @@ class DealList extends StatelessWidget {
             ),
             const SizedBox(
               height: 15,
-            ),
-            const Divider(
-              thickness: 0.6,
-              height: 0,
             ),
           ],
         ),

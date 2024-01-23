@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter_pannable_rating_bar/flutter_pannable_rating_bar.dart';
 
-import '../../../config/definition.dart';
-import '../../../enums/supported_locale.dart';
 import '../../../styles/color.dart';
 
 class TextRatingBar extends StatefulWidget {
@@ -26,8 +24,6 @@ class TextRatingBar extends StatefulWidget {
 class _TextRatingBarState extends State<TextRatingBar> {
   final GlobalKey<FormFieldState> _fieldKey = GlobalKey();
   double? rating;
-  // English translation is too long for display
-  bool isEn = AppLocalization.currentLocale == SupportedLocale.en;
 
   @override
   void initState() {
@@ -40,25 +36,25 @@ class _TextRatingBarState extends State<TextRatingBar> {
     return FormField(
       key: _fieldKey,
       builder: (FormFieldState<double> field) {
-        return SizedBox(
-          width: MediaQuery.of(context).size.width * 0.55,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 5.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.2,
-                  child: Text(
-                    widget.text,
-                    style: TextStyle(
-                      color: AppColor.primary,
-                      fontSize: 12,
-                    ),
-                    textAlign: TextAlign.center,
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              SizedBox(
+                width: 110,
+                child: Text(
+                  widget.text,
+                  style: TextStyle(
+                    color: AppColor.primary,
+                    fontSize: 12,
                   ),
+                  textAlign: TextAlign.end,
                 ),
-                PannableRatingBar(
+              ),
+              SizedBox(
+                width: 110,
+                child: PannableRatingBar(
                   rate: rating ?? 0.0,
                   valueTransformer:
                       widget.initialValue != null ? rawValueTransformer : (value) => value.round().toDouble(),
@@ -97,15 +93,18 @@ class _TextRatingBarState extends State<TextRatingBar> {
                           widget.onChanged?.call(value);
                         },
                 ),
-                Text(
+              ),
+              SizedBox(
+                width: 110,
+                child: Text(
                   widget.appendText ?? (rating?.toStringAsFixed(1) ?? '0.0'),
                   style: TextStyle(
                     color: AppColor.paragraph.withOpacity(0.8),
                     fontSize: 13,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         );
       },

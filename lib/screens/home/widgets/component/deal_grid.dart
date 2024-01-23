@@ -21,49 +21,68 @@ class DealGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width * 0.45;
+    final width = MediaQuery.of(context).size.width * 0.42;
     return GestureDetector(
       onTap: onTap,
       child: Container(
+        margin: const EdgeInsets.all(3),
         decoration: BoxDecoration(
-          color: Colors.transparent,
-          border: Border(
-            right: BorderSide(
-              color: AppColor.paragraph.withOpacity(0.2),
-              width: 0.5,
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(3),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.15),
+              spreadRadius: 1,
+              blurRadius: 1,
+              offset: const Offset(0, 0),
             ),
-            bottom: BorderSide(
-              color: AppColor.paragraph.withOpacity(0.2),
-              width: 0.5,
-            ),
-          ),
+          ],
         ),
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(10),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Column(
               children: [
-                Container(
-                  height: width,
-                  width: width,
-                  decoration: BoxDecoration(
-                    image: DecorationImage(
-                      image: order.thumbUrls.isEmpty && order.imageUrls.isEmpty
-                          ? const AssetImage('assets/images/default_post_icon.png')
-                          : NetworkImage(
+                order.thumbUrls.isEmpty && order.imageUrls.isEmpty
+                    ? Container()
+                    : Container(
+                        height: width,
+                        width: width,
+                        decoration: BoxDecoration(
+                          image: DecorationImage(
+                            image: NetworkImage(
                               order.thumbUrls.isEmpty ? order.imageUrls[0].toString() : order.thumbUrls[0].toString(),
-                            ) as ImageProvider,
-                      fit: BoxFit.cover,
-                    ),
-                    borderRadius: BorderRadius.circular(5),
-                    border: Border.all(
-                      color: AppColor.paragraph.withOpacity(0.2),
-                      width: 1,
-                    ),
-                  ),
-                ),
+                            ),
+                            fit: BoxFit.cover,
+                          ),
+                          borderRadius: BorderRadius.circular(5),
+                          border: Border.all(
+                            color: AppColor.paragraph.withOpacity(0.2),
+                            width: 1,
+                          ),
+                        ),
+                      ),
+                // Container(
+                //   height: width,
+                //   width: width,
+                //   decoration: BoxDecoration(
+                //     image: DecorationImage(
+                //       image: order.thumbUrls.isEmpty && order.imageUrls.isEmpty
+                //           ? const AssetImage('assets/images/default_post_icon.png')
+                //           : NetworkImage(
+                //               order.thumbUrls.isEmpty ? order.imageUrls[0].toString() : order.thumbUrls[0].toString(),
+                //             ) as ImageProvider,
+                //       fit: BoxFit.cover,
+                //     ),
+                //     borderRadius: BorderRadius.circular(5),
+                //     border: Border.all(
+                //       color: AppColor.paragraph.withOpacity(0.2),
+                //       width: 1,
+                //     ),
+                //   ),
+                // ),
                 const SizedBox(
                   height: 8,
                 ),
@@ -103,37 +122,40 @@ class DealGrid extends StatelessWidget {
                 const SizedBox(
                   height: 5,
                 ),
-                SizedBox(
-                  width: width,
-                  child: Wrap(
-                    runSpacing: 4,
-                    children: List.generate(
-                      order.categories.length,
-                      (index) {
-                        return Container(
-                          decoration: BoxDecoration(
-                            color: AppColor.secondary,
-                            borderRadius: BorderRadius.circular(5),
+                // true
+                order.thumbUrls.isEmpty && order.imageUrls.isEmpty
+                    ? SizedBox(
+                        width: width,
+                        child: Wrap(
+                          runSpacing: 4,
+                          children: List.generate(
+                            order.categories.length,
+                            (index) {
+                              return Container(
+                                decoration: BoxDecoration(
+                                  color: AppColor.secondary,
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 4,
+                                  horizontal: 6,
+                                ),
+                                margin: const EdgeInsets.only(right: 4),
+                                child: Text(
+                                  order.categories[index].name.get(
+                                    AppLocalization.currentLocale ?? SupportedLocale.en,
+                                  ),
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: AppColor.paragraph,
+                                  ),
+                                ),
+                              );
+                            },
                           ),
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 4,
-                            horizontal: 6,
-                          ),
-                          margin: const EdgeInsets.only(right: 4),
-                          child: Text(
-                            order.categories[index].name.get(
-                              AppLocalization.currentLocale ?? SupportedLocale.en,
-                            ),
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: AppColor.paragraph,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
+                        ),
+                      )
+                    : Container(),
                 const SizedBox(
                   height: 10,
                 ),

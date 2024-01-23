@@ -1,5 +1,6 @@
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
@@ -85,6 +86,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
       if (_query.sortingOptions![SortingOption.distance] != SortingOrder.none) {
         _query = _query.copyWith(position: Optional(await getCurrentPosition()));
       }
+      print(_query.toQuery().toString());
       if (context.mounted) {
         response = await Order.search(
           context,
@@ -334,7 +336,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                     child: ScrollConfiguration(
                       behavior: DisableScrollGlow(),
                       child: StreamProvider<NetworkStatus>(
-                        create: (context) => NetworkStatusService.instance.myStream,
+                        create: (context) => NetworkStatusService.instance.networkStream,
                         initialData: NetworkStatus.online,
                         child: NetworkAware(
                           onlineChild: SmartRefresher(
@@ -389,13 +391,10 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                       );
                                     },
                                   )
-                                : GridView.builder(
+                                : MasonryGridView.builder(
                                     itemCount: _orders.length,
-                                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                    gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(
                                       crossAxisCount: 2,
-                                      crossAxisSpacing: 0,
-                                      mainAxisSpacing: 0,
-                                      childAspectRatio: 0.48,
                                     ),
                                     itemBuilder: (context, index) {
                                       Order order = _orders[index];

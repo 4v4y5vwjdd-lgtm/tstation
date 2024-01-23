@@ -132,8 +132,8 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
 
   @override
   void initState() {
-    _connectivity.initialise();
-    _connectivity.myStream.listen(null);
+    _connectivity.initialize();
+    _connectivity.networkStream.listen(null);
     initDeepLinks();
     WidgetsBinding.instance.addObserver(this);
     super.initState();

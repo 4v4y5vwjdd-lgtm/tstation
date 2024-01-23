@@ -267,7 +267,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                             Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: Text(
-                                L10n.of(context)!.dealDetail,
+                                capitalize(L10n.of(context)!.dealDetail),
                                 style: const TextStyle(
                                   fontSize: 18,
                                   color: Colors.black,
@@ -405,7 +405,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   ),
                                   child: SizedBox(
                                     height: 146,
-                                    width: MediaQuery.of(context).size.width * 0.68,
+                                    width: MediaQuery.of(context).size.width,
                                     child: ListView.builder(
                                       itemCount: ratingTexts.length,
                                       itemBuilder: (context, index) {
