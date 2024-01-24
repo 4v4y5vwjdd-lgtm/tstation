@@ -514,17 +514,34 @@ class _ReviewScreenState extends State<ReviewScreen> {
                             );
 
                             if ((res?.success ?? false) && context.mounted) {
-                              AppToast.success(L10n.of(context)!.reviewSubmitted);
-                              Navigator.of(context).pushReplacement(
-                                MaterialPageRoute(
-                                  builder: (context) => widget.isOwner
-                                      ? const PostDealRecordsScreen(tabIndex: 3)
-                                      : const DoDealRecordsScreen(tabindex: 3),
-                                ),
-                              );
+                              if (int.parse(res!.data!['delayDays']) > 0) {
+                                reviewSubmittedDialog(
+                                  context: context,
+                                  days: res.data!['delayDays'],
+                                  receipient: widget.isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer,
+                                  onClosed: () {
+                                    Navigator.of(context).pushReplacement(
+                                      MaterialPageRoute(
+                                        builder: (context) => widget.isOwner
+                                            ? const PostDealRecordsScreen(tabIndex: 3)
+                                            : const DoDealRecordsScreen(tabindex: 3),
+                                      ),
+                                    );
+                                  },
+                                );
+                              } else {
+                                AppToast.success(L10n.of(context)!.reviewSubmitted);
+                                Navigator.of(context).pushReplacement(
+                                  MaterialPageRoute(
+                                    builder: (context) => widget.isOwner
+                                        ? const PostDealRecordsScreen(tabIndex: 3)
+                                        : const DoDealRecordsScreen(tabindex: 3),
+                                  ),
+                                );
+                              }
                             } else {
                               if (context.mounted) {
-                                AppToast.success(res?.message ?? L10n.of(context)!.networkError);
+                                AppToast.warn(res?.message ?? L10n.of(context)!.networkError);
                               }
                             }
                           } on InternetConnectionException catch (_) {

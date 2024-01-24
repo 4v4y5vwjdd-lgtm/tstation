@@ -2,13 +2,16 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_dialogs/dialogs.dart';
 
+import '../../../../config/definition.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
 import '../../../../models/partner.dart';
 import '../../../../models/payment.dart';
 import '../../../../models/review.dart';
+import '../../../../models/translation.dart';
 import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
@@ -21,13 +24,14 @@ import '../partner_details_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
-class CompletedDealScreen extends StatelessWidget {
+class CompletedDealScreen extends StatefulWidget {
   final Order order;
   final Partner partner;
   final Partner? redirectTarget;
   final Review? review;
   final Payment? payment;
   final bool enablePaymentDetails;
+  final bool isOwner;
   const CompletedDealScreen({
     super.key,
     required this.order,
@@ -36,13 +40,43 @@ class CompletedDealScreen extends StatelessWidget {
     required this.review,
     required this.payment,
     this.enablePaymentDetails = true,
+    required this.isOwner,
   });
+
+  @override
+  State<CompletedDealScreen> createState() => _CompletedDealScreenState();
+}
+
+class _CompletedDealScreenState extends State<CompletedDealScreen> {
+  List<String> ratingTexts = [];
+
+  @override
+  void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      context.loaderOverlay.show();
+      List criteria = [];
+
+      if (widget.isOwner) {
+        criteria = (await Review.getCriteria(context))['do']!;
+      } else {
+        criteria = (await Review.getCriteria(context))['post']!;
+      }
+      for (var c in criteria) {
+        ratingTexts.add(
+          Translation.fromFieldName('name', c).get(AppLocalization.currentLocale!),
+        );
+      }
+      setState(() {});
+      if (context.mounted) context.loaderOverlay.hide();
+    });
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
     final User user = _getIt.get<User>();
-    bool isOwner = user.id == order.ownerId;
-    bool isPartnerOwner = partner.id == order.ownerId;
+    bool isOwner = user.id == widget.order.ownerId;
+    bool isPartnerOwner = widget.partner.id == widget.order.ownerId;
     return Scaffold(
       appBar: AppBar(
         elevation: 0.0,
@@ -53,7 +87,7 @@ class CompletedDealScreen extends StatelessWidget {
           },
         ),
         title: Text(
-          !enablePaymentDetails
+          !widget.enablePaymentDetails
               ? isPartnerOwner
                   ? L10n.of(context)!.postRatings
                   : L10n.of(context)!.doRatings
@@ -119,22 +153,22 @@ class CompletedDealScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '${L10n.of(context)!.transactionNumber}: ${order.id}',
+                                  '${L10n.of(context)!.transactionNumber}: ${widget.order.id}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '${L10n.of(context)!.createdAt}: ${localTimezone(order.createTime)}',
+                                  '${L10n.of(context)!.createdAt}: ${localTimezone(widget.order.createTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
-                                if (enablePaymentDetails) ...[
+                                if (widget.enablePaymentDetails) ...[
                                   Text(
-                                    '${isOwner ? L10n.of(context)!.paymentNumber : L10n.of(context)!.receiveNumber}: ${payment?.id ?? ''}',
+                                    '${isOwner ? L10n.of(context)!.paymentNumber : L10n.of(context)!.receiveNumber}: ${widget.payment?.id ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -142,8 +176,8 @@ class CompletedDealScreen extends StatelessWidget {
                                   ),
                                   Text(
                                     isOwner
-                                        ? '${L10n.of(context)!.paymentMethod}: ${payment?.paymentMethod ?? ''}'
-                                        : '${L10n.of(context)!.receiveMethod}: ${payment?.receiveMethod ?? ''}',
+                                        ? '${L10n.of(context)!.paymentMethod}: ${widget.payment?.paymentMethod ?? ''}'
+                                        : '${L10n.of(context)!.receiveMethod}: ${widget.payment?.receiveMethod ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -151,15 +185,15 @@ class CompletedDealScreen extends StatelessWidget {
                                   ),
                                   Text(
                                     isOwner
-                                        ? '${L10n.of(context)!.paymentTime}: ${payment?.paymentTime ?? ''}'
-                                        : '${L10n.of(context)!.receiveTime}: ${payment?.finishTime ?? ''}',
+                                        ? '${L10n.of(context)!.paymentTime}: ${widget.payment?.paymentTime ?? ''}'
+                                        : '${L10n.of(context)!.receiveTime}: ${widget.payment?.finishTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '${isOwner ? L10n.of(context)!.finishTime : L10n.of(context)!.finishTime}: ${payment?.finishTime ?? ''}',
+                                    '${isOwner ? L10n.of(context)!.finishTime : L10n.of(context)!.finishTime}: ${widget.payment?.finishTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -167,14 +201,14 @@ class CompletedDealScreen extends StatelessWidget {
                                   ),
                                 ] else ...[
                                   Text(
-                                    '${L10n.of(context)!.startTime}: ${payment?.paymentTime ?? ''}',
+                                    '${L10n.of(context)!.startTime}: ${widget.payment?.paymentTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '${L10n.of(context)!.finishTime}: ${payment?.finishTime ?? ''}',
+                                    '${L10n.of(context)!.finishTime}: ${widget.payment?.finishTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -182,7 +216,7 @@ class CompletedDealScreen extends StatelessWidget {
                                   ),
                                 ],
                                 Text(
-                                  '${L10n.of(context)!.confirmTime}: ${payment?.confirmTime ?? ''}',
+                                  '${L10n.of(context)!.confirmTime}: ${widget.payment?.confirmTime ?? ''}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -239,7 +273,7 @@ class CompletedDealScreen extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: DealRecord(
-                          order: order,
+                          order: widget.order,
                           disableDate: true,
                           onTap: () async {
                             if ((await Connectivity().checkConnectivity()) != ConnectivityResult.none &&
@@ -247,7 +281,7 @@ class CompletedDealScreen extends StatelessWidget {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
                                   builder: (context) => ViewOrderScreen(
-                                    order: order,
+                                    order: widget.order,
                                   ),
                                 ),
                               );
@@ -301,7 +335,7 @@ class CompletedDealScreen extends StatelessWidget {
                         height: 1.2,
                         color: AppColor.secondary,
                       ),
-                      review?.rating == null
+                      widget.review?.rating == null
                           ? SizedBox(
                               height: 200,
                               child: Center(
@@ -313,179 +347,170 @@ class CompletedDealScreen extends StatelessWidget {
                                 ),
                               ),
                             )
-                          : SizedBox(
-                              width: MediaQuery.of(context).size.width * 0.55,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 5),
-                                child: Column(
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.all(10.0),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Image.asset(
-                                            review?.rating == 'good'
-                                                ? 'assets/images/btn/king.png'
-                                                : review?.rating == 'mid'
-                                                    ? 'assets/images/btn/pro.png'
-                                                    : 'assets/images/btn/new.png',
-                                            height: 35,
+                          : Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 5),
+                              child: Column(
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.all(10.0),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      children: [
+                                        Image.asset(
+                                          widget.review?.rating == 'good'
+                                              ? 'assets/images/btn/king.png'
+                                              : widget.review?.rating == 'mid'
+                                                  ? 'assets/images/btn/pro.png'
+                                                  : 'assets/images/btn/new.png',
+                                          height: 35,
+                                        ),
+                                        Text(
+                                          widget.review?.rating == 'good'
+                                              ? L10n.of(context)!.good
+                                              : widget.review?.rating == 'mid'
+                                                  ? L10n.of(context)!.mid
+                                                  : L10n.of(context)!.bad,
+                                          style: TextStyle(
+                                            color: AppColor.primary,
                                           ),
-                                          Text(
-                                            review?.rating == 'good'
-                                                ? L10n.of(context)!.good
-                                                : review?.rating == 'mid'
-                                                    ? L10n.of(context)!.mid
-                                                    : L10n.of(context)!.bad,
-                                            style: TextStyle(
-                                              color: AppColor.primary,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
+                                        ),
+                                      ],
                                     ),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 4.0),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            !enablePaymentDetails
-                                                ? isPartnerOwner
-                                                    ? '${L10n.of(context)!.doer}: '
-                                                    : '${L10n.of(context)!.dealer}: '
-                                                : isOwner
-                                                    ? '${L10n.of(context)!.doer}: '
-                                                    : '${L10n.of(context)!.dealer}: ',
-                                            style: TextStyle(
-                                              color: AppColor.primary,
-                                              fontSize: 13,
-                                            ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          !widget.enablePaymentDetails
+                                              ? isPartnerOwner
+                                                  ? '${L10n.of(context)!.doer}: '
+                                                  : '${L10n.of(context)!.dealer}: '
+                                              : isOwner
+                                                  ? '${L10n.of(context)!.doer}: '
+                                                  : '${L10n.of(context)!.dealer}: ',
+                                          style: TextStyle(
+                                            color: AppColor.primary,
+                                            fontSize: 13,
                                           ),
-                                          const SizedBox(
-                                            width: 5,
-                                          ),
-                                          SizedBox(
-                                            height: 26,
-                                            child: OutlinedButton(
-                                              onPressed: () {
-                                                Navigator.of(context).push(
-                                                  MaterialPageRoute(
-                                                    builder: (context) =>
-                                                        PartnerDetailsScreen(partner: redirectTarget ?? partner),
-                                                  ),
-                                                );
-                                              },
-                                              style: OutlinedButton.styleFrom(
-                                                  padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
-                                                  minimumSize: const Size(0, 0),
-                                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                  side: BorderSide(
-                                                    color: AppColor.primary,
-                                                  )),
-                                              child: Text(
-                                                redirectTarget?.username ?? partner.username,
-                                                style: TextStyle(
+                                        ),
+                                        const SizedBox(
+                                          width: 5,
+                                        ),
+                                        SizedBox(
+                                          height: 26,
+                                          child: OutlinedButton(
+                                            onPressed: () {
+                                              Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (context) => PartnerDetailsScreen(
+                                                      partner: widget.redirectTarget ?? widget.partner),
+                                                ),
+                                              );
+                                            },
+                                            style: OutlinedButton.styleFrom(
+                                                padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
+                                                minimumSize: const Size(0, 0),
+                                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                side: BorderSide(
                                                   color: AppColor.primary,
-                                                  fontSize: 13,
-                                                  fontWeight: FontWeight.w400,
-                                                ),
+                                                )),
+                                            child: Text(
+                                              widget.redirectTarget?.username ?? widget.partner.username,
+                                              style: TextStyle(
+                                                color: AppColor.primary,
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w400,
                                               ),
                                             ),
                                           ),
-                                        ],
-                                      ),
+                                        ),
+                                      ],
                                     ),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 6.0),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            '${L10n.of(context)!.rComment}: ',
-                                            style: TextStyle(
-                                              color: AppColor.primary,
-                                              fontSize: 13,
-                                            ),
-                                            strutStyle: const StrutStyle(
-                                              height: 1.5,
-                                            ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${L10n.of(context)!.rComment}: ',
+                                          style: TextStyle(
+                                            color: AppColor.primary,
+                                            fontSize: 13,
                                           ),
-                                          const SizedBox(
-                                            width: 5,
+                                          strutStyle: const StrutStyle(
+                                            height: 1.5,
                                           ),
-                                          Container(
-                                            constraints: BoxConstraints(
-                                              maxWidth: MediaQuery.of(context).size.width * 0.45,
-                                            ),
-                                            child: GestureDetector(
-                                              onTap: () {
-                                                Dialogs.materialDialog(
-                                                  context: context,
-                                                  customView: Padding(
-                                                    padding: const EdgeInsets.fromLTRB(15, 20, 15, 0),
-                                                    child: Column(
-                                                      children: [
-                                                        Text(
-                                                          L10n.of(context)!.rComment,
-                                                          style: TextStyle(
-                                                            color: AppColor.primary,
-                                                            fontSize: 18,
-                                                          ),
+                                        ),
+                                        const SizedBox(
+                                          width: 5,
+                                        ),
+                                        Container(
+                                          constraints: BoxConstraints(
+                                            maxWidth: MediaQuery.of(context).size.width * 0.45,
+                                          ),
+                                          child: GestureDetector(
+                                            onTap: () {
+                                              Dialogs.materialDialog(
+                                                context: context,
+                                                customView: Padding(
+                                                  padding: const EdgeInsets.fromLTRB(15, 20, 15, 0),
+                                                  child: Column(
+                                                    children: [
+                                                      Text(
+                                                        L10n.of(context)!.rComment,
+                                                        style: TextStyle(
+                                                          color: AppColor.primary,
+                                                          fontSize: 18,
                                                         ),
-                                                        Divider(
-                                                          thickness: 1.2,
-                                                          color: AppColor.secondary,
-                                                        ),
-                                                        const SizedBox(
-                                                          height: 10,
-                                                        ),
-                                                        Text(review?.description ?? L10n.of(context)!.noRComment),
-                                                      ],
-                                                    ),
+                                                      ),
+                                                      Divider(
+                                                        thickness: 1.2,
+                                                        color: AppColor.secondary,
+                                                      ),
+                                                      const SizedBox(
+                                                        height: 10,
+                                                      ),
+                                                      Text(widget.review?.description ?? L10n.of(context)!.noRComment),
+                                                    ],
                                                   ),
-                                                );
-                                              },
-                                              child: Text(
-                                                review?.description ?? L10n.of(context)!.noRComment,
-                                                style: TextStyle(
-                                                  color: AppColor.paragraph,
-                                                  fontSize: 13,
                                                 ),
-                                                maxLines: 5,
-                                                overflow: TextOverflow.ellipsis,
-                                                strutStyle: const StrutStyle(
-                                                  height: 1.5,
-                                                ),
+                                              );
+                                            },
+                                            child: Text(
+                                              widget.review?.description ?? L10n.of(context)!.noRComment,
+                                              style: TextStyle(
+                                                color: AppColor.paragraph,
+                                                fontSize: 13,
                                               ),
+                                              maxLines: 5,
+                                              overflow: TextOverflow.ellipsis,
+                                              strutStyle: const StrutStyle(
+                                                height: 1.5,
+                                              ),
+                                            ),
+                                          ),
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                  for (int i = 0; i < (widget.review?.criteria! ?? []).length; i++)
+                                    ratingTexts.isNotEmpty
+                                        ? Padding(
+                                            padding: const EdgeInsets.only(left: 12.0),
+                                            child: TextRatingBar(
+                                              center: false,
+                                              text: ratingTexts[i],
+                                              initialValue: widget.review?.criteria![i].toString(),
+                                              appendText: widget.review?.criteria![i].toStringAsFixed(1),
                                             ),
                                           )
-                                        ],
-                                      ),
-                                    ),
-                                    TextRatingBar(
-                                      text: '付款速度: ',
-                                      initialValue: review?.criteria![0].toString(),
-                                      appendText: review?.criteria![0].toStringAsFixed(1),
-                                    ),
-                                    TextRatingBar(
-                                      text: '態度友善: ',
-                                      initialValue: review?.criteria![1].toString(),
-                                      appendText: review?.criteria![1].toStringAsFixed(1),
-                                    ),
-                                    TextRatingBar(
-                                      text: '描述相符: ',
-                                      initialValue: review?.criteria![2].toString(),
-                                      appendText: review?.criteria![2].toStringAsFixed(1),
-                                    ),
-                                    TextRatingBar(
-                                      text: '合作順利: ',
-                                      initialValue: review?.criteria![3].toString(),
-                                      appendText: review?.criteria![3].toStringAsFixed(1),
-                                    ),
-                                  ],
-                                ),
+                                        : const SizedBox(
+                                            height: 35,
+                                          ),
+                                ],
                               ),
                             )
                     ],

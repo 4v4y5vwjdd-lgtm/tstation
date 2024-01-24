@@ -595,7 +595,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
                                 child: Text(
-                                    '${L10n.of(context)!.completedDeal.replaceAll(RegExp(r' deal'), '')} ${count['dealer_done'] ?? 0}'),
+                                    '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${count['dealer_done'] ?? 0}'),
                               ),
                             ),
                             Container(
@@ -623,7 +623,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
                                 child: Text(
-                                    '${L10n.of(context)!.cancelledDeal.replaceAll(RegExp(r' deal'), '')} ${count['dealer_cancel_dealing'] ?? 0}'),
+                                    '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ${count['dealer_cancel_dealing'] ?? 0}'),
                               ),
                             )
                           ],
@@ -852,7 +852,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
                                 child: Text(
-                                  '${L10n.of(context)!.completedDeal.replaceAll(RegExp(r' deal'), '')} ${count['doer_done'] ?? 0}',
+                                  '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${count['doer_done'] ?? 0}',
                                   textAlign: TextAlign.center,
                                 ),
                               ),
@@ -882,7 +882,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
                                 child: Text(
-                                    '${L10n.of(context)!.failedDeal.replaceAll(RegExp(r' deal'), '')} ${count['doer_fail'] ?? 0}'),
+                                    '${L10n.of(context)!.failedDeal.split(RegExp(r' '))[0]} ${count['doer_fail'] ?? 0}'),
                               ),
                             ),
                             Container(
@@ -910,7 +910,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
                                 child: Text(
-                                  '${L10n.of(context)!.cancelledDeal.replaceAll(RegExp(r' deal'), '')} ${count['doer_cancel_dealing'] ?? 0}',
+                                  '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ${count['doer_cancel_dealing'] ?? 0}',
                                 ),
                               ),
                             )

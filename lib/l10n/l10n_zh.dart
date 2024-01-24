@@ -262,7 +262,7 @@ class L10nZh extends L10n {
   String get dealDetail => '任务资料';
 
   @override
-  String get doer => '做DEAL者';
+  String get doer => '接者';
 
   @override
   String get name => '姓氏称谓';
@@ -286,13 +286,13 @@ class L10nZh extends L10n {
   String get paymentTime => '付款时间';
 
   @override
-  String get doerFinishTip => '如做DEAL者完成任务请按<确定完成>';
+  String get doerFinishTip => '如接者完成任务请按<确定完成>';
 
   @override
   String get doerFinishTip2 => '如完成任务请按<任务完成>';
 
   @override
-  String get finishTimeLimit => '需至少等待30分钟才可按下<任务完成>，如在30分钟内完成请联络发DEAL者确认完成';
+  String get finishTimeLimit => '需至少等待30分钟才可按下<任务完成>，如在30分钟内完成请联络发者确认完成';
 
   @override
   String get proposeCancelDeal => '提出取消合作';
@@ -363,7 +363,7 @@ class L10nZh extends L10n {
   String get haveNo => '没有';
 
   @override
-  String get finishTime => '做者完成';
+  String get finishTime => '接者完成';
 
   @override
   String get confirmTime => '确认时间';
@@ -387,10 +387,10 @@ class L10nZh extends L10n {
   String get currentlyNoRecord => '暂时没有任何记录';
 
   @override
-  String get postDeal => '发DEAL';
+  String get postDeal => '发任务';
 
   @override
-  String get doDeal => '做DEAL';
+  String get doDeal => '接任务';
 
   @override
   String get personalInformation => '个人资料';
@@ -423,7 +423,7 @@ class L10nZh extends L10n {
   String get acceptTime => '接受时间';
 
   @override
-  String get notCompleteSubmitTip => '请与做者协商解决才提出没有完成';
+  String get notCompleteSubmitTip => '请与接者协商解决才提出没有完成';
 
   @override
   String get receiveNumber => '收款编号';
@@ -625,7 +625,7 @@ class L10nZh extends L10n {
   String get acceptApplication => '接受申请';
 
   @override
-  String get chosenDoer => '你选的做DEAL者';
+  String get chosenDoer => '你选的接者';
 
   @override
   String get finishForYou => '将会为你完成任务!';
@@ -708,7 +708,7 @@ class L10nZh extends L10n {
   String get cannotApply => '无法申请';
 
   @override
-  String get cannotApplyTip => '您已经取消申请过两次 / 您或发DEAL者曾经取消合作过该DEAL';
+  String get cannotApplyTip => '您已经取消申请过两次 / 您或发者曾经取消合作过该任务';
 
   @override
   String get priceLimit => '任务金额不得少于1元';
@@ -791,7 +791,7 @@ class L10nZh extends L10n {
   String get reminded => '已提醒';
 
   @override
-  String get remindedDealer => '已联络发DEAL者确认完成任务';
+  String get remindedDealer => '已联络发者确认完成任务';
 
   @override
   String get connectToInternet => '请连接网络后继续...';
@@ -824,10 +824,10 @@ class L10nZh extends L10n {
   String get noDetailResponse => '没有详细回应';
 
   @override
-  String get postRatings => '发DEAL评级';
+  String get postRatings => '发任务评级';
 
   @override
-  String get doRatings => '做DEAL评级';
+  String get doRatings => '接任务评级';
 
   @override
   String get startTime => '开始时间';
@@ -836,7 +836,7 @@ class L10nZh extends L10n {
   String get dealerReview => '发者评价';
 
   @override
-  String get doerReview => '做者评价';
+  String get doerReview => '接者评价';
 
   @override
   String get rComment => '评语';
@@ -854,7 +854,7 @@ class L10nZh extends L10n {
   String get noRespondTip => '3天内未能作出回应系统会自动确认任务没有完成';
 
   @override
-  String get noRespondTip2 => '如做DEAL者3天内没有回应系统将会为你自动确认任务没有完成';
+  String get noRespondTip2 => '如接者3天内没有回应系统将会为你自动确认任务没有完成';
 
   @override
   String get agreeNotCompleteTip => '同意代表任务没有完成因此不会获得任务费';
@@ -875,7 +875,7 @@ class L10nZh extends L10n {
   String get langUpdated => '已更改语言';
 
   @override
-  String get doerComplete => '做者已完成';
+  String get doerComplete => '接者已完成';
 
   @override
   String get toBeAccepted => '待接受';
@@ -892,10 +892,10 @@ class L10nZh extends L10n {
   String get cantComplete => '尚未能完成';
 
   @override
-  String get waitForDealerConfirm => '等待发DEAL者确认...';
+  String get waitForDealerConfirm => '等待发者确认...';
 
   @override
-  String get dealerNotConfirmTip => '如发DEAL者3天内没有确认系统将会为你自动确认任务完成';
+  String get dealerNotConfirmTip => '如发者3天内没有确认系统将会为你自动确认任务完成';
 
   @override
   String get waitingReply => '待回应...';
@@ -1033,6 +1033,11 @@ class L10nZh extends L10n {
 
   @override
   String get totalRefund => '总退款';
+
+  @override
+  String reviewPublish(Object by, Object count) {
+    return '您的评价将会在$count日后发布, 或在$by提交评价后发布';
+  }
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1295,7 +1300,7 @@ class L10nZhHk extends L10nZh {
   String get dealDetail => '任務資料';
 
   @override
-  String get doer => '做DEAL者';
+  String get doer => '接者';
 
   @override
   String get name => '姓氏稱謂';
@@ -1319,13 +1324,13 @@ class L10nZhHk extends L10nZh {
   String get paymentTime => '付款時間';
 
   @override
-  String get doerFinishTip => '如做DEAL者完成任務請按<確定完成>';
+  String get doerFinishTip => '如接者完成任務請按<確定完成>';
 
   @override
   String get doerFinishTip2 => '如完成任務請按<任務完成>';
 
   @override
-  String get finishTimeLimit => '需至少等待30分鐘才可按下<任務完成>，如在30分鐘内完成請聯絡發DEAL者確認完成';
+  String get finishTimeLimit => '需至少等待30分鐘才可按下<任務完成>，如在30分鐘内完成請聯絡發者確認完成';
 
   @override
   String get proposeCancelDeal => '提出取消合作';
@@ -1396,7 +1401,7 @@ class L10nZhHk extends L10nZh {
   String get haveNo => '沒有';
 
   @override
-  String get finishTime => '做者完成';
+  String get finishTime => '接者完成';
 
   @override
   String get confirmTime => '確認時間';
@@ -1423,7 +1428,7 @@ class L10nZhHk extends L10nZh {
   String get postDeal => '發任務';
 
   @override
-  String get doDeal => '做任務';
+  String get doDeal => '接任務';
 
   @override
   String get personalInformation => '個人資料';
@@ -1456,7 +1461,7 @@ class L10nZhHk extends L10nZh {
   String get acceptTime => '接受時間';
 
   @override
-  String get notCompleteSubmitTip => '請與做者協商解決才提出沒有完成';
+  String get notCompleteSubmitTip => '請與接者協商解決才提出沒有完成';
 
   @override
   String get receiveNumber => '收款編號';
@@ -1658,7 +1663,7 @@ class L10nZhHk extends L10nZh {
   String get acceptApplication => '接受申請';
 
   @override
-  String get chosenDoer => '你選的做DEAL者';
+  String get chosenDoer => '你選的接者';
 
   @override
   String get finishForYou => '將會爲你完成任務!';
@@ -1741,7 +1746,7 @@ class L10nZhHk extends L10nZh {
   String get cannotApply => '無法申請';
 
   @override
-  String get cannotApplyTip => '您已經取消申請過兩次 / 您或發DEAL者曾經取消合作過該DEAL';
+  String get cannotApplyTip => '您已經取消申請過兩次 / 您或發者曾經取消合作過該任務';
 
   @override
   String get priceLimit => '任務金額不得少於1元';
@@ -1824,7 +1829,7 @@ class L10nZhHk extends L10nZh {
   String get reminded => '已提醒';
 
   @override
-  String get remindedDealer => '已聯絡發DEAL者確認完成任務';
+  String get remindedDealer => '已聯絡發者確認完成任務';
 
   @override
   String get connectToInternet => '請連接網絡後繼續...';
@@ -1857,10 +1862,10 @@ class L10nZhHk extends L10nZh {
   String get noDetailResponse => '沒有詳細回應';
 
   @override
-  String get postRatings => '發DEAL評級';
+  String get postRatings => '發任務評級';
 
   @override
-  String get doRatings => '做DEAL評級';
+  String get doRatings => '接任務評級';
 
   @override
   String get startTime => '開始時間';
@@ -1869,7 +1874,7 @@ class L10nZhHk extends L10nZh {
   String get dealerReview => '發者評價';
 
   @override
-  String get doerReview => '做者評價';
+  String get doerReview => '接者評價';
 
   @override
   String get rComment => '評語';
@@ -1887,7 +1892,7 @@ class L10nZhHk extends L10nZh {
   String get noRespondTip => '3天內未能作出回應系統會自動確認任務沒有完成';
 
   @override
-  String get noRespondTip2 => '如做DEAL者3天內沒有回應系統將會為你自動確認任務沒有完成';
+  String get noRespondTip2 => '如接者3天內沒有回應系統將會為你自動確認任務沒有完成';
 
   @override
   String get agreeNotCompleteTip => '同意代表任務沒有完成因此不會獲得任務費';
@@ -1908,7 +1913,7 @@ class L10nZhHk extends L10nZh {
   String get langUpdated => '已更改語言';
 
   @override
-  String get doerComplete => '做者已完成';
+  String get doerComplete => '接者已完成';
 
   @override
   String get toBeAccepted => '待接受';
@@ -1925,10 +1930,10 @@ class L10nZhHk extends L10nZh {
   String get cantComplete => '尚未能完成';
 
   @override
-  String get waitForDealerConfirm => '等待發DEAL者確認...';
+  String get waitForDealerConfirm => '等待發者確認...';
 
   @override
-  String get dealerNotConfirmTip => '如發DEAL者3天內沒有確認系統將會為你自動確認任務完成';
+  String get dealerNotConfirmTip => '如發者3天內沒有確認系統將會為你自動確認任務完成';
 
   @override
   String get waitingReply => '待回應...';
@@ -2066,4 +2071,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get totalRefund => '總退款';
+
+  @override
+  String reviewPublish(Object by, Object count) {
+    return '您的評價將會在$count日後發佈, 或在$by提交評價後發佈';
+  }
 }

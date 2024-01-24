@@ -2213,3 +2213,40 @@ void captchaDialog({
     ),
   );
 }
+
+void reviewSubmittedDialog({
+  required BuildContext context,
+  required String days,
+  required String receipient,
+  required Function() onClosed,
+}) {
+  Dialogs.materialDialog(
+    context: context,
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    title: L10n.of(context)!.reviewSubmitted,
+    msg: L10n.of(context)!.reviewPublish(receipient, days),
+    actions: [
+      ElevatedButton(
+        onPressed: () {
+          onClosed.call();
+        },
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          backgroundColor: AppColor.primary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(5),
+          ),
+          padding: EdgeInsets.zero,
+          fixedSize: const Size(75, 5),
+        ),
+        child: Text(
+          L10n.of(context)!.close,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+          ),
+        ),
+      ),
+    ],
+  );
+}

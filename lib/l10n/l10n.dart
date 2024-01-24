@@ -2085,6 +2085,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Total Refund Amount'**
   String get totalRefund;
+
+  /// No description provided for @reviewPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Your review will be published after {count} days, or once the {by} leaves you a review.'**
+  String reviewPublish(Object by, Object count);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

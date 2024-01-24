@@ -1040,4 +1040,9 @@ class L10nEn extends L10n {
 
   @override
   String get totalRefund => 'Total Refund Amount';
+
+  @override
+  String reviewPublish(Object by, Object count) {
+    return 'Your review will be published after $count days, or once the $by leaves you a review.';
+  }
 }

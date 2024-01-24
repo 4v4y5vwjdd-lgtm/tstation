@@ -355,5 +355,6 @@
   "deal": "Deal",
   "totalPay": "Total Payment Amount",
   "totalReceive": "Total Receive Amount",
-  "totalRefund": "Total Refund Amount"
+  "totalRefund": "Total Refund Amount",
+  "reviewPublish": "Your review will be published after {count} days, or once the {by} leaves you a review."
 }

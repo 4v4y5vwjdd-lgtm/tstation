@@ -251,6 +251,7 @@ Future<Widget> pagePresetByStatus({
               partner: partner,
               payment: payment,
               review: review,
+              isOwner: true,
             );
           }
         }
@@ -525,6 +526,7 @@ Future<Widget> pagePresetByStatus({
               partner: partner,
               payment: payment,
               review: review,
+              isOwner: false,
             );
           }
         }

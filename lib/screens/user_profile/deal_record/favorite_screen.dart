@@ -272,6 +272,8 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                                               if (selected.length ==
                                                                   _orders.length + _inactiveOrders.length) {
                                                                 selectedAll = true;
+                                                              } else {
+                                                                selectedAll = false;
                                                               }
                                                             });
                                                           },
@@ -340,6 +342,8 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                                   selected.contains(id) ? selected.remove(id) : selected.add(id);
                                                   if (selected.length == _orders.length + _inactiveOrders.length) {
                                                     selectedAll = true;
+                                                  } else {
+                                                    selectedAll = false;
                                                   }
                                                 });
                                               },

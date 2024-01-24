@@ -29,15 +29,15 @@ class DealGrid extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.all(3),
+        margin: const EdgeInsets.all(4),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(3),
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withOpacity(0.15),
+              color: Colors.grey.withOpacity(0.2),
               spreadRadius: 1,
-              blurRadius: 1,
+              blurRadius: 3,
               offset: const Offset(0, 0),
             ),
           ],
@@ -83,7 +83,8 @@ class DealGrid extends StatelessWidget {
                   const SizedBox(
                     height: 8,
                   ),
-                  SizedBox(
+                  Container(
+                    padding: isPriceUpdated && noImage ? const EdgeInsets.only(top: 8) : EdgeInsets.zero,
                     width: width,
                     child: Text(
                       DateTime.now().difference(order.updateTime) >= const Duration(days: 7)
@@ -105,14 +106,13 @@ class DealGrid extends StatelessWidget {
                   const SizedBox(
                     height: 5,
                   ),
-                  Container(
-                    padding: isPriceUpdated && noImage ? const EdgeInsets.only(top: 8) : EdgeInsets.zero,
+                  SizedBox(
                     width: width,
                     child: Text(
                       order.title,
                       style: TextStyle(
                         fontWeight: FontWeight.w500,
-                        fontSize: noImage ? 22 : 16,
+                        fontSize: noImage ? 22 : 15,
                       ),
                       maxLines: noImage ? 3 : 2,
                       overflow: TextOverflow.ellipsis,
@@ -121,7 +121,7 @@ class DealGrid extends StatelessWidget {
                   const SizedBox(
                     height: 5,
                   ),
-                  if (order.categories.isNotEmpty) ...[
+                  if (order.categories.isNotEmpty && noImage) ...[
                     SizedBox(
                       width: width,
                       child: Wrap(
