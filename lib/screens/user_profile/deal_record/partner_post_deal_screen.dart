@@ -281,15 +281,12 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                           showBorder: true,
                                           onTap: () async {
                                             context.loaderOverlay.show();
-                                            Payment? payment = await Payment.fetchPaymentDetails(context, id: order.id);
-                                            if (!context.mounted) return;
-                                            Partner partner = (await Order.fetchOwnerData(context, id: order.id))[0];
-                                            if (!context.mounted) return;
+                                            Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
+                                            Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
                                             Partner redirectTarget =
-                                                (await Order.fetchApplicantsData(context, id: order.id))[0][0];
-                                            if (!context.mounted) return;
+                                                (await Order.fetchApplicantsData(id: order.id))[0][0];
                                             Review? review =
-                                                await Order.getReview(context, userId: partner.id, dealId: order.id);
+                                                await Order.getReview(userId: partner.id, dealId: order.id);
                                             if (!context.mounted) return;
                                             Navigator.of(context).push(
                                               MaterialPageRoute(
@@ -342,15 +339,11 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                           showBorder: true,
                                           onTap: () async {
                                             context.loaderOverlay.show();
-                                            Payment? payment = await Payment.fetchPaymentDetails(context, id: order.id);
-                                            if (!context.mounted) return;
+                                            Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
                                             Map<String, dynamic>? replyDetails =
-                                                await Order.getDealReplyDetails(context, id: order.id);
-                                            if (!context.mounted) return;
-                                            Partner dealer = (await Order.fetchOwnerData(context, id: order.id))[0];
-                                            if (!context.mounted) return;
-                                            Partner doer =
-                                                (await Order.fetchApplicantsData(context, id: order.id))[0][0];
+                                                await Order.getDealReplyDetails(id: order.id);
+                                            Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
+                                            Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
                                             if (!context.mounted) return;
                                             Navigator.of(context).push(
                                               MaterialPageRoute(

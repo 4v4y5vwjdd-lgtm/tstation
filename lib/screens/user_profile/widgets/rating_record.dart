@@ -48,7 +48,7 @@ class _RatingRecordState extends State<RatingRecord> {
     future = widget.review.deal(context);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await Future.delayed(Duration.zero, () async {
-        payment = await Payment.fetchPaymentDetails(context, id: widget.review.dealId);
+        payment = await Payment.fetchPaymentDetails(id: widget.review.dealId);
       });
       setState(() {});
     });
@@ -65,8 +65,8 @@ class _RatingRecordState extends State<RatingRecord> {
             if (snapshot.data != null) {
               context.loaderOverlay.show();
               partner = widget.isPost
-                  ? (await Order.fetchApplicantsData(context, id: snapshot.data!.id))[0][0]
-                  : (await Order.fetchOwnerData(context, id: snapshot.data!.id))[0];
+                  ? (await Order.fetchApplicantsData(id: snapshot.data!.id))[0][0]
+                  : (await Order.fetchOwnerData(id: snapshot.data!.id))[0];
               if (context.mounted) {
                 Navigator.of(context).push(
                   MaterialPageRoute(

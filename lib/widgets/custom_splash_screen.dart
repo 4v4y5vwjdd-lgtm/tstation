@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../main.dart';
+import '../models/review.dart';
+import '../utils/dialog.dart';
 import '../utils/network.dart';
 
 class CustomSplashScreen extends StatefulWidget {
@@ -55,13 +57,20 @@ class _CustomSplashScreenState extends State<CustomSplashScreen> {
   void initState() {
     hideStatusBar(widget.showStatusBar);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await widget.future.then((value) {
+      await widget.future.then((value) async {
         Navigator.of(navigatorKey.currentContext!).pushAndRemoveUntil(
           MaterialPageRoute(
             builder: (context) => widget.done,
           ),
           (route) => false,
         );
+        Review? review = await Review.checkUnpublishedReview(navigatorKey.currentContext!);
+        if (review != null && navigatorKey.currentContext!.mounted) {
+          unpublishedReviewDialog(
+            context: navigatorKey.currentContext!,
+            review: review,
+          );
+        }
         if (widget.initialUri != null) {
           handleDeepLink(widget.initialUri!);
         }

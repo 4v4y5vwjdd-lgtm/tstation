@@ -66,6 +66,23 @@ class Review {
     );
   }
 
+  static Future<Review?> checkUnpublishedReview(BuildContext context) async {
+    var res = await Api().get(
+      path: '/api/review/check-unpublished',
+    );
+
+    if (res?.success ?? false) {
+      if (res?.data?['review'] != null) {
+        return Review.fromJson(res!.data!['review']);
+      } else {
+        return null;
+      }
+    } else {
+      AppToast.alert(res?.message ?? '');
+      return null;
+    }
+  }
+
   static Future<Map<String, List<dynamic>>> getCriteria(
     BuildContext context,
   ) async {
@@ -84,6 +101,6 @@ class Review {
   }
 
   Future<Order?> deal(BuildContext context) async {
-    return (await Order.getDealById(context, ids: dealId));
+    return (await Order.getDealById(context: context, ids: dealId));
   }
 }

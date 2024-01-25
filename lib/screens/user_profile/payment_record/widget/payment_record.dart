@@ -26,7 +26,7 @@ class PaymentRecord extends StatelessWidget {
         context.loaderOverlay.show();
         Widget page = await pagePresetByStatus(
           order: await Order.getDealById(
-            context,
+            context: context,
             ids: payment.dealId,
           ),
           user: GetIt.instance.get<User>(),

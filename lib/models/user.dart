@@ -143,8 +143,7 @@ class User {
                 : CategoryOption.fromSubcategory(SubCategory.fromJson(e)))
             .toList();
       }
-      if (!context.mounted) return;
-      statusCount = await Order.getStatusCount(context, id: id!);
+      statusCount = await Order.getStatusCount(id: id!);
       registerDate = userData['created_at'];
     } catch (e, s) {
       _logger.e('Unexpected error occurs during user data fetching', error: e, stackTrace: s);

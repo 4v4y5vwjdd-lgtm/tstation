@@ -729,7 +729,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         SmallIconTextButton(
                           onTap: () async {
                             if (_user.isLoggedIn) {
-                              Partner partner = (await Order.fetchOwnerData(context, id: widget.order.id))[0];
+                              Partner partner = (await Order.fetchOwnerData(id: widget.order.id))[0];
                               if (context.mounted) {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(

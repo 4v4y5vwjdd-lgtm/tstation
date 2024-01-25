@@ -6,7 +6,6 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
-import 'package:ribbon_widget/ribbon_widget.dart';
 
 import '../../enums/network_status.dart';
 import '../../enums/sorting_order.dart';
@@ -87,17 +86,14 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
         _query = _query.copyWith(position: Optional(await getCurrentPosition()));
       }
       print(_query.toQuery().toString());
-      if (context.mounted) {
-        response = await Order.search(
-          context,
-          query: _query.toQuery()
-            ..addAll(
-              {
-                'page': _page.toString(),
-              },
-            ),
-        );
-      }
+      response = await Order.search(
+        query: _query.toQuery()
+          ..addAll(
+            {
+              'page': _page.toString(),
+            },
+          ),
+      );
       _response = response;
       if (_response != null) _orders.addAll(_response!.data);
       setState(() {
@@ -353,9 +349,6 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                     itemCount: _orders.length,
                                     itemBuilder: (context, index) {
                                       Order order = _orders[index];
-                                      int priceHistoryLength = order.priceHistory.length;
-                                      bool isPriceUpdated = priceHistoryLength > 1 &&
-                                          order.priceHistory[priceHistoryLength - 2]['price']! < order.price;
                                       bool isOwner = order.ownerId == _user.id;
                                       bool apply = isApplying(
                                         order.applicantsId,
@@ -365,29 +358,16 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                         order.cancelApplicantsId,
                                         _user.id,
                                       );
-                                      return Ribbon(
-                                        /// Small length to minimize Ribbon size to make it seems like it is not rendered,
-                                        /// as the plugin does not include option to hide itself
-                                        farLength: isPriceUpdated ? 48 : 0.1,
-                                        nearLength: 0,
-                                        title: isPriceUpdated ? L10n.of(context)!.extra : '',
-                                        titleStyle: TextStyle(
-                                          fontSize: 12,
-                                          color: AppColor.paragraph,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                        color: AppColor.secondary,
-                                        child: DealList(
-                                          order: order,
-                                          onTap: () {
-                                            _itemAction(
-                                              isOwner: isOwner,
-                                              order: order,
-                                              apply: apply,
-                                              cancelledDeal: cancelledDeal,
-                                            );
-                                          },
-                                        ),
+                                      return DealList(
+                                        order: order,
+                                        onTap: () {
+                                          _itemAction(
+                                            isOwner: isOwner,
+                                            order: order,
+                                            apply: apply,
+                                            cancelledDeal: cancelledDeal,
+                                          );
+                                        },
                                       );
                                     },
                                   )
@@ -398,9 +378,6 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                     ),
                                     itemBuilder: (context, index) {
                                       Order order = _orders[index];
-                                      int priceHistoryLength = order.priceHistory.length;
-                                      bool isPriceUpdated = priceHistoryLength > 1 &&
-                                          order.priceHistory[priceHistoryLength - 2]['price']! < order.price;
                                       bool isOwner = order.ownerId == _user.id;
                                       bool apply = isApplying(
                                         order.applicantsId,
@@ -411,29 +388,16 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                         _user.id,
                                       );
 
-                                      return Ribbon(
-                                        /// Small length to minimize Ribbon size to make it appears that it is not rendered,
-                                        /// as the plugin does not include option to hide itself
-                                        farLength: isPriceUpdated ? 48 : 0.1,
-                                        nearLength: 0,
-                                        title: isPriceUpdated ? L10n.of(context)!.extra : '',
-                                        titleStyle: TextStyle(
-                                          fontSize: 12,
-                                          color: AppColor.paragraph,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                        color: AppColor.secondary,
-                                        child: DealGrid(
-                                          order: order,
-                                          onTap: () {
-                                            _itemAction(
-                                              isOwner: isOwner,
-                                              order: order,
-                                              apply: apply,
-                                              cancelledDeal: cancelledDeal,
-                                            );
-                                          },
-                                        ),
+                                      return DealGrid(
+                                        order: order,
+                                        onTap: () {
+                                          _itemAction(
+                                            isOwner: isOwner,
+                                            order: order,
+                                            apply: apply,
+                                            cancelledDeal: cancelledDeal,
+                                          );
+                                        },
                                       );
                                     },
                                   ),

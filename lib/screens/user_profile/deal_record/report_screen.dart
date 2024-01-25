@@ -68,9 +68,7 @@ class _ReportScreenState extends State<ReportScreen> {
     reasonId.clear();
     for (var reason in (widget.partner != null && context.mounted
         ? await Partner.getReportReason(context)
-        : context.mounted
-            ? await Order.getReportReason(context)
-            : [])) {
+        : await Order.getReportReason())) {
       reasonText.add(
         Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!),
       );
@@ -579,7 +577,6 @@ class _ReportScreenState extends State<ReportScreen> {
                             onConfirm: () async {
                               context.loaderOverlay.show();
                               await Order.reportDeal(
-                                context,
                                 id: widget.order!.id,
                                 userId: user.isLoggedIn ? user.id : null,
                                 comment: _controller.text,

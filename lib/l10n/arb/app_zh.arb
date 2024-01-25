@@ -353,5 +353,8 @@
   "totalPay": "总付款",
   "totalReceive": "总收款",
   "totalRefund": "总退款",
-  "reviewPublish": "您的评价将会在{count}日后发布, 或在{by}提交评价后发布"
+  "reviewPublish": "您的评价将会在{count}日后发布, 或在{by}提交评价后发布",
+  "receiveReview": "您收到一个评价",
+  "readReviewTip": "查看评价前请先向{by}评价",
+  "goToReview": "前往评价"
 }

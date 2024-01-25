@@ -1038,6 +1038,17 @@ class L10nZh extends L10n {
   String reviewPublish(Object by, Object count) {
     return '您的评价将会在$count日后发布, 或在$by提交评价后发布';
   }
+
+  @override
+  String get receiveReview => '您收到一个评价';
+
+  @override
+  String readReviewTip(Object by) {
+    return '查看评价前请先向$by评价';
+  }
+
+  @override
+  String get goToReview => '前往评价';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2076,4 +2087,15 @@ class L10nZhHk extends L10nZh {
   String reviewPublish(Object by, Object count) {
     return '您的評價將會在$count日後發佈, 或在$by提交評價後發佈';
   }
+
+  @override
+  String get receiveReview => '您收到一個評價';
+
+  @override
+  String readReviewTip(Object by) {
+    return '查看評價前請先向$by評價';
+  }
+
+  @override
+  String get goToReview => '前往評價';
 }

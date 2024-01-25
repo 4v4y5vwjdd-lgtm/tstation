@@ -61,7 +61,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
     });
     reasonText.clear();
     reasonId.clear();
-    for (var reason in (await Order.getCancellationReason(context, id: widget.order.id))) {
+    for (var reason in (await Order.getCancellationReason(id: widget.order.id))) {
       reasonText.add(Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!));
       reasonId.add(reason['id']);
     }
@@ -80,7 +80,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
     future = fetchReasons();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await Future.delayed(Duration.zero, () async {
-        paymentId = (await Payment.fetchPaymentDetails(context, id: widget.order.id))?.id;
+        paymentId = (await Payment.fetchPaymentDetails(id: widget.order.id))?.id;
       });
       setState(() {});
     });
@@ -464,7 +464,6 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                         }
                         context.loaderOverlay.show();
                         await Order.cancelDeal(
-                          context,
                           id: widget.order.id,
                           comment: _controller.text == '' ? null : _controller.text,
                           reasonId: json.encode(selectedReasonIds),

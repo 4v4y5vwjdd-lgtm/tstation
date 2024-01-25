@@ -107,18 +107,16 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   return;
                 }
                 await Order.acceptDeal(
-                  context,
                   dealId: widget.order.id,
                   applicantId: widget.partner.id,
                   paymentMethod: paymentMethodId(),
                 );
                 if (context.mounted) {
                   Payment? payment = await Payment.fetchPaymentDetails(
-                    context,
                     id: widget.order.id,
                   );
                   if (context.mounted) {
-                    Order? newOrder = await Order.getDealById(context, ids: widget.order.id);
+                    Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
                     if (context.mounted) {
                       Navigator.of(context).pushReplacement(
                         MaterialPageRoute(

@@ -32,5 +32,5 @@
       "foreground": "#a5a5a5"
     }
   },
-  "java.configuration.updateBuildConfiguration": "interactive"
+  "java.configuration.updateBuildConfiguration": "automatic"
 }

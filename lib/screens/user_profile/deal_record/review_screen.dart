@@ -407,6 +407,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                     height: 146,
                                     width: MediaQuery.of(context).size.width,
                                     child: ListView.builder(
+                                      physics: const NeverScrollableScrollPhysics(),
                                       itemCount: ratingTexts.length,
                                       itemBuilder: (context, index) {
                                         return TextRatingBar(

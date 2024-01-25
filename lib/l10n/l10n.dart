@@ -2091,6 +2091,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Your review will be published after {count} days, or once the {by} leaves you a review.'**
   String reviewPublish(Object by, Object count);
+
+  /// No description provided for @receiveReview.
+  ///
+  /// In en, this message translates to:
+  /// **'You have received a review'**
+  String get receiveReview;
+
+  /// No description provided for @readReviewTip.
+  ///
+  /// In en, this message translates to:
+  /// **'To view the review, you have to leave your review for the {by}.'**
+  String readReviewTip(Object by);
+
+  /// No description provided for @goToReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get goToReview;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

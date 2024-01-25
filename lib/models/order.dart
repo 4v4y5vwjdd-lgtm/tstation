@@ -171,8 +171,8 @@ class Order {
     );
   }
 
-  static Future<dynamic> getDealById(
-    BuildContext context, {
+  static Future<dynamic> getDealById({
+    required BuildContext context,
     required dynamic ids,
     int? page,
   }) async {
@@ -209,7 +209,7 @@ class Order {
     return null;
   }
 
-  static Future<PaginatedData<List<Order>>?> search(BuildContext context, {Map<String, String?>? query}) async {
+  static Future<PaginatedData<List<Order>>?> search({Map<String, String?>? query}) async {
     var res = await Api().get(path: '/api/order', queries: query);
 
     if (res == null) {
@@ -222,8 +222,7 @@ class Order {
     );
   }
 
-  static Future<Map<String, dynamic>> getStatusCount(
-    BuildContext context, {
+  static Future<Map<String, dynamic>> getStatusCount({
     required int id,
   }) async {
     var res = await Api().get(
@@ -238,8 +237,7 @@ class Order {
     }
   }
 
-  static Future<void> viewDeal(
-    BuildContext context, {
+  static Future<void> viewDeal({
     required int id,
   }) async {
     var res = await Api().get(
@@ -302,8 +300,7 @@ class Order {
     }
   }
 
-  static Future<void> delete(
-    BuildContext context, {
+  static Future<void> delete({
     required int id,
   }) async {
     var res = await Api().delete(
@@ -316,8 +313,7 @@ class Order {
     }
   }
 
-  static Future<void> priceUpdate(
-    BuildContext context, {
+  static Future<void> priceUpdate({
     required int id,
     required double price,
   }) async {
@@ -335,8 +331,7 @@ class Order {
     }
   }
 
-  static Future<void> applyDeal(
-    BuildContext context, {
+  static Future<void> applyDeal({
     required int id,
   }) async {
     var res = await Api().get(
@@ -349,8 +344,7 @@ class Order {
     }
   }
 
-  static Future<void> closeDeal(
-    BuildContext context, {
+  static Future<void> closeDeal({
     required int id,
     required String password,
   }) async {
@@ -368,8 +362,7 @@ class Order {
     }
   }
 
-  static Future<List<List<Partner>>> fetchApplicantsData(
-    BuildContext context, {
+  static Future<List<List<Partner>>> fetchApplicantsData({
     required int id,
   }) async {
     var res = await Api().get(
@@ -386,8 +379,7 @@ class Order {
     }
   }
 
-  static Future<List<Partner>> fetchOwnerData(
-    BuildContext context, {
+  static Future<List<Partner>> fetchOwnerData({
     required int id,
   }) async {
     var res = await Api().get(
@@ -401,8 +393,7 @@ class Order {
     }
   }
 
-  static Future<void> acceptDeal(
-    BuildContext context, {
+  static Future<void> acceptDeal({
     required int dealId,
     required int applicantId,
     required int paymentMethod,
@@ -422,8 +413,7 @@ class Order {
     }
   }
 
-  static Future<Review?> getReview(
-    BuildContext context, {
+  static Future<Review?> getReview({
     required int userId,
     required int dealId,
   }) async {
@@ -443,8 +433,7 @@ class Order {
     return null;
   }
 
-  static Future<void> finishDeal(
-    BuildContext context, {
+  static Future<void> finishDeal({
     required int id,
     required String password,
   }) async {
@@ -459,8 +448,7 @@ class Order {
     }
   }
 
-  static Future<void> cancelDeal(
-    BuildContext context, {
+  static Future<void> cancelDeal({
     required int id,
     String? comment,
     required String reasonId,
@@ -477,8 +465,7 @@ class Order {
     }
   }
 
-  static Future<void> notCompletedDeal(
-    BuildContext context, {
+  static Future<void> notCompletedDeal({
     required int id,
     String? comment,
     required String reasonId,
@@ -495,8 +482,7 @@ class Order {
     }
   }
 
-  static Future<bool> reportDeal(
-    BuildContext context, {
+  static Future<bool> reportDeal({
     required int id,
     int? userId,
     String? comment,
@@ -524,8 +510,7 @@ class Order {
     }
   }
 
-  static Future<void> doerFinishDeal(
-    BuildContext context, {
+  static Future<void> doerFinishDeal({
     required int id,
     required int receiveMethod,
     String? image,
@@ -545,8 +530,7 @@ class Order {
     }
   }
 
-  static Future<void> cancelApplication(
-    BuildContext context, {
+  static Future<void> cancelApplication({
     required int id,
   }) async {
     var res = await Api().get(
@@ -559,8 +543,7 @@ class Order {
     }
   }
 
-  static Future<List<dynamic>> getCancellationReason(
-    BuildContext context, {
+  static Future<List<dynamic>> getCancellationReason({
     required int id,
   }) async {
     var res = await Api().get(
@@ -574,9 +557,7 @@ class Order {
     }
   }
 
-  static Future<List<dynamic>> getNotCompletedReason(
-    BuildContext context,
-  ) async {
+  static Future<List<dynamic>> getNotCompletedReason() async {
     var res = await Api().get(
       path: '/api/reply/reason/not-completed',
     );
@@ -588,9 +569,7 @@ class Order {
     }
   }
 
-  static Future<List<dynamic>> getReportReason(
-    BuildContext context,
-  ) async {
+  static Future<List<dynamic>> getReportReason() async {
     var res = await Api().get(
       path: '/api/report/reason/order',
     );
@@ -602,8 +581,7 @@ class Order {
     }
   }
 
-  static Future<Map<String, dynamic>?> getDealReplyDetails(
-    BuildContext context, {
+  static Future<Map<String, dynamic>?> getDealReplyDetails({
     required int id,
   }) async {
     var res = await Api().get(
@@ -617,8 +595,7 @@ class Order {
     }
   }
 
-  static Future<Map<String, dynamic>?> getDeclinedDetails(
-    BuildContext context, {
+  static Future<Map<String, dynamic>?> getDeclinedDetails({
     required int id,
   }) async {
     var res = await Api().get(
@@ -632,8 +609,7 @@ class Order {
     }
   }
 
-  static Future<Map<String, dynamic>?> replyToCancelled(
-    BuildContext context, {
+  static Future<Map<String, dynamic>?> replyToCancelled({
     required int id,
     required int agree,
     String? response,
@@ -654,8 +630,7 @@ class Order {
     return null;
   }
 
-  static Future<Map<String, dynamic>?> replyToNotCompleted(
-    BuildContext context, {
+  static Future<Map<String, dynamic>?> replyToNotCompleted({
     required int id,
     required int agree,
     String? response,
@@ -676,8 +651,7 @@ class Order {
     return null;
   }
 
-  static Future<void> finishDealreminder(
-    BuildContext context, {
+  static Future<void> finishDealreminder({
     required int id,
   }) async {
     var res = await Api().get(

@@ -787,12 +787,11 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                               Payment? payment;
                                               Order? cancelledOrder;
                                               if (replyDetails != null) {
+                                                payment =
+                                                    await Payment.fetchPaymentDetails(id: replyDetails['deal_id']);
                                                 if (!context.mounted) return;
-                                                payment = await Payment.fetchPaymentDetails(context,
-                                                    id: replyDetails['deal_id']);
-                                                if (!context.mounted) return;
-                                                cancelledOrder =
-                                                    (await Order.getDealById(context, ids: replyDetails['deal_id']));
+                                                cancelledOrder = (await Order.getDealById(
+                                                    context: context, ids: replyDetails['deal_id']));
                                                 if (!context.mounted) return;
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(

@@ -76,7 +76,7 @@ class _DealListViewState extends State<DealListView> {
       } else if (widget.option == SortingOption.time) {
         query['sort_time'] = 'DESC';
       }
-      if (context.mounted) response = await Order.search(context, query: query);
+      response = await Order.search(query: query);
       _response = response;
       if (_response != null) _orders.addAll(_response!.data);
       setState(() {
@@ -163,7 +163,7 @@ class _DealListViewState extends State<DealListView> {
                                 });
                               }
                             : () {
-                                Order.viewDeal(context, id: order.id);
+                                Order.viewDeal(id: order.id);
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (context) => ViewOrderScreen(

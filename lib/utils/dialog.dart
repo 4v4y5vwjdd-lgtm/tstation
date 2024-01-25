@@ -27,6 +27,8 @@ import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/partner.dart';
 import '../models/payment.dart';
+import '../models/review.dart';
+import '../models/user.dart';
 import '../screens/user_profile/deal_record/accept_application_screen.dart';
 import '../screens/user_profile/deal_record/all_record_screen.dart';
 import '../screens/user_profile/deal_record/cancel_deal_screen.dart';
@@ -180,7 +182,7 @@ void showPriceUpdateModal({
                           return;
                         }
                         context.loaderOverlay.show();
-                        await Order.priceUpdate(context, id: order.id, price: price as double);
+                        await Order.priceUpdate(id: order.id, price: price as double);
                         if (context.mounted) {
                           context.loaderOverlay.hide();
                           Navigator.of(context).pushReplacement(
@@ -219,7 +221,7 @@ void viewApplicationDialog({
       context: context,
       builder: (context) {
         return FutureBuilder(
-          future: Order.fetchApplicantsData(context, id: order.id),
+          future: Order.fetchApplicantsData(id: order.id),
           builder: (context, snapshot) {
             return SizedBox(
               height: 300,
@@ -690,7 +692,6 @@ void Function()? closeDealDialog({
                       return;
                     }
                     await Order.closeDeal(
-                      context,
                       id: order.id,
                       password: controller.text,
                     ).then((value) {
@@ -831,11 +832,10 @@ void Function()? finishDealDialog({
                     Payment? updatedPayment;
                     context.loaderOverlay.show();
                     await Order.finishDeal(
-                      context,
                       id: order.id,
                       password: controller.text,
                     ).then((value) async {
-                      updatedPayment = (await Payment.fetchPaymentDetails(context, id: order.id));
+                      updatedPayment = (await Payment.fetchPaymentDetails(id: order.id));
                       setState(() {});
                     }).then((value) {
                       Navigator.of(context).pop();
@@ -1209,7 +1209,6 @@ void showDoerFinishDealDialog({
                     return;
                   }
                   await Order.doerFinishDeal(
-                    context,
                     id: id,
                     image: image != null ? base64Encode(image!.readAsBytesSync()) : null,
                     receiveMethod: paymentMethodId(),
@@ -1352,7 +1351,7 @@ void applyConfirmationDialog({
                     ),
                     onPressed: () async {
                       context.loaderOverlay.show();
-                      await Order.applyDeal(context, id: order.id).then((value) {
+                      await Order.applyDeal(id: order.id).then((value) {
                         Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(
                             builder: (context) => DealAppLayout(index: 0),
@@ -1443,7 +1442,7 @@ void applyConfirmationDialog({
                   ),
                   onPressed: () async {
                     context.loaderOverlay.show();
-                    await Order.applyDeal(context, id: order.id).then((value) {
+                    await Order.applyDeal(id: order.id).then((value) {
                       Navigator.of(context).pushAndRemoveUntil(
                         MaterialPageRoute(
                           builder: (context) => DealAppLayout(index: 0),
@@ -1512,7 +1511,6 @@ void deleteDealDialog({
               ),
               onPressed: () async {
                 await Order.delete(
-                  context,
                   id: order.id,
                 ).then((value) {
                   Navigator.of(context).pop();
@@ -1632,7 +1630,7 @@ void dealDisputeDialog({
                 backgroundColor: AppColor.secondary,
               ),
               onPressed: () async {
-                Payment? payment = await Payment.fetchPaymentDetails(context, id: order.id);
+                Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
                 if (context.mounted) {
                   Navigator.of(context).pop();
                   Navigator.of(context).push(
@@ -2097,7 +2095,7 @@ void cancelApplyDialog({
                 backgroundColor: AppColor.secondary,
               ),
               onPressed: () async {
-                await Order.cancelApplication(context, id: id).then((value) {
+                await Order.cancelApplication(id: id).then((value) {
                   Navigator.of(context).popUntil(
                     (route) => route.isFirst,
                   );
@@ -2246,6 +2244,81 @@ void reviewSubmittedDialog({
             fontSize: 13,
           ),
         ),
+      ),
+    ],
+  );
+}
+
+void unpublishedReviewDialog({
+  required BuildContext context,
+  required Review review,
+}) async {
+  Order order = await Order.getDealById(context: context, ids: review.dealId);
+  bool isOwner = order.ownerId == GetIt.instance.get<User>().id;
+  if (!context.mounted) return;
+  Dialogs.materialDialog(
+    context: context,
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    title: L10n.of(context)!.receiveReview,
+    msg: L10n.of(context)!.readReviewTip(isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer),
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+              ),
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(
+                L10n.of(context)!.cancel,
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: AppColor.primary,
+              ),
+              onPressed: () async {
+                Partner? partner;
+                if (isOwner) {
+                  partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
+                } else {
+                  partner = (await Order.fetchOwnerData(id: order.id))[0];
+                }
+                Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
+                if (!context.mounted) return;
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => ReviewScreen(
+                      order: order,
+                      partner: partner!,
+                      payment: payment,
+                      isOwner: isOwner,
+                    ),
+                  ),
+                );
+              },
+              child: const Text(
+                '前往評價',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     ],
   );

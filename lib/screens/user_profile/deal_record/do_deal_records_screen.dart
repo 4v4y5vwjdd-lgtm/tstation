@@ -441,9 +441,9 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                         ],
                                         onTap: () async {
                                           context.loaderOverlay.show();
-                                          Payment? payment = await Payment.fetchPaymentDetails(context, id: order.id);
+                                          Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
                                           if (context.mounted) {
-                                            Partner partner = (await Order.fetchOwnerData(context, id: order.id))[0];
+                                            Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
                                             if (context.mounted) {
                                               context.loaderOverlay.hide();
                                               Navigator.of(context).push(
@@ -494,7 +494,6 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                         buttonsOnPressed: [
                                           () async {
                                             await Order.finishDealreminder(
-                                              context,
                                               id: order.id,
                                             ).then((value) {
                                               remindedDialog(
@@ -515,7 +514,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                         onTap: () async {
                                           context.loaderOverlay.show();
                                           if (context.mounted) {
-                                            Partner partner = (await Order.fetchOwnerData(context, id: order.id))[0];
+                                            Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
                                             if (context.mounted) {
                                               context.loaderOverlay.hide();
                                               Navigator.of(context).push(
@@ -566,7 +565,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                         showBorder: true,
                                         onTap: () async {
                                           context.loaderOverlay.show();
-                                          Partner partner = (await Order.fetchOwnerData(context, id: order.id))[0];
+                                          Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
 
                                           if (context.mounted) {
                                             Navigator.of(context).push(
@@ -621,17 +620,17 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                           if (context.mounted) {
                                             if (replyDetails != null) {
                                               payment = await Payment.fetchPaymentDetails(
-                                                context,
                                                 id: replyDetails['deal_id'],
                                               );
                                               if (context.mounted) {
                                                 cancelledOrder = order.statusId == 19
-                                                    ? (await Order.getDealById(context, ids: replyDetails['deal_id']))
+                                                    ? (await Order.getDealById(
+                                                        context: context, ids: replyDetails['deal_id']))
                                                     : null;
                                               }
                                             }
                                             if (context.mounted) {
-                                              Partner partner = (await Order.fetchOwnerData(context, id: order.id))[0];
+                                              Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
                                               if (context.mounted) {
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(

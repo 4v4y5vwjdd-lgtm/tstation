@@ -74,7 +74,7 @@ void handleDeepLink(Uri deepLink) async {
 
   if (path.startsWith('/deal/')) {
     final dealId = path.split('/').last;
-    Order? order = await Order.getDealById(navigatorKey.currentContext!, ids: int.tryParse(dealId));
+    Order? order = await Order.getDealById(context: navigatorKey.currentContext!, ids: int.tryParse(dealId));
     if (order == null) return;
     if (!navigatorKey.currentContext!.mounted) return;
     Widget page = await pagePresetByStatus(

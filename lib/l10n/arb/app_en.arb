@@ -356,5 +356,8 @@
   "totalPay": "Total Payment Amount",
   "totalReceive": "Total Receive Amount",
   "totalRefund": "Total Refund Amount",
-  "reviewPublish": "Your review will be published after {count} days, or once the {by} leaves you a review."
+  "reviewPublish": "Your review will be published after {count} days, or once the {by} leaves you a review.",
+  "receiveReview": "You have received a review",
+  "readReviewTip": "To view the review, you have to leave your review for the {by}.",
+  "goToReview": "Review"
 }

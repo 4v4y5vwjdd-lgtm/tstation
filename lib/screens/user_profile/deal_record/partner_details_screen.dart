@@ -64,7 +64,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
         );
       }
       await Future.delayed(Duration.zero, () async {
-        count = await Order.getStatusCount(context, id: widget.partner.id);
+        count = await Order.getStatusCount(id: widget.partner.id);
         if (context.mounted) score = await Partner.fetchPartnerScores(context, id: widget.partner.id);
       });
       if (context.mounted) context.loaderOverlay.hide();
