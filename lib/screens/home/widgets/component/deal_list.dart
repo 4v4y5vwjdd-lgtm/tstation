@@ -25,6 +25,7 @@ class DealList extends StatelessWidget {
   Widget build(BuildContext context) {
     int priceHistoryLength = order.priceHistory.length;
     bool isPriceUpdated = priceHistoryLength > 1 && order.priceHistory[priceHistoryLength - 2]['price']! < order.price;
+    final bool noImage = order.thumbUrls.isEmpty && order.imageUrls.isEmpty;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -88,54 +89,56 @@ class DealList extends StatelessWidget {
                 ],
               ),
               SizedBox(
-                height: 140,
+                height: noImage ? null : 140,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(12, 5, 12, 0),
                   child: Row(
                     children: [
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Container(
-                            height: 100,
-                            width: 100,
-                            decoration: BoxDecoration(
-                              image: DecorationImage(
-                                image: order.thumbUrls.isEmpty && order.imageUrls.isEmpty
-                                    ? const AssetImage('assets/images/default_post_icon.png')
-                                    : NetworkImage(
-                                        order.thumbUrls.isEmpty
-                                            ? order.imageUrls[0].toString()
-                                            : order.thumbUrls[0].toString(),
-                                      ) as ImageProvider,
-                                fit: BoxFit.cover,
-                              ),
-                              borderRadius: BorderRadius.circular(5),
-                              border: Border.all(
-                                color: AppColor.paragraph.withOpacity(0.2),
-                                width: 1,
-                              ),
-                            ),
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.person_sharp,
-                                color: AppColor.paragraph,
-                                size: 16,
-                              ),
-                              Text(
-                                order.ownerUsername,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: AppColor.paragraph,
+                      noImage
+                          ? Container()
+                          : Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Container(
+                                  height: 100,
+                                  width: 100,
+                                  decoration: BoxDecoration(
+                                    image: DecorationImage(
+                                      image: order.thumbUrls.isEmpty && order.imageUrls.isEmpty
+                                          ? const AssetImage('assets/images/default_post_icon.png')
+                                          : NetworkImage(
+                                              order.thumbUrls.isEmpty
+                                                  ? order.imageUrls[0].toString()
+                                                  : order.thumbUrls[0].toString(),
+                                            ) as ImageProvider,
+                                      fit: BoxFit.cover,
+                                    ),
+                                    borderRadius: BorderRadius.circular(5),
+                                    border: Border.all(
+                                      color: AppColor.paragraph.withOpacity(0.2),
+                                      width: 1,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.person_sharp,
+                                      color: AppColor.paragraph,
+                                      size: 16,
+                                    ),
+                                    Text(
+                                      order.ownerUsername,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColor.paragraph,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                       const SizedBox(
                         width: 8,
                       ),
@@ -145,56 +148,101 @@ class DealList extends StatelessWidget {
                           children: [
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                SizedBox(
-                                  width: MediaQuery.of(context).size.width * 0.7,
-                                  child: Text(
-                                    order.title,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 17,
-                                    ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
+                                if (noImage) ...[
+                                  Row(
+                                    children: [
+                                      SizedBox(
+                                        width: MediaQuery.of(context).size.width * 0.85,
+                                        child: Text(
+                                          order.title,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 20,
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ),
-                                const SizedBox(
-                                  height: 5,
-                                ),
-                                SizedBox(
-                                  width: MediaQuery.of(context).size.width * 0.7,
-                                  child: Wrap(
-                                    runSpacing: 4,
-                                    children: List.generate(
-                                      order.categories.length,
-                                      (index) {
-                                        return Container(
-                                          decoration: BoxDecoration(
-                                            color: AppColor.secondary,
-                                            borderRadius: BorderRadius.circular(5),
-                                          ),
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 4,
-                                            horizontal: 6,
-                                          ),
-                                          margin: const EdgeInsets.only(right: 4),
-                                          child: Text(
-                                            order.categories[index].name.get(
-                                              AppLocalization.currentLocale ?? SupportedLocale.en,
-                                            ),
-                                            style: TextStyle(
-                                              fontSize: 10,
-                                              color: AppColor.paragraph,
-                                            ),
-                                          ),
-                                        );
-                                      },
+                                ] else ...[
+                                  SizedBox(
+                                    width: MediaQuery.of(context).size.width * 0.7,
+                                    child: Text(
+                                      order.title,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 17,
+                                      ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
-                                ),
+                                ],
+                                if (order.categories.isNotEmpty) ...[
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
+                                  SizedBox(
+                                    width: noImage ? null : MediaQuery.of(context).size.width * 0.7,
+                                    child: Wrap(
+                                      runSpacing: 4,
+                                      children: List.generate(
+                                        order.categories.length,
+                                        (index) {
+                                          return Container(
+                                            decoration: BoxDecoration(
+                                              color: AppColor.secondary,
+                                              borderRadius: BorderRadius.circular(5),
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 4,
+                                              horizontal: 6,
+                                            ),
+                                            margin: const EdgeInsets.only(right: 4),
+                                            child: Text(
+                                              order.categories[index].name.get(
+                                                AppLocalization.currentLocale ?? SupportedLocale.en,
+                                              ),
+                                              style: TextStyle(
+                                                fontSize: 10,
+                                                color: AppColor.paragraph,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
+                            if (noImage) ...[
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(0, 8, 0, 5),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  children: [
+                                    Icon(
+                                      Icons.person_sharp,
+                                      color: AppColor.paragraph,
+                                      size: 16,
+                                    ),
+                                    Text(
+                                      order.ownerUsername,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColor.paragraph,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      softWrap: false,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [

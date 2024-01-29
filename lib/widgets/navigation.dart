@@ -1,6 +1,7 @@
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:geolocator/geolocator.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart';
@@ -542,17 +543,15 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     );
   }
 
-  void _onItemClick(int index) {
+  void _onItemClick(int index) async {
     if (!_getIt<User>().isLoggedIn && widget.pages[index] is UserProfileScreen) {
       Navigator.pushNamed(context, '/login');
     } else {
-      if (index == 2) {
-        return;
-      }
+      setState(() {
+        Global.lastIndex = _currentIndex;
+      });
       if (index == 1) {
-        setState(() {
-          Global.lastIndex = _currentIndex;
-        });
+        if (!context.mounted) return;
         Navigator.of(context).pushAndRemoveUntil(
           PageRouteBuilder(
             pageBuilder: (context, animation1, animation2) => DealAppLayout(
@@ -564,6 +563,25 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           ),
           (route) => false,
         );
+      }
+      if (index == 2) {
+        if (!context.mounted) return;
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => const OrderScreen(),
+          ),
+        );
+        return;
+      }
+      if (index == 3) {
+        final enable = await Geolocator.isLocationServiceEnabled();
+        if (enable) {
+          // pass
+        } else {
+          if (!context.mounted) return;
+          AppToast.info(L10n.of(context)!.locationDisabled);
+          return;
+        }
       }
       setState(() {
         _currentIndex = index;

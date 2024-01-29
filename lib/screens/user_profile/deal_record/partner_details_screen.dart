@@ -123,12 +123,8 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                     PopupMenuItem(
                       value: 1,
                       onTap: () async {
-                        final box = context.findRenderObject() as RenderBox?;
-
-                        await Share.share(
-                          buildAppUri(path: 'user/${widget.partner.id}').toString(),
-                          subject: widget.partner.username,
-                          sharePositionOrigin: box!.localToGlobal(Offset.zero) & box.size,
+                        await Share.shareUri(
+                          buildAppUri(path: 'user/${widget.partner.id}'),
                         );
                       },
                       child: Row(

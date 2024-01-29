@@ -760,12 +760,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         ),
                         SmallIconTextButton(
                           onTap: () async {
-                            final box = context.findRenderObject() as RenderBox?;
-
-                            await Share.share(
-                              buildAppUri(path: 'deal/${widget.order.id}').toString(),
-                              subject: widget.order.title,
-                              sharePositionOrigin: box!.localToGlobal(Offset.zero) & box.size,
+                            await Share.shareUri(
+                              buildAppUri(path: 'deal/${widget.order.id}'),
                             );
                           },
                           text: L10n.of(context)!.share,

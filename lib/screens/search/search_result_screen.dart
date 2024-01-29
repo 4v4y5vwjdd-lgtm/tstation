@@ -64,7 +64,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
   late SearchQuery _query;
   bool _isFetching = false;
   final RefreshController _refreshController = RefreshController(initialRefresh: false);
-  bool listView = true;
+  bool listView = false;
 
   int _filterCount() {
     var count = 0;
@@ -107,13 +107,16 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
       }
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware
-    } on LocationServiceException catch (e) {
-      if (context.mounted) AppToast.warn(e.msg);
+    } on LocationServiceException catch (l) {
+      if (context.mounted) AppToast.warn(l.msg);
     } catch (e, s) {
       GetIt.instance.get<Logger>().e('Failed to search.', error: e, stackTrace: s);
       if (context.mounted) AppToast.warn(L10n.of(context)!.failedToSearch);
     } finally {
       if (context.mounted) context.loaderOverlay.hide();
+      setState(() {
+        _isFetching = false;
+      });
     }
   }
 
