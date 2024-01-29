@@ -2119,8 +2119,8 @@ void cancelApplyDialog({
 void reportDialog(BuildContext context) {
   Dialogs.materialDialog(
     context: context,
-    title: '舉報已提交',
-    msg: '我們會盡快跟進，如日需要更多資料會聯絡閣下。',
+    title: L10n.of(context)!.reportSubmitted,
+    msg: L10n.of(context)!.reportTip,
     msgAlign: TextAlign.center,
     actions: [
       ElevatedButton(
@@ -2252,6 +2252,7 @@ void reviewSubmittedDialog({
 void unpublishedReviewDialog({
   required BuildContext context,
   required Review review,
+  required String days,
 }) async {
   Order order = await Order.getDealById(context: context, ids: review.dealId);
   bool isOwner = order.ownerId == GetIt.instance.get<User>().id;
@@ -2259,8 +2260,41 @@ void unpublishedReviewDialog({
   Dialogs.materialDialog(
     context: context,
     customViewPosition: CustomViewPosition.BEFORE_ACTION,
-    title: L10n.of(context)!.receiveReview,
-    msg: L10n.of(context)!.readReviewTip(isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer),
+    customView: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        children: [
+          RichText(
+            textAlign: TextAlign.center,
+            text: TextSpan(
+              style: const TextStyle(
+                color: Colors.black,
+                fontSize: 16,
+              ),
+              children: <TextSpan>[
+                TextSpan(text: L10n.of(context)!.youReceive),
+                TextSpan(text: review.reviewerName, style: const TextStyle(fontWeight: FontWeight.bold)),
+                TextSpan(text: L10n.of(context)!.reviewFrom),
+              ],
+            ),
+          ),
+          const SizedBox(
+            height: 5,
+          ),
+          Text(
+            L10n.of(context)!.readReviewTip(
+              days,
+              isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer,
+            ),
+            style: TextStyle(
+              fontSize: 14,
+              color: AppColor.paragraph,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    ),
     actions: [
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -2309,9 +2343,9 @@ void unpublishedReviewDialog({
                   ),
                 );
               },
-              child: const Text(
-                '前往評價',
-                style: TextStyle(
+              child: Text(
+                L10n.of(context)!.goToReview,
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 14,
                 ),

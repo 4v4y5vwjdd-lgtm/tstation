@@ -428,7 +428,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                 width: 60,
                 child: FittedBox(
                   child: FloatingActionButton(
-                    isExtended: true,
                     heroTag: null,
                     onPressed: () {
                       if (!_getIt.get<User>().isLoggedIn) {
@@ -547,41 +546,42 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     if (!_getIt<User>().isLoggedIn && widget.pages[index] is UserProfileScreen) {
       Navigator.pushNamed(context, '/login');
     } else {
-      setState(() {
-        Global.lastIndex = _currentIndex;
-      });
-      if (index == 1) {
-        if (!context.mounted) return;
-        Navigator.of(context).pushAndRemoveUntil(
-          PageRouteBuilder(
-            pageBuilder: (context, animation1, animation2) => DealAppLayout(
-              index: 1,
-              lastIndex: Global.lastIndex,
-            ),
-            transitionDuration: Duration.zero,
-            reverseTransitionDuration: Duration.zero,
-          ),
-          (route) => false,
-        );
-      }
-      if (index == 2) {
-        if (!context.mounted) return;
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => const OrderScreen(),
-          ),
-        );
-        return;
-      }
-      if (index == 3) {
-        final enable = await Geolocator.isLocationServiceEnabled();
-        if (enable) {
-          // pass
-        } else {
+      switch (index) {
+        case 1:
+          setState(() {
+            Global.lastIndex = _currentIndex;
+          });
           if (!context.mounted) return;
-          AppToast.info(L10n.of(context)!.locationDisabled);
+          // To pass in the last index for the search page
+          Navigator.of(context).pushAndRemoveUntil(
+            PageRouteBuilder(
+              pageBuilder: (context, animation1, animation2) => DealAppLayout(
+                index: 1,
+                lastIndex: Global.lastIndex,
+              ),
+              transitionDuration: Duration.zero,
+              reverseTransitionDuration: Duration.zero,
+            ),
+            (route) => false,
+          );
+          break;
+        case 2:
+          if (!context.mounted) return;
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => const OrderScreen(),
+            ),
+          );
           return;
-        }
+        case 3:
+          final enable = await Geolocator.isLocationServiceEnabled();
+          if (enable) {
+            // pass
+          } else {
+            if (!context.mounted) return;
+            AppToast.info(L10n.of(context)!.locationDisabled);
+            return;
+          }
       }
       setState(() {
         _currentIndex = index;

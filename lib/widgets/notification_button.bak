@@ -1,0 +1,38 @@
+// TextButton(
+                  //   onPressed: () => Navigator.of(context).push(
+                  //     MaterialPageRoute(
+                  //       builder: (context) => const NotificationScreen(),
+                  //     ),
+                  //   ),
+                  //   style: TextButton.styleFrom(
+                  //     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  //     minimumSize: const Size(0, 0),
+                  //     padding: const EdgeInsets.only(left: 8),
+                  //   ),
+                  //   child: badges.Badge(
+                  //     badgeStyle: badges.BadgeStyle(
+                  //       badgeColor: AppColor.secondary,
+                  //       borderSide: const BorderSide(
+                  //         color: Colors.white,
+                  //         width: 1.5,
+                  //       ),
+                  //     ),
+                  //     badgeAnimation: const badges.BadgeAnimation.fade(
+                  //       animationDuration: Duration(milliseconds: 0),
+                  //     ),
+                  //     badgeContent: Padding(
+                  //       padding: const EdgeInsets.all(0),
+                  //       child: Text(
+                  //         '12',
+                  //         style: TextStyle(
+                  //           color: AppColor.paragraph,
+                  //           fontSize: 11,
+                  //         ),
+                  //       ),
+                  //     ),
+                  //     child: Icon(
+                  //       Icons.notifications,
+                  //       color: AppColor.primary,
+                  //     ),
+                  //   ),
+                  // ),

@@ -2089,26 +2089,50 @@ abstract class L10n {
   /// No description provided for @reviewPublish.
   ///
   /// In en, this message translates to:
-  /// **'Your review will be published after {count} days, or once the {by} leaves you a review.'**
-  String reviewPublish(Object by, Object count);
+  /// **'Your review will be published after {count} days, or once the {user} leaves you a review.'**
+  String reviewPublish(Object count, Object user);
 
   /// No description provided for @receiveReview.
   ///
   /// In en, this message translates to:
-  /// **'You have received a review'**
-  String get receiveReview;
+  /// **'You have received a review from {user}'**
+  String receiveReview(Object user);
 
   /// No description provided for @readReviewTip.
   ///
   /// In en, this message translates to:
-  /// **'To view the review, you have to leave your review for the {by}.'**
-  String readReviewTip(Object by);
+  /// **'To read the review, you have to leave your review for the {user}, or wait for {count} days until it is published.'**
+  String readReviewTip(Object count, Object user);
 
   /// No description provided for @goToReview.
   ///
   /// In en, this message translates to:
   /// **'Review'**
   String get goToReview;
+
+  /// No description provided for @youReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'You have received a review from '**
+  String get youReceive;
+
+  /// No description provided for @reviewFrom.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get reviewFrom;
+
+  /// No description provided for @reportSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Report Submitted'**
+  String get reportSubmitted;
+
+  /// No description provided for @reportTip.
+  ///
+  /// In en, this message translates to:
+  /// **'We will follow up on the report as soon as possible. If any more information is needed we will be in touch.'**
+  String get reportTip;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

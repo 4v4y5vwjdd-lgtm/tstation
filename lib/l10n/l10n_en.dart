@@ -1042,18 +1042,32 @@ class L10nEn extends L10n {
   String get totalRefund => 'Total Refund Amount';
 
   @override
-  String reviewPublish(Object by, Object count) {
-    return 'Your review will be published after $count days, or once the $by leaves you a review.';
+  String reviewPublish(Object count, Object user) {
+    return 'Your review will be published after $count days, or once the $user leaves you a review.';
   }
 
   @override
-  String get receiveReview => 'You have received a review';
+  String receiveReview(Object user) {
+    return 'You have received a review from $user';
+  }
 
   @override
-  String readReviewTip(Object by) {
-    return 'To view the review, you have to leave your review for the $by.';
+  String readReviewTip(Object count, Object user) {
+    return 'To read the review, you have to leave your review for the $user, or wait for $count days until it is published.';
   }
 
   @override
   String get goToReview => 'Review';
+
+  @override
+  String get youReceive => 'You have received a review from ';
+
+  @override
+  String get reviewFrom => '';
+
+  @override
+  String get reportSubmitted => 'Report Submitted';
+
+  @override
+  String get reportTip => 'We will follow up on the report as soon as possible. If any more information is needed we will be in touch.';
 }

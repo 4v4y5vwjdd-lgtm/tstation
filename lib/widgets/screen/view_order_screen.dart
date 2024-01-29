@@ -77,7 +77,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   late final hasMainFloatingButton =
       widget.floatingButtonColor != null || widget.floatingButtonText != null || widget.floatingButtonAction != null;
   bool mapVisible = true;
-  List<PopupMenuItem> popupMenuButtons = [];
+  List<PopupMenuEntry> popupMenuButtons = [];
   bool isFavorite = false;
   late final bool canShare =
       widget.order.statusId == 12 && (widget.order.verify == 'verfied' || widget.order.verify == 'pending');
@@ -113,7 +113,10 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 ],
               ),
             ),
-          if (widget.secondaryButtonText != null)
+          if (widget.secondaryButtonText != null) ...[
+            const PopupMenuDivider(
+              height: 5,
+            ),
             PopupMenuItem(
               value: 1,
               onTap: () {
@@ -131,7 +134,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 ],
               ),
             ),
-          if (widget.deletable)
+          ],
+          if (widget.deletable) ...[
+            const PopupMenuDivider(
+              height: 5,
+            ),
             PopupMenuItem(
               value: 2,
               onTap: () {
@@ -152,7 +159,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 ],
               ),
             ),
-          if (widget.reportable)
+          ],
+          if (widget.reportable) ...[
+            const PopupMenuDivider(
+              height: 5,
+            ),
             PopupMenuItem(
               value: 3,
               onTap: () {
@@ -185,6 +196,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 ],
               ),
             ),
+          ]
         ];
       });
       setState(() {});

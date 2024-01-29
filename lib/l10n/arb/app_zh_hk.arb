@@ -353,8 +353,12 @@
   "totalPay": "總付款",
   "totalReceive": "總收款",
   "totalRefund": "總退款",
-  "reviewPublish": "您的評價將會在{count}日後發佈, 或在{by}提交評價後發佈",
-  "receiveReview": "您收到一個評價",
-  "readReviewTip": "查看評價前請先向{by}評價",
-  "goToReview": "前往評價"
+  "reviewPublish": "您的評價將會在{count}日後發佈, 或在{user}提交評價後發佈",
+  "receiveReview": "您收到一個來自{user}的評價",
+  "readReviewTip": "查看評價前請先向{user}評價, 或待評價於{count}天後公開",
+  "goToReview": "前往評價",
+  "youReceive": "您收到一則來自",
+  "reviewFrom": "的評價",
+  "reportSubmitted": "舉報已提交",
+  "reportTip": "我們會盡快跟進，如日需要更多資料會聯絡閣下"
 }

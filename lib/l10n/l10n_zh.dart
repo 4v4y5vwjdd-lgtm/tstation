@@ -1035,20 +1035,34 @@ class L10nZh extends L10n {
   String get totalRefund => '总退款';
 
   @override
-  String reviewPublish(Object by, Object count) {
-    return '您的评价将会在$count日后发布, 或在$by提交评价后发布';
+  String reviewPublish(Object count, Object user) {
+    return '您的评价将会在$count日后发布, 或在$user提交评价后发布';
   }
 
   @override
-  String get receiveReview => '您收到一个评价';
+  String receiveReview(Object user) {
+    return '您收到一个来自$user的评价';
+  }
 
   @override
-  String readReviewTip(Object by) {
-    return '查看评价前请先向$by评价';
+  String readReviewTip(Object count, Object user) {
+    return '查看评价前请先向$user评价, 或待评价于$count天后公开';
   }
 
   @override
   String get goToReview => '前往评价';
+
+  @override
+  String get youReceive => '您收到一则来自';
+
+  @override
+  String get reviewFrom => '的评价';
+
+  @override
+  String get reportSubmitted => '举报已提交';
+
+  @override
+  String get reportTip => '我们会尽快跟进，如日需要更多资料会联络阁下';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2084,18 +2098,32 @@ class L10nZhHk extends L10nZh {
   String get totalRefund => '總退款';
 
   @override
-  String reviewPublish(Object by, Object count) {
-    return '您的評價將會在$count日後發佈, 或在$by提交評價後發佈';
+  String reviewPublish(Object count, Object user) {
+    return '您的評價將會在$count日後發佈, 或在$user提交評價後發佈';
   }
 
   @override
-  String get receiveReview => '您收到一個評價';
+  String receiveReview(Object user) {
+    return '您收到一個來自$user的評價';
+  }
 
   @override
-  String readReviewTip(Object by) {
-    return '查看評價前請先向$by評價';
+  String readReviewTip(Object count, Object user) {
+    return '查看評價前請先向$user評價, 或待評價於$count天後公開';
   }
 
   @override
   String get goToReview => '前往評價';
+
+  @override
+  String get youReceive => '您收到一則來自';
+
+  @override
+  String get reviewFrom => '的評價';
+
+  @override
+  String get reportSubmitted => '舉報已提交';
+
+  @override
+  String get reportTip => '我們會盡快跟進，如日需要更多資料會聯絡閣下';
 }
