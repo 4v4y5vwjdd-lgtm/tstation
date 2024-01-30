@@ -13,6 +13,7 @@ import '../../../models/partner.dart';
 import '../../../models/review.dart';
 import '../../../models/translation.dart';
 import '../../../models/user.dart';
+import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../styles/text.dart';
@@ -338,21 +339,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                   ),
                   Container(
                     padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: const Color.fromRGBO(255, 255, 255, 1),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.18),
-                          spreadRadius: 1,
-                          blurRadius: 2,
-                          offset: const Offset(0, 0),
-                        ),
-                      ],
-                    ),
+                    decoration: roundedBoxWithShadow,
                     width: MediaQuery.of(context).size.width,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

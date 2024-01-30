@@ -9,9 +9,12 @@ import '../../config/definition.dart';
 import '../../enums/order_status.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
+import '../../services/api.dart';
+import '../../styles/box_decoration.dart';
 import '../../styles/color.dart';
 import '../../styles/text.dart';
 import '../../utils/misc.dart';
+import '../../utils/toast.dart';
 import '../../widgets/icon_text_button.dart';
 import '../order/order_screen.dart';
 
@@ -283,15 +286,26 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   SizedBox(
                     width: MediaQuery.of(context).size.width * 0.29,
                     child: ElevatedButton.icon(
-                      onPressed: () {
-                        Navigator.of(context)
-                            .push(
-                          MaterialPageRoute(
-                            builder: (context) => const OrderScreen(),
-                          ),
-                        )
-                            .then((value) {
-                          _controller?.dismissInfoPopup();
+                      onPressed: () async {
+                        await Api().get(
+                          path: '/api/order/check-limit',
+                          queries: {
+                            'country_code': AppLocalization.currentCountryCode,
+                          },
+                        )?.then((res) {
+                          if (res.success) {
+                            Navigator.of(context)
+                                .push(
+                              MaterialPageRoute(
+                                builder: (context) => const OrderScreen(),
+                              ),
+                            )
+                                .then((value) {
+                              _controller?.dismissInfoPopup();
+                            });
+                          } else {
+                            AppToast.info(res.message);
+                          }
                         });
                       },
                       icon: const Icon(
@@ -368,21 +382,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               const SizedBox(height: 15),
               Container(
                 padding: const EdgeInsets.fromLTRB(10, 5, 10, 10),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: const Color.fromRGBO(255, 255, 255, 1),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.18),
-                      spreadRadius: 1,
-                      blurRadius: 2,
-                      offset: const Offset(0, 0),
-                    ),
-                  ],
-                ),
+                decoration: roundedBoxWithShadow,
                 child: Column(
                   children: [
                     SizedBox(
@@ -593,21 +593,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               const SizedBox(height: 15),
               Container(
                 padding: const EdgeInsets.fromLTRB(10, 5, 10, 10),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: const Color.fromRGBO(255, 255, 255, 1),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.18),
-                      spreadRadius: 1,
-                      blurRadius: 2,
-                      offset: const Offset(0, 0),
-                    ),
-                  ],
-                ),
+                decoration: roundedBoxWithShadow,
                 child: Column(
                   children: [
                     SizedBox(

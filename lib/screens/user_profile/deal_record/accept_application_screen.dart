@@ -7,6 +7,7 @@ import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
+import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/toast.dart';
@@ -152,21 +153,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
             child: Column(
               children: [
                 Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color.fromRGBO(255, 255, 255, 1),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.18),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset: const Offset(0, 0),
-                      ),
-                    ],
-                  ),
+                  decoration: roundedBoxWithShadow,
                   child: Column(
                     children: [
                       Row(
@@ -217,21 +204,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   height: 10,
                 ),
                 Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color.fromRGBO(255, 255, 255, 1),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.18),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset: const Offset(0, 0),
-                      ),
-                    ],
-                  ),
+                  decoration: roundedBoxWithShadow,
                   child: Column(
                     children: [
                       Row(
@@ -317,21 +290,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   height: 10,
                 ),
                 Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color.fromRGBO(255, 255, 255, 1),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.18),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset: const Offset(0, 0),
-                      ),
-                    ],
-                  ),
+                  decoration: roundedBoxWithShadow,
                   child: Column(
                     children: [
                       Row(

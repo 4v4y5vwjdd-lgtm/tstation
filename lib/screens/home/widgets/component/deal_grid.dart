@@ -112,7 +112,7 @@ class DealGrid extends StatelessWidget {
                       order.title,
                       style: TextStyle(
                         fontWeight: FontWeight.w500,
-                        fontSize: noImage ? 22 : 15,
+                        fontSize: noImage ? 18 : 15,
                       ),
                       maxLines: noImage ? 3 : 2,
                       overflow: TextOverflow.ellipsis,

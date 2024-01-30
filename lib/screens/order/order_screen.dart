@@ -8,7 +8,6 @@ import 'package:flutter/services.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../utils/toast.dart';
-import '../../config/definition.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
@@ -223,22 +222,6 @@ class _OrderScreenState extends State<OrderScreen> {
                   context: context,
                   order: _getOrder(),
                   onChanged: (order) => _selectedAddress = order.address,
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8.0),
-                  child: Row(
-                    children: [
-                      Text(
-                        '*${L10n.of(context)!.createTip(Global.maxDeal.toString())}',
-                        style: TextStyle(
-                          color: AppColor.paragraph,
-                          fontSize: 12,
-                        ),
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                      ),
-                    ],
-                  ),
                 ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

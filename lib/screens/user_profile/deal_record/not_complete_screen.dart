@@ -12,6 +12,7 @@ import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
 import '../../../models/translation.dart';
+import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -101,21 +102,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
             child: Column(
               children: [
                 Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color.fromRGBO(255, 255, 255, 1),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.18),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset: const Offset(0, 0),
-                      ),
-                    ],
-                  ),
+                  decoration: roundedBoxWithShadow,
                   child: Column(
                     children: [
                       Row(
@@ -187,21 +174,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                   height: 10,
                 ),
                 Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color.fromRGBO(255, 255, 255, 1),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.18),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset: const Offset(0, 0),
-                      ),
-                    ],
-                  ),
+                  decoration: roundedBoxWithShadow,
                   child: Column(
                     children: [
                       Row(
@@ -251,21 +224,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                   height: 10,
                 ),
                 Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color.fromRGBO(255, 255, 255, 1),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.18),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset: const Offset(0, 0),
-                      ),
-                    ],
-                  ),
+                  decoration: roundedBoxWithShadow,
                   child: Column(
                     children: [
                       Row(

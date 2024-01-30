@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 
 import 'package:provider/provider.dart';
 
@@ -8,6 +9,7 @@ import '../../enums/sorting_order.dart';
 import '../../l10n/l10n.dart';
 import '../../models/optional.dart';
 import '../../models/search_query.dart';
+import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../utils/network.dart';
 import '../../widgets/category/category_selection_screen.dart';
@@ -40,6 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               ElevatedButton(
                 onPressed: () {
+                  print(GetIt.instance.get<User>().token);
                   Navigator.of(context).pushAndRemoveUntil(
                     MaterialPageRoute(
                       builder: (context) => DealAppLayout(

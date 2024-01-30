@@ -171,7 +171,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
           },
         ),
         title: Text(
-          L10n.of(context)!.postDeal,
+          L10n.of(context)!.doDeal,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -289,20 +289,20 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                       onTap: () async {
                                         context.loaderOverlay.show();
                                         Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
-                                        Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
-                                        Partner redirectTarget = (await Order.fetchOwnerData(id: order.id))[0];
-                                        Review? review = await Order.getReview(userId: partner.id, dealId: order.id);
+                                        Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
+                                        Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
+                                        Review? review = await Order.getReview(userId: doer.id, dealId: order.id);
                                         if (!context.mounted) return;
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
                                             builder: (context) => CompletedDealScreen(
                                               order: order,
-                                              partner: partner,
-                                              redirectTarget: redirectTarget,
+                                              doer: doer,
+                                              dealer: dealer,
                                               review: review,
                                               payment: payment,
                                               enablePaymentDetails: false,
-                                              isOwner: false,
+                                              doRecord: true,
                                             ),
                                           ),
                                         );

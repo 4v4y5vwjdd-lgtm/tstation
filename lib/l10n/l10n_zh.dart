@@ -1005,7 +1005,7 @@ class L10nZh extends L10n {
   String get searchCategory => '搜寻类别';
 
   @override
-  String get keywordEmpty => '关键字不得为空';
+  String get keywordEmpty => '请输入关键字';
 
   @override
   String get post => '发布';
@@ -2068,7 +2068,7 @@ class L10nZhHk extends L10nZh {
   String get searchCategory => '搜尋類別';
 
   @override
-  String get keywordEmpty => '關鍵字不得爲空';
+  String get keywordEmpty => '請輸入關鍵字';
 
   @override
   String get post => '發佈';

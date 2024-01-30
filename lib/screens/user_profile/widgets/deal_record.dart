@@ -63,7 +63,6 @@ class _DealRecordState extends State<DealRecord> {
           widget.onLongPress?.call();
         },
         child: Container(
-          alignment: Alignment.center,
           margin: widget.showBorder ? const EdgeInsets.all(8) : null,
           decoration: BoxDecoration(
             color: Colors.white,
@@ -82,6 +81,7 @@ class _DealRecordState extends State<DealRecord> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(8, 12, 12, 12),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
@@ -155,7 +155,7 @@ class _DealRecordState extends State<DealRecord> {
                           ),
                         ),
                         const SizedBox(
-                          height: 13,
+                          height: 10,
                         ),
                         // Username
                         Row(
@@ -180,32 +180,30 @@ class _DealRecordState extends State<DealRecord> {
                     const SizedBox(
                       width: 8,
                     ),
-                    // Date
-                    Padding(
-                      padding: const EdgeInsets.only(top: 5.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          const SizedBox(
-                            height: 10,
-                          ),
-                          // Title
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.6,
-                            child: Text(
-                              widget.order.title,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        const SizedBox(
+                          height: 8,
+                        ),
+                        // Title
+                        SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.6,
+                          child: Text(
+                            widget.order.title,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
                             ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(
-                            height: 10,
-                          ),
-                          // Categories
+                        ),
+                        const SizedBox(
+                          height: 5,
+                        ),
+                        // Categories
+                        if (widget.order.categories.isNotEmpty) ...[
                           SizedBox(
                             width: MediaQuery.of(context).size.width * 0.6,
                             child: Wrap(
@@ -225,147 +223,160 @@ class _DealRecordState extends State<DealRecord> {
                             ),
                           ),
                           const SizedBox(
-                            height: 12,
+                            height: 5,
                           ),
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.6,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                // Location
-                                SizedBox(
-                                  width: MediaQuery.of(context).size.width * 0.34,
-                                  child: Column(
-                                    children: [
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          // No circle dot icon in flutter default library
-                                          widget.order.address?.radius != 0 && widget.order.address != null
-                                              ? Padding(
-                                                  padding: const EdgeInsets.only(top: 3.0),
-                                                  child: ColorFiltered(
-                                                    colorFilter: ColorFilter.mode(
-                                                      AppColor.secondary,
-                                                      BlendMode.srcIn,
-                                                    ),
-                                                    child: Image.asset(
-                                                      'assets/images/circle-dot.png',
-                                                      height: 12,
-                                                    ),
+                        ],
+                        SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.6,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              // Location
+                              SizedBox(
+                                width: MediaQuery.of(context).size.width * 0.34,
+                                child: Column(
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        // No circle dot icon in flutter default library
+                                        widget.order.address?.radius != 0 && widget.order.address != null
+                                            ? Padding(
+                                                padding: const EdgeInsets.only(top: 3.0),
+                                                child: ColorFiltered(
+                                                  colorFilter: ColorFilter.mode(
+                                                    AppColor.secondary,
+                                                    BlendMode.srcIn,
                                                   ),
-                                                )
-                                              : Padding(
-                                                  padding: const EdgeInsets.only(top: 3.5),
-                                                  child: Icon(
-                                                    Icons.location_pin,
-                                                    color: AppColor.secondary,
-                                                    size: 14,
+                                                  child: Image.asset(
+                                                    'assets/images/circle-dot.png',
+                                                    height: 12,
                                                   ),
                                                 ),
-                                          const SizedBox(
-                                            width: 2,
-                                          ),
-                                          Expanded(
-                                            child: Text(
-                                              widget.order.approxAddress ?? L10n.of(context)!.anyLocation,
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                color: AppColor.primary,
+                                              )
+                                            : Padding(
+                                                padding: const EdgeInsets.only(top: 3.5),
+                                                child: Icon(
+                                                  Icons.location_pin,
+                                                  color: AppColor.secondary,
+                                                  size: 14,
+                                                ),
                                               ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              softWrap: false,
+                                        const SizedBox(
+                                          width: 2,
+                                        ),
+                                        Expanded(
+                                          child: Text(
+                                            widget.order.approxAddress ?? L10n.of(context)!.anyLocation,
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: AppColor.primary,
                                             ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            softWrap: false,
                                           ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
                                 ),
-                                // Price
-                                Expanded(
-                                  child: Text(
-                                    priceFormat(
-                                      context: context,
-                                      price: widget.order.price,
-                                      locale: Localizations.localeOf(context).toString(),
-                                    ),
-                                    style: TextStyle(
-                                      fontSize: 15,
-                                      color: AppColor.paragraph,
-                                    ),
-                                    textAlign: TextAlign.end,
+                              ),
+                              // Price
+                              Expanded(
+                                child: Text(
+                                  priceFormat(
+                                    context: context,
+                                    price: widget.order.price,
+                                    locale: Localizations.localeOf(context).toString(),
                                   ),
-                                )
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    color: AppColor.paragraph,
+                                  ),
+                                  textAlign: TextAlign.end,
+                                ),
+                              )
+                            ],
+                          ),
+                        ),
+                        widget.order.statusId == 14 &&
+                                widget.order.reminded &&
+                                widget.order.ownerId == user.id &&
+                                widget.enableReminder
+                            ? Container(
+                                padding: const EdgeInsets.only(top: 10),
+                                width: MediaQuery.of(context).size.width * 0.54,
+                                child: Text(
+                                  L10n.of(context)!.doerComplete,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColor.primary,
+                                  ),
+                                  textAlign: TextAlign.end,
+                                ),
+                              )
+                            : Container(),
+                        const SizedBox(
+                          height: 15,
+                        ),
+                        if (widget.buttonsOnPressed != null) ...[
+                          SizedBox(
+                            width: MediaQuery.of(context).size.width * 0.62,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                for (int i = 0; i < widget.buttonsOnPressed!.length; i++) ...[
+                                  Expanded(
+                                    child: OutlinedButton(
+                                      onPressed: widget.buttonsOnPressed![i],
+                                      style: ButtonStyle(
+                                        shape: MaterialStateProperty.all(
+                                          RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(5.0),
+                                          ),
+                                        ),
+                                        side: MaterialStateProperty.all(
+                                          BorderSide(
+                                            color: widget.buttonsColors![i],
+                                          ),
+                                        ),
+                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        backgroundColor: (widget.buttonOutlined?[i] ?? true)
+                                            ? null
+                                            : MaterialStateProperty.all(
+                                                widget.buttonsColors![i],
+                                              ),
+                                        minimumSize: MaterialStateProperty.all(
+                                          const Size(0, 30),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        widget.buttonsTexts![i],
+                                        style: TextStyle(
+                                          color: (widget.buttonOutlined?[i] ?? true)
+                                              ? widget.buttonsColors![i]
+                                              : Colors.white,
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(
+                                    width: 5,
+                                  ),
+                                ],
                               ],
                             ),
-                          ),
-                          widget.order.statusId == 14 &&
-                                  widget.order.reminded &&
-                                  widget.order.ownerId == user.id &&
-                                  widget.enableReminder
-                              ? Container(
-                                  padding: const EdgeInsets.only(top: 10),
-                                  width: MediaQuery.of(context).size.width * 0.54,
-                                  child: Text(
-                                    L10n.of(context)!.doerComplete,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: AppColor.primary,
-                                    ),
-                                    textAlign: TextAlign.end,
-                                  ),
-                                )
-                              : Container(),
-                        ],
-                      ),
+                          )
+                        ]
+                      ],
                     ),
                   ],
                 ),
                 const SizedBox(
                   height: 10,
                 ),
-                if (widget.buttonsOnPressed != null) ...[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      for (int i = 0; i < widget.buttonsOnPressed!.length; i++) ...[
-                        OutlinedButton(
-                          onPressed: widget.buttonsOnPressed![i],
-                          style: ButtonStyle(
-                            shape: MaterialStateProperty.all(
-                              RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8.0),
-                              ),
-                            ),
-                            side: MaterialStateProperty.all(
-                              BorderSide(
-                                color: widget.buttonsColors![i],
-                              ),
-                            ),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            backgroundColor: (widget.buttonOutlined?[i] ?? true)
-                                ? null
-                                : MaterialStateProperty.all(
-                                    widget.buttonsColors![i],
-                                  ),
-                          ),
-                          child: Text(
-                            widget.buttonsTexts![i],
-                            style: TextStyle(
-                              color: (widget.buttonOutlined?[i] ?? true) ? widget.buttonsColors![i] : Colors.white,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(
-                          width: 5,
-                        ),
-                      ],
-                    ],
-                  )
-                ]
               ],
             ),
           ),

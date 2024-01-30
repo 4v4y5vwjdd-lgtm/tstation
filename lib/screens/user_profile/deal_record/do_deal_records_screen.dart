@@ -351,8 +351,9 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                           L10n.of(context)!.cancelApply,
                                         ],
                                         buttonsColors: [
-                                          AppColor.primary,
+                                          AppColor.paragraph.withOpacity(0.7),
                                         ],
+                                        buttonOutlined: const [true],
                                         onTap: () {
                                           Navigator.of(context).push(
                                             MaterialPageRoute(builder: (context) {

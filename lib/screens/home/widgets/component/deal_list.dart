@@ -8,6 +8,7 @@ import '../../../../config/definition.dart';
 import '../../../../enums/supported_locale.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
+import '../../../../styles/box_decoration.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/text.dart';
 import '../../../../utils/misc.dart';
@@ -30,18 +31,7 @@ class DealList extends StatelessWidget {
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.all(5),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(3),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.15),
-              spreadRadius: 1,
-              blurRadius: 1,
-              offset: const Offset(0, 0),
-            ),
-          ],
-        ),
+        decoration: roundedBoxWithShadow,
         child: Ribbon(
           /// Small length to minimize Ribbon size to make it appears that it is not rendered,
           /// as the plugin does not include option to hide itself

@@ -6,6 +6,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
 import '../../../../models/payment.dart';
 import '../../../../models/user.dart';
+import '../../../../styles/box_decoration.dart';
 import '../../../../styles/color.dart';
 import '../../../../utils/deal.dart';
 import '../../../../utils/misc.dart';
@@ -42,13 +43,14 @@ class PaymentRecord extends StatelessWidget {
         context.loaderOverlay.hide();
       },
       child: Container(
-        color: Colors.transparent,
+        margin: const EdgeInsets.all(5),
+        decoration: roundedBoxWithShadow,
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.all(5.0),
+              padding: const EdgeInsets.all(8.0),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   SizedBox(
                     width: MediaQuery.of(context).size.width * 0.3,
@@ -57,7 +59,11 @@ class PaymentRecord extends StatelessWidget {
                         children: [
                           VerticalDivider(
                             thickness: 1.5,
+                            width: 0,
                             color: AppColor.secondary,
+                          ),
+                          const SizedBox(
+                            width: 5,
                           ),
                           Text(
                             payment.paymentTime!,
@@ -106,15 +112,12 @@ class PaymentRecord extends StatelessWidget {
                         color: AppColor.paragraph,
                         fontSize: 12,
                       ),
-                      textAlign: TextAlign.center,
+                      textAlign: TextAlign.end,
                     ),
                   ),
                 ],
               ),
             ),
-            Divider(
-              color: AppColor.paragraph,
-            )
           ],
         ),
       ),

@@ -8,6 +8,7 @@ import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
 import '../../../models/review.dart';
+import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/text.dart';
 import '../deal_record/static_records/completed_deal_screen.dart';
@@ -41,7 +42,8 @@ class _RatingRecordState extends State<RatingRecord> {
         ];
   Payment? payment;
   Future? future;
-  late Partner partner;
+  late Partner dealer;
+  late Partner doer;
 
   @override
   void initState() {
@@ -64,19 +66,19 @@ class _RatingRecordState extends State<RatingRecord> {
           onTap: () async {
             if (snapshot.data != null) {
               context.loaderOverlay.show();
-              partner = widget.isPost
-                  ? (await Order.fetchApplicantsData(id: snapshot.data!.id))[0][0]
-                  : (await Order.fetchOwnerData(id: snapshot.data!.id))[0];
+              dealer = (await Order.fetchOwnerData(id: snapshot.data!.id))[0];
+              doer = (await Order.fetchApplicantsData(id: snapshot.data!.id))[0][0];
               if (context.mounted) {
                 Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (context) => CompletedDealScreen(
                       order: snapshot.data!,
-                      partner: partner,
+                      dealer: dealer,
+                      doer: doer,
                       review: widget.review,
                       payment: payment,
                       enablePaymentDetails: false,
-                      isOwner: widget.isPost,
+                      doRecord: widget.isPost,
                     ),
                   ),
                 );
@@ -86,9 +88,10 @@ class _RatingRecordState extends State<RatingRecord> {
           },
           child: Container(
             alignment: Alignment.center,
-            color: Colors.transparent,
             height: 130,
             padding: const EdgeInsets.all(10.0),
+            margin: const EdgeInsets.all(5),
+            decoration: roundedBoxWithShadow,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
@@ -110,32 +113,31 @@ class _RatingRecordState extends State<RatingRecord> {
                     Container(
                       constraints: const BoxConstraints(minWidth: 100),
                       margin: const EdgeInsets.symmetric(vertical: 8),
-                      child: Row(
-                        children: [
-                          IntrinsicHeight(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                VerticalDivider(
-                                  thickness: 1.5,
-                                  color: AppColor.secondary,
-                                ),
-                                Icon(
-                                  Icons.person_sharp,
-                                  color: AppColor.primary,
-                                  size: 20,
-                                ),
-                                Text(
-                                  widget.review.reviewerName,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: AppColor.primary,
-                                  ),
-                                ),
-                              ],
+                      child: IntrinsicHeight(
+                        child: Row(
+                          children: [
+                            VerticalDivider(
+                              thickness: 1.5,
+                              width: 0,
+                              color: AppColor.secondary,
                             ),
-                          ),
-                        ],
+                            const SizedBox(
+                              width: 5,
+                            ),
+                            Icon(
+                              Icons.person_sharp,
+                              color: AppColor.primary,
+                              size: 20,
+                            ),
+                            Text(
+                              widget.review.reviewerName,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColor.primary,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     snapshot.data != null

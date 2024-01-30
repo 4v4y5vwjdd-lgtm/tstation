@@ -2029,7 +2029,7 @@ abstract class L10n {
   /// No description provided for @keywordEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Keyword cannot be empty.'**
+  /// **'Please enter a keyword'**
   String get keywordEmpty;
 
   /// No description provided for @post.

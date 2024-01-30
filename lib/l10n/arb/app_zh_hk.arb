@@ -343,7 +343,7 @@
   "skip": "略過",
   "interest": "興趣",
   "searchCategory": "搜尋類別",
-  "keywordEmpty": "關鍵字不得爲空",
+  "keywordEmpty": "請輸入關鍵字",
   "post": "發佈",
   "paymentRecord": "款項記錄",
   "pay": "付款",

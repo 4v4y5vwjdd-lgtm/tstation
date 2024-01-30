@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../models/user.dart';
+import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../info_edit/phone_number_change_screen.dart';
@@ -41,21 +42,7 @@ class SecurityScreen extends StatelessWidget {
             children: [
               Container(
                 margin: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: const Color.fromRGBO(255, 255, 255, 1),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.18),
-                      spreadRadius: 1,
-                      blurRadius: 2,
-                      offset: const Offset(0, 0),
-                    ),
-                  ],
-                ),
+                decoration: roundedBoxWithShadow,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [

@@ -36,7 +36,7 @@ class KeywordBox extends StatelessWidget {
   final InputDecoration? decoration;
   final Function(Category category)? onSelected;
   final Function(String value)? onChanged;
-  final Function()? onSubmitted;
+  final Function(String value)? onSubmitted;
   final bool canClear;
   final String? hintText;
 
@@ -92,7 +92,7 @@ class KeywordBox extends StatelessWidget {
                             onCleared?.call();
                           } else {
                             if (textEditingController.text.trim().isNotEmpty) {
-                              onSubmitted?.call();
+                              onSubmitted?.call(textEditingController.text.trim());
                             } else {
                               AppToast.info(L10n.of(context)!.keywordEmpty);
                             }
@@ -107,7 +107,15 @@ class KeywordBox extends StatelessWidget {
                       ),
                     ),
                 onFieldSubmitted: (String value) {
-                  onFieldSubmitted();
+                  if (canClear) {
+                    onFieldSubmitted();
+                  } else {
+                    if (textEditingController.text.trim().isNotEmpty) {
+                      onSubmitted?.call(textEditingController.text.trim());
+                    } else {
+                      AppToast.info(L10n.of(context)!.keywordEmpty);
+                    }
+                  }
                 },
               ),
             );

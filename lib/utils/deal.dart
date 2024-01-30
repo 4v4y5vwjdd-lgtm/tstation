@@ -233,16 +233,18 @@ Future<Widget> pagePresetByStatus({
 
       Review? review = (await Order.getReview(userId: user.id!, dealId: order.id));
 
-      Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
+      Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
+      Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
       return CompletedDealScreen(
         order: order,
-        partner: partner,
+        dealer: dealer,
+        doer: doer,
         payment: payment,
         review: review,
-        isOwner: true,
+        doRecord: false,
       );
 
     case 19:
@@ -482,16 +484,19 @@ Future<Widget> pagePresetByStatus({
 
       Review? review = (await Order.getReview(userId: user.id!, dealId: order.id));
 
-      Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
+      Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
+      Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
+
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
       return CompletedDealScreen(
         order: order,
-        partner: partner,
+        doer: doer,
+        dealer: dealer,
         payment: payment,
         review: review,
-        isOwner: false,
+        doRecord: true,
       );
 
     case 30:

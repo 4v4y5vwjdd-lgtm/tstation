@@ -282,22 +282,20 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                           onTap: () async {
                                             context.loaderOverlay.show();
                                             Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
-                                            Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
-                                            Partner redirectTarget =
-                                                (await Order.fetchApplicantsData(id: order.id))[0][0];
-                                            Review? review =
-                                                await Order.getReview(userId: partner.id, dealId: order.id);
+                                            Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
+                                            Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
+                                            Review? review = await Order.getReview(userId: dealer.id, dealId: order.id);
                                             if (!context.mounted) return;
                                             Navigator.of(context).push(
                                               MaterialPageRoute(
                                                 builder: (context) => CompletedDealScreen(
                                                   order: order,
-                                                  partner: partner,
-                                                  redirectTarget: redirectTarget,
+                                                  doer: doer,
+                                                  dealer: dealer,
                                                   review: review,
                                                   payment: payment,
                                                   enablePaymentDetails: false,
-                                                  isOwner: true,
+                                                  doRecord: false,
                                                 ),
                                               ),
                                             );

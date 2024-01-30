@@ -61,7 +61,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   int _currentIndex = 0;
   int lastTime = 0;
   DateTime? currentBackPressTime;
-  final TextEditingController _keywordController = TextEditingController();
   final List<CategoryOption> _categories = [];
   final Country currentCountry = intl_phone.countries
       .where(
@@ -228,10 +227,11 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         value: 4,
         onTap: () {
           _getIt.get<User>().logout();
-          Navigator.of(context).push(
+          Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute(
               builder: (context) => DealAppLayout(index: 0),
             ),
+            (route) => false,
           );
         },
         child: Row(
@@ -363,8 +363,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                   child: KeywordBox(
                     minListHeight: 40.0,
                     maxListHeight: 160,
-                    focusNode: FocusNode(),
-                    textEditingController: _keywordController,
                     onSelected: (category) {
                       _categories.add(
                         category.type == CategoryType.mainCategory
@@ -374,7 +372,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                     },
                     canClear: false,
                     hintText: L10n.of(context)!.findSomeGoodStuff,
-                    onSubmitted: () {
+                    onSubmitted: (value) {
                       Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (context) {
@@ -386,19 +384,21 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                             );
                             query = query.copyWith(
                               categories: Optional(_categories.toSet().toList()),
-                              keyword: Optional(_keywordController.text.trim()),
+                              keyword: Optional(value),
                               status: Optional(OrderStatus.dealerApply),
                               searchCategory: Optional(false),
                             );
                             return SearchResultScreen(
                               query: query,
-                              onWillPop: () {
-                                _keywordController.clear();
-                              },
                             );
                           },
                         ),
                       );
+                    },
+                    onChanged: (value) {
+                      if (_categories.isNotEmpty) {
+                        _categories.clear();
+                      }
                     },
                   ),
                 ),

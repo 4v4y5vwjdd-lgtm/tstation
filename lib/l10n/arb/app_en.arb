@@ -346,7 +346,7 @@
   "skip": "Skip",
   "interest": "Interest",
   "searchCategory": "Search Category",
-  "keywordEmpty": "Keyword cannot be empty.",
+  "keywordEmpty": "Please enter a keyword",
   "post": "Post",
   "paymentRecord": "Payment Record",
   "pay": "Pay",

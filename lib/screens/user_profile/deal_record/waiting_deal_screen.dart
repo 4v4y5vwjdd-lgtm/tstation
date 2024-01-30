@@ -12,6 +12,7 @@ import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
 import '../../../models/translation.dart';
+import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../styles/text.dart';
@@ -253,21 +254,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
               child: Column(
                 children: [
                   Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: const Color.fromRGBO(255, 255, 255, 1),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.18),
-                          spreadRadius: 1,
-                          blurRadius: 2,
-                          offset: const Offset(0, 0),
-                        ),
-                      ],
-                    ),
+                    decoration: roundedBoxWithShadow,
                     child: Column(
                       children: [
                         Row(
@@ -437,21 +424,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                       height: 10,
                     ),
                     Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: const Color.fromRGBO(255, 255, 255, 1),
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.18),
-                            spreadRadius: 1,
-                            blurRadius: 2,
-                            offset: const Offset(0, 0),
-                          ),
-                        ],
-                      ),
+                      decoration: roundedBoxWithShadow,
                       child: Column(
                         children: [
                           Row(
@@ -581,93 +554,65 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                   const SizedBox(
                     height: 10,
                   ),
-                  widget.order.evident != null
-                      ? Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: const Color.fromRGBO(255, 255, 255, 1),
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.18),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(0, 0),
-                              ),
-                            ],
-                          ),
-                          child: Column(
+                  if (widget.order.evident != null) ...[
+                    Container(
+                      decoration: roundedBoxWithShadow,
+                      child: Column(
+                        children: [
+                          Row(
                             children: [
-                              Row(
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.all(8.0),
-                                    child: Text(
-                                      L10n.of(context)!.finishImage,
-                                      style: const TextStyle(
-                                        fontSize: 18,
-                                        color: Colors.black,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Container(
-                                width: MediaQuery.of(context).size.width * 0.9,
-                                height: 1.2,
-                                color: AppColor.secondary,
-                              ),
                               Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 15),
-                                child: GestureDetector(
-                                  onTap: () {
-                                    imageViewer(
-                                      context: context,
-                                      imageUrls: [widget.order.evident],
-                                    );
-                                  },
-                                  child: Container(
-                                    height: 100,
-                                    width: 100,
-                                    decoration: BoxDecoration(
-                                      border: Border.all(
-                                        color: Colors.grey,
-                                        width: 1.0,
-                                      ),
-                                      borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-                                      image: DecorationImage(
-                                        image: NetworkImage(widget.order.evident.toString()),
-                                        fit: BoxFit.cover,
-                                      ),
-                                    ),
+                                padding: const EdgeInsets.all(8.0),
+                                child: Text(
+                                  L10n.of(context)!.finishImage,
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    color: Colors.black,
                                   ),
                                 ),
-                              )
+                              ),
                             ],
                           ),
-                        )
-                      : Container(),
-                  const SizedBox(
-                    height: 10,
-                  ),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: const Color.fromRGBO(255, 255, 255, 1),
+                          Container(
+                            width: MediaQuery.of(context).size.width * 0.9,
+                            height: 1.2,
+                            color: AppColor.secondary,
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 15),
+                            child: GestureDetector(
+                              onTap: () {
+                                imageViewer(
+                                  context: context,
+                                  imageUrls: [widget.order.evident],
+                                );
+                              },
+                              child: Container(
+                                height: 100,
+                                width: 100,
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: Colors.grey,
+                                    width: 1.0,
+                                  ),
+                                  borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                                  image: DecorationImage(
+                                    image: NetworkImage(widget.order.evident.toString()),
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          )
+                        ],
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.18),
-                          spreadRadius: 1,
-                          blurRadius: 2,
-                          offset: const Offset(0, 0),
-                        ),
-                      ],
                     ),
+                    const SizedBox(
+                      height: 10,
+                    ),
+                  ],
+                  Container(
+                    decoration: roundedBoxWithShadow,
                     child: Column(
                       children: [
                         Row(
@@ -717,21 +662,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                     height: 10,
                   ),
                   Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: const Color.fromRGBO(255, 255, 255, 1),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.18),
-                          spreadRadius: 1,
-                          blurRadius: 2,
-                          offset: const Offset(0, 0),
-                        ),
-                      ],
-                    ),
+                    decoration: roundedBoxWithShadow,
                     child: Column(
                       children: [
                         Row(
