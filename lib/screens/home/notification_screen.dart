@@ -94,8 +94,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            RichText(
-                              text: const TextSpan(
+                            const Text.rich(
+                              TextSpan(
                                 style: TextStyle(color: Colors.black),
                                 children: <TextSpan>[
                                   TextSpan(text: '您收到來自'),

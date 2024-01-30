@@ -224,55 +224,65 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                     tabAlignment: TabAlignment.fill,
                     tabs: [
                       Tab(
-                        child: Text(
-                          L10n.of(context)!.pPost,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: AppColor.paragraph,
+                        child: Text.rich(
+                          TextSpan(
+                            text: L10n.of(context)!.pPost,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColor.paragraph,
+                            ),
                           ),
                           softWrap: false,
                           overflow: TextOverflow.fade,
                         ),
                       ),
                       Tab(
-                        child: Text(
-                          L10n.of(context)!.pApply,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: AppColor.paragraph,
+                        child: Text.rich(
+                          TextSpan(
+                            text: L10n.of(context)!.pApply,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColor.paragraph,
+                            ),
                           ),
                           softWrap: false,
                           overflow: TextOverflow.fade,
                         ),
                       ),
                       Tab(
-                        child: Text(
-                          L10n.of(context)!.pComplete,
-                          style: TextStyle(
-                            color: AppColor.paragraph,
-                            fontSize: 13,
+                        child: Text.rich(
+                          TextSpan(
+                            text: L10n.of(context)!.pComplete,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColor.paragraph,
+                            ),
                           ),
                           softWrap: false,
                           overflow: TextOverflow.fade,
                         ),
                       ),
                       Tab(
-                        child: Text(
-                          L10n.of(context)!.pRate,
-                          style: TextStyle(
-                            color: AppColor.paragraph,
-                            fontSize: 13,
+                        child: Text.rich(
+                          TextSpan(
+                            text: L10n.of(context)!.pRate,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColor.paragraph,
+                            ),
                           ),
                           softWrap: false,
                           overflow: TextOverflow.fade,
                         ),
                       ),
                       Tab(
-                        child: Text(
-                          L10n.of(context)!.pReply,
-                          style: TextStyle(
-                            color: AppColor.paragraph,
-                            fontSize: 13,
+                        child: Text.rich(
+                          TextSpan(
+                            text: L10n.of(context)!.pReply,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColor.paragraph,
+                            ),
                           ),
                           softWrap: false,
                           overflow: TextOverflow.fade,

@@ -827,7 +827,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 )
                               : Container(),
                           SizedBox(
-                            width: canShare ? null : MediaQuery.of(context).size.width * 0.925,
+                            width: canShare ? null : MediaQuery.of(context).size.width * 0.9,
                             child: Row(
                               // XOR -> only return true when there is exactly one button
                               mainAxisAlignment: hasMainFloatingButton ^ hasSecondaryButton
@@ -840,9 +840,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                         child: SizedBox(
                                           width: hasSecondaryButton
                                               ? canShare
-                                                  ? 105
+                                                  ? 95
                                                   : 150
-                                              : 220,
+                                              : 210,
                                           height: 40,
                                           child: FloatingActionButton.extended(
                                             // Disable scaling animation
@@ -864,9 +864,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                         child: SizedBox(
                                           width: hasMainFloatingButton
                                               ? canShare
-                                                  ? 105
+                                                  ? 95
                                                   : 150
-                                              : 220,
+                                              : 210,
                                           height: 40,
                                           child: FloatingActionButton.extended(
                                             // Disable scaling animation

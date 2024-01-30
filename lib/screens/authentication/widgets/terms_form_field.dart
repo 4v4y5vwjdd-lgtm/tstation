@@ -14,8 +14,8 @@ class TermsCheckboxFormField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CheckboxFormField(
-      title: RichText(
-        text: TextSpan(
+      title: Text.rich(
+        TextSpan(
           children: [
             TextSpan(
               style: const TextStyle(color: Colors.black),

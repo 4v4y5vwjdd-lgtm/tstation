@@ -474,7 +474,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                             );
 
                             if ((res?.success ?? false) && context.mounted) {
-                              if (int.parse(res!.data!['delayDays']) > 0) {
+                              if (res!.data!['delayDays'] > 0) {
                                 reviewSubmittedDialog(
                                   context: context,
                                   days: res.data!['delayDays'],

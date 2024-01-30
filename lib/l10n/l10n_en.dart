@@ -443,7 +443,7 @@ class L10nEn extends L10n {
 
   @override
   String proposedBy(String by) {
-    return 'Proposed By ($by)';
+    return 'Proposed By [$by]';
   }
 
   @override
@@ -673,7 +673,7 @@ class L10nEn extends L10n {
   String get noConnection => 'No Internet Connection';
 
   @override
-  String get deleteDeal => 'Delete deal';
+  String get deleteDeal => 'Delete';
 
   @override
   String get sureDelete => 'Are you sure to delete the deal? This action is irreversible.';

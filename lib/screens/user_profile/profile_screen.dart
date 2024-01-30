@@ -42,13 +42,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   Widget? _badgeContent(String status) {
     if (_user.statusCount[status] != 0 && _user.statusCount[status] != null) {
       return Padding(
-        // Added padding for consistent badge sizing
-        padding: EdgeInsets.all(_user.statusCount[status] > 9 ? 1 : 3),
+        padding: const EdgeInsets.all(3),
         child: Text(
           _user.statusCount[status].toString(),
           style: TextStyle(
             color: AppColor.paragraph,
-            fontSize: 11,
+            fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 10 : 11,
           ),
         ),
       );
@@ -463,9 +462,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               image: Image.asset('assets/images/btn/applying.png'),
                               text: Text(
                                 L10n.of(context)!.pPost,
-                                style: const TextStyle(
-                                  color: Colors.black54,
-                                  fontSize: 11,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 10 : 11,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
@@ -491,9 +490,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               image: Image.asset('assets/images/btn/apply.png'),
                               text: Text(
                                 L10n.of(context)!.pApply,
-                                style: const TextStyle(
-                                  color: Colors.black54,
-                                  fontSize: 11,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 10 : 11,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
@@ -519,9 +518,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               image: Image.asset('assets/images/btn/complete.png'),
                               text: Text(
                                 L10n.of(context)!.pComplete,
-                                style: const TextStyle(
-                                  color: Colors.black54,
-                                  fontSize: 11,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 10 : 11,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
@@ -547,9 +546,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               image: Image.asset('assets/images/btn/comment.png'),
                               text: Text(
                                 L10n.of(context)!.pRate,
-                                style: const TextStyle(
-                                  color: Colors.black54,
-                                  fontSize: 11,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 10 : 11,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
@@ -575,9 +574,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               image: Image.asset('assets/images/btn/reply.png'),
                               text: Text(
                                 L10n.of(context)!.pReply,
-                                style: const TextStyle(
-                                  color: Colors.black54,
-                                  fontSize: 11,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 10 : 11,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
@@ -660,9 +659,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               image: Image.asset('assets/images/btn/applying.png'),
                               text: Text(
                                 L10n.of(context)!.applying,
-                                style: const TextStyle(
-                                  color: Colors.black54,
-                                  fontSize: 11,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 10 : 11,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
@@ -688,9 +687,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               image: Image.asset('assets/images/btn/doing.png'),
                               text: Text(
                                 L10n.of(context)!.inProgress,
-                                style: const TextStyle(
-                                  color: Colors.black54,
-                                  fontSize: 11,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 10 : 11,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
@@ -716,9 +715,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               image: Image.asset('assets/images/btn/pay.png'),
                               text: Text(
                                 L10n.of(context)!.waitingPayment,
-                                style: const TextStyle(
-                                  color: Colors.black54,
-                                  fontSize: 11,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 10 : 11,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
@@ -744,9 +743,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               image: Image.asset('assets/images/btn/comment.png'),
                               text: Text(
                                 L10n.of(context)!.pRate,
-                                style: const TextStyle(
-                                  color: Colors.black54,
-                                  fontSize: 11,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 10 : 11,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
@@ -772,9 +771,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               image: Image.asset('assets/images/btn/reply.png'),
                               text: Text(
                                 L10n.of(context)!.pReply,
-                                style: const TextStyle(
-                                  color: Colors.black54,
-                                  fontSize: 11,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 10 : 11,
                                 ),
                                 textAlign: TextAlign.center,
                               ),

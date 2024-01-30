@@ -400,11 +400,13 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                         Expanded(
                                           child: GestureDetector(
                                             onTap: () {
-                                              Dialogs.materialDialog(
-                                                context: context,
-                                                title: L10n.of(context)!.rComment,
-                                                msg: widget.review?.description ?? L10n.of(context)!.noRComment,
-                                              );
+                                              if (widget.review?.description != null) {
+                                                Dialogs.materialDialog(
+                                                  context: context,
+                                                  title: L10n.of(context)!.rComment,
+                                                  msg: widget.review?.description,
+                                                );
+                                              }
                                             },
                                             child: Text(
                                               widget.review?.description ?? L10n.of(context)!.noRComment,

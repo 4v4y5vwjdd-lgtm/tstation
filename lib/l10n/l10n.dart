@@ -949,7 +949,7 @@ abstract class L10n {
   /// No description provided for @proposedBy.
   ///
   /// In en, this message translates to:
-  /// **'Proposed By ({by})'**
+  /// **'Proposed By [{by}]'**
   String proposedBy(String by);
 
   /// No description provided for @closedDeal.
@@ -1375,7 +1375,7 @@ abstract class L10n {
   /// No description provided for @deleteDeal.
   ///
   /// In en, this message translates to:
-  /// **'Delete deal'**
+  /// **'Delete'**
   String get deleteDeal;
 
   /// No description provided for @sureDelete.

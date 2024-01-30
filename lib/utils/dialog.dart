@@ -2222,7 +2222,7 @@ void reviewSubmittedDialog({
     context: context,
     customViewPosition: CustomViewPosition.BEFORE_ACTION,
     title: L10n.of(context)!.reviewSubmitted,
-    msg: L10n.of(context)!.reviewPublish(receipient, days),
+    msg: L10n.of(context)!.reviewPublish(days, receipient),
     actions: [
       ElevatedButton(
         onPressed: () {
@@ -2264,9 +2264,8 @@ void unpublishedReviewDialog({
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
         children: [
-          RichText(
-            textAlign: TextAlign.center,
-            text: TextSpan(
+          Text.rich(
+            TextSpan(
               style: const TextStyle(
                 color: Colors.black,
                 fontSize: 16,
@@ -2277,14 +2276,17 @@ void unpublishedReviewDialog({
                 TextSpan(text: L10n.of(context)!.reviewFrom),
               ],
             ),
+            textAlign: TextAlign.center,
           ),
           const SizedBox(
             height: 5,
           ),
           Text(
-            L10n.of(context)!.readReviewTip(
-              days,
-              isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer,
+            capitalize(
+              L10n.of(context)!.readReviewTip(
+                days,
+                isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer,
+              ),
             ),
             style: TextStyle(
               fontSize: 14,

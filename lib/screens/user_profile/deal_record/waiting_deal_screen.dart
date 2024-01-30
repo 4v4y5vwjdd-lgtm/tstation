@@ -869,7 +869,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                           ? AppColor.primary.withOpacity(0.7)
                                           : time == null
                                               ? AppColor.primary.withOpacity(0.7)
-                                              : AppColor.paragraph.withOpacity(0.3),
+                                              : AppColor.paragraph.withOpacity(0.2),
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                       label: Text(
                                         widget.isOwner
@@ -882,29 +882,28 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                               ? Colors.white
                                               : time == null
                                                   ? Colors.white
-                                                  : AppColor.paragraph.withOpacity(0.7),
+                                                  : AppColor.paragraph.withOpacity(0.5),
                                         ),
                                       ),
-                                      onPressed: widget.isOwner
-                                          ? () {
-                                              final GlobalKey formKey = GlobalKey<FormState>();
-
-                                              finishDealDialog(
-                                                context: context,
-                                                order: widget.order,
-                                                partner: widget.partner,
-                                                formKey: formKey as GlobalKey<FormState>,
-                                                controller: controller,
-                                              );
-                                            }
-                                          : time == null
-                                              ? () {
-                                                  showDoerFinishDealDialog(
-                                                    context: context,
-                                                    id: widget.order.id,
-                                                  );
-                                                }
-                                              : null,
+                                      onPressed: () {
+                                        if (widget.isOwner) {
+                                          final GlobalKey formKey = GlobalKey<FormState>();
+                                          finishDealDialog(
+                                            context: context,
+                                            order: widget.order,
+                                            partner: widget.partner,
+                                            formKey: formKey as GlobalKey<FormState>,
+                                            controller: controller,
+                                          );
+                                        } else {
+                                          if (time == null) {
+                                            showDoerFinishDealDialog(
+                                              context: context,
+                                              id: widget.order.id,
+                                            );
+                                          }
+                                        }
+                                      },
                                     ),
                                   ),
                                 );

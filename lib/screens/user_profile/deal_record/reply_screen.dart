@@ -52,6 +52,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
   String? finishTime;
   String? replyTime;
   String? complainCount;
+  late bool proposedByDealer;
 
   @override
   void initState() {
@@ -62,6 +63,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
       finishTime = widget.payment?.finishTime;
       replyTime = localTimezone(DateTime.parse(widget.replyDetails!['created_at']));
       complainCount = widget.replyDetails!['count'].toString();
+      proposedByDealer = widget.order.ownerId == widget.partner.id;
     }
     super.initState();
   }
@@ -177,18 +179,23 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                     ),
                                   ),
                                   Text(
-                                    L10n.of(context)!.proposedBy(L10n.of(context)!.doer),
+                                    L10n.of(context)!.proposedBy(
+                                        proposedByDealer ? L10n.of(context)!.dealer : L10n.of(context)!.doer),
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   widget.isOwner
-                                      ? Text(
-                                          L10n.of(context)!.changeToApply,
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: AppColor.primary,
+                                      ? SizedBox(
+                                          width: MediaQuery.of(context).size.width * 0.9,
+                                          child: Text(
+                                            L10n.of(context)!.changeToApply,
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: AppColor.primary,
+                                            ),
+                                            maxLines: 2,
                                           ),
                                         )
                                       : Container(),
@@ -338,7 +345,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 ? Row(
                                     children: [
                                       Text(
-                                        '${L10n.of(context)!.proposedBy('doer')}: ',
+                                        '${L10n.of(context)!.proposedBy(proposedByDealer ? L10n.of(context)!.dealer : L10n.of(context)!.doer)}: ',
                                         style: TextStyle(
                                           color: AppColor.primary,
                                           fontSize: 14,

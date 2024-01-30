@@ -324,7 +324,7 @@ class _DealRecordState extends State<DealRecord> {
                           SizedBox(
                             width: MediaQuery.of(context).size.width * 0.62,
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 for (int i = 0; i < widget.buttonsOnPressed!.length; i++) ...[
                                   Expanded(
@@ -352,13 +352,14 @@ class _DealRecordState extends State<DealRecord> {
                                         ),
                                       ),
                                       child: Text(
-                                        widget.buttonsTexts![i],
+                                        capitalize(widget.buttonsTexts![i]),
                                         style: TextStyle(
                                           color: (widget.buttonOutlined?[i] ?? true)
                                               ? widget.buttonsColors![i]
                                               : Colors.white,
                                           fontSize: 11,
                                         ),
+                                        textAlign: TextAlign.center,
                                       ),
                                     ),
                                   ),

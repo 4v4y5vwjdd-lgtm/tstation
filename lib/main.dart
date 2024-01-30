@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
@@ -174,6 +175,8 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           theme: ThemeData(
             primarySwatch: AppColor.theme,
             useMaterial3: false,
+            textTheme: GoogleFonts.getTextTheme('Montserrat'),
+            primaryTextTheme: GoogleFonts.getTextTheme('Montserrat'),
           ),
           home: CustomSplashScreen(
             logo: Global.logoImagePath != null

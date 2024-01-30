@@ -228,55 +228,65 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                     },
                     tabs: [
                       Tab(
-                        child: Text(
-                          L10n.of(context)!.applying,
-                          style: TextStyle(
-                            color: AppColor.paragraph,
-                            fontSize: 13,
+                        child: Text.rich(
+                          TextSpan(
+                            text: L10n.of(context)!.applying,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColor.paragraph,
+                            ),
                           ),
                           softWrap: false,
                           overflow: TextOverflow.fade,
                         ),
                       ),
                       Tab(
-                        child: Text(
-                          L10n.of(context)!.inProgress,
-                          style: TextStyle(
-                            color: AppColor.paragraph,
-                            fontSize: 13,
+                        child: Text.rich(
+                          TextSpan(
+                            text: L10n.of(context)!.inProgress,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColor.paragraph,
+                            ),
                           ),
                           softWrap: false,
                           overflow: TextOverflow.fade,
                         ),
                       ),
                       Tab(
-                        child: Text(
-                          L10n.of(context)!.waitingPayment,
-                          style: TextStyle(
-                            color: AppColor.paragraph,
-                            fontSize: 13,
+                        child: Text.rich(
+                          TextSpan(
+                            text: L10n.of(context)!.waitingPayment,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColor.paragraph,
+                            ),
                           ),
                           softWrap: false,
                           overflow: TextOverflow.fade,
                         ),
                       ),
                       Tab(
-                        child: Text(
-                          L10n.of(context)!.pRate,
-                          style: TextStyle(
-                            color: AppColor.paragraph,
-                            fontSize: 13,
+                        child: Text.rich(
+                          TextSpan(
+                            text: L10n.of(context)!.pRate,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColor.paragraph,
+                            ),
                           ),
                           softWrap: false,
                           overflow: TextOverflow.fade,
                         ),
                       ),
                       Tab(
-                        child: Text(
-                          L10n.of(context)!.pReply,
-                          style: TextStyle(
-                            color: AppColor.paragraph,
-                            fontSize: 13,
+                        child: Text.rich(
+                          TextSpan(
+                            text: L10n.of(context)!.pReply,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColor.paragraph,
+                            ),
                           ),
                           softWrap: false,
                           overflow: TextOverflow.fade,
@@ -409,6 +419,15 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                         showBorder: true,
                                         buttonsOnPressed: [
                                           () {
+                                            dealDisputeDialog(
+                                              context: context,
+                                              order: order,
+                                              partner: order.owner!,
+                                              isOwner: false,
+                                              doerFinish: order.payment?.finishTime != null,
+                                            );
+                                          },
+                                          () {
                                             if (canFinish) {
                                               showDoerFinishDealDialog(
                                                 context: context,
@@ -418,27 +437,18 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                               return;
                                             }
                                           },
-                                          () {
-                                            dealDisputeDialog(
-                                              context: context,
-                                              order: order,
-                                              partner: order.owner!,
-                                              isOwner: false,
-                                              doerFinish: order.payment?.finishTime != null,
-                                            );
-                                          }
                                         ],
                                         buttonsTexts: [
-                                          canFinish ? L10n.of(context)!.completeDeal : L10n.of(context)!.cantComplete,
                                           L10n.of(context)!.cancelDeal,
+                                          canFinish ? L10n.of(context)!.completeDeal : L10n.of(context)!.cantComplete,
                                         ],
                                         buttonsColors: [
-                                          canFinish ? AppColor.primary : AppColor.paragraph.withOpacity(0.5),
                                           AppColor.paragraph.withOpacity(0.7),
+                                          canFinish ? AppColor.primary : AppColor.paragraph.withOpacity(0.5),
                                         ],
                                         buttonOutlined: const [
-                                          false,
                                           true,
+                                          false,
                                         ],
                                         onTap: () async {
                                           context.loaderOverlay.show();

@@ -78,7 +78,7 @@ class _RatingRecordState extends State<RatingRecord> {
                       review: widget.review,
                       payment: payment,
                       enablePaymentDetails: false,
-                      doRecord: widget.isPost,
+                      doRecord: !widget.isPost,
                     ),
                   ),
                 );

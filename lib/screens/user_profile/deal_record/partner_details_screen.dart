@@ -361,9 +361,8 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                               children: [
-                                RichText(
-                                  textAlign: TextAlign.center,
-                                  text: TextSpan(
+                                Text.rich(
+                                  TextSpan(
                                     children: [
                                       TextSpan(
                                         text: AppLocalization.currentLocale == SupportedLocale.en
@@ -385,6 +384,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                       ),
                                     ],
                                   ),
+                                  textAlign: TextAlign.center,
                                 ),
                                 TextButton(
                                   onPressed: () {
@@ -619,9 +619,8 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
-                              RichText(
-                                textAlign: TextAlign.center,
-                                text: TextSpan(
+                              Text.rich(
+                                TextSpan(
                                   children: [
                                     TextSpan(
                                       text: AppLocalization.currentLocale == SupportedLocale.en
@@ -643,6 +642,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                     ),
                                   ],
                                 ),
+                                textAlign: TextAlign.center,
                               ),
                               TextButton(
                                 onPressed: () {
