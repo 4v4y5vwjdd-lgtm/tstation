@@ -18,7 +18,6 @@ import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../styles/text.dart';
 import '../../../utils/dialog.dart';
-import '../../../utils/network.dart';
 import '../../../widgets/popup_menu.dart';
 import 'partner_do_deal_screen.dart';
 import 'partner_post_deal_screen.dart';
@@ -125,7 +124,11 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                       value: 1,
                       onTap: () async {
                         await Share.shareUri(
-                          buildAppUri(path: 'user/${widget.partner.id}'),
+                          Uri(
+                            scheme: 'https',
+                            host: AppConnectivity.shareUrl,
+                            path: 'user/${widget.partner.id}',
+                          ),
                         );
                       },
                       child: Row(

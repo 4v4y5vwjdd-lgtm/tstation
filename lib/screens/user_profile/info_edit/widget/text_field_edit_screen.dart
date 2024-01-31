@@ -137,7 +137,7 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
                 L10n.of(context)!.save,
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 13,
+                  fontSize: 12,
                   fontWeight: FontWeight.w400,
                 ),
                 textAlign: TextAlign.center,
@@ -209,7 +209,7 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
                       fontSize: 16,
                     ),
                   ),
-                  style: const TextStyle(fontSize: 16),
+                  style: const TextStyle(fontSize: 14),
                 ),
               ),
             ),
@@ -221,7 +221,10 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
                 decoration: roundedBoxWithShadow,
                 child: SwitchListTile(
                   value: showAge,
-                  title: Text(L10n.of(context)!.showAge),
+                  title: Text(
+                    L10n.of(context)!.showAge,
+                    style: const TextStyle(fontSize: 14),
+                  ),
                   onChanged: (value) {
                     setState(() {
                       showAge = value;

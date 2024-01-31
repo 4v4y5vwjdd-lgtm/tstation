@@ -138,7 +138,7 @@ class _TitleChangeScreenState extends State<TitleChangeScreen> {
                         L10n.of(context)!.mr,
                         style: const TextStyle(
                           color: Colors.black,
-                          fontSize: 16,
+                          fontSize: 14,
                           fontWeight: FontWeight.w400,
                         ),
                       ),
@@ -174,7 +174,7 @@ class _TitleChangeScreenState extends State<TitleChangeScreen> {
                         L10n.of(context)!.ms,
                         style: const TextStyle(
                           color: Colors.black,
-                          fontSize: 16,
+                          fontSize: 14,
                           fontWeight: FontWeight.w400,
                         ),
                       ),
@@ -194,7 +194,12 @@ class _TitleChangeScreenState extends State<TitleChangeScreen> {
             decoration: roundedBoxWithShadow,
             child: SwitchListTile(
               value: showTitle,
-              title: Text(L10n.of(context)!.showTitle),
+              title: Text(
+                L10n.of(context)!.showTitle,
+                style: const TextStyle(
+                  fontSize: 14,
+                ),
+              ),
               onChanged: (value) {
                 setState(() {
                   showTitle = value;

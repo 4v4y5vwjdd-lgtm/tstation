@@ -2,17 +2,19 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter_pannable_rating_bar/flutter_pannable_rating_bar.dart';
 
+import '../../../config/definition.dart';
+import '../../../enums/supported_locale.dart';
 import '../../../styles/color.dart';
 
 class TextRatingBar extends StatefulWidget {
-  final String text;
+  final String? text;
   final String? appendText;
   final String? initialValue;
   final Function(double? value)? onChanged;
   final bool center;
   const TextRatingBar({
     super.key,
-    required this.text,
+    this.text,
     this.appendText,
     this.initialValue,
     this.onChanged,
@@ -41,25 +43,21 @@ class _TextRatingBarState extends State<TextRatingBar> {
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 5.0),
           child: Row(
-            mainAxisAlignment: widget.center ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
+            mainAxisAlignment: widget.center ? MainAxisAlignment.center : MainAxisAlignment.start,
             children: [
               SizedBox(
-                width: widget.center ? 110 : null,
+                width: AppLocalization.currentLocale != SupportedLocale.en ? 60 : 68,
                 child: Text(
-                  widget.text,
+                  widget.text ?? '',
                   style: TextStyle(
                     color: AppColor.primary,
                     fontSize: 12,
                   ),
-                  textAlign: TextAlign.end,
+                  // textAlign: TextAlign.end,
                 ),
               ),
-              if (!widget.center)
-                const SizedBox(
-                  width: 5,
-                ),
               SizedBox(
-                width: widget.center ? 110 : null,
+                width: 110,
                 child: PannableRatingBar(
                   rate: rating ?? 0.0,
                   valueTransformer:
@@ -100,12 +98,8 @@ class _TextRatingBarState extends State<TextRatingBar> {
                         },
                 ),
               ),
-              if (!widget.center)
-                const SizedBox(
-                  width: 5,
-                ),
-              SizedBox(
-                width: widget.center ? 110 : null,
+              Padding(
+                padding: const EdgeInsets.only(left: 8.0),
                 child: Text(
                   widget.appendText ?? (rating?.toStringAsFixed(1) ?? '0.0'),
                   style: TextStyle(

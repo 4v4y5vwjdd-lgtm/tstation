@@ -54,10 +54,10 @@ class SortingOptionButton extends StatelessWidget {
         foregroundColor: _isOrdringNone()
             ? MaterialStatePropertyAll(AppColor.primary)
             : const MaterialStatePropertyAll(Colors.white),
-        minimumSize: MaterialStateProperty.all(
-          const Size(75, 35),
-        ),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        minimumSize: const MaterialStatePropertyAll(
+          Size(75, 35),
+        ),
         padding: MaterialStateProperty.all(
           EdgeInsets.zero,
         ),

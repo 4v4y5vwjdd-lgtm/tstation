@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 
+import '../../../config/definition.dart';
 import '../../../enums/network_status.dart';
 import '../../../enums/order_status.dart';
 import '../../../exceptions/no_internet_exception.dart';
@@ -186,50 +187,63 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                 height: 40,
                 alignment: Alignment.center,
                 color: Colors.grey.shade100,
-                child: TabBar(
-                  onTap: (value) async {
-                    setState(() {
-                      _currentPage = value;
-                      _currentPageStatus = _getStatusFromIndex(_currentPage);
-                      _pageController.animateToPage(
-                        _currentPage,
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.ease,
-                      );
-                    });
-                  },
-                  controller: _tabController,
-                  indicatorColor: AppColor.secondary,
-                  tabAlignment: TabAlignment.fill,
-                  tabs: [
-                    Tab(
-                      child: Text(
-                        L10n.of(context)!.completedDeal.split(RegExp(r' '))[0],
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.paragraph,
-                        ),
+                child: Theme(
+                  data: ThemeData(
+                    textTheme: Global.customTextTheme?.merge(
+                      const TextTheme(
+                        bodySmall: TextStyle(letterSpacing: -0.3),
+                        bodyMedium: TextStyle(letterSpacing: -0.3),
+                        bodyLarge: TextStyle(letterSpacing: -0.3),
                       ),
                     ),
-                    Tab(
-                      child: Text(
-                        L10n.of(context)!.failedDeal.split(RegExp(r' '))[0],
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.paragraph,
+                  ),
+                  child: TabBar(
+                    onTap: (value) async {
+                      setState(() {
+                        _currentPage = value;
+                        _currentPageStatus = _getStatusFromIndex(_currentPage);
+                        _pageController.animateToPage(
+                          _currentPage,
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.ease,
+                        );
+                      });
+                    },
+                    controller: _tabController,
+                    indicatorColor: AppColor.secondary,
+                    tabAlignment: TabAlignment.fill,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    labelPadding: EdgeInsets.zero,
+                    tabs: [
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.completedDeal.split(RegExp(r' '))[0],
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.paragraph,
+                          ),
                         ),
                       ),
-                    ),
-                    Tab(
-                      child: Text(
-                        L10n.of(context)!.cancelDeal.split(RegExp(r' '))[0],
-                        style: TextStyle(
-                          color: AppColor.paragraph,
-                          fontSize: 14,
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.failedDeal.split(RegExp(r' '))[0],
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.paragraph,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.cancelDeal.split(RegExp(r' '))[0],
+                          style: TextStyle(
+                            color: AppColor.paragraph,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               StreamProvider<NetworkStatus>(

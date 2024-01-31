@@ -8,6 +8,7 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 
+import '../../../config/definition.dart';
 import '../../../enums/network_status.dart';
 import '../../../enums/order_status.dart';
 import '../../../exceptions/no_internet_exception.dart';
@@ -211,88 +212,91 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                   height: 40,
                   alignment: Alignment.center,
                   color: Colors.grey.shade100,
-                  child: TabBar(
-                    controller: _tabController,
-                    indicatorColor: AppColor.secondary,
-                    tabAlignment: TabAlignment.fill,
-                    onTap: (value) {
-                      setState(() {
-                        _currentPage = value;
-                        _currentPageStatus = _getStatusFromIndex(_currentPage);
-                        _pageController.animateToPage(
-                          _currentPage,
-                          duration: const Duration(milliseconds: 100),
-                          curve: Curves.ease,
-                        );
-                      });
-                    },
-                    tabs: [
-                      Tab(
-                        child: Text.rich(
-                          TextSpan(
-                            text: L10n.of(context)!.applying,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppColor.paragraph,
-                            ),
-                          ),
-                          softWrap: false,
-                          overflow: TextOverflow.fade,
+                  child: Theme(
+                    data: ThemeData(
+                      textTheme: Global.customTextTheme?.merge(
+                        const TextTheme(
+                          bodySmall: TextStyle(letterSpacing: -0.3),
+                          bodyMedium: TextStyle(letterSpacing: -0.3),
+                          bodyLarge: TextStyle(letterSpacing: -0.3),
                         ),
                       ),
-                      Tab(
-                        child: Text.rich(
-                          TextSpan(
-                            text: L10n.of(context)!.inProgress,
+                    ),
+                    child: TabBar(
+                      controller: _tabController,
+                      indicatorColor: AppColor.secondary,
+                      tabAlignment: TabAlignment.fill,
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      labelPadding: EdgeInsets.zero,
+                      onTap: (value) {
+                        setState(() {
+                          _currentPage = value;
+                          _currentPageStatus = _getStatusFromIndex(_currentPage);
+                          _pageController.animateToPage(
+                            _currentPage,
+                            duration: const Duration(milliseconds: 100),
+                            curve: Curves.ease,
+                          );
+                        });
+                      },
+                      tabs: [
+                        Tab(
+                          child: Text(
+                            L10n.of(context)!.applying,
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 12,
                               color: AppColor.paragraph,
                             ),
+                            softWrap: false,
+                            overflow: TextOverflow.fade,
                           ),
-                          softWrap: false,
-                          overflow: TextOverflow.fade,
                         ),
-                      ),
-                      Tab(
-                        child: Text.rich(
-                          TextSpan(
-                            text: L10n.of(context)!.waitingPayment,
+                        Tab(
+                          child: Text(
+                            L10n.of(context)!.inProgress,
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 12,
                               color: AppColor.paragraph,
                             ),
+                            softWrap: false,
+                            overflow: TextOverflow.fade,
                           ),
-                          softWrap: false,
-                          overflow: TextOverflow.fade,
                         ),
-                      ),
-                      Tab(
-                        child: Text.rich(
-                          TextSpan(
-                            text: L10n.of(context)!.pRate,
+                        Tab(
+                          child: Text(
+                            L10n.of(context)!.waitingPayment,
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 12,
                               color: AppColor.paragraph,
                             ),
+                            softWrap: false,
+                            overflow: TextOverflow.fade,
                           ),
-                          softWrap: false,
-                          overflow: TextOverflow.fade,
                         ),
-                      ),
-                      Tab(
-                        child: Text.rich(
-                          TextSpan(
-                            text: L10n.of(context)!.pReply,
+                        Tab(
+                          child: Text(
+                            L10n.of(context)!.pRate,
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 12,
                               color: AppColor.paragraph,
                             ),
+                            softWrap: false,
+                            overflow: TextOverflow.fade,
                           ),
-                          softWrap: false,
-                          overflow: TextOverflow.fade,
                         ),
-                      ),
-                    ],
+                        Tab(
+                          child: Text(
+                            L10n.of(context)!.pReply,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColor.paragraph,
+                            ),
+                            softWrap: false,
+                            overflow: TextOverflow.fade,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 StreamProvider<NetworkStatus>(

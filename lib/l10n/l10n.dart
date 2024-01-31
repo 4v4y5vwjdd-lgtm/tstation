@@ -319,7 +319,7 @@ abstract class L10n {
   /// No description provided for @waitingPayment.
   ///
   /// In en, this message translates to:
-  /// **'Waiting Payment'**
+  /// **'Payment'**
   String get waitingPayment;
 
   /// No description provided for @orderTitleAlert.
@@ -553,7 +553,7 @@ abstract class L10n {
   /// No description provided for @inProgress.
   ///
   /// In en, this message translates to:
-  /// **'In Progress'**
+  /// **'Progress'**
   String get inProgress;
 
   /// No description provided for @hkd.
@@ -601,7 +601,7 @@ abstract class L10n {
   /// No description provided for @dealDetail.
   ///
   /// In en, this message translates to:
-  /// **'deal Details'**
+  /// **'Deal Details'**
   String get dealDetail;
 
   /// No description provided for @doer.
@@ -1201,7 +1201,7 @@ abstract class L10n {
   /// No description provided for @extraFee.
   ///
   /// In en, this message translates to:
-  /// **'Extra Task Fee'**
+  /// **'Extra Fee'**
   String get extraFee;
 
   /// No description provided for @userCloseDeal.
@@ -1675,13 +1675,13 @@ abstract class L10n {
   /// No description provided for @postRatings.
   ///
   /// In en, this message translates to:
-  /// **'Post deal Ratings'**
+  /// **'Post Deal Ratings'**
   String get postRatings;
 
   /// No description provided for @doRatings.
   ///
   /// In en, this message translates to:
-  /// **'Do deal Ratings'**
+  /// **'Do Deal Ratings'**
   String get doRatings;
 
   /// No description provided for @startTime.

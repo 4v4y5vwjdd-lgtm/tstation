@@ -72,7 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       L10n.of(context)!.search,
                       style: TextStyle(
                         color: AppColor.primary,
-                        fontSize: 14,
+                        fontSize: 12,
                       ),
                     ),
                   ],
@@ -126,7 +126,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       L10n.of(context)!.category,
                       style: TextStyle(
                         color: AppColor.primary,
-                        fontSize: 14,
+                        fontSize: 12,
                       ),
                     ),
                   ],
@@ -159,7 +159,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       L10n.of(context)!.area,
                       style: TextStyle(
                         color: AppColor.primary,
-                        fontSize: 14,
+                        fontSize: 12,
                       ),
                     ),
                   ],

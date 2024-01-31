@@ -52,6 +52,7 @@ class AppConnectivity {
   /// URL `host name` of the API server
   static final String appHost =
       dotenv.env['ENV'] == 'production' ? dotenv.env['APP_HOST']! : dotenv.env['APP_DEV_HOST']!;
+  static String? shareUrl;
 }
 
 class Global {
@@ -60,4 +61,5 @@ class Global {
   static bool? mapSearchActive;
   static int? lastIndex;
   static int? maxDeal;
+  static TextTheme? customTextTheme;
 }

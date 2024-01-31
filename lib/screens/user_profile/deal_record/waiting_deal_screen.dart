@@ -58,7 +58,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
   bool? doerFinish;
   String? complainCount;
   int? endTime;
-  List<PopupMenuItem> popupMenuButtons = [];
+  List<PopupMenuEntry> popupMenuButtons = [];
   bool canFinish = false;
   String? partnerName;
 
@@ -93,13 +93,13 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                   });
                 },
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     Text(
                       L10n.of(context)!.remindConfirm,
                       style: const TextStyle(
                         color: Colors.black,
-                        fontSize: 15,
+                        fontSize: 12,
                       ),
                     ),
                   ],
@@ -127,7 +127,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                             );
                           },
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     Text(
                       doerFinish != null
@@ -138,13 +138,14 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                               : L10n.of(context)!.cancelDeal
                           : '',
                       style: TextStyle(
-                        color: widget.order.acceptStatusId == 32 ? AppColor.paragraph : Colors.black,
-                        fontSize: 15,
+                        color: widget.order.acceptStatusId == 32 ? AppColor.paragraph.withOpacity(0.3) : Colors.black,
+                        fontSize: 12,
                       ),
                     ),
                   ],
                 ),
               ),
+              const PopupMenuDivider(),
               PopupMenuItem(
                 value: 1,
                 onTap: widget.isOwner
@@ -167,7 +168,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                           }
                         : null,
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     Text(
                       widget.isOwner
@@ -180,8 +181,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                             ? Colors.black
                             : canFinish
                                 ? Colors.black
-                                : AppColor.paragraph.withOpacity(0.5),
-                        fontSize: 15,
+                                : AppColor.paragraph.withOpacity(0.3),
+                        fontSize: 12,
                       ),
                     ),
                   ],

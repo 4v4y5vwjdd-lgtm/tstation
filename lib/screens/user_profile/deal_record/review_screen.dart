@@ -240,7 +240,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                             Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: Text(
-                                capitalize(L10n.of(context)!.dealDetail),
+                                L10n.of(context)!.dealDetail,
                                 style: const TextStyle(
                                   fontSize: 18,
                                   color: Colors.black,

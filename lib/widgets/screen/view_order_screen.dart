@@ -26,7 +26,6 @@ import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
-import '../../utils/network.dart';
 import '../../utils/toast.dart';
 import '../category/components/category_option.dart';
 import '../popup_menu.dart';
@@ -103,11 +102,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
               },
               child: Row(
                 children: [
-                  Text(
-                    widget.floatingButtonText?.data ?? '',
-                    style: const TextStyle(
-                      color: Colors.black,
-                      fontSize: 15,
+                  Text.rich(
+                    TextSpan(
+                      text: widget.floatingButtonText?.data ?? '',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                      ),
                     ),
                   ),
                 ],
@@ -124,11 +125,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
               },
               child: Row(
                 children: [
-                  Text(
-                    widget.secondaryButtonText?.data ?? '',
-                    style: const TextStyle(
-                      color: Colors.black,
-                      fontSize: 15,
+                  Text.rich(
+                    TextSpan(
+                      text: widget.secondaryButtonText?.data ?? '',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                      ),
                     ),
                   ),
                 ],
@@ -149,11 +152,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
               },
               child: Row(
                 children: [
-                  Text(
-                    L10n.of(context)!.deleteDeal,
-                    style: const TextStyle(
-                      color: Colors.black,
-                      fontSize: 15,
+                  Text.rich(
+                    TextSpan(
+                      text: L10n.of(context)!.deleteDeal,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                      ),
                     ),
                   ),
                 ],
@@ -186,13 +191,15 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
               },
               child: Row(
                 children: [
-                  Text(
-                    L10n.of(context)!.report,
-                    style: const TextStyle(
-                      color: Colors.black,
-                      fontSize: 15,
+                  Text.rich(TextSpan(children: [
+                    TextSpan(
+                      text: L10n.of(context)!.report,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                      ),
                     ),
-                  ),
+                  ])),
                 ],
               ),
             ),
@@ -773,7 +780,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         SmallIconTextButton(
                           onTap: () async {
                             await Share.shareUri(
-                              buildAppUri(path: 'deal/${widget.order.id}'),
+                              Uri(
+                                scheme: 'https',
+                                host: AppConnectivity.shareUrl,
+                                path: 'deal/${widget.order.id}',
+                              ),
                             );
                           },
                           text: L10n.of(context)!.share,

@@ -118,7 +118,7 @@ class L10nEn extends L10n {
   String get processing => 'Processing';
 
   @override
-  String get waitingPayment => 'Waiting Payment';
+  String get waitingPayment => 'Payment';
 
   @override
   String get orderTitleAlert => 'At least 5 characters';
@@ -235,7 +235,7 @@ class L10nEn extends L10n {
   String get searchCountry => 'Search Country';
 
   @override
-  String get inProgress => 'In Progress';
+  String get inProgress => 'Progress';
 
   @override
   String get hkd => 'HKD';
@@ -259,7 +259,7 @@ class L10nEn extends L10n {
   String get callNow => 'Call Now';
 
   @override
-  String get dealDetail => 'deal Details';
+  String get dealDetail => 'Deal Details';
 
   @override
   String get doer => 'Doer';
@@ -570,7 +570,7 @@ class L10nEn extends L10n {
   String get unpublish => 'Unpublish';
 
   @override
-  String get extraFee => 'Extra Task Fee';
+  String get extraFee => 'Extra Fee';
 
   @override
   String get userCloseDeal => 'Close deal';
@@ -831,10 +831,10 @@ class L10nEn extends L10n {
   String get noDetailResponse => 'No Detail Response';
 
   @override
-  String get postRatings => 'Post deal Ratings';
+  String get postRatings => 'Post Deal Ratings';
 
   @override
-  String get doRatings => 'Do deal Ratings';
+  String get doRatings => 'Do Deal Ratings';
 
   @override
   String get startTime => 'Start Time';

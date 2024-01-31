@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../config/definition.dart';
 import '../styles/color.dart';
 
 class PopupMenu extends StatelessWidget {
@@ -14,7 +15,16 @@ class PopupMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: ThemeData(dividerColor: AppColor.paragraph.withOpacity(0.4)),
+      data: ThemeData(
+        dividerColor: AppColor.paragraph.withOpacity(0.4),
+        textTheme: Global.customTextTheme?.merge(
+          const TextTheme(
+            bodySmall: TextStyle(letterSpacing: -0.3),
+            bodyMedium: TextStyle(letterSpacing: -0.3),
+            bodyLarge: TextStyle(letterSpacing: -0.3),
+          ),
+        ),
+      ),
       child: PopupMenuButton(
         elevation: 0,
         shape: RoundedRectangleBorder(

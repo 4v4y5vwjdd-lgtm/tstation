@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:ribbon_widget/ribbon_widget.dart';
 
 import 'package:timeago/timeago.dart' as timeago;
 
@@ -12,6 +11,7 @@ import '../../../../styles/box_decoration.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/text.dart';
 import '../../../../utils/misc.dart';
+import '../../../../widgets/colored_corner.dart';
 
 class DealList extends StatelessWidget {
   final Order order;
@@ -32,16 +32,18 @@ class DealList extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.all(5),
         decoration: roundedBoxWithShadow,
-        child: Ribbon(
-          /// Small length to minimize Ribbon size to make it appears that it is not rendered,
-          /// as the plugin does not include option to hide itself
-          farLength: isPriceUpdated ? 48 : 0.1,
-          nearLength: 0,
-          title: isPriceUpdated ? L10n.of(context)!.extra : '',
-          titleStyle: TextStyle(
-            fontSize: 12,
-            color: AppColor.paragraph,
-            fontWeight: FontWeight.bold,
+        child: ColoredCorner(
+          /// Minimize size to make it appears that it is not rendered
+          size: isPriceUpdated ? 45 : 0,
+          content: Text.rich(
+            TextSpan(
+              text: isPriceUpdated ? L10n.of(context)!.extra : '',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                color: AppColor.paragraph,
+              ),
+            ),
           ),
           color: AppColor.secondary,
           child: Column(

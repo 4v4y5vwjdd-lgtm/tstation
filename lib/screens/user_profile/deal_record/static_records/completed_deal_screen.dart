@@ -341,7 +341,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                               : '${L10n.of(context)!.doer}: ',
                                           style: TextStyle(
                                             color: AppColor.primary,
-                                            fontSize: 13,
+                                            fontSize: 12,
                                           ),
                                         ),
                                         const SizedBox(
@@ -369,7 +369,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                               widget.doRecord ? widget.dealer.username : widget.doer.username,
                                               style: TextStyle(
                                                 color: AppColor.primary,
-                                                fontSize: 13,
+                                                fontSize: 12,
                                                 fontWeight: FontWeight.w400,
                                               ),
                                             ),
@@ -388,7 +388,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                           '${L10n.of(context)!.rComment}: ',
                                           style: TextStyle(
                                             color: AppColor.primary,
-                                            fontSize: 13,
+                                            fontSize: 12,
                                           ),
                                           strutStyle: const StrutStyle(
                                             height: 1.5,
@@ -412,7 +412,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                               widget.review?.description ?? L10n.of(context)!.noRComment,
                                               style: TextStyle(
                                                 color: AppColor.paragraph,
-                                                fontSize: 13,
+                                                fontSize: 12,
                                               ),
                                               maxLines: 5,
                                               overflow: TextOverflow.ellipsis,

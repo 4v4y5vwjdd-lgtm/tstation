@@ -18,11 +18,11 @@ class TermsCheckboxFormField extends StatelessWidget {
         TextSpan(
           children: [
             TextSpan(
-              style: const TextStyle(color: Colors.black),
+              style: const TextStyle(color: Colors.black, fontSize: 14),
               text: L10n.of(context)!.agreeTerms1,
             ),
             TextSpan(
-                style: TextStyle(color: AppColor.primary),
+                style: TextStyle(color: AppColor.primary, fontSize: 14),
                 text: L10n.of(context)!.agreeTerms2,
                 recognizer: TapGestureRecognizer()
                   ..onTap = () async {

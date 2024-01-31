@@ -5,6 +5,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
+import '../../../config/definition.dart';
 import '../../../enums/network_status.dart';
 import '../../../enums/payment_type.dart';
 import '../../../exceptions/no_internet_exception.dart';
@@ -178,52 +179,65 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
                   height: 40,
                   alignment: Alignment.center,
                   color: Colors.grey.shade100,
-                  child: TabBar(
-                    onTap: (value) async {
-                      setState(() {
-                        _currentPage = value;
-                        _pageController.animateToPage(
-                          _currentPage,
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.ease,
-                        );
-                      });
-                    },
-                    controller: _tabController,
-                    indicatorColor: AppColor.secondary,
-                    tabAlignment: TabAlignment.fill,
-                    tabs: [
-                      Tab(
-                        child: Text(
-                          L10n.of(context)!.pay,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppColor.paragraph,
-                            fontWeight: FontWeight.w400,
-                          ),
+                  child: Theme(
+                    data: ThemeData(
+                      textTheme: Global.customTextTheme?.merge(
+                        const TextTheme(
+                          bodySmall: TextStyle(letterSpacing: -0.3),
+                          bodyMedium: TextStyle(letterSpacing: -0.3),
+                          bodyLarge: TextStyle(letterSpacing: -0.3),
                         ),
                       ),
-                      Tab(
-                        child: Text(
-                          L10n.of(context)!.receive,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppColor.paragraph,
-                            fontWeight: FontWeight.w400,
+                    ),
+                    child: TabBar(
+                      onTap: (value) async {
+                        setState(() {
+                          _currentPage = value;
+                          _pageController.animateToPage(
+                            _currentPage,
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.ease,
+                          );
+                        });
+                      },
+                      controller: _tabController,
+                      indicatorColor: AppColor.secondary,
+                      tabAlignment: TabAlignment.fill,
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      labelPadding: EdgeInsets.zero,
+                      tabs: [
+                        Tab(
+                          child: Text(
+                            L10n.of(context)!.pay,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColor.paragraph,
+                              fontWeight: FontWeight.w400,
+                            ),
                           ),
                         ),
-                      ),
-                      Tab(
-                        child: Text(
-                          L10n.of(context)!.refund,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppColor.paragraph,
-                            fontWeight: FontWeight.w400,
+                        Tab(
+                          child: Text(
+                            L10n.of(context)!.receive,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColor.paragraph,
+                              fontWeight: FontWeight.w400,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                        Tab(
+                          child: Text(
+                            L10n.of(context)!.refund,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColor.paragraph,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 StreamProvider<NetworkStatus>(

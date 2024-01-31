@@ -58,7 +58,10 @@ class _CategoryOptionButtonState extends State<CategoryOptionButton> {
         },
         child: Text(
           widget.option.name.get(AppLocalization.currentLocale ?? SupportedLocale.en),
-          style: TextStyle(color: _isSelected && _typeColor() == AppColor.primary ? Colors.white : null),
+          style: TextStyle(
+            color: _isSelected && _typeColor() == AppColor.primary ? Colors.white : null,
+            fontSize: 12,
+          ),
         ),
       ),
     );

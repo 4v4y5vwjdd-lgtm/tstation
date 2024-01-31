@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
+import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
 import '../../../models/review.dart';
+import '../../../models/translation.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/text.dart';
@@ -27,19 +29,7 @@ class RatingRecord extends StatefulWidget {
 }
 
 class _RatingRecordState extends State<RatingRecord> {
-  late final List<String> ratingTexts = widget.isPost
-      ? [
-          '付款速度',
-          '態度友善',
-          '描述相符',
-          '合作順利',
-        ]
-      : [
-          '完成效率',
-          '態度友善',
-          '認真處理',
-          '能力勝任',
-        ];
+  final List<String> ratingTexts = [];
   Payment? payment;
   Future? future;
   late Partner dealer;
@@ -49,9 +39,21 @@ class _RatingRecordState extends State<RatingRecord> {
   void initState() {
     future = widget.review.deal(context);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      List criteria = [];
+      if (widget.isPost) {
+        criteria = (await Review.getCriteria(context))['post']!;
+      } else {
+        criteria = (await Review.getCriteria(context))['do']!;
+      }
+      for (var c in criteria) {
+        ratingTexts.add(
+          Translation.fromFieldName('name', c).get(AppLocalization.currentLocale!),
+        );
+      }
       await Future.delayed(Duration.zero, () async {
         payment = await Payment.fetchPaymentDetails(id: widget.review.dealId);
       });
+
       setState(() {});
     });
     super.initState();
@@ -167,7 +169,7 @@ class _RatingRecordState extends State<RatingRecord> {
                             ratingTexts[i],
                             style: TextStyle(
                               color: AppColor.paragraph,
-                              fontSize: 13,
+                              fontSize: 10,
                             ),
                             strutStyle: const StrutStyle(
                               height: 1.5,
@@ -180,7 +182,7 @@ class _RatingRecordState extends State<RatingRecord> {
                             widget.review.criteria![i].toString(),
                             style: TextStyle(
                               color: AppColor.primary,
-                              fontSize: 13,
+                              fontSize: 10,
                             ),
                             strutStyle: const StrutStyle(
                               height: 1.5,

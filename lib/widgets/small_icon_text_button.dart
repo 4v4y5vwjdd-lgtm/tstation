@@ -20,22 +20,25 @@ class SmallIconTextButton extends StatelessWidget {
       builder: (context) {
         return GestureDetector(
           onTap: onTap,
-          child: Column(
-            children: [
-              Container(
-                height: 25,
-                width: 25,
-                alignment: Alignment.center,
-                child: child,
-              ),
-              Text(
-                text,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: AppColor.paragraph,
+          child: Container(
+            color: Colors.transparent,
+            child: Column(
+              children: [
+                Container(
+                  height: 25,
+                  width: 25,
+                  alignment: Alignment.center,
+                  child: child,
                 ),
-              ),
-            ],
+                Text(
+                  text,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppColor.paragraph,
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },

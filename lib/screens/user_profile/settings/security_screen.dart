@@ -68,7 +68,7 @@ class SecurityScreen extends StatelessWidget {
                             L10n.of(context)!.changePw,
                             style: const TextStyle(
                               color: Colors.black,
-                              fontSize: 16,
+                              fontSize: 14,
                               fontWeight: FontWeight.w400,
                             ),
                           ),
@@ -106,7 +106,7 @@ class SecurityScreen extends StatelessWidget {
                             L10n.of(context)!.changePhoneNo,
                             style: const TextStyle(
                               color: Colors.black,
-                              fontSize: 16,
+                              fontSize: 14,
                               fontWeight: FontWeight.w400,
                             ),
                           ),

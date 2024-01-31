@@ -69,7 +69,7 @@ class LanguageScreen extends StatelessWidget {
                             L10n.of(context)!.zhHk,
                             style: const TextStyle(
                               color: Colors.black,
-                              fontSize: 16,
+                              fontSize: 14,
                               fontWeight: FontWeight.w400,
                             ),
                           ),
@@ -104,7 +104,7 @@ class LanguageScreen extends StatelessWidget {
                             L10n.of(context)!.zhCH,
                             style: const TextStyle(
                               color: Colors.black,
-                              fontSize: 16,
+                              fontSize: 14,
                               fontWeight: FontWeight.w400,
                             ),
                           ),
@@ -139,7 +139,7 @@ class LanguageScreen extends StatelessWidget {
                             L10n.of(context)!.en,
                             style: const TextStyle(
                               color: Colors.black,
-                              fontSize: 16,
+                              fontSize: 14,
                               fontWeight: FontWeight.w400,
                             ),
                           ),

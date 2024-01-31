@@ -125,7 +125,7 @@ class _SettingScreenState extends State<SettingScreen> {
                                 L10n.of(context)!.personalInformation,
                                 style: const TextStyle(
                                   color: Colors.black,
-                                  fontSize: 16,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.w400,
                                 ),
                               ),
@@ -163,7 +163,7 @@ class _SettingScreenState extends State<SettingScreen> {
                                 L10n.of(context)!.privacy,
                                 style: const TextStyle(
                                   color: Colors.black,
-                                  fontSize: 16,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.w400,
                                 ),
                               ),
@@ -228,7 +228,7 @@ class _SettingScreenState extends State<SettingScreen> {
                                 L10n.of(context)!.interest,
                                 style: const TextStyle(
                                   color: Colors.black,
-                                  fontSize: 16,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.w400,
                                 ),
                               ),
@@ -268,7 +268,7 @@ class _SettingScreenState extends State<SettingScreen> {
                           L10n.of(context)!.language,
                           style: const TextStyle(
                             color: Colors.black,
-                            fontSize: 16,
+                            fontSize: 14,
                             fontWeight: FontWeight.w400,
                           ),
                         ),
@@ -310,7 +310,7 @@ class _SettingScreenState extends State<SettingScreen> {
                                 L10n.of(context)!.logout,
                                 style: const TextStyle(
                                   color: Colors.black,
-                                  fontSize: 16,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.w400,
                                 ),
                               ),

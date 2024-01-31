@@ -107,11 +107,13 @@ class _DealAppLayoutState extends State<DealAppLayout> {
             const SizedBox(
               width: 5,
             ),
-            Text(
-              L10n.of(context)!.post,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w400,
+            Text.rich(
+              TextSpan(
+                text: L10n.of(context)!.post,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w400,
+                ),
               ),
             ),
           ],
@@ -149,11 +151,13 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           const SizedBox(
             width: 5,
           ),
-          Text(
-            L10n.of(context)!.profile2,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
+          Text.rich(
+            TextSpan(
+              text: L10n.of(context)!.profile2,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+              ),
             ),
           ),
         ],
@@ -181,11 +185,13 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           const SizedBox(
             width: 5,
           ),
-          Text(
-            L10n.of(context)!.setting,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
+          Text.rich(
+            TextSpan(
+              text: L10n.of(context)!.setting,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+              ),
             ),
           ),
         ],
@@ -209,11 +215,13 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           const SizedBox(
             width: 5,
           ),
-          Text(
-            L10n.of(context)!.language,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
+          Text.rich(
+            TextSpan(
+              text: L10n.of(context)!.language,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+              ),
             ),
           ),
         ],
@@ -244,11 +252,13 @@ class _DealAppLayoutState extends State<DealAppLayout> {
             const SizedBox(
               width: 5,
             ),
-            Text(
-              L10n.of(context)!.logout,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w400,
+            Text.rich(
+              TextSpan(
+                text: L10n.of(context)!.logout,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w400,
+                ),
               ),
             ),
           ],

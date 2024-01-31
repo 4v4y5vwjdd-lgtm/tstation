@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 
+import '../../../../config/definition.dart';
 import '../../../../exceptions/no_internet_exception.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/paginated_data.dart';
@@ -176,50 +177,63 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                 height: 40,
                 alignment: Alignment.center,
                 color: Colors.grey.shade100,
-                child: TabBar(
-                  onTap: (value) async {
-                    setState(() {
-                      _currentPage = value;
-                      _currentPageRatingLevel = _getRatingLevelFromIndex(_currentPage);
-                      _pageController.animateToPage(
-                        _currentPage,
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.ease,
-                      );
-                    });
-                  },
-                  controller: _tabController,
-                  indicatorColor: AppColor.secondary,
-                  tabAlignment: TabAlignment.fill,
-                  tabs: [
-                    Tab(
-                      child: Text(
-                        L10n.of(context)!.good,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.paragraph,
-                        ),
+                child: Theme(
+                  data: ThemeData(
+                    textTheme: Global.customTextTheme?.merge(
+                      const TextTheme(
+                        bodySmall: TextStyle(letterSpacing: -0.3),
+                        bodyMedium: TextStyle(letterSpacing: -0.3),
+                        bodyLarge: TextStyle(letterSpacing: -0.3),
                       ),
                     ),
-                    Tab(
-                      child: Text(
-                        L10n.of(context)!.mid,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.paragraph,
+                  ),
+                  child: TabBar(
+                    onTap: (value) async {
+                      setState(() {
+                        _currentPage = value;
+                        _currentPageRatingLevel = _getRatingLevelFromIndex(_currentPage);
+                        _pageController.animateToPage(
+                          _currentPage,
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.ease,
+                        );
+                      });
+                    },
+                    controller: _tabController,
+                    indicatorColor: AppColor.secondary,
+                    tabAlignment: TabAlignment.fill,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    labelPadding: EdgeInsets.zero,
+                    tabs: [
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.good,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.paragraph,
+                          ),
                         ),
                       ),
-                    ),
-                    Tab(
-                      child: Text(
-                        L10n.of(context)!.bad,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.paragraph,
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.mid,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.paragraph,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.bad,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.paragraph,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               ExpandablePageView(

@@ -81,6 +81,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   late AppLinks _appLinks;
   Uri? initLink;
   StreamSubscription<Uri>? _linkSubscription;
+
   final NetworkStatusService _connectivity = NetworkStatusService.instance;
 
   void setLocale(Locale value) {
@@ -91,6 +92,11 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
 
     final settings = widget.initResponse?.data!['settings'];
+    try {
+      Global.customTextTheme = GoogleFonts.getTextTheme(settings['google_font_family']);
+    } catch (e) {
+      Global.customTextTheme = GoogleFonts.getTextTheme('Montserrat');
+    }
     if (await lstorage.read(key: 'country') == null) {
       AppLocalization.currentCountryCode = settings['country_code'];
       lstorage.write(key: 'country', value: AppLocalization.currentCountryCode!);
@@ -175,8 +181,13 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           theme: ThemeData(
             primarySwatch: AppColor.theme,
             useMaterial3: false,
-            textTheme: GoogleFonts.getTextTheme('Montserrat'),
-            primaryTextTheme: GoogleFonts.getTextTheme('Montserrat'),
+            textTheme: Global.customTextTheme?.merge(
+              const TextTheme(
+                bodySmall: TextStyle(letterSpacing: -0.3),
+                bodyMedium: TextStyle(letterSpacing: -0.3),
+                bodyLarge: TextStyle(letterSpacing: -0.3),
+              ),
+            ),
           ),
           home: CustomSplashScreen(
             logo: Global.logoImagePath != null
