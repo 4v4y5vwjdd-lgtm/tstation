@@ -1789,7 +1789,7 @@ abstract class L10n {
   /// No description provided for @remindConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Remind to confirm'**
+  /// **'Remind Dealer'**
   String get remindConfirm;
 
   /// No description provided for @waitForRespond.

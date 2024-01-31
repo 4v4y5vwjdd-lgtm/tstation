@@ -897,12 +897,11 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                             controller: controller,
                                           );
                                         } else {
-                                          if (time == null) {
-                                            showDoerFinishDealDialog(
-                                              context: context,
-                                              id: widget.order.id,
-                                            );
-                                          }
+                                          showDoerFinishDealDialog(
+                                            context: context,
+                                            id: widget.order.id,
+                                          );
+                                          if (time == null) {}
                                         }
                                       },
                                     ),

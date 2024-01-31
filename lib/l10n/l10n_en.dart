@@ -888,7 +888,7 @@ class L10nEn extends L10n {
   String get toBeAccepted => 'To Be Accepted';
 
   @override
-  String get remindConfirm => 'Remind to confirm';
+  String get remindConfirm => 'Remind Dealer';
 
   @override
   String waitForRespond(String by) {

@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
+import 'package:easy_image_viewer/easy_image_viewer.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
@@ -274,9 +275,17 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             Positioned.fill(
                               child: GestureDetector(
                                 onTap: () {
-                                  imageViewer(
-                                    context: context,
-                                    imageUrls: widget.order.imageUrls,
+                                  MultiImageProvider orderImageProvider = MultiImageProvider(
+                                    [NetworkImage(widget.order.imageUrls[0].toString())],
+                                    initialIndex: 0,
+                                  );
+                                  showImageViewerPager(
+                                    context,
+                                    orderImageProvider,
+                                    immersive: false,
+                                    doubleTapZoomable: true,
+                                    swipeDismissible: true,
+                                    backgroundColor: Colors.black.withOpacity(0.5),
                                   );
                                 },
                                 child: widget.order.imageUrls.isNotEmpty
@@ -612,10 +621,17 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   for (var img in widget.order.imageUrls.asMap().entries) ...[
                                     GestureDetector(
                                       onTap: () {
-                                        imageViewer(
-                                          context: context,
-                                          initialImg: img,
-                                          imageUrls: widget.order.imageUrls,
+                                        MultiImageProvider orderImageProvider = MultiImageProvider(
+                                          widget.order.imageUrls.map((e) => NetworkImage(e.toString())).toList(),
+                                          initialIndex: img.key,
+                                        );
+                                        showImageViewerPager(
+                                          context,
+                                          orderImageProvider,
+                                          immersive: false,
+                                          doubleTapZoomable: true,
+                                          swipeDismissible: true,
+                                          backgroundColor: Colors.black.withOpacity(0.5),
                                         );
                                       },
                                       child: Padding(

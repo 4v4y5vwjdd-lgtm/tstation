@@ -1,8 +1,10 @@
+import 'package:easy_image_viewer/easy_image_viewer.dart';
 import 'package:flutter/material.dart';
 import 'package:pinput/pinput.dart';
 import 'package:timeago/timeago.dart';
 
 import '../styles/color.dart';
+import '../styles/scroll_behavior.dart';
 
 /// Config for packages / plugins
 
@@ -149,3 +151,58 @@ final errorPinTheme = defaultPinTheme.copyDecorationWith(
   ),
   borderRadius: BorderRadius.circular(8),
 );
+
+class CustomImageViewPager extends StatefulWidget {
+  final EasyImageProvider easyImageProvider;
+  final PageController pageController;
+  final bool doubleTapZoomable;
+
+  /// Callback for when the scale has changed, only invoked at the end of
+  /// an interaction.
+  final void Function(double)? onScaleChanged;
+
+  /// Create new instance, using the [easyImageProvider] to populate the [PageView],
+  /// and the [pageController] to control the initial image index to display.
+  /// The optional [doubleTapZoomable] boolean defaults to false and allows double tap to zoom.
+  const CustomImageViewPager({
+    super.key,
+    required this.easyImageProvider,
+    required this.pageController,
+    this.doubleTapZoomable = false,
+    this.onScaleChanged,
+  });
+
+  @override
+  State<CustomImageViewPager> createState() => _CustomImageViewPagerState();
+}
+
+class _CustomImageViewPagerState extends State<CustomImageViewPager> {
+  bool _pagingEnabled = true;
+
+  @override
+  Widget build(BuildContext context) {
+    return PageView.builder(
+      physics: _pagingEnabled ? const PageScrollPhysics() : const NeverScrollableScrollPhysics(),
+      key: GlobalObjectKey(widget.easyImageProvider),
+      itemCount: widget.easyImageProvider.imageCount,
+      controller: widget.pageController,
+      scrollBehavior: DisableScrollGlow(),
+      itemBuilder: (context, index) {
+        return EasyImageView.imageWidget(
+          widget.easyImageProvider.imageWidgetBuilder(context, index),
+          key: Key('easy_image_view_$index'),
+          doubleTapZoomable: widget.doubleTapZoomable,
+          onScaleChanged: (scale) {
+            if (widget.onScaleChanged != null) {
+              widget.onScaleChanged!(scale);
+            }
+
+            setState(() {
+              _pagingEnabled = scale <= 1.0;
+            });
+          },
+        );
+      },
+    );
+  }
+}

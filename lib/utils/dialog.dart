@@ -971,7 +971,6 @@ void showDoerFinishDealDialog({
               fontSize: 17,
             ),
           ),
-          // 调整标题和线之间的间距
           Divider(
             color: AppColor.secondary,
             thickness: 2,

@@ -292,7 +292,7 @@
   "langUpdated": "Language Updated",
   "doerComplete": "Doer has completed",
   "toBeAccepted": "To Be Accepted",
-  "remindConfirm": "Remind to confirm",
+  "remindConfirm": "Remind Dealer",
   "waitForRespond": "Waiting for {by}'s reply...",
   "@waitForRespond": {
     "placeholders": {
