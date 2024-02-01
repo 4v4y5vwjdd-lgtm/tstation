@@ -43,7 +43,7 @@ class FullMapScreen extends StatefulWidget {
   State<FullMapScreen> createState() => FullMapScreenState();
 }
 
-class FullMapScreenState extends State<FullMapScreen> with WidgetsBindingObserver {
+class FullMapScreenState extends State<FullMapScreen> {
   final Map<String, Marker> _markers = {};
   late GoogleMapController _mapController;
   bool isVisible = true;
@@ -123,7 +123,6 @@ class FullMapScreenState extends State<FullMapScreen> with WidgetsBindingObserve
   @override
   void initState() {
     _ignoreCameraMove = false; // ignore the GoogleMap.initialCameraPosition movement
-    // WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Although the state and the widget is already built, but _mapController may not been returned from GoogleMap widget.
       // Need to add delays to wait for the initialization.
@@ -134,15 +133,6 @@ class FullMapScreenState extends State<FullMapScreen> with WidgetsBindingObserve
 
     super.initState();
   }
-
-  // @override
-  // void didChangeAppLifecycleState(ui.AppLifecycleState state) {
-  //   // print('bruh $isVisible $state');
-  //   if (state == AppLifecycleState.resumed) {
-  //     _mapController.setMapStyle('[]');
-  //   }
-  //   super.didChangeAppLifecycleState(state);
-  // }
 
   @override
   void dispose() {

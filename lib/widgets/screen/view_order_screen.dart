@@ -786,9 +786,12 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           child: SizedBox(
                             height: 300,
                             width: MediaQuery.of(context).size.width,
-                            child: ViewOrderMap(
-                              key: _mapKey,
-                              order: widget.order,
+                            child: Visibility(
+                              visible: mapVisible,
+                              child: ViewOrderMap(
+                                key: _mapKey,
+                                order: widget.order,
+                              ),
                             ),
                           ),
                         ),
@@ -912,7 +915,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 )
                               : Container(),
                           SizedBox(
-                            width: canShare ? null : MediaQuery.of(context).size.width * 0.9,
+                            width: MediaQuery.of(context).size.width * 0.92,
                             child: Row(
                               // XOR -> only return true when there is exactly one button
                               mainAxisAlignment: hasMainFloatingButton ^ hasSecondaryButton

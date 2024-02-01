@@ -241,6 +241,7 @@ class _OrderScreenState extends State<OrderScreen> {
                                         context,
                                         id: dealId,
                                         fromCreate: true,
+                                        edit: widget.order != null,
                                       );
                                     }
                                   }
@@ -286,6 +287,7 @@ class _OrderScreenState extends State<OrderScreen> {
                                           context,
                                           id: dealId,
                                           fromCreate: true,
+                                          edit: widget.order != null,
                                         );
                                       }
                                     }

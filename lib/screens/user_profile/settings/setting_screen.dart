@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 

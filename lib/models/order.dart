@@ -244,9 +244,9 @@ class Order {
       path: '/api/order/view/$id',
     );
     if (!(res?.success ?? false)) {
-      /// Error message not useful for frontend user
+      /// Error message not useful for frontend user.
       /// For this particular function, not logged in should be ignored,
-      /// and deal not found will be handle within ViewOrderScreen.
+      /// and deal not found will be handled before entering this function.
     }
   }
 
@@ -254,11 +254,13 @@ class Order {
     BuildContext context, {
     required int id,
     required bool fromCreate,
+    bool edit = false,
   }) async {
     var res = await Api().get(
       path: '/api/order/toggle-publish/$id',
       queries: {
         'publish': '1',
+        'edit': edit ? '1' : '0',
         'country_code': AppLocalization.currentCountryCode,
       },
     );
@@ -279,11 +281,13 @@ class Order {
     BuildContext context, {
     required int id,
     required bool fromCreate,
+    bool edit = false,
   }) async {
     var res = await Api().get(
       path: '/api/order/toggle-publish/$id',
       queries: {
         'publish': '0',
+        'edit': edit ? '1' : '0',
         'country_code': AppLocalization.currentCountryCode,
       },
     );
