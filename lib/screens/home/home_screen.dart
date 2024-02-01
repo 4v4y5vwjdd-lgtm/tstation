@@ -108,6 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     MaterialPageRoute(
                                       builder: (context) => DealAppLayout(
                                         index: 1,
+                                        lastIndex: 0,
                                         categories: selectedOptions
                                             .map((e) => e.type == CategoryType.mainCategory
                                                 ? MainCategory(id: e.id, name: e.name)

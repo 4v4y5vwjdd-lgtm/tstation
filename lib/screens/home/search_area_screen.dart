@@ -152,6 +152,7 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
                                 MaterialPageRoute(
                                   builder: (context) => DealAppLayout(
                                     index: 1,
+                                    lastIndex: 0,
                                     placeKeyword: initialValue,
                                     radius: initialRadius,
                                   ),
