@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:photo_view/photo_view.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../config/definition.dart';
@@ -17,7 +18,6 @@ import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../styles/text.dart';
-import '../../../utils/dialog.dart';
 import '../../../widgets/popup_menu.dart';
 import 'partner_do_deal_screen.dart';
 import 'partner_post_deal_screen.dart';
@@ -180,9 +180,42 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                         width: MediaQuery.of(context).size.width * 0.28,
                         child: GestureDetector(
                           onTap: () {
-                            imageViewer(
-                              context: context,
-                              imageUrls: [Uri.parse(widget.partner.avatar)],
+                            Navigator.of(context).push(
+                              PageRouteBuilder(
+                                opaque: false,
+                                barrierColor: Colors.black.withOpacity(0.7),
+                                pageBuilder: (context, animation, secondaryAnimation) => Stack(
+                                  children: [
+                                    PhotoView.customChild(
+                                      backgroundDecoration: const BoxDecoration(color: Colors.transparent),
+                                      minScale: 0.7,
+                                      maxScale: 3.5,
+                                      child: Center(
+                                        child: Image.network(
+                                          widget.partner.avatar,
+                                        ),
+                                      ),
+                                    ),
+                                    Positioned(
+                                      top: 20,
+                                      right: 10,
+                                      child: TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).pop();
+                                        },
+                                        style: TextButton.styleFrom(
+                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          minimumSize: const Size(0, 0),
+                                        ),
+                                        child: const Icon(
+                                          Icons.close,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    )
+                                  ],
+                                ),
+                              ),
                             );
                           },
                           child: CircleAvatar(

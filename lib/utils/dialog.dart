@@ -7,8 +7,6 @@ import 'package:flutter/material.dart';
 
 import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
-import 'package:photo_view/photo_view.dart';
-import 'package:photo_view/photo_view_gallery.dart';
 import 'package:slider_captcha/slider_captcha.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:hl_image_picker/hl_image_picker.dart';
@@ -455,123 +453,6 @@ void viewApplicationDialog({
       },
     );
   }
-}
-
-void imageViewer({
-  required BuildContext context,
-  MapEntry<int, Uri?>? initialImg,
-  required List<Uri?>? imageUrls,
-}) {
-  final PageController pageController = PageController(
-    initialPage: initialImg?.key ?? 0,
-  );
-  int numberOfImg = imageUrls?.length ?? 0;
-
-  numberOfImg > 0
-      ? showDialog(
-          context: context,
-          barrierDismissible: false,
-          useSafeArea: false,
-          builder: (context) => AlertDialog(
-            backgroundColor: Colors.transparent,
-            shadowColor: Colors.transparent,
-            insetPadding: const EdgeInsets.only(top: 50),
-            contentPadding: EdgeInsets.zero,
-            alignment: Alignment.center,
-            content: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                IconButton(
-                  constraints: const BoxConstraints(),
-                  splashColor: Colors.transparent,
-                  highlightColor: Colors.transparent,
-                  onPressed: numberOfImg > 1
-                      ? () {
-                          pageController.previousPage(
-                            duration: const Duration(milliseconds: 350),
-                            curve: Curves.decelerate,
-                          );
-                        }
-                      : null,
-                  icon: Icon(
-                    Icons.arrow_back_ios,
-                    size: 18,
-                    color: numberOfImg > 1 ? Colors.white : Colors.transparent,
-                  ),
-                ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.7,
-                  height: MediaQuery.of(context).size.height * 0.5,
-                  child: PhotoViewGallery.builder(
-                    itemCount: numberOfImg,
-                    builder: (context, index) => PhotoViewGalleryPageOptions(
-                      imageProvider: NetworkImage(
-                        imageUrls![index].toString(),
-                      ),
-                      initialScale: PhotoViewComputedScale.contained,
-                      minScale: PhotoViewComputedScale.contained * 0.8,
-                      maxScale: PhotoViewComputedScale.contained * 5.0,
-                    ),
-                    scrollPhysics: const BouncingScrollPhysics(),
-                    loadingBuilder: (context, event) => const Center(
-                      child: CircularProgressIndicator(),
-                    ),
-                    backgroundDecoration: const BoxDecoration(
-                      color: Colors.transparent,
-                    ),
-                    pageController: pageController,
-                    gaplessPlayback: true,
-                    allowImplicitScrolling: true,
-                  ),
-                ),
-                IconButton(
-                  constraints: const BoxConstraints(),
-                  splashColor: Colors.transparent,
-                  highlightColor: Colors.transparent,
-                  onPressed: numberOfImg > 1
-                      ? () {
-                          pageController.nextPage(
-                            duration: const Duration(milliseconds: 350),
-                            curve: Curves.decelerate,
-                          );
-                        }
-                      : null,
-                  icon: Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 18,
-                    color: numberOfImg > 1 ? Colors.white : Colors.transparent,
-                  ),
-                ),
-              ],
-            ),
-            actionsAlignment: MainAxisAlignment.center,
-            actionsPadding: const EdgeInsets.only(top: 50),
-            actions: [
-              TextButton(
-                style: TextButton.styleFrom(
-                  splashFactory: NoSplash.splashFactory,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  foregroundColor: Colors.transparent,
-                  minimumSize: const Size(0, 0),
-                ),
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-                child: ColorFiltered(
-                  colorFilter: const ColorFilter.mode(
-                    Colors.white,
-                    BlendMode.srcIn,
-                  ),
-                  child: Image.asset(
-                    'assets/images/btn/cancel-outlined.png',
-                    height: 40,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        )
-      : null;
 }
 
 void Function()? closeDealDialog({

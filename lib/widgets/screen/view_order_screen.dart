@@ -1,9 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
-import 'package:easy_image_viewer/easy_image_viewer.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
+import 'package:photo_view/photo_view.dart';
+import 'package:photo_view/photo_view_gallery.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:timeago/timeago.dart' as timeago;
@@ -275,18 +276,45 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             Positioned.fill(
                               child: GestureDetector(
                                 onTap: () {
-                                  MultiImageProvider orderImageProvider = MultiImageProvider(
-                                    [NetworkImage(widget.order.imageUrls[0].toString())],
-                                    initialIndex: 0,
-                                  );
-                                  showImageViewerPager(
-                                    context,
-                                    orderImageProvider,
-                                    immersive: false,
-                                    doubleTapZoomable: true,
-                                    swipeDismissible: true,
-                                    backgroundColor: Colors.black.withOpacity(0.5),
-                                  );
+                                  if (widget.order.imageUrls.isNotEmpty) {
+                                    Navigator.of(context).push(
+                                      PageRouteBuilder(
+                                        opaque: false,
+                                        barrierColor: Colors.black.withOpacity(0.7),
+                                        pageBuilder: (context, animation, secondaryAnimation) => Stack(
+                                          children: [
+                                            PhotoView.customChild(
+                                              backgroundDecoration: const BoxDecoration(color: Colors.transparent),
+                                              minScale: 0.7,
+                                              maxScale: 3.5,
+                                              child: Center(
+                                                child: Image.network(
+                                                  widget.order.imageUrls[0].toString(),
+                                                ),
+                                              ),
+                                            ),
+                                            Positioned(
+                                              top: 20,
+                                              right: 10,
+                                              child: TextButton(
+                                                onPressed: () {
+                                                  Navigator.of(context).pop();
+                                                },
+                                                style: TextButton.styleFrom(
+                                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                  minimumSize: const Size(0, 0),
+                                                ),
+                                                child: const Icon(
+                                                  Icons.close,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                            )
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  }
                                 },
                                 child: widget.order.imageUrls.isNotEmpty
                                     ? CachedNetworkImage(
@@ -621,17 +649,49 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   for (var img in widget.order.imageUrls.asMap().entries) ...[
                                     GestureDetector(
                                       onTap: () {
-                                        MultiImageProvider orderImageProvider = MultiImageProvider(
-                                          widget.order.imageUrls.map((e) => NetworkImage(e.toString())).toList(),
-                                          initialIndex: img.key,
-                                        );
-                                        showImageViewerPager(
-                                          context,
-                                          orderImageProvider,
-                                          immersive: false,
-                                          doubleTapZoomable: true,
-                                          swipeDismissible: true,
-                                          backgroundColor: Colors.black.withOpacity(0.5),
+                                        Navigator.of(context).push(
+                                          PageRouteBuilder(
+                                            opaque: false,
+                                            barrierColor: Colors.black.withOpacity(0.7),
+                                            pageBuilder: (context, animation, secondaryAnimation) => Stack(
+                                              children: [
+                                                PhotoViewGallery.builder(
+                                                  backgroundDecoration: const BoxDecoration(color: Colors.transparent),
+                                                  itemCount: widget.order.imageUrls.length,
+                                                  scrollPhysics: const BouncingScrollPhysics(),
+                                                  builder: (context, index) => PhotoViewGalleryPageOptions.customChild(
+                                                    minScale: 0.7,
+                                                    maxScale: 3.5,
+                                                    child: Center(
+                                                      child: Image.network(
+                                                        widget.order.imageUrls[index].toString(),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  loadingBuilder: (context, event) => const Center(
+                                                    child: CircularProgressIndicator(),
+                                                  ),
+                                                ),
+                                                Positioned(
+                                                  top: 20,
+                                                  right: 10,
+                                                  child: TextButton(
+                                                    onPressed: () {
+                                                      Navigator.of(context).pop();
+                                                    },
+                                                    style: TextButton.styleFrom(
+                                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                      minimumSize: const Size(0, 0),
+                                                    ),
+                                                    child: const Icon(
+                                                      Icons.close,
+                                                      color: Colors.white,
+                                                    ),
+                                                  ),
+                                                )
+                                              ],
+                                            ),
+                                          ),
                                         );
                                       },
                                       child: Padding(

@@ -2,6 +2,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
+import 'package:photo_view/photo_view.dart';
 
 import 'package:url_launcher/url_launcher.dart' as broswer;
 
@@ -583,9 +584,42 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                             padding: const EdgeInsets.symmetric(vertical: 15),
                             child: GestureDetector(
                               onTap: () {
-                                imageViewer(
-                                  context: context,
-                                  imageUrls: [widget.order.evident],
+                                Navigator.of(context).push(
+                                  PageRouteBuilder(
+                                    opaque: false,
+                                    barrierColor: Colors.black.withOpacity(0.7),
+                                    pageBuilder: (context, animation, secondaryAnimation) => Stack(
+                                      children: [
+                                        PhotoView.customChild(
+                                          backgroundDecoration: const BoxDecoration(color: Colors.transparent),
+                                          minScale: 0.7,
+                                          maxScale: 3.5,
+                                          child: Center(
+                                            child: Image.network(
+                                              widget.order.evident.toString(),
+                                            ),
+                                          ),
+                                        ),
+                                        Positioned(
+                                          top: 20,
+                                          right: 10,
+                                          child: TextButton(
+                                            onPressed: () {
+                                              Navigator.of(context).pop();
+                                            },
+                                            style: TextButton.styleFrom(
+                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                              minimumSize: const Size(0, 0),
+                                            ),
+                                            child: const Icon(
+                                              Icons.close,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        )
+                                      ],
+                                    ),
+                                  ),
                                 );
                               },
                               child: Container(

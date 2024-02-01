@@ -209,14 +209,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.2.3"
-  easy_image_viewer:
-    dependency: "direct main"
-    description:
-      name: easy_image_viewer
-      sha256: "6d765e9040a6e625796b387140b95f23318f25a448bf2647af30d17a77cea022"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.4.0"
   email_validator:
     dependency: "direct main"
     description:
@@ -885,6 +877,14 @@ packages:
     description:
       name: photo_view
       sha256: "8036802a00bae2a78fc197af8a158e3e2f7b500561ed23b4c458107685e645bb"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.14.0"
+  photo_view_v3:
+    dependency: "direct main"
+    description:
+      name: photo_view_v3
+      sha256: da543009eb96b2e1e668441c141143f38d13093c7ca9041f0bc35b7558720fae
       url: "https://pub.dev"
     source: hosted
     version: "0.14.0"
