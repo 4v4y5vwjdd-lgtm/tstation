@@ -33,7 +33,7 @@ class SmallIconTextButton extends StatelessWidget {
                 Text(
                   text,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 10,
                     color: AppColor.paragraph,
                   ),
                 ),

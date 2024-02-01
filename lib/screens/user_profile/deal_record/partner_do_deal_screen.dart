@@ -219,7 +219,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                         child: Text(
                           L10n.of(context)!.completedDeal.split(RegExp(r' '))[0],
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 13,
                             color: AppColor.paragraph,
                           ),
                         ),
@@ -228,7 +228,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                         child: Text(
                           L10n.of(context)!.failedDeal.split(RegExp(r' '))[0],
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 13,
                             color: AppColor.paragraph,
                           ),
                         ),
@@ -238,7 +238,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                           L10n.of(context)!.cancelDeal.split(RegExp(r' '))[0],
                           style: TextStyle(
                             color: AppColor.paragraph,
-                            fontSize: 12,
+                            fontSize: 13,
                           ),
                         ),
                       ),

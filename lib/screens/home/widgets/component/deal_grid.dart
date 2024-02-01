@@ -245,6 +245,7 @@ class DealGrid extends StatelessWidget {
                         ),
                         order.price < 10000
                             ? Row(
+                                crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   UnderlineText(
                                     text: ('\$${currency.format(order.price)}').split('.')[0],
@@ -260,7 +261,6 @@ class DealGrid extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: AppColor.primary,
-                                        height: 1.65,
                                       ),
                                       color: AppColor.secondary,
                                     ),

@@ -265,7 +265,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                     L10n.of(context)!.ageTitle,
                                     style: TextStyle(
                                       color: AppColor.primary,
-                                      fontSize: 12,
+                                      fontSize: 11,
                                     ),
                                     strutStyle: AppLocalization.currentLocale == SupportedLocale.en
                                         ? const StrutStyle(
@@ -278,6 +278,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   ),
                                   Text(
                                     '${(DateTime.now().year - DateTime.parse(widget.partner.dob).year).toString()}${L10n.of(context)!.age}',
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                    ),
                                     strutStyle: const StrutStyle(
                                       height: 1.4,
                                     ),
@@ -290,7 +293,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   L10n.of(context)!.register,
                                   style: TextStyle(
                                     color: AppColor.primary,
-                                    fontSize: 12,
+                                    fontSize: 11,
                                   ),
                                   strutStyle: AppLocalization.currentLocale == SupportedLocale.en
                                       ? const StrutStyle(
@@ -305,6 +308,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   DateFormat('yyyy-MM-dd')
                                       .format(DateTime.parse(widget.partner.registerDate))
                                       .toString(),
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                  ),
                                   strutStyle: const StrutStyle(
                                     height: 1.4,
                                   ),
@@ -338,7 +344,10 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                         ),
                                       ),
                                       padding: const EdgeInsets.all(8),
-                                      child: Text(widget.partner.description!),
+                                      child: Text(widget.partner.description!,
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                          )),
                                     ),
                                     arrowTheme: InfoPopupArrowTheme(
                                       color: AppColor.theme,
@@ -352,6 +361,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                           Expanded(
                                             child: Text(
                                               widget.partner.description!,
+                                              style: const TextStyle(
+                                                fontSize: 14,
+                                              ),
                                               maxLines: 1,
                                               overflow: TextOverflow.fade,
                                               softWrap: false,
@@ -575,7 +587,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                         child: Text(
                                           '${postCriteria[i]} ${score['create']['c${i + 1}']}',
                                           style: TextStyle(
-                                            fontSize: 11,
+                                            fontSize: 10,
                                             color: AppColor.paragraph,
                                           ),
                                           textAlign: TextAlign.center,
@@ -614,7 +626,11 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
                                 child: Text(
-                                    '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${count['dealer_done'] ?? 0}'),
+                                  '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${count['dealer_done'] ?? 0}',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                  ),
+                                ),
                               ),
                             ),
                             Container(
@@ -642,7 +658,11 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
                                 child: Text(
-                                    '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ${count['dealer_cancel_dealing'] ?? 0}'),
+                                  '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ${count['dealer_cancel_dealing'] ?? 0}',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                  ),
+                                ),
                               ),
                             )
                           ],
@@ -832,7 +852,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                         child: Text(
                                           '${doCriteria[i]} ${score['accept']['c${i + 1}']}',
                                           style: TextStyle(
-                                            fontSize: 11,
+                                            fontSize: 10,
                                             color: AppColor.paragraph,
                                           ),
                                           textAlign: TextAlign.center,
@@ -873,6 +893,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 child: Text(
                                   '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${count['doer_done'] ?? 0}',
                                   textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                  ),
                                 ),
                               ),
                             ),
@@ -901,7 +924,11 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
                                 child: Text(
-                                    '${L10n.of(context)!.failedDeal.split(RegExp(r' '))[0]} ${count['doer_fail'] ?? 0}'),
+                                  '${L10n.of(context)!.failedDeal.split(RegExp(r' '))[0]} ${count['doer_fail'] ?? 0}',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                  ),
+                                ),
                               ),
                             ),
                             Container(
@@ -930,6 +957,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                 ),
                                 child: Text(
                                   '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ${count['doer_cancel_dealing'] ?? 0}',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                  ),
                                 ),
                               ),
                             )

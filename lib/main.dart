@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:google_maps_flutter_android/google_maps_flutter_android.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
@@ -26,12 +27,19 @@ import 'utils/network.dart';
 import 'utils/package.dart';
 import 'widgets/custom_splash_screen.dart';
 import 'widgets/navigation.dart';
+import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 
 GetIt _getIt = GetIt.instance;
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final GoogleMapsFlutterPlatform mapsImplementation = GoogleMapsFlutterPlatform.instance;
+  if (mapsImplementation is GoogleMapsFlutterAndroid) {
+    mapsImplementation.useAndroidViewSurface = true;
+    mapsImplementation.initializeWithRenderer(AndroidMapRenderer.latest);
+  }
+
   await dotenv.load(fileName: '.env');
   _getIt.registerSingleton<Logger>(Logger(
     printer: PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
@@ -117,6 +125,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     });
     Global.mapSearchActive = settings['google_map_status'] == 'active';
     Global.maxDeal = int.parse(settings['max_create']);
+    AppConnectivity.shareUrl = settings['share_url'];
     tz.initializeTimeZones();
     timeago.setLocaleMessages('en', CustomEnMessages());
     timeago.setLocaleMessages('zh', CustomZhHKMessages());
@@ -181,13 +190,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           theme: ThemeData(
             primarySwatch: AppColor.theme,
             useMaterial3: false,
-            textTheme: Global.customTextTheme?.merge(
-              const TextTheme(
-                bodySmall: TextStyle(letterSpacing: -0.3),
-                bodyMedium: TextStyle(letterSpacing: -0.3),
-                bodyLarge: TextStyle(letterSpacing: -0.3),
-              ),
-            ),
+            textTheme: Global.customTextTheme,
           ),
           home: CustomSplashScreen(
             logo: Global.logoImagePath != null

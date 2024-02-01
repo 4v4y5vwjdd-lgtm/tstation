@@ -100,7 +100,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                       L10n.of(context)!.remindConfirm,
                       style: const TextStyle(
                         color: Colors.black,
-                        fontSize: 12,
+                        fontSize: 13,
                       ),
                     ),
                   ],
@@ -140,13 +140,15 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                           : '',
                       style: TextStyle(
                         color: widget.order.acceptStatusId == 32 ? AppColor.paragraph.withOpacity(0.3) : Colors.black,
-                        fontSize: 12,
+                        fontSize: 13,
                       ),
                     ),
                   ],
                 ),
               ),
-              const PopupMenuDivider(),
+              const PopupMenuDivider(
+                height: 0,
+              ),
               PopupMenuItem(
                 value: 1,
                 onTap: widget.isOwner
@@ -183,7 +185,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                             : canFinish
                                 ? Colors.black
                                 : AppColor.paragraph.withOpacity(0.3),
-                        fontSize: 12,
+                        fontSize: 13,
                       ),
                     ),
                   ],

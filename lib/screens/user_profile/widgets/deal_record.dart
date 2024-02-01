@@ -188,7 +188,7 @@ class _DealRecordState extends State<DealRecord> {
                         ),
                         // Title
                         SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.6,
+                          width: MediaQuery.of(context).size.width * 0.62,
                           child: Text(
                             widget.order.title,
                             style: const TextStyle(
@@ -205,7 +205,7 @@ class _DealRecordState extends State<DealRecord> {
                         // Categories
                         if (widget.order.categories.isNotEmpty) ...[
                           SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.6,
+                            width: MediaQuery.of(context).size.width * 0.62,
                             child: Wrap(
                               runSpacing: 2.5,
                               spacing: 5,
@@ -227,57 +227,53 @@ class _DealRecordState extends State<DealRecord> {
                           ),
                         ],
                         SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.6,
+                          width: MediaQuery.of(context).size.width * 0.62,
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               // Location
                               SizedBox(
                                 width: MediaQuery.of(context).size.width * 0.34,
-                                child: Column(
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        // No circle dot icon in flutter default library
-                                        widget.order.address?.radius != 0 && widget.order.address != null
-                                            ? Padding(
-                                                padding: const EdgeInsets.only(top: 3.0),
-                                                child: ColorFiltered(
-                                                  colorFilter: ColorFilter.mode(
-                                                    AppColor.secondary,
-                                                    BlendMode.srcIn,
-                                                  ),
-                                                  child: Image.asset(
-                                                    'assets/images/circle-dot.png',
-                                                    height: 12,
-                                                  ),
-                                                ),
-                                              )
-                                            : Padding(
-                                                padding: const EdgeInsets.only(top: 3.5),
-                                                child: Icon(
-                                                  Icons.location_pin,
-                                                  color: AppColor.secondary,
-                                                  size: 14,
-                                                ),
+                                    // No circle dot icon in flutter default library
+                                    widget.order.address?.radius != 0 && widget.order.address != null
+                                        ? Padding(
+                                            padding: const EdgeInsets.only(top: 3.0),
+                                            child: ColorFiltered(
+                                              colorFilter: ColorFilter.mode(
+                                                AppColor.secondary,
+                                                BlendMode.srcIn,
                                               ),
-                                        const SizedBox(
-                                          width: 2,
-                                        ),
-                                        Expanded(
-                                          child: Text(
-                                            widget.order.approxAddress ?? L10n.of(context)!.anyLocation,
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: AppColor.primary,
+                                              child: Image.asset(
+                                                'assets/images/circle-dot.png',
+                                                height: 12,
+                                              ),
                                             ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            softWrap: false,
+                                          )
+                                        : Padding(
+                                            padding: const EdgeInsets.only(top: 3.5),
+                                            child: Icon(
+                                              Icons.location_pin,
+                                              color: AppColor.secondary,
+                                              size: 14,
+                                            ),
                                           ),
+                                    const SizedBox(
+                                      width: 2,
+                                    ),
+                                    Expanded(
+                                      child: Text(
+                                        widget.order.approxAddress ?? L10n.of(context)!.anyLocation,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: AppColor.primary,
                                         ),
-                                      ],
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        softWrap: false,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -306,7 +302,7 @@ class _DealRecordState extends State<DealRecord> {
                                 widget.enableReminder
                             ? Container(
                                 padding: const EdgeInsets.only(top: 10),
-                                width: MediaQuery.of(context).size.width * 0.54,
+                                width: MediaQuery.of(context).size.width * 0.62,
                                 child: Text(
                                   L10n.of(context)!.doerComplete,
                                   style: TextStyle(
@@ -324,9 +320,11 @@ class _DealRecordState extends State<DealRecord> {
                           SizedBox(
                             width: MediaQuery.of(context).size.width * 0.62,
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 for (int i = 0; i < widget.buttonsOnPressed!.length; i++) ...[
+                                  const SizedBox(
+                                    width: 2.5,
+                                  ),
                                   Expanded(
                                     child: OutlinedButton(
                                       onPressed: widget.buttonsOnPressed![i],
@@ -364,7 +362,7 @@ class _DealRecordState extends State<DealRecord> {
                                     ),
                                   ),
                                   const SizedBox(
-                                    width: 5,
+                                    width: 2.5,
                                   ),
                                 ],
                               ],

@@ -40,7 +40,7 @@ Future<Widget> pagePresetByStatus({
           L10n.of(context)!.edit,
           style: TextStyle(
             color: AppColor.paragraph,
-            fontSize: 13,
+            fontSize: 12,
           ),
         ),
         floatingButtonColor: AppColor.secondary.withOpacity(0.7),
@@ -57,7 +57,7 @@ Future<Widget> pagePresetByStatus({
           L10n.of(context)!.publish,
           style: const TextStyle(
             color: Colors.white,
-            fontSize: 13,
+            fontSize: 12,
           ),
         ),
         secondaryButtonColor: AppColor.primary.withOpacity(0.7),
@@ -85,7 +85,7 @@ Future<Widget> pagePresetByStatus({
             applied ? L10n.of(context)!.userCloseDeal : L10n.of(context)!.unpublish,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 13,
+              fontSize: 12,
             ),
           ),
           floatingButtonColor: AppColor.paragraph.withOpacity(0.5),
@@ -119,14 +119,14 @@ Future<Widget> pagePresetByStatus({
                   '${L10n.of(context)!.view}${L10n.of(context)!.application((order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0))}',
                   style: TextStyle(
                     color: AppColor.paragraph,
-                    fontSize: 13,
+                    fontSize: 12,
                   ),
                 )
               : Text(
                   L10n.of(context)!.extraFee.replaceAll(RegExp(r'Task '), ''),
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 13,
+                    fontSize: 12,
                   ),
                 ),
           secondaryButtonAction: applied
@@ -281,7 +281,7 @@ Future<Widget> pagePresetByStatus({
           context.mounted ? L10n.of(context)!.cancelApply : '',
           style: const TextStyle(
             color: Colors.white,
-            fontSize: 13,
+            fontSize: 12,
           ),
         ),
         floatingButtonAction: () {
@@ -566,7 +566,7 @@ Future<Widget> pagePresetByStatus({
                 L10n.of(context)!.applied,
                 style: TextStyle(
                   color: AppColor.paragraph.withOpacity(0.7),
-                  fontSize: 13,
+                  fontSize: 12,
                 ),
               )
             : cancelledDeal
@@ -574,14 +574,14 @@ Future<Widget> pagePresetByStatus({
                     L10n.of(context)!.cannotApply,
                     style: TextStyle(
                       color: AppColor.paragraph.withOpacity(0.7),
-                      fontSize: 13,
+                      fontSize: 12,
                     ),
                   )
                 : Text(
                     L10n.of(context)!.apply,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 13,
+                      fontSize: 12,
                     ),
                   ),
         floatingButtonAction: apply || cancelledDeal

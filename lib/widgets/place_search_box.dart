@@ -153,7 +153,7 @@ class PlaceSearchBox extends StatelessWidget {
                           visualDensity: const VisualDensity(horizontal: 0, vertical: -2.5),
                           title: Text(
                             _getDisplayString(option),
-                            style: const TextStyle(fontSize: 13.0),
+                            style: const TextStyle(fontSize: 12.0),
                           ),
                         ),
                       );

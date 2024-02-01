@@ -17,20 +17,15 @@ class PopupMenu extends StatelessWidget {
     return Theme(
       data: ThemeData(
         dividerColor: AppColor.paragraph.withOpacity(0.4),
-        textTheme: Global.customTextTheme?.merge(
-          const TextTheme(
-            bodySmall: TextStyle(letterSpacing: -0.3),
-            bodyMedium: TextStyle(letterSpacing: -0.3),
-            bodyLarge: TextStyle(letterSpacing: -0.3),
-          ),
-        ),
+        textTheme: Global.customTextTheme,
       ),
       child: PopupMenuButton(
         elevation: 0,
+        padding: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           side: BorderSide(
             width: 0.3,
-            color: AppColor.paragraph.withOpacity(0.7),
+            color: AppColor.paragraph,
           ),
           borderRadius: BorderRadius.circular(3),
         ),

@@ -32,301 +32,277 @@ class _SettingScreenState extends State<SettingScreen> {
   final User _user = _getIt.get<User>();
   @override
   Widget build(BuildContext context) {
-    return CustomWillPopScope(
-      onWillPop: () async {
-        if (_user.isLoggedIn) {
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(
-              builder: (context) => DealAppLayout(index: 4),
-            ),
-            (route) => false,
-          );
-        }
-        return true;
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          elevation: 0.0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-            onPressed: () {
-              if (_user.isLoggedIn) {
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(
-                    builder: (context) => DealAppLayout(index: 4),
-                  ),
-                  (route) => false,
-                );
-              } else {
-                Navigator.of(context).pop();
-              }
-            },
-          ),
-          title: Text(
-            L10n.of(context)!.setting,
-            style: const TextStyle(fontSize: 18.0, color: Colors.white),
-          ),
-          centerTitle: true,
+    return Scaffold(
+      appBar: AppBar(
+        elevation: 0.0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+          onPressed: () => Navigator.of(context).pop(),
         ),
-        body: ScrollConfiguration(
-          behavior: DisableScrollGlow(),
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                if (_user.isLoggedIn)
-                  Container(
-                    margin: const EdgeInsets.all(8),
-                    decoration: roundedBoxWithShadow,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        TextButton(
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            minimumSize: const Size(0, 0),
-                            splashFactory: NoSplash.splashFactory,
-                            foregroundColor: Colors.white,
-                          ),
-                          onPressed: () async {
-                            // For avatar edit display
-                            try {
-                              setState(() {});
-                              if (context.mounted) {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => UserInfoScreen(
-                                      passedInAvatar: _user.avatarImage!,
-                                    ),
-                                  ),
-                                );
-                              }
-                            } on InternetConnectionException catch (_) {
-                              if (context.mounted) {
-                                showNoInternetDialog(
-                                  context: context,
-                                  // Call initState again -> refresh the page to fetch the data again when connected
-                                  action: () {
-                                    Navigator.of(context).pushAndRemoveUntil(
-                                      MaterialPageRoute(
-                                        builder: (context) => DealAppLayout(index: 4),
-                                      ),
-                                      (route) => false,
-                                    );
-                                  },
-                                );
-                              }
-                            }
-                          },
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                L10n.of(context)!.personalInformation,
-                                style: const TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                              Icon(
-                                Icons.arrow_forward_ios_rounded,
-                                color: AppColor.paragraph,
-                                size: 16,
-                              )
-                            ],
-                          ),
-                        ),
-                        Divider(
-                          height: 0,
-                          color: AppColor.paragraph,
-                        ),
-                        TextButton(
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            minimumSize: const Size(0, 0),
-                            splashFactory: NoSplash.splashFactory,
-                            foregroundColor: Colors.white,
-                          ),
-                          onPressed: () async {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => const SecurityScreen(),
-                              ),
-                            );
-                          },
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                L10n.of(context)!.privacy,
-                                style: const TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                              Icon(
-                                Icons.arrow_forward_ios_rounded,
-                                color: AppColor.paragraph,
-                                size: 16,
-                              )
-                            ],
-                          ),
-                        ),
-                        Divider(
-                          height: 0,
-                          color: AppColor.paragraph,
-                        ),
-                        TextButton(
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            minimumSize: const Size(0, 0),
-                            splashFactory: NoSplash.splashFactory,
-                            foregroundColor: Colors.white,
-                          ),
-                          onPressed: () async {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => CategorySelectionScreen(
-                                  max: 5,
-                                  title: L10n.of(context)!.chooseInterest,
-                                  description: L10n.of(context)!.maxInterest,
-                                  initialOptions: _user.interest,
-                                  onSubmitted: (selectedOptions) async {
-                                    String interest = selectedOptions
-                                        .map((e) => jsonEncode({e.type.queryText: e.id}))
-                                        .toList()
-                                        .toString();
-                                    var res = await Api().put(
-                                      path: '/api/user',
-                                      payload: {
-                                        'interest': interest,
-                                      },
-                                    );
-                                    if (!(res?.success ?? false)) {
-                                      AppToast.alert(res?.validationErrors()['interest']);
-                                    } else {
-                                      if (context.mounted) await _user.fetchUserData(context);
-                                      setState(() {});
-                                      if (context.mounted) {
-                                        AppToast.success(L10n.of(context)!.userProfUpdated);
-                                        Navigator.of(context).pop();
-                                      }
-                                    }
-                                  },
-                                ),
-                              ),
-                            );
-                          },
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                L10n.of(context)!.interest,
-                                style: const TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                              Icon(
-                                Icons.arrow_forward_ios_rounded,
-                                color: AppColor.paragraph,
-                                size: 16,
-                              )
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+        title: Text(
+          L10n.of(context)!.setting,
+          style: const TextStyle(fontSize: 18.0, color: Colors.white),
+        ),
+        centerTitle: true,
+      ),
+      body: ScrollConfiguration(
+        behavior: DisableScrollGlow(),
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              if (_user.isLoggedIn)
                 Container(
                   margin: const EdgeInsets.all(8),
                   decoration: roundedBoxWithShadow,
-                  child: TextButton(
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      minimumSize: const Size(0, 0),
-                      splashFactory: NoSplash.splashFactory,
-                      foregroundColor: Colors.white,
-                    ),
-                    onPressed: () async {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => const LanguageScreen(),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          minimumSize: const Size(0, 0),
+                          splashFactory: NoSplash.splashFactory,
+                          foregroundColor: Colors.white,
                         ),
-                      );
-                    },
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          L10n.of(context)!.language,
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                          ),
+                        onPressed: () async {
+                          // For avatar edit display
+                          try {
+                            setState(() {});
+                            if (context.mounted) {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => UserInfoScreen(
+                                    passedInAvatar: _user.avatarImage!,
+                                  ),
+                                ),
+                              );
+                            }
+                          } on InternetConnectionException catch (_) {
+                            if (context.mounted) {
+                              showNoInternetDialog(
+                                context: context,
+                                // Call initState again -> refresh the page to fetch the data again when connected
+                                action: () {
+                                  Navigator.of(context).pushAndRemoveUntil(
+                                    MaterialPageRoute(
+                                      builder: (context) => DealAppLayout(index: 4),
+                                    ),
+                                    (route) => false,
+                                  );
+                                },
+                              );
+                            }
+                          }
+                        },
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              L10n.of(context)!.personalInformation,
+                              style: const TextStyle(
+                                color: Colors.black,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                            Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              color: AppColor.paragraph,
+                              size: 16,
+                            )
+                          ],
                         ),
-                        Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          color: AppColor.paragraph,
-                          size: 16,
-                        )
-                      ],
-                    ),
+                      ),
+                      Divider(
+                        height: 0,
+                        color: AppColor.paragraph,
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          minimumSize: const Size(0, 0),
+                          splashFactory: NoSplash.splashFactory,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () async {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const SecurityScreen(),
+                            ),
+                          );
+                        },
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              L10n.of(context)!.privacy,
+                              style: const TextStyle(
+                                color: Colors.black,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                            Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              color: AppColor.paragraph,
+                              size: 16,
+                            )
+                          ],
+                        ),
+                      ),
+                      Divider(
+                        height: 0,
+                        color: AppColor.paragraph,
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          minimumSize: const Size(0, 0),
+                          splashFactory: NoSplash.splashFactory,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () async {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => CategorySelectionScreen(
+                                max: 5,
+                                title: L10n.of(context)!.chooseInterest,
+                                description: L10n.of(context)!.maxInterest,
+                                initialOptions: _user.interest,
+                                onSubmitted: (selectedOptions) async {
+                                  String interest = selectedOptions
+                                      .map((e) => jsonEncode({e.type.queryText: e.id}))
+                                      .toList()
+                                      .toString();
+                                  var res = await Api().put(
+                                    path: '/api/user',
+                                    payload: {
+                                      'interest': interest,
+                                    },
+                                  );
+                                  if (!(res?.success ?? false)) {
+                                    AppToast.alert(res?.validationErrors()['interest']);
+                                  } else {
+                                    if (context.mounted) await _user.fetchUserData(context);
+                                    setState(() {});
+                                    if (context.mounted) {
+                                      AppToast.success(L10n.of(context)!.userProfUpdated);
+                                      Navigator.of(context).pop();
+                                    }
+                                  }
+                                },
+                              ),
+                            ),
+                          );
+                        },
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              L10n.of(context)!.interest,
+                              style: const TextStyle(
+                                color: Colors.black,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                            Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              color: AppColor.paragraph,
+                              size: 16,
+                            )
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                if (_user.isLoggedIn)
-                  Container(
-                    margin: const EdgeInsets.all(8),
-                    decoration: roundedBoxWithShadow,
-                    child: Column(
-                      children: [
-                        TextButton(
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            minimumSize: const Size(0, 0),
-                            splashFactory: NoSplash.splashFactory,
-                            foregroundColor: Colors.white,
-                          ),
-                          onPressed: () async {
-                            _user.logout();
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => DealAppLayout(index: 0),
-                              ),
-                            );
-                          },
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                L10n.of(context)!.logout,
-                                style: const TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                              Icon(
-                                Icons.logout_rounded,
-                                color: AppColor.paragraph,
-                                size: 16,
-                              )
-                            ],
-                          ),
+              Container(
+                margin: const EdgeInsets.all(8),
+                decoration: roundedBoxWithShadow,
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    minimumSize: const Size(0, 0),
+                    splashFactory: NoSplash.splashFactory,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: () async {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const LanguageScreen(),
+                      ),
+                    );
+                  },
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        L10n.of(context)!.language,
+                        style: const TextStyle(
+                          color: Colors.black,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
                         ),
-                      ],
-                    ),
-                  )
-              ],
-            ),
+                      ),
+                      Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        color: AppColor.paragraph,
+                        size: 16,
+                      )
+                    ],
+                  ),
+                ),
+              ),
+              if (_user.isLoggedIn)
+                Container(
+                  margin: const EdgeInsets.all(8),
+                  decoration: roundedBoxWithShadow,
+                  child: Column(
+                    children: [
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          minimumSize: const Size(0, 0),
+                          splashFactory: NoSplash.splashFactory,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () async {
+                          _user.logout();
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => DealAppLayout(index: 0),
+                            ),
+                          );
+                        },
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              L10n.of(context)!.logout,
+                              style: const TextStyle(
+                                color: Colors.black,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                            Icon(
+                              Icons.logout_rounded,
+                              color: AppColor.paragraph,
+                              size: 16,
+                            )
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+            ],
           ),
         ),
       ),

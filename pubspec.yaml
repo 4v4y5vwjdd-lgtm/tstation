@@ -52,7 +52,9 @@ dependencies:
   geolocator: ^10.1.0
   get_it: ^7.2.0
   google_fonts: ^4.0.4
-  google_maps_flutter: ^2.3.0
+  google_maps_flutter: ^2.5.3
+  google_maps_flutter_android: ^2.6.2
+  google_maps_flutter_platform_interface: ^2.4.3
   hl_image_picker: ^1.2.6
   http: ^0.13.6
   info_popup: ^4.3.1

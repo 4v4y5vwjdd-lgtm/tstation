@@ -173,7 +173,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                       L10n.of(context)!.ageTitle,
                                       style: TextStyle(
                                         color: AppColor.primary,
-                                        fontSize: 12,
+                                        fontSize: 11,
                                       ),
                                       strutStyle: AppLocalization.currentLocale == SupportedLocale.en
                                           ? const StrutStyle(
@@ -186,6 +186,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     ),
                                     Text(
                                       '${calculateAge(DateTime.parse(_user.dob))}${L10n.of(context)!.age}',
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                      ),
                                       strutStyle: const StrutStyle(
                                         height: 1.4,
                                       ),
@@ -198,7 +201,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     L10n.of(context)!.register,
                                     style: TextStyle(
                                       color: AppColor.primary,
-                                      fontSize: 12,
+                                      fontSize: 11,
                                     ),
                                     strutStyle: AppLocalization.currentLocale == SupportedLocale.en
                                         ? const StrutStyle(
@@ -211,6 +214,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   ),
                                   Text(
                                     DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.registerDate)).toString(),
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                    ),
                                     strutStyle: const StrutStyle(
                                       height: 1.4,
                                     ),
@@ -244,7 +250,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                           ),
                                         ),
                                         padding: const EdgeInsets.all(8),
-                                        child: Text(_user.description!),
+                                        child: Text(
+                                          _user.description!,
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                          ),
+                                        ),
                                       ),
                                       arrowTheme: InfoPopupArrowTheme(
                                         color: AppColor.theme,
@@ -260,6 +271,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                             Expanded(
                                               child: Text(
                                                 _user.description!,
+                                                style: const TextStyle(
+                                                  fontSize: 14,
+                                                ),
                                                 maxLines: 1,
                                                 overflow: TextOverflow.fade,
                                                 softWrap: false,

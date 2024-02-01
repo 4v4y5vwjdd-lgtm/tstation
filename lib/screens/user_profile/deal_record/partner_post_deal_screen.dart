@@ -218,7 +218,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                         child: Text(
                           L10n.of(context)!.completedDeal.split(RegExp(r' '))[0],
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 13,
                             color: AppColor.paragraph,
                           ),
                         ),
@@ -227,7 +227,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                         child: Text(
                           L10n.of(context)!.cancelDeal.split(RegExp(r' '))[0],
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 13,
                             color: AppColor.paragraph,
                           ),
                         ),

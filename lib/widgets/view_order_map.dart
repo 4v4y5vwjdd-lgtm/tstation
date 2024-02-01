@@ -65,7 +65,7 @@ class ViewOrderMapState extends State<ViewOrderMap> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Although the state and the widget is already built, but _mapController may not been returned from GoogleMap widget.
       // Need to add delays to wait for the initialization.
-      Timer(const Duration(milliseconds: 500), () {
+      Timer(const Duration(seconds: 1), () {
         moveCamera(false, widget.order.address!.latitude!, widget.order.address!.longitude!, 15.0);
       });
     });

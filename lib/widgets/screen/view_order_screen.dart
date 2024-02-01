@@ -108,7 +108,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     TextSpan(
                       text: widget.floatingButtonText?.data ?? '',
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
@@ -131,7 +131,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     TextSpan(
                       text: widget.secondaryButtonText?.data ?? '',
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
@@ -158,7 +158,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     TextSpan(
                       text: L10n.of(context)!.deleteDeal,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
@@ -197,7 +197,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     TextSpan(
                       text: L10n.of(context)!.report,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
@@ -390,6 +390,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               SizedBox(
                                 width: MediaQuery.of(context).size.width * 0.68,
                                 child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
                                   children: priceHistoryLength > 1 &&
                                           widget.order.priceHistory[priceHistoryLength - 2]['price']! <
                                               widget.order.price
@@ -453,7 +454,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                               style: TextStyle(
                                                 fontSize: 14,
                                                 color: AppColor.primary,
-                                                height: 1.65,
+                                                // height: 1.65,
                                               ),
                                               color: AppColor.secondary,
                                             ),
@@ -785,12 +786,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           child: SizedBox(
                             height: 300,
                             width: MediaQuery.of(context).size.width,
-                            child: Visibility(
-                              visible: mapVisible,
-                              child: ViewOrderMap(
-                                key: _mapKey,
-                                order: widget.order,
-                              ),
+                            child: ViewOrderMap(
+                              key: _mapKey,
+                              order: widget.order,
                             ),
                           ),
                         ),
@@ -927,7 +925,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                         child: SizedBox(
                                           width: hasSecondaryButton
                                               ? canShare
-                                                  ? 95
+                                                  ? 100
                                                   : 150
                                               : 210,
                                           height: 40,
@@ -951,7 +949,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                         child: SizedBox(
                                           width: hasMainFloatingButton
                                               ? canShare
-                                                  ? 95
+                                                  ? 100
                                                   : 150
                                               : 210,
                                           height: 40,
