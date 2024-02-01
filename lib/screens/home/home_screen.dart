@@ -3,10 +3,12 @@ import 'package:get_it/get_it.dart';
 
 import 'package:provider/provider.dart';
 
+import '../../enums/category_type.dart';
 import '../../enums/network_status.dart';
 import '../../enums/order_status.dart';
 import '../../enums/sorting_order.dart';
 import '../../l10n/l10n.dart';
+import '../../models/category.dart';
 import '../../models/optional.dart';
 import '../../models/search_query.dart';
 import '../../models/user.dart';
@@ -99,7 +101,24 @@ class _HomeScreenState extends State<HomeScreen> {
                           );
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (context) => SearchResultScreen(query: query),
+                              builder: (context) => SearchResultScreen(
+                                query: query,
+                                onFilter: () {
+                                  Navigator.of(context).pushAndRemoveUntil(
+                                    MaterialPageRoute(
+                                      builder: (context) => DealAppLayout(
+                                        index: 1,
+                                        categories: selectedOptions
+                                            .map((e) => e.type == CategoryType.mainCategory
+                                                ? MainCategory(id: e.id, name: e.name)
+                                                : SubCategory(id: e.id, name: e.name))
+                                            .toList(),
+                                      ),
+                                    ),
+                                    (route) => false,
+                                  );
+                                },
+                              ),
                             ),
                           );
                         },

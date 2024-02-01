@@ -22,7 +22,15 @@ import 'search_result_screen.dart';
 import 'widgets/sorting_button_group.dart';
 
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key});
+  final List<Category>? categories;
+  final Address? placeKeyword;
+  final double? radius;
+  const SearchScreen({
+    super.key,
+    this.categories,
+    this.placeKeyword,
+    this.radius,
+  });
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -124,11 +132,10 @@ class _SearchScreenState extends State<SearchScreen> {
             field: CategoryFormField(
               capacity: 5,
               boxHeight: 38,
+              initialValues: widget.categories,
               onChanged: (categories) {
-                setState(() {
-                  _categories.addAll(categories);
-                  searchCategory = true;
-                });
+                _categories.addAll(categories);
+                searchCategory = true;
               },
               onDeleted: (category) {
                 _categories.removeWhere((e) => e == category);
@@ -164,6 +171,7 @@ class _SearchScreenState extends State<SearchScreen> {
               child: PlaceSearchBox(
                 minListHeight: 40.0,
                 maxListHeight: 160,
+                initialValue: widget.placeKeyword,
                 type: PresetAddress,
                 onSelected: (address) {
                   _query = _query.copyWith(
@@ -200,7 +208,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     ],
                   ),
                 ),
-                initialValue: _query.radius! > 0,
+                initialValue: _query.radius! > 0 || (widget.radius ?? 0) > 0,
                 onChanged: (value) {
                   _query = _query.copyWith(radius: Optional(value! ? 800.0 : 0.0));
                 },

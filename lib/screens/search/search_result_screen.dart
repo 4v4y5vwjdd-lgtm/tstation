@@ -43,11 +43,13 @@ class SearchResultScreen extends StatefulWidget {
     required this.query,
     this.onQueryChanged,
     this.onWillPop,
+    this.onFilter,
   });
 
   final SearchQuery query;
   final void Function(SortingOption option, SortingOrder ordering)? onQueryChanged;
   final void Function()? onWillPop;
+  final void Function()? onFilter;
 
   @override
   State<SearchResultScreen> createState() => _SearchResultScreenState();
@@ -272,7 +274,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                         EdgeInsets.zero,
                       ),
                     ),
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: () => widget.onFilter != null ? widget.onFilter!.call() : Navigator.of(context).pop(),
                     child: Text(
                       '${L10n.of(context)!.filter} ${_filterCount()}',
                       style: const TextStyle(

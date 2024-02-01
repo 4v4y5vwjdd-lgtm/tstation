@@ -21,8 +21,10 @@ class PlaceSearchBox extends StatelessWidget {
     this.decoration,
     this.onSelected,
     this.onCleared,
+    this.onChange,
     required this.type,
     this.autoFocus = false,
+    this.initialValue,
   });
 
   /// The min height of the autocomplete suggestion list.
@@ -35,8 +37,10 @@ class PlaceSearchBox extends StatelessWidget {
   final Color? backgroundColor;
   final InputDecoration? decoration;
   final Function(Address address)? onSelected;
+  final Function(String value)? onChange;
   final Type type;
   final bool autoFocus;
+  final Address? initialValue;
 
   final VoidCallback? onCleared;
   String _getDisplayString(Address address) {
@@ -90,6 +94,10 @@ class PlaceSearchBox extends StatelessWidget {
           FocusNode focusNode,
           VoidCallback onFieldSubmitted,
         ) {
+          if (initialValue != null) {
+            textEditingController.text = _getDisplayString(initialValue!);
+            onSelected?.call(initialValue!);
+          }
           return Container(
             color: backgroundColor ?? Colors.white,
             height: 35.0,
@@ -98,6 +106,9 @@ class PlaceSearchBox extends StatelessWidget {
               focusNode: focusNode,
               autofocus: autoFocus,
               style: const TextStyle(fontSize: 14),
+              onChanged: (value) {
+                onChange?.call(value);
+              },
               decoration: decoration ??
                   InputDecoration(
                     isDense: true,

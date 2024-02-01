@@ -7,6 +7,7 @@ import '../../models/address.dart';
 import '../../models/optional.dart';
 import '../../models/search_query.dart';
 import '../../styles/color.dart';
+import '../../widgets/navigation.dart';
 import '../../widgets/place_search_box.dart';
 import '../../widgets/toggle_formfield.dart';
 import '../order/widgets/titled_form_field.dart';
@@ -22,6 +23,8 @@ class SearchAreaScreen extends StatefulWidget {
 
 class _SearchAreaScreenState extends State<SearchAreaScreen> {
   late SearchQuery _query;
+  Address? initialValue;
+  double? initialRadius;
 
   @override
   void initState() {
@@ -75,11 +78,14 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
                       type: PresetAddress,
                       autoFocus: true,
                       onSelected: (address) {
-                        _query = _query.copyWith(
-                          address: Optional(
-                            (address as PresetAddress).toJson()..removeWhere((k, v) => v == null),
-                          ),
-                        );
+                        setState(() {
+                          initialValue = address;
+                          _query = _query.copyWith(
+                            address: Optional(
+                              (address as PresetAddress).toJson()..removeWhere((k, v) => v == null),
+                            ),
+                          );
+                        });
                       },
                       onCleared: () {
                         _query = _query.copyWith(address: Optional(null));
@@ -111,7 +117,10 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
                       ),
                       initialValue: _query.radius! > 0,
                       onChanged: (value) {
-                        _query = _query.copyWith(radius: Optional(value! ? 800.0 : 0.0));
+                        setState(() {
+                          initialRadius = value! ? 800.0 : 0.0;
+                          _query = _query.copyWith(radius: Optional(value ? 800.0 : 0.0));
+                        });
                       },
                     ),
                   ],
@@ -138,6 +147,18 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
 
                           return SearchResultScreen(
                             query: _query,
+                            onFilter: () {
+                              Navigator.of(context).pushAndRemoveUntil(
+                                MaterialPageRoute(
+                                  builder: (context) => DealAppLayout(
+                                    index: 1,
+                                    placeKeyword: initialValue,
+                                    radius: initialRadius,
+                                  ),
+                                ),
+                                (route) => false,
+                              );
+                            },
                           );
                         },
                       ),

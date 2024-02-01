@@ -894,12 +894,12 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           ),
                         ),
                       ],
-                      Column(
-                        children: [
-                          widget.btnDescription != null
-                              ? SizedBox(
-                                  width: 200,
-                                  child: Padding(
+                      SizedBox(
+                        width: 230,
+                        child: Column(
+                          children: [
+                            widget.btnDescription != null
+                                ? Padding(
                                     padding: const EdgeInsets.only(bottom: 5),
                                     child: Text(
                                       widget.btnDescription!,
@@ -911,12 +911,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       textAlign: TextAlign.center,
                                       maxLines: 2,
                                     ),
-                                  ),
-                                )
-                              : Container(),
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.92,
-                            child: Row(
+                                  )
+                                : Container(),
+                            Row(
                               // XOR -> only return true when there is exactly one button
                               mainAxisAlignment: hasMainFloatingButton ^ hasSecondaryButton
                                   ? MainAxisAlignment.center
@@ -972,8 +969,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     : Container(),
                               ],
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ],
                   ),

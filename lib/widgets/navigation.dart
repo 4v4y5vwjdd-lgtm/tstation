@@ -13,6 +13,7 @@ import '../enums/sorting_order.dart';
 import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
+import '../models/address.dart';
 import '../models/category.dart';
 import '../models/optional.dart';
 import '../models/search_query.dart';
@@ -41,13 +42,23 @@ class DealAppLayout extends StatefulWidget {
     super.key,
     required this.index,
     this.lastIndex,
+    this.categories,
+    this.placeKeyword,
+    this.radius,
   });
   final int index;
   final int? lastIndex;
+  final List<Category>? categories;
+  final Address? placeKeyword;
+  final double? radius;
 
-  final List<Widget> pages = [
+  late final List<Widget> pages = [
     const HomeScreen(),
-    const SearchScreen(),
+    SearchScreen(
+      categories: categories,
+      placeKeyword: placeKeyword,
+      radius: radius,
+    ),
     Container(), // Order screen
     const NearbyScreen(),
     const UserProfileScreen()
