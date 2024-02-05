@@ -63,14 +63,101 @@ class CancelledDealScreen extends StatelessWidget {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
+                // Container(
+                //   decoration: roundedBoxWithShadow,
+                //   child: Column(
+                //     children: [
+                //       Row(
+                //         children: [
+                //           Padding(
+                //             padding: const EdgeInsets.all(8.0),
+                //             child: Text(
+                //               L10n.of(context)!.cancelDeal,
+                //               style: const TextStyle(
+                //                 fontSize: 18,
+                //                 color: Colors.black,
+                //               ),
+                //             ),
+                //           ),
+                //         ],
+                //       ),
+                //       Container(
+                //         width: MediaQuery.of(context).size.width * 0.9,
+                //         height: 1.2,
+                //         color: AppColor.secondary,
+                //       ),
+                //       SizedBox(
+                //         width: MediaQuery.of(context).size.width,
+                //       ),
+                //       Padding(
+                //         padding: const EdgeInsets.all(10),
+                //         child: Row(
+                //           children: [
+                //             Column(
+                //               crossAxisAlignment: CrossAxisAlignment.start,
+                //               children: [
+                //                 Text(
+                //                   '${L10n.of(context)!.transactionNumber}: ${order?.id}',
+                //                   style: TextStyle(
+                //                     color: AppColor.paragraph,
+                //                     fontSize: 14,
+                //                   ),
+                //                 ),
+                //                 Text(
+                //                   '${L10n.of(context)!.createdAt}: ${order != null ? localTimezone(order!.createTime) : ''}',
+                //                   style: TextStyle(
+                //                     color: AppColor.paragraph,
+                //                     fontSize: 14,
+                //                   ),
+                //                 ),
+                //                 if (isOwner && enablePaymentDetails) ...[
+                //                   Text(
+                //                     '${L10n.of(context)!.paymentNumber}: ${payment?.id ?? ''}',
+                //                     style: TextStyle(
+                //                       color: AppColor.paragraph,
+                //                       fontSize: 14,
+                //                     ),
+                //                   ),
+                //                   Text(
+                //                     '${L10n.of(context)!.paymentMethod}: ${payment?.paymentMethod ?? ''}',
+                //                     style: TextStyle(
+                //                       color: AppColor.paragraph,
+                //                       fontSize: 14,
+                //                     ),
+                //                   ),
+                //                   Text(
+                //                     '${L10n.of(context)!.paymentTime}: ${payment?.paymentTime ?? ''}',
+                //                     style: TextStyle(
+                //                       color: AppColor.paragraph,
+                //                       fontSize: 14,
+                //                     ),
+                //                   ),
+                //                 ],
+                //                 Text(
+                //                   '${L10n.of(context)!.proposeCancelDeal}: ${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.dealer : L10n.of(context)!.doer}',
+                //                   style: TextStyle(
+                //                     color: AppColor.paragraph,
+                //                     fontSize: 14,
+                //                   ),
+                //                 ),
+                //               ],
+                //             ),
+                //           ],
+                //         ),
+                //       ),
+                //     ],
+                //   ),
+                // ),
                 Container(
+                  padding: const EdgeInsets.all(8),
                   decoration: roundedBoxWithShadow,
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
                           Padding(
-                            padding: const EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.only(bottom: 8.0),
                             child: Text(
                               L10n.of(context)!.cancelDeal,
                               style: const TextStyle(
@@ -89,67 +176,207 @@ class CancelledDealScreen extends StatelessWidget {
                       SizedBox(
                         width: MediaQuery.of(context).size.width,
                       ),
-                      Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: Row(
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.transactionNumber}: ${order?.id}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  '${L10n.of(context)!.createdAt}: ${order != null ? localTimezone(order!.createTime) : ''}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                if (isOwner && enablePaymentDetails) ...[
-                                  Text(
-                                    '${L10n.of(context)!.paymentNumber}: ${payment?.id ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${L10n.of(context)!.paymentMethod}: ${payment?.paymentMethod ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${L10n.of(context)!.paymentTime}: ${payment?.paymentTime ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                                Text(
-                                  '${L10n.of(context)!.cancelDeal}: ${localTimezone(DateTime.parse(replyDetails['created_at']))}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  '${L10n.of(context)!.proposeCancelDeal}: ${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.dealer : L10n.of(context)!.doer}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ],
+                      const SizedBox(
+                        height: 10,
+                      ),
+                      Text(
+                        '${L10n.of(context)!.cancelTime}: ',
+                        style: TextStyle(
+                          color: AppColor.primary,
+                          fontSize: 14,
+                        ),
+                      ),
+                      Text(
+                        localTimezone(DateTime.parse(replyDetails['created_at'])).toString(),
+                        style: TextStyle(
+                          color: AppColor.paragraph,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 10,
+                      ),
+                      Text(
+                        '${L10n.of(context)!.proposedBy(replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.dealer : L10n.of(context)!.doer)}: ',
+                        style: TextStyle(
+                          color: AppColor.primary,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 5,
+                      ),
+                      SizedBox(
+                        height: 26,
+                        child: TextButton(
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.all(5.0),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            minimumSize: const Size(0, 0),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(5),
                             ),
+                            backgroundColor: AppColor.primary,
+                          ),
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => PartnerDetailsScreen(
+                                  partner: replyDetails['cancel_user_id'] == dealer.id ? dealer : doer,
+                                ),
+                              ),
+                            );
+                          },
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                replyDetails['cancel_user_id'] == dealer.id ? dealer.username : doer.username,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 10,
+                      ),
+                      Text(
+                        '${L10n.of(context)!.reason}: ',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColor.primary,
+                        ),
+                      ),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width,
+                        child: Wrap(
+                          runSpacing: 5,
+                          spacing: 5,
+                          children: [
+                            for (var reason in replyDetails['reasons']) ...[
+                              Text(
+                                '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: AppColor.paragraph,
+                                ),
+                              ),
+                            ]
                           ],
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 10,
+                      ),
+                      Text(
+                        '${L10n.of(context)!.detailComment}: ',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColor.primary,
+                        ),
+                      ),
+                      Text(
+                        replyDetails['comment'] ?? L10n.of(context)!.noDetailComment,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColor.paragraph,
+                        ),
+                      ),
+                      Divider(
+                        color: AppColor.paragraph.withOpacity(0.5),
+                      ),
+                      Text(
+                        '${L10n.of(context)!.response} [${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.doer : L10n.of(context)!.dealer}]: ',
+                        style: TextStyle(
+                          color: AppColor.primary,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 3,
+                      ),
+                      SizedBox(
+                        height: 26,
+                        child: TextButton(
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.all(5.0),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            backgroundColor: AppColor.primary,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            minimumSize: const Size(0, 0),
+                          ),
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => PartnerDetailsScreen(
+                                  partner: replyDetails['cancel_user_id'] == dealer.id ? doer : dealer,
+                                ),
+                              ),
+                            );
+                          },
+                          child: Text(
+                            replyDetails['cancel_user_id'] == dealer.id ? doer.username : dealer.username,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 10,
+                      ),
+                      Text(
+                        '${L10n.of(context)!.response}: ',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColor.primary,
+                        ),
+                      ),
+                      Text(
+                        replyDetails['agree'] == null
+                            ? L10n.of(context)!.waitForRespond(
+                                replyDetails['cancel_user_id'] == dealer.id
+                                    ? L10n.of(context)!.doer
+                                    : L10n.of(context)!.dealer,
+                              )
+                            : replyDetails['agree'] == 0
+                                ? '#${L10n.of(context)!.disagree}'
+                                : '#${L10n.of(context)!.agree}',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColor.paragraph,
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 10,
+                      ),
+                      Text(
+                        '${L10n.of(context)!.detailResponse}: ',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColor.primary,
+                        ),
+                      ),
+                      Text(
+                        replyDetails['agree'] == null
+                            ? L10n.of(context)!.waitForRespond(
+                                replyDetails['cancel_user_id'] == dealer.id
+                                    ? L10n.of(context)!.doer
+                                    : L10n.of(context)!.dealer,
+                              )
+                            : replyDetails['response'] ?? L10n.of(context)!.noDetailResponse,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColor.paragraph,
                         ),
                       ),
                     ],
@@ -204,221 +431,6 @@ class CancelledDealScreen extends StatelessWidget {
                               )
                             : Container(),
                       )
-                    ],
-                  ),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: roundedBoxWithShadow,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8.0),
-                            child: Text(
-                              L10n.of(context)!.cancelReasons,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.9,
-                        height: 1.2,
-                        color: AppColor.secondary,
-                      ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width,
-                      ),
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      Row(
-                        children: [
-                          Text(
-                            '${L10n.of(context)!.proposedBy(replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.dealer : L10n.of(context)!.doer)}: ',
-                            style: TextStyle(
-                              color: AppColor.primary,
-                              fontSize: 14,
-                            ),
-                          ),
-                          SizedBox(
-                            height: 26,
-                            child: OutlinedButton(
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                minimumSize: const Size(0, 0),
-                                side: BorderSide(
-                                  color: AppColor.primary,
-                                ),
-                              ),
-                              onPressed: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => PartnerDetailsScreen(
-                                      partner: replyDetails['cancel_user_id'] == dealer.id ? dealer : doer,
-                                    ),
-                                  ),
-                                );
-                              },
-                              child: Text(
-                                replyDetails['cancel_user_id'] == dealer.id ? dealer.username : doer.username,
-                                style: TextStyle(
-                                  color: AppColor.primary,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                            ),
-                          )
-                        ],
-                      ),
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      Text(
-                        '${L10n.of(context)!.reason}: ',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.primary,
-                        ),
-                      ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width,
-                        child: Wrap(
-                          runSpacing: 5,
-                          spacing: 5,
-                          children: [
-                            for (var reason in replyDetails['reasons']) ...[
-                              Text(
-                                '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColor.paragraph,
-                                ),
-                              ),
-                            ]
-                          ],
-                        ),
-                      ),
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      Text(
-                        '${L10n.of(context)!.detailComment}: ',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.primary,
-                        ),
-                      ),
-                      Text(
-                        replyDetails['comment'] ?? L10n.of(context)!.noDetailComment,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.paragraph,
-                        ),
-                      ),
-                      const SizedBox(
-                        height: 20,
-                      ),
-                      Row(
-                        children: [
-                          Text(
-                            '${L10n.of(context)!.response} (${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.doer : L10n.of(context)!.dealer}): ',
-                            style: TextStyle(
-                              color: AppColor.primary,
-                              fontSize: 14,
-                            ),
-                          ),
-                          SizedBox(
-                            height: 26,
-                            child: OutlinedButton(
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                minimumSize: const Size(0, 0),
-                                side: BorderSide(
-                                  color: AppColor.primary,
-                                ),
-                              ),
-                              onPressed: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => PartnerDetailsScreen(
-                                      partner: replyDetails['cancel_user_id'] == dealer.id ? doer : dealer,
-                                    ),
-                                  ),
-                                );
-                              },
-                              child: Text(
-                                replyDetails['cancel_user_id'] == dealer.id ? doer.username : dealer.username,
-                                style: TextStyle(
-                                  color: AppColor.primary,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                            ),
-                          )
-                        ],
-                      ),
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      Text(
-                        '${L10n.of(context)!.response}: ',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.primary,
-                        ),
-                      ),
-                      Text(
-                        replyDetails['agree'] == null
-                            ? L10n.of(context)!.waitForRespond(
-                                replyDetails['cancel_user_id'] == dealer.id
-                                    ? L10n.of(context)!.doer
-                                    : L10n.of(context)!.dealer,
-                              )
-                            : replyDetails['agree'] == 0
-                                ? '#${L10n.of(context)!.disagree}'
-                                : '#${L10n.of(context)!.agree}',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.paragraph,
-                        ),
-                      ),
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      Text(
-                        '${L10n.of(context)!.detailResponse}: ',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.primary,
-                        ),
-                      ),
-                      Text(
-                        replyDetails['agree'] == null
-                            ? L10n.of(context)!.waitForRespond(
-                                replyDetails['cancel_user_id'] == dealer.id
-                                    ? L10n.of(context)!.doer
-                                    : L10n.of(context)!.dealer,
-                              )
-                            : replyDetails['response'] ?? L10n.of(context)!.noDetailResponse,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.paragraph,
-                        ),
-                      ),
                     ],
                   ),
                 ),

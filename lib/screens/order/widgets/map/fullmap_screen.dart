@@ -271,11 +271,12 @@ class FullMapScreenState extends State<FullMapScreen> {
     _markers['1'] = widget.orderMarker;
     setState(() {});
     final currentposition = await getCurrentPosition();
+    if (!context.mounted) return;
     Map<String, dynamic> data = {
       'id': '2',
       'position': LatLng(currentposition!.latitude, currentposition.longitude),
       'assetPath': 'assets/images/myicon.png',
-      'infoWindow': const InfoWindow(title: 'Your location')
+      'infoWindow': InfoWindow(title: L10n.of(context)!.yourLocation)
     };
 
     Uint8List markerIconBytes = await getBytesFromAsset(data['assetPath'], 80);
@@ -286,6 +287,7 @@ class FullMapScreenState extends State<FullMapScreen> {
       position: data['position'],
       infoWindow: data['infoWindow'],
       icon: markerIcon,
+      zIndex: 1,
     );
     setState(() {});
   }

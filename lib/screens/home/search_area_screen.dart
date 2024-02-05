@@ -153,7 +153,7 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
                                   builder: (context) => DealAppLayout(
                                     index: 1,
                                     lastIndex: 0,
-                                    placeKeyword: initialValue,
+                                    address: initialValue,
                                     radius: initialRadius,
                                   ),
                                 ),

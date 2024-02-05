@@ -221,7 +221,6 @@ class DealGrid extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
                               Icons.person_sharp,
@@ -229,7 +228,7 @@ class DealGrid extends StatelessWidget {
                               size: 16,
                             ),
                             SizedBox(
-                              width: MediaQuery.of(context).size.width * 0.18,
+                              width: MediaQuery.of(context).size.width * 0.16,
                               child: Text(
                                 order.ownerUsername,
                                 style: TextStyle(
@@ -250,7 +249,7 @@ class DealGrid extends StatelessWidget {
                                   UnderlineText(
                                     text: ('\$${currency.format(order.price)}').split('.')[0],
                                     style: TextStyle(
-                                      fontSize: 16,
+                                      fontSize: 15,
                                       color: AppColor.primary,
                                     ),
                                     color: AppColor.secondary,
@@ -273,7 +272,7 @@ class DealGrid extends StatelessWidget {
                                   locale: Localizations.localeOf(context).toString(),
                                 ),
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 15,
                                   color: AppColor.primary,
                                 ),
                                 color: AppColor.secondary,

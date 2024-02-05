@@ -363,5 +363,7 @@
   "youReceive": "You have received a review from ",
   "reviewFrom": "",
   "reportSubmitted": "Report Submitted",
-  "reportTip": "We will follow up on the report as soon as possible. If any more information is needed we will be in touch."
+  "reportTip": "We will follow up on the report as soon as possible. If any more information is needed we will be in touch.",
+  "cancelTime": "Cancel Time",
+  "yourLocation": "Your Location"
 }

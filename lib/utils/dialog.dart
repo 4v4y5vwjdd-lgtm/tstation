@@ -38,6 +38,7 @@ import '../services/local_storage.dart';
 import '../styles/color.dart';
 import '../widgets/navigation.dart';
 
+import 'deal.dart';
 import 'location.dart';
 
 /// Every dialogs / modals used in this project
@@ -1755,11 +1756,24 @@ void languageSwitch(BuildContext context) {
           height: 0,
         ),
         TextButton(
-          child: Text(
-            L10n.of(context)!.zhHk,
-            style: const TextStyle(
-              color: Colors.black,
-              fontWeight: FontWeight.w400,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  L10n.of(context)!.zhHk,
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                if (AppLocalization.currentLocale == SupportedLocale.zhHk)
+                  Icon(
+                    Icons.check,
+                    color: AppColor.primary,
+                  ),
+              ],
             ),
           ),
           onPressed: () {
@@ -1781,11 +1795,24 @@ void languageSwitch(BuildContext context) {
           height: 0,
         ),
         TextButton(
-          child: Text(
-            L10n.of(context)!.zhCH,
-            style: const TextStyle(
-              color: Colors.black,
-              fontWeight: FontWeight.w400,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  L10n.of(context)!.zhCH,
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                if (AppLocalization.currentLocale == SupportedLocale.zhCn)
+                  Icon(
+                    Icons.check,
+                    color: AppColor.primary,
+                  ),
+              ],
             ),
           ),
           onPressed: () {
@@ -1807,11 +1834,24 @@ void languageSwitch(BuildContext context) {
           height: 0,
         ),
         TextButton(
-          child: Text(
-            L10n.of(context)!.en,
-            style: const TextStyle(
-              color: Colors.black,
-              fontWeight: FontWeight.w400,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  L10n.of(context)!.en,
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                if (AppLocalization.currentLocale == SupportedLocale.en)
+                  Icon(
+                    Icons.check,
+                    color: AppColor.primary,
+                  ),
+              ],
             ),
           ),
           onPressed: () {
@@ -1852,9 +1892,7 @@ void countrySwitch(BuildContext context) {
       itemBuilder: (context, index) {
         final country = AppLocalization.supportedCountries![index];
         final countryCode = AppLocalization.countryMap![country.dialCode];
-        final countryName = AppLocalization.getCurrentLocale(context) == SupportedLocale.en
-            ? country.name
-            : country.nameTranslations[AppLocalization.currentLanguageCode]!;
+        String countryName = displayCountryName(country);
 
         return Column(
           children: [

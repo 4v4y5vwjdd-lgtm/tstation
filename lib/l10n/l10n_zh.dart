@@ -1063,6 +1063,12 @@ class L10nZh extends L10n {
 
   @override
   String get reportTip => '我们会尽快跟进，如日需要更多资料会联络阁下';
+
+  @override
+  String get cancelTime => '取消时间';
+
+  @override
+  String get yourLocation => '您的位置';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2126,4 +2132,10 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get reportTip => '我們會盡快跟進，如日需要更多資料會聯絡閣下';
+
+  @override
+  String get cancelTime => '取消時間';
+
+  @override
+  String get yourLocation => '您的位置';
 }

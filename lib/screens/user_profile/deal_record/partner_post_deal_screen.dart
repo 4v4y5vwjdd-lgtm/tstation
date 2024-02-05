@@ -293,12 +293,18 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                         DealRecord(
                                           order: order,
                                           showBorder: true,
+                                          disableUsername: true,
+                                          customTime: order.reviews
+                                              .where((e) => e.recipientId == widget.partnerId)
+                                              .first
+                                              .createTime,
                                           onTap: () async {
                                             context.loaderOverlay.show();
                                             Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
                                             Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
                                             Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
-                                            Review? review = await Order.getReview(userId: dealer.id, dealId: order.id);
+                                            Review? review =
+                                                await Order.getReview(recipientId: dealer.id, dealId: order.id);
                                             if (!context.mounted) return;
                                             Navigator.of(context).push(
                                               MaterialPageRoute(

@@ -49,6 +49,7 @@ class Order {
     this.payment,
     this.replyDetails,
     this.owner,
+    required this.reviews,
     required this.createTime,
     required this.updateTime,
     required this.reminded,
@@ -83,6 +84,7 @@ class Order {
   final Map<String, dynamic>? replyDetails;
   final Partner? finalApplicant;
   final Partner? owner;
+  final List<Review> reviews;
   final DateTime createTime;
   final DateTime updateTime;
 
@@ -165,6 +167,9 @@ class Order {
       replyDetails: json['reply'],
       owner: json['owner'] == null ? null : Partner.fromJson(json['owner']),
       finalApplicant: json['final_applicant'] == null ? null : Partner.fromJson(json['final_applicant']),
+      reviews: (json['reviews'] as List).isNotEmpty
+          ? [for (var review in json['reviews'] as List) Review.fromJson(review)]
+          : [],
       createTime: toUtc(json['created_at']),
       updateTime: toUtc(json['updated_at']),
       reminded: json['reminded'] == 1,
@@ -418,11 +423,11 @@ class Order {
   }
 
   static Future<Review?> getReview({
-    required int userId,
+    required int recipientId,
     required int dealId,
   }) async {
     var res = await Api().get(
-      path: '/api/user/reviews/$userId/$dealId',
+      path: '/api/user/reviews/$recipientId/$dealId',
     );
     if (res?.success ?? false) {
       Map<String, dynamic>? review = res?.data!['review'];

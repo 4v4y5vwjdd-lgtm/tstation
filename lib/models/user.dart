@@ -43,7 +43,7 @@ class User {
   String? lastname;
   String? firstname;
   UserTitle? title;
-  String dob = '1980-01-01';
+  String? dob;
   String registerDate = '1980-01-01';
   String? email;
   String? description;

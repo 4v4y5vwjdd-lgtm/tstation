@@ -4,6 +4,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:intl_phone_field/countries.dart' as intl_phone;
 import 'package:intl_phone_field/countries.dart';
 import '../enums/supported_locale.dart';
+import '../main.dart';
 import '../services/api.dart';
 
 class AppLocalization {
@@ -36,16 +37,17 @@ class AppLocalization {
     return locale[Localizations.localeOf(context).toString()]!;
   }
 
-  static Map<SupportedLocale, String> languageCode = {
-    SupportedLocale.en: 'en',
-    SupportedLocale.zhCn: 'zh',
-    SupportedLocale.zhHk: 'yue',
+  static Map<String, String> languageCode = {
+    'en': 'en',
+    'zh': 'zh',
+    'zh_HK': 'yue',
   };
 
   static Map<String, String>? countryMap;
 
   static String? currentCountryCode;
-  static String currentLanguageCode = AppLocalization.languageCode[AppLocalization.currentLocale]!;
+  static String currentLanguageCode =
+      AppLocalization.languageCode[Localizations.localeOf(navigatorKey.currentContext!).toString()]!;
 }
 
 class AppConnectivity {

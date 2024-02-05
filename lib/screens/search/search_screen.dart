@@ -23,13 +23,15 @@ import 'widgets/sorting_button_group.dart';
 
 class SearchScreen extends StatefulWidget {
   final List<Category>? categories;
-  final Address? placeKeyword;
+  final Address? address;
   final double? radius;
+  final dynamic keyword;
   const SearchScreen({
     super.key,
     this.categories,
-    this.placeKeyword,
+    this.address,
     this.radius,
+    this.keyword,
   });
 
   @override
@@ -98,6 +100,8 @@ class _SearchScreenState extends State<SearchScreen> {
               height: 40.0,
               width: MediaQuery.of(context).size.width,
               child: KeywordBox(
+                canClear: true,
+                initialValue: widget.keyword,
                 minListHeight: 40.0,
                 maxListHeight: 160,
                 focusNode: FocusNode(),
@@ -171,7 +175,7 @@ class _SearchScreenState extends State<SearchScreen> {
               child: PlaceSearchBox(
                 minListHeight: 40.0,
                 maxListHeight: 160,
-                initialValue: widget.placeKeyword,
+                initialValue: widget.address,
                 type: PresetAddress,
                 onSelected: (address) {
                   _query = _query.copyWith(

@@ -273,7 +273,9 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                         MaterialPageRoute(
                           builder: (context) => TextFieldEditScreen(
                             fieldType: AccountSettings.dob,
-                            initialValue: DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.dob)).toString(),
+                            initialValue: _user.dob != null
+                                ? DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.dob!)).toString()
+                                : null,
                           ),
                         ),
                       );
@@ -293,26 +295,28 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                                   fontWeight: FontWeight.w400,
                                 ),
                               ),
-                              Row(
-                                children: [
-                                  Text(
-                                    DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.dob)).toString(),
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 14,
+                              
+                                Row(
+                                  children: [
+                                    if (_user.dob != null)
+                                    Text(
+                                      DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.dob!)).toString(),
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 14,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(
-                                    width: 3,
-                                  ),
-                                  Icon(
-                                    Icons.arrow_forward_ios_rounded,
-                                    color: AppColor.paragraph,
-                                    size: 16,
-                                  ),
-                                ],
-                              )
+                                    const SizedBox(
+                                      width: 3,
+                                    ),
+                                    Icon(
+                                      Icons.arrow_forward_ios_rounded,
+                                      color: AppColor.paragraph,
+                                      size: 16,
+                                    ),
+                                  ],
+                                )
                             ],
                           ),
                           Divider(

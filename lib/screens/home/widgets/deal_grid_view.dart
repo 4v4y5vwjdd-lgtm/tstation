@@ -123,7 +123,7 @@ class _DealGridViewState extends State<DealGridView> {
         onRefresh: _refresh,
         onLoading: _search,
         footer: customFooter(
-          hide: _orders.isNotEmpty && _orders.length < 3,
+          hide: _orders.isNotEmpty && _orders.length < 10,
         ),
         child: _isLoading
             ? null

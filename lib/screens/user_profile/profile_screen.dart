@@ -166,7 +166,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               const SizedBox(
                                 height: 5,
                               ),
-                              if (_user.showAge)
+                              if (_user.showAge && _user.dob != null)
                                 Row(
                                   children: [
                                     Text(
@@ -185,7 +185,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                       width: 3,
                                     ),
                                     Text(
-                                      '${calculateAge(DateTime.parse(_user.dob))}${L10n.of(context)!.age}',
+                                      '${calculateAge(DateTime.parse(_user.dob!))}${L10n.of(context)!.age}',
                                       style: const TextStyle(
                                         fontSize: 14,
                                       ),

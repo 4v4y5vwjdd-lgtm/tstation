@@ -2133,6 +2133,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'We will follow up on the report as soon as possible. If any more information is needed we will be in touch.'**
   String get reportTip;
+
+  /// No description provided for @cancelTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Time'**
+  String get cancelTime;
+
+  /// No description provided for @yourLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Location'**
+  String get yourLocation;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

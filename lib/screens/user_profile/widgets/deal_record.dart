@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
-import 'package:intl/intl.dart';
-import 'package:timeago/timeago.dart' as timeago;
 
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
@@ -11,6 +9,7 @@ import '../../../models/order.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/text.dart';
+import '../../../utils/deal.dart';
 import '../../../utils/misc.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -19,6 +18,7 @@ class DealRecord extends StatefulWidget {
   final Order order;
   final bool enableApplicantCount;
   final bool disableDate;
+  final bool disableUsername;
   final bool enableReminder;
   final String? displayStatus;
   final Function()? onTap;
@@ -28,12 +28,14 @@ class DealRecord extends StatefulWidget {
   final List<bool>? buttonOutlined;
   final bool showBorder;
   final bool inactive;
+  final DateTime? customTime;
   final Function()? onLongPress;
   const DealRecord({
     super.key,
     required this.order,
     this.enableApplicantCount = false,
     this.disableDate = false,
+    this.disableUsername = false,
     this.enableReminder = false,
     this.displayStatus,
     this.onTap,
@@ -44,6 +46,7 @@ class DealRecord extends StatefulWidget {
     this.showBorder = false,
     this.inactive = false,
     this.onLongPress,
+    this.customTime,
   });
 
   @override
@@ -87,18 +90,11 @@ class _DealRecordState extends State<DealRecord> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     Text(
-                      widget.disableDate
+                      widget.disableDate // Disable time for record in non-listview pages
                           ? ''
-                          : DateTime.now().difference(widget.order.updateTime) >= const Duration(days: 7)
-                              ? DateFormat('yyyy-MM-dd').format(widget.order.updateTime)
-                              : timeago.format(
-                                  widget.order.updateTime,
-                                  locale: AppLocalization.currentLocale == SupportedLocale.en
-                                      ? 'en'
-                                      : AppLocalization.currentLocale == SupportedLocale.zhCn
-                                          ? 'zh_CN'
-                                          : 'zh',
-                                ),
+                          : widget.customTime != null
+                              ? timeAgoDisplay(widget.customTime!)
+                              : timeAgoDisplay(widget.order.updateTime),
                       style: const TextStyle(
                         fontSize: 10,
                       ),
@@ -158,23 +154,24 @@ class _DealRecordState extends State<DealRecord> {
                           height: 10,
                         ),
                         // Username
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.person_sharp,
-                              color: AppColor.paragraph,
-                              size: 20,
-                            ),
-                            Text(
-                              widget.order.ownerUsername,
-                              style: TextStyle(
-                                fontSize: 12,
+                        if (!widget.disableUsername)
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.person_sharp,
                                 color: AppColor.paragraph,
+                                size: 20,
                               ),
-                            ),
-                          ],
-                        ),
+                              Text(
+                                widget.order.ownerUsername,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColor.paragraph,
+                                ),
+                              ),
+                            ],
+                          ),
                       ],
                     ),
                     const SizedBox(

@@ -360,5 +360,7 @@
   "youReceive": "您收到一則來自",
   "reviewFrom": "的評價",
   "reportSubmitted": "舉報已提交",
-  "reportTip": "我們會盡快跟進，如日需要更多資料會聯絡閣下"
+  "reportTip": "我們會盡快跟進，如日需要更多資料會聯絡閣下",
+  "cancelTime": "取消時間",
+  "yourLocation": "您的位置"
 }

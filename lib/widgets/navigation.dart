@@ -10,7 +10,6 @@ import '../config/definition.dart';
 import '../enums/category_type.dart';
 import '../enums/order_status.dart';
 import '../enums/sorting_order.dart';
-import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/address.dart';
@@ -27,6 +26,7 @@ import '../screens/search/search_screen.dart';
 import '../screens/user_profile/profile_screen.dart';
 import '../screens/user_profile/settings/setting_screen.dart';
 import '../styles/color.dart';
+import '../utils/deal.dart';
 import '../utils/dialog.dart';
 import '../../../utils/toast.dart';
 import 'category/components/category_option.dart';
@@ -43,21 +43,24 @@ class DealAppLayout extends StatefulWidget {
     required this.index,
     this.lastIndex,
     this.categories,
-    this.placeKeyword,
+    this.address,
     this.radius,
+    this.keyword,
   });
   final int index;
   final int? lastIndex;
   final List<Category>? categories;
-  final Address? placeKeyword;
+  final Address? address;
   final double? radius;
+  final dynamic keyword;
 
   late final List<Widget> pages = [
     const HomeScreen(),
     SearchScreen(
       categories: categories,
-      placeKeyword: placeKeyword,
+      address: address,
       radius: radius,
+      keyword: keyword,
     ),
     Container(), // Order screen
     const NearbyScreen(),
@@ -73,6 +76,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   int lastTime = 0;
   DateTime? currentBackPressTime;
   final List<CategoryOption> _categories = [];
+  Category? _category;
   final Country currentCountry = intl_phone.countries
       .where(
         (e) =>
@@ -87,14 +91,9 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
   @override
   void initState() {
+    AppLocalization.currentLocale = AppLocalization.getCurrentLocale(navigatorKey.currentContext!);
     _currentIndex = widget.index;
     super.initState();
-  }
-
-  @override
-  void didChangeDependencies() {
-    AppLocalization.currentLocale = AppLocalization.getCurrentLocale(navigatorKey.currentContext!);
-    super.didChangeDependencies();
   }
 
   late List<PopupMenuEntry> popupMenuItems = [
@@ -360,9 +359,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       Text(
-                        AppLocalization.getCurrentLocale(navigatorKey.currentContext!) == SupportedLocale.en
-                            ? currentCountry.code
-                            : currentCountry.nameTranslations[AppLocalization.currentLanguageCode]!,
+                        displayCountryName(currentCountry, code: true),
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w400,
@@ -385,13 +382,13 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                     minListHeight: 40.0,
                     maxListHeight: 160,
                     onSelected: (category) {
+                      _category = category;
                       _categories.add(
                         category.type == CategoryType.mainCategory
                             ? CategoryOption.fromCategory(category as MainCategory)
                             : CategoryOption.fromSubcategory(category as SubCategory),
                       );
                     },
-                    canClear: false,
                     hintText: L10n.of(context)!.findSomeGoodStuff,
                     onSubmitted: (value) {
                       Navigator.of(context).push(
@@ -411,6 +408,18 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                             );
                             return SearchResultScreen(
                               query: query,
+                              onFilter: () {
+                                Navigator.of(context).pushAndRemoveUntil(
+                                  MaterialPageRoute(
+                                    builder: (context) => DealAppLayout(
+                                      index: 1,
+                                      lastIndex: 0,
+                                      keyword: _category ?? value,
+                                    ),
+                                  ),
+                                  (route) => false,
+                                );
+                              },
                             );
                           },
                         ),
@@ -596,9 +605,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           return;
         case 3:
           final enable = await Geolocator.isLocationServiceEnabled();
-          if (enable) {
-            // pass
-          } else {
+          if (!enable) {
             if (!context.mounted) return;
             AppToast.info(L10n.of(context)!.locationDisabled);
             return;

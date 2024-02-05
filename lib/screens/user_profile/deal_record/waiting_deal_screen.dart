@@ -742,7 +742,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                       ),
                                       SizedBox(
                                         height: 26,
-                                        child: OutlinedButton(
+                                        child: TextButton(
                                           onPressed: () {
                                             Navigator.of(context).push(
                                               MaterialPageRoute(
@@ -750,19 +750,17 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                               ),
                                             );
                                           },
-                                          style: OutlinedButton.styleFrom(
+                                          style: TextButton.styleFrom(
                                             padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
                                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                             minimumSize: const Size(0, 0),
-                                            side: BorderSide(
-                                              color: AppColor.primary,
-                                            ),
+                                            backgroundColor: AppColor.primary,
                                           ),
                                           child: Text(
                                             widget.partner.username,
-                                            style: TextStyle(
-                                              color: AppColor.primary,
-                                              fontSize: 13,
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 12,
                                               fontWeight: FontWeight.w400,
                                             ),
                                           ),
@@ -778,7 +776,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     ),
                                   ),
                                   Row(
-                                    crossAxisAlignment: CrossAxisAlignment.center,
                                     children: [
                                       Text(
                                         '${L10n.of(context)!.phoneNumber}: ',
@@ -787,13 +784,12 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                           fontSize: 14,
                                         ),
                                       ),
-                                      UnderlineText(
-                                        text: widget.partner.phone!,
+                                      Text(
+                                        widget.partner.phone!,
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,
                                         ),
-                                        color: AppColor.paragraph,
                                       ),
                                       const SizedBox(
                                         width: 5,
@@ -801,23 +797,21 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                       SizedBox(
                                         height: 26,
                                         width: 70,
-                                        child: OutlinedButton(
+                                        child: TextButton(
                                           onPressed: () {
                                             broswer.launchUrl(Uri.parse('tel://${widget.partner.phone}'));
                                           },
-                                          style: OutlinedButton.styleFrom(
+                                          style: TextButton.styleFrom(
                                             padding: const EdgeInsets.all(3.0),
                                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                             minimumSize: const Size(0, 0),
-                                            side: BorderSide(
-                                              color: AppColor.primary,
-                                            ),
+                                            backgroundColor: AppColor.primary,
                                           ),
                                           child: Text(
                                             L10n.of(context)!.callNow,
-                                            style: TextStyle(
-                                              color: AppColor.primary,
-                                              fontSize: 13,
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 12,
                                               fontWeight: FontWeight.w400,
                                             ),
                                           ),

@@ -57,7 +57,7 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
   void initState() {
     _controller.text = widget.initialValue != null ? widget.initialValue.toString() : '';
     showAge = _user.showAge;
-    if (widget.fieldType == AccountSettings.dob) {
+    if (widget.fieldType == AccountSettings.dob && _user.dob == null) {
       Future.delayed(Duration.zero, () {
         _selectDate(context);
       });
@@ -269,7 +269,7 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
               Expanded(
                 child: CupertinoDatePicker(
                   mode: CupertinoDatePickerMode.date,
-                  initialDateTime: DateTime.tryParse(widget.initialValue),
+                  initialDateTime: DateTime.tryParse(widget.initialValue.toString()),
                   maximumYear: DateTime.now().year,
                   onDateTimeChanged: (value) {
                     setState(() {

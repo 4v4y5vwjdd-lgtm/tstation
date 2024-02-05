@@ -341,47 +341,48 @@ class _ReplyScreenState extends State<ReplyScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            widget.cancelledOrder != null
-                                ? Row(
-                                    children: [
-                                      Text(
-                                        '${L10n.of(context)!.proposedBy(proposedByDealer ? L10n.of(context)!.dealer : L10n.of(context)!.doer)}: ',
-                                        style: TextStyle(
-                                          color: AppColor.primary,
-                                          fontSize: 14,
-                                        ),
+                            if (widget.cancelledOrder != null) ...[
+                              Row(
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.proposedBy(proposedByDealer ? L10n.of(context)!.dealer : L10n.of(context)!.doer)}: ',
+                                    style: TextStyle(
+                                      color: AppColor.primary,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(
+                                height: 3,
+                              ),
+                              SizedBox(
+                                height: 26,
+                                child: TextButton(
+                                  style: TextButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
+                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                    minimumSize: const Size(0, 0),
+                                    backgroundColor: AppColor.primary,
+                                  ),
+                                  onPressed: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) => PartnerDetailsScreen(partner: widget.partner),
                                       ),
-                                      SizedBox(
-                                        height: 26,
-                                        child: OutlinedButton(
-                                          style: OutlinedButton.styleFrom(
-                                            padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
-                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                            minimumSize: const Size(0, 0),
-                                            side: BorderSide(
-                                              color: AppColor.primary,
-                                            ),
-                                          ),
-                                          onPressed: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) => PartnerDetailsScreen(partner: widget.partner),
-                                              ),
-                                            );
-                                          },
-                                          child: Text(
-                                            widget.partner.username,
-                                            style: TextStyle(
-                                              color: AppColor.primary,
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                          ),
-                                        ),
-                                      )
-                                    ],
-                                  )
-                                : Container(),
+                                    );
+                                  },
+                                  child: Text(
+                                    widget.partner.username,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                             const SizedBox(
                               height: 10,
                             ),
@@ -448,14 +449,13 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 ),
                               ),
                             const SizedBox(
-                              height: 10,
+                              height: 5,
                             ),
                             Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                               children: [
                                 Container(
-                                  width: MediaQuery.of(context).size.width * 0.3,
-                                  height: 35,
+                                  width: MediaQuery.of(context).size.width * 0.25,
+                                  height: 30,
                                   decoration: BoxDecoration(
                                     color: agree ? AppColor.primary : Colors.white,
                                     border: Border.all(color: AppColor.primary),
@@ -467,18 +467,25 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                         agree = true;
                                       });
                                     },
+                                    style: TextButton.styleFrom(
+                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                      padding: EdgeInsets.zero,
+                                    ),
                                     child: Text(
                                       L10n.of(context)!.agree,
                                       style: TextStyle(
                                         color: agree ? Colors.white : AppColor.primary,
-                                        fontSize: 13,
+                                        fontSize: 12,
                                       ),
                                     ),
                                   ),
                                 ),
+                                const SizedBox(
+                                  width: 10,
+                                ),
                                 Container(
-                                  width: MediaQuery.of(context).size.width * 0.3,
-                                  height: 35,
+                                  width: MediaQuery.of(context).size.width * 0.25,
+                                  height: 30,
                                   decoration: BoxDecoration(
                                     color: !agree ? AppColor.primary : Colors.white,
                                     border: Border.all(color: AppColor.primary),
@@ -490,6 +497,10 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                         agree = false;
                                       });
                                     },
+                                    style: TextButton.styleFrom(
+                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                      padding: EdgeInsets.zero,
+                                    ),
                                     child: Text(
                                       L10n.of(context)!.disagree,
                                       style: TextStyle(

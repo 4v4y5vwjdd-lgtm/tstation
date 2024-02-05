@@ -87,7 +87,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
       if (_query.sortingOptions![SortingOption.distance] != SortingOrder.none) {
         _query = _query.copyWith(position: Optional(await getCurrentPosition()));
       }
-      print(_query.toQuery().toString());
+      GetIt.instance.get<Logger>().d(_query.toQuery().toString());
       response = await Order.search(
         query: _query.toQuery()
           ..addAll(
@@ -347,7 +347,9 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                             onLoading: _search,
                             controller: _refreshController,
                             footer: customFooter(
-                              hide: (_orders.isNotEmpty && _orders.length < 4) || _isFetching,
+                              hide: (_orders.isNotEmpty &&
+                                      ((_orders.length < 4 && listView) || (_orders.length < 10 && !listView))) ||
+                                  _isFetching,
                             ),
                             child: listView
                                 ? ListView.builder(

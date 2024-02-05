@@ -305,7 +305,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                         Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
                                         Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
                                         Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
-                                        Review? review = await Order.getReview(userId: doer.id, dealId: order.id);
+                                        Review? review = await Order.getReview(recipientId: doer.id, dealId: order.id);
                                         if (!context.mounted) return;
                                         Navigator.of(context).push(
                                           MaterialPageRoute(

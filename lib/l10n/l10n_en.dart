@@ -1070,4 +1070,10 @@ class L10nEn extends L10n {
 
   @override
   String get reportTip => 'We will follow up on the report as soon as possible. If any more information is needed we will be in touch.';
+
+  @override
+  String get cancelTime => 'Cancel Time';
+
+  @override
+  String get yourLocation => 'Your Location';
 }

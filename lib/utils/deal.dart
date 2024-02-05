@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:intl/intl.dart';
+import 'package:intl_phone_field/countries.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
 
+import '../config/definition.dart';
+import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
+import '../main.dart';
 import '../models/order.dart';
 import '../models/partner.dart';
 import '../models/payment.dart';
@@ -24,6 +29,7 @@ import '../screens/user_profile/deal_record/waiting_deal_screen.dart';
 import '../styles/color.dart';
 import 'dialog.dart';
 import 'toast.dart';
+import 'package:timeago/timeago.dart' as timeago;
 
 Future<Widget> pagePresetByStatus({
   required Order order,
@@ -231,7 +237,7 @@ Future<Widget> pagePresetByStatus({
 
       Payment? payment = (await Payment.fetchPaymentDetails(id: order.id));
 
-      Review? review = (await Order.getReview(userId: user.id!, dealId: order.id));
+      Review? review = (await Order.getReview(recipientId: user.id!, dealId: order.id));
 
       Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
       Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
@@ -482,7 +488,7 @@ Future<Widget> pagePresetByStatus({
       }
       Payment? payment = (await Payment.fetchPaymentDetails(id: order.id));
 
-      Review? review = (await Order.getReview(userId: user.id!, dealId: order.id));
+      Review? review = (await Order.getReview(recipientId: user.id!, dealId: order.id));
 
       Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
       Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
@@ -624,4 +630,38 @@ bool isCancelledDeal(List<Map<String, num>>? cancelapplicantsId, int? userId) {
       .where((cancelapplicantId) => cancelapplicantId.containsKey('id') && cancelapplicantId['id'] == userId)
       .length;
   return count >= 2;
+}
+
+String displayCountryName(Country country, {bool code = false}) {
+  switch (Localizations.localeOf(navigatorKey.currentContext!).toString()) {
+    case 'zh_HK':
+      return country.nameTranslations['yue']!;
+    case 'zh':
+      String name = country.nameTranslations['zh'] ?? '';
+      if (AppLocalization.currentCountryCode == '1') {
+        int startIndex = country.nameTranslations['zh']!.indexOf('香港');
+        if (startIndex != -1) {
+          int endIndex = startIndex + 2;
+          name = country.nameTranslations['zh']!.substring(startIndex, endIndex);
+        }
+      }
+      return name;
+    case 'en':
+      return code ? country.code : country.name;
+    default:
+      return code ? country.code : country.name;
+  }
+}
+
+String timeAgoDisplay(DateTime time) {
+  return DateTime.now().difference(time) >= const Duration(days: 7)
+      ? DateFormat('yyyy-MM-dd').format(time)
+      : timeago.format(
+          time,
+          locale: AppLocalization.currentLocale == SupportedLocale.en
+              ? 'en'
+              : AppLocalization.currentLocale == SupportedLocale.zhCn
+                  ? 'zh_CN'
+                  : 'zh',
+        );
 }

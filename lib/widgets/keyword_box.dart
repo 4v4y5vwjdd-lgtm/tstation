@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../config/definition.dart';
 import '../l10n/l10n.dart';
+import '../styles/color.dart';
 import '../utils/category.dart';
 import '../utils/toast.dart';
 
@@ -16,13 +17,13 @@ class KeywordBox extends StatelessWidget {
     this.textEditingController,
     this.focusNode,
     this.backgroundColor,
-    this.decoration,
     this.onSelected,
     this.onCleared,
     this.onChanged,
     this.onSubmitted,
-    this.canClear = true,
+    this.canClear = false,
     this.hintText,
+    this.initialValue,
   });
 
   /// The min height of the autocomplete suggestion list.
@@ -33,12 +34,14 @@ class KeywordBox extends StatelessWidget {
   final TextEditingController? textEditingController;
   final FocusNode? focusNode;
   final Color? backgroundColor;
-  final InputDecoration? decoration;
   final Function(Category category)? onSelected;
   final Function(String value)? onChanged;
   final Function(String value)? onSubmitted;
+
+  /// Can be used to identify whether it is used in homepage or not
   final bool canClear;
   final String? hintText;
+  final dynamic initialValue;
 
   final VoidCallback? onCleared;
   String _getDisplayString(Category category) {
@@ -68,6 +71,14 @@ class KeywordBox extends StatelessWidget {
             FocusNode focusNode,
             VoidCallback onFieldSubmitted,
           ) {
+            if (initialValue != null) {
+              if (initialValue is Category) {
+                textEditingController.text = _getDisplayString(initialValue);
+                onSelected?.call(initialValue);
+              } else if (initialValue is String) {
+                textEditingController.text = initialValue;
+              }
+            }
             return Container(
               color: backgroundColor ?? Colors.white,
               height: 35.0,
@@ -76,36 +87,61 @@ class KeywordBox extends StatelessWidget {
                 focusNode: focusNode,
                 style: const TextStyle(fontSize: 14),
                 onChanged: (value) => onChanged?.call(value),
-                decoration: decoration ??
-                    InputDecoration(
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                        vertical: 6.0,
-                        horizontal: 15.0,
-                      ),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(5.0)),
-                      suffixIcon: IconButton(
-                        icon: Icon(canClear ? Icons.close : Icons.search),
-                        onPressed: () {
-                          if (canClear) {
-                            textEditingController.clear();
-                            onCleared?.call();
+                decoration: InputDecoration(
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 6.0,
+                    horizontal: 15.0,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: canClear ? BorderRadius.circular(5.0) : BorderRadius.circular(20.0),
+                  ),
+                  suffixIcon: Container(
+                    margin: canClear ? null : const EdgeInsets.all(5),
+                    child: TextButton(
+                      onPressed: () {
+                        if (canClear) {
+                          textEditingController.clear();
+                          onCleared?.call();
+                        } else {
+                          if (textEditingController.text.trim().isNotEmpty) {
+                            onSubmitted?.call(textEditingController.text.trim());
                           } else {
-                            if (textEditingController.text.trim().isNotEmpty) {
-                              onSubmitted?.call(textEditingController.text.trim());
-                            } else {
-                              AppToast.info(L10n.of(context)!.keywordEmpty);
-                            }
+                            AppToast.info(L10n.of(context)!.keywordEmpty);
                           }
-                        },
-                        splashColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
+                        }
+                      },
+                      style: TextButton.styleFrom(
+                        splashFactory: NoSplash.splashFactory,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: EdgeInsets.zero,
+                        minimumSize: canClear ? const Size(0, 0) : const Size(60, 0),
+                        backgroundColor: canClear ? Colors.transparent : AppColor.primary,
+                        shape: canClear
+                            ? null
+                            : RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
                       ),
-                      hintText: '${hintText ?? L10n.of(context)!.keyword}...',
-                      hintStyle: const TextStyle(
-                        fontSize: 14,
-                      ),
+                      child: canClear
+                          ? Icon(
+                              Icons.close,
+                              color: AppColor.paragraph,
+                            )
+                          : Text(
+                              L10n.of(context)!.search,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 14,
+                              ),
+                            ),
                     ),
+                  ),
+                  hintText: '${hintText ?? L10n.of(context)!.keyword}...',
+                  hintStyle: const TextStyle(
+                    fontSize: 14,
+                  ),
+                ),
                 onFieldSubmitted: (String value) {
                   if (canClear) {
                     onFieldSubmitted();

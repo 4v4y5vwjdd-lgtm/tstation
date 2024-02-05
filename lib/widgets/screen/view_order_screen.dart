@@ -657,6 +657,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                             pageBuilder: (context, animation, secondaryAnimation) => Stack(
                                               children: [
                                                 PhotoViewGallery.builder(
+                                                  pageController: PageController(initialPage: img.key),
                                                   backgroundDecoration: const BoxDecoration(color: Colors.transparent),
                                                   itemCount: widget.order.imageUrls.length,
                                                   scrollPhysics: const BouncingScrollPhysics(),
@@ -895,7 +896,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         ),
                       ],
                       SizedBox(
-                        width: 230,
+                        width: canShare ? 230 : MediaQuery.of(context).size.width * 0.93,
                         child: Column(
                           children: [
                             widget.btnDescription != null

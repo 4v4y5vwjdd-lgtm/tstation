@@ -349,26 +349,26 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                         ),
                                         SizedBox(
                                           height: 26,
-                                          child: OutlinedButton(
+                                          child: TextButton(
                                             onPressed: () {
                                               Navigator.of(context).push(
                                                 MaterialPageRoute(
                                                   builder: (context) => PartnerDetailsScreen(
-                                                      partner: widget.doRecord ? widget.dealer : widget.doer),
+                                                    partner: widget.doRecord ? widget.dealer : widget.doer,
+                                                  ),
                                                 ),
                                               );
                                             },
-                                            style: OutlinedButton.styleFrom(
-                                                padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
-                                                minimumSize: const Size(0, 0),
-                                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                side: BorderSide(
-                                                  color: AppColor.primary,
-                                                )),
+                                            style: TextButton.styleFrom(
+                                              padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
+                                              minimumSize: const Size(0, 0),
+                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                              backgroundColor: AppColor.primary,
+                                            ),
                                             child: Text(
                                               widget.doRecord ? widget.dealer.username : widget.doer.username,
-                                              style: TextStyle(
-                                                color: AppColor.primary,
+                                              style: const TextStyle(
+                                                color: Colors.white,
                                                 fontSize: 12,
                                                 fontWeight: FontWeight.w400,
                                               ),
