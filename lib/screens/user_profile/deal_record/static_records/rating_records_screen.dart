@@ -54,6 +54,9 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
     return ratingLevels[index.clamp(0, ratingLevels.length - 1)];
   }
 
+  final List<bool> _canScroll = List.filled(3, false);
+  final List<ScrollController> _scrollController = List.generate(3, (_) => ScrollController());
+
   late String _currentPageRatingLevel = _getRatingLevelFromIndex(_currentPage);
   PaginatedData<List<Review>>? _response;
   Future<void> _fetch(String ratingLevel) async {
@@ -124,6 +127,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
       for (int i = 0; i < 3; i++) {
         await _fetch(_getRatingLevelFromIndex(i));
       }
+      _scrollListener();
       if (context.mounted) context.loaderOverlay.hide();
       setState(() {});
     });
@@ -148,6 +152,14 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
     });
 
     super.initState();
+  }
+
+  void _scrollListener() {
+    if (_scrollController[_currentPage].hasClients && _scrollController[_currentPage].position.maxScrollExtent > 0) {
+      _canScroll[_currentPage] = true;
+    } else {
+      _canScroll[_currentPage] = false;
+    }
   }
 
   @override
@@ -191,6 +203,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                     onTap: (value) async {
                       setState(() {
                         _currentPage = value;
+                        _scrollListener();
                         _currentPageRatingLevel = _getRatingLevelFromIndex(_currentPage);
                         _pageController.animateToPage(
                           _currentPage,
@@ -242,6 +255,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                   // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
                   setState(() {
                     _currentPage = value;
+                    _scrollListener();
                     _currentPageRatingLevel = _getRatingLevelFromIndex(_currentPage);
                     _tabController.animateTo(
                       _currentPage,
@@ -265,12 +279,13 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                         _fetch('good');
                       },
                       footer: customFooter(
-                        hide: _reviews['good']!.isNotEmpty && _reviews['good']!.length < 5,
+                        hide: !_canScroll[0] || _reviews['good']!.isEmpty,
                       ),
                       controller: _refreshController['good']!,
                       child: _reviews['good']!.isEmpty
                           ? const NoRecord()
                           : ListView.builder(
+                              controller: _scrollController[0],
                               physics: const AlwaysScrollableScrollPhysics(),
                               itemCount: _reviews['good']!.length,
                               itemBuilder: (context, index) {
@@ -293,12 +308,13 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                         _fetch('mid');
                       },
                       footer: customFooter(
-                        hide: _reviews['mid']!.isNotEmpty && _reviews['mid']!.length < 5,
+                        hide: !_canScroll[1] || _reviews['mid']!.isEmpty,
                       ),
                       controller: _refreshController['mid']!,
                       child: _reviews['mid']!.isEmpty
                           ? const NoRecord()
                           : ListView.builder(
+                              controller: _scrollController[1],
                               physics: const AlwaysScrollableScrollPhysics(),
                               itemCount: _reviews['mid']!.length,
                               itemBuilder: (context, index) {
@@ -321,12 +337,13 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                         _fetch('bad');
                       },
                       footer: customFooter(
-                        hide: _reviews['bad']!.isNotEmpty && _reviews['bad']!.length < 5,
+                        hide: !_canScroll[2] || _reviews['bad']!.isEmpty,
                       ),
                       controller: _refreshController['bad']!,
                       child: _reviews['bad']!.isEmpty
                           ? const NoRecord()
                           : ListView.builder(
+                              controller: _scrollController[2],
                               physics: const AlwaysScrollableScrollPhysics(),
                               itemCount: _reviews['bad']!.length,
                               itemBuilder: (context, index) {
