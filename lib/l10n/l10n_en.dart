@@ -1076,4 +1076,13 @@ class L10nEn extends L10n {
 
   @override
   String get yourLocation => 'Your Location';
+
+  @override
+  String get dealer2 => 'Dealer';
+
+  @override
+  String get doer2 => 'Doer';
+
+  @override
+  String get failedTime => 'Failed Time';
 }

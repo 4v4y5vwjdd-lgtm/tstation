@@ -80,7 +80,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
               MaterialPageRoute(builder: (context) {
                 return widget.isOwner
                     ? const PostDealRecordsScreen(tabIndex: 4)
-                    : const DoDealRecordsScreen(tabindex: 4);
+                    : const DoDealRecordsScreen(tabIndex: 4);
               }),
             );
           },
@@ -570,7 +570,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               MaterialPageRoute(
                                 builder: (context) => widget.isOwner
                                     ? const PostDealRecordsScreen(tabIndex: 4)
-                                    : const DoDealRecordsScreen(tabindex: 4),
+                                    : const DoDealRecordsScreen(tabIndex: 4),
                               ),
                             );
                           });
@@ -585,7 +585,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               MaterialPageRoute(
                                 builder: (context) => widget.isOwner
                                     ? const PostDealRecordsScreen(tabIndex: 4)
-                                    : const DoDealRecordsScreen(tabindex: 4),
+                                    : const DoDealRecordsScreen(tabIndex: 4),
                               ),
                             );
                           });

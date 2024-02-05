@@ -2145,6 +2145,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Your Location'**
   String get yourLocation;
+
+  /// No description provided for @dealer2.
+  ///
+  /// In en, this message translates to:
+  /// **'Dealer'**
+  String get dealer2;
+
+  /// No description provided for @doer2.
+  ///
+  /// In en, this message translates to:
+  /// **'Doer'**
+  String get doer2;
+
+  /// No description provided for @failedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed Time'**
+  String get failedTime;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

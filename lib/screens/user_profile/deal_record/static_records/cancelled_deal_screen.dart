@@ -27,6 +27,7 @@ class CancelledDealScreen extends StatelessWidget {
   final Payment? payment;
   final Map<String, dynamic> replyDetails;
   final bool enablePaymentDetails;
+  final bool isPost;
   const CancelledDealScreen({
     super.key,
     required this.order,
@@ -35,6 +36,7 @@ class CancelledDealScreen extends StatelessWidget {
     required this.dealer,
     required this.doer,
     this.enablePaymentDetails = true,
+    required this.isPost,
   });
 
   @override
@@ -51,7 +53,7 @@ class CancelledDealScreen extends StatelessWidget {
           },
         ),
         title: Text(
-          L10n.of(context)!.postDeal,
+          isPost ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -197,7 +199,7 @@ class CancelledDealScreen extends StatelessWidget {
                         height: 10,
                       ),
                       Text(
-                        '${L10n.of(context)!.proposedBy(replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.dealer : L10n.of(context)!.doer)}: ',
+                        '${L10n.of(context)!.proposedBy(replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.dealer2 : L10n.of(context)!.doer2)}: ',
                         style: TextStyle(
                           color: AppColor.primary,
                           fontSize: 14,
@@ -291,7 +293,7 @@ class CancelledDealScreen extends StatelessWidget {
                         color: AppColor.paragraph.withOpacity(0.5),
                       ),
                       Text(
-                        '${L10n.of(context)!.response} [${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.doer : L10n.of(context)!.dealer}]: ',
+                        '${L10n.of(context)!.response} [${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.doer2 : L10n.of(context)!.dealer2}]: ',
                         style: TextStyle(
                           color: AppColor.primary,
                           fontSize: 14,

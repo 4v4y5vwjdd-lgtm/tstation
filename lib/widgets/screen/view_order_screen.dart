@@ -30,6 +30,7 @@ import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../category/components/category_option.dart';
+import '../navigation.dart';
 import '../popup_menu.dart';
 import '../../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../view_order_map.dart';
@@ -539,6 +540,17 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
                                             builder: (context) => SearchResultScreen(
+                                              onFilter: () {
+                                                Navigator.of(context).pushAndRemoveUntil(
+                                                  MaterialPageRoute(
+                                                    builder: (context) => DealAppLayout(
+                                                      index: 1,
+                                                      categories: [category],
+                                                    ),
+                                                  ),
+                                                  (route) => false,
+                                                );
+                                              },
                                               query: SearchQuery(
                                                 categories: [
                                                   CategoryOption(
@@ -819,159 +831,167 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     ),
                     color: Colors.white,
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  child: Column(
                     children: [
-                      if (canShare) ...[
-                        SmallIconTextButton(
-                          onTap: () async {
-                            if (_user.isLoggedIn) {
-                              Partner partner = (await Order.fetchOwnerData(id: widget.order.id))[0];
-                              if (context.mounted) {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => PartnerDetailsScreen(
-                                      partner: partner,
-                                      isUser: widget.order.ownerId == _user.id,
+                      widget.btnDescription != null
+                          ? Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 5),
+                                  child: Text(
+                                    widget.btnDescription!,
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 10,
+                                      fontStyle: FontStyle.italic,
                                     ),
+                                    maxLines: 2,
+                                  ),
+                                ),
+                              ],
+                            )
+                          : Container(),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          if (canShare) ...[
+                            SmallIconTextButton(
+                              onTap: () async {
+                                if (_user.isLoggedIn) {
+                                  Partner partner = (await Order.fetchOwnerData(id: widget.order.id))[0];
+                                  if (context.mounted) {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) => PartnerDetailsScreen(
+                                          partner: partner,
+                                          isUser: widget.order.ownerId == _user.id,
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                } else {
+                                  AppToast.warn(L10n.of(context)!.notLoggedIn);
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => const AuthenticationScreen(),
+                                    ),
+                                  );
+                                }
+                              },
+                              text: L10n.of(context)!.dealer,
+                              child: Image.asset(
+                                'assets/images/btn/user.png',
+                                height: 18,
+                              ),
+                            ),
+                            const SizedBox(
+                              width: 10,
+                            ),
+                            SmallIconTextButton(
+                              onTap: () async {
+                                await Share.shareUri(
+                                  Uri(
+                                    scheme: 'https',
+                                    host: AppConnectivity.shareUrl,
+                                    path: 'deal/${widget.order.id}',
                                   ),
                                 );
-                              }
-                            } else {
-                              AppToast.warn(L10n.of(context)!.notLoggedIn);
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => const AuthenticationScreen(),
-                                ),
-                              );
-                            }
-                          },
-                          text: L10n.of(context)!.dealer,
-                          child: Image.asset(
-                            'assets/images/btn/user.png',
-                            height: 18,
-                          ),
-                        ),
-                        const SizedBox(
-                          width: 10,
-                        ),
-                        SmallIconTextButton(
-                          onTap: () async {
-                            await Share.shareUri(
-                              Uri(
-                                scheme: 'https',
-                                host: AppConnectivity.shareUrl,
-                                path: 'deal/${widget.order.id}',
+                              },
+                              text: L10n.of(context)!.share,
+                              child: Icon(
+                                Icons.share,
+                                color: AppColor.primary,
+                                size: 20,
                               ),
-                            );
-                          },
-                          text: L10n.of(context)!.share,
-                          child: Icon(
-                            Icons.share,
-                            color: AppColor.primary,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(
-                          width: 10,
-                        ),
-                        SmallIconTextButton(
-                          onTap: () async {
-                            var res = await Api().get(
-                              path: '/api/user/favorites/${widget.order.id}',
-                            );
-                            if (res?.success ?? false) {
-                              AppToast.success(res!.message);
-                            }
-                            setState(() {
-                              isFavorite = !isFavorite;
-                            });
-                          },
-                          text: isFavorite ? L10n.of(context)!.favorited : L10n.of(context)!.favorite,
-                          child: Icon(
-                            isFavorite ? Icons.bookmark : Icons.bookmark_add_outlined,
-                            color: AppColor.primary,
-                            size: 20,
-                          ),
-                        ),
-                      ],
-                      SizedBox(
-                        width: canShare ? 230 : MediaQuery.of(context).size.width * 0.93,
-                        child: Column(
-                          children: [
-                            widget.btnDescription != null
-                                ? Padding(
-                                    padding: const EdgeInsets.only(bottom: 5),
-                                    child: Text(
-                                      widget.btnDescription!,
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 10,
-                                        fontStyle: FontStyle.italic,
-                                      ),
-                                      textAlign: TextAlign.center,
-                                      maxLines: 2,
-                                    ),
-                                  )
-                                : Container(),
-                            Row(
-                              // XOR -> only return true when there is exactly one button
-                              mainAxisAlignment: hasMainFloatingButton ^ hasSecondaryButton
-                                  ? MainAxisAlignment.center
-                                  : MainAxisAlignment.spaceEvenly,
-                              children: [
-                                hasMainFloatingButton
-                                    ? Padding(
-                                        padding: canShare ? const EdgeInsets.only(left: 10) : EdgeInsets.zero,
-                                        child: SizedBox(
-                                          width: hasSecondaryButton
-                                              ? canShare
-                                                  ? 100
-                                                  : 150
-                                              : 210,
-                                          height: 40,
-                                          child: FloatingActionButton.extended(
-                                            // Disable scaling animation
-                                            heroTag: null,
-                                            elevation: 0,
-                                            highlightElevation: 0,
-                                            backgroundColor:
-                                                widget.floatingButtonColor ?? AppColor.primary.withOpacity(0.7),
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                                            label: widget.floatingButtonText ?? Container(),
-                                            onPressed: widget.floatingButtonAction,
-                                          ),
-                                        ),
-                                      )
-                                    : Container(),
-                                hasSecondaryButton
-                                    ? Padding(
-                                        padding: canShare ? const EdgeInsets.only(left: 10) : EdgeInsets.zero,
-                                        child: SizedBox(
-                                          width: hasMainFloatingButton
-                                              ? canShare
-                                                  ? 100
-                                                  : 150
-                                              : 210,
-                                          height: 40,
-                                          child: FloatingActionButton.extended(
-                                            // Disable scaling animation
-                                            heroTag: null,
-                                            elevation: 0,
-                                            highlightElevation: 0,
-                                            backgroundColor:
-                                                widget.secondaryButtonColor ?? AppColor.primary.withOpacity(0.7),
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                                            label: widget.secondaryButtonText ?? Container(),
-                                            onPressed: widget.secondaryButtonAction,
-                                          ),
-                                        ),
-                                      )
-                                    : Container(),
-                              ],
+                            ),
+                            const SizedBox(
+                              width: 10,
+                            ),
+                            SmallIconTextButton(
+                              onTap: () async {
+                                var res = await Api().get(
+                                  path: '/api/user/favorites/${widget.order.id}',
+                                );
+                                if (res?.success ?? false) {
+                                  AppToast.success(res!.message);
+                                }
+                                setState(() {
+                                  isFavorite = !isFavorite;
+                                });
+                              },
+                              text: isFavorite ? L10n.of(context)!.favorited : L10n.of(context)!.favorite,
+                              child: Icon(
+                                isFavorite ? Icons.bookmark : Icons.bookmark_add_outlined,
+                                color: AppColor.primary,
+                                size: 20,
+                              ),
                             ),
                           ],
-                        ),
+                          SizedBox(
+                            width: canShare ? 230 : MediaQuery.of(context).size.width * 0.93,
+                            child: Column(
+                              children: [
+                                Row(
+                                  // XOR -> only return true when there is exactly one button
+                                  mainAxisAlignment: hasMainFloatingButton ^ hasSecondaryButton
+                                      ? MainAxisAlignment.center
+                                      : MainAxisAlignment.spaceEvenly,
+                                  children: [
+                                    hasMainFloatingButton
+                                        ? Padding(
+                                            padding: canShare ? const EdgeInsets.only(left: 10) : EdgeInsets.zero,
+                                            child: SizedBox(
+                                              width: hasSecondaryButton
+                                                  ? canShare
+                                                      ? 100
+                                                      : 150
+                                                  : 210,
+                                              height: 40,
+                                              child: FloatingActionButton.extended(
+                                                // Disable scaling animation
+                                                heroTag: null,
+                                                elevation: 0,
+                                                highlightElevation: 0,
+                                                backgroundColor:
+                                                    widget.floatingButtonColor ?? AppColor.primary.withOpacity(0.7),
+                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                                                label: widget.floatingButtonText ?? Container(),
+                                                onPressed: widget.floatingButtonAction,
+                                              ),
+                                            ),
+                                          )
+                                        : Container(),
+                                    hasSecondaryButton
+                                        ? Padding(
+                                            padding: canShare ? const EdgeInsets.only(left: 10) : EdgeInsets.zero,
+                                            child: SizedBox(
+                                              width: hasMainFloatingButton
+                                                  ? canShare
+                                                      ? 100
+                                                      : 150
+                                                  : 210,
+                                              height: 40,
+                                              child: FloatingActionButton.extended(
+                                                // Disable scaling animation
+                                                heroTag: null,
+                                                elevation: 0,
+                                                highlightElevation: 0,
+                                                backgroundColor:
+                                                    widget.secondaryButtonColor ?? AppColor.primary.withOpacity(0.7),
+                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                                                label: widget.secondaryButtonText ?? Container(),
+                                                onPressed: widget.secondaryButtonAction,
+                                              ),
+                                            ),
+                                          )
+                                        : Container(),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),

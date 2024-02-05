@@ -71,6 +71,8 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
   PaginatedData<List<Order>>? _response;
   final GlobalKey formKey = GlobalKey<FormState>();
 
+  final List<bool> _canScroll = List.filled(2, false);
+  final List<ScrollController> _scrollController = List.generate(2, (_) => ScrollController());
   Future<void> _fetch(OrderStatus status) async {
     if (_isFetching) return;
     _isFetching = true;
@@ -117,7 +119,19 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
       );
     });
     _fetch(_currentPageStatus);
-    _refreshController[_currentPageStatus]!.refreshCompleted(resetFooterState: true);
+    _scrollListener();
+    _refreshController[_currentPageStatus]!.refreshCompleted(resetFooterState: false);
+  }
+
+  void _scrollListener() {
+    setState(() {
+      if (_scrollController[_currentPage].hasClients && _scrollController[_currentPage].position.maxScrollExtent > 0) {
+        _canScroll[_currentPage] = true;
+      } else {
+        _canScroll[_currentPage] = false;
+      }
+      print(_canScroll[_currentPage]);
+    });
   }
 
   @override
@@ -127,6 +141,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
       for (int i = 0; i < 2; i++) {
         await _fetch(_getStatusFromIndex(i));
       }
+      _scrollListener();
       if (context.mounted) context.loaderOverlay.hide();
     });
     // Expandable Page View controls
@@ -148,7 +163,6 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
         );
       }
     });
-
     super.initState();
   }
 
@@ -200,6 +214,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                     onTap: (value) async {
                       setState(() {
                         _currentPage = value;
+                        _scrollListener();
                         _currentPageStatus = _getStatusFromIndex(_currentPage);
                         _pageController.animateToPage(
                           _currentPage,
@@ -254,6 +269,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                       // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
                       setState(() {
                         _currentPage = value;
+                        _scrollListener();
                         _currentPageStatus = _getStatusFromIndex(_currentPage);
                         _tabController.animateTo(
                           _currentPage,
@@ -277,13 +293,13 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                             _fetch(OrderStatus.dealerDone);
                           },
                           footer: customFooter(
-                            hide: _orders[OrderStatus.dealerDone]!.isNotEmpty &&
-                                _orders[OrderStatus.dealerDone]!.length < 4,
+                            hide: !_canScroll[0],
                           ),
                           controller: _refreshController[OrderStatus.dealerDone]!,
                           child: _orders[OrderStatus.dealerDone]!.isEmpty
                               ? const NoRecord()
                               : ListView.builder(
+                                  controller: _scrollController[0],
                                   physics: const AlwaysScrollableScrollPhysics(),
                                   itemCount: _orders[OrderStatus.dealerDone]!.length,
                                   itemBuilder: (context, index) {
@@ -339,13 +355,13 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                             _fetch(OrderStatus.dealerCancelDealing);
                           },
                           footer: customFooter(
-                            hide: _orders[OrderStatus.dealerCancelDealing]!.isNotEmpty &&
-                                _orders[OrderStatus.dealerCancelDealing]!.length < 4,
+                            hide: !_canScroll[1],
                           ),
                           controller: _refreshController[OrderStatus.dealerCancelDealing]!,
                           child: _orders[OrderStatus.dealerCancelDealing]!.isEmpty
                               ? const NoRecord()
                               : ListView.builder(
+                                  controller: _scrollController[1],
                                   physics: const AlwaysScrollableScrollPhysics(),
                                   itemCount: _orders[OrderStatus.dealerCancelDealing]!.length,
                                   itemBuilder: (context, index) {
@@ -372,6 +388,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                                   dealer: dealer,
                                                   doer: doer,
                                                   enablePaymentDetails: false,
+                                                  isPost: true,
                                                 ),
                                               ),
                                             );

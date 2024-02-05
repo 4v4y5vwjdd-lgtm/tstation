@@ -277,6 +277,7 @@ Future<Widget> pagePresetByStatus({
           replyDetails: replyDetails,
           dealer: dealer,
           doer: doer,
+          isPost: true,
         );
       }
 
@@ -459,6 +460,7 @@ Future<Widget> pagePresetByStatus({
           replyDetails: replyDetails,
           dealer: dealer,
           doer: doer,
+          isPost: false,
         );
       }
 

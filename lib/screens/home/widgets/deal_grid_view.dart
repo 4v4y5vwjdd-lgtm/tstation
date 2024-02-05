@@ -43,6 +43,8 @@ class _DealGridViewState extends State<DealGridView> {
   int _page = 1;
   final List<Order> _orders = [];
   PaginatedData<List<Order>>? _response;
+  final ScrollController _scrollController = ScrollController();
+  bool canScroll = true;
 
   Future<void> _refresh() async {
     setState(() {
@@ -108,8 +110,25 @@ class _DealGridViewState extends State<DealGridView> {
       context.loaderOverlay.show();
       await _search();
     });
+    // Hide footer when nothing to fetch by determining whether the ListView can scroll more
+    _scrollController.addListener(_scrollListener);
+    _scrollController.removeListener(_scrollListener);
 
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _scrollListener() {
+    if (_scrollController.position.maxScrollExtent > 0) {
+      canScroll = true;
+    } else {
+      canScroll = false;
+    }
   }
 
   @override
@@ -123,7 +142,7 @@ class _DealGridViewState extends State<DealGridView> {
         onRefresh: _refresh,
         onLoading: _search,
         footer: customFooter(
-          hide: _orders.isNotEmpty && _orders.length < 10,
+          hide: !canScroll,
         ),
         child: _isLoading
             ? null
@@ -132,6 +151,7 @@ class _DealGridViewState extends State<DealGridView> {
                     child: CircularProgressIndicator(),
                   )
                 : MasonryGridView.builder(
+                    controller: _scrollController,
                     gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
                     ),

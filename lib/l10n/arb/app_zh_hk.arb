@@ -362,5 +362,8 @@
   "reportSubmitted": "舉報已提交",
   "reportTip": "我們會盡快跟進，如日需要更多資料會聯絡閣下",
   "cancelTime": "取消時間",
-  "yourLocation": "您的位置"
+  "yourLocation": "您的位置",
+  "dealer2": "發單者",
+  "doer2": "接單者",
+  "failedTime": "失敗時間"
 }

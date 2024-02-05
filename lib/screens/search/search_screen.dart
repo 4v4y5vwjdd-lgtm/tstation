@@ -22,6 +22,7 @@ import 'search_result_screen.dart';
 import 'widgets/sorting_button_group.dart';
 
 class SearchScreen extends StatefulWidget {
+  // Initial values
   final List<Category>? categories;
   final Address? address;
   final double? radius;

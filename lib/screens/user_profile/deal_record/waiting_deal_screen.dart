@@ -16,7 +16,6 @@ import '../../../models/translation.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
-import '../../../styles/text.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
@@ -212,8 +211,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
             return widget.isOwner
                 ? const PostDealRecordsScreen(tabIndex: 2)
                 : widget.order.acceptStatusId == 21
-                    ? const DoDealRecordsScreen(tabindex: 1)
-                    : const DoDealRecordsScreen(tabindex: 2);
+                    ? const DoDealRecordsScreen(tabIndex: 1)
+                    : const DoDealRecordsScreen(tabIndex: 2);
           }),
         );
         return true;
@@ -234,8 +233,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                   return widget.isOwner
                       ? const PostDealRecordsScreen(tabIndex: 2)
                       : widget.order.acceptStatusId == 21
-                          ? const DoDealRecordsScreen(tabindex: 1)
-                          : const DoDealRecordsScreen(tabindex: 2);
+                          ? const DoDealRecordsScreen(tabIndex: 1)
+                          : const DoDealRecordsScreen(tabIndex: 2);
                 }),
               );
             },

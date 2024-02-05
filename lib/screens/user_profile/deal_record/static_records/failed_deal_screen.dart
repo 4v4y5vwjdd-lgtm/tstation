@@ -39,7 +39,7 @@ class FailedDealScreen extends StatelessWidget {
           },
         ),
         title: Text(
-          L10n.of(context)!.postDeal,
+          isOwner ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -51,14 +51,101 @@ class FailedDealScreen extends StatelessWidget {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
+                // Container(
+                //   decoration: roundedBoxWithShadow,
+                //   child: Column(
+                //     children: [
+                //       Row(
+                //         children: [
+                //           Padding(
+                //             padding: const EdgeInsets.all(8.0),
+                //             child: Text(
+                //               L10n.of(context)!.failedDeal,
+                //               style: const TextStyle(
+                //                 fontSize: 18,
+                //                 color: Colors.black,
+                //               ),
+                //             ),
+                //           ),
+                //         ],
+                //       ),
+                //       Container(
+                //         width: MediaQuery.of(context).size.width * 0.9,
+                //         height: 1.2,
+                //         color: AppColor.secondary,
+                //       ),
+                //       SizedBox(
+                //         width: MediaQuery.of(context).size.width,
+                //       ),
+                //       Padding(
+                //         padding: const EdgeInsets.all(10),
+                //         child: Row(
+                //           children: [
+                //             Column(
+                //               crossAxisAlignment: CrossAxisAlignment.start,
+                //               children: [
+                //                 Text(
+                //                   '${L10n.of(context)!.transactionNumber}: ${order?.id}',
+                //                   style: TextStyle(
+                //                     color: AppColor.paragraph,
+                //                     fontSize: 14,
+                //                   ),
+                //                 ),
+                //                 Text(
+                //                   '${L10n.of(context)!.createdAt}: ${order != null ? localTimezone(order!.createTime) : ''}',
+                //                   style: TextStyle(
+                //                     color: AppColor.paragraph,
+                //                     fontSize: 14,
+                //                   ),
+                //                 ),
+                //                 if (isOwner) ...[
+                //                   Text(
+                //                     '${L10n.of(context)!.paymentNumber}: ${payment?.id ?? ''}',
+                //                     style: TextStyle(
+                //                       color: AppColor.paragraph,
+                //                       fontSize: 14,
+                //                     ),
+                //                   ),
+                //                   Text(
+                //                     '${L10n.of(context)!.paymentMethod}: ${payment?.paymentMethod ?? ''}',
+                //                     style: TextStyle(
+                //                       color: AppColor.paragraph,
+                //                       fontSize: 14,
+                //                     ),
+                //                   ),
+                //                   Text(
+                //                     '${L10n.of(context)!.paymentTime}: ${payment?.paymentTime ?? ''}',
+                //                     style: TextStyle(
+                //                       color: AppColor.paragraph,
+                //                       fontSize: 14,
+                //                     ),
+                //                   ),
+                //                 ],
+                //                 Text(
+                //                   '${L10n.of(context)!.refundTime}: ${localTimezone(DateTime.parse(replyDetails['created_at']))}',
+                //                   style: TextStyle(
+                //                     color: AppColor.paragraph,
+                //                     fontSize: 14,
+                //                   ),
+                //                 ),
+                //               ],
+                //             ),
+                //           ],
+                //         ),
+                //       ),
+                //     ],
+                //   ),
+                // ),
                 Container(
+                  padding: const EdgeInsets.all(8),
                   decoration: roundedBoxWithShadow,
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
                           Padding(
-                            padding: const EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.only(bottom: 8.0),
                             child: Text(
                               L10n.of(context)!.failedDeal,
                               style: const TextStyle(
@@ -77,147 +164,22 @@ class FailedDealScreen extends StatelessWidget {
                       SizedBox(
                         width: MediaQuery.of(context).size.width,
                       ),
-                      Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: Row(
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.transactionNumber}: ${order?.id}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  '${L10n.of(context)!.createdAt}: ${order != null ? localTimezone(order!.createTime) : ''}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                if (isOwner) ...[
-                                  Text(
-                                    '${L10n.of(context)!.paymentNumber}: ${payment?.id ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${L10n.of(context)!.paymentMethod}: ${payment?.paymentMethod ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${L10n.of(context)!.paymentTime}: ${payment?.paymentTime ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                                Text(
-                                  '${L10n.of(context)!.refundTime}: ${localTimezone(DateTime.parse(replyDetails['created_at']))}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
+                      const SizedBox(
+                        height: 10,
+                      ),
+                      Text(
+                        '${L10n.of(context)!.failedTime}: ',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColor.primary,
                         ),
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                Container(
-                  decoration: roundedBoxWithShadow,
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text(
-                              L10n.of(context)!.dealDetail,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.9,
-                        height: 1.2,
-                        color: AppColor.secondary,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 5),
-                        child: order != null
-                            ? DealRecord(
-                                order: order!,
-                                disableDate: true,
-                                onTap: () async {
-                                  if ((await Connectivity().checkConnectivity()) != ConnectivityResult.none &&
-                                      context.mounted) {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (context) => ViewOrderScreen(
-                                          order: order!,
-                                        ),
-                                      ),
-                                    );
-                                  } else {
-                                    AppToast.alert(L10n.of(context)!.noConnection);
-                                  }
-                                },
-                              )
-                            : Container(),
-                      )
-                    ],
-                  ),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: roundedBoxWithShadow,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8.0),
-                            child: Text(
-                              L10n.of(context)!.failedReason,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.9,
-                        height: 1.2,
-                        color: AppColor.secondary,
-                      ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width,
+                      Text(
+                        '${localTimezone(DateTime.parse(replyDetails['created_at']))}',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColor.paragraph,
+                        ),
                       ),
                       const SizedBox(
                         height: 10,
@@ -298,6 +260,58 @@ class FailedDealScreen extends StatelessWidget {
                           color: AppColor.paragraph,
                         ),
                       ),
+                    ],
+                  ),
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
+                Container(
+                  decoration: roundedBoxWithShadow,
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Text(
+                              L10n.of(context)!.dealDetail,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Container(
+                        width: MediaQuery.of(context).size.width * 0.9,
+                        height: 1.2,
+                        color: AppColor.secondary,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 5),
+                        child: order != null
+                            ? DealRecord(
+                                order: order!,
+                                disableDate: true,
+                                onTap: () async {
+                                  if ((await Connectivity().checkConnectivity()) != ConnectivityResult.none &&
+                                      context.mounted) {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) => ViewOrderScreen(
+                                          order: order!,
+                                        ),
+                                      ),
+                                    );
+                                  } else {
+                                    AppToast.alert(L10n.of(context)!.noConnection);
+                                  }
+                                },
+                              )
+                            : Container(),
+                      )
                     ],
                   ),
                 ),

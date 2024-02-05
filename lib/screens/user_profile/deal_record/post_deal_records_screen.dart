@@ -77,6 +77,9 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
   PaginatedData<List<Order>>? _response;
   final GlobalKey formKey = GlobalKey<FormState>();
 
+  final List<bool> _canScroll = List.filled(5, false);
+  final List<ScrollController> _scrollController = List.generate(5, (_) => ScrollController());
+
   Future<void> _fetch(OrderStatus status) async {
     if (_isFetching) return;
     _isFetching = true;
@@ -124,6 +127,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
       );
     });
     _fetch(_currentPageStatus);
+    _scrollListener();
     _refreshController[_currentPageStatus]!.refreshCompleted(resetFooterState: false);
     context.loaderOverlay.hide();
   }
@@ -135,6 +139,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
       for (int i = 0; i < 5; i++) {
         await _fetch(_getStatusFromIndex(i));
       }
+      _scrollListener();
       if (context.mounted) context.loaderOverlay.hide();
     });
     // Expandable Page View controls
@@ -163,7 +168,16 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
   void dispose() {
     _tabController.dispose();
     _pageController.dispose();
+
     super.dispose();
+  }
+
+  void _scrollListener() {
+    if (_scrollController[_currentPage].hasClients && _scrollController[_currentPage].position.maxScrollExtent > 0) {
+      _canScroll[_currentPage] = true;
+    } else {
+      _canScroll[_currentPage] = false;
+    }
   }
 
   @override
@@ -225,6 +239,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                       onTap: (value) async {
                         setState(() {
                           _currentPage = value;
+                          _scrollListener();
                           _currentPageStatus = _getStatusFromIndex(_currentPage);
                           _pageController.animateToPage(
                             _currentPage,
@@ -312,6 +327,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                         // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
                         setState(() {
                           _currentPage = value;
+                          _scrollListener();
                           _currentPageStatus = _getStatusFromIndex(_currentPage);
                           _tabController.animateTo(
                             _currentPage,
@@ -335,13 +351,13 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                               _fetch(OrderStatus.dealerPost);
                             },
                             footer: customFooter(
-                              hide: _orders[OrderStatus.dealerPost]!.isNotEmpty &&
-                                  _orders[OrderStatus.dealerPost]!.length < 3,
+                              hide: !_canScroll[0] || _orders[OrderStatus.dealerPost]!.isEmpty,
                             ),
                             controller: _refreshController[OrderStatus.dealerPost]!,
                             child: _orders[OrderStatus.dealerPost]!.isEmpty
                                 ? const NoRecord()
                                 : ListView.builder(
+                                    controller: _scrollController[0],
                                     itemCount: _orders[OrderStatus.dealerPost]!.length,
                                     itemBuilder: (context, index) {
                                       Order order = _orders[OrderStatus.dealerPost]![index];
@@ -464,13 +480,13 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                               _fetch(OrderStatus.dealerApply);
                             },
                             footer: customFooter(
-                              hide: _orders[OrderStatus.dealerApply]!.isNotEmpty &&
-                                  _orders[OrderStatus.dealerApply]!.length < 4,
+                              hide: !_canScroll[1] || _orders[OrderStatus.dealerApply]!.isEmpty,
                             ),
                             controller: _refreshController[OrderStatus.dealerApply]!,
                             child: _orders[OrderStatus.dealerApply]!.isEmpty
                                 ? const NoRecord()
                                 : ListView.builder(
+                                    controller: _scrollController[1],
                                     itemCount: _orders[OrderStatus.dealerApply]!.length,
                                     itemBuilder: (context, index) {
                                       Order order = _orders[OrderStatus.dealerApply]![index];
@@ -633,13 +649,13 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                               _fetch(OrderStatus.dealerWaiting);
                             },
                             footer: customFooter(
-                              hide: _orders[OrderStatus.dealerWaiting]!.isNotEmpty &&
-                                  _orders[OrderStatus.dealerWaiting]!.length < 4,
+                              hide: !_canScroll[2] || _orders[OrderStatus.dealerWaiting]!.isEmpty,
                             ),
                             controller: _refreshController[OrderStatus.dealerWaiting]!,
                             child: _orders[OrderStatus.dealerWaiting]!.isEmpty
                                 ? const NoRecord()
                                 : ListView.builder(
+                                    controller: _scrollController[2],
                                     itemCount: _orders[OrderStatus.dealerWaiting]!.length,
                                     itemBuilder: (context, index) {
                                       Order order = _orders[OrderStatus.dealerWaiting]![index];
@@ -731,13 +747,13 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                               _fetch(OrderStatus.dealerRate);
                             },
                             footer: customFooter(
-                              hide: _orders[OrderStatus.dealerRate]!.isNotEmpty &&
-                                  _orders[OrderStatus.dealerRate]!.length < 4,
+                              hide: !_canScroll[3] || _orders[OrderStatus.dealerRate]!.isEmpty,
                             ),
                             controller: _refreshController[OrderStatus.dealerRate]!,
                             child: _orders[OrderStatus.dealerRate]!.isEmpty
                                 ? const NoRecord()
                                 : ListView.builder(
+                                    controller: _scrollController[3],
                                     itemCount: _orders[OrderStatus.dealerRate]!.length,
                                     itemBuilder: (context, index) {
                                       Order order = _orders[OrderStatus.dealerRate]![index];
@@ -780,13 +796,13 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                               _fetch(OrderStatus.dealerReply);
                             },
                             footer: customFooter(
-                              hide: _orders[OrderStatus.dealerReply]!.isNotEmpty &&
-                                  _orders[OrderStatus.dealerReply]!.length < 4,
+                              hide: !_canScroll[4] || _orders[OrderStatus.dealerReply]!.isEmpty,
                             ),
                             controller: _refreshController[OrderStatus.dealerReply]!,
                             child: _orders[OrderStatus.dealerReply]!.isEmpty
                                 ? const NoRecord()
                                 : ListView.builder(
+                                    controller: _scrollController[4],
                                     itemCount: _orders[OrderStatus.dealerReply]!.length,
                                     itemBuilder: (context, index) {
                                       Order order = _orders[OrderStatus.dealerReply]![index];

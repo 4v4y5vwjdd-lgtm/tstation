@@ -433,7 +433,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                             MaterialPageRoute(
                               builder: (context) => widget.isOwner
                                   ? const PostDealRecordsScreen(tabIndex: 2)
-                                  : const DoDealRecordsScreen(tabindex: 1),
+                                  : const DoDealRecordsScreen(tabIndex: 1),
                             ),
                           );
                         }

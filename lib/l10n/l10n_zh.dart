@@ -1069,6 +1069,15 @@ class L10nZh extends L10n {
 
   @override
   String get yourLocation => '您的位置';
+
+  @override
+  String get dealer2 => '发单者';
+
+  @override
+  String get doer2 => '接单者';
+
+  @override
+  String get failedTime => '失败时间';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2138,4 +2147,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get yourLocation => '您的位置';
+
+  @override
+  String get dealer2 => '發單者';
+
+  @override
+  String get doer2 => '接單者';
+
+  @override
+  String get failedTime => '失敗時間';
 }

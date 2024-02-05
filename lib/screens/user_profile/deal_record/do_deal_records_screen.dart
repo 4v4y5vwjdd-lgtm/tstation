@@ -38,8 +38,8 @@ import 'waiting_deal_screen.dart';
 GetIt _getIt = GetIt.instance;
 
 class DoDealRecordsScreen extends StatefulWidget {
-  final int tabindex;
-  const DoDealRecordsScreen({super.key, required this.tabindex});
+  final int tabIndex;
+  const DoDealRecordsScreen({super.key, required this.tabIndex});
 
   @override
   State<DoDealRecordsScreen> createState() => _DoDealRecordsScreenState();
@@ -49,10 +49,10 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
   late final TabController _tabController = TabController(
     length: 5,
     vsync: this,
-    initialIndex: widget.tabindex,
+    initialIndex: widget.tabIndex,
   );
   late final PageController _pageController = PageController(
-    initialPage: widget.tabindex,
+    initialPage: widget.tabIndex,
   );
 
   final Map<OrderStatus, List<dynamic>> _orders = {
@@ -74,14 +74,15 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
   bool _isFetching = false; // Scroll fetching loading
   bool canFinish = true;
 
-  late int _currentPage = widget.tabindex;
+  late int _currentPage = widget.tabIndex;
   User user = _getIt.get<User>();
   PaginatedData<List<Order>>? _response;
 
   late OrderStatus _currentPageStatus = _getStatusFromIndex(_currentPage);
 
   final TextEditingController _priceController = TextEditingController();
-
+  final List<bool> _canScroll = List.filled(5, false);
+  final List<ScrollController> _scrollController = List.generate(5, (_) => ScrollController());
   Future<void> _fetch(OrderStatus status) async {
     if (_isFetching) return;
     _isFetching = true;
@@ -128,6 +129,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
       );
     });
     _fetch(_currentPageStatus);
+    _scrollListener();
     _refreshController[_currentPageStatus]!.refreshCompleted(resetFooterState: true);
   }
 
@@ -138,6 +140,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
       for (int i = 0; i < 5; i++) {
         await _fetch(_getStatusFromIndex(i));
       }
+      _scrollListener();
       if (context.mounted) context.loaderOverlay.hide();
     });
     // Expandable Page View controls
@@ -168,6 +171,14 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
     _pageController.dispose();
     _priceController.dispose();
     super.dispose();
+  }
+
+  void _scrollListener() {
+    if (_scrollController[_currentPage].hasClients && _scrollController[_currentPage].position.maxScrollExtent > 0) {
+      _canScroll[_currentPage] = true;
+    } else {
+      _canScroll[_currentPage] = false;
+    }
   }
 
   @override
@@ -231,6 +242,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                       onTap: (value) {
                         setState(() {
                           _currentPage = value;
+                          _scrollListener();
                           _currentPageStatus = _getStatusFromIndex(_currentPage);
                           _pageController.animateToPage(
                             _currentPage,
@@ -306,7 +318,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                     action: () {
                       Navigator.of(context).pushReplacement(
                         MaterialPageRoute(
-                          builder: (context) => DoDealRecordsScreen(tabindex: _currentPage),
+                          builder: (context) => DoDealRecordsScreen(tabIndex: _currentPage),
                         ),
                       );
                     },
@@ -316,6 +328,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                         // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
                         setState(() {
                           _currentPage = value;
+                          _scrollListener();
                           _currentPageStatus = _getStatusFromIndex(_currentPage);
                           _tabController.animateTo(
                             _currentPage,
@@ -340,13 +353,13 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                               _fetch(OrderStatus.doerApplying);
                             },
                             footer: customFooter(
-                              hide: _orders[OrderStatus.doerApplying]!.isNotEmpty &&
-                                  _orders[OrderStatus.doerApplying]!.length < 4,
+                              hide: !_canScroll[0] || _orders[OrderStatus.doerApplying]!.isEmpty,
                             ),
                             controller: _refreshController[OrderStatus.doerApplying]!,
                             child: _orders[OrderStatus.doerApplying]!.isEmpty
                                 ? const NoRecord()
                                 : ListView.builder(
+                                    controller: _scrollController[0],
                                     itemCount: _orders[OrderStatus.doerApplying]!.length,
                                     itemBuilder: (context, index) {
                                       Order order = _orders[OrderStatus.doerApplying]![index];
@@ -407,13 +420,13 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                               _fetch(OrderStatus.doerProcessing);
                             },
                             footer: customFooter(
-                              hide: _orders[OrderStatus.doerProcessing]!.isNotEmpty &&
-                                  _orders[OrderStatus.doerProcessing]!.length < 4,
+                              hide: !_canScroll[1] || _orders[OrderStatus.doerProcessing]!.isEmpty,
                             ),
                             controller: _refreshController[OrderStatus.doerProcessing]!,
                             child: _orders[OrderStatus.doerProcessing]!.isEmpty
                                 ? const NoRecord()
                                 : ListView.builder(
+                                    controller: _scrollController[1],
                                     itemCount: _orders[OrderStatus.doerProcessing]!.length,
                                     shrinkWrap: true,
                                     itemBuilder: (context, index) {
@@ -493,13 +506,13 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                               _fetch(OrderStatus.doerPaying);
                             },
                             footer: customFooter(
-                              hide: _orders[OrderStatus.doerPaying]!.isNotEmpty &&
-                                  _orders[OrderStatus.doerPaying]!.length < 4,
+                              hide: !_canScroll[2] || _orders[OrderStatus.doerPaying]!.isEmpty,
                             ),
                             controller: _refreshController[OrderStatus.doerPaying]!,
                             child: _orders[OrderStatus.doerPaying]!.isEmpty
                                 ? const NoRecord()
                                 : ListView.builder(
+                                    controller: _scrollController[2],
                                     itemCount: _orders[OrderStatus.doerPaying]!.length,
                                     itemBuilder: (context, index) {
                                       Order order = _orders[OrderStatus.doerPaying]![index];
@@ -565,13 +578,13 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                               _fetch(OrderStatus.doerRating);
                             },
                             footer: customFooter(
-                              hide: _orders[OrderStatus.doerRating]!.isNotEmpty &&
-                                  _orders[OrderStatus.doerRating]!.length < 4,
+                              hide: !_canScroll[3] || _orders[OrderStatus.doerRating]!.isEmpty,
                             ),
                             controller: _refreshController[OrderStatus.doerRating]!,
                             child: _orders[OrderStatus.doerRating]!.isEmpty
                                 ? const NoRecord()
                                 : ListView.builder(
+                                    controller: _scrollController[3],
                                     itemCount: _orders[OrderStatus.doerRating]!.length,
                                     itemBuilder: (context, index) {
                                       Order order = _orders[OrderStatus.doerRating]![index];
@@ -614,13 +627,13 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                               _fetch(OrderStatus.doerReplying);
                             },
                             footer: customFooter(
-                              hide: _orders[OrderStatus.doerReplying]!.isNotEmpty &&
-                                  _orders[OrderStatus.doerReplying]!.length < 4,
+                              hide: !_canScroll[4] || _orders[OrderStatus.doerReplying]!.isEmpty,
                             ),
                             controller: _refreshController[OrderStatus.doerReplying]!,
                             child: _orders[OrderStatus.doerReplying]!.isEmpty
                                 ? const NoRecord()
                                 : ListView.builder(
+                                    controller: _scrollController[4],
                                     itemCount: _orders[OrderStatus.doerReplying]!.length,
                                     itemBuilder: (context, index) {
                                       Order order = _orders[OrderStatus.doerReplying]![index];

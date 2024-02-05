@@ -49,9 +49,17 @@ class DealAppLayout extends StatefulWidget {
   });
   final int index;
   final int? lastIndex;
+
+  /// Initial values of [categories] search page when filter is clicked
   final List<Category>? categories;
+
+  /// Initial values of [address] search page when filter is clicked
   final Address? address;
+
+  /// Initial values of [radius] search page when filter is clicked
   final double? radius;
+
+  /// Initial values of [keyword] search page when filter is clicked
   final dynamic keyword;
 
   late final List<Widget> pages = [

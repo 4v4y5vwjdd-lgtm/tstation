@@ -101,7 +101,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(
             builder: (context) =>
-                widget.isOwner ? const PostDealRecordsScreen(tabIndex: 3) : const DoDealRecordsScreen(tabindex: 3),
+                widget.isOwner ? const PostDealRecordsScreen(tabIndex: 3) : const DoDealRecordsScreen(tabIndex: 3),
           ),
         );
         return true;
@@ -116,7 +116,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 MaterialPageRoute(builder: (context) {
                   return widget.isOwner
                       ? const PostDealRecordsScreen(tabIndex: 3)
-                      : const DoDealRecordsScreen(tabindex: 3);
+                      : const DoDealRecordsScreen(tabIndex: 3);
                 }),
               );
             },
@@ -484,7 +484,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                       MaterialPageRoute(
                                         builder: (context) => widget.isOwner
                                             ? const PostDealRecordsScreen(tabIndex: 3)
-                                            : const DoDealRecordsScreen(tabindex: 3),
+                                            : const DoDealRecordsScreen(tabIndex: 3),
                                       ),
                                     );
                                   },
@@ -495,7 +495,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   MaterialPageRoute(
                                     builder: (context) => widget.isOwner
                                         ? const PostDealRecordsScreen(tabIndex: 3)
-                                        : const DoDealRecordsScreen(tabindex: 3),
+                                        : const DoDealRecordsScreen(tabIndex: 3),
                                   ),
                                 );
                               }

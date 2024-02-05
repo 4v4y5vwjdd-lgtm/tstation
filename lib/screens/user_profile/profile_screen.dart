@@ -662,7 +662,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     .push(
                                   MaterialPageRoute(
                                     builder: (context) => const DoDealRecordsScreen(
-                                      tabindex: 0,
+                                      tabIndex: 0,
                                     ),
                                   ),
                                 )
@@ -690,7 +690,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     .push(
                                   MaterialPageRoute(
                                     builder: (context) => const DoDealRecordsScreen(
-                                      tabindex: 1,
+                                      tabIndex: 1,
                                     ),
                                   ),
                                 )
@@ -718,7 +718,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     .push(
                                   MaterialPageRoute(
                                     builder: (context) => const DoDealRecordsScreen(
-                                      tabindex: 2,
+                                      tabIndex: 2,
                                     ),
                                   ),
                                 )
@@ -746,7 +746,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     .push(
                                   MaterialPageRoute(
                                     builder: (context) => const DoDealRecordsScreen(
-                                      tabindex: 3,
+                                      tabIndex: 3,
                                     ),
                                   ),
                                 )
@@ -774,7 +774,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     .push(
                                   MaterialPageRoute(
                                     builder: (context) => const DoDealRecordsScreen(
-                                      tabindex: 4,
+                                      tabIndex: 4,
                                     ),
                                   ),
                                 )

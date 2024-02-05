@@ -71,6 +71,8 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
   late OrderStatus _currentPageStatus = _getStatusFromIndex(_currentPage);
   PaginatedData<List<Order>>? _response;
   final GlobalKey formKey = GlobalKey<FormState>();
+  final List<bool> _canScroll = List.filled(3, false);
+  final List<ScrollController> _scrollController = List.generate(3, (_) => ScrollController());
 
   Future<void> _fetch(OrderStatus status) async {
     if (_isFetching) return;
@@ -118,6 +120,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
       );
     });
     _fetch(_currentPageStatus);
+    _scrollListener();
     _refreshController[_currentPageStatus]!.refreshCompleted(resetFooterState: true);
   }
 
@@ -128,6 +131,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
       for (int i = 0; i < 3; i++) {
         await _fetch(_getStatusFromIndex(i));
       }
+      _scrollListener();
       if (context.mounted) context.loaderOverlay.hide();
     });
     // Expandable Page View controls
@@ -149,7 +153,6 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
         );
       }
     });
-
     super.initState();
   }
 
@@ -158,6 +161,14 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
     _tabController.dispose();
     _pageController.dispose();
     super.dispose();
+  }
+
+  void _scrollListener() {
+    if (_scrollController[_currentPage].hasClients && _scrollController[_currentPage].position.maxScrollExtent > 0) {
+      _canScroll[_currentPage] = true;
+    } else {
+      _canScroll[_currentPage] = false;
+    }
   }
 
   @override
@@ -201,6 +212,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                     onTap: (value) async {
                       setState(() {
                         _currentPage = value;
+                        _scrollListener();
                         _currentPageStatus = _getStatusFromIndex(_currentPage);
                         _pageController.animateToPage(
                           _currentPage,
@@ -263,6 +275,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                       // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
                       setState(() {
                         _currentPage = value;
+                        _scrollListener();
                         _currentPageStatus = _getStatusFromIndex(_currentPage);
                         _tabController.animateTo(
                           _currentPage,
@@ -286,13 +299,13 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                             _fetch(OrderStatus.doerDone);
                           },
                           footer: customFooter(
-                            hide:
-                                _orders[OrderStatus.doerDone]!.isNotEmpty && _orders[OrderStatus.doerDone]!.length < 4,
+                            hide: !_canScroll[0],
                           ),
                           controller: _refreshController[OrderStatus.doerDone]!,
                           child: _orders[OrderStatus.doerDone]!.isEmpty
                               ? const NoRecord()
                               : ListView.builder(
+                                  controller: _scrollController[0],
                                   physics: const AlwaysScrollableScrollPhysics(),
                                   itemCount: _orders[OrderStatus.doerDone]!.length,
                                   itemBuilder: (context, index) {
@@ -300,6 +313,11 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                     return DealRecord(
                                       order: order,
                                       showBorder: true,
+                                      customTime: order.reviews
+                                          .where((e) => e.recipientId == widget.partnerId)
+                                          .first
+                                          .createTime,
+                                      disableUsername: true,
                                       onTap: () async {
                                         context.loaderOverlay.show();
                                         Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
@@ -338,13 +356,13 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                             _fetch(OrderStatus.doerFail);
                           },
                           footer: customFooter(
-                            hide:
-                                _orders[OrderStatus.doerFail]!.isNotEmpty && _orders[OrderStatus.doerFail]!.length < 4,
+                            hide: !_canScroll[1],
                           ),
                           controller: _refreshController[OrderStatus.doerFail]!,
                           child: _orders[OrderStatus.doerFail]!.isEmpty
                               ? const NoRecord()
                               : ListView.builder(
+                                  controller: _scrollController[1],
                                   physics: const AlwaysScrollableScrollPhysics(),
                                   itemCount: _orders[OrderStatus.doerFail]!.length,
                                   itemBuilder: (context, index) {
@@ -387,13 +405,13 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                             _fetch(OrderStatus.doerCancelDealing);
                           },
                           footer: customFooter(
-                            hide: _orders[OrderStatus.doerCancelDealing]!.isNotEmpty &&
-                                _orders[OrderStatus.doerCancelDealing]!.length < 4,
+                            hide: !_canScroll[2],
                           ),
                           controller: _refreshController[OrderStatus.doerCancelDealing]!,
                           child: _orders[OrderStatus.doerCancelDealing]!.isEmpty
                               ? const NoRecord()
                               : ListView.builder(
+                                  controller: _scrollController[2],
                                   physics: const AlwaysScrollableScrollPhysics(),
                                   itemCount: _orders[OrderStatus.doerCancelDealing]!.length,
                                   itemBuilder: (context, index) {
@@ -418,6 +436,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                               dealer: dealer,
                                               doer: doer,
                                               enablePaymentDetails: false,
+                                              isPost: false,
                                             ),
                                           ),
                                         );
