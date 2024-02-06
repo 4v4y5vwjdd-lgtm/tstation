@@ -298,7 +298,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 children: [
                   SizedBox(
                     width: MediaQuery.of(context).size.width * 0.29,
-                    child: ElevatedButton.icon(
+                    child: TextButton(
                       onPressed: () async {
                         await Api().get(
                           path: '/api/order/check-limit',
@@ -321,24 +321,32 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           }
                         });
                       },
-                      icon: const Icon(
-                        Icons.add,
-                        color: Colors.white,
-                        size: 18,
+                      style: TextButton.styleFrom(
+                        backgroundColor: AppColor.primary,
                       ),
-                      label: Text(
-                        L10n.of(context)!.post,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                        ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.add,
+                            color: Colors.white,
+                            size: 16,
+                          ),
+                          Text(
+                            L10n.of(context)!.post,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                   SizedBox(
                     width: MediaQuery.of(context).size.width * 0.29,
-                    child: ElevatedButton.icon(
+                    child: TextButton(
                       onPressed: () {
                         Navigator.of(context).push(
                           MaterialPageRoute(
@@ -346,24 +354,32 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           ),
                         );
                       },
-                      icon: const Icon(
-                        Icons.attach_money,
-                        color: Colors.white,
-                        size: 18,
+                      style: TextButton.styleFrom(
+                        backgroundColor: AppColor.primary,
                       ),
-                      label: Text(
-                        L10n.of(context)!.payment,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                        ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.attach_money,
+                            color: Colors.white,
+                            size: 16,
+                          ),
+                          Text(
+                            L10n.of(context)!.payment,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                   SizedBox(
                     width: MediaQuery.of(context).size.width * 0.29,
-                    child: ElevatedButton.icon(
+                    child: TextButton(
                       onPressed: () {
                         Navigator.of(context)
                             .push(
@@ -375,18 +391,26 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           _controller?.dismissInfoPopup();
                         });
                       },
-                      icon: const Icon(
-                        Icons.bookmark,
-                        color: Colors.white,
-                        size: 18,
+                      style: TextButton.styleFrom(
+                        backgroundColor: AppColor.primary,
                       ),
-                      label: Text(
-                        L10n.of(context)!.favorite,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                        ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.bookmark,
+                            color: Colors.white,
+                            size: 16,
+                          ),
+                          Text(
+                            L10n.of(context)!.favorite,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

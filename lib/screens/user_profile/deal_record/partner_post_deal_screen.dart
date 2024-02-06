@@ -134,7 +134,6 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
       } else {
         _canScroll[_currentPage] = false;
       }
-      print(_canScroll[_currentPage]);
     });
   }
 
@@ -379,6 +378,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                             DealRecord(
                                               order: order,
                                               showBorder: true,
+                                              disableUsername: true,
                                               onTap: () async {
                                                 context.loaderOverlay.show();
                                                 Payment? payment = await Payment.fetchPaymentDetails(id: order.id);

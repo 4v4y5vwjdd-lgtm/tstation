@@ -215,56 +215,6 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                   ),
                 ],
                 Container(
-                  decoration: roundedBoxWithShadow,
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text(
-                              L10n.of(context)!.dealDetail,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.9,
-                        height: 1.2,
-                        color: AppColor.secondary,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 5),
-                        child: DealRecord(
-                          order: widget.order,
-                          disableDate: true,
-                          onTap: () async {
-                            if ((await Connectivity().checkConnectivity()) != ConnectivityResult.none &&
-                                context.mounted) {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => ViewOrderScreen(
-                                    order: widget.order,
-                                  ),
-                                ),
-                              );
-                            } else {
-                              AppToast.alert(L10n.of(context)!.noConnection);
-                            }
-                          },
-                        ),
-                      )
-                    ],
-                  ),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                Container(
                   width: MediaQuery.of(context).size.width,
                   decoration: roundedBoxWithShadow,
                   child: Column(
@@ -305,79 +255,96 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                               child: Column(
                                 children: [
                                   Padding(
-                                    padding: const EdgeInsets.all(10.0),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.start,
-                                      children: [
-                                        Image.asset(
-                                          widget.review?.rating == 'good'
-                                              ? 'assets/images/btn/king.png'
-                                              : widget.review?.rating == 'mid'
-                                                  ? 'assets/images/btn/pro.png'
-                                                  : 'assets/images/btn/new.png',
-                                          height: 35,
-                                        ),
-                                        Text(
-                                          widget.review?.rating == 'good'
-                                              ? L10n.of(context)!.good
-                                              : widget.review?.rating == 'mid'
-                                                  ? L10n.of(context)!.mid
-                                                  : L10n.of(context)!.bad,
-                                          style: TextStyle(
-                                            color: AppColor.primary,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  Padding(
                                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                                     child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Text(
-                                          widget.doRecord
-                                              ? '${L10n.of(context)!.dealer}: '
-                                              : '${L10n.of(context)!.doer}: ',
-                                          style: TextStyle(
-                                            color: AppColor.primary,
-                                            fontSize: 12,
-                                          ),
-                                        ),
-                                        const SizedBox(
-                                          width: 5,
-                                        ),
-                                        SizedBox(
-                                          height: 26,
-                                          child: TextButton(
-                                            onPressed: () {
-                                              Navigator.of(context).push(
-                                                MaterialPageRoute(
-                                                  builder: (context) => PartnerDetailsScreen(
-                                                    partner: widget.doRecord ? widget.dealer : widget.doer,
-                                                  ),
-                                                ),
-                                              );
-                                            },
-                                            style: TextButton.styleFrom(
-                                              padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
-                                              minimumSize: const Size(0, 0),
-                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                              backgroundColor: AppColor.primary,
-                                            ),
-                                            child: Text(
-                                              widget.doRecord ? widget.dealer.username : widget.doer.username,
-                                              style: const TextStyle(
-                                                color: Colors.white,
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              widget.doRecord
+                                                  ? '${L10n.of(context)!.dealer}: '
+                                                  : '${L10n.of(context)!.doer}: ',
+                                              style: TextStyle(
+                                                color: AppColor.primary,
                                                 fontSize: 12,
-                                                fontWeight: FontWeight.w400,
                                               ),
                                             ),
-                                          ),
+                                            const SizedBox(
+                                              width: 5,
+                                            ),
+                                            SizedBox(
+                                              height: 26,
+                                              child: TextButton(
+                                                onPressed: () {
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                      builder: (context) => PartnerDetailsScreen(
+                                                        partner: widget.doRecord ? widget.dealer : widget.doer,
+                                                      ),
+                                                    ),
+                                                  );
+                                                },
+                                                style: TextButton.styleFrom(
+                                                  padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
+                                                  minimumSize: const Size(0, 0),
+                                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                  backgroundColor: AppColor.primary,
+                                                ),
+                                                child: Text(
+                                                  widget.doRecord ? widget.dealer.username : widget.doer.username,
+                                                  style: const TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w400,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.start,
+                                          children: [
+                                            Image.asset(
+                                              widget.review?.rating == 'good'
+                                                  ? 'assets/images/btn/king.png'
+                                                  : widget.review?.rating == 'mid'
+                                                      ? 'assets/images/btn/pro.png'
+                                                      : 'assets/images/btn/new.png',
+                                              height: 35,
+                                            ),
+                                            Text(
+                                              widget.review?.rating == 'good'
+                                                  ? L10n.of(context)!.good
+                                                  : widget.review?.rating == 'mid'
+                                                      ? L10n.of(context)!.mid
+                                                      : L10n.of(context)!.bad,
+                                              style: TextStyle(
+                                                color: AppColor.primary,
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ],
                                     ),
                                   ),
+                                  for (int i = 0; i < (widget.review?.criteria! ?? []).length; i++)
+                                    ratingTexts.isNotEmpty
+                                        ? Padding(
+                                            padding: const EdgeInsets.only(left: 12.0),
+                                            child: TextRatingBar(
+                                              center: false,
+                                              text: ratingTexts[i],
+                                              initialValue: widget.review?.criteria![i].toString(),
+                                              appendText: widget.review?.criteria![i].toStringAsFixed(1),
+                                            ),
+                                          )
+                                        : const SizedBox(
+                                            height: 35,
+                                          ),
                                   Padding(
                                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                                     child: Row(
@@ -425,23 +392,59 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                       ],
                                     ),
                                   ),
-                                  for (int i = 0; i < (widget.review?.criteria! ?? []).length; i++)
-                                    ratingTexts.isNotEmpty
-                                        ? Padding(
-                                            padding: const EdgeInsets.only(left: 12.0),
-                                            child: TextRatingBar(
-                                              center: false,
-                                              text: ratingTexts[i],
-                                              initialValue: widget.review?.criteria![i].toString(),
-                                              appendText: widget.review?.criteria![i].toStringAsFixed(1),
-                                            ),
-                                          )
-                                        : const SizedBox(
-                                            height: 35,
-                                          ),
                                 ],
                               ),
                             )
+                    ],
+                  ),
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
+                Container(
+                  decoration: roundedBoxWithShadow,
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Text(
+                              L10n.of(context)!.dealDetail,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Container(
+                        width: MediaQuery.of(context).size.width * 0.9,
+                        height: 1.2,
+                        color: AppColor.secondary,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 5),
+                        child: DealRecord(
+                          order: widget.order,
+                          disableDate: true,
+                          onTap: () async {
+                            if ((await Connectivity().checkConnectivity()) != ConnectivityResult.none &&
+                                context.mounted) {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => ViewOrderScreen(
+                                    order: widget.order,
+                                  ),
+                                ),
+                              );
+                            } else {
+                              AppToast.alert(L10n.of(context)!.noConnection);
+                            }
+                          },
+                        ),
+                      )
                     ],
                   ),
                 ),

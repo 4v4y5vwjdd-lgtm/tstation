@@ -76,7 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       L10n.of(context)!.search,
                       style: TextStyle(
                         color: AppColor.primary,
-                        fontSize: 12,
+                        fontSize: 14,
                       ),
                     ),
                   ],
@@ -148,7 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       L10n.of(context)!.category,
                       style: TextStyle(
                         color: AppColor.primary,
-                        fontSize: 12,
+                        fontSize: 14,
                       ),
                     ),
                   ],
@@ -181,7 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       L10n.of(context)!.area,
                       style: TextStyle(
                         color: AppColor.primary,
-                        fontSize: 12,
+                        fontSize: 14,
                       ),
                     ),
                   ],
@@ -207,7 +207,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       (route) => false,
                     );
                   },
-                  onlineChild: const DealGridView(),
+                  onlineChild: SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.9 - 115,
+                    child: const DealGridView(),
+                  ),
                   offlineChild: Container(),
                 ),
               ),

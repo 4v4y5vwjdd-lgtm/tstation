@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../enums/network_status.dart';
+import '../../styles/scroll_behavior.dart';
 import '../../utils/network.dart';
 import '../../widgets/navigation.dart';
 import '../../widgets/network_aware.dart';
@@ -18,23 +19,31 @@ class NearbyScreen extends StatefulWidget {
 class _NearbyScreenState extends State<NearbyScreen> {
   @override
   Widget build(BuildContext context) {
-    return StreamProvider<NetworkStatus>(
-      create: (context) => NetworkStatusService.instance.networkStream,
-      initialData: NetworkStatus.online,
-      child: NetworkAware(
-        action: () {
-          // Call initState again -> refresh the page to fetch the data again when connected
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(
-              builder: (context) => DealAppLayout(index: 3),
+    return ScrollConfiguration(
+      behavior: DisableScrollGlow(),
+      child: SingleChildScrollView(
+        child: StreamProvider<NetworkStatus>(
+          create: (context) => NetworkStatusService.instance.networkStream,
+          initialData: NetworkStatus.online,
+          child: NetworkAware(
+            action: () {
+              // Call initState again -> refresh the page to fetch the data again when connected
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(
+                  builder: (context) => DealAppLayout(index: 3),
+                ),
+                (route) => false,
+              );
+            },
+            onlineChild: SizedBox(
+              height: MediaQuery.of(context).size.height * 0.9 - 40,
+              child: const DealGridView(
+                option: SortingOption.distance,
+              ),
             ),
-            (route) => false,
-          );
-        },
-        onlineChild: const DealGridView(
-          option: SortingOption.distance,
+            offlineChild: Container(),
+          ),
         ),
-        offlineChild: Container(),
       ),
     );
   }

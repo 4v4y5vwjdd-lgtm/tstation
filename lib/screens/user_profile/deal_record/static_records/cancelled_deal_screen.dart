@@ -1,6 +1,5 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
 
 import '../../../../config/definition.dart';
 import '../../../../l10n/l10n.dart';
@@ -8,7 +7,6 @@ import '../../../../models/order.dart';
 import '../../../../models/partner.dart';
 import '../../../../models/payment.dart';
 import '../../../../models/translation.dart';
-import '../../../../models/user.dart';
 import '../../../../styles/box_decoration.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
@@ -17,8 +15,6 @@ import '../../../../utils/toast.dart';
 import '../../../../widgets/screen/view_order_screen.dart';
 import '../../widgets/deal_record.dart';
 import '../partner_details_screen.dart';
-
-GetIt _getIt = GetIt.instance;
 
 class CancelledDealScreen extends StatelessWidget {
   final Order? order;
@@ -41,8 +37,6 @@ class CancelledDealScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final User user = _getIt.get<User>();
-    bool isOwner = user.id == order?.ownerId;
     return Scaffold(
       appBar: AppBar(
         elevation: 0.0,
@@ -157,6 +151,7 @@ class CancelledDealScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Padding(
                             padding: const EdgeInsets.only(bottom: 8.0),
@@ -165,6 +160,16 @@ class CancelledDealScreen extends StatelessWidget {
                               style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: Text(
+                              localTimezone(DateTime.parse(replyDetails['created_at'])).toString(),
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 12,
                               ),
                             ),
                           ),
@@ -177,23 +182,6 @@ class CancelledDealScreen extends StatelessWidget {
                       ),
                       SizedBox(
                         width: MediaQuery.of(context).size.width,
-                      ),
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      Text(
-                        '${L10n.of(context)!.cancelTime}: ',
-                        style: TextStyle(
-                          color: AppColor.primary,
-                          fontSize: 14,
-                        ),
-                      ),
-                      Text(
-                        localTimezone(DateTime.parse(replyDetails['created_at'])).toString(),
-                        style: TextStyle(
-                          color: AppColor.paragraph,
-                          fontSize: 14,
-                        ),
                       ),
                       const SizedBox(
                         height: 10,
@@ -293,7 +281,7 @@ class CancelledDealScreen extends StatelessWidget {
                         color: AppColor.paragraph.withOpacity(0.5),
                       ),
                       Text(
-                        '${L10n.of(context)!.response} [${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.doer2 : L10n.of(context)!.dealer2}]: ',
+                        '${L10n.of(context)!.response} (${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.doer2 : L10n.of(context)!.dealer2}): ',
                         style: TextStyle(
                           color: AppColor.primary,
                           fontSize: 14,

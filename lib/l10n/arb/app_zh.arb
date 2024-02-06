@@ -146,7 +146,7 @@
   "receiveNumber": "收款编号",
   "receiveMethod": "收款方式",
   "receiveTime": "收款时间",
-  "proposedBy": "提出 [{by}]",
+  "proposedBy": "提出 ({by})",
   "@proposedBy": {
     "placeholders": {
       "by": {

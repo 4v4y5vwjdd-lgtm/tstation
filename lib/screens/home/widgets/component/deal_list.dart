@@ -10,6 +10,7 @@ import '../../../../models/order.dart';
 import '../../../../styles/box_decoration.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/text.dart';
+import '../../../../utils/deal.dart';
 import '../../../../utils/misc.dart';
 import '../../../../widgets/colored_corner.dart';
 
@@ -58,18 +59,9 @@ class DealList extends StatelessWidget {
                         child: Row(
                           children: [
                             Text(
-                              DateTime.now().difference(order.updateTime) >= const Duration(days: 7)
-                                  ? DateFormat('yyyy-MM-dd').format(order.updateTime)
-                                  : timeago.format(
-                                      order.updateTime,
-                                      locale: AppLocalization.currentLocale == SupportedLocale.en
-                                          ? 'en'
-                                          : AppLocalization.currentLocale == SupportedLocale.zhCn
-                                              ? 'zh_CN'
-                                              : 'zh',
-                                    ),
+                              timeAgoDisplay(order.updateTime),
                               style: const TextStyle(
-                                fontSize: 9,
+                                fontSize: 10,
                               ),
                               textAlign: TextAlign.end,
                             ),

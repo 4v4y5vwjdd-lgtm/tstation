@@ -145,7 +145,7 @@
   "receiveNumber": "Payment Receive Number",
   "receiveMethod": "Payment Receive Method",
   "receiveTime": "Payment Received Time",
-  "proposedBy": "Proposed By [{by}]",
+  "proposedBy": "Proposed By ({by})",
   "@proposedBy": {
     "placeholders": {
       "by": {

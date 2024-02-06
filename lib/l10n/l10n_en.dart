@@ -443,7 +443,7 @@ class L10nEn extends L10n {
 
   @override
   String proposedBy(String by) {
-    return 'Proposed By [$by]';
+    return 'Proposed By ($by)';
   }
 
   @override
