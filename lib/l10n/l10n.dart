@@ -2163,6 +2163,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Failed Time'**
   String get failedTime;
+
+  /// No description provided for @dealDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This deal is deleted'**
+  String get dealDeleted;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

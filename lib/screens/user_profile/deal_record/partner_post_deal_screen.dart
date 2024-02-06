@@ -64,7 +64,9 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
   final Map<OrderStatus, ptr.RefreshController> _refreshController = Map.fromEntries(
     OrderStatus.partnerPostStatuses.map((status) => MapEntry(status, ptr.RefreshController(initialRefresh: false))),
   );
-  bool _isFetching = false; // Scroll fetching loading
+  final Map<OrderStatus, bool> _isFetching = Map.fromEntries(
+    OrderStatus.partnerPostStatuses.map((status) => MapEntry(status, false)),
+  );
 
   late int _currentPage = widget.tabIndex;
   late OrderStatus _currentPageStatus = _getStatusFromIndex(_currentPage);
@@ -74,8 +76,8 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
   final List<bool> _canScroll = List.filled(2, false);
   final List<ScrollController> _scrollController = List.generate(2, (_) => ScrollController());
   Future<void> _fetch(OrderStatus status) async {
-    if (_isFetching) return;
-    _isFetching = true;
+    if (_isFetching[status]!) return;
+    _isFetching[status] = true;
     PaginatedData<List<Order>>? response;
     try {
       if (context.mounted) {
@@ -94,7 +96,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
           (value) => ++value,
           ifAbsent: () => 1,
         );
-        _isFetching = false;
+        _isFetching[status] = false;
       });
       if (!_response!.hasNextPage()) {
         _refreshController[status]!.loadNoData();
@@ -111,16 +113,18 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
   Future<void> _refresh() async {
     setState(() {
       _orders[_currentPageStatus]!.clear();
-      _isFetching = false;
+      _isFetching[_currentPageStatus] = false;
       _page.update(
         _currentPageStatus,
         (value) => 1,
         ifAbsent: () => 1,
       );
     });
-    _fetch(_currentPageStatus);
-    _scrollListener();
+    await _fetch(_currentPageStatus);
     _refreshController[_currentPageStatus]!.refreshCompleted(resetFooterState: false);
+    // Wait for controller to get the position with the new data
+    await Future.delayed(const Duration(milliseconds: 500));
+    _scrollListener();
   }
 
   void _scrollListener() {
@@ -296,52 +300,54 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                             hide: !_canScroll[0],
                           ),
                           controller: _refreshController[OrderStatus.dealerDone]!,
-                          child: _orders[OrderStatus.dealerDone]!.isEmpty
-                              ? const NoRecord()
-                              : ListView.builder(
-                                  controller: _scrollController[0],
-                                  physics: const AlwaysScrollableScrollPhysics(),
-                                  itemCount: _orders[OrderStatus.dealerDone]!.length,
-                                  itemBuilder: (context, index) {
-                                    Order order = _orders[OrderStatus.dealerDone]![index];
-                                    return Column(
-                                      children: [
-                                        DealRecord(
-                                          order: order,
-                                          showBorder: true,
-                                          disableUsername: true,
-                                          customTime: order.reviews
-                                              .where((e) => e.recipientId == widget.partnerId)
-                                              .first
-                                              .createTime,
-                                          onTap: () async {
-                                            context.loaderOverlay.show();
-                                            Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
-                                            Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
-                                            Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
-                                            Review? review =
-                                                await Order.getReview(recipientId: dealer.id, dealId: order.id);
-                                            if (!context.mounted) return;
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) => CompletedDealScreen(
-                                                  order: order,
-                                                  doer: doer,
-                                                  dealer: dealer,
-                                                  review: review,
-                                                  payment: payment,
-                                                  enablePaymentDetails: false,
-                                                  doRecord: false,
-                                                ),
-                                              ),
-                                            );
-                                            context.loaderOverlay.hide();
-                                          },
-                                        )
-                                      ],
-                                    );
-                                  },
-                                ),
+                          child: _isFetching[OrderStatus.dealerDone]!
+                              ? Container()
+                              : _orders[OrderStatus.dealerDone]!.isEmpty
+                                  ? const NoRecord()
+                                  : ListView.builder(
+                                      controller: _scrollController[0],
+                                      physics: const AlwaysScrollableScrollPhysics(),
+                                      itemCount: _orders[OrderStatus.dealerDone]!.length,
+                                      itemBuilder: (context, index) {
+                                        Order order = _orders[OrderStatus.dealerDone]![index];
+                                        return Column(
+                                          children: [
+                                            DealRecord(
+                                              order: order,
+                                              showBorder: true,
+                                              disableUsername: true,
+                                              customTime: order.reviews
+                                                  .where((e) => e.recipientId == widget.partnerId)
+                                                  .first
+                                                  .createTime,
+                                              onTap: () async {
+                                                context.loaderOverlay.show();
+                                                Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
+                                                Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
+                                                Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
+                                                Review? review =
+                                                    await Order.getReview(recipientId: dealer.id, dealId: order.id);
+                                                if (!context.mounted) return;
+                                                Navigator.of(context).push(
+                                                  MaterialPageRoute(
+                                                    builder: (context) => CompletedDealScreen(
+                                                      order: order,
+                                                      doer: doer,
+                                                      dealer: dealer,
+                                                      review: review,
+                                                      payment: payment,
+                                                      enablePaymentDetails: false,
+                                                      doRecord: false,
+                                                    ),
+                                                  ),
+                                                );
+                                                context.loaderOverlay.hide();
+                                              },
+                                            )
+                                          ],
+                                        );
+                                      },
+                                    ),
                         ),
                       ),
                       SizedBox(
@@ -358,47 +364,49 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                             hide: !_canScroll[1],
                           ),
                           controller: _refreshController[OrderStatus.dealerCancelDealing]!,
-                          child: _orders[OrderStatus.dealerCancelDealing]!.isEmpty
-                              ? const NoRecord()
-                              : ListView.builder(
-                                  controller: _scrollController[1],
-                                  physics: const AlwaysScrollableScrollPhysics(),
-                                  itemCount: _orders[OrderStatus.dealerCancelDealing]!.length,
-                                  itemBuilder: (context, index) {
-                                    Order order = _orders[OrderStatus.dealerCancelDealing]![index];
-                                    return Column(
-                                      children: [
-                                        DealRecord(
-                                          order: order,
-                                          showBorder: true,
-                                          onTap: () async {
-                                            context.loaderOverlay.show();
-                                            Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
-                                            Map<String, dynamic>? replyDetails =
-                                                await Order.getDealReplyDetails(id: order.id);
-                                            Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
-                                            Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
-                                            if (!context.mounted) return;
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) => CancelledDealScreen(
-                                                  order: order,
-                                                  payment: payment,
-                                                  replyDetails: replyDetails ?? {},
-                                                  dealer: dealer,
-                                                  doer: doer,
-                                                  enablePaymentDetails: false,
-                                                  isPost: true,
-                                                ),
-                                              ),
-                                            );
-                                            context.loaderOverlay.hide();
-                                          },
-                                        ),
-                                      ],
-                                    );
-                                  },
-                                ),
+                          child: _isFetching[OrderStatus.dealerCancelDealing]!
+                              ? Container()
+                              : _orders[OrderStatus.dealerCancelDealing]!.isEmpty
+                                  ? const NoRecord()
+                                  : ListView.builder(
+                                      controller: _scrollController[1],
+                                      physics: const AlwaysScrollableScrollPhysics(),
+                                      itemCount: _orders[OrderStatus.dealerCancelDealing]!.length,
+                                      itemBuilder: (context, index) {
+                                        Order order = _orders[OrderStatus.dealerCancelDealing]![index];
+                                        return Column(
+                                          children: [
+                                            DealRecord(
+                                              order: order,
+                                              showBorder: true,
+                                              onTap: () async {
+                                                context.loaderOverlay.show();
+                                                Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
+                                                Map<String, dynamic>? replyDetails =
+                                                    await Order.getDealReplyDetails(id: order.id);
+                                                Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
+                                                Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
+                                                if (!context.mounted) return;
+                                                Navigator.of(context).push(
+                                                  MaterialPageRoute(
+                                                    builder: (context) => CancelledDealScreen(
+                                                      order: order,
+                                                      payment: payment,
+                                                      replyDetails: replyDetails ?? {},
+                                                      dealer: dealer,
+                                                      doer: doer,
+                                                      enablePaymentDetails: false,
+                                                      isPost: true,
+                                                    ),
+                                                  ),
+                                                );
+                                                context.loaderOverlay.hide();
+                                              },
+                                            ),
+                                          ],
+                                        );
+                                      },
+                                    ),
                         ),
                       )
                     ],

@@ -1078,6 +1078,9 @@ class L10nZh extends L10n {
 
   @override
   String get failedTime => '失败时间';
+
+  @override
+  String get dealDeleted => '此任务已被删除';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2156,4 +2159,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get failedTime => '失敗時間';
+
+  @override
+  String get dealDeleted => '此任務已被刪除';
 }

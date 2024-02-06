@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../../../config/definition.dart';
+import '../../../../enums/verify_status.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
 import '../../../../models/translation.dart';
@@ -235,7 +236,7 @@ class ClosedDealScreen extends StatelessWidget {
                 const SizedBox(
                   height: 20,
                 ),
-                if (order.verify == 'warning' && order.ownerId == user.id)
+                if (order.verify == VerifyStatus.warning && order.ownerId == user.id)
                   SizedBox(
                     width: 300,
                     child: Padding(

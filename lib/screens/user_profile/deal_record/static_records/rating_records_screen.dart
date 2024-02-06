@@ -4,6 +4,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 
 import '../../../../config/definition.dart';
+import '../../../../enums/rating_level.dart';
 import '../../../../exceptions/no_internet_exception.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/paginated_data.dart';
@@ -40,28 +41,28 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
     initialPage: widget.tabIndex,
   );
 
-  late final Map<String, ptr.RefreshController> _refreshController = Map.fromEntries(
-    ratingLevels.map((status) => MapEntry(status, ptr.RefreshController(initialRefresh: false))),
+  late final Map<RatingLevel, ptr.RefreshController> _refreshController = Map.fromEntries(
+    RatingLevel.values.map((level) => MapEntry(level, ptr.RefreshController(initialRefresh: false))),
   );
 
-  bool _isFetching = false; // Scroll fetching loading
+  final Map<RatingLevel, bool> _isFetching = Map.fromEntries(
+    RatingLevel.values.map((type) => MapEntry(type, false)),
+  );
   late int _currentPage = widget.tabIndex;
-
-  final List<String> ratingLevels = ['good', 'mid', 'bad'];
-  Map<String, List<dynamic>> _reviews = {};
-  Map<String, int> _page = {};
-  String _getRatingLevelFromIndex(int index) {
-    return ratingLevels[index.clamp(0, ratingLevels.length - 1)];
+  Map<RatingLevel, List<dynamic>> _reviews = {};
+  Map<RatingLevel, int> _page = {};
+  RatingLevel _getRatingLevelFromIndex(int index) {
+    return RatingLevel.values[index.clamp(0, RatingLevel.values.length - 1)];
   }
 
   final List<bool> _canScroll = List.filled(3, false);
   final List<ScrollController> _scrollController = List.generate(3, (_) => ScrollController());
 
-  late String _currentPageRatingLevel = _getRatingLevelFromIndex(_currentPage);
+  late RatingLevel _currentPageRatingLevel = _getRatingLevelFromIndex(_currentPage);
   PaginatedData<List<Review>>? _response;
-  Future<void> _fetch(String ratingLevel) async {
-    if (_isFetching) return;
-    _isFetching = true;
+  Future<void> _fetch(RatingLevel level) async {
+    if (_isFetching[level]!) return;
+    _isFetching[level] = true;
     PaginatedData<List<Review>>? response;
     try {
       if (context.mounted) {
@@ -70,26 +71,26 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
           userId: widget.userId,
           isPost: widget.isPost,
           query: {
-            'rating': ratingLevel,
-            'page': _page[ratingLevel].toString(),
+            'rating': level.name,
+            'page': _page[level].toString(),
           },
         );
       }
 
       _response = response;
-      if (_response != null) _reviews[ratingLevel]!.addAll(_response!.data);
+      if (_response != null) _reviews[level]!.addAll(_response!.data);
       setState(() {
         _page.update(
-          ratingLevel,
+          level,
           (value) => ++value,
           ifAbsent: () => 1,
         );
-        _isFetching = false;
+        _isFetching[level] = false;
       });
       if (!_response!.hasNextPage()) {
-        _refreshController[ratingLevel]!.loadNoData();
+        _refreshController[level]!.loadNoData();
       } else {
-        _refreshController[ratingLevel]!.loadComplete();
+        _refreshController[level]!.loadComplete();
       }
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
@@ -99,28 +100,29 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
   }
 
   Future<void> _refresh() async {
-    context.loaderOverlay.show();
     setState(() {
       _reviews[_currentPageRatingLevel]!.clear();
-      _isFetching = false;
+      _isFetching[_currentPageRatingLevel] = false;
       _page.update(
         _currentPageRatingLevel,
         (value) => 1,
         ifAbsent: () => 1,
       );
     });
-    _fetch(_currentPageRatingLevel);
+    await _fetch(_currentPageRatingLevel);
     _refreshController[_currentPageRatingLevel]!.refreshCompleted(resetFooterState: false);
-    context.loaderOverlay.hide();
+    // Wait for controller to get the position with the new data
+    await Future.delayed(const Duration(milliseconds: 500));
+    _scrollListener();
   }
 
   @override
   void initState() {
     _reviews = {
-      for (var level in ratingLevels) level: [],
+      for (var level in RatingLevel.values) level: [],
     };
     _page = Map.fromEntries(
-      ratingLevels.map((status) => MapEntry(status, 1)),
+      RatingLevel.values.map((level) => MapEntry(level, 1)),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
@@ -276,25 +278,27 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                       enablePullUp: true,
                       onRefresh: _refresh,
                       onLoading: () {
-                        _fetch('good');
+                        _fetch(RatingLevel.good);
                       },
                       footer: customFooter(
-                        hide: !_canScroll[0] || _reviews['good']!.isEmpty,
+                        hide: !_canScroll[0] || _reviews[RatingLevel.good]!.isEmpty,
                       ),
-                      controller: _refreshController['good']!,
-                      child: _reviews['good']!.isEmpty
-                          ? const NoRecord()
-                          : ListView.builder(
-                              controller: _scrollController[0],
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              itemCount: _reviews['good']!.length,
-                              itemBuilder: (context, index) {
-                                return RatingRecord(
-                                  review: _reviews['good']![index],
-                                  isPost: widget.isPost,
-                                );
-                              },
-                            ),
+                      controller: _refreshController[RatingLevel.good]!,
+                      child: _isFetching[RatingLevel.good]!
+                          ? Container()
+                          : _reviews[RatingLevel.good]!.isEmpty
+                              ? const NoRecord()
+                              : ListView.builder(
+                                  controller: _scrollController[0],
+                                  physics: const AlwaysScrollableScrollPhysics(),
+                                  itemCount: _reviews[RatingLevel.good]!.length,
+                                  itemBuilder: (context, index) {
+                                    return RatingRecord(
+                                      review: _reviews[RatingLevel.good]![index],
+                                      isPost: widget.isPost,
+                                    );
+                                  },
+                                ),
                     ),
                   ),
                   SizedBox(
@@ -305,25 +309,27 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                       enablePullUp: true,
                       onRefresh: _refresh,
                       onLoading: () {
-                        _fetch('mid');
+                        _fetch(RatingLevel.mid);
                       },
                       footer: customFooter(
-                        hide: !_canScroll[1] || _reviews['mid']!.isEmpty,
+                        hide: !_canScroll[1] || _reviews[RatingLevel.mid]!.isEmpty,
                       ),
-                      controller: _refreshController['mid']!,
-                      child: _reviews['mid']!.isEmpty
-                          ? const NoRecord()
-                          : ListView.builder(
-                              controller: _scrollController[1],
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              itemCount: _reviews['mid']!.length,
-                              itemBuilder: (context, index) {
-                                return RatingRecord(
-                                  review: _reviews['mid']![index],
-                                  isPost: widget.isPost,
-                                );
-                              },
-                            ),
+                      controller: _refreshController[RatingLevel.mid]!,
+                      child: _isFetching[RatingLevel.mid]!
+                          ? Container()
+                          : _reviews[RatingLevel.mid]!.isEmpty
+                              ? const NoRecord()
+                              : ListView.builder(
+                                  controller: _scrollController[1],
+                                  physics: const AlwaysScrollableScrollPhysics(),
+                                  itemCount: _reviews[RatingLevel.mid]!.length,
+                                  itemBuilder: (context, index) {
+                                    return RatingRecord(
+                                      review: _reviews[RatingLevel.mid]![index],
+                                      isPost: widget.isPost,
+                                    );
+                                  },
+                                ),
                     ),
                   ),
                   SizedBox(
@@ -334,25 +340,27 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                       enablePullUp: true,
                       onRefresh: _refresh,
                       onLoading: () {
-                        _fetch('bad');
+                        _fetch(RatingLevel.bad);
                       },
                       footer: customFooter(
-                        hide: !_canScroll[2] || _reviews['bad']!.isEmpty,
+                        hide: !_canScroll[2] || _reviews[RatingLevel.bad]!.isEmpty,
                       ),
-                      controller: _refreshController['bad']!,
-                      child: _reviews['bad']!.isEmpty
-                          ? const NoRecord()
-                          : ListView.builder(
-                              controller: _scrollController[2],
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              itemCount: _reviews['bad']!.length,
-                              itemBuilder: (context, index) {
-                                return RatingRecord(
-                                  review: _reviews['bad']![index],
-                                  isPost: widget.isPost,
-                                );
-                              },
-                            ),
+                      controller: _refreshController[RatingLevel.bad]!,
+                      child: _isFetching[RatingLevel.bad]!
+                          ? Container()
+                          : _reviews[RatingLevel.bad]!.isEmpty
+                              ? const NoRecord()
+                              : ListView.builder(
+                                  controller: _scrollController[2],
+                                  physics: const AlwaysScrollableScrollPhysics(),
+                                  itemCount: _reviews[RatingLevel.bad]!.length,
+                                  itemBuilder: (context, index) {
+                                    return RatingRecord(
+                                      review: _reviews[RatingLevel.bad]![index],
+                                      isPost: widget.isPost,
+                                    );
+                                  },
+                                ),
                     ),
                   ),
                 ],

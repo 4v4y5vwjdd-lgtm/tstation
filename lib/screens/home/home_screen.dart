@@ -14,6 +14,7 @@ import '../../models/optional.dart';
 import '../../models/search_query.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
+import '../../styles/scroll_behavior.dart';
 import '../../utils/network.dart';
 import '../../widgets/category/category_selection_screen.dart';
 import '../../widgets/navigation.dart';
@@ -190,21 +191,26 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         Expanded(
-          child: StreamProvider<NetworkStatus>(
-            create: (context) => NetworkStatusService.instance.networkStream,
-            initialData: NetworkStatus.online,
-            child: NetworkAware(
-              action: () {
-                // Call initState again -> refresh the page to fetch the data again when connected
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(
-                    builder: (context) => DealAppLayout(index: 0),
-                  ),
-                  (route) => false,
-                );
-              },
-              onlineChild: const DealGridView(),
-              offlineChild: Container(),
+          child: ScrollConfiguration(
+            behavior: DisableScrollGlow(),
+            child: SingleChildScrollView(
+              child: StreamProvider<NetworkStatus>(
+                create: (context) => NetworkStatusService.instance.networkStream,
+                initialData: NetworkStatus.online,
+                child: NetworkAware(
+                  action: () {
+                    // Call initState again -> refresh the page to fetch the data again when connected
+                    Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(
+                        builder: (context) => DealAppLayout(index: 0),
+                      ),
+                      (route) => false,
+                    );
+                  },
+                  onlineChild: const DealGridView(),
+                  offlineChild: Container(),
+                ),
+              ),
             ),
           ),
         )

@@ -67,6 +67,8 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
   bool _isFetching = false;
   final RefreshController _refreshController = RefreshController(initialRefresh: false);
   bool listView = false;
+  final ScrollController _scrollController = ScrollController();
+  bool canScroll = true;
 
   int _filterCount() {
     var count = 0;
@@ -127,8 +129,11 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
       _orders.clear();
       _page = 1;
     });
-    _search();
+    await _search();
     _refreshController.refreshCompleted(resetFooterState: true);
+    // Wait for controller to get the position with the new data
+    await Future.delayed(const Duration(milliseconds: 500));
+    _scrollListener();
   }
 
   @override
@@ -137,8 +142,17 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       await _search();
+      _scrollListener();
     });
     super.initState();
+  }
+
+  void _scrollListener() {
+    if (_scrollController.hasClients && _scrollController.position.maxScrollExtent > 0) {
+      canScroll = true;
+    } else {
+      canScroll = false;
+    }
   }
 
   Future<void> _itemAction({
@@ -347,12 +361,11 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                             onLoading: _search,
                             controller: _refreshController,
                             footer: customFooter(
-                              hide: (_orders.isNotEmpty &&
-                                      ((_orders.length < 4 && listView) || (_orders.length < 10 && !listView))) ||
-                                  _isFetching,
+                              hide: !canScroll || _isFetching,
                             ),
                             child: listView
                                 ? ListView.builder(
+                                    controller: _scrollController,
                                     itemCount: _orders.length,
                                     itemBuilder: (context, index) {
                                       Order order = _orders[index];
@@ -379,6 +392,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                     },
                                   )
                                 : MasonryGridView.builder(
+                                    controller: _scrollController,
                                     itemCount: _orders.length,
                                     gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(
                                       crossAxisCount: 2,

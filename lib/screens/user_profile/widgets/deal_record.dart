@@ -155,22 +155,28 @@ class _DealRecordState extends State<DealRecord> {
                         ),
                         // Username
                         if (!widget.disableUsername)
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.person_sharp,
-                                color: AppColor.paragraph,
-                                size: 20,
-                              ),
-                              Text(
-                                widget.order.ownerUsername,
-                                style: TextStyle(
-                                  fontSize: 12,
+                          SizedBox(
+                            width: 100,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.person_sharp,
                                   color: AppColor.paragraph,
+                                  size: 20,
                                 ),
-                              ),
-                            ],
+                                Flexible(
+                                  child: Text(
+                                    widget.order.ownerUsername,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: AppColor.paragraph,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                       ],
                     ),

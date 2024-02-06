@@ -365,5 +365,6 @@
   "yourLocation": "您的位置",
   "dealer2": "发单者",
   "doer2": "接单者",
-  "failedTime": "失败时间"
+  "failedTime": "失败时间",
+  "dealDeleted": "此任务已被删除"
 }

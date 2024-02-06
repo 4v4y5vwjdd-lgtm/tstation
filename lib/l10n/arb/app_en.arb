@@ -368,5 +368,6 @@
   "yourLocation": "Your Location",
   "dealer2": "Dealer",
   "doer2": "Doer",
-  "failedTime": "Failed Time"
+  "failedTime": "Failed Time",
+  "dealDeleted": "This deal is deleted"
 }

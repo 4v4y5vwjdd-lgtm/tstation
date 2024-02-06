@@ -6,6 +6,7 @@ import '../../../models/translation.dart';
 import '../../../utils/toast.dart';
 import '../config/definition.dart';
 import '../enums/supported_locale.dart';
+import '../enums/verify_status.dart';
 import '../l10n/l10n.dart';
 import '../services/api.dart';
 
@@ -78,7 +79,7 @@ class Order {
   final List<String>? imageNames;
   final List<Uri?> imageUrls;
   final Uri? evident;
-  final String? verify;
+  final VerifyStatus? verify;
   final int? views;
   final Payment? payment;
   final Map<String, dynamic>? replyDetails;
@@ -161,7 +162,7 @@ class Order {
               .map((img) => Uri.tryParse(img['url'] ?? '::Not valid URI::'))
               .firstOrNull
           : null,
-      verify: json['verify'],
+      verify: VerifyStatus.fromFieldName(json['verify']),
       views: json['views'],
       payment: json['payment'] == null ? null : Payment.fromJson(json['payment']),
       replyDetails: json['reply'],

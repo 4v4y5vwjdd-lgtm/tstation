@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 
 import '../../../enums/network_status.dart';
+import '../../../enums/verify_status.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
@@ -42,6 +43,8 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
   bool selectMode = false;
   List<String> selected = [];
   bool selectedAll = false;
+  final ScrollController _scrollController = ScrollController();
+  bool canScroll = true;
 
   Future<void> _fetch(bool refresh) async {
     if (_isFetching) return;
@@ -89,12 +92,18 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
 
     await _fetch(true);
     for (var order in _orders) {
-      if (order.statusId != 12 || (order.verify != 'pending' && order.verify != 'verify')) {
+      if (order.statusId != 12 || (order.verify != VerifyStatus.pending && order.verify != VerifyStatus.verified)) {
         _inactiveOrders.add(order);
       }
     }
-    _orders.removeWhere((order) => order.statusId != 12 || (order.verify != 'pending' && order.verify != 'verify'));
+    if (_orders.isNotEmpty) {
+      _orders.removeWhere((order) =>
+          order.statusId != 12 || (order.verify != VerifyStatus.pending && order.verify != VerifyStatus.verified));
+    }
     _refreshController.refreshCompleted(resetFooterState: true);
+    // Wait for controller to get the position with the new data
+    await Future.delayed(const Duration(milliseconds: 500));
+    _scrollListener();
   }
 
   @override
@@ -103,14 +112,26 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
       context.loaderOverlay.show();
       await _fetch(true);
       for (var order in _orders) {
-        if (order.statusId != 12 || (order.verify != 'pending' && order.verify != 'verify')) {
+        if (order.statusId != 12 || (order.verify != VerifyStatus.pending && order.verify != VerifyStatus.verified)) {
           _inactiveOrders.add(order);
         }
       }
-      _orders.removeWhere((order) => order.statusId != 12 || (order.verify != 'pending' && order.verify != 'verify'));
+      if (_orders.isNotEmpty) {
+        _orders.removeWhere((order) =>
+            order.statusId != 12 || (order.verify != VerifyStatus.pending && order.verify != VerifyStatus.verified));
+      }
+      _scrollListener();
       if (context.mounted) context.loaderOverlay.hide();
     });
     super.initState();
+  }
+
+  void _scrollListener() {
+    if (_scrollController.hasClients && _scrollController.position.maxScrollExtent > 0) {
+      canScroll = true;
+    } else {
+      canScroll = false;
+    }
   }
 
   @override
@@ -162,387 +183,387 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
           ),
           centerTitle: true,
         ),
-        body: StreamProvider<NetworkStatus>(
-          create: (context) => NetworkStatusService.instance.networkStream,
-          initialData: NetworkStatus.online,
-          child: NetworkAware(
-            onlineChild: Stack(
-              children: [
-                SizedBox(
-                  width: MediaQuery.of(context).size.width,
-                  height: MediaQuery.of(context).size.height * 0.9,
-                  child: ScrollConfiguration(
-                    behavior: DisableScrollGlow(),
-                    child: ptr.SmartRefresher(
-                      enablePullDown: true,
-                      enablePullUp: true,
-                      onRefresh: _refresh,
-                      onLoading: () {
-                        _fetch(false);
-                      },
-                      controller: _refreshController,
-                      footer: customFooter(
-                        hide: _orders.isNotEmpty && _orders.length < 4,
-                      ),
-                      child: _orders.isEmpty && _inactiveOrders.isEmpty
-                          ? SizedBox(
-                              width: MediaQuery.of(context).size.width,
-                              height: MediaQuery.of(context).size.height * 0.9,
-                              child: Center(
-                                child: Text(L10n.of(context)!.noFavorite),
-                              ),
-                            )
-                          : SingleChildScrollView(
-                              child: Column(
-                                children: [
-                                  _inactiveOrders.isNotEmpty
-                                      ? Container(
-                                          decoration: BoxDecoration(
-                                            border: Border.all(
-                                              color: AppColor.paragraph.withOpacity(0.5),
-                                              width: 3,
-                                            ),
-                                          ),
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Container(
-                                                color: AppColor.paragraph.withOpacity(0.5),
-                                                padding: const EdgeInsets.all(5),
-                                                child: Text(
-                                                  L10n.of(context)!.inactiveFavorites,
-                                                  style: const TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize: 14,
-                                                  ),
+        body: ScrollConfiguration(
+          behavior: DisableScrollGlow(),
+          child: SingleChildScrollView(
+            controller: _scrollController,
+            child: StreamProvider<NetworkStatus>(
+              create: (context) => NetworkStatusService.instance.networkStream,
+              initialData: NetworkStatus.online,
+              child: NetworkAware(
+                onlineChild: Stack(
+                  children: [
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width,
+                      height: MediaQuery.of(context).size.height * 0.9,
+                      child: ptr.SmartRefresher(
+                        enablePullDown: true,
+                        enablePullUp: true,
+                        onRefresh: _refresh,
+                        onLoading: () {
+                          _fetch(false);
+                        },
+                        controller: _refreshController,
+                        footer: customFooter(
+                          hide: !canScroll,
+                        ),
+                        child: _isFetching
+                            ? Container()
+                            : _orders.isEmpty && _inactiveOrders.isEmpty
+                                ? NoRecord(
+                                    customText: L10n.of(context)!.noFavorite,
+                                  )
+                                : Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      _inactiveOrders.isNotEmpty
+                                          ? Container(
+                                              decoration: BoxDecoration(
+                                                border: Border.all(
+                                                  color: AppColor.paragraph.withOpacity(0.5),
+                                                  width: 3,
                                                 ),
                                               ),
-                                              for (var order in _inactiveOrders)
-                                                Stack(
-                                                  children: [
-                                                    GestureDetector(
-                                                      onTap: selectMode
-                                                          ? () {
-                                                              String id = order.id.toString();
-                                                              setState(() {
-                                                                selected.contains(id)
-                                                                    ? selected.remove(id)
-                                                                    : selected.add(id);
-                                                              });
-                                                            }
-                                                          : null,
-                                                      child: DealRecord(
-                                                        order: order,
-                                                        showBorder: true,
-                                                        inactive: true,
-                                                        onLongPress: () {
-                                                          setState(() {
-                                                            selectMode = !selectMode;
-                                                            selected.clear();
-                                                          });
-                                                        },
-                                                        onTap: () async {
-                                                          Widget page = await pagePresetByStatus(
-                                                            context: context,
-                                                            order: order,
-                                                            user: user,
-                                                            isCreatedDeals: order.ownerId == user.id,
-                                                          );
-                                                          if (context.mounted) {
-                                                            Navigator.of(context).push(
-                                                              MaterialPageRoute(
-                                                                builder: (context) => page,
-                                                              ),
-                                                            );
-                                                          }
-                                                        },
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Container(
+                                                    color: AppColor.paragraph.withOpacity(0.5),
+                                                    padding: const EdgeInsets.all(5),
+                                                    child: Text(
+                                                      L10n.of(context)!.inactiveFavorites,
+                                                      style: const TextStyle(
+                                                        color: Colors.white,
+                                                        fontSize: 14,
                                                       ),
                                                     ),
-                                                    if (selectMode)
-                                                      Positioned(
-                                                        bottom: 12,
-                                                        right: 12,
-                                                        child: OutlinedButton(
-                                                          onPressed: () {
-                                                            String id = order.id.toString();
-                                                            setState(() {
-                                                              selected.contains(id)
-                                                                  ? selected.remove(id)
-                                                                  : selected.add(id);
-                                                              if (selected.length ==
-                                                                  _orders.length + _inactiveOrders.length) {
-                                                                selectedAll = true;
-                                                              } else {
-                                                                selectedAll = false;
+                                                  ),
+                                                  for (var order in _inactiveOrders)
+                                                    Stack(
+                                                      children: [
+                                                        GestureDetector(
+                                                          onTap: selectMode
+                                                              ? () {
+                                                                  String id = order.id.toString();
+                                                                  setState(() {
+                                                                    selected.contains(id)
+                                                                        ? selected.remove(id)
+                                                                        : selected.add(id);
+                                                                  });
+                                                                }
+                                                              : null,
+                                                          child: DealRecord(
+                                                            order: order,
+                                                            showBorder: true,
+                                                            inactive: true,
+                                                            onLongPress: () {
+                                                              setState(() {
+                                                                selectMode = !selectMode;
+                                                                selected.clear();
+                                                              });
+                                                            },
+                                                            onTap: () async {
+                                                              Widget page = await pagePresetByStatus(
+                                                                context: context,
+                                                                order: order,
+                                                                user: user,
+                                                                isCreatedDeals: order.ownerId == user.id,
+                                                              );
+                                                              if (context.mounted) {
+                                                                Navigator.of(context).push(
+                                                                  MaterialPageRoute(
+                                                                    builder: (context) => page,
+                                                                  ),
+                                                                );
                                                               }
-                                                            });
-                                                          },
-                                                          style: OutlinedButton.styleFrom(
-                                                            shape: const CircleBorder(),
-                                                            side: BorderSide(
-                                                              color: AppColor.primary,
-                                                            ),
-                                                            minimumSize: const Size(0, 0),
-                                                            padding: const EdgeInsets.all(5),
-                                                            backgroundColor: selected.contains(order.id.toString())
-                                                                ? AppColor.primary
-                                                                : Colors.white,
-                                                          ),
-                                                          child: Icon(
-                                                            Icons.check,
-                                                            size: 14,
-                                                            color: selected.contains(order.id.toString())
-                                                                ? Colors.white
-                                                                : AppColor.primary,
+                                                            },
                                                           ),
                                                         ),
-                                                      ),
-                                                  ],
-                                                ),
-                                            ],
-                                          ),
-                                        )
-                                      : Container(),
-                                  for (var order in _orders)
-                                    Stack(
-                                      children: [
-                                        DealRecord(
-                                          onLongPress: () {
-                                            setState(() {
-                                              selectMode = !selectMode;
-                                              selected.clear();
-                                            });
-                                          },
-                                          order: order,
-                                          showBorder: true,
-                                          onTap: () async {
-                                            Widget page = await pagePresetByStatus(
-                                              context: context,
-                                              order: order,
-                                              user: user,
-                                              isCreatedDeals: order.ownerId == user.id,
-                                            );
-                                            if (context.mounted) {
-                                              Navigator.of(context).push(
-                                                MaterialPageRoute(
-                                                  builder: (context) => page,
-                                                ),
-                                              );
-                                            }
-                                          },
-                                        ),
-                                        if (selectMode)
-                                          Positioned(
-                                            bottom: 12,
-                                            right: 12,
-                                            child: OutlinedButton(
-                                              onPressed: () {
-                                                String id = order.id.toString();
+                                                        if (selectMode)
+                                                          Positioned(
+                                                            bottom: 12,
+                                                            right: 12,
+                                                            child: OutlinedButton(
+                                                              onPressed: () {
+                                                                String id = order.id.toString();
+                                                                setState(() {
+                                                                  selected.contains(id)
+                                                                      ? selected.remove(id)
+                                                                      : selected.add(id);
+                                                                  if (selected.length ==
+                                                                      _orders.length + _inactiveOrders.length) {
+                                                                    selectedAll = true;
+                                                                  } else {
+                                                                    selectedAll = false;
+                                                                  }
+                                                                });
+                                                              },
+                                                              style: OutlinedButton.styleFrom(
+                                                                shape: const CircleBorder(),
+                                                                side: BorderSide(
+                                                                  color: AppColor.primary,
+                                                                ),
+                                                                minimumSize: const Size(0, 0),
+                                                                padding: const EdgeInsets.all(5),
+                                                                backgroundColor: selected.contains(order.id.toString())
+                                                                    ? AppColor.primary
+                                                                    : Colors.white,
+                                                              ),
+                                                              child: Icon(
+                                                                Icons.check,
+                                                                size: 14,
+                                                                color: selected.contains(order.id.toString())
+                                                                    ? Colors.white
+                                                                    : AppColor.primary,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                      ],
+                                                    ),
+                                                ],
+                                              ),
+                                            )
+                                          : Container(),
+                                      for (var order in _orders)
+                                        Stack(
+                                          children: [
+                                            DealRecord(
+                                              onLongPress: () {
                                                 setState(() {
-                                                  selected.contains(id) ? selected.remove(id) : selected.add(id);
-                                                  if (selected.length == _orders.length + _inactiveOrders.length) {
-                                                    selectedAll = true;
-                                                  } else {
-                                                    selectedAll = false;
-                                                  }
+                                                  selectMode = !selectMode;
+                                                  selected.clear();
                                                 });
                                               },
-                                              style: OutlinedButton.styleFrom(
-                                                shape: const CircleBorder(),
-                                                side: BorderSide(
-                                                  color: AppColor.primary,
-                                                ),
-                                                minimumSize: const Size(0, 0),
-                                                padding: const EdgeInsets.all(5),
-                                                backgroundColor: selected.contains(order.id.toString())
-                                                    ? AppColor.primary
-                                                    : Colors.white,
-                                              ),
-                                              child: Icon(
-                                                Icons.check,
-                                                size: 14,
-                                                color: selected.contains(order.id.toString())
-                                                    ? Colors.white
-                                                    : AppColor.primary,
-                                              ),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  if (selectMode)
-                                    const SizedBox(
-                                      height: 70,
-                                    ),
-                                ],
-                              ),
-                            ),
-                    ),
-                  ),
-                ),
-                if (selectMode)
-                  Positioned(
-                    bottom: 0,
-                    child: Container(
-                      width: MediaQuery.of(context).size.width,
-                      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          width: 0.5,
-                          color: AppColor.paragraph.withOpacity(0.6),
-                        ),
-                        color: Colors.white,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          TextButton(
-                            style: TextButton.styleFrom(
-                              minimumSize: const Size(0, 0),
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              padding: EdgeInsets.zero,
-                              splashFactory: NoSplash.splashFactory,
-                            ),
-                            onPressed: () {
-                              setState(() {
-                                selectedAll = !selectedAll;
-                                if (selectedAll) {
-                                  selected.addAll([for (var order in _orders) order.id.toString()]);
-                                  selected.addAll([for (var order in _inactiveOrders) order.id.toString()]);
-                                } else {
-                                  selected.clear();
-                                }
-                              });
-                            },
-                            child: Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(3),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: selectedAll ? Colors.white : AppColor.primary,
-                                    ),
-                                    color: selectedAll ? AppColor.primary : Colors.white,
-                                  ),
-                                  child: Icon(
-                                    Icons.check,
-                                    size: 14,
-                                    color: selectedAll ? Colors.white : AppColor.primary,
-                                  ),
-                                ),
-                                const SizedBox(
-                                  width: 5,
-                                ),
-                                Text(
-                                  L10n.of(context)!.selectAll,
-                                  style: TextStyle(
-                                    color: AppColor.primary,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w400,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(left: 10),
-                            child: SizedBox(
-                              width: 220,
-                              height: 40,
-                              child: FloatingActionButton.extended(
-                                // Disable scaling animation
-                                heroTag: null,
-                                elevation: 0,
-                                highlightElevation: 0,
-                                backgroundColor: AppColor.primary.withOpacity(0.7),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                                label: Text(
-                                  L10n.of(context)!.unfavorite,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                onPressed: () {
-                                  Dialogs.materialDialog(
-                                    context: context,
-                                    title: L10n.of(context)!.unfavorite,
-                                    msg: L10n.of(context)!.sureToUnfavorite,
-                                    actions: [
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                        children: [
-                                          SizedBox(
-                                            width: MediaQuery.of(context).size.width * 0.32,
-                                            height: 35,
-                                            child: OutlinedButton(
-                                              style: OutlinedButton.styleFrom(
-                                                backgroundColor: Colors.transparent,
-                                                foregroundColor: AppColor.paragraph,
-                                              ),
-                                              onPressed: () {
-                                                Navigator.of(context).pop();
+                                              order: order,
+                                              showBorder: true,
+                                              onTap: () async {
+                                                Widget page = await pagePresetByStatus(
+                                                  context: context,
+                                                  order: order,
+                                                  user: user,
+                                                  isCreatedDeals: order.ownerId == user.id,
+                                                );
+                                                if (context.mounted) {
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                      builder: (context) => page,
+                                                    ),
+                                                  );
+                                                }
                                               },
-                                              child: Text(
-                                                L10n.of(context)!.close,
-                                                style: TextStyle(
-                                                  color: AppColor.paragraph,
-                                                  fontSize: 13,
-                                                ),
-                                              ),
                                             ),
-                                          ),
-                                          StatefulBuilder(
-                                            builder: (context, setState) {
-                                              return SizedBox(
-                                                width: MediaQuery.of(context).size.width * 0.32,
-                                                height: 35,
-                                                child: ElevatedButton(
-                                                  style: ElevatedButton.styleFrom(
-                                                    elevation: 0,
-                                                    backgroundColor: AppColor.primary,
-                                                  ),
-                                                  onPressed: () async {
-                                                    await User.massRemoveFavorites(
-                                                      context,
-                                                      selected,
-                                                    ).then((value) {
-                                                      Navigator.of(context).pop();
-                                                      Navigator.of(context).pushReplacement(
-                                                        MaterialPageRoute(
-                                                          builder: (context) => const FavoriteScreen(),
-                                                        ),
-                                                      );
+                                            if (selectMode)
+                                              Positioned(
+                                                bottom: 12,
+                                                right: 12,
+                                                child: OutlinedButton(
+                                                  onPressed: () {
+                                                    String id = order.id.toString();
+                                                    setState(() {
+                                                      selected.contains(id) ? selected.remove(id) : selected.add(id);
+                                                      if (selected.length == _orders.length + _inactiveOrders.length) {
+                                                        selectedAll = true;
+                                                      } else {
+                                                        selectedAll = false;
+                                                      }
                                                     });
                                                   },
+                                                  style: OutlinedButton.styleFrom(
+                                                    shape: const CircleBorder(),
+                                                    side: BorderSide(
+                                                      color: AppColor.primary,
+                                                    ),
+                                                    minimumSize: const Size(0, 0),
+                                                    padding: const EdgeInsets.all(5),
+                                                    backgroundColor: selected.contains(order.id.toString())
+                                                        ? AppColor.primary
+                                                        : Colors.white,
+                                                  ),
+                                                  child: Icon(
+                                                    Icons.check,
+                                                    size: 14,
+                                                    color: selected.contains(order.id.toString())
+                                                        ? Colors.white
+                                                        : AppColor.primary,
+                                                  ),
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                      if (selectMode)
+                                        const SizedBox(
+                                          height: 70,
+                                        ),
+                                    ],
+                                  ),
+                      ),
+                    ),
+                    if (selectMode)
+                      Positioned(
+                        bottom: 0,
+                        child: Container(
+                          width: MediaQuery.of(context).size.width,
+                          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              width: 0.5,
+                              color: AppColor.paragraph.withOpacity(0.6),
+                            ),
+                            color: Colors.white,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              TextButton(
+                                style: TextButton.styleFrom(
+                                  minimumSize: const Size(0, 0),
+                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  padding: EdgeInsets.zero,
+                                  splashFactory: NoSplash.splashFactory,
+                                ),
+                                onPressed: () {
+                                  setState(() {
+                                    selectedAll = !selectedAll;
+                                    if (selectedAll) {
+                                      selected.addAll([for (var order in _orders) order.id.toString()]);
+                                      selected.addAll([for (var order in _inactiveOrders) order.id.toString()]);
+                                    } else {
+                                      selected.clear();
+                                    }
+                                  });
+                                },
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(3),
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: selectedAll ? Colors.white : AppColor.primary,
+                                        ),
+                                        color: selectedAll ? AppColor.primary : Colors.white,
+                                      ),
+                                      child: Icon(
+                                        Icons.check,
+                                        size: 14,
+                                        color: selectedAll ? Colors.white : AppColor.primary,
+                                      ),
+                                    ),
+                                    const SizedBox(
+                                      width: 5,
+                                    ),
+                                    Text(
+                                      L10n.of(context)!.selectAll,
+                                      style: TextStyle(
+                                        color: AppColor.primary,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.only(left: 10),
+                                child: SizedBox(
+                                  width: 220,
+                                  height: 40,
+                                  child: FloatingActionButton.extended(
+                                    // Disable scaling animation
+                                    heroTag: null,
+                                    elevation: 0,
+                                    highlightElevation: 0,
+                                    backgroundColor: AppColor.primary.withOpacity(0.7),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                                    label: Text(
+                                      L10n.of(context)!.unfavorite,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    onPressed: () {
+                                      Dialogs.materialDialog(
+                                        context: context,
+                                        title: L10n.of(context)!.unfavorite,
+                                        msg: L10n.of(context)!.sureToUnfavorite,
+                                        actions: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                            children: [
+                                              SizedBox(
+                                                width: MediaQuery.of(context).size.width * 0.32,
+                                                height: 35,
+                                                child: OutlinedButton(
+                                                  style: OutlinedButton.styleFrom(
+                                                    backgroundColor: Colors.transparent,
+                                                    foregroundColor: AppColor.paragraph,
+                                                  ),
+                                                  onPressed: () {
+                                                    Navigator.of(context).pop();
+                                                  },
                                                   child: Text(
-                                                    L10n.of(context)!.confirm,
-                                                    style: const TextStyle(
-                                                      color: Colors.white,
+                                                    L10n.of(context)!.close,
+                                                    style: TextStyle(
+                                                      color: AppColor.paragraph,
                                                       fontSize: 13,
                                                     ),
                                                   ),
                                                 ),
-                                              );
-                                            },
+                                              ),
+                                              StatefulBuilder(
+                                                builder: (context, setState) {
+                                                  return SizedBox(
+                                                    width: MediaQuery.of(context).size.width * 0.32,
+                                                    height: 35,
+                                                    child: ElevatedButton(
+                                                      style: ElevatedButton.styleFrom(
+                                                        elevation: 0,
+                                                        backgroundColor: AppColor.primary,
+                                                      ),
+                                                      onPressed: () async {
+                                                        await User.massRemoveFavorites(
+                                                          context,
+                                                          selected,
+                                                        ).then((value) {
+                                                          Navigator.of(context).pop();
+                                                          Navigator.of(context).pushReplacement(
+                                                            MaterialPageRoute(
+                                                              builder: (context) => const FavoriteScreen(),
+                                                            ),
+                                                          );
+                                                        });
+                                                      },
+                                                      child: Text(
+                                                        L10n.of(context)!.confirm,
+                                                        style: const TextStyle(
+                                                          color: Colors.white,
+                                                          fontSize: 13,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ],
                                           ),
                                         ],
-                                      ),
-                                    ],
-                                  );
-                                },
-                              ),
-                            ),
-                          )
-                        ],
+                                      );
+                                    },
+                                  ),
+                                ),
+                              )
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-              ],
-            ),
-            offlineChild: RefreshIndicator(
-              onRefresh: _refresh,
-              child: const NoRecord(),
+                  ],
+                ),
+                offlineChild: RefreshIndicator(
+                  onRefresh: _refresh,
+                  child: const NoRecord(),
+                ),
+              ),
             ),
           ),
         ),

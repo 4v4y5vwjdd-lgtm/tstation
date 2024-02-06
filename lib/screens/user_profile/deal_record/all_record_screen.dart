@@ -40,6 +40,8 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
   bool _isFetching = false; // Scroll fetching loading
   PaginatedData<List<Order>>? _response;
   final ptr.RefreshController _refreshController = ptr.RefreshController(initialRefresh: false);
+  final ScrollController _scrollController = ScrollController();
+  bool canScroll = true;
 
   User user = _getIt.get<User>();
 
@@ -85,8 +87,19 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
       _isFetching = false;
       _page = 1;
     });
-    _fetch();
+    await _fetch();
     _refreshController.refreshCompleted(resetFooterState: true);
+    // Wait for controller to get the position with the new data
+    await Future.delayed(const Duration(milliseconds: 500));
+    _scrollListener();
+  }
+
+  void _scrollListener() {
+    if (_scrollController.hasClients && _scrollController.position.maxScrollExtent > 0) {
+      canScroll = true;
+    } else {
+      canScroll = false;
+    }
   }
 
   @override
@@ -94,6 +107,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       await _fetch();
+      _scrollListener();
       if (context.mounted) context.loaderOverlay.hide();
     });
     super.initState();
@@ -133,39 +147,45 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
                   onLoading: _fetch,
                   controller: _refreshController,
                   footer: customFooter(
-                    hide: _orders.isNotEmpty && _orders.length < 4,
+                    hide: !canScroll,
                   ),
-                  child: ListView.builder(
-                    itemCount: _orders.length,
-                    itemBuilder: (context, index) {
-                      return Column(
-                        children: [
-                          if (_orders[index].statusId != 35 && _orders[index].acceptStatusId != 36)
-                            DealRecord(
-                              order: _orders[index],
-                              showBorder: true,
-                              displayStatus:
-                                  widget.isCreatedDeals ? _orders[index].statusName : _orders[index].acceptStatusName,
-                              onTap: () async {
-                                Widget page = await pagePresetByStatus(
-                                  context: context,
-                                  order: _orders[index],
-                                  user: user,
-                                  isCreatedDeals: widget.isCreatedDeals,
+                  child: _isFetching
+                      ? Container()
+                      : _orders.isEmpty
+                          ? const NoRecord()
+                          : ListView.builder(
+                              controller: _scrollController,
+                              itemCount: _orders.length,
+                              itemBuilder: (context, index) {
+                                return Column(
+                                  children: [
+                                    if (_orders[index].statusId != 35 && _orders[index].acceptStatusId != 36)
+                                      DealRecord(
+                                        order: _orders[index],
+                                        showBorder: true,
+                                        displayStatus: widget.isCreatedDeals
+                                            ? _orders[index].statusName
+                                            : _orders[index].acceptStatusName,
+                                        onTap: () async {
+                                          Widget page = await pagePresetByStatus(
+                                            context: context,
+                                            order: _orders[index],
+                                            user: user,
+                                            isCreatedDeals: widget.isCreatedDeals,
+                                          );
+                                          if (context.mounted) {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (context) => page,
+                                              ),
+                                            );
+                                          }
+                                        },
+                                      ),
+                                  ],
                                 );
-                                if (context.mounted) {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => page,
-                                    ),
-                                  );
-                                }
                               },
                             ),
-                        ],
-                      );
-                    },
-                  ),
                 ),
               ),
               offlineChild: RefreshIndicator(

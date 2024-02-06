@@ -112,22 +112,28 @@ class DealList extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.person_sharp,
-                                      color: AppColor.paragraph,
-                                      size: 16,
-                                    ),
-                                    Text(
-                                      order.ownerUsername,
-                                      style: TextStyle(
-                                        fontSize: 12,
+                                SizedBox(
+                                  width: 100,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.person_sharp,
                                         color: AppColor.paragraph,
+                                        size: 16,
                                       ),
-                                    ),
-                                  ],
+                                      Flexible(
+                                        child: Text(
+                                          order.ownerUsername,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: AppColor.paragraph,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),

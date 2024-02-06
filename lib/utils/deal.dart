@@ -554,6 +554,11 @@ Future<Widget> pagePresetByStatus({
         );
       }
 
+    case 35:
+    case 36:
+      return ViewOrderScreen(
+        order: order,
+      );
     default:
       final User user = GetIt.instance.get<User>();
       bool apply = isApplying(
@@ -640,7 +645,8 @@ String displayCountryName(Country country, {bool code = false}) {
       return country.nameTranslations['yue']!;
     case 'zh':
       String name = country.nameTranslations['zh'] ?? '';
-      if (AppLocalization.currentCountryCode == '1') {
+      if (country.dialCode == '852') {
+        // Remove `中国` and `特别行政区`
         int startIndex = country.nameTranslations['zh']!.indexOf('香港');
         if (startIndex != -1) {
           int endIndex = startIndex + 2;

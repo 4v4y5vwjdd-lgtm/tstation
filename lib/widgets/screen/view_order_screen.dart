@@ -12,6 +12,7 @@ import 'package:timeago/timeago.dart' as timeago;
 import '../../config/definition.dart';
 import '../../enums/sorting_order.dart';
 import '../../enums/supported_locale.dart';
+import '../../enums/verify_status.dart';
 import '../../l10n/l10n.dart';
 import '../../models/category.dart';
 import '../../models/order.dart';
@@ -81,8 +82,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   bool mapVisible = true;
   List<PopupMenuEntry> popupMenuButtons = [];
   bool isFavorite = false;
-  late final bool canShare =
-      widget.order.statusId == 12 && (widget.order.verify == 'verfied' || widget.order.verify == 'pending');
+  late final bool canShare = widget.order.statusId == 12 &&
+      (widget.order.verify == VerifyStatus.verified || widget.order.verify == VerifyStatus.pending);
 
   @override
   void initState() {
@@ -356,15 +357,38 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                       const SizedBox(
                         height: 5,
                       ),
-                      if (widget.order.verify == 'warning')
+                      if (widget.order.statusId == 35) ...[
                         Padding(
                           padding: const EdgeInsets.fromLTRB(10, 12, 0, 0),
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
+                                Icons.dangerous,
+                                color: AppColor.error,
+                                size: 20,
+                              ),
+                              const SizedBox(
+                                width: 3,
+                              ),
+                              Text(
+                                L10n.of(context)!.dealDeleted,
+                                style: TextStyle(
+                                  color: AppColor.error,
+                                  fontSize: 14,
+                                ),
+                              )
+                            ],
+                          ),
+                        ),
+                      ] else if (widget.order.verify == VerifyStatus.warning) ...[
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(10, 12, 0, 0),
+                          child: Row(
+                            children: [
+                              Icon(
                                 Icons.warning_rounded,
-                                color: Color(0xfff5bd00),
-                                size: 16,
+                                color: AppColor.warning,
+                                size: 20,
                               ),
                               const SizedBox(
                                 width: 3,
@@ -373,14 +397,15 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 widget.order.ownerId != _user.id
                                     ? L10n.of(context)!.dealWarned
                                     : L10n.of(context)!.dealInvisible,
-                                style: const TextStyle(
-                                  color: Color(0xfff5bd00),
-                                  fontSize: 13,
+                                style: TextStyle(
+                                  color: AppColor.warning,
+                                  fontSize: 14,
                                 ),
                               )
                             ],
                           ),
                         ),
+                      ],
                       Padding(
                         padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
                         child: SizedBox(
