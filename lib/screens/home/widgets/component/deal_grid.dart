@@ -1,3 +1,4 @@
+import 'package:flex_list/flex_list.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../config/definition.dart';
@@ -111,7 +112,7 @@ class DealGrid extends StatelessWidget {
                       order.title,
                       style: TextStyle(
                         fontWeight: FontWeight.w500,
-                        fontSize: noImage ? 18 : 15,
+                        fontSize: noImage ? 20 : 17,
                       ),
                       maxLines: noImage ? 3 : 2,
                       overflow: TextOverflow.ellipsis,
@@ -218,7 +219,7 @@ class DealGrid extends StatelessWidget {
                               size: 16,
                             ),
                             SizedBox(
-                              width: MediaQuery.of(context).size.width * 0.16,
+                              width: width / 2.7,
                               child: Text(
                                 order.ownerUsername,
                                 style: TextStyle(
@@ -239,7 +240,7 @@ class DealGrid extends StatelessWidget {
                                   UnderlineText(
                                     text: ('\$${currency.format(order.price)}').split('.')[0],
                                     style: TextStyle(
-                                      fontSize: 15,
+                                      fontSize: 16,
                                       color: AppColor.primary,
                                     ),
                                     color: AppColor.secondary,
@@ -262,7 +263,7 @@ class DealGrid extends StatelessWidget {
                                   locale: Localizations.localeOf(context).toString(),
                                 ),
                                 style: TextStyle(
-                                  fontSize: 15,
+                                  fontSize: 16,
                                   color: AppColor.primary,
                                 ),
                                 color: AppColor.secondary,

@@ -431,7 +431,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                 L10n.of(context)!.edit,
                                                                 style: TextStyle(
                                                                   color: AppColor.paragraph,
-                                                                  fontSize: 13,
+                                                                  fontSize: 14,
                                                                 ),
                                                               ),
                                                               floatingButtonColor: AppColor.secondary.withOpacity(0.7),
@@ -448,7 +448,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                 L10n.of(context)!.publish,
                                                                 style: const TextStyle(
                                                                   color: Colors.white,
-                                                                  fontSize: 13,
+                                                                  fontSize: 14,
                                                                 ),
                                                               ),
                                                               secondaryButtonColor: AppColor.primary.withOpacity(0.7),
@@ -579,7 +579,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                       : L10n.of(context)!.unpublish,
                                                                   style: const TextStyle(
                                                                     color: Colors.white,
-                                                                    fontSize: 13,
+                                                                    fontSize: 14,
                                                                   ),
                                                                 ),
                                                                 floatingButtonColor:
@@ -620,7 +620,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                         L10n.of(context)!.extraFee,
                                                                         style: const TextStyle(
                                                                           color: Colors.white,
-                                                                          fontSize: 13,
+                                                                          fontSize: 14,
                                                                         ),
                                                                       ),
                                                                 secondaryButtonAction: applied

@@ -220,6 +220,8 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                   child: Column(
                     children: [
                       Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Padding(
                             padding: const EdgeInsets.all(8.0),
@@ -228,6 +230,16 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                               style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Text(
+                              localTimezone(widget.review?.createTime)!,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColor.paragraph,
                               ),
                             ),
                           ),
@@ -265,8 +277,8 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                           children: [
                                             Text(
                                               widget.doRecord
-                                                  ? '${L10n.of(context)!.dealer}: '
-                                                  : '${L10n.of(context)!.doer}: ',
+                                                  ? '${L10n.of(context)!.dealer2}: '
+                                                  : '${L10n.of(context)!.doer2}: ',
                                               style: TextStyle(
                                                 color: AppColor.primary,
                                                 fontSize: 12,

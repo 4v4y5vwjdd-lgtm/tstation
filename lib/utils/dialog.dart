@@ -26,6 +26,7 @@ import '../main.dart';
 import '../models/partner.dart';
 import '../models/payment.dart';
 import '../models/review.dart';
+import '../models/translation.dart';
 import '../models/user.dart';
 import '../screens/user_profile/deal_record/accept_application_screen.dart';
 import '../screens/user_profile/deal_record/all_record_screen.dart';
@@ -38,7 +39,6 @@ import '../services/local_storage.dart';
 import '../styles/color.dart';
 import '../widgets/navigation.dart';
 
-import 'deal.dart';
 import 'location.dart';
 
 /// Every dialogs / modals used in this project
@@ -1888,12 +1888,8 @@ void countrySwitch(BuildContext context) {
     customViewPosition: CustomViewPosition.BEFORE_ACTION,
     customView: ListView.builder(
       shrinkWrap: true,
-      itemCount: AppLocalization.supportedCountries!.length,
+      itemCount: AppLocalization.countries!.length,
       itemBuilder: (context, index) {
-        final country = AppLocalization.supportedCountries![index];
-        final countryCode = AppLocalization.countryMap![country.dialCode];
-        String countryName = displayCountryName(country);
-
         return Column(
           children: [
             Divider(
@@ -1907,13 +1903,14 @@ void countrySwitch(BuildContext context) {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      countryName,
+                      Translation.fromFieldName('name', AppLocalization.countries![index])
+                          .get(AppLocalization.currentLocale!),
                       style: const TextStyle(
                         color: Colors.black,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
-                    if (AppLocalization.currentCountryCode == countryCode)
+                    if (AppLocalization.currentCountryCode == AppLocalization.countries![index]['code'])
                       Icon(
                         Icons.check,
                         color: AppColor.primary,
@@ -1922,8 +1919,8 @@ void countrySwitch(BuildContext context) {
                 ),
               ),
               onPressed: () {
-                lstorage.write(key: 'country', value: countryCode!);
-                AppLocalization.currentCountryCode = countryCode;
+                lstorage.write(key: 'country', value: AppLocalization.countries![index]['code']!);
+                AppLocalization.currentCountryCode = AppLocalization.countries![index]['code'];
                 Navigator.of(context).pushAndRemoveUntil(
                   MaterialPageRoute(
                     builder: (context) => DealAppLayout(index: 0),

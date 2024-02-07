@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 
 import 'package:get_it/get_it.dart';
-import 'package:intl_phone_field/countries.dart';
 
 import '../config/definition.dart';
 import '../enums/category_type.dart';
@@ -25,6 +24,7 @@ import '../screens/search/search_result_screen.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/user_profile/profile_screen.dart';
 import '../screens/user_profile/settings/setting_screen.dart';
+import '../services/api.dart';
 import '../styles/color.dart';
 import '../utils/deal.dart';
 import '../utils/dialog.dart';
@@ -32,7 +32,6 @@ import '../../../utils/toast.dart';
 import 'category/components/category_option.dart';
 import 'keyword_box.dart';
 import 'popup_menu.dart';
-import 'package:intl_phone_field/countries.dart' as intl_phone;
 import '../screens/home/nearby_screen.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -85,17 +84,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   DateTime? currentBackPressTime;
   final List<CategoryOption> _categories = [];
   Category? _category;
-  final Country currentCountry = intl_phone.countries
-      .where(
-        (e) =>
-            e.dialCode ==
-            AppLocalization.countryMap!.entries
-                .firstWhere(
-                  (entry) => entry.value == AppLocalization.currentCountryCode,
-                )
-                .key,
-      )
-      .first;
+  final currentCountry =
+      AppLocalization.countries!.where((country) => country['code'] == AppLocalization.currentCountryCode).first;
 
   @override
   void initState() {
@@ -108,12 +98,23 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     if (_getIt.get<User>().isLoggedIn) ...[
       PopupMenuItem(
         value: 0,
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => const OrderScreen(),
-            ),
-          );
+        onTap: () async {
+          await Api().get(
+            path: '/api/order/check-limit',
+            queries: {
+              'country_code': AppLocalization.currentCountryCode,
+            },
+          )?.then((res) {
+            if (res.success) {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => const OrderScreen(),
+                ),
+              );
+            } else {
+              AppToast.info(res.message);
+            }
+          });
         },
         child: Row(
           children: [
@@ -367,7 +368,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       Text(
-                        displayCountryName(currentCountry, code: true),
+                        displayCountryName(currentCountry),
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w400,
@@ -467,7 +468,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                 child: FittedBox(
                   child: FloatingActionButton(
                     heroTag: null,
-                    onPressed: () {
+                    onPressed: () async {
                       if (!_getIt.get<User>().isLoggedIn) {
                         AppToast.info(L10n.of(context)!.notLoggedIn);
                         Navigator.of(context).push(
@@ -476,11 +477,22 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                           ),
                         );
                       } else {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const OrderScreen(),
-                          ),
-                        );
+                        await Api().get(
+                          path: '/api/order/check-limit',
+                          queries: {
+                            'country_code': AppLocalization.currentCountryCode,
+                          },
+                        )?.then((res) {
+                          if (res.success) {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => const OrderScreen(),
+                              ),
+                            );
+                          } else {
+                            AppToast.info(res.message);
+                          }
+                        });
                       }
                     },
                     backgroundColor: Colors.white,
@@ -605,11 +617,22 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           break;
         case 2:
           if (!context.mounted) return;
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => const OrderScreen(),
-            ),
-          );
+          await Api().get(
+            path: '/api/order/check-limit',
+            queries: {
+              'country_code': AppLocalization.currentCountryCode,
+            },
+          )?.then((res) {
+            if (res.success) {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => const OrderScreen(),
+                ),
+              );
+            } else {
+              AppToast.info(res.message);
+            }
+          });
           return;
         case 3:
           final enable = await Geolocator.isLocationServiceEnabled();

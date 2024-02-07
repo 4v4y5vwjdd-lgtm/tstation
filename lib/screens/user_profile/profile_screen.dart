@@ -47,7 +47,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           _user.statusCount[status].toString(),
           style: TextStyle(
             color: AppColor.paragraph,
-            fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 10 : 11,
+            fontSize: 12,
           ),
         ),
       );
@@ -173,7 +173,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                       L10n.of(context)!.ageTitle,
                                       style: TextStyle(
                                         color: AppColor.primary,
-                                        fontSize: 11,
+                                        fontSize: 12,
                                       ),
                                       strutStyle: AppLocalization.currentLocale == SupportedLocale.en
                                           ? const StrutStyle(
@@ -332,6 +332,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             color: Colors.white,
                             size: 16,
                           ),
+                          const SizedBox(
+                            width: 3,
+                          ),
                           Text(
                             L10n.of(context)!.post,
                             style: const TextStyle(
@@ -364,6 +367,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Icons.attach_money,
                             color: Colors.white,
                             size: 16,
+                          ),
+                          const SizedBox(
+                            width: 3,
                           ),
                           Text(
                             L10n.of(context)!.payment,
@@ -402,6 +408,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             color: Colors.white,
                             size: 16,
                           ),
+                          const SizedBox(
+                            width: 3,
+                          ),
                           Text(
                             L10n.of(context)!.favorite,
                             style: const TextStyle(
@@ -433,7 +442,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               text: L10n.of(context)!.postDeal,
                               style: TextStyle(
                                 color: AppColor.theme,
-                                fontSize: 19,
+                                fontSize: 18,
                                 fontWeight: FontWeight.w500,
                               ),
                               color: AppColor.secondary,
@@ -467,7 +476,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 L10n.of(context)!.allRecords,
                                 style: TextStyle(
                                   color: AppColor.paragraph,
-                                  fontSize: 13,
+                                  fontSize: 14,
                                 ),
                                 textAlign: TextAlign.end,
                               ),
@@ -482,7 +491,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
                           SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.14,
+                            width: MediaQuery.of(context).size.width * 0.15,
                             child: IconTextButton(
                               onPress: () {
                                 Navigator.of(context)
@@ -502,7 +511,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 L10n.of(context)!.pPost,
                                 style: TextStyle(
                                   color: AppColor.paragraph,
-                                  fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 10 : 11,
+                                  fontSize: 12,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
@@ -510,7 +519,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             ),
                           ),
                           SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.14,
+                            width: MediaQuery.of(context).size.width * 0.15,
                             child: IconTextButton(
                               onPress: () async {
                                 Navigator.of(context)
@@ -530,7 +539,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 L10n.of(context)!.pApply,
                                 style: TextStyle(
                                   color: AppColor.paragraph,
-                                  fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 10 : 11,
+                                  fontSize: 12,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
@@ -538,7 +547,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             ),
                           ),
                           SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.14,
+                            width: MediaQuery.of(context).size.width * 0.15,
                             child: IconTextButton(
                               onPress: () {
                                 Navigator.of(context)
@@ -558,7 +567,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 L10n.of(context)!.pComplete,
                                 style: TextStyle(
                                   color: AppColor.paragraph,
-                                  fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 10 : 11,
+                                  fontSize: 12,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
@@ -566,7 +575,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             ),
                           ),
                           SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.14,
+                            width: MediaQuery.of(context).size.width * 0.15,
                             child: IconTextButton(
                               onPress: () {
                                 Navigator.of(context)
@@ -586,7 +595,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 L10n.of(context)!.pRate,
                                 style: TextStyle(
                                   color: AppColor.paragraph,
-                                  fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 10 : 11,
+                                  fontSize: 12,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
@@ -594,7 +603,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             ),
                           ),
                           SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.14,
+                            width: MediaQuery.of(context).size.width * 0.15,
                             child: IconTextButton(
                               onPress: () {
                                 Navigator.of(context)
@@ -614,7 +623,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 L10n.of(context)!.pReply,
                                 style: TextStyle(
                                   color: AppColor.paragraph,
-                                  fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 10 : 11,
+                                  fontSize: 12,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
@@ -679,7 +688,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
                           SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.14,
+                            width: MediaQuery.of(context).size.width * 0.15,
                             child: IconTextButton(
                               onPress: () {
                                 Navigator.of(context)
@@ -699,7 +708,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 L10n.of(context)!.applying,
                                 style: TextStyle(
                                   color: AppColor.paragraph,
-                                  fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 10 : 11,
+                                  fontSize: 12,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
@@ -707,7 +716,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             ),
                           ),
                           SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.14,
+                            width: MediaQuery.of(context).size.width * 0.15,
                             child: IconTextButton(
                               onPress: () {
                                 Navigator.of(context)
@@ -727,7 +736,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 L10n.of(context)!.inProgress,
                                 style: TextStyle(
                                   color: AppColor.paragraph,
-                                  fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 10 : 11,
+                                  fontSize: 12,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
@@ -735,7 +744,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             ),
                           ),
                           SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.14,
+                            width: MediaQuery.of(context).size.width * 0.15,
                             child: IconTextButton(
                               onPress: () {
                                 Navigator.of(context)
@@ -755,7 +764,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 L10n.of(context)!.waitingPayment,
                                 style: TextStyle(
                                   color: AppColor.paragraph,
-                                  fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 10 : 11,
+                                  fontSize: 12,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
@@ -763,7 +772,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             ),
                           ),
                           SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.14,
+                            width: MediaQuery.of(context).size.width * 0.15,
                             child: IconTextButton(
                               onPress: () {
                                 Navigator.of(context)
@@ -783,7 +792,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 L10n.of(context)!.pRate,
                                 style: TextStyle(
                                   color: AppColor.paragraph,
-                                  fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 10 : 11,
+                                  fontSize: 12,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
@@ -791,7 +800,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             ),
                           ),
                           SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.14,
+                            width: MediaQuery.of(context).size.width * 0.15,
                             child: IconTextButton(
                               onPress: () {
                                 Navigator.of(context)
@@ -811,7 +820,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 L10n.of(context)!.pReply,
                                 style: TextStyle(
                                   color: AppColor.paragraph,
-                                  fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 10 : 11,
+                                  fontSize: 12,
                                 ),
                                 textAlign: TextAlign.center,
                               ),

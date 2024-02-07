@@ -46,7 +46,7 @@ class _TextRatingBarState extends State<TextRatingBar> {
             mainAxisAlignment: widget.center ? MainAxisAlignment.center : MainAxisAlignment.start,
             children: [
               SizedBox(
-                width: AppLocalization.currentLocale != SupportedLocale.en ? 60 : 68,
+                width: AppLocalization.currentLocale != SupportedLocale.en ? 60 : 75,
                 child: Text(
                   widget.text ?? '',
                   style: TextStyle(

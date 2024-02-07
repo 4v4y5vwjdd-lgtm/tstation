@@ -396,7 +396,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                       L10n.of(context)!.cancelApply,
                                                       style: const TextStyle(
                                                         color: Colors.white,
-                                                        fontSize: 13,
+                                                        fontSize: 14,
                                                       ),
                                                     ),
                                                     floatingButtonAction: () {

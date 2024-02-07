@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../config/definition.dart';
+import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
@@ -134,7 +135,7 @@ class _RatingRecordState extends State<RatingRecord> {
                             Text(
                               widget.review.reviewerName,
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: 14,
                                 color: AppColor.primary,
                               ),
                             ),
@@ -169,7 +170,7 @@ class _RatingRecordState extends State<RatingRecord> {
                             ratingTexts[i],
                             style: TextStyle(
                               color: AppColor.paragraph,
-                              fontSize: 10,
+                              fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 11 : 12,
                             ),
                             strutStyle: const StrutStyle(
                               height: 1.5,
@@ -182,7 +183,7 @@ class _RatingRecordState extends State<RatingRecord> {
                             widget.review.criteria![i].toString(),
                             style: TextStyle(
                               color: AppColor.primary,
-                              fontSize: 10,
+                              fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 11 : 12,
                             ),
                             strutStyle: const StrutStyle(
                               height: 1.5,
@@ -202,7 +203,7 @@ class _RatingRecordState extends State<RatingRecord> {
                       '${L10n.of(context)!.rComment}: ',
                       style: TextStyle(
                         color: AppColor.primary,
-                        fontSize: 13,
+                        fontSize: 14,
                       ),
                       strutStyle: const StrutStyle(
                         height: 1.5,
@@ -213,7 +214,7 @@ class _RatingRecordState extends State<RatingRecord> {
                         widget.review.description ?? L10n.of(context)!.noRComment,
                         style: TextStyle(
                           color: AppColor.paragraph,
-                          fontSize: 13,
+                          fontSize: 14,
                         ),
                         overflow: TextOverflow.ellipsis,
                         strutStyle: const StrutStyle(

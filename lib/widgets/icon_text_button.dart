@@ -29,9 +29,13 @@ class IconTextButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextButton(
       style: ButtonStyle(
-        padding: MaterialStateProperty.all(const EdgeInsets.all(3)),
+        padding: MaterialStateProperty.all(EdgeInsets.zero),
         // Disable splash
         overlayColor: MaterialStateProperty.all(Colors.transparent),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        minimumSize: MaterialStateProperty.all(
+          const Size(0, 0),
+        ),
       ),
       onPressed: onPress,
       child: badges.Badge(
