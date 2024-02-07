@@ -118,6 +118,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
       if (context.mounted) AppToast.warn(L10n.of(context)!.failedToSearch);
     } finally {
       if (context.mounted) context.loaderOverlay.hide();
+      _scrollListener();
       setState(() {
         _isFetching = false;
       });
@@ -142,7 +143,6 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       await _search();
-      _scrollListener();
     });
     super.initState();
   }
@@ -190,7 +190,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                         L10n.of(context)!.applied,
                         style: TextStyle(
                           color: AppColor.paragraph.withOpacity(0.5),
-                          fontSize: 13,
+                          fontSize: 14,
                         ),
                       )
                     : cancelledDeal
@@ -198,14 +198,14 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                             L10n.of(context)!.cannotApply,
                             style: TextStyle(
                               color: AppColor.paragraph.withOpacity(0.5),
-                              fontSize: 13,
+                              fontSize: 14,
                             ),
                           )
                         : Text(
                             L10n.of(context)!.apply,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 13,
+                              fontSize: 14,
                             ),
                           )
                 : null,
@@ -266,39 +266,39 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const SizedBox(
-                  width: 3,
-                ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.2,
-                  child: OutlinedButton(
-                    style: ButtonStyle(
-                      side: MaterialStatePropertyAll(
-                        BorderSide(
-                          color: AppColor.primary,
-                          width: 1.0,
-                          style: BorderStyle.solid,
+                Padding(
+                  padding: const EdgeInsets.only(left: 8.0),
+                  child: SizedBox(
+                    width: MediaQuery.of(context).size.width * 0.2,
+                    child: OutlinedButton(
+                      style: ButtonStyle(
+                        side: MaterialStatePropertyAll(
+                          BorderSide(
+                            color: AppColor.primary,
+                            width: 1.0,
+                            style: BorderStyle.solid,
+                          ),
+                        ),
+                        minimumSize: MaterialStateProperty.all(
+                          const Size(80, 35),
+                        ),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: MaterialStateProperty.all(
+                          EdgeInsets.zero,
                         ),
                       ),
-                      minimumSize: MaterialStateProperty.all(
-                        const Size(75, 35),
-                      ),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      padding: MaterialStateProperty.all(
-                        EdgeInsets.zero,
-                      ),
-                    ),
-                    onPressed: () => widget.onFilter != null ? widget.onFilter!.call() : Navigator.of(context).pop(),
-                    child: Text(
-                      '${L10n.of(context)!.filter} ${_filterCount()}',
-                      style: const TextStyle(
-                        fontSize: 12,
+                      onPressed: () => widget.onFilter != null ? widget.onFilter!.call() : Navigator.of(context).pop(),
+                      child: Text(
+                        '${L10n.of(context)!.filter} ${_filterCount()}',
+                        style: const TextStyle(
+                          fontSize: 14,
+                        ),
                       ),
                     ),
                   ),
                 ),
                 SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.62,
+                  width: MediaQuery.of(context).size.width * 0.63,
                   child: SortingToggleButton(
                     values: _query.sortingOptions!,
                     onChanged: (option, ordering) {

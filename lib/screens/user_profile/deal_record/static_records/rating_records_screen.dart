@@ -214,6 +214,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                         );
                       });
                     },
+                    padding: EdgeInsets.zero,
                     controller: _tabController,
                     indicatorColor: AppColor.secondary,
                     tabAlignment: TabAlignment.fill,
@@ -224,7 +225,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                         child: Text(
                           L10n.of(context)!.good,
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 14,
                             color: AppColor.paragraph,
                           ),
                         ),
@@ -233,7 +234,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                         child: Text(
                           L10n.of(context)!.mid,
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 14,
                             color: AppColor.paragraph,
                           ),
                         ),
@@ -242,7 +243,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                         child: Text(
                           L10n.of(context)!.bad,
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 14,
                             color: AppColor.paragraph,
                           ),
                         ),

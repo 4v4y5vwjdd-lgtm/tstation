@@ -73,6 +73,7 @@ class _UnderlineTextState extends State<UnderlineText> {
           widget.text,
           key: _textKey,
           style: widget.style,
+          textAlign: TextAlign.end,
         ),
         // Underline
         Transform.translate(

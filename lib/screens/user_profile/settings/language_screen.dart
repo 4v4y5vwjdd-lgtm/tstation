@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../../config/definition.dart';
+import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
 import '../../../main.dart';
 import '../../../services/local_storage.dart';
@@ -73,6 +74,12 @@ class LanguageScreen extends StatelessWidget {
                               fontWeight: FontWeight.w400,
                             ),
                           ),
+                          if (AppLocalization.currentLocale == SupportedLocale.zhHk)
+                            Icon(
+                              Icons.check,
+                              color: AppColor.primary,
+                              size: 20,
+                            )
                         ],
                       ),
                     ),
@@ -108,6 +115,12 @@ class LanguageScreen extends StatelessWidget {
                               fontWeight: FontWeight.w400,
                             ),
                           ),
+                          if (AppLocalization.currentLocale == SupportedLocale.zhCn)
+                            Icon(
+                              Icons.check,
+                              color: AppColor.primary,
+                              size: 20,
+                            )
                         ],
                       ),
                     ),
@@ -143,6 +156,12 @@ class LanguageScreen extends StatelessWidget {
                               fontWeight: FontWeight.w400,
                             ),
                           ),
+                          if (AppLocalization.currentLocale == SupportedLocale.en)
+                            Icon(
+                              Icons.check,
+                              color: AppColor.primary,
+                              size: 20,
+                            )
                         ],
                       ),
                     ),

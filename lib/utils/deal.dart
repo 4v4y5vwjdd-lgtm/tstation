@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
-import 'package:intl_phone_field/countries.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
@@ -9,11 +8,11 @@ import 'package:material_dialogs/shared/types.dart';
 import '../config/definition.dart';
 import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
-import '../main.dart';
 import '../models/order.dart';
 import '../models/partner.dart';
 import '../models/payment.dart';
 import '../models/review.dart';
+import '../models/translation.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../screens/order/order_screen.dart';
@@ -46,7 +45,7 @@ Future<Widget> pagePresetByStatus({
           L10n.of(context)!.edit,
           style: TextStyle(
             color: AppColor.paragraph,
-            fontSize: 12,
+            fontSize: 14,
           ),
         ),
         floatingButtonColor: AppColor.secondary.withOpacity(0.7),
@@ -63,7 +62,7 @@ Future<Widget> pagePresetByStatus({
           L10n.of(context)!.publish,
           style: const TextStyle(
             color: Colors.white,
-            fontSize: 12,
+            fontSize: 14,
           ),
         ),
         secondaryButtonColor: AppColor.primary.withOpacity(0.7),
@@ -91,7 +90,7 @@ Future<Widget> pagePresetByStatus({
             applied ? L10n.of(context)!.userCloseDeal : L10n.of(context)!.unpublish,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 12,
+              fontSize: 14,
             ),
           ),
           floatingButtonColor: AppColor.paragraph.withOpacity(0.5),
@@ -125,14 +124,14 @@ Future<Widget> pagePresetByStatus({
                   '${L10n.of(context)!.view}${L10n.of(context)!.application((order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0))}',
                   style: TextStyle(
                     color: AppColor.paragraph,
-                    fontSize: 12,
+                    fontSize: 14,
                   ),
                 )
               : Text(
                   L10n.of(context)!.extraFee.replaceAll(RegExp(r'Task '), ''),
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 12,
+                    fontSize: 14,
                   ),
                 ),
           secondaryButtonAction: applied
@@ -288,7 +287,7 @@ Future<Widget> pagePresetByStatus({
           context.mounted ? L10n.of(context)!.cancelApply : '',
           style: const TextStyle(
             color: Colors.white,
-            fontSize: 12,
+            fontSize: 14,
           ),
         ),
         floatingButtonAction: () {
@@ -579,7 +578,7 @@ Future<Widget> pagePresetByStatus({
                 L10n.of(context)!.applied,
                 style: TextStyle(
                   color: AppColor.paragraph.withOpacity(0.7),
-                  fontSize: 12,
+                  fontSize: 14,
                 ),
               )
             : cancelledDeal
@@ -587,14 +586,14 @@ Future<Widget> pagePresetByStatus({
                     L10n.of(context)!.cannotApply,
                     style: TextStyle(
                       color: AppColor.paragraph.withOpacity(0.7),
-                      fontSize: 12,
+                      fontSize: 14,
                     ),
                   )
                 : Text(
                     L10n.of(context)!.apply,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 12,
+                      fontSize: 14,
                     ),
                   ),
         floatingButtonAction: apply || cancelledDeal
@@ -639,25 +638,11 @@ bool isCancelledDeal(List<Map<String, num>>? cancelapplicantsId, int? userId) {
   return count >= 2;
 }
 
-String displayCountryName(Country country, {bool code = false}) {
-  switch (Localizations.localeOf(navigatorKey.currentContext!).toString()) {
-    case 'zh_HK':
-      return country.nameTranslations['yue']!;
-    case 'zh':
-      String name = country.nameTranslations['zh'] ?? '';
-      if (country.dialCode == '852') {
-        // Remove `中国` and `特别行政区`
-        int startIndex = country.nameTranslations['zh']!.indexOf('香港');
-        if (startIndex != -1) {
-          int endIndex = startIndex + 2;
-          name = country.nameTranslations['zh']!.substring(startIndex, endIndex);
-        }
-      }
-      return name;
-    case 'en':
-      return code ? country.code : country.name;
-    default:
-      return code ? country.code : country.name;
+String displayCountryName(Map<String, dynamic> country) {
+  if (AppLocalization.currentLocale != SupportedLocale.en) {
+    return Translation.fromFieldName('name', country).get(AppLocalization.currentLocale!);
+  } else {
+    return country['iso_code'];
   }
 }
 

@@ -16,12 +16,14 @@ class AppLocalization {
 
   static Future<List<Country>?> getSupportedCountries(BuildContext context) async {
     try {
-      List countries = (await Api().get(
+      countries = (await Api().get(
         path: '/api/location/countries',
       ))
           ?.data!['location'];
-      countryMap = {for (var country in countries) country['dialing_code'].toString(): country['code'].toString()};
-      List countryCodes = countries.map((e) => e['dialing_code']).toList();
+      countryMap = {
+        for (var country in AppLocalization.countries!) country['dialing_code'].toString(): country['code'].toString()
+      };
+      List countryCodes = countries!.map((e) => e['dialing_code']).toList();
       return intl_phone.countries.where((e) => countryCodes.contains(e.dialCode)).toList();
     } catch (_) {
       return null;
@@ -42,10 +44,10 @@ class AppLocalization {
     'zh': 'zh',
     'zh_HK': 'yue',
   };
-
   static Map<String, String>? countryMap;
 
   static String? currentCountryCode;
+  static List? countries;
   static String currentLanguageCode =
       AppLocalization.languageCode[Localizations.localeOf(navigatorKey.currentContext!).toString()]!;
 }

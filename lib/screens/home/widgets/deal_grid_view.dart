@@ -193,7 +193,7 @@ class _DealGridViewState extends State<DealGridView> {
                                             L10n.of(context)!.applied,
                                             style: TextStyle(
                                               color: AppColor.paragraph.withOpacity(0.5),
-                                              fontSize: 13,
+                                              fontSize: 14,
                                             ),
                                           )
                                         : cancelledDeal
@@ -201,14 +201,14 @@ class _DealGridViewState extends State<DealGridView> {
                                                 L10n.of(context)!.cannotApply,
                                                 style: TextStyle(
                                                   color: AppColor.paragraph.withOpacity(0.5),
-                                                  fontSize: 13,
+                                                  fontSize: 14,
                                                 ),
                                               )
                                             : Text(
                                                 L10n.of(context)!.apply,
                                                 style: const TextStyle(
                                                   color: Colors.white,
-                                                  fontSize: 13,
+                                                  fontSize: 14,
                                                 ),
                                               )
                                     : null,

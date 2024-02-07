@@ -56,7 +56,7 @@ class SortingOptionButton extends StatelessWidget {
             : const MaterialStatePropertyAll(Colors.white),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         minimumSize: const MaterialStatePropertyAll(
-          Size(75, 35),
+          Size(80, 35),
         ),
         padding: MaterialStateProperty.all(
           EdgeInsets.zero,
@@ -68,7 +68,7 @@ class SortingOptionButton extends StatelessWidget {
           Text(
             text,
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: 14,
             ),
           ),
           if (!_isOrdringNone()) _getIcon()!,

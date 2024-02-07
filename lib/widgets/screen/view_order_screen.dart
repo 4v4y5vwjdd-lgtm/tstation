@@ -531,7 +531,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                                       : 'zh',
                                             ),
                                       style: const TextStyle(
-                                        fontSize: 10,
+                                        fontSize: 12,
                                       ),
                                       textAlign: TextAlign.end,
                                     ),
@@ -860,25 +860,28 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     children: [
                       widget.btnDescription != null
                           ? Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
                               children: [
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 5),
-                                  child: Text(
-                                    widget.btnDescription!,
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 10,
-                                      fontStyle: FontStyle.italic,
+                                SizedBox(
+                                  width: MediaQuery.of(context).size.width * 0.92,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(bottom: 5),
+                                    child: Text(
+                                      widget.btnDescription!,
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 10,
+                                        fontStyle: FontStyle.italic,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                      maxLines: 2,
                                     ),
-                                    maxLines: 2,
                                   ),
                                 ),
                               ],
                             )
                           : Container(),
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
                           if (canShare) ...[
                             SmallIconTextButton(
@@ -954,7 +957,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             ),
                           ],
                           SizedBox(
-                            width: canShare ? 230 : MediaQuery.of(context).size.width * 0.93,
+                            width: canShare
+                                ? MediaQuery.of(context).size.width * 0.54
+                                : MediaQuery.of(context).size.width * 0.93,
                             child: Column(
                               children: [
                                 Row(
@@ -965,13 +970,15 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   children: [
                                     hasMainFloatingButton
                                         ? Padding(
-                                            padding: canShare ? const EdgeInsets.only(left: 10) : EdgeInsets.zero,
+                                            padding: canShare ? const EdgeInsets.only(left: 5) : EdgeInsets.zero,
                                             child: SizedBox(
-                                              width: hasSecondaryButton
-                                                  ? canShare
-                                                      ? 100
-                                                      : 150
-                                                  : 210,
+                                              width: canShare
+                                                  ? hasSecondaryButton
+                                                      ? MediaQuery.of(context).size.width * 0.25
+                                                      : MediaQuery.of(context).size.width * 0.52
+                                                  : hasSecondaryButton
+                                                      ? 150
+                                                      : 250,
                                               height: 40,
                                               child: FloatingActionButton.extended(
                                                 // Disable scaling animation
@@ -989,13 +996,15 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                         : Container(),
                                     hasSecondaryButton
                                         ? Padding(
-                                            padding: canShare ? const EdgeInsets.only(left: 10) : EdgeInsets.zero,
+                                            padding: canShare ? const EdgeInsets.only(left: 5) : EdgeInsets.zero,
                                             child: SizedBox(
-                                              width: hasMainFloatingButton
-                                                  ? canShare
-                                                      ? 100
-                                                      : 150
-                                                  : 210,
+                                              width: canShare
+                                                  ? hasMainFloatingButton
+                                                      ? MediaQuery.of(context).size.width * 0.25
+                                                      : MediaQuery.of(context).size.width * 0.52
+                                                  : hasMainFloatingButton
+                                                      ? 150
+                                                      : 250,
                                               height: 40,
                                               child: FloatingActionButton.extended(
                                                 // Disable scaling animation
