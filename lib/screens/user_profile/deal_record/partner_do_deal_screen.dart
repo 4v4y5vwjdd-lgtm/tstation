@@ -104,30 +104,12 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
       } else {
         _refreshController[status]!.loadComplete();
       }
-      if (status == OrderStatus.doerDone) {
-        _orders[status]!.removeWhere((order) {
-          var review = order.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull;
-          return review == null;
-        });
-        _orders[status]!.sort(
-          (a, b) {
-            var aReview = a.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull;
-            var bReview = b.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull;
-            if (aReview != null && bReview != null) {
-              return bReview.createTime.compareTo(aReview.createTime);
-            }
-            return 0;
-          },
-        );
-      }
       // Wait for scroll controller to get the max extent of the page
       await Future.delayed(const Duration(milliseconds: 50));
       _scrollListener();
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
     } catch (e, s) {
-      print(e);
-      print(s);
       if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
     } finally {}
   }
@@ -340,7 +322,6 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                               .where((e) => e.recipientId == widget.partnerId)
                                               .first
                                               .createTime,
-                                          disableUsername: true,
                                           onTap: () async {
                                             context.loaderOverlay.show();
                                             Payment? payment = await Payment.fetchPaymentDetails(id: order.id);

@@ -405,26 +405,27 @@ class DealRecord extends StatelessWidget {
                                 height: 5,
                               ),
                             ],
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                Icon(
-                                  Icons.person_sharp,
-                                  color: AppColor.paragraph,
-                                  size: 20,
-                                ),
-                                Flexible(
-                                  child: Text(
-                                    order.ownerUsername,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: AppColor.paragraph,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
+                            if (!disableUsername)
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  Icon(
+                                    Icons.person_sharp,
+                                    color: AppColor.paragraph,
+                                    size: 20,
                                   ),
-                                ),
-                              ],
-                            ),
+                                  Flexible(
+                                    child: Text(
+                                      order.ownerUsername,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColor.paragraph,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             const SizedBox(
                               height: 5,
                             ),
