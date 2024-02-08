@@ -1,10 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
-import 'package:carousel_slider/carousel_slider.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:get_it/get_it.dart';
+import 'package:slider_captcha/slider_captcha.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:hl_image_picker/hl_image_picker.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -14,22 +17,31 @@ import 'package:material_dialogs/shared/types.dart';
 import '../../../models/order.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
 import '../config/definition.dart';
 import '../enums/payment_method.dart';
 import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
+import '../main.dart';
 import '../models/partner.dart';
 import '../models/payment.dart';
+import '../models/review.dart';
+import '../models/translation.dart';
+import '../models/user.dart';
 import '../screens/user_profile/deal_record/accept_application_screen.dart';
+import '../screens/user_profile/deal_record/all_record_screen.dart';
 import '../screens/user_profile/deal_record/cancel_deal_screen.dart';
 import '../screens/user_profile/deal_record/not_complete_screen.dart';
 import '../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
+import '../screens/user_profile/deal_record/review_screen.dart';
+import '../services/local_storage.dart';
 import '../styles/color.dart';
 import '../widgets/navigation.dart';
 
 import 'location.dart';
+
+/// Every dialogs / modals used in this project
 
 void showPriceUpdateModal({
   required Order order,
@@ -41,6 +53,7 @@ void showPriceUpdateModal({
   final TextEditingController priceController = TextEditingController();
   priceController.clear();
   showModalBottomSheet(
+    context: context,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.only(
         topLeft: Radius.circular(8),
@@ -48,7 +61,6 @@ void showPriceUpdateModal({
       ),
     ),
     isScrollControlled: true,
-    context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, setState) {
         return Padding(
@@ -60,14 +72,14 @@ void showPriceUpdateModal({
                 const SizedBox(
                   height: 15,
                 ),
-                const Text(
-                  '任務費加碼',
+                Text(
+                  L10n.of(context)!.extraFee,
                   style: TextStyle(
                     color: AppColor.primary,
                     fontSize: 18,
                   ),
                 ),
-                const Divider(
+                Divider(
                   thickness: 1.2,
                   color: AppColor.secondary,
                 ),
@@ -75,7 +87,7 @@ void showPriceUpdateModal({
                   height: 5,
                 ),
                 Text(
-                  '港幣HKD',
+                  L10n.of(context)!.hkd,
                   style: TextStyle(
                     color: AppColor.paragraph,
                   ),
@@ -100,7 +112,7 @@ void showPriceUpdateModal({
                     child: TextFormField(
                       validator: (value) {
                         if (value == null || value == '0' || value.isEmpty) {
-                          return '加碼金額不得為空或為零';
+                          return L10n.of(context)!.priceLimit;
                         }
                         return null;
                       },
@@ -112,15 +124,16 @@ void showPriceUpdateModal({
                       },
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
-                        hintText: '輸入金額...',
+                        border: const OutlineInputBorder(),
+                        hintText: L10n.of(context)!.enterFee,
                         hintStyle: TextStyle(
                           color: AppColor.hint.withOpacity(0.7),
                           fontSize: 15,
                         ),
-                        contentPadding: EdgeInsets.zero,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                         floatingLabelBehavior: FloatingLabelBehavior.always,
-                        labelText: '加碼金額',
-                        labelStyle: const TextStyle(
+                        labelText: L10n.of(context)!.extraFeeAmount,
+                        labelStyle: TextStyle(
                           color: AppColor.primary,
                           fontSize: 16,
                         ),
@@ -146,7 +159,7 @@ void showPriceUpdateModal({
                         Navigator.of(context).pop();
                       },
                       child: Text(
-                        '取消',
+                        L10n.of(context)!.cancel,
                         style: TextStyle(
                           color: AppColor.paragraph,
                           fontSize: 14,
@@ -178,9 +191,9 @@ void showPriceUpdateModal({
                           );
                         }
                       },
-                      child: const Text(
-                        '確認提交',
-                        style: TextStyle(
+                      child: Text(
+                        L10n.of(context)!.confirm,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 14,
                         ),
@@ -224,7 +237,7 @@ void viewApplicationDialog({
                       Navigator.of(context).pop();
                     },
                     child: Text(
-                      '關閉',
+                      L10n.of(context)!.close,
                       style: TextStyle(
                         color: AppColor.paragraph,
                         fontSize: 14,
@@ -238,13 +251,13 @@ void viewApplicationDialog({
                       height: 15,
                     ),
                     Text(
-                      '總共$applicantListLength個申請',
-                      style: const TextStyle(
+                      '${L10n.of(context)!.total}${L10n.of(context)!.application(applicantListLength)}',
+                      style: TextStyle(
                         color: AppColor.primary,
                         fontSize: 18,
                       ),
                     ),
-                    const Divider(
+                    Divider(
                       thickness: 1.2,
                       color: AppColor.secondary,
                     ),
@@ -339,11 +352,13 @@ void viewApplicationDialog({
                                           fixedSize: const Size(75, 5),
                                         ),
                                         child: Text(
-                                          '接受申請',
+                                          L10n.of(context)!.acceptApplication,
                                           style: TextStyle(
                                             color: AppColor.paragraph,
-                                            fontSize: 13,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w400,
                                           ),
+                                          textAlign: TextAlign.center,
                                         ),
                                       )
                                     ],
@@ -412,7 +427,7 @@ void viewApplicationDialog({
                                           fixedSize: const Size(75, 5),
                                         ),
                                         child: Text(
-                                          '已取消',
+                                          L10n.of(context)!.cancel,
                                           style: TextStyle(
                                             color: AppColor.paragraph,
                                             fontSize: 13,
@@ -429,7 +444,7 @@ void viewApplicationDialog({
                     : const SizedBox(
                         height: 50,
                         child: Center(
-                          child: CircularProgressIndicator.adaptive(),
+                          child: CircularProgressIndicator(),
                         ),
                       ),
               ),
@@ -441,160 +456,81 @@ void viewApplicationDialog({
   }
 }
 
-void imageViewer({
+void Function()? closeDealDialog({
   required BuildContext context,
-  MapEntry<int, Uri?>? initialImg,
-  required List<Uri?>? imageUrls,
-}) {
-  final CarouselController carouselController = CarouselController();
-  int numberOfImg = imageUrls?.length ?? 0;
-  numberOfImg > 0
-      ? showDialog(
-          context: context,
-          barrierDismissible: false,
-          useSafeArea: false,
-          builder: (context) => AlertDialog(
-            backgroundColor: Colors.transparent,
-            shadowColor: Colors.transparent,
-            insetPadding: const EdgeInsets.only(top: 50),
-            contentPadding: EdgeInsets.zero,
-            alignment: Alignment.center,
-            content: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.12,
-                  child: IconButton(
-                    splashColor: const Color.fromARGB(0, 17, 10, 10),
-                    onPressed: numberOfImg > 1
-                        ? () {
-                            carouselController.previousPage();
-                          }
-                        : null,
-                    icon: Icon(
-                      Icons.arrow_back_ios,
-                      color: numberOfImg > 1 ? Colors.white : Colors.transparent,
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.70,
-                  child: CarouselSlider(
-                    carouselController: carouselController,
-                    items: [
-                      for (var url in imageUrls!)
-                        Image.network(
-                          url.toString(),
-                          fit: BoxFit.contain,
-                          loadingBuilder: (context, child, loadingProgress) {
-                            if (loadingProgress == null) return child;
-                            return const Center(
-                              child: CircularProgressIndicator.adaptive(),
-                            );
-                          },
-                        ),
-                    ],
-                    options: CarouselOptions(
-                      scrollPhysics: numberOfImg > 1
-                          ? const AlwaysScrollableScrollPhysics()
-                          : const NeverScrollableScrollPhysics(),
-                      height: MediaQuery.of(context).size.height * 0.45,
-                      initialPage: initialImg != null ? initialImg.key : 0,
-                      viewportFraction: 1,
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.12,
-                  child: IconButton(
-                    splashColor: Colors.transparent,
-                    onPressed: numberOfImg > 1
-                        ? () {
-                            carouselController.nextPage();
-                          }
-                        : null,
-                    icon: Icon(
-                      Icons.arrow_forward_ios,
-                      color: numberOfImg > 1 ? Colors.white : Colors.transparent,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            actionsAlignment: MainAxisAlignment.center,
-            actionsPadding: const EdgeInsets.only(top: 50),
-            actions: [
-              TextButton(
-                style: TextButton.styleFrom(
-                  splashFactory: NoSplash.splashFactory,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  foregroundColor: Colors.transparent,
-                  minimumSize: const Size(0, 0),
-                ),
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-                child: ColorFiltered(
-                  colorFilter: const ColorFilter.mode(
-                    Colors.white,
-                    BlendMode.srcIn,
-                  ),
-                  child: Image.asset(
-                    'assets/images/btn/cancel-outlined.png',
-                    height: 40,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        )
-      : null;
-}
-
-void Function()? passwordDialog({
-  required BuildContext context,
+  required Order order,
   required GlobalKey<FormState> formKey,
   required TextEditingController controller,
-  required String title,
-  required TextStyle titleStyle,
-  required String? Function(String?)? validator,
-  required ButtonStyleButton mainButton,
 }) {
+  String? errorMsg;
   Dialogs.materialDialog(
     context: context,
-    title: title,
-    titleStyle: titleStyle,
+    title: L10n.of(context)!.userCloseDeal,
+    titleStyle: const TextStyle(
+      color: Colors.black,
+      fontSize: 17,
+    ),
     customViewPosition: CustomViewPosition.BEFORE_ACTION,
     customView: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
-      child: Form(
-        key: formKey,
-        child: TextFormField(
-          controller: controller,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          validator: validator,
-          decoration: InputDecoration(
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(5),
-            ),
-            contentPadding: const EdgeInsets.only(
-              left: 12,
-            ),
-            floatingLabelBehavior: FloatingLabelBehavior.always,
-            labelText: '請輸入密碼',
-            labelStyle: const TextStyle(
-              fontSize: 16,
-              color: AppColor.primary,
-            ),
-            errorStyle: const TextStyle(
-              fontSize: 12,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '*${L10n.of(context)!.closeDealTip}',
+                  style: TextStyle(
+                    color: AppColor.paragraph,
+                    fontSize: 12,
+                  ),
+                  maxLines: 2,
+                ),
+              )
+            ],
+          ),
+          const SizedBox(
+            height: 10,
+          ),
+          Form(
+            key: formKey,
+            child: TextFormField(
+              controller: controller,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return L10n.of(context)!.pwdEmpty;
+                }
+                if (errorMsg != null) {
+                  return errorMsg;
+                }
+                return null;
+              },
+              decoration: InputDecoration(
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                contentPadding: const EdgeInsets.only(
+                  left: 12,
+                ),
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                labelText: L10n.of(context)!.enterPwd,
+                labelStyle: TextStyle(
+                  fontSize: 16,
+                  color: AppColor.primary,
+                ),
+                errorStyle: const TextStyle(
+                  fontSize: 12,
+                ),
+              ),
+              obscureText: true,
+              style: const TextStyle(
+                fontSize: 15,
+              ),
             ),
           ),
-          obscureText: true,
-          style: const TextStyle(
-            fontSize: 15,
-          ),
-        ),
+        ],
       ),
     ),
     actions: [
@@ -613,7 +549,7 @@ void Function()? passwordDialog({
                 Navigator.of(context).pop();
               },
               child: Text(
-                '關閉',
+                L10n.of(context)!.close,
                 style: TextStyle(
                   color: AppColor.paragraph,
                   fontSize: 14,
@@ -621,10 +557,199 @@ void Function()? passwordDialog({
               ),
             ),
           ),
+          StatefulBuilder(
+            builder: (context, setState) {
+              return SizedBox(
+                width: MediaQuery.of(context).size.width * 0.32,
+                height: 35,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    elevation: 0,
+                    backgroundColor: AppColor.error,
+                  ),
+                  onPressed: () async {
+                    errorMsg = null;
+                    closeKeyboard();
+                    if (!((formKey.currentState as FormState).validate())) {
+                      return;
+                    }
+                    await Order.closeDeal(
+                      id: order.id,
+                      password: controller.text,
+                    ).then((value) {
+                      Navigator.of(context).pop();
+                      Navigator.of(context).pushReplacement(
+                        MaterialPageRoute(
+                          builder: (context) => const AllRecordScreen(
+                            isCreatedDeals: true,
+                          ),
+                        ),
+                      );
+                    }).catchError((error) {
+                      setState(() {
+                        errorMsg = error.toString().replaceFirst('Exception: ', '');
+                      });
+                      (formKey.currentState as FormState).validate();
+                    });
+                  },
+                  child: Text(
+                    L10n.of(context)!.confirm,
+                    style: const TextStyle(
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    ],
+  );
+  return null;
+}
+
+void Function()? finishDealDialog({
+  required BuildContext context,
+  required Order order,
+  required Partner partner,
+  required GlobalKey<FormState> formKey,
+  required TextEditingController controller,
+}) {
+  String? errorMsg;
+  Dialogs.materialDialog(
+    context: context,
+    title: L10n.of(context)!.completeDeal,
+    titleStyle: TextStyle(
+      color: AppColor.primary,
+      fontSize: 17,
+    ),
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    customView: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Form(
+            key: formKey,
+            child: TextFormField(
+              controller: controller,
+              onTap: () {},
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return L10n.of(context)!.pwdEmpty;
+                }
+                if (errorMsg != null) {
+                  return errorMsg;
+                }
+                return null;
+              },
+              decoration: InputDecoration(
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                contentPadding: const EdgeInsets.only(
+                  left: 12,
+                ),
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                labelText: L10n.of(context)!.enterPwd,
+                labelStyle: TextStyle(
+                  fontSize: 16,
+                  color: AppColor.primary,
+                ),
+                errorStyle: const TextStyle(
+                  fontSize: 12,
+                ),
+              ),
+              obscureText: true,
+              style: const TextStyle(
+                fontSize: 15,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
           SizedBox(
             width: MediaQuery.of(context).size.width * 0.32,
             height: 35,
-            child: mainButton,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: AppColor.paragraph,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                L10n.of(context)!.close,
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          StatefulBuilder(
+            builder: (context, setState) {
+              return SizedBox(
+                width: MediaQuery.of(context).size.width * 0.32,
+                height: 35,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    elevation: 0,
+                    backgroundColor: AppColor.secondary,
+                  ),
+                  onPressed: () async {
+                    errorMsg = null;
+                    closeKeyboard();
+                    if (!((formKey.currentState as FormState).validate())) {
+                      return;
+                    }
+                    Payment? updatedPayment;
+                    context.loaderOverlay.show();
+                    await Order.finishDeal(
+                      id: order.id,
+                      password: controller.text,
+                    ).then((value) async {
+                      updatedPayment = (await Payment.fetchPaymentDetails(id: order.id));
+                      setState(() {});
+                    }).then((value) {
+                      Navigator.of(context).pop();
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => ReviewScreen(
+                            order: order,
+                            partner: partner,
+                            payment: updatedPayment,
+                            isOwner: true,
+                          ),
+                        ),
+                      );
+                      context.loaderOverlay.hide();
+                    }).catchError((error) {
+                      setState(() {
+                        errorMsg = error.toString().replaceFirst('Exception: ', '');
+                      });
+                      (formKey.currentState as FormState).validate();
+                      context.loaderOverlay.hide();
+                    });
+                  },
+                  child: Text(
+                    L10n.of(context)!.confirm,
+                    style: TextStyle(
+                      color: AppColor.paragraph,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),
@@ -646,12 +771,12 @@ void showDistanceLimitationDialog({
         children: [
           Text(
             L10n.of(context)!.apply800Alert,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColor.primary,
               fontSize: 17,
             ),
           ),
-          const Divider(
+          Divider(
             color: AppColor.secondary,
             thickness: 2,
           ),
@@ -721,23 +846,22 @@ void showDoerFinishDealDialog({
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
       child: Column(
         children: [
-          const Text(
-            '任務完成',
+          Text(
+            L10n.of(context)!.completeDeal,
             style: TextStyle(
               color: AppColor.primary,
               fontSize: 17,
             ),
           ),
-          // 调整标题和线之间的间距
-          const Divider(
+          Divider(
             color: AppColor.secondary,
             thickness: 2,
           ),
           const SizedBox(
             height: 10,
           ),
-          const Text(
-            '可添加相片',
+          Text(
+            L10n.of(context)!.canAddPhoto,
             style: TextStyle(
               color: AppColor.primary,
             ),
@@ -749,16 +873,16 @@ void showDoerFinishDealDialog({
             builder: (context, setState) {
               void imageUpload(FormFieldState<File> state) async {
                 final images = await picker.openPicker(
-                  pickerOptions: HLPickerOptions(
+                  pickerOptions: const HLPickerOptions(
                     maxSelectedAssets: 1,
                     mediaType: MediaType.image,
                     enablePreview: true,
                   ),
                   localized: LocalizedImagePicker(
-                    doneText: '完成',
-                    maxSelectedAssetsErrorText: '最多只能選擇3張照片',
-                    okText: '確定',
-                    defaultAlbumName: '最近',
+                    doneText: L10n.of(context)!.done,
+                    maxSelectedAssetsErrorText: L10n.of(context)!.maxPhoto(3),
+                    okText: 'OK',
+                    defaultAlbumName: L10n.of(context)!.recent,
                   ),
                 );
 
@@ -804,8 +928,8 @@ void showDoerFinishDealDialog({
           const SizedBox(
             height: 20,
           ),
-          const Text(
-            '請選擇收款方式',
+          Text(
+            L10n.of(context)!.selectReceiveMethod,
             style: TextStyle(color: AppColor.primary),
           ),
           StatefulBuilder(builder: (context, setState) {
@@ -816,7 +940,7 @@ void showDoerFinishDealDialog({
                 initialValue: false,
                 validator: (value) {
                   if (value == false) {
-                    return '請選擇收款方式';
+                    return L10n.of(context)!.selectReceiveMethod;
                   }
                   return null;
                 },
@@ -941,7 +1065,7 @@ void showDoerFinishDealDialog({
                 Navigator.of(context).pop();
               },
               child: Text(
-                '關閉',
+                L10n.of(context)!.close,
                 style: TextStyle(
                   color: AppColor.paragraph,
                   fontSize: 14,
@@ -976,7 +1100,7 @@ void showDoerFinishDealDialog({
                   });
                 },
                 child: Text(
-                  '確定完成',
+                  L10n.of(context)!.confirm,
                   style: TextStyle(
                     color: AppColor.paragraph,
                     fontSize: 14,
@@ -1018,7 +1142,7 @@ void applyConfirmationDialog({
       myLat = await getLat();
       myLng = await getLng();
     } catch (error) {
-      toast.alert(error.toString());
+      AppToast.alert(error.toString());
     } finally {
       if (context.mounted) {
         context.loaderOverlay.hide();
@@ -1051,14 +1175,14 @@ void applyConfirmationDialog({
             padding: const EdgeInsets.symmetric(horizontal: 20.0),
             child: Column(
               children: [
-                const Text(
-                  '提出申請',
+                Text(
+                  L10n.of(context)!.apply,
                   style: TextStyle(
                     color: AppColor.primary,
                     fontSize: 17,
                   ),
                 ),
-                const Divider(
+                Divider(
                   color: AppColor.secondary,
                   thickness: 2,
                 ),
@@ -1066,7 +1190,7 @@ void applyConfirmationDialog({
                   height: 10,
                 ),
                 Text(
-                  '確定提出申請?',
+                  L10n.of(context)!.sureApply,
                   style: TextStyle(
                     color: AppColor.paragraph,
                   ),
@@ -1090,7 +1214,7 @@ void applyConfirmationDialog({
                       Navigator.of(context).pop();
                     },
                     child: Text(
-                      '關閉',
+                      L10n.of(context)!.close,
                       style: TextStyle(
                         color: AppColor.paragraph,
                         fontSize: 14,
@@ -1119,7 +1243,7 @@ void applyConfirmationDialog({
                       });
                     },
                     child: Text(
-                      '確定',
+                      L10n.of(context)!.yes,
                       style: TextStyle(
                         color: AppColor.paragraph,
                         fontSize: 14,
@@ -1142,14 +1266,14 @@ void applyConfirmationDialog({
           padding: const EdgeInsets.symmetric(horizontal: 20.0),
           child: Column(
             children: [
-              const Text(
-                '提出申請',
+              Text(
+                L10n.of(context)!.apply,
                 style: TextStyle(
                   color: AppColor.primary,
                   fontSize: 17,
                 ),
               ),
-              const Divider(
+              Divider(
                 color: AppColor.secondary,
                 thickness: 2,
               ),
@@ -1157,7 +1281,7 @@ void applyConfirmationDialog({
                 height: 10,
               ),
               Text(
-                '確定提出申請?',
+                L10n.of(context)!.sureApply,
                 style: TextStyle(
                   color: AppColor.paragraph,
                 ),
@@ -1181,7 +1305,7 @@ void applyConfirmationDialog({
                     Navigator.of(context).pop();
                   },
                   child: Text(
-                    '關閉',
+                    L10n.of(context)!.close,
                     style: TextStyle(
                       color: AppColor.paragraph,
                       fontSize: 14,
@@ -1210,7 +1334,7 @@ void applyConfirmationDialog({
                     });
                   },
                   child: Text(
-                    '確定',
+                    L10n.of(context)!.yes,
                     style: TextStyle(
                       color: AppColor.paragraph,
                       fontSize: 14,
@@ -1232,8 +1356,8 @@ void deleteDealDialog({
 }) {
   Dialogs.materialDialog(
     context: context,
-    title: '刪除任務',
-    msg: '確定刪除任務?',
+    title: L10n.of(context)!.deleteDeal,
+    msg: L10n.of(context)!.sureDelete,
     actions: [
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -1250,7 +1374,7 @@ void deleteDealDialog({
                 Navigator.of(context).pop();
               },
               child: Text(
-                '取消',
+                L10n.of(context)!.cancel,
                 style: TextStyle(
                   color: AppColor.paragraph,
                   fontSize: 14,
@@ -1280,9 +1404,9 @@ void deleteDealDialog({
                   );
                 });
               },
-              child: const Text(
-                '確定',
-                style: TextStyle(
+              child: Text(
+                L10n.of(context)!.confirm,
+                style: const TextStyle(
                   color: Colors.white,
                 ),
               ),
@@ -1294,7 +1418,7 @@ void deleteDealDialog({
   );
 }
 
-void notCompleteDialog({
+void dealDisputeDialog({
   required Order order,
   required Partner partner,
   required bool isOwner,
@@ -1311,16 +1435,16 @@ void notCompleteDialog({
             Text(
               doerFinish != null
                   ? (doerFinish && isOwner)
-                      ? '提出沒有完成'
-                      : '提出取消合作'
+                      ? '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}'
+                      : L10n.of(context)!.proposeCancelDeal
                   : '',
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColor.primary,
                 fontSize: 17,
               ),
             ),
             // 调整标题和线之间的间距
-            const Divider(
+            Divider(
               color: AppColor.secondary,
               thickness: 2,
             ),
@@ -1330,8 +1454,8 @@ void notCompleteDialog({
             Text(
               doerFinish != null
                   ? (doerFinish && isOwner)
-                      ? '確定提出沒有完成?'
-                      : '確定要取消合作?'
+                      ? L10n.of(context)!.sureNotComplete
+                      : L10n.of(context)!.cancelDealConfirm
                   : '',
               style: TextStyle(color: AppColor.paragraph),
               textAlign: TextAlign.center,
@@ -1342,8 +1466,8 @@ void notCompleteDialog({
             Text(
               doerFinish != null
                   ? (doerFinish && isOwner)
-                      ? '*沒有完成最多只能提出兩次'
-                      : '*取消合作將會記錄在你的個人評級檔案'
+                      ? '*${L10n.of(context)!.notCompleteLimitTip}'
+                      : L10n.of(context)!.cancelDealRecordTip
                   : '',
               style: TextStyle(
                 color: AppColor.paragraph,
@@ -1370,7 +1494,7 @@ void notCompleteDialog({
                 Navigator.of(context).pop();
               },
               child: Text(
-                '否',
+                L10n.of(context)!.no,
                 style: TextStyle(
                   color: AppColor.paragraph,
                   fontSize: 14,
@@ -1409,7 +1533,7 @@ void notCompleteDialog({
                 }
               },
               child: Text(
-                '是',
+                L10n.of(context)!.confirm,
                 style: TextStyle(
                   color: AppColor.paragraph,
                   fontSize: 14,
@@ -1433,15 +1557,15 @@ void maxNotCompleteCountDialog({
         padding: const EdgeInsets.symmetric(horizontal: 20.0),
         child: Column(
           children: [
-            const Text(
-              '提出取消合作',
+            Text(
+              L10n.of(context)!.proposeCancelDeal,
               style: TextStyle(
                 color: AppColor.primary,
                 fontSize: 17,
               ),
             ),
             // 调整标题和线之间的间距
-            const Divider(
+            Divider(
               color: AppColor.secondary,
               thickness: 2,
             ),
@@ -1449,7 +1573,7 @@ void maxNotCompleteCountDialog({
               height: 20,
             ),
             Text(
-              '您已經提出兩次沒有完成，\n請聯絡客服處理本次投訴',
+              L10n.of(context)!.cannotComplainNotComplete,
               style: TextStyle(color: AppColor.paragraph),
               textAlign: TextAlign.center,
             ),
@@ -1474,7 +1598,7 @@ void maxNotCompleteCountDialog({
                 Navigator.of(context).pop();
               },
               child: Text(
-                '返回',
+                L10n.of(context)!.close,
                 style: TextStyle(
                   color: AppColor.paragraph,
                   fontSize: 14,
@@ -1492,7 +1616,7 @@ void maxNotCompleteCountDialog({
               ),
               onPressed: () async {},
               child: Text(
-                '聯絡客服',
+                L10n.of(context)!.contactCs,
                 style: TextStyle(
                   color: AppColor.paragraph,
                   fontSize: 14,
@@ -1516,15 +1640,15 @@ void remindedDialog({
         padding: const EdgeInsets.symmetric(horizontal: 20.0),
         child: Column(
           children: [
-            const Text(
-              '已提醒',
+            Text(
+              L10n.of(context)!.reminded,
               style: TextStyle(
                 color: AppColor.primary,
                 fontSize: 20,
               ),
             ),
             // 调整标题和线之间的间距
-            const Divider(
+            Divider(
               color: AppColor.secondary,
               thickness: 2,
             ),
@@ -1532,7 +1656,7 @@ void remindedDialog({
               height: 20,
             ),
             Text(
-              '已聯絡發DEAL者確認完成任務!',
+              L10n.of(context)!.remindedDealer,
               style: TextStyle(color: AppColor.paragraph),
             ),
           ],
@@ -1546,13 +1670,606 @@ void remindedDialog({
         onPressed: () {
           Navigator.of(context).pop();
         },
-        child: const Text(
-          '關閉',
-          style: TextStyle(
+        child: Text(
+          L10n.of(context)!.close,
+          style: const TextStyle(
             color: Colors.white,
             fontSize: 14,
           ),
         ),
+      ),
+    ],
+  );
+}
+
+void showNoInternetDialog({
+  Function()? action,
+  required BuildContext context,
+}) {
+  Dialogs.materialDialog(
+    context: context,
+    title: L10n.of(context)!.noConnection,
+    msg: L10n.of(context)!.connectToInternet,
+    barrierDismissible: false,
+    actions: [
+      ElevatedButton(
+        onPressed: () async {
+          context.loaderOverlay.show();
+          // This timer is for checking connectivity repeatedly until available / no connection after 15 seconds
+          Timer.periodic(const Duration(seconds: 1), (timer) async {
+            if (timer.tick == 15) {
+              AppToast.alert(L10n.of(context)!.failToConnect);
+              timer.cancel();
+              context.loaderOverlay.hide();
+            } else {
+              ConnectivityResult res = await Connectivity().checkConnectivity();
+              if (res != ConnectivityResult.none && context.mounted) {
+                timer.cancel(); // Stop the timer if connection is available
+                if (action != null) {
+                  action.call();
+                } else {
+                  Navigator.of(context).pop();
+                }
+                context.loaderOverlay.hide();
+              }
+            }
+          });
+        },
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          backgroundColor: AppColor.primary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(5),
+          ),
+          padding: EdgeInsets.zero,
+          fixedSize: const Size(75, 5),
+        ),
+        child: Text(
+          L10n.of(context)!.retry,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+void languageSwitch(BuildContext context) {
+  LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
+  Dialogs.materialDialog(
+    context: context,
+    dialogShape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(8),
+    ),
+    title: L10n.of(context)!.langSetting,
+    titleStyle: TextStyle(
+      color: AppColor.primary,
+      fontSize: 18,
+    ),
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    customView: Column(
+      children: [
+        Divider(
+          color: AppColor.paragraph,
+          height: 0,
+        ),
+        TextButton(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  L10n.of(context)!.zhHk,
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                if (AppLocalization.currentLocale == SupportedLocale.zhHk)
+                  Icon(
+                    Icons.check,
+                    color: AppColor.primary,
+                  ),
+              ],
+            ),
+          ),
+          onPressed: () {
+            DealApp.setLocale(context, const Locale('zh', 'HK'));
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
+            });
+            lstorage.write(key: 'lang', value: 'zhHK');
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => DealAppLayout(index: 0),
+              ),
+              (route) => false,
+            );
+          },
+        ),
+        Divider(
+          color: AppColor.paragraph,
+          height: 0,
+        ),
+        TextButton(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  L10n.of(context)!.zhCH,
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                if (AppLocalization.currentLocale == SupportedLocale.zhCn)
+                  Icon(
+                    Icons.check,
+                    color: AppColor.primary,
+                  ),
+              ],
+            ),
+          ),
+          onPressed: () {
+            DealApp.setLocale(context, const Locale('zh'));
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
+            });
+            lstorage.write(key: 'lang', value: 'zh');
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => DealAppLayout(index: 0),
+              ),
+              (route) => false,
+            );
+          },
+        ),
+        Divider(
+          color: AppColor.paragraph,
+          height: 0,
+        ),
+        TextButton(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  L10n.of(context)!.en,
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                if (AppLocalization.currentLocale == SupportedLocale.en)
+                  Icon(
+                    Icons.check,
+                    color: AppColor.primary,
+                  ),
+              ],
+            ),
+          ),
+          onPressed: () {
+            DealApp.setLocale(context, const Locale('en'));
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
+            });
+            lstorage.write(key: 'lang', value: 'en');
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => DealAppLayout(index: 0),
+              ),
+              (route) => false,
+            );
+          },
+        ),
+      ],
+    ),
+  );
+}
+
+void countrySwitch(BuildContext context) {
+  LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
+  Dialogs.materialDialog(
+    context: context,
+    dialogShape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(8),
+    ),
+    title: L10n.of(context)!.selectLocation,
+    titleStyle: TextStyle(
+      color: AppColor.primary,
+      fontSize: 18,
+    ),
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    customView: ListView.builder(
+      shrinkWrap: true,
+      itemCount: AppLocalization.countries!.length,
+      itemBuilder: (context, index) {
+        return Column(
+          children: [
+            Divider(
+              color: AppColor.paragraph,
+              height: 0,
+            ),
+            TextButton(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      Translation.fromFieldName('name', AppLocalization.countries![index])
+                          .get(AppLocalization.currentLocale!),
+                      style: const TextStyle(
+                        color: Colors.black,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                    if (AppLocalization.currentCountryCode == AppLocalization.countries![index]['code'])
+                      Icon(
+                        Icons.check,
+                        color: AppColor.primary,
+                      ),
+                  ],
+                ),
+              ),
+              onPressed: () {
+                lstorage.write(key: 'country', value: AppLocalization.countries![index]['code']!);
+                AppLocalization.currentCountryCode = AppLocalization.countries![index]['code'];
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder: (context) => DealAppLayout(index: 0),
+                  ),
+                  (route) => false,
+                );
+              },
+            ),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+void cancelApplyDialog({
+  required BuildContext context,
+  required int id,
+}) {
+  Dialogs.materialDialog(
+    context: context,
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    customView: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+        child: Column(
+          children: [
+            Text(
+              L10n.of(context)!.cancelApply,
+              style: TextStyle(
+                color: AppColor.primary,
+                fontSize: 20,
+              ),
+            ),
+            Divider(
+              color: AppColor.secondary,
+              thickness: 2,
+            ),
+            const SizedBox(
+              height: 20,
+            ),
+            Text(
+              L10n.of(context)!.sureCancelApply,
+              style: TextStyle(color: AppColor.paragraph),
+            ),
+            const SizedBox(
+              height: 8,
+            ),
+            Text(
+              '*${L10n.of(context)!.cancelApplyTip}',
+              style: TextStyle(
+                color: AppColor.paragraph.withOpacity(0.7),
+                fontSize: 12,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          ],
+        )),
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                L10n.of(context)!.no,
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: AppColor.secondary,
+              ),
+              onPressed: () async {
+                await Order.cancelApplication(id: id).then((value) {
+                  Navigator.of(context).popUntil(
+                    (route) => route.isFirst,
+                  );
+                });
+              },
+              child: Text(
+                L10n.of(context)!.yes,
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+}
+
+void reportDialog(BuildContext context) {
+  Dialogs.materialDialog(
+    context: context,
+    title: L10n.of(context)!.reportSubmitted,
+    msg: L10n.of(context)!.reportTip,
+    msgAlign: TextAlign.center,
+    actions: [
+      ElevatedButton(
+        onPressed: () async {
+          Navigator.pop(navigatorKey.currentContext!);
+        },
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          backgroundColor: AppColor.primary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(5),
+          ),
+          padding: EdgeInsets.zero,
+          fixedSize: const Size(75, 5),
+        ),
+        child: Text(
+          L10n.of(context)!.close,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+void captchaDialog({
+  required BuildContext context,
+  required Function() onConfirm,
+}) async {
+  SliderController controller = SliderController();
+  if (Global.captchaImagePath != null) {
+    context.loaderOverlay.show();
+    await precacheImage(
+      NetworkImage(
+        Global.captchaImagePath!,
+      ),
+      context,
+    );
+    if (!context.mounted) return;
+    context.loaderOverlay.hide();
+  }
+  showAdaptiveDialog(
+    context: context,
+    barrierDismissible: true,
+    builder: (context) => Align(
+      alignment: Alignment.center,
+      child: SizedBox(
+        width: MediaQuery.of(context).size.width * 0.9,
+        child: StatefulBuilder(builder: (context, setState) {
+          return SliderCaptcha(
+            title: L10n.of(context)!.captchaTip,
+            titleStyle: const TextStyle(
+              color: Colors.white,
+              fontSize: 11,
+              decoration: TextDecoration.none,
+              fontWeight: FontWeight.w400,
+            ),
+            controller: controller,
+            image: Global.captchaImagePath != null
+                ? Image.network(
+                    Global.captchaImagePath!,
+                    fit: BoxFit.fitWidth,
+                  )
+                : Image.asset(
+                    'assets/images/slider-photo-sample.jpeg',
+                    fit: BoxFit.fitWidth,
+                  ),
+            colorBar: AppColor.primary.withOpacity(0.9),
+            colorCaptChar: AppColor.primary.withOpacity(0.9),
+            onConfirm: (confirm) async {
+              await Future.delayed(
+                const Duration(milliseconds: 500),
+              );
+              if (confirm && context.mounted) {
+                Navigator.of(context).pop();
+                onConfirm();
+              } else {
+                if (!context.mounted) return;
+                AppToast.alert(L10n.of(context)!.authFailed);
+                controller.create();
+              }
+            },
+          );
+        }),
+      ),
+    ),
+  );
+}
+
+void reviewSubmittedDialog({
+  required BuildContext context,
+  required String days,
+  required String receipient,
+  required Function() onClosed,
+}) {
+  Dialogs.materialDialog(
+    context: context,
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    title: L10n.of(context)!.reviewSubmitted,
+    msg: L10n.of(context)!.reviewPublish(days, receipient),
+    actions: [
+      ElevatedButton(
+        onPressed: () {
+          onClosed.call();
+        },
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          backgroundColor: AppColor.primary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(5),
+          ),
+          padding: EdgeInsets.zero,
+          fixedSize: const Size(75, 5),
+        ),
+        child: Text(
+          L10n.of(context)!.close,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+void unpublishedReviewDialog({
+  required BuildContext context,
+  required Review review,
+  required String days,
+}) async {
+  Order order = await Order.getDealById(context: context, ids: review.dealId);
+  bool isOwner = order.ownerId == GetIt.instance.get<User>().id;
+  if (!context.mounted) return;
+  Dialogs.materialDialog(
+    context: context,
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    customView: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        children: [
+          Text.rich(
+            TextSpan(
+              style: const TextStyle(
+                color: Colors.black,
+                fontSize: 16,
+              ),
+              children: <TextSpan>[
+                TextSpan(text: L10n.of(context)!.youReceive),
+                TextSpan(text: review.reviewerName, style: const TextStyle(fontWeight: FontWeight.bold)),
+                TextSpan(text: L10n.of(context)!.reviewFrom),
+              ],
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(
+            height: 5,
+          ),
+          Text(
+            capitalize(
+              L10n.of(context)!.readReviewTip(
+                days,
+                isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer,
+              ),
+            ),
+            style: TextStyle(
+              fontSize: 14,
+              color: AppColor.paragraph,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+              ),
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(
+                L10n.of(context)!.cancel,
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: AppColor.primary,
+              ),
+              onPressed: () async {
+                Partner? partner;
+                if (isOwner) {
+                  partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
+                } else {
+                  partner = (await Order.fetchOwnerData(id: order.id))[0];
+                }
+                Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
+                if (!context.mounted) return;
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => ReviewScreen(
+                      order: order,
+                      partner: partner!,
+                      payment: payment,
+                      isOwner: isOwner,
+                    ),
+                  ),
+                );
+              },
+              child: Text(
+                L10n.of(context)!.goToReview,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     ],
   );

@@ -1,16 +1,23 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 import 'package:requests/requests.dart';
 
 import '../../config/definition.dart';
+import '../exceptions/no_internet_exception.dart';
+import '../l10n/l10n.dart';
+import '../main.dart';
 import '../models/user.dart';
+import '../../../utils/toast.dart';
 
 class Api {
   final Logger _logger = GetIt.instance.get<Logger>();
   final Logger _msgLogger = GetIt.instance.get<Logger>(instanceName: 'msgLogger');
+  bool isTiming = false;
 
   Api({String? host, this.pathPrefix = ''}) {
     if (host != null) this.host = host;
@@ -30,39 +37,78 @@ class Api {
   User user = GetIt.instance.get<User>();
   String host = AppConnectivity.appHost;
 
-  Future<DealResponse> get({
+  Future<DealResponse>? get({
     required String path,
     Map<String, String>? headers,
     Map<String, String?>? queries,
   }) {
-    return request(method: 'get', path: path, headers: headers, queries: queries);
+    try {
+      return request(
+        method: 'get',
+        path: path,
+        headers: headers,
+        queries: queries,
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
-  Future<DealResponse> post({
+  Future<DealResponse>? post({
     required String path,
     Map<String, String>? headers,
     Map<String, dynamic>? queries,
     Map<String, dynamic>? payload,
   }) {
-    return request(method: 'post', path: path, headers: headers, queries: queries, payload: payload);
+    try {
+      return request(
+        method: 'post',
+        path: path,
+        headers: headers,
+        queries: queries,
+        payload: payload,
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
-  Future<DealResponse> put({
+  Future<DealResponse>? put({
     required String path,
     Map<String, String>? headers,
     Map<String, dynamic>? queries,
     Map<String, dynamic>? payload,
   }) {
-    return request(method: 'put', path: path, headers: headers, queries: queries, payload: payload);
+    try {
+      return request(
+        method: 'put',
+        path: path,
+        headers: headers,
+        queries: queries,
+        payload: payload,
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
-  Future<DealResponse> delete({
+  Future<DealResponse>? delete({
     required String path,
     Map<String, String>? headers,
     Map<String, dynamic>? queries,
     Map<String, dynamic>? payload,
   }) {
-    return request(method: 'delete', path: path, headers: headers, queries: queries, payload: payload);
+    try {
+      return request(
+        method: 'delete',
+        path: path,
+        headers: headers,
+        queries: queries,
+        payload: payload,
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Make a **JSON [method] request** to `/[path]?[queries]`.
@@ -78,14 +124,28 @@ class Api {
     Map<String, dynamic>? queries,
     Map<String, dynamic>? payload,
   }) async {
+    ConnectivityResult status = await Connectivity().checkConnectivity();
+    if (status == ConnectivityResult.none) {
+      throw InternetConnectionException();
+    }
     var uri = Uri.https(host, pathPrefix + path, queries);
     late Future<http.Response> request;
+    Timer? timer;
+
+    if (!isTiming) {
+      isTiming = true;
+      timer = Timer.periodic(const Duration(seconds: 10), (timer) {
+        AppToast.alert(L10n.of(navigatorKey.currentContext!)!.slowNetwork);
+      });
+    }
 
     switch (method.toLowerCase()) {
       case 'get':
-        request = http.get(
-          uri,
+        request = Requests.get(
+          uri.toString(),
           headers: headers ?? defaultHeaders,
+          bodyEncoding: RequestBodyEncoding.JSON,
+          timeoutSeconds: 300,
         );
         break;
       case 'post':
@@ -94,6 +154,7 @@ class Api {
           body: payload,
           bodyEncoding: RequestBodyEncoding.JSON,
           headers: headers ?? defaultHeaders,
+          timeoutSeconds: 300,
         );
         break;
       case 'put':
@@ -102,6 +163,7 @@ class Api {
           body: payload,
           bodyEncoding: RequestBodyEncoding.JSON,
           headers: headers ?? defaultHeaders,
+          timeoutSeconds: 300,
         );
         break;
       case 'delete':
@@ -110,6 +172,7 @@ class Api {
           body: payload,
           bodyEncoding: RequestBodyEncoding.JSON,
           headers: headers ?? defaultHeaders,
+          timeoutSeconds: 300,
         );
         break;
       default:
@@ -119,6 +182,8 @@ class Api {
     return request.then(
       (response) {
         if (response.contentType != null && response.contentType!.contains('application/json')) {
+          timer?.cancel();
+          isTiming = false;
           var dealResponse = DealResponse.fromJson(
             response.json() as Map<String, dynamic>,
             ResponseInfo.fromResponse(response),
@@ -149,6 +214,8 @@ class Api {
             'with the request: ${response.request}');
       },
     ).onError((error, stackTrace) {
+      timer?.cancel();
+      isTiming = false;
       _logger.e('Failed to make the request.', error: error, stackTrace: stackTrace);
       throw error as Exception;
     });
@@ -194,7 +261,7 @@ class DealResponse {
 }
 
 class ResponseInfo {
-  const ResponseInfo({
+  ResponseInfo({
     this.status,
     this.contentLength,
     this.headers,

@@ -1,8 +1,6 @@
+import '../config/definition.dart';
 import '../enums/preset_address_type.dart';
-import '../services/api.dart';
-
 import 'address.dart';
-import 'order_preset_address.dart';
 import 'translation.dart';
 
 /// A dataclass representing table "deal_address".
@@ -12,10 +10,11 @@ class OrderAddress extends Address {
   final Translation fullAddress;
   final double? latitude;
   final double? longitude;
-  final int? countryId;
-  final int? provinceId;
-  final int? regionId;
-  final int? cityId;
+  final int? countryCode;
+  final int? provinceCode;
+  final int? cityCode;
+  final int? areaCode;
+  final int? streetCode;
   final int? radius;
 
   OrderAddress({
@@ -24,10 +23,11 @@ class OrderAddress extends Address {
     required this.fullAddress,
     this.latitude,
     this.longitude,
-    this.countryId,
-    this.provinceId,
-    this.regionId,
-    this.cityId,
+    this.countryCode,
+    this.provinceCode,
+    this.cityCode,
+    this.areaCode,
+    this.streetCode,
     this.radius,
   });
 
@@ -42,42 +42,13 @@ class OrderAddress extends Address {
       ),
       latitude: json['latitude'],
       longitude: json['longitude'],
-      countryId: json['country_id'],
-      provinceId: json['province_id'],
-      regionId: json['region_id'],
-      cityId: json['city_id'],
+      countryCode: int.tryParse(json['country_code'] ?? 'null'),
+      provinceCode: int.tryParse(json['province_code'] ?? 'null'),
+      cityCode: int.tryParse(json['city_code'] ?? 'null'),
+      areaCode: int.tryParse(json['area_code'] ?? 'null'),
+      streetCode: int.tryParse(json['street_code'] ?? 'null'),
       radius: json['radius'],
     );
-  }
-
-  Future<OrderPresetAddress> getApproximateAddress() async {
-    int id;
-    PresetAddressType type;
-
-    if (cityId != null) {
-      id = cityId!;
-      type = PresetAddressType.city;
-    } else if (regionId != null) {
-      id = regionId!;
-      type = PresetAddressType.region;
-    } else if (provinceId != null) {
-      id = provinceId!;
-      type = PresetAddressType.province;
-    } else {
-      id = countryId!;
-      type = PresetAddressType.country;
-    }
-
-    return Api().get(path: '/api/location/by-type/${type.name}/$id').then((res) {
-      return OrderPresetAddress(
-        type: type,
-        id: id,
-        name: Translation.fromFieldName(
-          'name',
-          res.data!['location'],
-        ),
-      );
-    });
   }
 
   @override
@@ -87,10 +58,11 @@ class OrderAddress extends Address {
     Translation? fullAddress,
     double? latitude,
     double? longitude,
-    int? countryId,
-    int? provinceId,
-    int? regionId,
-    int? cityId,
+    int? countryCode,
+    int? provinceCode,
+    int? cityCode,
+    int? areaCode,
+    int? streetCode,
     int? radius,
   }) {
     return OrderAddress(
@@ -99,11 +71,36 @@ class OrderAddress extends Address {
       fullAddress: fullAddress ?? this.fullAddress,
       latitude: latitude,
       longitude: longitude,
-      countryId: countryId,
-      provinceId: provinceId,
-      regionId: regionId,
-      cityId: cityId,
+      countryCode: countryCode,
+      provinceCode: provinceCode,
+      cityCode: cityCode,
+      areaCode: areaCode,
+      streetCode: streetCode,
       radius: radius,
+    );
+  }
+
+  PresetAddress toPresetAddress() {
+    PresetAddressType type;
+    if (streetCode != null) {
+      type = PresetAddressType.street;
+    } else if (areaCode != null) {
+      type = PresetAddressType.area;
+    } else if (cityCode != null) {
+      type = PresetAddressType.city;
+    } else if (provinceCode != null) {
+      type = PresetAddressType.province;
+    } else {
+      type = PresetAddressType.country;
+    }
+    return PresetAddress(
+      name: name.get(AppLocalization.currentLocale!),
+      type: type,
+      countryCode: int.tryParse(countryCode.toString()),
+      provinceCode: int.tryParse(provinceCode.toString()),
+      cityCode: int.tryParse(cityCode.toString()),
+      areaCode: int.tryParse(areaCode.toString()),
+      streetCode: int.tryParse(streetCode.toString()),
     );
   }
 
@@ -115,11 +112,14 @@ class OrderAddress extends Address {
     return {
       'id': id,
       'google_map_id': googleMapId,
-      'country_id': countryId,
-      'province_id': provinceId,
-      'region_id': regionId,
-      'city_id': cityId,
+      'country_code': countryCode,
+      'province_code': provinceCode,
+      'city_code': cityCode,
+      'area_code': areaCode,
+      'street_code': streetCode,
       'radius': radius,
+      'latitude': latitude,
+      'longitude': longitude,
     }..removeWhere((key, value) => !removeNull && value == null);
   }
 
@@ -127,7 +127,7 @@ class OrderAddress extends Address {
   String toString() {
     return '$runtimeType'
         '(id: $id, placeId: $googleMapId, fullAddress: $fullAddress, latitude: $latitude, longitude: $longitude, '
-        'countryId: $countryId, provinceId: $provinceId, regionId: $regionId, cityId: $cityId, radius: $radius)';
+        'countryId: $countryCode, provinceId: $provinceCode, regionId: $cityCode, cityId: $areaCode, radius: $radius)';
   }
 
   @override
@@ -141,10 +141,11 @@ class OrderAddress extends Address {
         other.fullAddress == fullAddress &&
         other.latitude == latitude &&
         other.longitude == longitude &&
-        other.countryId == countryId &&
-        other.provinceId == provinceId &&
-        other.regionId == regionId &&
-        other.cityId == cityId &&
+        other.countryCode == countryCode &&
+        other.provinceCode == provinceCode &&
+        other.cityCode == cityCode &&
+        other.areaCode == areaCode &&
+        other.streetCode == streetCode &&
         other.radius == radius;
   }
 
@@ -155,10 +156,11 @@ class OrderAddress extends Address {
         fullAddress,
         latitude,
         longitude,
-        countryId,
-        provinceId,
-        regionId,
-        cityId,
+        countryCode,
+        provinceCode,
+        cityCode,
+        areaCode,
+        streetCode,
         radius,
       );
 }

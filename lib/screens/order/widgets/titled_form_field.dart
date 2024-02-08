@@ -9,8 +9,7 @@ class TitledTextFormField extends StatelessWidget {
     required this.padding,
   });
 
-  factory TitledTextFormField.apad6(
-      {required Widget title, required Widget field, double spacing = 5.0}) {
+  factory TitledTextFormField.apad6({required Widget title, required Widget field, double spacing = 5.0}) {
     return TitledTextFormField(
       title: title,
       field: field,
@@ -19,8 +18,7 @@ class TitledTextFormField extends StatelessWidget {
     );
   }
 
-  factory TitledTextFormField.apad8(
-      {required Widget title, required Widget field, double spacing = 5.0}) {
+  factory TitledTextFormField.apad8({required Widget title, required Widget field, double spacing = 5.0}) {
     return TitledTextFormField(
       title: title,
       field: field,
@@ -29,8 +27,7 @@ class TitledTextFormField extends StatelessWidget {
     );
   }
 
-  factory TitledTextFormField.apad12(
-      {required Widget title, required Widget field, double spacing = 5.0}) {
+  factory TitledTextFormField.apad12({required Widget title, required Widget field, double spacing = 5.0}) {
     return TitledTextFormField(
       title: title,
       field: field,
@@ -39,8 +36,7 @@ class TitledTextFormField extends StatelessWidget {
     );
   }
 
-  factory TitledTextFormField.nopad(
-      {required Widget title, required Widget field, double spacing = 5.0}) {
+  factory TitledTextFormField.nopad({required Widget title, required Widget field, double spacing = 5.0}) {
     return TitledTextFormField(
       title: title,
       field: field,

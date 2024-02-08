@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import '../../../../services/google_map_api.dart';
-import '../../../../widgets/preset_address/preset_province_dropdown.dart';
 import '../../../config/definition.dart';
+import '../../../exceptions/google_map_api_disabled_exception.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/address.dart';
 import '../../../models/optional.dart';
 import '../../../models/order_address.dart';
+import '../../../services/google_map_api.dart';
 import '../../../styles/color.dart';
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
+import '../../../widgets/preset_address/preset_address_selection_screen.dart';
 import '../../../widgets/toggle_formfield.dart';
-import '../map_address_select_screen.dart';
 import '../models/new_order.dart';
 
+import 'map/map_address_select_screen.dart';
 import 'titled_form_field.dart';
 
 class AddressSelectionButton extends StatefulWidget {
@@ -32,11 +33,10 @@ class AddressSelectionButton extends StatefulWidget {
 
 class _AddressSelectionButtonState extends State<AddressSelectionButton> {
   final TextEditingController _locationController = TextEditingController();
-  bool _showCityDropDown = false;
   Address? _selectedAddress;
   bool isAny = false;
-  bool isCity = false;
-  bool isAddress = false;
+  bool isPresetAddress = false;
+  bool isMapAddress = false;
   LatLng? mapAddressCoordinate;
 
   NewOrder _getOrder() {
@@ -45,21 +45,44 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
     );
   }
 
+  PresetAddress? _initialValue() {
+    if (_selectedAddress != null && _selectedAddress is PresetAddress) {
+      return _selectedAddress as PresetAddress;
+    } else if (widget.order.address != null && widget.order.address is OrderAddress) {
+      OrderAddress orderAddress = widget.order.address as OrderAddress;
+      if (orderAddress.googleMapId == null) {
+        return orderAddress.toPresetAddress();
+      }
+    }
+    return null;
+  }
+
   @override
   void initState() {
     _selectedAddress = widget.order.address;
-    mapAddressCoordinate = widget.order.address != null
-        ? LatLng.fromJson(
-            [(widget.order.address as OrderAddress).latitude!, (widget.order.address as OrderAddress).longitude!],
-          )
-        : null;
+    if (widget.order.address != null) {
+      final orderAddress = widget.order.address as OrderAddress;
+      final latitude = orderAddress.latitude;
+      final longitude = orderAddress.longitude;
+
+      if (latitude != null && longitude != null) {
+        mapAddressCoordinate = LatLng.fromJson([latitude, longitude]);
+      }
+    }
+
     if (_selectedAddress == null) {
       isAny = true;
     } else {
-      if ((_selectedAddress as OrderAddress).cityId != null && (_selectedAddress as OrderAddress).googleMapId == null) {
-        isCity = true;
-      } else if ((_selectedAddress as OrderAddress).googleMapId != null) {
-        isAddress = true;
+      final selectedAddress = _selectedAddress as OrderAddress;
+      final hasAddressDetails = selectedAddress.streetCode != null ||
+          selectedAddress.areaCode != null ||
+          selectedAddress.cityCode != null ||
+          selectedAddress.provinceCode != null;
+
+      if (hasAddressDetails && selectedAddress.googleMapId == null) {
+        isPresetAddress = true;
+      } else if (selectedAddress.googleMapId != null) {
+        isMapAddress = true;
       }
     }
     _locationController.text = _getOrder().address?.name.get(
@@ -82,7 +105,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 8.0),
-          child: Text(L10n.of(context)!.chooseLocation),
+          child: Text(L10n.of(context)!.location),
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -92,28 +115,88 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                    backgroundColor: isAny ? AppColor.primary : Colors.white,
-                    side: const BorderSide(color: AppColor.primary),
+                    backgroundColor: isAny ? AppColor.primary : Colors.transparent,
+                    side: BorderSide(color: AppColor.primary),
                     splashFactory: NoSplash.splashFactory,
                   ),
                   onPressed: () {
                     setState(() {
                       isAny = !isAny;
-                      isCity = false;
-                      isAddress = false;
+                      isPresetAddress = false;
+                      isMapAddress = false;
 
                       _selectedAddress = null;
                       _locationController.text = isAny ? L10n.of(context)!.anyLocation : '';
                       widget.onChanged?.call(_getOrder());
-
-                      _showCityDropDown = false;
                     });
                   },
                   child: Text(
                     L10n.of(context)!.anyLocation,
                     style: TextStyle(
                       color: isAny ? Colors.white : AppColor.primary,
-                      fontSize: 14.0,
+                      fontSize: 13.0,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(2.0),
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: isPresetAddress ? AppColor.primary : Colors.transparent,
+                    side: BorderSide(color: AppColor.primary),
+                    splashFactory: NoSplash.splashFactory,
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      isAny = false;
+                      isPresetAddress = true;
+                      isMapAddress = false;
+
+                      _locationController.text = '';
+                    });
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => PresetAddressSelectionScreen(
+                          countryCode: int.tryParse(AppLocalization.currentCountryCode!)!,
+                          max: 1,
+                          initialValue: _initialValue(),
+                          onChanged: (options) {
+                            if (options == null) {
+                              return;
+                            }
+                            textSearch(options.name).then((addresses) {
+                              double lat = addresses.first.latitude;
+                              double lng = addresses.first.longitude;
+                              setState(() {
+                                _selectedAddress = options.copyWith(
+                                  latitude: Optional(lat),
+                                  longitude: Optional(lng),
+                                );
+
+                                _locationController.text = _selectedAddress!.name;
+                                widget.onChanged?.call(_getOrder());
+                              });
+                            }).onError((error, stackTrace) {
+                              if (error.runtimeType is GoogleMapApiDisabledException) {
+                                AppToast.alert(L10n.of(context)!.googleServiceException);
+                                return;
+                              }
+                              AppToast.warn(L10n.of(context)!.addressNotFound);
+                            });
+                          },
+                        ),
+                      ),
+                    );
+                  },
+                  child: Text(
+                    L10n.of(context)!.region,
+                    style: TextStyle(
+                      color: isPresetAddress ? Colors.white : AppColor.primary,
+                      fontSize: 13.0,
                     ),
                   ),
                 ),
@@ -124,38 +207,8 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                 padding: const EdgeInsets.all(2.0),
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                    backgroundColor: isCity ? AppColor.primary : Colors.white,
-                    side: const BorderSide(color: AppColor.primary),
-                    splashFactory: NoSplash.splashFactory,
-                  ),
-                  onPressed: () {
-                    setState(() {
-                      _selectedAddress = null;
-                      isAny = false;
-                      isCity = !isCity;
-                      isAddress = false;
-
-                      _locationController.text = '';
-                      _showCityDropDown = isCity;
-                    });
-                  },
-                  child: Text(
-                    L10n.of(context)!.region,
-                    style: TextStyle(
-                      color: isCity ? Colors.white : AppColor.primary,
-                      fontSize: 14.0,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(2.0),
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: isAddress ? AppColor.primary : Colors.white,
-                    side: const BorderSide(color: AppColor.primary),
+                    backgroundColor: isMapAddress ? AppColor.primary : Colors.transparent,
+                    side: BorderSide(color: AppColor.primary),
                     splashFactory: NoSplash.splashFactory,
                   ),
                   onPressed: () {
@@ -176,9 +229,8 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                                 widget.onChanged?.call(_getOrder());
 
                                 isAny = false;
-                                isCity = false;
-                                isAddress = _selectedAddress != null;
-                                _showCityDropDown = false;
+                                isPresetAddress = false;
+                                isMapAddress = _selectedAddress != null;
                               });
                             },
                           );
@@ -186,16 +238,11 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                       ),
                     );
                   },
-                  icon: Icon(
-                    color: isAddress ? Colors.white : AppColor.primary,
-                    Icons.search,
-                    size: 18,
-                  ),
-                  label: Text(
+                  child: Text(
                     L10n.of(context)!.mapSearch,
                     style: TextStyle(
-                      color: isAddress ? Colors.white : AppColor.primary,
-                      fontSize: 14.0,
+                      color: isMapAddress ? Colors.white : AppColor.primary,
+                      fontSize: 13.0,
                     ),
                   ),
                 ),
@@ -203,42 +250,11 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
             ),
           ],
         ),
-        if (_showCityDropDown)
-          SizedBox(
-            height: 60.0,
-            child: PresetProvinceDropdown(
-              max: 1,
-              exitOnMax: true,
-              showCount: false,
-              forgetOnExit: true,
-              onChanged: (address) {
-                textSearch(address.first.name).then((addresses) {
-                  if (addresses.isEmpty) {
-                    toast.warn(L10n.of(context)!.addressNotFound);
-                    return;
-                  }
-
-                  setState(() {
-                    _selectedAddress = address.first.copyWith(
-                      countryId: const Optional(null),
-                      provinceId: const Optional(null),
-                      regionId: const Optional(null),
-                    );
-
-                    _locationController.text = _selectedAddress!.name;
-                    widget.onChanged?.call(_getOrder());
-                  });
-                }).onError((error, stackTrace) {
-                  toast.warn(L10n.of(context)!.addressNotFound);
-                });
-              },
-            ),
-          ),
         if (!isAny) ...[
           TitledTextFormField(
             title: Text(L10n.of(context)!.selectedLocation),
             field: TextFormField(
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColor.primary,
                 fontSize: 14,
               ),
@@ -278,7 +294,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                   TextSpan(text: L10n.of(context)!.specifyRange),
                   TextSpan(
                     text: '\n${L10n.of(context)!.mapRange800}',
-                    style: const TextStyle(color: AppColor.hint, fontSize: 11),
+                    style: TextStyle(color: AppColor.hint, fontSize: 11),
                   ),
                 ]),
               ),

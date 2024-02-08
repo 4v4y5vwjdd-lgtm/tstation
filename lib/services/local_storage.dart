@@ -20,8 +20,7 @@ class LocalStorage {
 
   Future<void> write({required String key, required String value}) async {
     _logger.d('Local storage write - $key: $value');
-    await _storage.write(
-        key: key, value: value, aOptions: aoptions, iOptions: ioptions);
+    await _storage.write(key: key, value: value, aOptions: aoptions, iOptions: ioptions);
   }
 
   Future<String?> read({required String key}) async {

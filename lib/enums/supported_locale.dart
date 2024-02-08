@@ -3,7 +3,7 @@ import 'dart:ui';
 enum SupportedLocale {
   en(Locale('en')),
   zhHk(Locale('zh', 'HK')),
-  zhCn(Locale('zh', 'cn'));
+  zhCn(Locale('zh'));
 
   const SupportedLocale(this.locale);
 

@@ -11,7 +11,7 @@ mixin GreyTextMixin {
 }
 
 mixin HintTextMixin {
-  TextStyle? get style => const TextStyle(color: AppColor.hint);
+  TextStyle? get style => TextStyle(color: AppColor.hint);
 }
 
 class WhiteText = Text with WhiteTextMixin;
@@ -24,11 +24,11 @@ class UnderlineText extends StatefulWidget {
   final Color color;
 
   const UnderlineText({
-    Key? key,
+    super.key,
     required this.text,
     required this.style,
     required this.color,
-  }) : super(key: key);
+  });
 
   @override
   State<UnderlineText> createState() => _UnderlineTextState();
@@ -73,6 +73,7 @@ class _UnderlineTextState extends State<UnderlineText> {
           widget.text,
           key: _textKey,
           style: widget.style,
+          textAlign: TextAlign.end,
         ),
         // Underline
         Transform.translate(

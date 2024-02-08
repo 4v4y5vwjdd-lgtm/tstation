@@ -1,11 +1,16 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_exif_rotation/flutter_exif_rotation.dart';
 import 'package:hl_image_picker/hl_image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../utils/fileio.dart';
 
+import '../../../../utils/toast.dart';
 import 'photo_selection_display.dart';
+import 'package:path/path.dart' as path;
 
 class PhotoFormField extends StatefulWidget {
   const PhotoFormField({
@@ -25,7 +30,7 @@ class PhotoFormField extends StatefulWidget {
   final double? boxHeight;
   final Map<String, dynamic>? initialValues;
   final List<Uri?>? thumbnails;
-  final void Function(List<File> images)? onChanged;
+  final void Function(List<File>? images)? onChanged;
   final int capacity;
   final String? Function(List<File>? images)? validator;
   final void Function(List<File>? images)? onSaved;
@@ -48,17 +53,24 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
         enablePreview: true,
       ),
       localized: LocalizedImagePicker(
-        doneText: '完成',
-        maxSelectedAssetsErrorText: '最多只能選擇3張照片',
-        okText: '確定',
-        defaultAlbumName: '最近',
-        tapHereToChangeText: '更改相簿',
-        cancelText: '取消',
+        doneText: L10n.of(context)!.done,
+        maxSelectedAssetsErrorText: L10n.of(context)!.maxPhoto(3),
+        okText: 'OK',
+        defaultAlbumName: L10n.of(context)!.recent,
+        tapHereToChangeText: L10n.of(context)!.changeAlbum,
+        cancelText: L10n.of(context)!.cancel,
       ),
     );
 
-    for (var img in images) {
-      _selectedImages.add(File(img.path));
+    // Fix orientation
+    Directory tempDir = await getTemporaryDirectory();
+    for (var image in images) {
+      String filename = DateTime.timestamp().toString();
+      String extension = path.extension(image.path).substring(1);
+      File imageCopied = File('${tempDir.absolute.path}/$filename.$extension');
+      imageCopied.writeAsBytesSync(File(image.path).readAsBytesSync());
+      File finalImg = await FlutterExifRotation.rotateAndSaveImage(path: imageCopied.path);
+      _selectedImages.add(finalImg);
     }
     setState(() {
       widget.onChanged?.call(_selectedImages);
@@ -72,16 +84,22 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
   void initState() {
     thumbnails = widget.thumbnails ?? [];
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (widget.initialValues != null) {
-        for (int i = 0; i < widget.initialValues!['imageUrls'].length; i++) {
-          _selectedImages.add(
-            await networkImageToTempFile(
-              widget.initialValues!['imageUrls'][i].toString(),
-              widget.initialValues!['imageNames'][i],
-            ),
-          );
+      try {
+        if (widget.initialValues != null) {
+          for (int i = 0; i < widget.initialValues!['imageUrls'].length; i++) {
+            _selectedImages.add(
+              await networkImageToTempFile(
+                widget.initialValues!['imageUrls'][i].toString(),
+                widget.initialValues!['imageNames'][i],
+              ),
+            );
+          }
+          widget.onChanged?.call(null);
         }
-        widget.onChanged?.call(_selectedImages);
+      } on SocketException catch (_) {
+        if (context.mounted) {
+          AppToast.alert(L10n.of(context)!.noConnection);
+        }
       }
       setState(() {
         isLoading = false;
@@ -150,7 +168,7 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
                   ],
                 )
               : const Center(
-                  child: CircularProgressIndicator.adaptive(),
+                  child: CircularProgressIndicator(),
                 ),
         );
       },

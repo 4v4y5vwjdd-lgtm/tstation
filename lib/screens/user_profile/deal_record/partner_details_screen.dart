@@ -1,45 +1,162 @@
+import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:photo_view/photo_view.dart';
+import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
+import 'package:share_plus/share_plus.dart';
 
+import '../../../config/definition.dart';
+import '../../../enums/order_status.dart';
 import '../../../enums/supported_locale.dart';
+import '../../../exceptions/no_internet_exception.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
+import '../../../models/paginated_data.dart';
 import '../../../models/partner.dart';
+import '../../../models/review.dart';
+import '../../../models/translation.dart';
+import '../../../models/user.dart';
+import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../styles/text.dart';
-import '../../../utils/dialog.dart';
+import '../../../utils/deal.dart';
+import '../../../utils/misc.dart';
+import '../../../utils/package.dart';
+import '../../../utils/toast.dart';
+import '../../../widgets/popup_menu.dart';
+import '../../home/widgets/component/deal_list.dart';
+import '../widgets/no_record.dart';
 import 'partner_do_deal_screen.dart';
 import 'partner_post_deal_screen.dart';
+import 'report_screen.dart';
 import 'static_records/rating_records_screen.dart';
+
+GetIt _getIt = GetIt.instance;
 
 class PartnerDetailsScreen extends StatefulWidget {
   final Partner partner;
+  final bool isUser;
   const PartnerDetailsScreen({
     super.key,
     required this.partner,
+    this.isUser = false,
   });
 
   @override
   State<PartnerDetailsScreen> createState() => _PartnerDetailsScreenState();
 }
 
-class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
+class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with SingleTickerProviderStateMixin {
+  late final TabController _tabController = TabController(
+    length: 2,
+    vsync: this,
+  );
+  late final PageController _pageController = PageController();
+  int _currentPage = 0;
+  final User user = _getIt.get<User>();
   late final InfoPopupController _controller;
   Map<String, dynamic> count = {};
   Map<String, dynamic> score = {};
   bool isFetching = true;
+  List<String> postCriteria = [];
+  List<String> doCriteria = [];
+  final RefreshController _refreshController = RefreshController(initialRefresh: false);
+  bool _isFetching = false; // to avoid duplicate attemps at fetching from api
+
+  int _page = 1;
+  final List<Order> _orders = [];
+  PaginatedData<List<Order>>? _response;
+  final ScrollController _scrollController = ScrollController();
+  bool canScroll = true;
+
+  Future<void> _refresh() async {
+    setState(() {
+      _orders.clear();
+      _isFetching = false;
+      _page = 1;
+    });
+    await _fetch();
+    _refreshController.refreshCompleted(resetFooterState: false);
+  }
+
+  Future<void> _fetch() async {
+    if (_isFetching) return;
+    _isFetching = true;
+    PaginatedData<List<Order>>? response;
+    try {
+      if (context.mounted) {
+        response = await User.fetchUserDealHistory(
+          context,
+          userId: widget.partner.id,
+          status: OrderStatus.dealerApply,
+          page: _page,
+          review: true,
+        );
+      }
+      _response = response;
+      if (_response != null) _orders.addAll(_response!.data);
+      setState(() {
+        _page++;
+        _isFetching = false;
+      });
+      if (!_response!.hasNextPage()) {
+        _refreshController.loadNoData();
+      } else {
+        _refreshController.loadComplete();
+      }
+    } on InternetConnectionException catch (_) {
+    } catch (e) {
+      if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
+    }
+  }
+
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      count = await Order.getStatusCount(id: widget.partner.id);
-      score = await Partner.fetchPartnerScores(id: widget.partner.id);
+      await _fetch();
+      if (!context.mounted) return;
+      Map<String, List<dynamic>> criteria = (await Review.getCriteria(context));
+      for (var reason in criteria['post'] ?? []) {
+        postCriteria.add(
+          Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale ?? SupportedLocale.en),
+        );
+      }
+      for (var reason in criteria['do'] ?? []) {
+        doCriteria.add(
+          Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale ?? SupportedLocale.en),
+        );
+      }
+      await Future.delayed(Duration.zero, () async {
+        count = await Order.getStatusCount(id: widget.partner.id);
+        if (context.mounted) score = await Partner.fetchPartnerScores(context, id: widget.partner.id);
+      });
       if (context.mounted) context.loaderOverlay.hide();
       setState(() {
         isFetching = false;
       });
+    });
+    _tabController.addListener(() {
+      if (_tabController.index != _currentPage) {
+        _pageController.animateToPage(
+          _currentPage,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.ease,
+        );
+      }
+    });
+    _pageController.addListener(() {
+      if (_pageController.page != _currentPage) {
+        _tabController.animateTo(
+          _currentPage,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.ease,
+        );
+      }
     });
     super.initState();
   }
@@ -57,11 +174,76 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: Image.asset(
-          'assets/images/icon_100.png',
-          width: 40,
-          height: 40,
-        ),
+        actions: widget.isUser
+            ? null
+            : <Widget>[
+                PopupMenu(
+                  items: [
+                    PopupMenuItem(
+                      value: 0,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => ReportScreen(
+                              partner: widget.partner,
+                            ),
+                          ),
+                        );
+                      },
+                      child: Row(
+                        children: [
+                          Text(
+                            L10n.of(context)!.report,
+                            style: const TextStyle(
+                              color: Colors.black,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const PopupMenuDivider(
+                      height: 5,
+                    ),
+                    PopupMenuItem(
+                      value: 1,
+                      onTap: () async {
+                        await Share.shareUri(
+                          Uri(
+                            scheme: 'https',
+                            host: AppConnectivity.shareUrl,
+                            path: 'user/${widget.partner.id}',
+                          ),
+                        );
+                      },
+                      child: Row(
+                        children: [
+                          Text(
+                            L10n.of(context)!.share,
+                            style: const TextStyle(
+                              color: Colors.black,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+        title: Global.logoImagePath != null
+            ? Image.network(
+                Global.logoImagePath!,
+                width: 40,
+                height: 40,
+              )
+            : Image.asset(
+                'assets/images/icon_100.png',
+                width: 40,
+                height: 40,
+              ),
         centerTitle: true,
       ),
       // Dismiss popup when tap anywhere on screen other than the popup content
@@ -84,9 +266,42 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                         width: MediaQuery.of(context).size.width * 0.28,
                         child: GestureDetector(
                           onTap: () {
-                            imageViewer(
-                              context: context,
-                              imageUrls: [Uri.parse(widget.partner.avatar)],
+                            Navigator.of(context).push(
+                              PageRouteBuilder(
+                                opaque: false,
+                                barrierColor: Colors.black.withOpacity(0.7),
+                                pageBuilder: (context, animation, secondaryAnimation) => Stack(
+                                  children: [
+                                    PhotoView.customChild(
+                                      backgroundDecoration: const BoxDecoration(color: Colors.transparent),
+                                      minScale: 0.7,
+                                      maxScale: 3.5,
+                                      child: Center(
+                                        child: Image.network(
+                                          widget.partner.avatar,
+                                        ),
+                                      ),
+                                    ),
+                                    Positioned(
+                                      top: 20,
+                                      right: 10,
+                                      child: TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).pop();
+                                        },
+                                        style: TextButton.styleFrom(
+                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          minimumSize: const Size(0, 0),
+                                        ),
+                                        child: const Icon(
+                                          Icons.close,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    )
+                                  ],
+                                ),
+                              ),
                             );
                           },
                           child: CircleAvatar(
@@ -101,56 +316,92 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            UnderlineText(
-                              text: widget.partner.username,
-                              style: const TextStyle(
-                                height: 1.3,
-                                fontSize: 18,
-                                color: AppColor.primary,
-                              ),
-                              color: AppColor.secondary,
+                            Row(
+                              children: [
+                                UnderlineText(
+                                  text: widget.partner.username,
+                                  style: TextStyle(
+                                    height: 1.3,
+                                    fontSize: 18,
+                                    color: AppColor.primary,
+                                  ),
+                                  color: AppColor.secondary,
+                                ),
+                                if (widget.partner.showTitle)
+                                  widget.partner.title.id == 1
+                                      ? Icon(
+                                          Icons.male,
+                                          color: AppColor.primary,
+                                          size: 20,
+                                        )
+                                      : Icon(
+                                          Icons.female,
+                                          color: Colors.pinkAccent.shade400,
+                                          size: 20,
+                                        ),
+                              ],
                             ),
                             const SizedBox(
                               height: 5,
                             ),
+                            if (widget.partner.showAge && widget.partner.dob != null)
+                              Row(
+                                children: [
+                                  Text(
+                                    L10n.of(context)!.ageTitle,
+                                    style: TextStyle(
+                                      color: AppColor.primary,
+                                      fontSize: 11,
+                                    ),
+                                    strutStyle: AppLocalization.currentLocale == SupportedLocale.en
+                                        ? const StrutStyle(
+                                            height: 1.4,
+                                          )
+                                        : null,
+                                  ),
+                                  const SizedBox(
+                                    width: 3,
+                                  ),
+                                  Text(
+                                    '${calculateAge(DateTime.parse(widget.partner.dob!))}${L10n.of(context)!.age}',
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                    ),
+                                    strutStyle: const StrutStyle(
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             Row(
                               children: [
                                 Text(
-                                  '${DateTime.now().year - int.parse(widget.partner.dob.substring(0, widget.partner.dob.indexOf("-")))} 歲',
-                                ),
-                                Text(
-                                  widget.partner.title.name.get(SupportedLocale.zhHk),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(
-                              height: 4,
-                            ),
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.calendar_month,
-                                  color: AppColor.theme,
-                                  size: 18,
+                                  L10n.of(context)!.register,
+                                  style: TextStyle(
+                                    color: AppColor.primary,
+                                    fontSize: 11,
+                                  ),
+                                  strutStyle: AppLocalization.currentLocale == SupportedLocale.en
+                                      ? const StrutStyle(
+                                          height: 1.4,
+                                        )
+                                      : null,
                                 ),
                                 const SizedBox(
                                   width: 3,
                                 ),
-                                Column(
-                                  children: [
-                                    // For adjusting text position
-                                    const SizedBox(
-                                      height: 1,
-                                    ),
-                                    Text(
-                                      DateFormat('yyyy-MM-dd').format(DateTime.parse(widget.partner.dob)).toString(),
-                                    ),
-                                  ],
+                                Text(
+                                  DateFormat('yyyy-MM-dd')
+                                      .format(DateTime.parse(widget.partner.registerDate))
+                                      .toString(),
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                  ),
+                                  strutStyle: const StrutStyle(
+                                    height: 1.4,
+                                  ),
                                 ),
                               ],
-                            ),
-                            const SizedBox(
-                              height: 3,
                             ),
                             widget.partner.description == null || (widget.partner.description?.isEmpty ?? true)
                                 ? Container()
@@ -169,7 +420,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                       3,
                                     ),
                                     dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
-                                    customContent: Container(
+                                    customContent: () => Container(
                                       width: MediaQuery.of(context).size.width * 0.9,
                                       decoration: BoxDecoration(
                                         color: Colors.white,
@@ -179,7 +430,10 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                         ),
                                       ),
                                       padding: const EdgeInsets.all(8),
-                                      child: Text(widget.partner.description!),
+                                      child: Text(widget.partner.description!,
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                          )),
                                     ),
                                     arrowTheme: InfoPopupArrowTheme(
                                       color: AppColor.theme,
@@ -193,6 +447,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                                           Expanded(
                                             child: Text(
                                               widget.partner.description!,
+                                              style: const TextStyle(
+                                                fontSize: 14,
+                                              ),
                                               maxLines: 1,
                                               overflow: TextOverflow.fade,
                                               softWrap: false,
@@ -212,549 +469,723 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
                     ],
                   ),
                   const SizedBox(
-                    height: 10,
+                    height: 25,
                   ),
                   Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: const Color.fromRGBO(255, 255, 255, 1),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.18),
-                          spreadRadius: 1,
-                          blurRadius: 2,
-                          offset: const Offset(0, 0),
-                        ),
-                      ],
-                    ),
+                    decoration: roundedBoxWithShadow,
                     width: MediaQuery.of(context).size.width,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const UnderlineText(
-                          text: '評級記錄',
-                          style: TextStyle(
-                            color: AppColor.primary,
-                            fontSize: 18,
+                        Container(
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.only(
+                              topLeft: Radius.circular(5),
+                              topRight: Radius.circular(5),
+                            ),
                           ),
-                          color: AppColor.secondary,
-                        ),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        IntrinsicHeight(
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              const Text(
-                                '發\nDEAL',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  color: AppColor.primary,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => RatingRecordsScreen(
-                                        tabIndex: 0,
-                                        userId: widget.partner.id,
-                                        isPost: true,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Image.asset(
-                                          'assets/images/btn/king.png',
-                                          height: 30,
-                                        ),
-                                        Text(
-                                          '${!isFetching ? score['create']['good'] : 0}',
-                                          style: const TextStyle(
-                                            color: AppColor.primary,
-                                            fontSize: 20,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const Text(
-                                      '好評',
-                                      style: TextStyle(
-                                        color: AppColor.primary,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const VerticalDivider(
-                                thickness: 1.2,
-                                color: AppColor.secondary,
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => RatingRecordsScreen(
-                                        tabIndex: 1,
-                                        userId: widget.partner.id,
-                                        isPost: true,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Image.asset(
-                                          'assets/images/btn/pro.png',
-                                          height: 30,
-                                        ),
-                                        Text(
-                                          '${!isFetching ? score['create']['mid'] : 0}',
-                                          style: const TextStyle(
-                                            color: AppColor.primary,
-                                            fontSize: 20,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const Text(
-                                      '中評',
-                                      style: TextStyle(
-                                        color: AppColor.primary,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const VerticalDivider(
-                                thickness: 1.2,
-                                color: AppColor.secondary,
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => RatingRecordsScreen(
-                                        tabIndex: 2,
-                                        userId: widget.partner.id,
-                                        isPost: true,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Image.asset(
-                                          'assets/images/btn/new.png',
-                                          height: 30,
-                                        ),
-                                        Text(
-                                          '${!isFetching ? score['create']['bad'] : 0}',
-                                          style: const TextStyle(
-                                            color: AppColor.primary,
-                                            fontSize: 20,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const Text(
-                                      '差評',
-                                      style: TextStyle(
-                                        color: AppColor.primary,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        SizedBox(
                           width: MediaQuery.of(context).size.width,
-                          child: !isFetching
-                              ? Row(
+                          height: 40,
+                          alignment: Alignment.center,
+                          child: Theme(
+                            data: ThemeData(
+                              textTheme: Global.customTextTheme?.merge(
+                                const TextTheme(
+                                  bodySmall: TextStyle(letterSpacing: -0.3),
+                                  bodyMedium: TextStyle(letterSpacing: -0.3),
+                                  bodyLarge: TextStyle(letterSpacing: -0.3),
+                                ),
+                              ),
+                            ),
+                            child: TabBar(
+                              dividerColor: AppColor.paragraph.withOpacity(0.2),
+                              tabAlignment: TabAlignment.fill,
+                              indicatorSize: TabBarIndicatorSize.tab,
+                              labelPadding: EdgeInsets.zero,
+                              onTap: (value) async {
+                                _currentPage = value;
+                                setState(() {
+                                  _pageController.animateToPage(
+                                    _currentPage,
+                                    duration: const Duration(milliseconds: 300),
+                                    curve: Curves.ease,
+                                  );
+                                });
+                              },
+                              controller: _tabController,
+                              indicatorColor: AppColor.secondary,
+                              tabs: [
+                                Tab(
+                                  child: Text(
+                                    L10n.of(context)!.ratingsRecord,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: AppColor.paragraph,
+                                    ),
+                                    softWrap: false,
+                                    overflow: TextOverflow.fade,
+                                  ),
+                                ),
+                                Tab(
+                                  child: Text(
+                                    L10n.of(context)!.publishedDeal,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: AppColor.paragraph,
+                                    ),
+                                    softWrap: false,
+                                    overflow: TextOverflow.fade,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        ExpandablePageView(
+                          controller: _pageController,
+                          pageSnapping: true,
+                          onPageChanged: (value) {
+                            // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
+                            setState(() {
+                              _currentPage = value;
+                              _tabController.animateTo(
+                                _currentPage,
+                                duration: const Duration(
+                                  milliseconds: 300,
+                                ),
+                              );
+                            });
+                          },
+                          scrollBehavior: DisableScrollGlow(),
+                          children: [
+                            Column(
+                              children: [
+                                const SizedBox(
+                                  height: 10,
+                                ),
+                                IntrinsicHeight(
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(top: 6.0),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                      children: [
+                                        Text.rich(
+                                          TextSpan(
+                                            children: [
+                                              TextSpan(
+                                                text: AppLocalization.currentLocale == SupportedLocale.en
+                                                    ? '${L10n.of(context)!.postDeal.split(' ')[0]}\n'
+                                                    : '${L10n.of(context)!.postDeal.substring(0, 1)}\n',
+                                                style: TextStyle(
+                                                  fontSize: 22,
+                                                  color: AppColor.primary,
+                                                ),
+                                              ),
+                                              TextSpan(
+                                                text: AppLocalization.currentLocale == SupportedLocale.en
+                                                    ? L10n.of(context)!.postDeal.split(' ')[1]
+                                                    : L10n.of(context)!.postDeal.substring(1),
+                                                style: TextStyle(
+                                                  fontSize: 15,
+                                                  color: AppColor.primary,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        TextButton(
+                                          onPressed: () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (context) => RatingRecordsScreen(
+                                                  tabIndex: 0,
+                                                  userId: widget.partner.id,
+                                                  isPost: true,
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                          child: Column(
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  Image.asset(
+                                                    'assets/images/btn/king.png',
+                                                    height: 30,
+                                                  ),
+                                                  Text(
+                                                    '${!isFetching ? countEstimate(score['create']['good']) : 0}',
+                                                    style: TextStyle(
+                                                      color: AppColor.primary,
+                                                      fontSize: 20,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(
+                                                height: 3,
+                                              ),
+                                              Text(
+                                                L10n.of(context)!.good,
+                                                style: TextStyle(
+                                                  color: AppColor.primary,
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        VerticalDivider(
+                                          thickness: 1.2,
+                                          color: AppColor.secondary,
+                                          width: 0,
+                                        ),
+                                        TextButton(
+                                          onPressed: () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (context) => RatingRecordsScreen(
+                                                  tabIndex: 1,
+                                                  userId: widget.partner.id,
+                                                  isPost: true,
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                          child: Column(
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  Image.asset(
+                                                    'assets/images/btn/pro.png',
+                                                    height: 30,
+                                                  ),
+                                                  Text(
+                                                    '${!isFetching ? countEstimate(score['create']['mid']) : 0}',
+                                                    style: TextStyle(
+                                                      color: AppColor.primary,
+                                                      fontSize: 20,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(
+                                                height: 3,
+                                              ),
+                                              Text(
+                                                L10n.of(context)!.mid,
+                                                style: TextStyle(
+                                                  color: AppColor.primary,
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        VerticalDivider(
+                                          thickness: 1.2,
+                                          width: 0,
+                                          color: AppColor.secondary,
+                                        ),
+                                        TextButton(
+                                          onPressed: () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (context) => RatingRecordsScreen(
+                                                  tabIndex: 2,
+                                                  userId: widget.partner.id,
+                                                  isPost: true,
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                          child: Column(
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  Image.asset(
+                                                    'assets/images/btn/new.png',
+                                                    height: 30,
+                                                  ),
+                                                  Text(
+                                                    '${!isFetching ? countEstimate(score['create']['bad']) : 0}',
+                                                    style: TextStyle(
+                                                      color: AppColor.primary,
+                                                      fontSize: 20,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(
+                                                height: 3,
+                                              ),
+                                              Text(
+                                                L10n.of(context)!.bad,
+                                                style: TextStyle(
+                                                  color: AppColor.primary,
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(
+                                  height: 10,
+                                ),
+                                SizedBox(
+                                  width: MediaQuery.of(context).size.width,
+                                  child: !isFetching
+                                      ? Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                          children: [
+                                            for (int i = 0; i < postCriteria.length; i++)
+                                              SizedBox(
+                                                width: MediaQuery.of(context).size.width * 0.18,
+                                                child: Text(
+                                                  '${postCriteria[i]} ${score['create']['c${i + 1}']}',
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    color: AppColor.paragraph,
+                                                  ),
+                                                  textAlign: TextAlign.center,
+                                                  maxLines: 3,
+                                                ),
+                                              ),
+                                          ],
+                                        )
+                                      : Container(),
+                                ),
+                                Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                   children: [
-                                    Text(
-                                      '付款速度 ${score['create']['c1']}',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColor.paragraph,
-                                      ),
-                                    ),
-                                    Text(
-                                      '態度友善 ${score['create']['c2']}',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColor.paragraph,
-                                      ),
-                                    ),
-                                    Text(
-                                      '描述相符 ${score['create']['c3']}',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColor.paragraph,
-                                      ),
-                                    ),
-                                    Text(
-                                      '合作順利 ${score['create']['c4']}',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColor.paragraph,
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              : Container(),
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            Container(
-                              margin: const EdgeInsets.only(top: 10),
-                              width: MediaQuery.of(context).size.width * 0.4,
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: AppColor.primary,
-                                ),
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              child: TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => PartnerPostDealScreen(
-                                        tabIndex: 0,
-                                        partnerId: widget.partner.id,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                style: TextButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                ),
-                                child: Text('完結任務 ${count['dealer_done'] ?? 0}'),
-                              ),
-                            ),
-                            Container(
-                              margin: const EdgeInsets.only(top: 10),
-                              width: MediaQuery.of(context).size.width * 0.4,
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: AppColor.primary,
-                                ),
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              child: TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => PartnerPostDealScreen(
-                                        tabIndex: 1,
-                                        partnerId: widget.partner.id,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                style: TextButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                ),
-                                child: Text('取消合作 ${count['dealer_cancel_dealing'] ?? 0}'),
-                              ),
-                            )
-                          ],
-                        ),
-                        const Divider(
-                          thickness: 1.2,
-                          height: 50,
-                        ),
-                        IntrinsicHeight(
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              const Text(
-                                '做\nDEAL',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  color: AppColor.primary,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => RatingRecordsScreen(
-                                        tabIndex: 0,
-                                        userId: widget.partner.id,
-                                        isPost: false,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Image.asset(
-                                          'assets/images/btn/king.png',
-                                          height: 30,
+                                    Container(
+                                      margin: const EdgeInsets.only(top: 10),
+                                      width: MediaQuery.of(context).size.width * 0.4,
+                                      decoration: BoxDecoration(
+                                        border: Border.all(
+                                          color: AppColor.primary,
                                         ),
-                                        Text(
-                                          '${!isFetching ? score['accept']['good'] : 0}',
+                                        borderRadius: BorderRadius.circular(5),
+                                      ),
+                                      child: TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (context) => PartnerPostDealScreen(
+                                                tabIndex: 0,
+                                                partnerId: widget.partner.id,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        style: TextButton.styleFrom(
+                                          padding: EdgeInsets.zero,
+                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        ),
+                                        child: Text(
+                                          '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${count['dealer_done'] ?? 0}',
                                           style: const TextStyle(
-                                            color: AppColor.primary,
-                                            fontSize: 20,
+                                            fontSize: 14,
                                           ),
                                         ),
-                                      ],
-                                    ),
-                                    const Text(
-                                      '好評',
-                                      style: TextStyle(
-                                        color: AppColor.primary,
-                                        fontSize: 13,
                                       ),
                                     ),
-                                  ],
-                                ),
-                              ),
-                              const VerticalDivider(
-                                thickness: 1.2,
-                                color: AppColor.secondary,
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => RatingRecordsScreen(
-                                        tabIndex: 1,
-                                        userId: widget.partner.id,
-                                        isPost: false,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Image.asset(
-                                          'assets/images/btn/pro.png',
-                                          height: 30,
+                                    Container(
+                                      margin: const EdgeInsets.only(top: 10),
+                                      width: MediaQuery.of(context).size.width * 0.4,
+                                      decoration: BoxDecoration(
+                                        border: Border.all(
+                                          color: AppColor.primary,
                                         ),
-                                        Text(
-                                          '${!isFetching ? score['accept']['mid'] : 0}',
+                                        borderRadius: BorderRadius.circular(5),
+                                      ),
+                                      child: TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (context) => PartnerPostDealScreen(
+                                                tabIndex: 1,
+                                                partnerId: widget.partner.id,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        style: TextButton.styleFrom(
+                                          padding: EdgeInsets.zero,
+                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        ),
+                                        child: Text(
+                                          '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ${count['dealer_cancel_dealing'] ?? 0}',
                                           style: const TextStyle(
-                                            color: AppColor.primary,
-                                            fontSize: 20,
+                                            fontSize: 14,
                                           ),
                                         ),
-                                      ],
-                                    ),
-                                    const Text(
-                                      '中評',
-                                      style: TextStyle(
-                                        color: AppColor.primary,
-                                        fontSize: 13,
                                       ),
-                                    ),
+                                    )
                                   ],
                                 ),
-                              ),
-                              const VerticalDivider(
-                                thickness: 1.2,
-                                color: AppColor.secondary,
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => RatingRecordsScreen(
-                                        tabIndex: 2,
-                                        userId: widget.partner.id,
-                                        isPost: false,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Image.asset(
-                                          'assets/images/btn/new.png',
-                                          height: 30,
-                                        ),
-                                        Text(
-                                          '${!isFetching ? score['accept']['bad'] : 0}',
-                                          style: const TextStyle(
-                                            color: AppColor.primary,
-                                            fontSize: 20,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const Text(
-                                      '差評',
-                                      style: TextStyle(
-                                        color: AppColor.primary,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ],
+                                const Divider(
+                                  thickness: 1.2,
+                                  height: 50,
                                 ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width,
-                          child: !isFetching
-                              ? Row(
+                                IntrinsicHeight(
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                    children: [
+                                      Text.rich(
+                                        TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: AppLocalization.currentLocale == SupportedLocale.en
+                                                  ? '${L10n.of(context)!.doDeal.split(' ')[0]}\n'
+                                                  : '${L10n.of(context)!.doDeal.substring(0, 1)}\n',
+                                              style: TextStyle(
+                                                fontSize: 22,
+                                                color: AppColor.primary,
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text: AppLocalization.currentLocale == SupportedLocale.en
+                                                  ? L10n.of(context)!.doDeal.split(' ')[1]
+                                                  : L10n.of(context)!.doDeal.substring(1),
+                                              style: TextStyle(
+                                                fontSize: 15,
+                                                color: AppColor.primary,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (context) => RatingRecordsScreen(
+                                                tabIndex: 0,
+                                                userId: widget.partner.id,
+                                                isPost: false,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        child: Column(
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Image.asset(
+                                                  'assets/images/btn/king.png',
+                                                  height: 30,
+                                                ),
+                                                Text(
+                                                  '${!isFetching ? countEstimate(score['accept']['good']) : 0}',
+                                                  style: TextStyle(
+                                                    color: AppColor.primary,
+                                                    fontSize: 20,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(
+                                              height: 3,
+                                            ),
+                                            Text(
+                                              L10n.of(context)!.good,
+                                              style: TextStyle(
+                                                color: AppColor.primary,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      VerticalDivider(
+                                        thickness: 1.2,
+                                        width: 0,
+                                        color: AppColor.secondary,
+                                      ),
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (context) => RatingRecordsScreen(
+                                                tabIndex: 1,
+                                                userId: widget.partner.id,
+                                                isPost: false,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        child: Column(
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Image.asset(
+                                                  'assets/images/btn/pro.png',
+                                                  height: 30,
+                                                ),
+                                                Text(
+                                                  '${!isFetching ? countEstimate(score['accept']['mid']) : 0}',
+                                                  style: TextStyle(
+                                                    color: AppColor.primary,
+                                                    fontSize: 20,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(
+                                              height: 3,
+                                            ),
+                                            Text(
+                                              L10n.of(context)!.mid,
+                                              style: TextStyle(
+                                                color: AppColor.primary,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      VerticalDivider(
+                                        thickness: 1.2,
+                                        width: 0,
+                                        color: AppColor.secondary,
+                                      ),
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (context) => RatingRecordsScreen(
+                                                tabIndex: 2,
+                                                userId: widget.partner.id,
+                                                isPost: false,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        child: Column(
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Image.asset(
+                                                  'assets/images/btn/new.png',
+                                                  height: 30,
+                                                ),
+                                                Text(
+                                                  '${!isFetching ? countEstimate(score['accept']['bad']) : 0}',
+                                                  style: TextStyle(
+                                                    color: AppColor.primary,
+                                                    fontSize: 20,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(
+                                              height: 3,
+                                            ),
+                                            Text(
+                                              L10n.of(context)!.bad,
+                                              style: TextStyle(
+                                                color: AppColor.primary,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(
+                                  height: 10,
+                                ),
+                                SizedBox(
+                                  width: MediaQuery.of(context).size.width,
+                                  child: !isFetching
+                                      ? Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                          children: [
+                                            for (int i = 0; i < doCriteria.length; i++)
+                                              SizedBox(
+                                                width: MediaQuery.of(context).size.width * 0.18,
+                                                child: Text(
+                                                  '${doCriteria[i]} ${score['accept']['c${i + 1}']}',
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    color: AppColor.paragraph,
+                                                  ),
+                                                  textAlign: TextAlign.center,
+                                                  maxLines: 3,
+                                                ),
+                                              ),
+                                          ],
+                                        )
+                                      : Container(),
+                                ),
+                                Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                   children: [
-                                    Text(
-                                      '完成效率 ${score['accept']['c1']}',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColor.paragraph,
+                                    Container(
+                                      margin: const EdgeInsets.symmetric(vertical: 10),
+                                      width: MediaQuery.of(context).size.width * 0.26,
+                                      decoration: BoxDecoration(
+                                        border: Border.all(
+                                          color: AppColor.primary,
+                                        ),
+                                        borderRadius: BorderRadius.circular(5),
+                                      ),
+                                      child: TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (context) => PartnerDoDealScreen(
+                                                tabIndex: 0,
+                                                partnerId: widget.partner.id,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        style: TextButton.styleFrom(
+                                          padding: EdgeInsets.zero,
+                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        ),
+                                        child: Text(
+                                          '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${count['doer_done'] ?? 0}',
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                          ),
+                                        ),
                                       ),
                                     ),
-                                    Text(
-                                      '態度友善 ${score['accept']['c2']}',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColor.paragraph,
+                                    Container(
+                                      margin: const EdgeInsets.symmetric(vertical: 10),
+                                      width: MediaQuery.of(context).size.width * 0.26,
+                                      decoration: BoxDecoration(
+                                        border: Border.all(
+                                          color: AppColor.primary,
+                                        ),
+                                        borderRadius: BorderRadius.circular(5),
+                                      ),
+                                      child: TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (context) => PartnerDoDealScreen(
+                                                tabIndex: 1,
+                                                partnerId: widget.partner.id,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        style: TextButton.styleFrom(
+                                          padding: EdgeInsets.zero,
+                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        ),
+                                        child: Text(
+                                          '${L10n.of(context)!.failedDeal.split(RegExp(r' '))[0]} ${count['doer_fail'] ?? 0}',
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                          ),
+                                        ),
                                       ),
                                     ),
-                                    Text(
-                                      '認真處理 ${score['accept']['c3']}',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColor.paragraph,
+                                    Container(
+                                      margin: const EdgeInsets.symmetric(vertical: 10),
+                                      width: MediaQuery.of(context).size.width * 0.26,
+                                      decoration: BoxDecoration(
+                                        border: Border.all(
+                                          color: AppColor.primary,
+                                        ),
+                                        borderRadius: BorderRadius.circular(5),
                                       ),
-                                    ),
-                                    Text(
-                                      '能力勝任 ${score['accept']['c4']}',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColor.paragraph,
+                                      child: TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (context) => PartnerDoDealScreen(
+                                                tabIndex: 2,
+                                                partnerId: widget.partner.id,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        style: TextButton.styleFrom(
+                                          padding: EdgeInsets.zero,
+                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        ),
+                                        child: Text(
+                                          '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ${count['doer_cancel_dealing'] ?? 0}',
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ],
-                                )
-                              : Container(),
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            Container(
-                              margin: const EdgeInsets.symmetric(vertical: 10),
-                              width: MediaQuery.of(context).size.width * 0.26,
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: AppColor.primary,
                                 ),
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              child: TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => PartnerDoDealScreen(
-                                        tabIndex: 0,
-                                        partnerId: widget.partner.id,
-                                      ),
-                                    ),
-                                  );
+                                const SizedBox(
+                                  height: 10,
+                                ),
+                              ],
+                            ),
+                            SizedBox(
+                              height: MediaQuery.of(context).size.height * 0.6,
+                              child: SmartRefresher(
+                                controller: _refreshController,
+                                enablePullDown: true,
+                                enablePullUp: true,
+                                onRefresh: _refresh,
+                                onLoading: () {
+                                  _fetch();
                                 },
-                                style: TextButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                ),
-                                child: Text('任務完成 ${count['doer_done'] ?? 0}'),
+                                footer: customFooter(),
+                                child: _isFetching
+                                    ? Container()
+                                    : _orders.isEmpty
+                                        ? const NoRecord()
+                                        : ListView.builder(
+                                            controller: _scrollController,
+                                            itemCount: _orders.length,
+                                            itemBuilder: (context, index) {
+                                              Order order = _orders[index];
+                                              return Column(
+                                                children: [
+                                                  DealList(
+                                                    order: order,
+                                                    search: false,
+                                                    showBorder: false,
+                                                    onTap: () async {
+                                                      await pagePresetByStatus(
+                                                        context: context,
+                                                        order: order,
+                                                        user: user,
+                                                        isCreatedDeals: user.id == widget.partner.id,
+                                                      ).then((page) {
+                                                        Navigator.of(context).push(
+                                                          MaterialPageRoute(
+                                                            builder: (context) => page,
+                                                          ),
+                                                        );
+                                                      });
+                                                    },
+                                                  ),
+                                                  Divider(
+                                                    height: 0,
+                                                    color: AppColor.paragraph.withOpacity(0.5),
+                                                  ),
+                                                ],
+                                              );
+                                            },
+                                          ),
                               ),
                             ),
-                            Container(
-                              margin: const EdgeInsets.symmetric(vertical: 10),
-                              width: MediaQuery.of(context).size.width * 0.26,
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: AppColor.primary,
-                                ),
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              child: TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => PartnerDoDealScreen(
-                                        tabIndex: 1,
-                                        partnerId: widget.partner.id,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                style: TextButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                ),
-                                child: Text('任務失敗 ${count['doer_fail'] ?? 0}'),
-                              ),
-                            ),
-                            Container(
-                              margin: const EdgeInsets.symmetric(vertical: 10),
-                              width: MediaQuery.of(context).size.width * 0.26,
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: AppColor.primary,
-                                ),
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              child: TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => PartnerDoDealScreen(
-                                        tabIndex: 2,
-                                        partnerId: widget.partner.id,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                style: TextButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                ),
-                                child: Text('取消合作 ${count['doer_cancel_dealing'] ?? 0}'),
-                              ),
-                            )
                           ],
                         ),
                       ],

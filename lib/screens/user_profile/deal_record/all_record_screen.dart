@@ -2,13 +2,21 @@ import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:provider/provider.dart';
+import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 
+import '../../../enums/network_status.dart';
+import '../../../exceptions/no_internet_exception.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/deal.dart';
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/network.dart';
+import '../../../utils/package.dart';
+import '../../../utils/toast.dart';
+import '../../../widgets/network_aware.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 
@@ -26,173 +34,167 @@ class AllRecordScreen extends StatefulWidget {
 }
 
 class _AllRecordScreenState extends State<AllRecordScreen> {
-  final List<Order> _order = [];
+  final List<Order> _orders = [];
 
-  bool _hasMore = true;
   int _page = 1; // API pagination
-  bool _isLoading = true; // Init & refresh loading
   bool _isFetching = false; // Scroll fetching loading
+  PaginatedData<List<Order>>? _response;
+  final ptr.RefreshController _refreshController = ptr.RefreshController(initialRefresh: false);
   final ScrollController _scrollController = ScrollController();
+  bool canScroll = true;
 
   User user = _getIt.get<User>();
 
-  Future<void> _fetchHistory() async {
+  Future<void> _fetch() async {
     if (_isFetching) return;
     _isFetching = true;
-
+    PaginatedData<List<Order>>? response;
     try {
-      PaginatedData<List<Order>>? record = widget.isCreatedDeals
-          ? await User.fetchUserDealHistory(
-              page: _page,
-              userId: user.id!,
-            )
-          : await User.fetchUserAcceptDealHistory(
-              page: _page,
-              userId: user.id!,
-            );
-      if (record!.data.isNotEmpty) {
-        setState(() {
-          if (!record.hasNextPage()) {
-            _hasMore = false;
-          }
-          _order.addAll([...record.data]);
-          _isFetching = false;
-          _page++;
-        });
-      } else {
-        setState(() {
-          _hasMore = false;
-        });
+      if (context.mounted) {
+        response = widget.isCreatedDeals
+            ? await User.fetchUserDealHistory(
+                context,
+                userId: user.id!,
+                page: _page,
+              )
+            : await User.fetchUserAcceptDealHistory(
+                context,
+                userId: user.id!,
+                page: _page,
+              );
       }
+      _response = response;
+      if (_response != null) _orders.addAll(_response!.data);
+      setState(() {
+        _page++;
+        _isFetching = false;
+      });
+      if (!_response!.hasNextPage()) {
+        _refreshController.loadNoData();
+      } else {
+        _refreshController.loadComplete();
+      }
+      // Wait for scroll controller to get the max extent of the page
+      await Future.delayed(const Duration(milliseconds: 50));
+      _scrollListener();
+    } on InternetConnectionException catch (_) {
+      // Handled by NetworkAware widget
     } catch (e) {
-      toast.warn('無法取得記錄');
-    }
+      if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
+    } finally {}
   }
 
   Future<void> _refresh() async {
     setState(() {
-      _isLoading = true;
+      _orders.clear();
       _isFetching = false;
-      _hasMore = true;
       _page = 1;
-      _order.clear();
     });
-    context.loaderOverlay.show();
-    await _fetchHistory();
-    _isLoading = false;
-    if (context.mounted) context.loaderOverlay.hide();
+    await _fetch();
+    _refreshController.refreshCompleted(resetFooterState: true);
+  }
+
+  void _scrollListener() {
+    if (_scrollController.hasClients && _scrollController.position.maxScrollExtent > 0) {
+      canScroll = true;
+    } else {
+      canScroll = false;
+    }
   }
 
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      await _fetchHistory();
+      await _fetch();
       if (context.mounted) context.loaderOverlay.hide();
-      _isLoading = false;
-      setState(() {});
     });
-
-    _scrollController.addListener(() async {
-      if (_scrollController.position.extentAfter < 300) {
-        await _fetchHistory();
-      }
-    });
-
     super.initState();
-  }
-
-  @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: AppBar(
-          elevation: 0.0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-            onPressed: () {
-              Navigator.of(context).popUntil((route) => route.isFirst);
-            },
-          ),
-          title: Text(
-            widget.isCreatedDeals ? '發DEAL' : '做DEAL',
-            style: const TextStyle(fontSize: 18.0, color: Colors.white),
-          ),
-          centerTitle: true,
+      appBar: AppBar(
+        elevation: 0.0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+          onPressed: () {
+            Navigator.of(context).popUntil((route) => route.isFirst);
+          },
         ),
-        body: ScrollConfiguration(
-          behavior: DisableScrollGlow(),
-          child: SingleChildScrollView(
-            child: !_isLoading
-                ? _order.isNotEmpty
-                    ? RefreshIndicator.adaptive(
-                        onRefresh: _refresh,
-                        child: SizedBox(
-                          width: MediaQuery.of(context).size.width,
-                          height: MediaQuery.of(context).size.height * 0.9,
-                          child: ListView.builder(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            controller: _scrollController,
-                            itemCount: _order.length + 1,
-                            itemBuilder: (context, index) {
-                              if (index < _order.length) {
+        title: Text(
+          widget.isCreatedDeals ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
+          style: const TextStyle(fontSize: 18.0, color: Colors.white),
+        ),
+        centerTitle: true,
+      ),
+      body: ScrollConfiguration(
+        behavior: DisableScrollGlow(),
+        child: SingleChildScrollView(
+          child: StreamProvider<NetworkStatus>(
+            create: (context) => NetworkStatusService.instance.networkStream,
+            initialData: NetworkStatus.online,
+            child: NetworkAware(
+              onlineChild: SizedBox(
+                width: MediaQuery.of(context).size.width,
+                height: MediaQuery.of(context).size.height * 0.9,
+                child: ptr.SmartRefresher(
+                  enablePullDown: true,
+                  enablePullUp: true,
+                  onRefresh: _refresh,
+                  onLoading: _fetch,
+                  controller: _refreshController,
+                  footer: customFooter(
+                    hide: !canScroll,
+                  ),
+                  child: _isFetching
+                      ? Container()
+                      : _orders.isEmpty
+                          ? const NoRecord()
+                          : ListView.builder(
+                              controller: _scrollController,
+                              itemCount: _orders.length,
+                              itemBuilder: (context, index) {
                                 return Column(
                                   children: [
-                                    DealRecord(
-                                      order: _order[index],
-                                      displayStatus: widget.isCreatedDeals
-                                          ? _order[index].statusName
-                                          : _order[index].acceptStatusName,
-                                      onTap: () async {
-                                        Widget page = await pagePresetByStatus(
-                                          order: _order[index],
-                                          user: user,
-                                          isCreatedDeals: widget.isCreatedDeals,
-                                          context: context,
-                                        );
-                                        if (context.mounted) {
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(
-                                              builder: (context) => page,
-                                            ),
+                                    if (_orders[index].statusId != 35 && _orders[index].acceptStatusId != 36)
+                                      DealRecord(
+                                        order: _orders[index],
+                                        showBorder: true,
+                                        displayStatus: widget.isCreatedDeals
+                                            ? _orders[index].statusName
+                                            : _orders[index].acceptStatusName,
+                                        onTap: () async {
+                                          Widget page = await pagePresetByStatus(
+                                            context: context,
+                                            order: _orders[index],
+                                            user: user,
+                                            isCreatedDeals: widget.isCreatedDeals,
                                           );
-                                        }
-                                      },
-                                    ),
-                                    index != _order.length - 1 || _order.length < 4
-                                        ? const Divider(
-                                            thickness: 1.1,
-                                            height: 0,
-                                            indent: 0,
-                                          )
-                                        : Container(),
+                                          if (context.mounted) {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (context) => page,
+                                              ),
+                                            );
+                                          }
+                                        },
+                                      ),
                                   ],
                                 );
-                              } else {
-                                return _hasMore == true
-                                    ? const Padding(
-                                        padding: EdgeInsets.all(20.0),
-                                        child: Center(
-                                          child: CircularProgressIndicator.adaptive(),
-                                        ),
-                                      )
-                                    : Container();
-                              }
-                            },
-                          ),
-                        ),
-                      )
-                    : RefreshIndicator(
-                        onRefresh: _refresh,
-                        child: const NoRecord(),
-                      )
-                : Container(),
+                              },
+                            ),
+                ),
+              ),
+              offlineChild: RefreshIndicator(
+                onRefresh: _refresh,
+                child: const NoRecord(),
+              ),
+            ),
           ),
-        ));
+        ),
+      ),
+    );
   }
 }

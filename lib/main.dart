@@ -1,11 +1,15 @@
 import 'dart:async';
 
+import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:google_maps_flutter_android/google_maps_flutter_android.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
+import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timeago/timeago.dart' as timeago;
 
@@ -14,19 +18,28 @@ import 'config/package.dart';
 import 'config/routes.dart';
 import 'l10n/l10n.dart';
 import 'models/user.dart';
+import 'services/api.dart';
 import 'services/local_storage.dart';
 import 'styles/color.dart';
 import 'styles/scroll_behavior.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import '../utils/network.dart' as netutils;
-import '../utils/toast.dart' as toast;
+import 'utils/misc.dart';
+import 'utils/network.dart';
+import 'utils/package.dart';
 import 'widgets/custom_splash_screen.dart';
 import 'widgets/navigation.dart';
+import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 
 GetIt _getIt = GetIt.instance;
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final GoogleMapsFlutterPlatform mapsImplementation = GoogleMapsFlutterPlatform.instance;
+  if (mapsImplementation is GoogleMapsFlutterAndroid) {
+    mapsImplementation.useAndroidViewSurface = true;
+    mapsImplementation.initializeWithRenderer(AndroidMapRenderer.latest);
+  }
+
   await dotenv.load(fileName: '.env');
   _getIt.registerSingleton<Logger>(Logger(
     printer: PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
@@ -39,11 +52,27 @@ Future<void> main() async {
   _getIt.registerSingleton<User>(
     await User.fromLocal(lstorage: _getIt.get<LocalStorage>()),
   );
-  runApp(const DealApp());
+  Locale locale = localeFromLocal(await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ??
+      AppLocalization.defaultLocale.locale;
+  DealResponse? res = await Api().get(path: '/api/settings');
+  Global.captchaImagePath = res?.data!['settings']['captcha_image_path'];
+  Global.logoImagePath = res?.data!['settings']['app_logo_path'];
+  runApp(
+    DealApp(
+      locale: locale,
+      initResponse: res,
+    ),
+  );
 }
 
 class DealApp extends StatefulWidget {
-  const DealApp({super.key});
+  final Locale locale;
+  final DealResponse? initResponse;
+  const DealApp({
+    super.key,
+    required this.locale,
+    this.initResponse,
+  });
 
   @override
   State<DealApp> createState() => _DealAppState();
@@ -55,22 +84,83 @@ class DealApp extends StatefulWidget {
   }
 }
 
-class _DealAppState extends State<DealApp> {
-  Locale _locale = AppLocalization.defaultLocale.locale;
+class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
+  late Locale _locale = widget.locale;
+  late AppLinks _appLinks;
+  Uri? initLink;
+  StreamSubscription<Uri>? _linkSubscription;
+
+  final NetworkStatusService _connectivity = NetworkStatusService.instance;
 
   void setLocale(Locale value) {
     setState(() => _locale = value);
   }
 
   Future<void> initialize() async {
-    tz.initializeTimeZones();
-    timeago.setLocaleMessages('zh_CN', CustomZhMessages());
-    timeago.setLocaleMessages('zh', CustomZhHKMessages());
-    netutils.isOnline().then((isOnline) {
-      if (!isOnline) toast.alert('未連接網路', length: Toast.LENGTH_LONG);
+    LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
+
+    final settings = widget.initResponse?.data!['settings'];
+    try {
+      Global.customTextTheme = GoogleFonts.getTextTheme(settings['google_font_family']);
+    } catch (e) {
+      Global.customTextTheme = GoogleFonts.getTextTheme('Montserrat');
+    }
+    if (await lstorage.read(key: 'country') == null) {
+      AppLocalization.currentCountryCode = settings['country_code'];
+      lstorage.write(key: 'country', value: AppLocalization.currentCountryCode!);
+    } else {
+      AppLocalization.currentCountryCode = await lstorage.read(key: 'country');
+    }
+
+    final newColor = AppColor.key.map((k) {
+      final colorValue = settings['${k}_color']?.toString().replaceFirst(RegExp(r'#'), 'ff');
+      final colorInt = int.parse(colorValue!, radix: 16);
+      return Color(colorInt);
+    }).toList();
+
+    AppColor.key.asMap().forEach((index, key) {
+      if (index < newColor.length) {
+        AppColor.setProperty(key, newColor[index]);
+      }
     });
-    AppLocalization.supportedCountries = await AppLocalization.getSupportedCountries();
-    await User.initialize();
+    Global.mapSearchActive = settings['google_map_status'] == 'active';
+    Global.maxDeal = int.parse(settings['max_create']);
+    AppConnectivity.shareUrl = settings['share_url'];
+    tz.initializeTimeZones();
+    timeago.setLocaleMessages('en', CustomEnMessages());
+    timeago.setLocaleMessages('zh', CustomZhHKMessages());
+    timeago.setLocaleMessages('zh_CN', CustomZhMessages());
+    if (context.mounted) AppLocalization.supportedCountries = await AppLocalization.getSupportedCountries(context);
+    if (context.mounted) await User.initialize(context);
+  }
+
+  Future<void> initDeepLinks() async {
+    _appLinks = AppLinks();
+
+    // Check initial link if app was in cold state (terminated)
+    initLink = await _appLinks.getInitialAppLink();
+    setState(() {});
+    // Handle link when app is in warm state (front or background)
+    _linkSubscription = _appLinks.uriLinkStream.listen((uri) {
+      handleDeepLink(uri);
+    });
+  }
+
+  @override
+  void initState() {
+    _connectivity.initialize();
+    _connectivity.networkStream.listen(null);
+    initDeepLinks();
+    WidgetsBinding.instance.addObserver(this);
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _linkSubscription?.cancel();
+    _connectivity.disposeStream();
+    super.dispose();
   }
 
   @override
@@ -78,41 +168,59 @@ class _DealAppState extends State<DealApp> {
     return GlobalLoaderOverlay(
       overlayColor: Colors.grey.withOpacity(0.5),
       useDefaultLoading: false,
-      overlayWidget: const Center(
-        child: CircularProgressIndicator.adaptive(
+      overlayWidgetBuilder: (progress) => Center(
+        child: CircularProgressIndicator(
           valueColor: AlwaysStoppedAnimation<Color>(AppColor.primary),
         ),
       ),
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'UdealIdeal',
-        locale: _locale,
-        localizationsDelegates: L10n.localizationsDelegates,
-        supportedLocales: L10n.supportedLocales,
-        theme: ThemeData(
-          primarySwatch: AppColor.theme,
-          useMaterial3: false,
-        ),
-        home: CustomSplashScreen(
-          logo: Image.asset(
-            'assets/images/icon_200.png',
-            height: 100,
+      child: RefreshConfiguration(
+        headerBuilder: () => customHeader(),
+        maxUnderScrollExtent: 100,
+        footerTriggerDistance: 80,
+        enableLoadingWhenFailed: true,
+        hideFooterWhenNotFull: true,
+        enableBallisticLoad: false,
+        child: MaterialApp(
+          navigatorKey: navigatorKey,
+          debugShowCheckedModeBanner: false,
+          title: 'UdealIdeal',
+          locale: _locale,
+          localizationsDelegates: L10n.localizationsDelegates,
+          supportedLocales: L10n.supportedLocales,
+          theme: ThemeData(
+            primarySwatch: AppColor.theme,
+            useMaterial3: false,
+            textTheme: Global.customTextTheme,
           ),
-          loadingIndicator: const Padding(
-            padding: EdgeInsets.only(top: 20.0),
-            child: SizedBox(
-              width: 35,
-              height: 35,
-              child: CircularProgressIndicator.adaptive(
-                valueColor: AlwaysStoppedAnimation<Color>(AppColor.primary),
+          home: CustomSplashScreen(
+            logo: Global.logoImagePath != null
+                ? Image(
+                    image: NetworkImage(
+                      Global.logoImagePath!,
+                    ),
+                    height: 60,
+                    width: 60,
+                  )
+                : const Image(
+                    image: AssetImage('assets/images/icon/default.png'),
+                  ),
+            loadingIndicator: Padding(
+              padding: const EdgeInsets.only(top: 20.0),
+              child: SizedBox(
+                width: 35,
+                height: 35,
+                child: CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation<Color>(AppColor.primary),
+                ),
               ),
             ),
+            future: initialize(),
+            done: DealAppLayout(index: 0),
+            initialUri: initLink,
           ),
-          future: initialize(),
-          done: DealAppLayout(index: 0),
+          routes: routes,
+          scrollBehavior: const CustomScrollBehavior(),
         ),
-        routes: routes,
-        scrollBehavior: const CustomScrollBehavior(),
       ),
     );
   }

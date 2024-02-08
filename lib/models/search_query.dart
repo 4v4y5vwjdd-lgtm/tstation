@@ -1,10 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import 'package:geolocator/geolocator.dart';
 
+import '../config/definition.dart';
 import '../enums/order_status.dart';
 import '../enums/sorting_order.dart';
-import '../screens/search/enums/sporting_option.dart';
+import '../screens/search/enums/sorting_option.dart';
 import '../widgets/category/components/category_option.dart';
 
 import 'optional.dart';
@@ -18,6 +21,8 @@ class SearchQuery {
   final double? radius;
   final String? keyword;
   final OrderStatus? status;
+  final Map<String, dynamic>? address;
+  final bool? searchCategory;
 
   SearchQuery({
     this.googleMapId,
@@ -28,6 +33,8 @@ class SearchQuery {
     this.keyword,
     this.position,
     this.status,
+    this.address,
+    this.searchCategory,
   });
 
   Map<String, String?> toQuery() {
@@ -42,10 +49,12 @@ class SearchQuery {
       'prange_from': priceRange?.start.toString(),
       'prange_to': priceRange?.end.toString(),
       'keywords': keyword,
-      'status': status?.id.toString()
-    }
-      ..addEntries({for (var e in categories ?? []) 'categories[]': '${e.type.queryText},${e.id}'}.entries)
-      ..removeWhere((key, value) => value == null || value.isEmpty || value == 'NONE');
+      'status': status?.id.toString(),
+      'categories': categories?.map((e) => jsonEncode('${e.type.queryText},${e.id}')).toList().toString(),
+      'address': jsonEncode(address),
+      'search_category': (searchCategory ?? false) ? '1' : '0',
+      'country_code': AppLocalization.currentCountryCode,
+    }..removeWhere((key, value) => value == null || value.isEmpty || value == 'NONE' || value == 'null');
   }
 
   SearchQuery copyWith({
@@ -57,6 +66,8 @@ class SearchQuery {
     Optional<double>? radius,
     Optional<String>? keyword,
     Optional<OrderStatus>? status,
+    Optional<Map<String, dynamic>>? address,
+    Optional<bool>? searchCategory,
   }) {
     return SearchQuery(
       position: position == null ? this.position : position.value,
@@ -67,6 +78,8 @@ class SearchQuery {
       radius: radius == null ? this.radius : radius.value,
       keyword: keyword == null ? this.keyword : keyword.value,
       status: status == null ? this.status : status.value,
+      address: address == null ? this.address : address.value,
+      searchCategory: searchCategory == null ? this.searchCategory : searchCategory.value,
     );
   }
 }

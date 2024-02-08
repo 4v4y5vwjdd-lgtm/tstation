@@ -1,18 +1,27 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
+import '../../../config/definition.dart';
+import '../../../exceptions/no_internet_exception.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
+import '../../../models/review.dart';
+import '../../../models/translation.dart';
 import '../../../models/user.dart';
 import '../../../services/api.dart';
+import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
 import '../../../widgets/horizontal_icon_text_button.dart';
 import '../../../widgets/screen/view_order_screen.dart';
 import '../widgets/deal_record.dart';
@@ -48,19 +57,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey();
   bool validate = true;
   List<double?> ratings = List<double?>.filled(4, null);
-  late List<String> ratingTexts = widget.isOwner
-      ? [
-          '完成效率',
-          '態度友善',
-          '認真處理',
-          '能力勝任',
-        ]
-      : [
-          '付款速度',
-          '態度友善',
-          '描述相符',
-          '合作順利',
-        ];
+  List<String> ratingTexts = [];
   final User _user = _getIt.get<User>();
 
   void validateRating() {
@@ -76,13 +73,36 @@ class _ReviewScreenState extends State<ReviewScreen> {
   }
 
   @override
+  void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      context.loaderOverlay.show();
+      List criteria = [];
+
+      if (widget.isOwner) {
+        criteria = (await Review.getCriteria(context))['do']!;
+      } else {
+        criteria = (await Review.getCriteria(context))['post']!;
+      }
+      for (var c in criteria) {
+        ratingTexts.add(
+          Translation.fromFieldName('name', c).get(AppLocalization.currentLocale!),
+        );
+      }
+      setState(() {});
+      if (context.mounted) context.loaderOverlay.hide();
+    });
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return WillPopScope(
+    return CustomWillPopScope(
       onWillPop: () async {
         Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (context) {
-            return widget.isOwner ? const PostDealRecordsScreen(tabIndex: 3) : const DoDealRecordsScreen(tabindex: 3);
-          }),
+          MaterialPageRoute(
+            builder: (context) =>
+                widget.isOwner ? const PostDealRecordsScreen(tabIndex: 3) : const DoDealRecordsScreen(tabIndex: 3),
+          ),
         );
         return true;
       },
@@ -96,13 +116,13 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 MaterialPageRoute(builder: (context) {
                   return widget.isOwner
                       ? const PostDealRecordsScreen(tabIndex: 3)
-                      : const DoDealRecordsScreen(tabindex: 3);
+                      : const DoDealRecordsScreen(tabIndex: 3);
                 }),
               );
             },
           ),
           title: Text(
-            widget.isOwner ? '發DEAL内容' : '做DEAL内容',
+            widget.isOwner ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,
@@ -115,33 +135,18 @@ class _ReviewScreenState extends State<ReviewScreen> {
               child: Column(
                 children: [
                   Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: const Color.fromRGBO(255, 255, 255, 1),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.18),
-                          spreadRadius: 1,
-                          blurRadius: 2,
-                          offset: const Offset(0, 0),
-                        ),
-                      ],
-                    ),
+                    decoration: roundedBoxWithShadow,
                     child: Column(
                       children: [
-                        const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        Row(
                           children: [
                             Padding(
-                              padding: EdgeInsets.all(8.0),
+                              padding: const EdgeInsets.all(8.0),
                               child: Text(
-                                '待評價',
-                                style: TextStyle(
+                                L10n.of(context)!.pRate,
+                                style: const TextStyle(
                                   fontSize: 18,
-                                  color: AppColor.primary,
+                                  color: Colors.black,
                                 ),
                               ),
                             ),
@@ -163,30 +168,21 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '交易編號: ${widget.order.id}',
+                                    '${L10n.of(context)!.transactionNumber}: ${widget.order.id}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '創建時間: ${localTimezone(widget.order.createTime)}',
+                                    '${L10n.of(context)!.createdAt}: ${localTimezone(widget.order.createTime)}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '${widget.isOwner ? '付款' : '收款'}編號: ${widget.payment?.id ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    widget.isOwner
-                                        ? '付款方式: ${widget.payment?.paymentMethod ?? ''}'
-                                        : '收款方式: ${widget.payment?.receiveMethod ?? ''}',
+                                    '${widget.isOwner ? L10n.of(context)!.paymentNumber : L10n.of(context)!.receiveNumber}: ${widget.payment?.id ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -194,22 +190,31 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   ),
                                   Text(
                                     widget.isOwner
-                                        ? '付款時間: ${widget.payment?.paymentTime ?? ''}'
-                                        : '收款時間: ${widget.payment?.confirmTime}',
+                                        ? '${L10n.of(context)!.paymentMethod}: ${widget.payment?.paymentMethod ?? ''}'
+                                        : '${L10n.of(context)!.receiveMethod}: ${widget.payment?.receiveMethod ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '做者完成: ${widget.payment?.finishTime ?? ''}',
+                                    widget.isOwner
+                                        ? '${L10n.of(context)!.paymentTime}: ${widget.payment?.paymentTime ?? ''}'
+                                        : '${L10n.of(context)!.receiveTime}: ${widget.payment?.confirmTime}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
                                     ),
                                   ),
                                   Text(
-                                    '確認時間: ${widget.payment?.confirmTime ?? ''}',
+                                    '${L10n.of(context)!.finishTime}: ${widget.payment?.finishTime ?? ''}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${L10n.of(context)!.confirmTime}: ${widget.payment?.confirmTime ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -227,32 +232,22 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     height: 10,
                   ),
                   Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: const Color.fromRGBO(255, 255, 255, 1),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.18),
-                          spreadRadius: 1,
-                          blurRadius: 2,
-                          offset: const Offset(0, 0),
-                        ),
-                      ],
-                    ),
+                    decoration: roundedBoxWithShadow,
                     child: Column(
                       children: [
-                        const Padding(
-                          padding: EdgeInsets.all(8.0),
-                          child: Text(
-                            '任務資料',
-                            style: TextStyle(
-                              fontSize: 18,
-                              color: AppColor.primary,
+                        Row(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Text(
+                                L10n.of(context)!.dealDetail,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  color: Colors.black,
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
                         Container(
                           width: MediaQuery.of(context).size.width * 0.9,
@@ -264,14 +259,19 @@ class _ReviewScreenState extends State<ReviewScreen> {
                           child: DealRecord(
                             order: widget.order,
                             disableDate: true,
-                            onTap: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => ViewOrderScreen(
-                                    order: widget.order,
+                            onTap: () async {
+                              if ((await Connectivity().checkConnectivity()) != ConnectivityResult.none &&
+                                  context.mounted) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => ViewOrderScreen(
+                                      order: widget.order,
+                                    ),
                                   ),
-                                ),
-                              );
+                                );
+                              } else {
+                                AppToast.alert(L10n.of(context)!.noConnection);
+                              }
                             },
                           ),
                         )
@@ -282,33 +282,18 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     height: 10,
                   ),
                   Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: const Color.fromRGBO(255, 255, 255, 1),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.18),
-                          spreadRadius: 1,
-                          blurRadius: 2,
-                          offset: const Offset(0, 0),
-                        ),
-                      ],
-                    ),
+                    decoration: roundedBoxWithShadow,
                     child: Column(
                       children: [
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: Text(
-                                '評價${widget.isOwner ? '做' : '出'}DEAL者 - ${widget.partner.username}',
+                                '${L10n.of(context)!.rate}${widget.isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer} - ${widget.partner.username}',
                                 style: const TextStyle(
                                   fontSize: 18,
-                                  color: AppColor.primary,
+                                  color: Colors.black,
                                 ),
                               ),
                             ),
@@ -332,7 +317,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                 children: [
                                   HorizontalIconTextButton(
                                     image: 'assets/images/btn/king.png',
-                                    text: '好評',
+                                    text: L10n.of(context)!.good,
                                     isSelected: _good,
                                     onTap: () {
                                       setState(() {
@@ -344,7 +329,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   ),
                                   HorizontalIconTextButton(
                                     image: 'assets/images/btn/pro.png',
-                                    text: '中評',
+                                    text: L10n.of(context)!.mid,
                                     isSelected: _mid,
                                     onTap: () {
                                       setState(() {
@@ -356,7 +341,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   ),
                                   HorizontalIconTextButton(
                                     image: 'assets/images/btn/new.png',
-                                    text: '差評',
+                                    text: L10n.of(context)!.bad,
                                     isSelected: _bad,
                                     onTap: () {
                                       setState(() {
@@ -378,9 +363,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                     borderRadius: BorderRadius.circular(5),
                                   ),
                                   child: SizedBox(
-                                    height: 140,
-                                    width: MediaQuery.of(context).size.width * 0.6,
+                                    height: 146,
+                                    width: MediaQuery.of(context).size.width,
                                     child: ListView.builder(
+                                      physics: const NeverScrollableScrollPhysics(),
                                       itemCount: ratingTexts.length,
                                       itemBuilder: (context, index) {
                                         return TextRatingBar(
@@ -426,7 +412,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                     vertical: 10.0,
                                     horizontal: 10.0,
                                   ),
-                                  hintText: '寫下評語...',
+                                  hintText: L10n.of(context)!.writeComment,
                                   hintStyle: const TextStyle(
                                     fontSize: 15,
                                   ),
@@ -454,11 +440,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
                         // Disable scaling animation
                         heroTag: null,
                         elevation: 0,
+                        highlightElevation: 0,
                         backgroundColor: AppColor.primary.withOpacity(0.7),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                        label: const Text(
-                          '遞交',
-                          style: TextStyle(
+                        label: Text(
+                          L10n.of(context)!.submit,
+                          style: const TextStyle(
                             color: Colors.white,
                           ),
                         ),
@@ -470,34 +457,60 @@ class _ReviewScreenState extends State<ReviewScreen> {
                           String ratingLevel = _good ? 'good' : (_mid ? 'mid' : 'bad');
 
                           context.loaderOverlay.show();
-                          var res = await Api().post(
-                            path: '/api/review',
-                            payload: {
-                              'deal_id': widget.order.id,
-                              'recipient_id': widget.partner.id,
-                              'reviewer_id': _user.id,
-                              'rating': ratingLevel,
-                              'criteria1': ratings[0],
-                              'criteria2': ratings[1],
-                              'criteria3': ratings[2],
-                              'criteria4': ratings[3],
-                              'des': _controller.text,
-                            },
-                          );
-                          if (context.mounted) {
-                            context.loaderOverlay.hide();
+                          try {
+                            var res = await Api().post(
+                              path: '/api/review',
+                              payload: {
+                                'deal_id': widget.order.id,
+                                'recipient_id': widget.partner.id,
+                                'reviewer_id': _user.id,
+                                'rating': ratingLevel,
+                                'criteria1': ratings[0],
+                                'criteria2': ratings[1],
+                                'criteria3': ratings[2],
+                                'criteria4': ratings[3],
+                                'des': _controller.text,
+                              },
+                            );
 
-                            if (res.success) {
-                              toast.success('已遞交評價');
-                              Navigator.of(context).pushReplacement(
-                                MaterialPageRoute(
-                                  builder: (context) => widget.isOwner
-                                      ? const PostDealRecordsScreen(tabIndex: 3)
-                                      : const DoDealRecordsScreen(tabindex: 3),
-                                ),
-                              );
+                            if ((res?.success ?? false) && context.mounted) {
+                              if (int.parse(res!.data!['delayDays'].toString()) > 0) {
+                                reviewSubmittedDialog(
+                                  context: context,
+                                  days: res.data!['delayDays'],
+                                  receipient: widget.isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer,
+                                  onClosed: () {
+                                    Navigator.of(context).pushReplacement(
+                                      MaterialPageRoute(
+                                        builder: (context) => widget.isOwner
+                                            ? const PostDealRecordsScreen(tabIndex: 3)
+                                            : const DoDealRecordsScreen(tabIndex: 3),
+                                      ),
+                                    );
+                                  },
+                                );
+                              } else {
+                                AppToast.success(L10n.of(context)!.reviewSubmitted);
+                                Navigator.of(context).pushReplacement(
+                                  MaterialPageRoute(
+                                    builder: (context) => widget.isOwner
+                                        ? const PostDealRecordsScreen(tabIndex: 3)
+                                        : const DoDealRecordsScreen(tabIndex: 3),
+                                  ),
+                                );
+                              }
                             } else {
-                              toast.success('無法遞交評價');
+                              if (context.mounted) {
+                                AppToast.warn(res?.message ?? L10n.of(context)!.networkError);
+                              }
+                            }
+                          } on InternetConnectionException catch (_) {
+                            if (context.mounted) {
+                              showNoInternetDialog(context: context);
+                            }
+                          } finally {
+                            if (context.mounted) {
+                              context.loaderOverlay.hide();
                             }
                           }
                         },

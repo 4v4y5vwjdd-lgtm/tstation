@@ -43,24 +43,32 @@ class SortingOptionButton extends StatelessWidget {
         onPressed?.call(SortingOrder.values[(SortingOrder.values.indexOf(value) + 1) % 3]);
       },
       style: ButtonStyle(
-          side: const MaterialStatePropertyAll(
-            BorderSide(
-              color: AppColor.primary,
-              width: 1.0,
-              style: BorderStyle.solid,
-            ),
+        side: MaterialStatePropertyAll(
+          BorderSide(
+            color: AppColor.primary,
+            width: 1.0,
+            style: BorderStyle.solid,
           ),
-          backgroundColor: _isOrdringNone() ? null : const MaterialStatePropertyAll(AppColor.primary),
-          foregroundColor: _isOrdringNone()
-              ? const MaterialStatePropertyAll(AppColor.primary)
-              : const MaterialStatePropertyAll(Colors.white)),
+        ),
+        backgroundColor: _isOrdringNone() ? null : MaterialStatePropertyAll(AppColor.primary),
+        foregroundColor: _isOrdringNone()
+            ? MaterialStatePropertyAll(AppColor.primary)
+            : const MaterialStatePropertyAll(Colors.white),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        minimumSize: const MaterialStatePropertyAll(
+          Size(80, 35),
+        ),
+        padding: MaterialStateProperty.all(
+          EdgeInsets.zero,
+        ),
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
             text,
             style: const TextStyle(
-              fontSize: 13,
+              fontSize: 14,
             ),
           ),
           if (!_isOrdringNone()) _getIcon()!,

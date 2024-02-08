@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../enums/supported_locale.dart';
 import '../../../../models/category.dart';
+import '../../../config/definition.dart';
+import '../../../enums/category_type.dart';
 import '../category_selection_screen.dart';
 
 import 'category_option.dart';
@@ -17,11 +19,13 @@ class CategoryFormField extends StatefulWidget {
     this.initialValues,
     this.validator,
     this.onSaved,
+    this.onDeleted,
   });
 
   final double? boxWidth;
   final double? boxHeight;
   final void Function(List<CategoryOption> categories)? onChanged;
+  final void Function(CategoryOption category)? onDeleted;
   final List<Category>? initialValues;
   final int capacity;
   final String? Function(List<CategoryOption>? categories)? validator;
@@ -53,13 +57,14 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
                         _categoryBoxes.remove(box);
                         state.didChange(_getCategories());
                         widget.onChanged?.call(_getCategories());
+                        widget.onDeleted?.call(box.option);
                       });
                     },
                     child: Container(
                       alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(horizontal: 20.0),
                       child: Text(
-                        e.name.get(SupportedLocale.zhHk),
+                        e.name.get(AppLocalization.currentLocale ?? SupportedLocale.en),
                       ),
                     ),
                   ),
@@ -89,17 +94,17 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
             onDeleted: (box) {
               setState(() {
                 _categoryBoxes.remove(box);
-                widget.onChanged?.call(_getCategories());
+                widget.onDeleted?.call(box.option);
               });
             },
-            option: category is MainCategory
-                ? CategoryOption.fromCategory(category)
+            option: category.type == CategoryType.mainCategory
+                ? CategoryOption.fromCategory(category as MainCategory)
                 : CategoryOption.fromSubcategory(category as SubCategory),
             child: Container(
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 18.0),
               child: Text(
-                category.name.get(SupportedLocale.zhHk),
+                category.name.get(AppLocalization.currentLocale ?? SupportedLocale.en),
               ),
             ),
           ),
@@ -130,7 +135,7 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
                       mainAxisSize: MainAxisSize.min,
                       children: [categoryBox],
                     );
-                  }).toList(),
+                  }),
                   if (_categoryBoxes.length < widget.capacity)
                     Container(
                       width: widget.boxWidth,

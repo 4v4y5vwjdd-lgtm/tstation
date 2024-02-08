@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../main.dart';
+import '../models/review.dart';
+import '../services/api.dart';
+import '../utils/dialog.dart';
+import '../utils/network.dart';
+
 class CustomSplashScreen extends StatefulWidget {
   /// Logo of the splash view.
   final Widget logo;
@@ -14,14 +20,16 @@ class CustomSplashScreen extends StatefulWidget {
   final Future future;
 
   final Widget done;
+  final Uri? initialUri;
   const CustomSplashScreen({
-    Key? key,
+    super.key,
     required this.logo,
     required this.loadingIndicator,
     required this.future,
     required this.done,
     this.showStatusBar = true,
-  }) : super(key: key);
+    this.initialUri,
+  });
 
   @override
   State<CustomSplashScreen> createState() => _CustomSplashScreenState();
@@ -50,12 +58,34 @@ class _CustomSplashScreenState extends State<CustomSplashScreen> {
   void initState() {
     hideStatusBar(widget.showStatusBar);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await widget.future.then((value) {
-        Navigator.of(context).pushReplacement(
+      await widget.future.then((value) async {
+        Navigator.of(navigatorKey.currentContext!).pushAndRemoveUntil(
           MaterialPageRoute(
             builder: (context) => widget.done,
           ),
+          (route) => false,
         );
+        var res = await Api().get(
+          path: '/api/review/check-unpublished',
+        );
+        Review? review;
+        String? days;
+        if (res?.success ?? false) {
+          if (res?.data?['review'] != null) {
+            review = Review.fromJson(res!.data!['review']);
+          }
+          days = res?.data?['delay_days'].toString();
+        }
+        if (review != null && navigatorKey.currentContext!.mounted) {
+          unpublishedReviewDialog(
+            context: navigatorKey.currentContext!,
+            review: review,
+            days: days!,
+          );
+        }
+        if (widget.initialUri != null) {
+          handleDeepLink(widget.initialUri!);
+        }
       });
     });
     super.initState();

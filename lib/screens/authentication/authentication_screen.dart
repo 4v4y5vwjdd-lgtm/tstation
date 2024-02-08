@@ -1,19 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
+import 'package:intl_phone_field/country_picker_dialog.dart';
 
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../config/definition.dart';
+import '../../l10n/l10n.dart';
+import '../../models/user.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
-import '../../utils/toast.dart' as toast;
+import '../../utils/dialog.dart';
+import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
 
+import '../../widgets/screen/otp_input_screen.dart';
 import 'login_screen.dart';
-import 'register_screen.dart';
+import 'register_pwd_screen.dart';
+
+GetIt getIt = GetIt.instance;
 
 class AuthenticationScreen extends StatefulWidget {
   const AuthenticationScreen({
@@ -35,14 +43,16 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
   Map<String, dynamic>? errorMsg = {};
 
   Future<void> _proceed(PhoneNumber phoneNumber) async {
+    String countryCode = phoneNumber.countryCode.replaceAll(RegExp(r'\D'), '');
+    String number = phoneNumber.number;
     Api().post(
       path: '/api/auth/check-registration',
-      payload: {'country': phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''), 'number': phoneNumber.number},
-    ).then((res) {
+      payload: {'country': countryCode, 'number': number},
+    )?.then((res) async {
       if (!mounted) {
         return;
       } else if (!res.success) {
-        toast.warn(res.message);
+        AppToast.warn(res.message);
         return;
       }
 
@@ -56,17 +66,49 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
           ),
         );
       } else {
-        Navigator.push(
-          context,
-          MaterialPageRoute<void>(
-            builder: (BuildContext context) => RegisterScreen(
-              phoneNumber: _phoneNumber,
-            ),
-          ),
+        captchaDialog(
+          context: context,
+          onConfirm: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => OtpInputScreen(
+                  phoneNumber: phoneNumber,
+                  title: L10n.of(context)!.newAccReg,
+                  onCompleted: (pin) async {
+                    var res_ = await Api().post(
+                      path: '/api/auth/register',
+                      payload: {
+                        'phone': {
+                          'country': countryCode,
+                          'number': number,
+                        },
+                        'otp': pin,
+                      },
+                    );
+                    return res_;
+                  },
+                  onSuccess: (completedRes) {
+                    getIt.get<User>().login(token: completedRes.data!['token']);
+
+                    if (context.mounted) {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) {
+                            return const RegisterPwdScreen();
+                          },
+                        ),
+                      );
+                    }
+                  },
+                ),
+              ),
+            );
+          },
         );
       }
     }).onError((error, stackTrace) {
-      toast.alert('Network Error.');
+      AppToast.alert(L10n.of(context)!.networkError);
     });
   }
 
@@ -92,7 +134,10 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
         actions: [
           TextButton(
             onPressed: () => '',
-            child: const Text('幫助', style: TextStyle(color: Colors.grey)),
+            child: Text(
+              L10n.of(context)!.help,
+              style: const TextStyle(color: Colors.grey),
+            ),
           )
         ],
       ),
@@ -105,9 +150,9 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  '歡迎登入',
-                  style: TextStyle(fontSize: 24),
+                Text(
+                  L10n.of(context)!.welcome,
+                  style: const TextStyle(fontSize: 24),
                 ),
                 const SizedBox(height: 48),
                 Center(
@@ -117,10 +162,17 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                         padding: const EdgeInsets.all(8.0),
                         child: IntlPhoneField(
                           autofocus: true,
-                          invalidNumberMessage: '電話號碼錯誤',
+                          invalidNumberMessage: L10n.of(context)!.invalidPhoneNumber,
                           initialCountryCode: AppLocalization.defaultCountry.code,
+                          countries: AppLocalization.supportedCountries,
+                          pickerDialogStyle: PickerDialogStyle(
+                            searchFieldInputDecoration: InputDecoration(
+                              hintText: L10n.of(context)!.searchCountry,
+                            ),
+                          ),
+                          languageCode: AppLocalization.currentLanguageCode,
                           decoration: UlDealInputDecoration(
-                            label: const Text('電話號碼'),
+                            label: Text(L10n.of(context)!.phoneNumber),
                             errorText: errorMsg?['phone'],
                             contentPadding: const EdgeInsets.only(bottom: 16.0),
                           ),
@@ -150,13 +202,14 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                                 child: FloatingActionButton.extended(
                                   heroTag: null,
                                   elevation: 0,
+                                  highlightElevation: 0,
                                   backgroundColor: AppColor.primary.withOpacity(0.7),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                   onPressed: () {
                                     if (_phoneNumber.number.isEmpty) {
                                       toast.alert('請先輸入電話號碼');
                                       setState(() {
-                                        errorMsg?['phone'] = '請先輸入電話號碼';
+                                        errorMsg?['phone'] = L10n.of(context)!.enterPhoneNumber;
                                       });
                                       return;
                                     } else if (!_formKey.currentState!.validate()) {
@@ -166,7 +219,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                                     context.loaderOverlay.show();
                                     _proceed(_phoneNumber).then((value) => context.loaderOverlay.hide());
                                   },
-                                  label: const WhiteText('繼續'),
+                                  label: WhiteText(L10n.of(context)!.proceed),
                                 ),
                               ),
                             ),

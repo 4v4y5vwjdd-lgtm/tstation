@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
+import '../../../exceptions/no_internet_exception.dart';
+import '../../../l10n/l10n.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
+import '../settings/security_screen.dart';
 
 class PwdChangeScreen extends StatefulWidget {
   const PwdChangeScreen({super.key});
@@ -31,146 +36,162 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: const Text(
-          '更改密碼',
-          style: TextStyle(fontSize: 18.0, color: Colors.white),
+        title: Text(
+          L10n.of(context)!.changePw,
+          style: const TextStyle(
+            fontSize: 18.0,
+            color: Colors.white,
+          ),
         ),
+        centerTitle: true,
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: MediaQuery.of(context).size.width,
-                  child: TextFormField(
-                    controller: _oldPwdController,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return '必須填寫';
-                      }
-                      return null;
-                    },
-                    onChanged: (value) {
-                      setState(() {
-                        errorMsg?['old_password'] = null;
-                      });
-                    },
-                    obscureText: isObsure[0],
-                    decoration: InputDecoration(
-                      floatingLabelBehavior: FloatingLabelBehavior.always,
-                      labelText: '現有密碼',
-                      errorText: errorMsg?['old_password'],
-                      labelStyle: TextStyle(
-                        color: AppColor.theme,
-                        fontSize: 16,
-                      ),
-                      suffixIcon: IconButton(
-                        splashColor: Colors.transparent,
-                        onPressed: () {
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width,
+                      child: TextFormField(
+                        autofocus: true,
+                        controller: _oldPwdController,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return L10n.of(context)!.required;
+                          }
+                          return null;
+                        },
+                        onChanged: (value) {
                           setState(() {
-                            isObsure[0] = !isObsure[0];
+                            errorMsg?['old_password'] = null;
                           });
                         },
-                        icon: Icon(
-                          isObsure[0] ? Icons.visibility : Icons.visibility_off,
-                          size: 20,
+                        obscureText: isObsure[0],
+                        decoration: InputDecoration(
+                          floatingLabelBehavior: FloatingLabelBehavior.always,
+                          labelText: L10n.of(context)!.oldPwd,
+                          errorText: errorMsg?['old_password'],
+                          labelStyle: TextStyle(
+                            color: AppColor.theme,
+                            fontSize: 16,
+                          ),
+                          suffixIcon: IconButton(
+                            splashColor: Colors.transparent,
+                            onPressed: () {
+                              setState(() {
+                                isObsure[0] = !isObsure[0];
+                              });
+                            },
+                            icon: Icon(
+                              isObsure[0] ? Icons.visibility : Icons.visibility_off,
+                              size: 20,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(
-                  height: 12,
-                ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width,
-                  child: TextFormField(
-                    controller: _newPwdController,
-                    validator: (value) {
-                      if (value == null || value.isEmpty || value.length < 6) {
-                        return '密碼需爲至少6位的英文字母、數字、或特殊符號組合';
-                      }
-                      return null;
-                    },
-                    obscureText: isObsure[1],
-                    decoration: InputDecoration(
-                      floatingLabelBehavior: FloatingLabelBehavior.always,
-                      labelText: '新密碼',
-                      labelStyle: TextStyle(
-                        color: AppColor.theme,
-                        fontSize: 16,
-                      ),
-                      suffixIcon: IconButton(
-                        splashColor: Colors.transparent,
-                        onPressed: () {
-                          setState(() {
-                            isObsure[1] = !isObsure[1];
-                          });
+                    const SizedBox(
+                      height: 12,
+                    ),
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width,
+                      child: TextFormField(
+                        controller: _newPwdController,
+                        validator: (value) {
+                          if (value == null || value.isEmpty || value.length < 6) {
+                            return L10n.of(context)!.pwdRequirement;
+                          }
+                          return null;
                         },
-                        icon: Icon(
-                          isObsure[1] ? Icons.visibility : Icons.visibility_off,
-                          size: 20,
+                        obscureText: isObsure[1],
+                        decoration: InputDecoration(
+                          floatingLabelBehavior: FloatingLabelBehavior.always,
+                          labelText: L10n.of(context)!.newPwd,
+                          labelStyle: TextStyle(
+                            color: AppColor.theme,
+                            fontSize: 16,
+                          ),
+                          suffixIcon: IconButton(
+                            splashColor: Colors.transparent,
+                            onPressed: () {
+                              setState(() {
+                                isObsure[1] = !isObsure[1];
+                              });
+                            },
+                            icon: Icon(
+                              isObsure[1] ? Icons.visibility : Icons.visibility_off,
+                              size: 20,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(
-                  height: 12,
-                ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width,
-                  child: TextFormField(
-                    controller: _confirmPwdController,
-                    validator: (value) {
-                      if (value == null || value.isEmpty || value != _newPwdController.text) {
-                        return '密碼不一致';
-                      }
-                      return null;
-                    },
-                    obscureText: isObsure[2],
-                    decoration: InputDecoration(
-                      floatingLabelBehavior: FloatingLabelBehavior.always,
-                      labelText: '確認密碼',
-                      labelStyle: TextStyle(
-                        color: AppColor.theme,
-                        fontSize: 16,
-                      ),
-                      suffixIcon: IconButton(
-                        splashColor: Colors.transparent,
-                        onPressed: () {
-                          setState(() {
-                            isObsure[2] = !isObsure[2];
-                          });
+                    const SizedBox(
+                      height: 12,
+                    ),
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width,
+                      child: TextFormField(
+                        controller: _confirmPwdController,
+                        validator: (value) {
+                          if (value == null || value.isEmpty || value != _newPwdController.text) {
+                            return L10n.of(context)!.confirmPwdException;
+                          }
+                          return null;
                         },
-                        icon: Icon(
-                          isObsure[2] ? Icons.visibility : Icons.visibility_off,
-                          size: 20,
+                        obscureText: isObsure[2],
+                        decoration: InputDecoration(
+                          floatingLabelBehavior: FloatingLabelBehavior.always,
+                          labelText: L10n.of(context)!.confirmPwd,
+                          labelStyle: TextStyle(
+                            color: AppColor.theme,
+                            fontSize: 16,
+                          ),
+                          suffixIcon: IconButton(
+                            splashColor: Colors.transparent,
+                            onPressed: () {
+                              setState(() {
+                                isObsure[2] = !isObsure[2];
+                              });
+                            },
+                            icon: Icon(
+                              isObsure[2] ? Icons.visibility : Icons.visibility_off,
+                              size: 20,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
-                const SizedBox(
-                  height: 40,
-                ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width,
-                  child: FloatingActionButton.extended(
-                    heroTag: null,
-                    elevation: 0,
-                    backgroundColor: AppColor.primary.withOpacity(0.7),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                    onPressed: () async {
-                      closeKeyboard();
-                      if (!(_formKey.currentState as FormState).validate()) {
-                        toast.warn('請確保資料正確');
-                        return;
-                      }
+              ),
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: SizedBox(
+                width: MediaQuery.of(context).size.width,
+                child: FloatingActionButton.extended(
+                  heroTag: null,
+                  elevation: 0,
+                  highlightElevation: 0,
+                  backgroundColor: AppColor.primary.withOpacity(0.7),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                  onPressed: () async {
+                    closeKeyboard();
+                    if (!(_formKey.currentState as FormState).validate()) {
+                      AppToast.warn(L10n.of(context)!.generalFieldException);
+                      return;
+                    }
+                    context.loaderOverlay.show();
+                    try {
                       var res = await Api().put(
                         path: '/api/user',
                         payload: {
@@ -180,31 +201,42 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                         },
                         headers: Api().defaultHeaders,
                       );
-                      if (!res.success) {
+                      if (!(res?.success ?? false)) {
                         setState(() {
-                          errorMsg = formatErrorMap(res.validationErrors());
+                          errorMsg = formatErrorMap(res?.validationErrors());
                         });
                       } else {
-                        toast.success('已更改密碼');
                         if (context.mounted) {
-                          Navigator.of(context).popUntil(
-                            (route) => route.isFirst,
+                          AppToast.success(L10n.of(context)!.pwdUpdated);
+                          Navigator.of(context).pop();
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(
+                              builder: (context) => const SecurityScreen(),
+                            ),
                           );
                         }
                       }
-                    },
-                    label: const Text(
-                      '保存更改',
-                      style: TextStyle(
-                        color: Colors.white,
-                      ),
+                    } on InternetConnectionException catch (_) {
+                      if (context.mounted) {
+                        showNoInternetDialog(context: context);
+                      }
+                    } finally {
+                      if (context.mounted) {
+                        context.loaderOverlay.hide();
+                      }
+                    }
+                  },
+                  label: Text(
+                    L10n.of(context)!.save,
+                    style: const TextStyle(
+                      color: Colors.white,
                     ),
                   ),
                 ),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

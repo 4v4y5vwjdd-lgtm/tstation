@@ -1,7 +1,3 @@
-import '../models/translation.dart';
-
-import 'supported_locale.dart';
-
 enum OrderStatus {
   dealerPost(11, 'dealer_post'),
   dealerApply(12, 'dealer_apply'),
@@ -19,41 +15,12 @@ enum OrderStatus {
   doerFail(30, 'doer_fail'),
   doerReplying(32, 'doer_reply');
 
+  static final Map<int, OrderStatus> _idMap = {
+    for (var status in OrderStatus.values) status.id: status,
+  };
+
   static OrderStatus fromId(int id) {
-    switch (id) {
-      case 11:
-        return dealerPost;
-      case 12:
-        return dealerApply;
-      case 14:
-        return dealerWaiting;
-      case 15:
-        return dealerRate;
-      case 16:
-        return dealerReply;
-      case 18:
-        return dealerDone;
-      case 19:
-        return dealerCancelDealing;
-      case 20:
-        return doerApplying;
-      case 21:
-        return doerProcessing;
-      case 22:
-        return doerPaying;
-      case 23:
-        return doerRating;
-      case 26:
-        return doerCancelDealing;
-      case 29:
-        return doerDone;
-      case 30:
-        return doerFail;
-      case 32:
-        return doerReplying;
-      default:
-        return dealerPost;
-    }
+    return _idMap[id] ?? OrderStatus.dealerPost;
   }
 
   static List<OrderStatus> postStatuses = [
@@ -79,19 +46,6 @@ enum OrderStatus {
     OrderStatus.dealerDone,
     OrderStatus.dealerCancelDealing,
   ];
-
-  static String getName(Map<String, dynamic> json, SupportedLocale locale) {
-    switch (locale) {
-      case SupportedLocale.en:
-        return Translation.fromFieldName('name', json).en;
-      case SupportedLocale.zhCn:
-        return Translation.fromFieldName('name', json).zhCn ?? '';
-      case SupportedLocale.zhHk:
-        return Translation.fromFieldName('name', json).zhHk ?? '';
-      default:
-        return 'Unsupported locale / Unknown status';
-    }
-  }
 
   const OrderStatus(this.id, this.fieldName);
 

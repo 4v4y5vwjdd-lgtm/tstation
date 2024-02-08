@@ -1,18 +1,25 @@
 import 'dart:convert';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
+import '../../../config/definition.dart';
+import '../../../enums/supported_locale.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/payment.dart';
+import '../../../models/translation.dart';
 import '../../../models/user.dart';
+import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
+import '../../../utils/toast.dart';
 import '../../../widgets/screen/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
@@ -56,7 +63,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
     reasonText.clear();
     reasonId.clear();
     for (var reason in (await Order.getCancellationReason(id: widget.order.id))) {
-      reasonText.add(reason['name']['zh-Hant']);
+      reasonText.add(Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!));
       reasonId.add(reason['id']);
     }
     final elapsedTime = DateTime.now().difference(_startTime);
@@ -73,7 +80,9 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
   void initState() {
     future = fetchReasons();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      paymentId = (await Payment.fetchPaymentDetails(id: widget.order.id))?.id;
+      await Future.delayed(Duration.zero, () async {
+        paymentId = (await Payment.fetchPaymentDetails(id: widget.order.id))?.id;
+      });
       setState(() {});
     });
     super.initState();
@@ -91,9 +100,9 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: const Text(
-          '取消合作',
-          style: TextStyle(fontSize: 18.0, color: Colors.white),
+        title: Text(
+          L10n.of(context)!.cancelDeal,
+          style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
       ),
@@ -105,33 +114,18 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
             child: Column(
               children: [
                 Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color.fromRGBO(255, 255, 255, 1),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.18),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset: const Offset(0, 0),
-                      ),
-                    ],
-                  ),
+                  decoration: roundedBoxWithShadow,
                   child: Column(
                     children: [
-                      const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              '提出取消合作',
-                              style: TextStyle(
+                              L10n.of(context)!.proposeCancelDeal,
+                              style: const TextStyle(
                                 fontSize: 18,
-                                color: AppColor.primary,
+                                color: Colors.black,
                               ),
                             ),
                           ),
@@ -153,14 +147,19 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '交易編號: ${widget.order.id}',
+                                  '${L10n.of(context)!.transactionNumber}: ${widget.order.id}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
                                   ),
                                 ),
+                                AppLocalization.currentLocale == SupportedLocale.en
+                                    ? const SizedBox(
+                                        height: 3,
+                                      )
+                                    : Container(),
                                 Text(
-                                  '創建時間: ${DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.createTime)}',
+                                  '${L10n.of(context)!.createdAt}: ${DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.createTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -170,11 +169,15 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                   height: 8,
                                 ),
                                 isOwner
-                                    ? const Text(
-                                        '遞交取消合作後系統會為你把任務轉為<待申請>',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: AppColor.primary,
+                                    ? SizedBox(
+                                        width: MediaQuery.of(context).size.width * 0.9,
+                                        child: Text(
+                                          L10n.of(context)!.afterCancelDealTip,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: AppColor.primary,
+                                          ),
+                                          maxLines: 2,
                                         ),
                                       )
                                     : Container(),
@@ -190,32 +193,22 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                   height: 10,
                 ),
                 Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color.fromRGBO(255, 255, 255, 1),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.18),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset: const Offset(0, 0),
-                      ),
-                    ],
-                  ),
+                  decoration: roundedBoxWithShadow,
                   child: Column(
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: Text(
-                          '任務資料',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: AppColor.primary,
+                      Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Text(
+                              L10n.of(context)!.dealDetail,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                color: Colors.black,
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                       Container(
                         width: MediaQuery.of(context).size.width * 0.9,
@@ -226,14 +219,20 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: DealRecord(
                           order: widget.order,
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => ViewOrderScreen(
-                                  order: widget.order,
+                          disableDate: true,
+                          onTap: () async {
+                            if ((await Connectivity().checkConnectivity()) != ConnectivityResult.none &&
+                                context.mounted) {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => ViewOrderScreen(
+                                    order: widget.order,
+                                  ),
                                 ),
-                              ),
-                            );
+                              );
+                            } else {
+                              AppToast.alert(L10n.of(context)!.noConnection);
+                            }
                           },
                         ),
                       )
@@ -244,33 +243,18 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                   height: 10,
                 ),
                 Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color.fromRGBO(255, 255, 255, 1),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.18),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset: const Offset(0, 0),
-                      ),
-                    ],
-                  ),
+                  decoration: roundedBoxWithShadow,
                   child: Column(
                     children: [
-                      const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              '取消原因',
-                              style: TextStyle(
+                              L10n.of(context)!.cancelReasons,
+                              style: const TextStyle(
                                 fontSize: 18,
-                                color: AppColor.primary,
+                                color: Colors.black,
                               ),
                             ),
                           ),
@@ -297,7 +281,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                 ),
                                 borderRadius: BorderRadius.circular(5),
                               ),
-                              height: 120,
+                              height: 125,
                               child: FutureBuilder(
                                   future: future,
                                   builder: (context, snapshot) {
@@ -307,7 +291,8 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                         crossAxisCount: 3,
                                         mainAxisSpacing: 10,
                                         crossAxisSpacing: 10,
-                                        childAspectRatio: (MediaQuery.of(context).size.width * 0.3) / 40,
+                                        childAspectRatio: (MediaQuery.of(context).size.width * 0.3) /
+                                            (AppLocalization.currentLocale == SupportedLocale.en ? 53 : 40),
                                         padding: EdgeInsets.zero,
                                         children: reasonText.map((text) {
                                           int index = reasonText.indexOf(text);
@@ -333,7 +318,9 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                                 style: TextStyle(
                                                   color: selectedReason[index] ? Colors.white : AppColor.primary,
                                                   fontSize: 13,
+                                                  fontWeight: FontWeight.w400,
                                                 ),
+                                                textAlign: TextAlign.center,
                                               ),
                                             ),
                                           );
@@ -341,18 +328,18 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                       );
                                     } else {
                                       return const Center(
-                                        child: CircularProgressIndicator.adaptive(),
+                                        child: CircularProgressIndicator(),
                                       );
                                     }
                                   }),
                             ),
                             validateReason
                                 ? Container()
-                                : const Padding(
-                                    padding: EdgeInsets.only(bottom: 8.0),
+                                : Padding(
+                                    padding: const EdgeInsets.only(bottom: 8.0),
                                     child: Text(
-                                      '請選擇原因',
-                                      style: TextStyle(
+                                      L10n.of(context)!.selectReasonException,
+                                      style: const TextStyle(
                                         color: Color.fromARGB(255, 212, 58, 47),
                                         fontSize: 13,
                                       ),
@@ -372,7 +359,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                   vertical: 10.0,
                                   horizontal: 10.0,
                                 ),
-                                hintText: '詳細説明...',
+                                hintText: L10n.of(context)!.comment,
                                 hintStyle: const TextStyle(
                                   fontSize: 15,
                                 ),
@@ -394,12 +381,16 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
-                        '*請考慮才遞交，取消合作會記錄在你的個人評級檔案',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColor.paragraph,
-                          fontStyle: FontStyle.italic,
+                      Expanded(
+                        child: Text(
+                          '*${L10n.of(context)!.considerBeforeSubmitting}, ${L10n.of(context)!.cancelDealRecordTip[1].toLowerCase()}${(L10n.of(context)!.cancelDealRecordTip).substring(2)}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.paragraph,
+                            fontStyle: FontStyle.italic,
+                          ),
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
                         ),
                       ),
                     ],
@@ -413,11 +404,12 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                       // Disable scaling animation
                       heroTag: null,
                       elevation: 0,
+                      highlightElevation: 0,
                       backgroundColor: AppColor.primary.withOpacity(0.7),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                      label: const Text(
-                        '遞交',
-                        style: TextStyle(
+                      label: Text(
+                        L10n.of(context)!.submit,
+                        style: const TextStyle(
                           color: Colors.white,
                         ),
                       ),
@@ -441,7 +433,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                             MaterialPageRoute(
                               builder: (context) => widget.isOwner
                                   ? const PostDealRecordsScreen(tabIndex: 2)
-                                  : const DoDealRecordsScreen(tabindex: 1),
+                                  : const DoDealRecordsScreen(tabIndex: 1),
                             ),
                           );
                         }

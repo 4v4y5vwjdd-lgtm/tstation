@@ -2,9 +2,13 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../exceptions/google_map_api_disabled_exception.dart';
+import '../l10n/l10n.dart';
 import '../models/address.dart';
 import '../services/google_map_api.dart';
-import '../utils/toast.dart' as toast;
+import '../styles/scroll_behavior.dart';
+import '../utils/location.dart';
+import '../utils/toast.dart';
 
 class PlaceSearchBox extends StatelessWidget {
   const PlaceSearchBox({
@@ -17,9 +21,13 @@ class PlaceSearchBox extends StatelessWidget {
     this.decoration,
     this.onSelected,
     this.onCleared,
+    this.onChange,
+    required this.type,
+    this.autoFocus = false,
+    this.initialValue,
   });
 
-  /// The max height of the autocomplete suggestion list.
+  /// The min height of the autocomplete suggestion list.
   final double minListHeight;
 
   /// The max height of the autocomplete suggestion list.
@@ -28,34 +36,53 @@ class PlaceSearchBox extends StatelessWidget {
   final FocusNode? focusNode;
   final Color? backgroundColor;
   final InputDecoration? decoration;
-  final Function(MapAddress address)? onSelected;
+  final Function(Address address)? onSelected;
+  final Function(String value)? onChange;
+  final Type type;
+  final bool autoFocus;
+  final Address? initialValue;
 
   final VoidCallback? onCleared;
-  String _getDisplayString(MapAddress address) {
-    return '${address.name}, ${address.formattedAddress}';
+  String _getDisplayString(Address address) {
+    if (address.runtimeType == MapAddress) {
+      return '${address.name}, ${(address as MapAddress).formattedAddress}';
+    } else {
+      return '${address.name}';
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    // LayoutBuilder is needed to make RawAutocomplete's autocomplete list to respect the parent width constraints.
+    // LayoutBuilder is needed to make RawAutocomplete's autocomplete list to respect the parent width raints.
     // See: https://stackoverflow.com/a/76134055
-    return LayoutBuilder(builder: (context, constraints) {
-      return RawAutocomplete<MapAddress>(
+    return LayoutBuilder(builder: (context, raints) {
+      return RawAutocomplete<Address>(
         optionsBuilder: (TextEditingValue textEditingValue) {
-          return textSearch(
-            textEditingValue.text,
-            language: Localizations.localeOf(context).toString(),
-          ).onError(
-            (error, stackTrace) {
-              if (error.runtimeType is TypeError) {
-                // map key does not exists
-                toast.info('Google 暫時未能提供服務');
+          if (type == MapAddress) {
+            return textSearch(
+              textEditingValue.text,
+              language: Localizations.localeOf(context).toString(),
+            ).onError(
+              (error, stackTrace) {
+                if (error.runtimeType is TypeError) {
+                  // map key does not exists
+                  AppToast.info(L10n.of(context)!.googleServiceException);
+                  return [];
+                }
+                if (error.runtimeType is GoogleMapApiDisabledException) {
+                  AppToast.alert(L10n.of(context)!.googleServiceException);
+                  return [];
+                }
+                AppToast.info(L10n.of(context)!.unknownError);
                 return [];
-              }
-              toast.info('未知的錯誤');
-              return [];
-            },
-          );
+              },
+            );
+          } else {
+            return locationSearchAutoComplete(
+              context,
+              textEditingValue.text,
+            );
+          }
         },
         textEditingController: textEditingController,
         focusNode: focusNode,
@@ -67,12 +94,21 @@ class PlaceSearchBox extends StatelessWidget {
           FocusNode focusNode,
           VoidCallback onFieldSubmitted,
         ) {
+          if (initialValue != null) {
+            textEditingController.text = _getDisplayString(initialValue!);
+            onSelected?.call(initialValue!);
+          }
           return Container(
             color: backgroundColor ?? Colors.white,
             height: 35.0,
             child: TextFormField(
               controller: textEditingController,
               focusNode: focusNode,
+              autofocus: autoFocus,
+              style: const TextStyle(fontSize: 14),
+              onChanged: (value) {
+                onChange?.call(value);
+              },
               decoration: decoration ??
                   InputDecoration(
                     isDense: true,
@@ -82,14 +118,15 @@ class PlaceSearchBox extends StatelessWidget {
                     ),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(5.0)),
                     suffixIcon: IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () {
-                          textEditingController.clear();
-                          onCleared?.call();
-                        }),
-                    hintText: '搜尋地點',
+                      icon: const Icon(Icons.close),
+                      onPressed: () {
+                        textEditingController.clear();
+                        onCleared?.call();
+                      },
+                    ),
+                    hintText: L10n.of(context)!.searchLocation,
                     hintStyle: const TextStyle(
-                      fontSize: 15,
+                      fontSize: 14,
                     ),
                   ),
               onFieldSubmitted: (String value) {
@@ -99,13 +136,12 @@ class PlaceSearchBox extends StatelessWidget {
           );
         },
         optionsViewBuilder:
-            (BuildContext context, AutocompleteOnSelected<MapAddress> onSelected, Iterable<MapAddress> options) {
+            (BuildContext context, AutocompleteOnSelected<Address> onSelected, Iterable<Address> options) {
           return Align(
             alignment: Alignment.topLeft,
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                maxWidth: constraints.maxWidth,
-                minHeight: 50.0,
+                maxWidth: raints.maxWidth,
                 maxHeight: min(
                   options.length * minListHeight,
                   maxListHeight ?? MediaQuery.of(context).size.height,
@@ -114,21 +150,26 @@ class PlaceSearchBox extends StatelessWidget {
               child: Material(
                 elevation: 4.0,
                 borderRadius: BorderRadius.circular(5.0),
-                child: ListView.builder(
-                  padding: const EdgeInsets.all(2.0),
-                  itemCount: options.length,
-                  itemBuilder: (BuildContext context, int index) {
-                    final MapAddress option = options.elementAt(index);
-                    return GestureDetector(
-                      onTap: () => onSelected(option),
-                      child: ListTile(
-                        title: Text(
-                          _getDisplayString(option),
-                          style: const TextStyle(fontSize: 13.0),
+                child: ScrollConfiguration(
+                  behavior: DisableScrollGlow(),
+                  child: ListView.builder(
+                    padding: EdgeInsets.zero,
+                    itemCount: options.length,
+                    itemBuilder: (BuildContext context, int index) {
+                      final Address option = options.elementAt(index);
+                      return GestureDetector(
+                        onTap: () => onSelected(option),
+                        child: ListTile(
+                          dense: true,
+                          visualDensity: const VisualDensity(horizontal: 0, vertical: -2.5),
+                          title: Text(
+                            _getDisplayString(option),
+                            style: const TextStyle(fontSize: 12.0),
+                          ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
               ),
             ),

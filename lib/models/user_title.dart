@@ -3,7 +3,7 @@ import '../enums/gender.dart';
 import 'translation.dart';
 
 class UserTitle {
-  const UserTitle({
+  UserTitle({
     required this.id,
     required this.name,
     required this.gender,
@@ -15,8 +15,9 @@ class UserTitle {
 
   static UserTitle fromJson(Map<String, dynamic> json) {
     return UserTitle(
-        id: json['id'],
-        name: Translation.fromFieldName('name', json),
-        gender: Gender.fromId(json['id']));
+      id: json['id'],
+      name: Translation.fromFieldName('name', json),
+      gender: Gender.fromId(json['id']),
+    );
   }
 }

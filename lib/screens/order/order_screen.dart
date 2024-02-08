@@ -1,10 +1,14 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
 
-import '../../../utils/toast.dart' as toast;
+import '../../../utils/toast.dart';
+import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
 import '../../models/order.dart';
@@ -12,10 +16,11 @@ import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/scroll_behavior.dart';
+import '../../utils/dialog.dart';
+import '../../utils/misc.dart';
 import '../../utils/validation.dart';
 import '../../widgets/category/components/category_form_field.dart';
 import '../../widgets/category/components/category_option.dart';
-import '../../widgets/navigation.dart';
 import '../user_profile/deal_record/post_deal_records_screen.dart';
 
 import 'models/new_order.dart';
@@ -38,7 +43,7 @@ class _OrderScreenState extends State<OrderScreen> {
   final TextEditingController _priceController = TextEditingController();
   final TextEditingController _contentController = TextEditingController();
   List<CategoryOption> _selectedCategories = [];
-  List<File> _selectedImages = [];
+  List<File>? _selectedImages = [];
   Address? _selectedAddress;
   bool _isLoading = true;
 
@@ -82,9 +87,10 @@ class _OrderScreenState extends State<OrderScreen> {
           },
         ),
         title: Text(
-          widget.order != null ? '編輯任務' : L10n.of(context)!.createDeal,
+          widget.order != null ? L10n.of(context)!.editDeal : L10n.of(context)!.createDeal,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
+        centerTitle: true,
       ),
       body: ScrollConfiguration(
         behavior: DisableScrollGlow(),
@@ -126,22 +132,29 @@ class _OrderScreenState extends State<OrderScreen> {
                   title: Text(L10n.of(context)!.price),
                   field: TextFormField(
                     controller: _priceController,
-                    keyboardType: TextInputType.number,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+                    ],
                     autovalidateMode: AutovalidateMode.onUserInteraction,
                     textInputAction: TextInputAction.done,
-                    decoration: const OlDealInputDecoration(
-                      label: Text('港幣 HKD'),
+                    decoration: OlDealInputDecoration(
+                      label: Text(L10n.of(context)!.hkd),
                       isDense: true,
-                      contentPadding: EdgeInsets.symmetric(
+                      contentPadding: const EdgeInsets.symmetric(
                         vertical: 10.0,
                         horizontal: 10.0,
                       ),
                     ),
                     validator: (String? value) {
-                      if (value == '') {
+                      if (value == '' || value == null) {
                         return L10n.of(context)!.required;
-                      } else if (!isNumeric(value)) {
+                      }
+                      if (!isNumeric(value)) {
                         return L10n.of(context)!.inputNumber;
+                      }
+                      if (double.tryParse(value) == null || double.tryParse(value)! < 1) {
+                        return L10n.of(context)!.priceLimit;
                       }
                       return null;
                     },
@@ -155,6 +168,7 @@ class _OrderScreenState extends State<OrderScreen> {
                     capacity: 5,
                     boxHeight: 38,
                     onChanged: (categories) => _selectedCategories = categories,
+                    onDeleted: (category) => _selectedCategories.remove(category),
                   ),
                   padding: const EdgeInsets.symmetric(vertical: 6.0),
                 ),
@@ -207,83 +221,102 @@ class _OrderScreenState extends State<OrderScreen> {
                 AddressSelectionButton(
                   context: context,
                   order: _getOrder(),
-                  onChanged: (order) {
-                    _selectedAddress = order.address;
-                  },
+                  onChanged: (order) => _selectedAddress = order.address,
                 ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width,
-                  child: FloatingActionButton.extended(
-                    onPressed: _isLoading
-                        ? null
-                        : () {
-                            if (!_formKey.currentState!.validate()) return;
-                            context.loaderOverlay.show();
-                            setState(() {
-                              _isLoading = true;
-                            });
-                            if (widget.order == null) {
-                              Api()
-                                  .post(
-                                path: '/api/order',
-                                payload: _getOrder().toJson()..removeWhere((k, v) => v == null),
-                              )
-                                  .then((res) {
-                                if (res.success) {
-                                  Navigator.of(context).pushAndRemoveUntil(
-                                    MaterialPageRoute(
-                                      builder: (context) => DealAppLayout(index: 4),
-                                    ),
-                                    (route) => false,
-                                  );
-                                  context.loaderOverlay.hide();
-                                } else {
-                                  toast.warn(res.message);
-                                }
-                              }).onError((error, stackTrace) {
-                                context.loaderOverlay.hide();
-                              });
-                            } else {
-                              var order = _getOrder().toJson()..removeWhere((k, v) => v == null);
-                              order['id'] = widget.order!.id;
-                              if (order['address'] != null && order['address']['google_map_id'] != null) {
-                                order['address']['country_id'] = null;
-                                order['address']['province_id'] = null;
-                                order['address']['region_id'] = null;
-                                order['address']['city_id'] = null;
-                              }
-                              Api()
-                                  .post(
-                                path: '/api/order/update',
-                                payload: order,
-                              )
-                                  .then((res) {
-                                if (res.success) {
-                                  Navigator.of(context).pushReplacement(
-                                    MaterialPageRoute(
-                                      builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
-                                    ),
-                                  );
-                                  context.loaderOverlay.hide();
-                                } else {
-                                  toast.warn(res.message);
-                                }
-                              }).onError((error, stackTrace) {
-                                context.loaderOverlay.hide();
-                              });
-                            }
-                          },
-                    heroTag: null,
-                    elevation: 0,
-                    backgroundColor: _isLoading ? AppColor.primary.withOpacity(0.3) : AppColor.primary.withOpacity(0.7),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                    label: Text(
-                      widget.order != null ? '保存更改' : L10n.of(context)!.submit,
-                      style: TextStyle(
-                        color: _isLoading ? Colors.white.withOpacity(0.7) : Colors.white,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: FloatingActionButton.extended(
+                        onPressed: _isLoading
+                            ? null
+                            : () async {
+                                closeKeyboard();
+                                if (!_formKey.currentState!.validate()) return;
+                                context.loaderOverlay.show();
+                                await updateDeal(context).then((dealId) async {
+                                  if (dealId != null) {
+                                    if (context.mounted) {
+                                      await Order.unpublishDeal(
+                                        context,
+                                        id: dealId,
+                                        fromCreate: true,
+                                        edit: widget.order != null,
+                                      );
+                                    }
+                                  }
+                                  if (context.mounted) {
+                                    Navigator.of(context).pushReplacement(
+                                      MaterialPageRoute(
+                                        builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
+                                      ),
+                                    );
+                                    context.loaderOverlay.hide();
+                                  }
+                                });
+                              },
+                        heroTag: null,
+                        elevation: 0,
+                        highlightElevation: 0,
+                        backgroundColor:
+                            _isLoading ? AppColor.secondary.withOpacity(0.3) : AppColor.secondary.withOpacity(0.7),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                        label: Text(
+                          L10n.of(context)!.draft,
+                          style: TextStyle(
+                            color: _isLoading ? AppColor.paragraph.withOpacity(0.7) : AppColor.paragraph,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4.0),
+                      child: SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.6,
+                        child: FloatingActionButton.extended(
+                          onPressed: _isLoading
+                              ? null
+                              : () async {
+                                  closeKeyboard();
+                                  if (!_formKey.currentState!.validate()) return;
+                                  context.loaderOverlay.show();
+                                  await updateDeal(context).then((dealId) async {
+                                    if (dealId != null) {
+                                      if (context.mounted) {
+                                        await Order.publishDeal(
+                                          context,
+                                          id: dealId,
+                                          fromCreate: true,
+                                          edit: widget.order != null,
+                                        );
+                                      }
+                                    }
+                                    if (context.mounted) {
+                                      Navigator.of(context).pushReplacement(
+                                        MaterialPageRoute(
+                                          builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
+                                        ),
+                                      );
+                                      context.loaderOverlay.hide();
+                                    }
+                                  });
+                                },
+                          heroTag: null,
+                          elevation: 0,
+                          highlightElevation: 0,
+                          backgroundColor:
+                              _isLoading ? AppColor.primary.withOpacity(0.3) : AppColor.primary.withOpacity(0.7),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                          label: Text(
+                            L10n.of(context)!.publish,
+                            style: TextStyle(
+                              color: _isLoading ? Colors.white.withOpacity(0.7) : Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(
                   height: 15,
@@ -294,5 +327,101 @@ class _OrderScreenState extends State<OrderScreen> {
         ),
       ),
     );
+  }
+
+  Future<int?> updateDeal(
+    BuildContext context,
+  ) async {
+    setState(() {
+      _isLoading = true;
+    });
+    final completer = Completer<int?>();
+    if (widget.order == null) {
+      try {
+        await Api()
+            .post(
+          path: '/api/order',
+          payload: _getOrder().toJson()..removeWhere((k, v) => v == null),
+        )
+            ?.then((res) async {
+          if (res.success) {
+            completer.complete(res.data!['order']['id']);
+          } else {
+            AppToast.warn(res.message);
+            completer.complete(null);
+          }
+        });
+      } on InternetConnectionException catch (_) {
+        if (context.mounted) {
+          showNoInternetDialog(context: context);
+          setState(() {
+            _isLoading = false;
+          });
+          completer.complete(null);
+        }
+      } on TimeoutException catch (_) {
+        setState(() {
+          _isLoading = false;
+        });
+        if (context.mounted) AppToast.alert(L10n.of(context)!.timeout);
+        completer.complete(null);
+      }
+    } else {
+      var order = _getOrder().toJson()..removeWhere((k, v) => v == null);
+      order['id'] = widget.order!.id;
+      if (const DeepCollectionEquality().equals(_getOrder().address?.toJson(), widget.order?.address?.toJson())) {
+        // To indicate that the address do not need to be updated
+        order['address'] = null;
+      } else {
+        if (order['address'] != null && order['address']['google_map_id'] != null) {
+          order['address']['country_code'] = null;
+          order['address']['province_code'] = null;
+          order['address']['region_code'] = null;
+          order['address']['city_code'] = null;
+        }
+      }
+      bool categoryUpdate = _getOrder().categories?.length != widget.order!.categories.length;
+      if (!categoryUpdate) {
+        for (int i = 0; i < widget.order!.categories.length; i++) {
+          if (_getOrder().categories?[i].name != widget.order!.categories[i].name) {
+            categoryUpdate = true;
+            break;
+          }
+        }
+      }
+      if (!categoryUpdate) {
+        order['categories'] = null;
+      }
+      try {
+        await Api()
+            .post(
+          path: '/api/order/update',
+          payload: order,
+        )
+            ?.then((res) {
+          if (res.success) {
+            completer.complete(res.data!['order']['id']);
+          } else {
+            AppToast.warn(res.message);
+            completer.complete(null);
+          }
+        });
+      } on InternetConnectionException catch (_) {
+        if (context.mounted) {
+          showNoInternetDialog(context: context);
+          setState(() {
+            _isLoading = false;
+          });
+        }
+        completer.complete(null);
+      } on TimeoutException catch (_) {
+        setState(() {
+          _isLoading = false;
+        });
+        if (context.mounted) AppToast.alert(L10n.of(context)!.timeout);
+        completer.complete(null);
+      }
+    }
+    return completer.future;
   }
 }

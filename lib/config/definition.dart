@@ -4,37 +4,66 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:intl_phone_field/countries.dart' as intl_phone;
 import 'package:intl_phone_field/countries.dart';
 import '../enums/supported_locale.dart';
+import '../main.dart';
 import '../services/api.dart';
 
 class AppLocalization {
-  static const SupportedLocale defaultLocale = SupportedLocale.zhHk;
+  static SupportedLocale defaultLocale = SupportedLocale.zhHk;
   static SupportedLocale? currentLocale;
   static List<Country>? supportedCountries;
 
   static final intl_phone.Country defaultCountry = intl_phone.countries.where((e) => e.dialCode == '852').first;
 
-  static Future<List<Country>> getSupportedCountries() async {
-    List countryCodes =
-        ((await Api().get(path: '/api/location/countries')).data!['location']).map((e) => e['dialing_code']).toList();
-    return intl_phone.countries.where((e) => countryCodes.contains(e.dialCode)).toList();
+  static Future<List<Country>?> getSupportedCountries(BuildContext context) async {
+    try {
+      countries = (await Api().get(
+        path: '/api/location/countries',
+      ))
+          ?.data!['location'];
+      countryMap = {
+        for (var country in AppLocalization.countries!) country['dialing_code'].toString(): country['code'].toString()
+      };
+      List countryCodes = countries!.map((e) => e['dialing_code']).toList();
+      return intl_phone.countries.where((e) => countryCodes.contains(e.dialCode)).toList();
+    } catch (_) {
+      return null;
+    }
   }
 
   static SupportedLocale getCurrentLocale(BuildContext context) {
-    switch (Localizations.localeOf(context).toString()) {
-      case 'en':
-        return SupportedLocale.en;
-      case 'zh':
-        return SupportedLocale.zhCn;
-      case 'zh_HK':
-        return SupportedLocale.zhHk;
-      default:
-        return SupportedLocale.en;
-    }
+    Map<String, SupportedLocale> locale = {
+      'en': SupportedLocale.en,
+      'zh': SupportedLocale.zhCn,
+      'zh_HK': SupportedLocale.zhHk,
+    };
+    return locale[Localizations.localeOf(context).toString()]!;
   }
+
+  static Map<String, String> languageCode = {
+    'en': 'en',
+    'zh': 'zh',
+    'zh_HK': 'yue',
+  };
+  static Map<String, String>? countryMap;
+
+  static String? currentCountryCode;
+  static List? countries;
+  static String currentLanguageCode =
+      AppLocalization.languageCode[Localizations.localeOf(navigatorKey.currentContext!).toString()]!;
 }
 
 class AppConnectivity {
   /// URL `host name` of the API server
   static final String appHost =
       dotenv.env['ENV'] == 'production' ? dotenv.env['APP_HOST']! : dotenv.env['APP_DEV_HOST']!;
+  static String? shareUrl;
+}
+
+class Global {
+  static String? captchaImagePath;
+  static String? logoImagePath;
+  static bool? mapSearchActive;
+  static int? lastIndex;
+  static int? maxDeal;
+  static TextTheme? customTextTheme;
 }

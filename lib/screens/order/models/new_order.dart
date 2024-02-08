@@ -1,13 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 
+import '../../../config/definition.dart';
 import '../../../enums/category_type.dart';
 import '../../../models/address.dart';
 import '../../../models/optional.dart';
 import '../../../widgets/category/components/category_option.dart';
 
 class NewOrder {
-  const NewOrder({
+  NewOrder({
     this.title,
     this.price,
     this.categories,
@@ -58,6 +59,7 @@ class NewOrder {
       'details': details,
       'images': images?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
       'address': address?.toJson(),
+      'country_code': AppLocalization.currentCountryCode,
     };
   }
 

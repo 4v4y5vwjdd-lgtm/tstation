@@ -1,78 +1,100 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
-/// Displays a toast with [message] at the [position] of the screen with the durating [length].
-///
-/// Style: grey brackground and white text
-void info(
-  String message, {
-  Toast? length = Toast.LENGTH_SHORT,
-  ToastGravity? position = ToastGravity.BOTTOM,
-}) {
-  Fluttertoast.showToast(
-    msg: message,
-    toastLength: Toast.LENGTH_SHORT,
-    gravity: ToastGravity.BOTTOM,
-    timeInSecForIosWeb: 1,
-    textColor: Colors.white,
-    backgroundColor: Colors.black45,
-    fontSize: 18.0,
-  );
-}
+import '../styles/color.dart';
 
-/// Displays a toast with [message] at the [position] of the screen with the durating [length].
-///
-/// Style: yellow brackground and white text
-void warn(
-  String message, {
-  Toast? length = Toast.LENGTH_SHORT,
-  ToastGravity? position = ToastGravity.BOTTOM,
-}) {
-  Fluttertoast.showToast(
-    msg: message,
-    toastLength: length,
-    gravity: position,
-    timeInSecForIosWeb: 1,
-    textColor: Colors.white,
-    backgroundColor: const Color.fromARGB(255, 225, 190, 0),
-    fontSize: 16.0,
-  );
-}
+class AppToast {
+  static bool _isShowing = false;
 
-/// Displays a toast with [message] at the [position] of the screen with the durating [length].
-///
-/// Style: red brackground and white text
-void alert(
-  String message, {
-  Toast? length = Toast.LENGTH_SHORT,
-  ToastGravity? position = ToastGravity.BOTTOM,
-}) {
-  Fluttertoast.showToast(
-    msg: message,
-    toastLength: length,
-    gravity: position,
-    timeInSecForIosWeb: 1,
-    textColor: Colors.white,
-    backgroundColor: const Color.fromARGB(255, 180, 20, 0),
-    fontSize: 16.0,
-  );
-}
+  /// Displays a toast with [message] at the [position] of the screen with the durating [length].
+  ///
+  /// Style: grey background and white text
+  static void info(
+    String message, {
+    Toast? length = Toast.LENGTH_SHORT,
+    ToastGravity? position = ToastGravity.BOTTOM,
+  }) {
+    if (_isShowing) return;
+    _isShowing = true;
+    Fluttertoast.showToast(
+      msg: message,
+      toastLength: Toast.LENGTH_SHORT,
+      gravity: ToastGravity.BOTTOM,
+      timeInSecForIosWeb: 1,
+      textColor: Colors.white,
+      backgroundColor: AppColor.paragraph.withOpacity(0.7),
+      fontSize: 18.0,
+    ).then((value) {
+      _isShowing = false;
+    });
+  }
 
-/// Displays a toast with [message] at the [position] of the screen with the durating [length].
-///
-/// Style: green brackground and white text
-void success(
-  String message, {
-  Toast? length = Toast.LENGTH_SHORT,
-  ToastGravity? position = ToastGravity.BOTTOM,
-}) {
-  Fluttertoast.showToast(
-    msg: message,
-    toastLength: length,
-    gravity: position,
-    timeInSecForIosWeb: 1,
-    textColor: Colors.white,
-    backgroundColor: const Color(0xff28a745),
-    fontSize: 16.0,
-  );
+  /// Displays a toast with [message] at the [position] of the screen with the durating [length].
+  ///
+  /// Style: yellow background and white text
+  static void warn(
+    String message, {
+    Toast? length = Toast.LENGTH_SHORT,
+    ToastGravity? position = ToastGravity.BOTTOM,
+  }) {
+    if (_isShowing) return;
+    _isShowing = true;
+    Fluttertoast.showToast(
+      msg: message,
+      toastLength: length,
+      gravity: position,
+      timeInSecForIosWeb: 1,
+      textColor: Colors.white,
+      backgroundColor: AppColor.paragraph.withOpacity(0.7),
+      fontSize: 16.0,
+    ).then((value) {
+      _isShowing = false;
+    });
+  }
+
+  /// Displays a toast with [message] at the [position] of the screen with the durating [length].
+  ///
+  /// Style: red background and white text
+  static void alert(
+    String message, {
+    Toast? length = Toast.LENGTH_SHORT,
+    ToastGravity? position = ToastGravity.BOTTOM,
+  }) {
+    if (_isShowing) return;
+    _isShowing = true;
+    Fluttertoast.showToast(
+      msg: message,
+      toastLength: length,
+      gravity: position,
+      timeInSecForIosWeb: 1,
+      textColor: Colors.white,
+      backgroundColor: AppColor.paragraph.withOpacity(0.7),
+      fontSize: 16.0,
+    ).then((value) {
+      _isShowing = false;
+    });
+  }
+
+  /// Displays a toast with [message] at the [position] of the screen with the durating [length].
+  ///
+  /// Style: green background and white text
+  static void success(
+    String message, {
+    Toast? length = Toast.LENGTH_SHORT,
+    ToastGravity? position = ToastGravity.BOTTOM,
+  }) {
+    if (_isShowing) return;
+    _isShowing = true;
+    Fluttertoast.showToast(
+      msg: message,
+      toastLength: length,
+      gravity: position,
+      timeInSecForIosWeb: 1,
+      textColor: Colors.white,
+      backgroundColor: AppColor.paragraph.withOpacity(0.7),
+      fontSize: 16.0,
+    ).then((value) {
+      _isShowing = false;
+    });
+  }
 }

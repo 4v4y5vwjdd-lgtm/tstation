@@ -1,21 +1,38 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/category.dart';
 
+import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
+import '../navigation.dart';
 import 'components/category_option.dart';
 import 'components/category_option_button.dart';
 
 class CategorySelectionScreen extends StatefulWidget {
-  const CategorySelectionScreen(
-      {super.key, required this.max, required this.initialOptions, this.onChanged, this.onClosed});
+  const CategorySelectionScreen({
+    super.key,
+    required this.max,
+    this.initialOptions,
+    this.onChanged,
+    this.onClosed,
+    this.onSubmitted,
+    this.canSkip = false,
+    this.title,
+    this.description,
+  });
 
   /// Maximum amount of selection
   final int max;
-  final List<CategoryOption> initialOptions;
+  final List<CategoryOption>? initialOptions;
   final void Function(List<CategoryOption> selectedOptions)? onChanged;
   final void Function(List<CategoryOption> selectedOptions)? onClosed;
+  final void Function(List<CategoryOption> selectedOptions)? onSubmitted;
+  final bool canSkip;
+  final String? title;
+  final String? description;
 
   @override
   State<CategorySelectionScreen> createState() => _CategorySelectionScreenState();
@@ -38,7 +55,11 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
 
   @override
   void initState() {
-    _selectedOptions = widget.initialOptions;
+    if (widget.initialOptions != null) {
+      _selectedOptions = widget.initialOptions!;
+    } else {
+      _selectedOptions = [];
+    }
     super.initState();
   }
 
@@ -55,18 +76,43 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
         backgroundColor: AppColor.primary,
         elevation: 0.0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () => Navigator.of(context).pop(),
+          icon: Icon(Icons.arrow_back_ios, color: widget.canSkip ? Colors.transparent : Colors.white),
+          onPressed: () => widget.canSkip ? null : Navigator.of(context).pop(),
         ),
-        title: const Text(
-          '選擇分類',
-          style: TextStyle(fontSize: 18.0, color: Colors.white),
+        title: Text(
+          widget.title ?? L10n.of(context)!.selectCategory,
+          style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
+        centerTitle: true,
+        actions: [
+          if (widget.canSkip)
+            TextButton(
+              onPressed: () async {
+                await GetIt.instance.get<User>().fetchUserData(context).then((_) {
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(
+                      builder: (context) {
+                        return DealAppLayout(index: 4);
+                      },
+                    ),
+                    (route) => false,
+                  );
+                });
+              },
+              child: Text(
+                L10n.of(context)!.skip,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ),
+        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(12.0),
         child: FutureBuilder(
-          future: MainCategory.fetch(),
+          future: MainCategory.fetch(context),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.done) {
               if (snapshot.hasError) {
@@ -84,8 +130,11 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
                       ), // spacing for the floating button
                       children: [
                         Text(
-                          '可選最多${widget.max}個類別',
-                          style: const TextStyle(color: AppColor.hint),
+                          widget.description ?? L10n.of(context)!.maxCategory(widget.max),
+                          style: TextStyle(
+                            color: AppColor.hint,
+                            fontSize: 12,
+                          ),
                         ),
                         for (MainCategory category in snapshot.data ?? [])
                           Wrap(
@@ -127,12 +176,19 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
                       child: FloatingActionButton.extended(
                         heroTag: null,
                         elevation: 0,
+                        highlightElevation: 0,
                         backgroundColor: AppColor.primary.withOpacity(0.7),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                        onPressed: () => Navigator.of(context).pop(),
-                        label: const Text(
-                          '繼續',
-                          style: TextStyle(color: Colors.white),
+                        onPressed: () {
+                          if (widget.onSubmitted != null) {
+                            widget.onSubmitted?.call(_selectedOptions);
+                          } else {
+                            Navigator.of(context).pop();
+                          }
+                        },
+                        label: Text(
+                          L10n.of(context)!.proceed,
+                          style: const TextStyle(color: Colors.white),
                         ),
                       ),
                     ),
@@ -143,7 +199,7 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
               return Container(
                 height: MediaQuery.sizeOf(context).height,
                 alignment: Alignment.center,
-                child: const CircularProgressIndicator.adaptive(),
+                child: const CircularProgressIndicator(),
               );
             }
           },

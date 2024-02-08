@@ -1,5 +1,8 @@
+import 'package:flutter/material.dart';
+
 import '../services/api.dart';
 
+import '../utils/toast.dart';
 import 'order.dart';
 import 'paginated_data.dart';
 
@@ -15,7 +18,7 @@ class Review {
   final DateTime createTime;
   final DateTime updateTime;
 
-  const Review({
+  Review({
     required this.id,
     required this.dealId,
     required this.reviewerId,
@@ -43,7 +46,8 @@ class Review {
     );
   }
 
-  static Future<PaginatedData<List<Review>>> fetchPartnerReviews({
+  static Future<PaginatedData<List<Review>>?> fetchPartnerReviews(
+    BuildContext context, {
     required int userId,
     required bool isPost,
     Map<String, String?>? query,
@@ -53,13 +57,33 @@ class Review {
       queries: query,
     );
 
+    if (res == null) {
+      return null;
+    }
     return PaginatedData.fromDealResponse(
       res.data!['reviews'],
       [for (var review in res.data!['reviews']['data']) Review.fromJson(review)],
     );
   }
 
-  Future<Order?> deal() async {
-    return (await Order.getDealById(id: dealId));
+  static Future<Map<String, List<dynamic>>> getCriteria(
+    BuildContext context,
+  ) async {
+    var res = await Api().get(
+      path: '/api/review/criteria',
+    );
+    if (res?.success ?? false) {
+      return {
+        'post': res?.data!['post'],
+        'do': res?.data!['do'],
+      };
+    } else {
+      AppToast.alert(res?.message ?? '');
+      return {};
+    }
+  }
+
+  Future<Order?> deal(BuildContext context) async {
+    return (await Order.getDealById(context: context, ids: dealId));
   }
 }

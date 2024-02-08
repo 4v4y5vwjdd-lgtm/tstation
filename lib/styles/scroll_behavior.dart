@@ -1,5 +1,4 @@
-import 'dart:ui';
-
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 mixin CustomScrollBehaviorMixin {
@@ -16,8 +15,7 @@ mixin CustomScrollBehaviorMixin {
 /// Enable scrolling for different device
 ///
 /// Reference: https://juejin.cn/post/7143623032006213640
-class CustomScrollBehavior = MaterialScrollBehavior
-    with CustomScrollBehaviorMixin;
+class CustomScrollBehavior = MaterialScrollBehavior with CustomScrollBehaviorMixin;
 
 class DisableScrollGlow extends ScrollBehavior {
   @override

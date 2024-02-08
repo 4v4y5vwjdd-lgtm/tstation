@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import '../../../models/translation.dart';
-import '../../../utils/toast.dart' as toast;
-import '../enums/order_status.dart';
+import '../../../utils/toast.dart';
+import '../config/definition.dart';
 import '../enums/supported_locale.dart';
+import '../enums/verify_status.dart';
+import '../l10n/l10n.dart';
 import '../services/api.dart';
 
 import '../utils/misc.dart';
@@ -11,6 +15,7 @@ import 'category.dart';
 import 'order_address.dart';
 import 'paginated_data.dart';
 import 'partner.dart';
+import 'payment.dart';
 import 'review.dart';
 
 /// A dataclass representing table "deals"/deal JSON response.
@@ -26,6 +31,7 @@ class Order {
     required this.finalPrice,
     required this.categories,
     this.address,
+    this.approxAddress,
     this.applicantsId,
     this.finalApplicant,
     this.cancelApplicantsId,
@@ -39,6 +45,12 @@ class Order {
     required this.imageNames,
     required this.imageUrls,
     this.evident,
+    this.verify,
+    this.views,
+    this.payment,
+    this.replyDetails,
+    this.owner,
+    required this.reviews,
     required this.createTime,
     required this.updateTime,
     required this.reminded,
@@ -53,9 +65,9 @@ class Order {
   final List<Map<String, num>> priceHistory;
   final List<Category> categories;
   final OrderAddress? address;
+  final String? approxAddress;
   final List<Map<String, num>>? applicantsId;
   final List<Map<String, num>>? cancelApplicantsId;
-  final int? finalApplicant;
   final String? details;
   final int? statusId;
   final String? statusName;
@@ -67,6 +79,13 @@ class Order {
   final List<String>? imageNames;
   final List<Uri?> imageUrls;
   final Uri? evident;
+  final VerifyStatus? verify;
+  final int? views;
+  final Payment? payment;
+  final Map<String, dynamic>? replyDetails;
+  final Partner? finalApplicant;
+  final Partner? owner;
+  final List<Review> reviews;
   final DateTime createTime;
   final DateTime updateTime;
 
@@ -96,18 +115,24 @@ class Order {
         ]
       ],
       address: json['address'] == null ? null : OrderAddress.fromJson(json['address']),
-      applicantsId: json['deal_applicants'] == null
+      approxAddress: json['address'] == null || json['address']['approx_address'] == null
+          ? null
+          : Translation.fromFieldName('approx_address', json['address']).get(AppLocalization.currentLocale!),
+      applicantsId: json['deal_applicants'] == null || json['deal_applicants'] == []
           ? null
           : (json['deal_applicants'] as List).map((e) => Map<String, num>.from(e)).toList(),
       cancelApplicantsId: json['cancel_applications'] == null
           ? null
           : (json['cancel_applications'] as List).map((e) => Map<String, num>.from(e)).toList(),
-      finalApplicant: json['applicant_final_id'],
       statusId: json['status'] == null ? null : json['status']['id'],
-      statusName: json['status'] == null ? null : OrderStatus.getName(json['status'], SupportedLocale.zhHk),
+      statusName: json['status'] == null
+          ? null
+          : Translation.fromFieldName('name', json['status']).get(AppLocalization.currentLocale ?? SupportedLocale.en),
       acceptStatusId: json['accept_status'] == null ? null : json['accept_status']['id'],
-      acceptStatusName:
-          json['accept_status'] == null ? null : OrderStatus.getName(json['accept_status'], SupportedLocale.zhHk),
+      acceptStatusName: json['accept_status'] == null
+          ? null
+          : Translation.fromFieldName('name', json['accept_status'])
+              .get(AppLocalization.currentLocale ?? SupportedLocale.en),
       details: json['details'],
       thumbUrls: (json['thumb'] == null || (json['thumb'] as List).isEmpty
           ? []
@@ -137,28 +162,65 @@ class Order {
               .map((img) => Uri.tryParse(img['url'] ?? '::Not valid URI::'))
               .firstOrNull
           : null,
+      verify: VerifyStatus.fromFieldName(json['verify']),
+      views: json['views'],
+      payment: json['payment'] == null ? null : Payment.fromJson(json['payment']),
+      replyDetails: json['reply'],
+      owner: json['owner'] == null ? null : Partner.fromJson(json['owner']),
+      finalApplicant: json['final_applicant'] == null ? null : Partner.fromJson(json['final_applicant']),
+      reviews: (json['reviews'] as List).isNotEmpty
+          ? [for (var review in json['reviews'] as List) Review.fromJson(review)]
+          : [],
       createTime: toUtc(json['created_at']),
       updateTime: toUtc(json['updated_at']),
       reminded: json['reminded'] == 1,
     );
   }
 
-  static Future<Order?> getDealById({
-    required int id,
+  static Future<dynamic> getDealById({
+    required BuildContext context,
+    required dynamic ids,
+    int? page,
   }) async {
-    var res = await Api().get(
-      path: '/api/order/$id',
-    );
-    if (res.success) {
-      return Order.fromJson(res.data!);
-    } else {
-      toast.alert('無法取得記錄');
+    try {
+      Map<String, String> query;
+      if (ids.runtimeType == int) {
+        query = {
+          'id': ids.toString(),
+        };
+      } else {
+        query = {
+          for (var id in ids) 'id[${ids.indexOf(id)}]': id.toString(),
+          'page': page.toString(),
+        };
+      }
+      var res = await Api().get(
+        path: '/api/order/by-id',
+        queries: query,
+      );
+      if (res?.success ?? false) {
+        return ids.runtimeType == int
+            ? Order.fromJson(res!.data!['deals']['data'][0])
+            : PaginatedData.fromDealResponse(
+                res!.data!['deals'],
+                [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
+              );
+      } else {
+        AppToast.alert(res?.message ?? '');
+      }
+    } catch (e) {
+      if (context.mounted) AppToast.alert(L10n.of(context)!.unknownError);
+      return null;
     }
     return null;
   }
 
-  static Future<PaginatedData<List<Order>>> search({Map<String, String?>? query}) async {
+  static Future<PaginatedData<List<Order>>?> search({Map<String, String?>? query}) async {
     var res = await Api().get(path: '/api/order', queries: query);
+
+    if (res == null) {
+      return null;
+    }
 
     return PaginatedData.fromDealResponse(
       res.data!['deals'],
@@ -171,38 +233,80 @@ class Order {
   }) async {
     var res = await Api().get(
       path: '/api/order/count/$id',
+      queries: {'country_code': AppLocalization.currentCountryCode},
     );
-    if (res.success) {
-      return res.data!['counts'];
+    if (res?.success ?? false) {
+      return res?.data!['counts'];
     } else {
-      toast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
       return {};
     }
   }
 
-  static Future<void> publishDeal({
+  static Future<void> viewDeal({
     required int id,
   }) async {
     var res = await Api().get(
-      path: '/api/order/toggle-publish/$id',
+      path: '/api/order/view/$id',
     );
-    if (res.success) {
-      toast.success('已成功刊登');
-    } else {
-      toast.alert('無法刊登');
+    if (!(res?.success ?? false)) {
+      /// Error message not useful for frontend user.
+      /// For this particular function, not logged in should be ignored,
+      /// and deal not found will be handled before entering this function.
     }
   }
 
-  static Future<void> unpublishDeal({
+  static Future<void> publishDeal(
+    BuildContext context, {
     required int id,
+    required bool fromCreate,
+    bool edit = false,
   }) async {
     var res = await Api().get(
       path: '/api/order/toggle-publish/$id',
+      queries: {
+        'publish': '1',
+        'edit': edit ? '1' : '0',
+        'country_code': AppLocalization.currentCountryCode,
+      },
     );
-    if (res.success) {
-      toast.success('已取消刊登');
+    if (!(res?.success ?? false)) {
+      AppToast.alert(res?.message ?? '');
     } else {
-      toast.alert('無法取消刊登');
+      if (fromCreate) {
+        AppToast.success(res?.message ?? '');
+      } else {
+        if (context.mounted) {
+          AppToast.success(L10n.of(context)!.published);
+        }
+      }
+    }
+  }
+
+  static Future<void> unpublishDeal(
+    BuildContext context, {
+    required int id,
+    required bool fromCreate,
+    bool edit = false,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/toggle-publish/$id',
+      queries: {
+        'publish': '0',
+        'edit': edit ? '1' : '0',
+        'country_code': AppLocalization.currentCountryCode,
+      },
+    );
+    if (!(res?.success ?? false)) {
+      AppToast.alert(res?.message ?? '');
+    } else {
+      if (fromCreate) {
+        AppToast.success(res?.message ?? '');
+      } else {
+        if (context.mounted) {
+          AppToast.success(L10n.of(context)!.unpublished);
+        }
+      }
     }
   }
 
@@ -212,10 +316,10 @@ class Order {
     var res = await Api().delete(
       path: '/api/order/delete/$id',
     );
-    if (res.success) {
-      toast.success('已刪除DEAL');
+    if (res?.success ?? false) {
+      AppToast.success(res?.message ?? '');
     } else {
-      toast.alert('無法刪除DEAL');
+      AppToast.alert(res?.message ?? '');
     }
   }
 
@@ -230,10 +334,10 @@ class Order {
         'price': price,
       },
     );
-    if (res.success) {
-      toast.success('已更新任務費');
+    if (res?.success ?? false) {
+      AppToast.success(res?.message ?? '');
     } else {
-      toast.alert('無法更新任務費');
+      AppToast.alert(res?.message ?? '');
     }
   }
 
@@ -243,10 +347,10 @@ class Order {
     var res = await Api().get(
       path: '/api/order/do/apply/$id',
     );
-    if (res.success) {
-      toast.success('已提出申請');
+    if (res?.success ?? false) {
+      AppToast.success(res?.message ?? '');
     } else {
-      toast.alert('無法提出申請');
+      AppToast.alert(res?.message ?? '');
     }
   }
 
@@ -261,10 +365,10 @@ class Order {
         'password': password,
       },
     );
-    if (res.success) {
-      toast.success('已關閉任務');
+    if (res?.success ?? false) {
+      AppToast.success(res?.message ?? '');
     } else {
-      throw Exception(res.message);
+      throw Exception(res?.message);
     }
   }
 
@@ -274,13 +378,13 @@ class Order {
     var res = await Api().get(
       path: '/api/order/applicants/$id',
     );
-    if (res.success) {
+    if (res?.success ?? false) {
       return [
-        [for (var user in res.data!['applicants']) Partner.fromJson(user)],
-        [for (var user in res.data!['cancel']) Partner.fromJson(user)],
+        [for (var user in res?.data!['applicants']) Partner.fromJson(user)],
+        [for (var user in res?.data!['cancel']) Partner.fromJson(user)],
       ];
     } else {
-      toast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
       return [[]];
     }
   }
@@ -291,10 +395,10 @@ class Order {
     var res = await Api().get(
       path: '/api/order/owner/$id',
     );
-    if (res.success) {
-      return [Partner.fromJson(res.data!)];
+    if (res?.success ?? false) {
+      return [Partner.fromJson(res!.data!)];
     } else {
-      toast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
       return [];
     }
   }
@@ -312,29 +416,29 @@ class Order {
         'payment_method': paymentMethod,
       },
     );
-    if (res.success) {
-      toast.success('已更新狀態');
+    if (res?.success ?? false) {
+      AppToast.success(res?.message ?? '');
     } else {
-      toast.alert('無法更新狀態');
+      AppToast.alert(res?.message ?? '');
     }
   }
 
   static Future<Review?> getReview({
-    required int userId,
+    required int recipientId,
     required int dealId,
   }) async {
     var res = await Api().get(
-      path: '/api/user/reviews/$userId/$dealId',
+      path: '/api/user/reviews/$recipientId/$dealId',
     );
-    if (res.success) {
-      Map<String, dynamic>? review = res.data!['review'];
+    if (res?.success ?? false) {
+      Map<String, dynamic>? review = res?.data!['review'];
       if (review == null) {
         return null;
       } else {
-        return Review.fromJson(res.data!['review']);
+        return Review.fromJson(res?.data!['review']);
       }
     } else {
-      toast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
     }
     return null;
   }
@@ -347,14 +451,10 @@ class Order {
       'id': id,
       'password': password,
     });
-    if (res.success) {
-      toast.success('任務已完成');
+    if (res?.success ?? false) {
+      AppToast.success(res?.message ?? '');
     } else {
-      if (res.message == 'Wrong Credentials') {
-        throw Exception('密碼錯誤');
-      } else {
-        throw Exception('無法更新狀態');
-      }
+      throw Exception(res?.message ?? '');
     }
   }
 
@@ -368,10 +468,10 @@ class Order {
       'comment': comment,
       'reason_id': reasonId,
     });
-    if (res.success) {
-      toast.success('已取消合作');
+    if (res?.success ?? false) {
+      AppToast.success(res?.message ?? '');
     } else {
-      toast.alert('無法更新狀態');
+      AppToast.alert(res?.message ?? '');
     }
   }
 
@@ -385,10 +485,38 @@ class Order {
       'comment': comment,
       'reason_id': reasonId,
     });
-    if (res.success) {
-      toast.success('已提出沒有完成');
+    if (res?.success ?? false) {
+      AppToast.success(res?.message ?? '');
     } else {
-      toast.alert('無法更新狀態');
+      AppToast.alert(res?.message ?? '');
+    }
+  }
+
+  static Future<bool> reportDeal({
+    required int id,
+    int? userId,
+    String? comment,
+    required String reasonId,
+    List<String>? images,
+  }) async {
+    try {
+      var res = await Api().post(path: '/api/report/order', payload: {
+        'id': id,
+        'reporter_id': userId,
+        'comment': comment,
+        'reasons': reasonId,
+        'images': images,
+      });
+      if (res?.success ?? false) {
+        AppToast.success(res?.message ?? '');
+        return true;
+      } else {
+        AppToast.alert(res?.message ?? '');
+        return false;
+      }
+    } on TimeoutException catch (_) {
+      AppToast.alert('Timeout');
+      return false;
     }
   }
 
@@ -405,10 +533,10 @@ class Order {
         'image': image,
       },
     );
-    if (res.success) {
-      toast.success('已完成');
+    if (res?.success ?? false) {
+      AppToast.success(res?.message ?? '');
     } else {
-      toast.alert('無法更新狀態');
+      AppToast.alert(res?.message ?? '');
     }
   }
 
@@ -418,10 +546,10 @@ class Order {
     var res = await Api().get(
       path: '/api/order/do/cancel-application/$id',
     );
-    if (res.success) {
-      toast.success('已取消申請');
+    if (res?.success ?? false) {
+      AppToast.success(res?.message ?? '');
     } else {
-      toast.alert('無法更新狀態');
+      AppToast.alert(res?.message ?? '');
     }
   }
 
@@ -431,10 +559,10 @@ class Order {
     var res = await Api().get(
       path: '/api/reply/reason/cancel/$id',
     );
-    if (res.success) {
-      return res.data!['reason'];
+    if (res?.success ?? false) {
+      return res?.data!['reason'];
     } else {
-      toast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
       return [];
     }
   }
@@ -443,10 +571,22 @@ class Order {
     var res = await Api().get(
       path: '/api/reply/reason/not-completed',
     );
-    if (res.success) {
-      return res.data!['reason'];
+    if (res?.success ?? false) {
+      return res?.data!['reason'];
     } else {
-      toast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
+      return [];
+    }
+  }
+
+  static Future<List<dynamic>> getReportReason() async {
+    var res = await Api().get(
+      path: '/api/report/reason/order',
+    );
+    if (res?.success ?? false) {
+      return res?.data!['reason'];
+    } else {
+      AppToast.alert(res?.message ?? '');
       return [];
     }
   }
@@ -457,10 +597,10 @@ class Order {
     var res = await Api().get(
       path: '/api/order/reply/$id',
     );
-    if (res.success) {
-      return res.data!;
+    if (res?.success ?? false) {
+      return res?.data!;
     } else {
-      toast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
       return null;
     }
   }
@@ -471,10 +611,10 @@ class Order {
     var res = await Api().get(
       path: '/api/order/declined/$id',
     );
-    if (res.success) {
-      return res.data!['declined'];
+    if (res?.success ?? false) {
+      return res?.data!['declined'];
     } else {
-      toast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
       return null;
     }
   }
@@ -492,10 +632,10 @@ class Order {
         'response': response,
       },
     );
-    if (res.success) {
-      toast.success('已回應');
+    if (res?.success ?? false) {
+      AppToast.success(res?.message ?? '');
     } else {
-      toast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
     }
     return null;
   }
@@ -513,10 +653,10 @@ class Order {
         'response': response,
       },
     );
-    if (res.success) {
-      toast.success('已回應');
+    if (res?.success ?? false) {
+      AppToast.success(res?.message ?? '');
     } else {
-      toast.alert('無法取得記錄');
+      AppToast.alert(res?.message ?? '');
     }
     return null;
   }
@@ -527,10 +667,10 @@ class Order {
     var res = await Api().get(
       path: '/api/order/do/reminder/$id',
     );
-    if (res.success) {
-      toast.success('已提醒');
+    if (res?.success ?? false) {
+      AppToast.success(res?.message ?? '');
     } else {
-      toast.alert('糟糕!出現問題');
+      AppToast.alert(res?.message ?? '');
     }
   }
 

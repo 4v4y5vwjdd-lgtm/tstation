@@ -4,21 +4,39 @@ import 'package:timezone/timezone.dart' as timezone;
 
 import '../l10n/l10n.dart';
 
+int calculateAge(DateTime birthDate) {
+  final now = DateTime.now();
+  int age = now.year - birthDate.year;
+
+  // Check if the birth date hasn't occurred yet this year
+  if (now.month < birthDate.month || (now.month == birthDate.month && now.day < birthDate.day)) {
+    age--;
+  }
+  return age;
+}
+
+String capitalize(String input) {
+  if (input.isEmpty) return input;
+  return input[0].toUpperCase() + input.substring(1).toLowerCase();
+}
+
 void closeKeyboard() {
   FocusManager.instance.primaryFocus?.unfocus();
 }
 
-String priceEstimate({
+NumberFormat currency = NumberFormat('#,##0.##', 'en_US');
+
+String priceFormat({
   required num price,
   required String locale,
   required BuildContext context,
 }) {
   if (locale == 'en') {
-    if (price >= 1000) {
+    if (price >= 10000) {
       int k = price ~/ 1000;
-      return '${L10n.of(context)!.around}$k${L10n.of(context)!.k}';
+      return '${L10n.of(context)!.around}\$$k${L10n.of(context)!.k}';
     } else {
-      return '\$$price';
+      return '\$${currency.format(price)}';
     }
   } else {
     if (price >= 10000) {
@@ -29,11 +47,8 @@ String priceEstimate({
       } else {
         return '${L10n.of(context)!.around}$tenK${L10n.of(context)!.tenK}';
       }
-    } else if (price >= 1000) {
-      int k = price ~/ 1000;
-      return '${L10n.of(context)!.around}$k${L10n.of(context)!.k}';
     } else {
-      return '\$$price';
+      return '\$${currency.format(price)}';
     }
   }
 }
@@ -60,7 +75,8 @@ DateTime toUtc(String time) {
   return utcDateTime;
 }
 
-Map<String, dynamic> formatErrorMap(Map<String, dynamic> errors) {
+Map<String, dynamic> formatErrorMap(Map<String, dynamic>? errors) {
+  if (errors == null) return {};
   final formattedMap = <String, dynamic>{};
   errors.forEach((k, v) {
     if (v is List) {
@@ -70,4 +86,23 @@ Map<String, dynamic> formatErrorMap(Map<String, dynamic> errors) {
     }
   });
   return formattedMap;
+}
+
+Locale? localeFromLocal(String? lang) {
+  if (lang == null) return null;
+  if (lang.length > 2) {
+    return Locale(lang.substring(0, 2), lang.substring(2, 4));
+  } else {
+    return Locale(lang);
+  }
+}
+
+String countEstimate(int count) {
+  int k = count ~/ 1000;
+  if (k < 1) return count.toString();
+  if (k >= 1000) {
+    int m = count ~/ 1000000;
+    return '${m}M';
+  }
+  return '${k}K';
 }

@@ -1,12 +1,18 @@
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 
+import '../../../../config/definition.dart';
+import '../../../../enums/rating_level.dart';
+import '../../../../exceptions/no_internet_exception.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../models/paginated_data.dart';
 import '../../../../models/review.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
-import '../../../../utils/toast.dart' as toast;
+import '../../../../utils/package.dart';
+import '../../../../utils/toast.dart';
 import '../../widgets/no_record.dart';
 import '../../widgets/rating_record.dart';
 
@@ -35,97 +41,97 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
     initialPage: widget.tabIndex,
   );
 
-  bool _isLoading = true; // Init & refresh loading
-  bool _isFetching = false; // Scroll fetching loading
-  List<ScrollController> _scrollController = [];
-  late int _currentPage = widget.tabIndex;
+  late final Map<RatingLevel, ptr.RefreshController> _refreshController = Map.fromEntries(
+    RatingLevel.values.map((level) => MapEntry(level, ptr.RefreshController(initialRefresh: false))),
+  );
 
-  final List<String> ratingLevels = ['good', 'mid', 'bad'];
-  Map<String, List<dynamic>> _reviews = {};
-  Map<String, bool> _hasMore = {};
-  Map<String, int> _page = {};
-  String _getRatingLevelFromIndex(int index) {
-    return ratingLevels[index.clamp(0, ratingLevels.length - 1)];
+  final Map<RatingLevel, bool> _isFetching = Map.fromEntries(
+    RatingLevel.values.map((type) => MapEntry(type, false)),
+  );
+  late int _currentPage = widget.tabIndex;
+  Map<RatingLevel, List<dynamic>> _reviews = {};
+  Map<RatingLevel, int> _page = {};
+  RatingLevel _getRatingLevelFromIndex(int index) {
+    return RatingLevel.values[index.clamp(0, RatingLevel.values.length - 1)];
   }
 
-  late String currentPageRatingLevel = _getRatingLevelFromIndex(_currentPage);
+  final List<bool> _canScroll = List.filled(3, false);
+  final List<ScrollController> _scrollController = List.generate(3, (_) => ScrollController());
 
-  Future<void> _fetchReviews(String ratingLevel) async {
-    if (_isFetching) return;
-    _isFetching = true;
+  late RatingLevel _currentPageRatingLevel = _getRatingLevelFromIndex(_currentPage);
+  PaginatedData<List<Review>>? _response;
+  Future<void> _fetch(RatingLevel level) async {
+    if (_isFetching[level]!) return;
+    _isFetching[level] = true;
+    PaginatedData<List<Review>>? response;
     try {
-      PaginatedData<List<Review>>? record = await Review.fetchPartnerReviews(
-        userId: widget.userId,
-        isPost: widget.isPost,
-        query: {
-          'rating': ratingLevel,
-          'page': _page[ratingLevel].toString(),
-        },
-      );
-      if (record.data.isNotEmpty) {
-        setState(() {
-          if (!record.hasNextPage()) {
-            _hasMore[ratingLevel] = false;
-          }
-          _reviews[ratingLevel]!.addAll([...record.data]);
-          _isFetching = false;
-          _page.update(
-            ratingLevel,
-            (value) => ++value,
-            ifAbsent: () => 1,
-          );
-        });
-      } else {
-        setState(() {
-          _isFetching = false;
-          _hasMore[ratingLevel] = false;
-        });
+      if (context.mounted) {
+        response = await Review.fetchPartnerReviews(
+          context,
+          userId: widget.userId,
+          isPost: widget.isPost,
+          query: {
+            'rating': level.name,
+            'page': _page[level].toString(),
+          },
+        );
       }
+
+      _response = response;
+      if (_response != null) _reviews[level]!.addAll(_response!.data);
+      setState(() {
+        _page.update(
+          level,
+          (value) => ++value,
+          ifAbsent: () => 1,
+        );
+        _isFetching[level] = false;
+      });
+      if (!_response!.hasNextPage()) {
+        _refreshController[level]!.loadNoData();
+      } else {
+        _refreshController[level]!.loadComplete();
+      }
+      // Wait for scroll controller to get the max extent of the page
+      await Future.delayed(const Duration(milliseconds: 50));
+      _scrollListener();
+    } on InternetConnectionException catch (_) {
+      // Handled by NetworkAware widget
     } catch (e) {
-      toast.warn('無法取得記錄');
-    }
+      if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
+    } finally {}
   }
 
   Future<void> _refresh() async {
     setState(() {
-      _isLoading = true;
-      _isFetching = false;
-      _hasMore[currentPageRatingLevel] = true;
+      _reviews[_currentPageRatingLevel]!.clear();
+      _isFetching[_currentPageRatingLevel] = false;
       _page.update(
-        currentPageRatingLevel,
+        _currentPageRatingLevel,
         (value) => 1,
         ifAbsent: () => 1,
       );
-      _reviews[currentPageRatingLevel] = [];
     });
-    context.loaderOverlay.show();
-    await _fetchReviews(currentPageRatingLevel);
-    _isLoading = false;
-    if (context.mounted) context.loaderOverlay.hide();
+    await _fetch(_currentPageRatingLevel);
+    _refreshController[_currentPageRatingLevel]!.refreshCompleted(resetFooterState: false);
   }
 
   @override
   void initState() {
     _reviews = {
-      for (var level in ratingLevels) level: [],
+      for (var level in RatingLevel.values) level: [],
     };
-    _hasMore = Map.fromEntries(
-      ratingLevels.map((status) => MapEntry(status, true)),
-    );
     _page = Map.fromEntries(
-      ratingLevels.map((status) => MapEntry(status, 1)),
+      RatingLevel.values.map((level) => MapEntry(level, 1)),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       for (int i = 0; i < 3; i++) {
-        await _fetchReviews(_getRatingLevelFromIndex(i));
+        await _fetch(_getRatingLevelFromIndex(i));
       }
       if (context.mounted) context.loaderOverlay.hide();
-      _isLoading = false;
       setState(() {});
     });
-
-    _scrollController = List.generate(5, (index) => ScrollController());
     // Expandable Page View controls
     _tabController.addListener(() {
       if (_tabController.index != _currentPage) {
@@ -146,15 +152,15 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
       }
     });
 
-    for (var controller in _scrollController) {
-      // Controller for fetching on scroll
-      controller.addListener(() async {
-        if (controller.position.maxScrollExtent == controller.offset) {
-          await _fetchReviews(currentPageRatingLevel);
-        }
-      });
-    }
     super.initState();
+  }
+
+  void _scrollListener() {
+    if (_scrollController[_currentPage].hasClients && _scrollController[_currentPage].position.maxScrollExtent > 0) {
+      _canScroll[_currentPage] = true;
+    } else {
+      _canScroll[_currentPage] = false;
+    }
   }
 
   @override
@@ -169,7 +175,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
           },
         ),
         title: Text(
-          widget.isPost ? '發DEAL評級' : '做DEAL評級',
+          widget.isPost ? L10n.of(context)!.postRatings : L10n.of(context)!.doRatings,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -184,49 +190,65 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                 height: 40,
                 alignment: Alignment.center,
                 color: Colors.grey.shade100,
-                child: TabBar(
-                  onTap: (value) async {
-                    setState(() {
-                      _currentPage = value;
-                      _pageController.animateToPage(
-                        _currentPage,
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.ease,
-                      );
-                    });
-                  },
-                  controller: _tabController,
-                  indicatorColor: AppColor.secondary,
-                  tabAlignment: TabAlignment.fill,
-                  tabs: [
-                    Tab(
-                      child: Text(
-                        '好評',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.paragraph,
-                        ),
+                child: Theme(
+                  data: ThemeData(
+                    textTheme: Global.customTextTheme?.merge(
+                      const TextTheme(
+                        bodySmall: TextStyle(letterSpacing: -0.3),
+                        bodyMedium: TextStyle(letterSpacing: -0.3),
+                        bodyLarge: TextStyle(letterSpacing: -0.3),
                       ),
                     ),
-                    Tab(
-                      child: Text(
-                        '中評',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.paragraph,
+                  ),
+                  child: TabBar(
+                    onTap: (value) async {
+                      setState(() {
+                        _currentPage = value;
+                        _scrollListener();
+                        _currentPageRatingLevel = _getRatingLevelFromIndex(_currentPage);
+                        _pageController.animateToPage(
+                          _currentPage,
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.ease,
+                        );
+                      });
+                    },
+                    padding: EdgeInsets.zero,
+                    controller: _tabController,
+                    indicatorColor: AppColor.secondary,
+                    tabAlignment: TabAlignment.fill,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    labelPadding: EdgeInsets.zero,
+                    tabs: [
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.good,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: AppColor.paragraph,
+                          ),
                         ),
                       ),
-                    ),
-                    Tab(
-                      child: Text(
-                        '差評',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.paragraph,
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.mid,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: AppColor.paragraph,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.bad,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: AppColor.paragraph,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               ExpandablePageView(
@@ -235,6 +257,8 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                   // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
                   setState(() {
                     _currentPage = value;
+                    _scrollListener();
+                    _currentPageRatingLevel = _getRatingLevelFromIndex(_currentPage);
                     _tabController.animateTo(
                       _currentPage,
                       duration: const Duration(
@@ -246,141 +270,99 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                 scrollBehavior: DisableScrollGlow(),
                 controller: _pageController,
                 children: [
-                  !_isLoading
-                      ? _reviews['good']!.isNotEmpty
-                          ? RefreshIndicator(
-                              onRefresh: _refresh,
-                              child: SizedBox(
-                                height: MediaQuery.of(context).size.height * 0.9 - 40,
-                                width: MediaQuery.of(context).size.width,
-                                child: ListView.builder(
-                                  physics: const AlwaysScrollableScrollPhysics(),
+                  SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.9 - 40,
+                    width: MediaQuery.of(context).size.width,
+                    child: ptr.SmartRefresher(
+                      enablePullDown: true,
+                      enablePullUp: true,
+                      onRefresh: _refresh,
+                      onLoading: () {
+                        _fetch(RatingLevel.good);
+                      },
+                      footer: customFooter(
+                        hide: !_canScroll[0] || _reviews[RatingLevel.good]!.isEmpty,
+                      ),
+                      controller: _refreshController[RatingLevel.good]!,
+                      child: _isFetching[RatingLevel.good]!
+                          ? Container()
+                          : _reviews[RatingLevel.good]!.isEmpty
+                              ? const NoRecord()
+                              : ListView.builder(
                                   controller: _scrollController[0],
-                                  itemCount: _reviews['good']!.length + 1,
+                                  physics: const AlwaysScrollableScrollPhysics(),
+                                  itemCount: _reviews[RatingLevel.good]!.length,
                                   itemBuilder: (context, index) {
-                                    if (index < _reviews['good']!.length) {
-                                      return Column(
-                                        children: [
-                                          RatingRecord(
-                                            review: _reviews['good']![index],
-                                            isPost: widget.isPost,
-                                          ),
-                                          const Divider(
-                                            thickness: 1.1,
-                                            height: 0,
-                                            indent: 0,
-                                          )
-                                        ],
-                                      );
-                                    } else {
-                                      return _hasMore['good'] == true
-                                          ? SizedBox(
-                                              height: MediaQuery.of(context).size.height * 0.2,
-                                              child: const Center(
-                                                child: CircularProgressIndicator.adaptive(),
-                                              ),
-                                            )
-                                          : Container();
-                                    }
+                                    return RatingRecord(
+                                      review: _reviews[RatingLevel.good]![index],
+                                      isPost: widget.isPost,
+                                    );
                                   },
                                 ),
-                              ),
-                            )
-                          : RefreshIndicator(
-                              onRefresh: _refresh,
-                              child: const NoRecord(),
-                            )
-                      : Container(),
-                  !_isLoading
-                      ? _reviews['mid']!.isNotEmpty
-                          ? RefreshIndicator(
-                              onRefresh: _refresh,
-                              child: SizedBox(
-                                height: MediaQuery.of(context).size.height * 0.9 - 40,
-                                width: MediaQuery.of(context).size.width,
-                                child: ListView.builder(
+                    ),
+                  ),
+                  SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.9 - 40,
+                    width: MediaQuery.of(context).size.width,
+                    child: ptr.SmartRefresher(
+                      enablePullDown: true,
+                      enablePullUp: true,
+                      onRefresh: _refresh,
+                      onLoading: () {
+                        _fetch(RatingLevel.mid);
+                      },
+                      footer: customFooter(
+                        hide: !_canScroll[1] || _reviews[RatingLevel.mid]!.isEmpty,
+                      ),
+                      controller: _refreshController[RatingLevel.mid]!,
+                      child: _isFetching[RatingLevel.mid]!
+                          ? Container()
+                          : _reviews[RatingLevel.mid]!.isEmpty
+                              ? const NoRecord()
+                              : ListView.builder(
+                                  controller: _scrollController[1],
                                   physics: const AlwaysScrollableScrollPhysics(),
-                                  controller: _scrollController[0],
-                                  itemCount: _reviews['mid']!.length + 1,
+                                  itemCount: _reviews[RatingLevel.mid]!.length,
                                   itemBuilder: (context, index) {
-                                    if (index < _reviews['mid']!.length) {
-                                      return Column(
-                                        children: [
-                                          RatingRecord(
-                                            review: _reviews['mid']![index],
-                                            isPost: widget.isPost,
-                                          ),
-                                          const Divider(
-                                            thickness: 1.1,
-                                            height: 0,
-                                            indent: 0,
-                                          )
-                                        ],
-                                      );
-                                    } else {
-                                      return _hasMore['mid'] == true
-                                          ? SizedBox(
-                                              height: MediaQuery.of(context).size.height * 0.2,
-                                              child: const Center(
-                                                child: CircularProgressIndicator.adaptive(),
-                                              ),
-                                            )
-                                          : Container();
-                                    }
+                                    return RatingRecord(
+                                      review: _reviews[RatingLevel.mid]![index],
+                                      isPost: widget.isPost,
+                                    );
                                   },
                                 ),
-                              ),
-                            )
-                          : RefreshIndicator(
-                              onRefresh: _refresh,
-                              child: const NoRecord(),
-                            )
-                      : Container(),
-                  !_isLoading
-                      ? _reviews['bad']!.isNotEmpty
-                          ? RefreshIndicator(
-                              onRefresh: _refresh,
-                              child: SizedBox(
-                                height: MediaQuery.of(context).size.height * 0.9 - 40,
-                                width: MediaQuery.of(context).size.width,
-                                child: ListView.builder(
+                    ),
+                  ),
+                  SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.9 - 40,
+                    width: MediaQuery.of(context).size.width,
+                    child: ptr.SmartRefresher(
+                      enablePullDown: true,
+                      enablePullUp: true,
+                      onRefresh: _refresh,
+                      onLoading: () {
+                        _fetch(RatingLevel.bad);
+                      },
+                      footer: customFooter(
+                        hide: !_canScroll[2] || _reviews[RatingLevel.bad]!.isEmpty,
+                      ),
+                      controller: _refreshController[RatingLevel.bad]!,
+                      child: _isFetching[RatingLevel.bad]!
+                          ? Container()
+                          : _reviews[RatingLevel.bad]!.isEmpty
+                              ? const NoRecord()
+                              : ListView.builder(
+                                  controller: _scrollController[2],
                                   physics: const AlwaysScrollableScrollPhysics(),
-                                  controller: _scrollController[0],
-                                  itemCount: _reviews['bad']!.length + 1,
+                                  itemCount: _reviews[RatingLevel.bad]!.length,
                                   itemBuilder: (context, index) {
-                                    if (index < _reviews['bad']!.length) {
-                                      return Column(
-                                        children: [
-                                          RatingRecord(
-                                            review: _reviews['bad']![index],
-                                            isPost: widget.isPost,
-                                          ),
-                                          const Divider(
-                                            thickness: 1.1,
-                                            height: 0,
-                                            indent: 0,
-                                          )
-                                        ],
-                                      );
-                                    } else {
-                                      return _hasMore['bad'] == true
-                                          ? SizedBox(
-                                              height: MediaQuery.of(context).size.height * 0.2,
-                                              child: const Center(
-                                                child: CircularProgressIndicator.adaptive(),
-                                              ),
-                                            )
-                                          : Container();
-                                    }
+                                    return RatingRecord(
+                                      review: _reviews[RatingLevel.bad]![index],
+                                      isPost: widget.isPost,
+                                    );
                                   },
                                 ),
-                              ),
-                            )
-                          : RefreshIndicator(
-                              onRefresh: _refresh,
-                              child: const NoRecord(),
-                            )
-                      : Container(),
+                    ),
+                  ),
                 ],
               )
             ],

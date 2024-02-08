@@ -5,21 +5,24 @@ import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 
 import '../../../models/user.dart';
+import '../../config/definition.dart';
 import '../../enums/order_status.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
-import '../../models/order.dart';
+import '../../services/api.dart';
+import '../../styles/box_decoration.dart';
 import '../../styles/color.dart';
 import '../../styles/text.dart';
-import '../../utils/dialog.dart';
-import '../../utils/fileio.dart';
+import '../../utils/misc.dart';
+import '../../utils/toast.dart';
 import '../../widgets/icon_text_button.dart';
 import '../order/order_screen.dart';
 
 import 'deal_record/all_record_screen.dart';
 import 'deal_record/do_deal_records_screen.dart';
+import 'deal_record/favorite_screen.dart';
 import 'deal_record/post_deal_records_screen.dart';
-import 'info_edit/info_edit_screen.dart';
+import 'info_edit/user_info_screen.dart';
 import 'payment_record/payment_history_screen.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -35,19 +38,16 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   InfoPopupController? _controller;
 
   final User _user = _getIt.get<User>();
-  Map<String, dynamic> _counts = {};
 
-  Widget? badgeContent(String status) {
-    if (_counts[status] != 0 && _counts[status] != null) {
+  Widget? _badgeContent(String status) {
+    if (_user.statusCount[status] != 0 && _user.statusCount[status] != null) {
       return Padding(
-        padding:
-            // Added padding for consistent badge sizing
-            EdgeInsets.all(_counts[status] > 9 ? 1 : 3),
+        padding: const EdgeInsets.all(3),
         child: Text(
-          _counts[status].toString(),
+          _user.statusCount[status].toString(),
           style: TextStyle(
             color: AppColor.paragraph,
-            fontSize: 11,
+            fontSize: 12,
           ),
         ),
       );
@@ -59,15 +59,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (_user.isLoggedIn) {
-        await _user.fetchUserData();
-        _counts = await Order.getStatusCount(id: _user.id!);
+        await _user.fetchUserData(context);
       }
       if (_user.description == null) {
         _controller = null;
       }
-      if (mounted) {
-        setState(() {});
-      }
+      setState(() {});
     });
     super.initState();
   }
@@ -90,135 +87,208 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             children: [
               Row(
                 children: [
-                  SizedBox(
-                    width: MediaQuery.of(context).size.width * 0.28,
-                    child: GestureDetector(
-                      onTap: () {
-                        imageViewer(
-                          context: context,
-                          imageUrls: [Uri.parse(_user.avatar)],
-                        );
-                      },
-                      child: CircleAvatar(
-                        radius: 50.0,
-                        backgroundImage: NetworkImage(_user.avatar),
-                      ),
-                    ),
-                  ),
+                  _user.avatar == ''
+                      ? SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.28,
+                          child: const CircleAvatar(
+                            radius: 50.0,
+                            backgroundImage: AssetImage('assets/images/default.png'),
+                          ),
+                        )
+                      : SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.28,
+                          child: GestureDetector(
+                            onTap: () async {
+                              await _user.fetchUserData(context);
+                              if (context.mounted) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => UserInfoScreen(
+                                      passedInAvatar: _user.avatarImage!,
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
+                            child: CircleAvatar(
+                              radius: 50.0,
+                              backgroundImage: NetworkImage(_user.avatar),
+                            ),
+                          ),
+                        ),
                   Container(
                     padding: const EdgeInsets.only(left: 20),
                     width: MediaQuery.of(context).size.width * 0.64,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        UnderlineText(
-                          text: _user.username,
-                          style: const TextStyle(
-                            height: 1.3,
-                            fontSize: 18,
-                            color: AppColor.primary,
-                          ),
-                          color: AppColor.secondary,
-                        ),
-                        const SizedBox(
-                          height: 5,
-                        ),
-                        Row(
-                          children: [
-                            Text(
-                              '${DateTime.now().year - int.parse(_user.dob.substring(0, _user.dob.indexOf("-")))}${L10n.of(context)!.age}',
-                            ),
-                            const SizedBox(width: 10),
-                            Text(
-                              _user.title?.name.get(SupportedLocale.zhHk) ?? '',
-                            ),
-                          ],
-                        ),
-                        const SizedBox(
-                          height: 4,
-                        ),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.calendar_month,
-                              color: AppColor.theme,
-                              size: 18,
-                            ),
-                            const SizedBox(
-                              width: 3,
-                            ),
-                            Column(
-                              children: [
-                                // For adjusting text position
-                                const SizedBox(
-                                  height: 1,
-                                ),
-                                Text(
-                                  DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.dob)).toString(),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        const SizedBox(
-                          height: 3,
-                        ),
-                        _user.description == null || (_user.description?.isEmpty ?? true)
-                            ? Container()
-                            : InfoPopupWidget(
-                                onControllerCreated: (controller) {
-                                  setState(() {
-                                    _controller = controller;
-                                  });
-                                },
-                                contentOffset: Offset(
-                                  -MediaQuery.of(context).size.width * 0.1,
-                                  3,
-                                ),
-                                indicatorOffset: Offset(
-                                  -MediaQuery.of(context).size.width * 0.165,
-                                  3,
-                                ),
-                                dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
-                                customContent: Container(
-                                  width: MediaQuery.of(context).size.width * 0.9,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                      color: Colors.grey,
+                    child: _user.username == ''
+                        ? const Center(child: CircularProgressIndicator())
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  GestureDetector(
+                                    onTap: () async {
+                                      await _user.fetchUserData(context);
+                                      if (context.mounted) {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (context) => UserInfoScreen(
+                                              passedInAvatar: _user.avatarImage!,
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                    },
+                                    child: UnderlineText(
+                                      text: _user.username,
+                                      style: TextStyle(
+                                        height: 1.3,
+                                        fontSize: 18,
+                                        color: AppColor.primary,
+                                      ),
+                                      color: AppColor.secondary,
                                     ),
                                   ),
-                                  padding: const EdgeInsets.all(8),
-                                  child: Text(_user.description!),
+                                  if (_user.showTitle)
+                                    _user.title?.id == 1
+                                        ? Icon(
+                                            Icons.male,
+                                            color: AppColor.primary,
+                                            size: 20,
+                                          )
+                                        : Icon(
+                                            Icons.female,
+                                            color: Colors.pinkAccent.shade400,
+                                            size: 20,
+                                          ),
+                                ],
+                              ),
+                              const SizedBox(
+                                height: 5,
+                              ),
+                              if (_user.showAge && _user.dob != null)
+                                Row(
+                                  children: [
+                                    Text(
+                                      L10n.of(context)!.ageTitle,
+                                      style: TextStyle(
+                                        color: AppColor.primary,
+                                        fontSize: 12,
+                                      ),
+                                      strutStyle: AppLocalization.currentLocale == SupportedLocale.en
+                                          ? const StrutStyle(
+                                              height: 1.4,
+                                            )
+                                          : null,
+                                    ),
+                                    const SizedBox(
+                                      width: 3,
+                                    ),
+                                    Text(
+                                      '${calculateAge(DateTime.parse(_user.dob!))}${L10n.of(context)!.age}',
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                      ),
+                                      strutStyle: const StrutStyle(
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                arrowTheme: InfoPopupArrowTheme(
-                                  color: AppColor.theme,
-                                ),
-                                child: GestureDetector(
-                                  onTap: () {
-                                    _controller!.isShowing ? _controller!.dismissInfoPopup() : _controller!.show();
-                                  },
-                                  child: Row(
-                                    children: [
-                                      Expanded(
+                              Row(
+                                children: [
+                                  Text(
+                                    L10n.of(context)!.register,
+                                    style: TextStyle(
+                                      color: AppColor.primary,
+                                      fontSize: 11,
+                                    ),
+                                    strutStyle: AppLocalization.currentLocale == SupportedLocale.en
+                                        ? const StrutStyle(
+                                            height: 1.4,
+                                          )
+                                        : null,
+                                  ),
+                                  const SizedBox(
+                                    width: 3,
+                                  ),
+                                  Text(
+                                    DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.registerDate)).toString(),
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                    ),
+                                    strutStyle: const StrutStyle(
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              _user.description == null || (_user.description?.isEmpty ?? true)
+                                  ? Container()
+                                  : InfoPopupWidget(
+                                      onControllerCreated: (controller) {
+                                        setState(() {
+                                          _controller = controller;
+                                        });
+                                      },
+                                      contentOffset: Offset(
+                                        -MediaQuery.of(context).size.width * 0.1,
+                                        3,
+                                      ),
+                                      indicatorOffset: Offset(
+                                        -MediaQuery.of(context).size.width * 0.165,
+                                        3,
+                                      ),
+                                      dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
+                                      customContent: () => Container(
+                                        width: MediaQuery.of(context).size.width * 0.9,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(8),
+                                          border: Border.all(
+                                            color: Colors.grey,
+                                          ),
+                                        ),
+                                        padding: const EdgeInsets.all(8),
                                         child: Text(
                                           _user.description!,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.fade,
-                                          softWrap: false,
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                          ),
                                         ),
                                       ),
-                                      Icon(
-                                        Icons.arrow_drop_down,
+                                      arrowTheme: InfoPopupArrowTheme(
                                         color: AppColor.theme,
                                       ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                      ],
-                    ),
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          _controller!.isShowing
+                                              ? _controller!.dismissInfoPopup()
+                                              : _controller!.show();
+                                        },
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                _user.description!,
+                                                style: const TextStyle(
+                                                  fontSize: 14,
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.fade,
+                                                softWrap: false,
+                                              ),
+                                            ),
+                                            Icon(
+                                              Icons.arrow_drop_down,
+                                              color: AppColor.theme,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                            ],
+                          ),
                   ),
                 ],
               ),
@@ -227,36 +297,59 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   SizedBox(
-                    width: MediaQuery.of(context).size.width * 0.28,
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        Navigator.of(context)
-                            .push(
-                          MaterialPageRoute(
-                            builder: (context) => const OrderScreen(),
-                          ),
-                        )
-                            .then((value) {
-                          _controller?.dismissInfoPopup();
+                    width: MediaQuery.of(context).size.width * 0.29,
+                    child: TextButton(
+                      onPressed: () async {
+                        await Api().get(
+                          path: '/api/order/check-limit',
+                          queries: {
+                            'country_code': AppLocalization.currentCountryCode,
+                          },
+                        )?.then((res) {
+                          if (res.success) {
+                            Navigator.of(context)
+                                .push(
+                              MaterialPageRoute(
+                                builder: (context) => const OrderScreen(),
+                              ),
+                            )
+                                .then((value) {
+                              _controller?.dismissInfoPopup();
+                            });
+                          } else {
+                            AppToast.info(res.message);
+                          }
                         });
                       },
-                      icon: const Icon(
-                        Icons.edit_document,
-                        color: Colors.white,
-                        size: 23,
+                      style: TextButton.styleFrom(
+                        backgroundColor: AppColor.primary,
                       ),
-                      label: Text(
-                        L10n.of(context)!.create,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                        ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.add,
+                            color: Colors.white,
+                            size: 16,
+                          ),
+                          const SizedBox(
+                            width: 3,
+                          ),
+                          Text(
+                            L10n.of(context)!.post,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                   SizedBox(
-                    width: MediaQuery.of(context).size.width * 0.28,
-                    child: ElevatedButton.icon(
+                    width: MediaQuery.of(context).size.width * 0.29,
+                    child: TextButton(
                       onPressed: () {
                         Navigator.of(context).push(
                           MaterialPageRoute(
@@ -264,55 +357,69 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           ),
                         );
                       },
-                      icon: const Icon(
-                        Icons.attach_money,
-                        color: Colors.white,
-                        size: 23,
+                      style: TextButton.styleFrom(
+                        backgroundColor: AppColor.primary,
                       ),
-                      label: Text(
-                        L10n.of(context)!.payment,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                        ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.attach_money,
+                            color: Colors.white,
+                            size: 16,
+                          ),
+                          const SizedBox(
+                            width: 3,
+                          ),
+                          Text(
+                            L10n.of(context)!.payment,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                   SizedBox(
-                    width: MediaQuery.of(context).size.width * 0.28,
-                    child: ElevatedButton.icon(
-                      onPressed: () async {
-                        // For avatar edit display
-                        var image = await networkImageToTempFile(
-                          _user.avatar,
-                          _user.avatarFileName,
-                        );
-                        setState(() {});
-                        if (context.mounted) {
-                          Navigator.of(context)
-                              .push(
-                            MaterialPageRoute(
-                              builder: (context) => InfoEditScreen(
-                                passedInAvatar: image,
-                              ),
-                            ),
-                          )
-                              .then((value) {
-                            _controller?.dismissInfoPopup();
-                          });
-                        }
+                    width: MediaQuery.of(context).size.width * 0.29,
+                    child: TextButton(
+                      onPressed: () {
+                        Navigator.of(context)
+                            .push(
+                          MaterialPageRoute(
+                            builder: (context) => const FavoriteScreen(),
+                          ),
+                        )
+                            .then((value) {
+                          _controller?.dismissInfoPopup();
+                        });
                       },
-                      icon: const Icon(
-                        Icons.settings,
-                        color: Colors.white,
-                        size: 23,
+                      style: TextButton.styleFrom(
+                        backgroundColor: AppColor.primary,
                       ),
-                      label: Text(
-                        L10n.of(context)!.setting,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                        ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.bookmark,
+                            color: Colors.white,
+                            size: 16,
+                          ),
+                          const SizedBox(
+                            width: 3,
+                          ),
+                          Text(
+                            L10n.of(context)!.favorite,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -321,21 +428,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               const SizedBox(height: 15),
               Container(
                 padding: const EdgeInsets.fromLTRB(10, 5, 10, 10),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: const Color.fromRGBO(255, 255, 255, 1),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.18),
-                      spreadRadius: 1,
-                      blurRadius: 2,
-                      offset: const Offset(0, 0),
-                    ),
-                  ],
-                ),
+                decoration: roundedBoxWithShadow,
                 child: Column(
                   children: [
                     SizedBox(
@@ -346,10 +439,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           Padding(
                             padding: EdgeInsets.zero,
                             child: UnderlineText(
-                              text: L10n.of(context)!.create,
+                              text: L10n.of(context)!.postDeal,
                               style: TextStyle(
                                 color: AppColor.theme,
-                                fontSize: 19,
+                                fontSize: 18,
                                 fontWeight: FontWeight.w500,
                               ),
                               color: AppColor.secondary,
@@ -383,7 +476,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 L10n.of(context)!.allRecords,
                                 style: TextStyle(
                                   color: AppColor.paragraph,
-                                  fontSize: 13,
+                                  fontSize: 14,
                                 ),
                                 textAlign: TextAlign.end,
                               ),
@@ -392,145 +485,153 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         ],
                       ),
                     ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.14,
-                          child: IconTextButton(
-                            onPress: () {
-                              Navigator.of(context)
-                                  .push(
-                                MaterialPageRoute(
-                                  builder: (context) => const PostDealRecordsScreen(
-                                    tabIndex: 0,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          SizedBox(
+                            width: MediaQuery.of(context).size.width * 0.15,
+                            child: IconTextButton(
+                              onPress: () {
+                                Navigator.of(context)
+                                    .push(
+                                  MaterialPageRoute(
+                                    builder: (context) => const PostDealRecordsScreen(
+                                      tabIndex: 0,
+                                    ),
                                   ),
+                                )
+                                    .then((value) {
+                                  _controller?.dismissInfoPopup();
+                                });
+                              },
+                              image: Image.asset('assets/images/btn/applying.png'),
+                              text: Text(
+                                L10n.of(context)!.pPost,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 12,
                                 ),
-                              )
-                                  .then((value) {
-                                _controller?.dismissInfoPopup();
-                              });
-                            },
-                            image: Image.asset('assets/images/btn/applying.png'),
-                            text: Text(
-                              L10n.of(context)!.pPost,
-                              style: const TextStyle(
-                                color: Colors.black54,
-                                fontSize: 12,
+                                textAlign: TextAlign.center,
                               ),
+                              badgeContent: _badgeContent(OrderStatus.dealerPost.fieldName),
                             ),
-                            badgeContent: badgeContent(OrderStatus.dealerPost.fieldName),
                           ),
-                        ),
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.14,
-                          child: IconTextButton(
-                            onPress: () async {
-                              Navigator.of(context)
-                                  .push(
-                                MaterialPageRoute(
-                                  builder: (context) => const PostDealRecordsScreen(
-                                    tabIndex: 1,
+                          SizedBox(
+                            width: MediaQuery.of(context).size.width * 0.15,
+                            child: IconTextButton(
+                              onPress: () async {
+                                Navigator.of(context)
+                                    .push(
+                                  MaterialPageRoute(
+                                    builder: (context) => const PostDealRecordsScreen(
+                                      tabIndex: 1,
+                                    ),
                                   ),
+                                )
+                                    .then((value) {
+                                  _controller?.dismissInfoPopup();
+                                });
+                              },
+                              image: Image.asset('assets/images/btn/apply.png'),
+                              text: Text(
+                                L10n.of(context)!.pApply,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 12,
                                 ),
-                              )
-                                  .then((value) {
-                                _controller?.dismissInfoPopup();
-                              });
-                            },
-                            image: Image.asset('assets/images/btn/apply.png'),
-                            text: Text(
-                              L10n.of(context)!.pApply,
-                              style: const TextStyle(
-                                color: Colors.black54,
-                                fontSize: 12,
+                                textAlign: TextAlign.center,
                               ),
+                              badgeContent: _badgeContent(OrderStatus.dealerApply.fieldName),
                             ),
-                            badgeContent: badgeContent(OrderStatus.dealerApply.fieldName),
                           ),
-                        ),
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.14,
-                          child: IconTextButton(
-                            onPress: () {
-                              Navigator.of(context)
-                                  .push(
-                                MaterialPageRoute(
-                                  builder: (context) => const PostDealRecordsScreen(
-                                    tabIndex: 2,
+                          SizedBox(
+                            width: MediaQuery.of(context).size.width * 0.15,
+                            child: IconTextButton(
+                              onPress: () {
+                                Navigator.of(context)
+                                    .push(
+                                  MaterialPageRoute(
+                                    builder: (context) => const PostDealRecordsScreen(
+                                      tabIndex: 2,
+                                    ),
                                   ),
+                                )
+                                    .then((value) {
+                                  _controller?.dismissInfoPopup();
+                                });
+                              },
+                              image: Image.asset('assets/images/btn/complete.png'),
+                              text: Text(
+                                L10n.of(context)!.pComplete,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 12,
                                 ),
-                              )
-                                  .then((value) {
-                                _controller?.dismissInfoPopup();
-                              });
-                            },
-                            image: Image.asset('assets/images/btn/complete.png'),
-                            text: Text(
-                              L10n.of(context)!.pComplete,
-                              style: const TextStyle(
-                                color: Colors.black54,
-                                fontSize: 12,
+                                textAlign: TextAlign.center,
                               ),
+                              badgeContent: _badgeContent(OrderStatus.dealerWaiting.fieldName),
                             ),
-                            badgeContent: badgeContent(OrderStatus.dealerWaiting.fieldName),
                           ),
-                        ),
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.14,
-                          child: IconTextButton(
-                            onPress: () {
-                              Navigator.of(context)
-                                  .push(
-                                MaterialPageRoute(
-                                  builder: (context) => const PostDealRecordsScreen(
-                                    tabIndex: 3,
+                          SizedBox(
+                            width: MediaQuery.of(context).size.width * 0.15,
+                            child: IconTextButton(
+                              onPress: () {
+                                Navigator.of(context)
+                                    .push(
+                                  MaterialPageRoute(
+                                    builder: (context) => const PostDealRecordsScreen(
+                                      tabIndex: 3,
+                                    ),
                                   ),
+                                )
+                                    .then((value) {
+                                  _controller?.dismissInfoPopup();
+                                });
+                              },
+                              image: Image.asset('assets/images/btn/comment.png'),
+                              text: Text(
+                                L10n.of(context)!.pRate,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 12,
                                 ),
-                              )
-                                  .then((value) {
-                                _controller?.dismissInfoPopup();
-                              });
-                            },
-                            image: Image.asset('assets/images/btn/comment.png'),
-                            text: Text(
-                              L10n.of(context)!.pRate,
-                              style: const TextStyle(
-                                color: Colors.black54,
-                                fontSize: 12,
+                                textAlign: TextAlign.center,
                               ),
+                              badgeContent: _badgeContent(OrderStatus.dealerRate.fieldName),
                             ),
-                            badgeContent: badgeContent(OrderStatus.dealerRate.fieldName),
                           ),
-                        ),
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.14,
-                          child: IconTextButton(
-                            onPress: () {
-                              Navigator.of(context)
-                                  .push(
-                                MaterialPageRoute(
-                                  builder: (context) => const PostDealRecordsScreen(
-                                    tabIndex: 4,
+                          SizedBox(
+                            width: MediaQuery.of(context).size.width * 0.15,
+                            child: IconTextButton(
+                              onPress: () {
+                                Navigator.of(context)
+                                    .push(
+                                  MaterialPageRoute(
+                                    builder: (context) => const PostDealRecordsScreen(
+                                      tabIndex: 4,
+                                    ),
                                   ),
+                                )
+                                    .then((value) {
+                                  _controller?.dismissInfoPopup();
+                                });
+                              },
+                              image: Image.asset('assets/images/btn/reply.png'),
+                              text: Text(
+                                L10n.of(context)!.pReply,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 12,
                                 ),
-                              )
-                                  .then((value) {
-                                _controller?.dismissInfoPopup();
-                              });
-                            },
-                            image: Image.asset('assets/images/btn/reply.png'),
-                            text: Text(
-                              L10n.of(context)!.pReply,
-                              style: const TextStyle(
-                                color: Colors.black54,
-                                fontSize: 12,
+                                textAlign: TextAlign.center,
                               ),
+                              badgeContent: _badgeContent(OrderStatus.dealerReply.fieldName),
                             ),
-                            badgeContent: badgeContent(OrderStatus.dealerReply.fieldName),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -538,21 +639,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               const SizedBox(height: 15),
               Container(
                 padding: const EdgeInsets.fromLTRB(10, 5, 10, 10),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: const Color.fromRGBO(255, 255, 255, 1),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.18),
-                      spreadRadius: 1,
-                      blurRadius: 2,
-                      offset: const Offset(0, 0),
-                    ),
-                  ],
-                ),
+                decoration: roundedBoxWithShadow,
                 child: Column(
                   children: [
                     SizedBox(
@@ -561,10 +648,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           UnderlineText(
-                            text: L10n.of(context)!.accept,
+                            text: L10n.of(context)!.doDeal,
                             style: TextStyle(
                               color: AppColor.theme,
-                              fontSize: 19,
+                              fontSize: 18,
                               fontWeight: FontWeight.w500,
                             ),
                             color: AppColor.secondary,
@@ -587,7 +674,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               L10n.of(context)!.allRecords,
                               style: TextStyle(
                                 color: AppColor.paragraph,
-                                fontSize: 13,
+                                fontSize: 14,
                               ),
                               textAlign: TextAlign.end,
                             ),
@@ -595,145 +682,153 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         ],
                       ),
                     ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.14,
-                          child: IconTextButton(
-                            onPress: () {
-                              Navigator.of(context)
-                                  .push(
-                                MaterialPageRoute(
-                                  builder: (context) => const DoDealRecordsScreen(
-                                    tabindex: 0,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          SizedBox(
+                            width: MediaQuery.of(context).size.width * 0.15,
+                            child: IconTextButton(
+                              onPress: () {
+                                Navigator.of(context)
+                                    .push(
+                                  MaterialPageRoute(
+                                    builder: (context) => const DoDealRecordsScreen(
+                                      tabIndex: 0,
+                                    ),
                                   ),
+                                )
+                                    .then((value) {
+                                  _controller?.dismissInfoPopup();
+                                });
+                              },
+                              image: Image.asset('assets/images/btn/applying.png'),
+                              text: Text(
+                                L10n.of(context)!.applying,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 12,
                                 ),
-                              )
-                                  .then((value) {
-                                _controller?.dismissInfoPopup();
-                              });
-                            },
-                            image: Image.asset('assets/images/btn/applying.png'),
-                            text: Text(
-                              L10n.of(context)!.applying,
-                              style: const TextStyle(
-                                color: Colors.black54,
-                                fontSize: 12,
+                                textAlign: TextAlign.center,
                               ),
+                              badgeContent: _badgeContent(OrderStatus.doerApplying.fieldName),
                             ),
-                            badgeContent: badgeContent(OrderStatus.doerApplying.fieldName),
                           ),
-                        ),
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.14,
-                          child: IconTextButton(
-                            onPress: () {
-                              Navigator.of(context)
-                                  .push(
-                                MaterialPageRoute(
-                                  builder: (context) => const DoDealRecordsScreen(
-                                    tabindex: 1,
+                          SizedBox(
+                            width: MediaQuery.of(context).size.width * 0.15,
+                            child: IconTextButton(
+                              onPress: () {
+                                Navigator.of(context)
+                                    .push(
+                                  MaterialPageRoute(
+                                    builder: (context) => const DoDealRecordsScreen(
+                                      tabIndex: 1,
+                                    ),
                                   ),
+                                )
+                                    .then((value) {
+                                  _controller?.dismissInfoPopup();
+                                });
+                              },
+                              image: Image.asset('assets/images/btn/doing.png'),
+                              text: Text(
+                                L10n.of(context)!.inProgress,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 12,
                                 ),
-                              )
-                                  .then((value) {
-                                _controller?.dismissInfoPopup();
-                              });
-                            },
-                            image: Image.asset('assets/images/btn/doing.png'),
-                            text: Text(
-                              L10n.of(context)!.processing,
-                              style: const TextStyle(
-                                color: Colors.black54,
-                                fontSize: 12,
+                                textAlign: TextAlign.center,
                               ),
+                              badgeContent: _badgeContent(OrderStatus.doerProcessing.fieldName),
                             ),
-                            badgeContent: badgeContent(OrderStatus.doerProcessing.fieldName),
                           ),
-                        ),
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.14,
-                          child: IconTextButton(
-                            onPress: () {
-                              Navigator.of(context)
-                                  .push(
-                                MaterialPageRoute(
-                                  builder: (context) => const DoDealRecordsScreen(
-                                    tabindex: 2,
+                          SizedBox(
+                            width: MediaQuery.of(context).size.width * 0.15,
+                            child: IconTextButton(
+                              onPress: () {
+                                Navigator.of(context)
+                                    .push(
+                                  MaterialPageRoute(
+                                    builder: (context) => const DoDealRecordsScreen(
+                                      tabIndex: 2,
+                                    ),
                                   ),
+                                )
+                                    .then((value) {
+                                  _controller?.dismissInfoPopup();
+                                });
+                              },
+                              image: Image.asset('assets/images/btn/pay.png'),
+                              text: Text(
+                                L10n.of(context)!.waitingPayment,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 12,
                                 ),
-                              )
-                                  .then((value) {
-                                _controller?.dismissInfoPopup();
-                              });
-                            },
-                            image: Image.asset('assets/images/btn/pay.png'),
-                            text: Text(
-                              L10n.of(context)!.waitingPayment,
-                              style: const TextStyle(
-                                color: Colors.black54,
-                                fontSize: 11,
+                                textAlign: TextAlign.center,
                               ),
+                              badgeContent: _badgeContent(OrderStatus.doerPaying.fieldName),
                             ),
-                            badgeContent: badgeContent(OrderStatus.doerPaying.fieldName),
                           ),
-                        ),
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.14,
-                          child: IconTextButton(
-                            onPress: () {
-                              Navigator.of(context)
-                                  .push(
-                                MaterialPageRoute(
-                                  builder: (context) => const DoDealRecordsScreen(
-                                    tabindex: 3,
+                          SizedBox(
+                            width: MediaQuery.of(context).size.width * 0.15,
+                            child: IconTextButton(
+                              onPress: () {
+                                Navigator.of(context)
+                                    .push(
+                                  MaterialPageRoute(
+                                    builder: (context) => const DoDealRecordsScreen(
+                                      tabIndex: 3,
+                                    ),
                                   ),
+                                )
+                                    .then((value) {
+                                  _controller?.dismissInfoPopup();
+                                });
+                              },
+                              image: Image.asset('assets/images/btn/comment.png'),
+                              text: Text(
+                                L10n.of(context)!.pRate,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 12,
                                 ),
-                              )
-                                  .then((value) {
-                                _controller?.dismissInfoPopup();
-                              });
-                            },
-                            image: Image.asset('assets/images/btn/comment.png'),
-                            text: Text(
-                              L10n.of(context)!.pRate,
-                              style: const TextStyle(
-                                color: Colors.black54,
-                                fontSize: 12,
+                                textAlign: TextAlign.center,
                               ),
+                              badgeContent: _badgeContent(OrderStatus.doerRating.fieldName),
                             ),
-                            badgeContent: badgeContent(OrderStatus.doerRating.fieldName),
                           ),
-                        ),
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.14,
-                          child: IconTextButton(
-                            onPress: () {
-                              Navigator.of(context)
-                                  .push(
-                                MaterialPageRoute(
-                                  builder: (context) => const DoDealRecordsScreen(
-                                    tabindex: 4,
+                          SizedBox(
+                            width: MediaQuery.of(context).size.width * 0.15,
+                            child: IconTextButton(
+                              onPress: () {
+                                Navigator.of(context)
+                                    .push(
+                                  MaterialPageRoute(
+                                    builder: (context) => const DoDealRecordsScreen(
+                                      tabIndex: 4,
+                                    ),
                                   ),
+                                )
+                                    .then((value) {
+                                  _controller?.dismissInfoPopup();
+                                });
+                              },
+                              image: Image.asset('assets/images/btn/reply.png'),
+                              text: Text(
+                                L10n.of(context)!.pReply,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 12,
                                 ),
-                              )
-                                  .then((value) {
-                                _controller?.dismissInfoPopup();
-                              });
-                            },
-                            image: Image.asset('assets/images/btn/reply.png'),
-                            text: Text(
-                              L10n.of(context)!.pReply,
-                              style: const TextStyle(
-                                color: Colors.black54,
-                                fontSize: 12,
+                                textAlign: TextAlign.center,
                               ),
+                              badgeContent: _badgeContent(OrderStatus.doerReplying.fieldName),
                             ),
-                            badgeContent: badgeContent(OrderStatus.doerReplying.fieldName),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),

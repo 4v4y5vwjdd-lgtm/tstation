@@ -1,12 +1,16 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
+import '../../../config/definition.dart';
 import '../../../enums/payment_method.dart';
-import '../../../enums/supported_locale.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
+import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/toast.dart';
 import '../../../widgets/screen/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
@@ -60,11 +64,17 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: Image.asset(
-          'assets/images/icon_100.png',
-          width: 40,
-          height: 40,
-        ),
+        title: Global.logoImagePath != null
+            ? Image.network(
+                Global.logoImagePath!,
+                width: 40,
+                height: 40,
+              )
+            : Image.asset(
+                'assets/images/icon_100.png',
+                width: 40,
+                height: 40,
+              ),
         centerTitle: true,
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
@@ -78,6 +88,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
               // Disable scaling animation
               heroTag: null,
               elevation: 0,
+              highlightElevation: 0,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
               backgroundColor: AppColor.primary.withOpacity(0.7),
               onPressed: () async {
@@ -101,27 +112,31 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   applicantId: widget.partner.id,
                   paymentMethod: paymentMethodId(),
                 );
-                Payment? payment = await Payment.fetchPaymentDetails(
-                  id: widget.order.id,
-                );
-                Order? newOrder = await Order.getDealById(id: widget.order.id);
                 if (context.mounted) {
-                  Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(
-                      builder: (context) => WaitingDealScreen(
-                        order: newOrder ?? widget.order,
-                        partner: widget.partner,
-                        isOwner: true,
-                        payment: payment,
-                        replyDetails: null,
-                      ),
-                    ),
+                  Payment? payment = await Payment.fetchPaymentDetails(
+                    id: widget.order.id,
                   );
+                  if (context.mounted) {
+                    Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
+                    if (context.mounted) {
+                      Navigator.of(context).pushReplacement(
+                        MaterialPageRoute(
+                          builder: (context) => WaitingDealScreen(
+                            order: newOrder ?? widget.order,
+                            partner: widget.partner,
+                            isOwner: true,
+                            payment: payment,
+                            replyDetails: null,
+                          ),
+                        ),
+                      );
+                    }
+                  }
                 }
               },
-              label: const Text(
-                '繼續',
-                style: TextStyle(
+              label: Text(
+                L10n.of(context)!.proceed,
+                style: const TextStyle(
                   color: Colors.white,
                 ),
               ),
@@ -138,32 +153,22 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
             child: Column(
               children: [
                 Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color.fromRGBO(255, 255, 255, 1),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.18),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset: const Offset(0, 0),
-                      ),
-                    ],
-                  ),
+                  decoration: roundedBoxWithShadow,
                   child: Column(
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: Text(
-                          '任務資料',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: AppColor.primary,
+                      Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Text(
+                              L10n.of(context)!.dealDetail,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                color: Colors.black,
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                       Container(
                         width: MediaQuery.of(context).size.width * 0.9,
@@ -174,16 +179,21 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: DealRecord(
                           order: widget.order,
-                          enableApplicantCount: false,
                           disableDate: true,
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => ViewOrderScreen(
-                                  order: widget.order,
+                          enableApplicantCount: false,
+                          onTap: () async {
+                            if ((await Connectivity().checkConnectivity()) != ConnectivityResult.none &&
+                                context.mounted) {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => ViewOrderScreen(
+                                    order: widget.order,
+                                  ),
                                 ),
-                              ),
-                            );
+                              );
+                            } else {
+                              AppToast.alert(L10n.of(context)!.noConnection);
+                            }
                           },
                         ),
                       )
@@ -194,32 +204,22 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   height: 10,
                 ),
                 Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color.fromRGBO(255, 255, 255, 1),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.18),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset: const Offset(0, 0),
-                      ),
-                    ],
-                  ),
+                  decoration: roundedBoxWithShadow,
                   child: Column(
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.all(10),
-                        child: Text(
-                          '你選的做DEAL者',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: AppColor.primary,
+                      Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(10),
+                            child: Text(
+                              L10n.of(context)!.chosenDoer,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                color: Colors.black,
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                       Container(
                         width: MediaQuery.of(context).size.width * 0.9,
@@ -253,27 +253,27 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                   children: [
                                     Row(
                                       children: [
-                                        const Text('用戶名稱：'),
+                                        Text('${L10n.of(context)!.username}: '),
                                         Text(
                                           widget.partner.username,
-                                          style: const TextStyle(color: AppColor.primary),
+                                          style: TextStyle(color: AppColor.primary),
                                         ),
                                       ],
                                     ),
                                     Row(
                                       children: [
-                                        const Text('用戶稱謂：'),
+                                        Text('${L10n.of(context)!.userTitle2}: '),
                                         Text(
-                                          widget.partner.title.name.get(SupportedLocale.zhHk),
-                                          style: const TextStyle(color: AppColor.primary),
+                                          widget.partner.title.name.get(AppLocalization.currentLocale!),
+                                          style: TextStyle(color: AppColor.primary),
                                         ),
                                       ],
                                     ),
                                     const SizedBox(
                                       height: 10,
                                     ),
-                                    const Text(
-                                      '將會為你完成任務!',
+                                    Text(
+                                      L10n.of(context)!.finishForYou,
                                       style: TextStyle(color: AppColor.primary),
                                     ),
                                   ],
@@ -290,32 +290,22 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   height: 10,
                 ),
                 Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color.fromRGBO(255, 255, 255, 1),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.18),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset: const Offset(0, 0),
-                      ),
-                    ],
-                  ),
+                  decoration: roundedBoxWithShadow,
                   child: Column(
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.all(10),
-                        child: Text(
-                          '請選擇任務費付款方式：',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: AppColor.primary,
+                      Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(10),
+                            child: Text(
+                              L10n.of(context)!.selectPaymentMethod,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                color: Colors.black,
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                       Container(
                         width: MediaQuery.of(context).size.width * 0.9,
@@ -340,7 +330,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           initialValue: false,
                           validator: (value) {
                             if (value == false) {
-                              return '請選擇付款方式';
+                              return L10n.of(context)!.selectPaymentMethodException;
                             }
                             return null;
                           },

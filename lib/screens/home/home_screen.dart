@@ -1,27 +1,29 @@
 import 'package:flutter/material.dart';
-
 import 'package:get_it/get_it.dart';
-import 'package:loader_overlay/loader_overlay.dart';
-import 'package:ribbon_widget/ribbon_widget.dart';
+import 'package:logger/logger.dart';
 
-import '../../../utils/toast.dart' as toast;
-import '../../config/definition.dart';
+import 'package:provider/provider.dart';
+
+import '../../enums/category_type.dart';
+import '../../enums/network_status.dart';
+import '../../enums/order_status.dart';
+import '../../enums/sorting_order.dart';
 import '../../l10n/l10n.dart';
-import '../../models/order.dart';
-import '../../models/paginated_data.dart';
+import '../../models/category.dart';
+import '../../models/optional.dart';
+import '../../models/search_query.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
-import '../../styles/text.dart';
-import '../../utils/deal.dart';
-import '../../utils/dialog.dart';
-import '../../widgets/icon_text_button.dart';
-import '../authentication/authentication_screen.dart';
-import '../../widgets/screen/view_order_screen.dart';
+import '../../utils/network.dart';
+import '../../widgets/category/category_selection_screen.dart';
+import '../../widgets/navigation.dart';
+import '../../widgets/network_aware.dart';
 
-import 'widgets/deal_item.dart';
-
-GetIt _getIt = GetIt.instance;
+import '../search/enums/sorting_option.dart';
+import '../search/search_result_screen.dart';
+import 'search_area_screen.dart';
+import 'widgets/deal_grid_view.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -31,426 +33,191 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final _scrollController = ScrollController();
-  final User _user = _getIt.get<User>();
-
-  int _page = 0;
-  List<Order> _orders = [];
-  PaginatedData<List<Order>>? _response;
-
-  Future<void> _refresh() async {
-    setState(() {
-      _orders.clear();
-      _page = 0;
-      _searchNextPage().then(
-        (response) => setState(() {
-          _response = response;
-
-          if (_response != null) _orders = response!.data;
-        }),
-      );
-    });
-  }
-
-  Future<PaginatedData<List<Order>>?> _searchNextPage() async {
-    _page++;
-    PaginatedData<List<Order>>? response;
-    response = await Order.search(query: {
-      'limit': '10',
-      'page': _page.toString(),
-      'sort_time': 'DESC',
-    });
-    try {} catch (e) {
-      toast.warn('沒有結果');
-    } finally {
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
-    }
-    return response;
-  }
-
-  bool isApplying(List<Map<String, num>>? applicantsId, int? userId) {
-    if (applicantsId == null) {
-      return false;
-    }
-
-    return applicantsId.any((applicantId) => applicantId.containsValue(userId));
-  }
-
-  bool isCancelledDeal(List<Map<String, num>>? cancelapplicantsId, int? userId) {
-    if (cancelapplicantsId == null) {
-      return false;
-    }
-
-    int count = cancelapplicantsId
-        .where((cancelapplicantId) => cancelapplicantId.containsKey('id') && cancelapplicantId['id'] == userId)
-        .length;
-    return count >= 2;
-  }
-
-  @override
-  void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      _searchNextPage().then(
-        (response) => setState(() {
-          _response = response;
-
-          if (_response != null) _orders = response!.data;
-        }),
-      );
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
-      AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
-    });
-
-    // Controller for fetching on scroll
-    _scrollController.addListener(() {
-      if (_response == null || (_response != null && !_response!.hasNextPage())) {
-        return;
-      }
-
-      if (_scrollController.position.maxScrollExtent == _scrollController.offset) {
-        context.loaderOverlay.show();
-        _searchNextPage().then((response) {
-          if (!mounted) return;
-          setState(() {
-            _response = response;
-
-            if (_response != null) _orders.addAll(_response!.data);
-          });
-        });
-      }
-    });
-
-    super.initState();
-  }
-
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: _refresh,
-      child: ScrollConfiguration(
-        behavior: DisableScrollGlow(),
-        child: SingleChildScrollView(
-          controller: _scrollController,
-          child: Column(
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.start,
+      children: [
+        Container(
+          height: 50,
+          color: AppColor.primary.withOpacity(0.8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              Row(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 0, 0, 0),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Row(
-                          children: [
-                            Column(
-                              children: [
-                                Text(
-                                  '附近',
-                                  style: TextStyle(color: AppColor.paragraph),
-                                ),
-                                Text(
-                                  'ORDER',
-                                  style: TextStyle(color: AppColor.paragraph),
-                                ),
-                              ],
-                            ),
-                            const Icon(
-                              Icons.arrow_forward_ios,
-                              color: Colors.yellow,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 5, 0, 0),
-                      child: Column(
-                        children: [
-                          IntrinsicHeight(
-                            // VerticalDivider needs a IntrinsicHeight to properly display the divider bar
-                            // see: https://stackoverflow.com/a/49388387
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: [
-                                IconTextButton(
-                                  onPress: () async {},
-                                  image: Image.asset(
-                                    'assets/images/btn/nearmap.png',
-                                  ),
-                                  text: const Text('地圖顯示'),
-                                ),
-                                const VerticalDivider(
-                                  thickness: 1.5,
-                                  color: AppColor.secondary,
-                                ),
-                                IconTextButton(
-                                  onPress: () async {},
-                                  image: Image.asset(
-                                    'assets/images/btn/nearinfo.png',
-                                  ),
-                                  text: const Text('資料顯示'),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+              ElevatedButton(
+                onPressed: () {
+                  GetIt.instance.get<Logger>().i(GetIt.instance.get<User>().token);
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(
+                      builder: (context) => DealAppLayout(
+                        index: 1,
+                        lastIndex: 0,
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Container(
-                color: AppColor.primary,
-                child: Column(
+                    (route) => false,
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  minimumSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(10, 5, 0, 0),
-                        child: WhiteText(
-                          '快速搜尋',
-                        ),
-                      ),
+                    Image.asset(
+                      'assets/images/btn/search.png',
+                      height: 15,
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 5.0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          ElevatedButton(
-                            onPressed: () {},
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Image.asset(
-                                  'assets/images/btn/search.png',
-                                  height: 25,
-                                ),
-                                const Text(
-                                  '搜尋',
-                                  style: TextStyle(
-                                    color: AppColor.primary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          ElevatedButton(
-                            onPressed: () {},
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Image.asset(
-                                  'assets/images/btn/cat.png',
-                                  height: 25,
-                                ),
-                                const Text(
-                                  '類別',
-                                  style: TextStyle(color: AppColor.primary),
-                                ),
-                              ],
-                            ),
-                          ),
-                          ElevatedButton(
-                            onPressed: () {},
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              fixedSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Image.asset(
-                                  'assets/images/btn/area.png',
-                                  height: 25,
-                                ),
-                                const Text(
-                                  '區域',
-                                  style: TextStyle(color: AppColor.primary),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                    const SizedBox(
+                      width: 3,
+                    ),
+                    Text(
+                      L10n.of(context)!.search,
+                      style: TextStyle(
+                        color: AppColor.primary,
+                        fontSize: 14,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 5),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(8, 0, 0, 0),
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.watch_later_outlined,
-                              color: Colors.yellow,
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => CategorySelectionScreen(
+                        max: 5,
+                        title: L10n.of(context)!.searchCategory,
+                        onSubmitted: (selectedOptions) {
+                          SearchQuery query = SearchQuery(
+                            sortingOptions: Map.fromIterable(
+                              SortingOption.values,
+                              value: (e) => SortingOrder.none,
                             ),
-                            Text('最新', style: TextStyle(color: AppColor.primary)),
-                          ],
-                        )
-                      ],
-                    ),
-                  ),
-                  Column(
-                    children: [
-                      Row(
-                        children: [
-                          TextButton(
-                            onPressed: () {},
-                            child: Row(
-                              children: [
-                                const GreyText('更多'),
-                                Icon(
-                                  Icons.arrow_forward_ios,
-                                  color: AppColor.paragraph,
-                                  size: 12,
-                                ),
-                              ],
+                          );
+                          query = query.copyWith(
+                            categories: Optional(selectedOptions),
+                            searchCategory: Optional(true),
+                            status: Optional(OrderStatus.dealerApply),
+                          );
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => SearchResultScreen(
+                                query: query,
+                                onFilter: () {
+                                  Navigator.of(context).pushAndRemoveUntil(
+                                    MaterialPageRoute(
+                                      builder: (context) => DealAppLayout(
+                                        index: 1,
+                                        lastIndex: 0,
+                                        categories: selectedOptions
+                                            .map((e) => e.type == CategoryType.mainCategory
+                                                ? MainCategory(id: e.id, name: e.name)
+                                                : SubCategory(id: e.id, name: e.name))
+                                            .toList(),
+                                      ),
+                                    ),
+                                    (route) => false,
+                                  );
+                                },
+                              ),
                             ),
-                          ),
-                        ],
+                          );
+                        },
                       ),
-                    ],
-                  )
-                ],
-              ),
-              const Divider(
-                thickness: 1.2,
-                height: 0,
-              ),
-              ListView.builder(
-                shrinkWrap: true,
-                primary: false,
-                itemCount: _orders.length,
-                itemBuilder: (context, index) {
-                  int priceHistoryLength = _orders[index].priceHistory.length;
-                  bool isPriceUpdated = priceHistoryLength > 1 &&
-                      _orders[index].priceHistory[priceHistoryLength - 2]['price']! < _orders[index].price;
-                  bool isOwner = _orders[index].ownerId == _user.id;
-                  bool apply = isApplying(
-                    _orders[index].applicantsId,
-                    _user.id,
-                  );
-                  bool cancelledDeal = isCancelledDeal(
-                    _orders[index].cancelApplicantsId,
-                    _user.id,
-                  );
-
-                  return Ribbon(
-                    /// Small length to minimize Ribbon size to make it seems like that it is not rendered,
-                    /// as the plugin does not include option to hide itself
-                    farLength: isPriceUpdated ? 48 : 0.1,
-                    nearLength: 0,
-                    title: isPriceUpdated ? L10n.of(context)!.extra : '',
-                    titleStyle: TextStyle(
-                      fontSize: 12,
-                      color: AppColor.paragraph,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    color: AppColor.secondary,
-                    child: DealItem(
-                      order: _orders[index],
-                      isLast: _orders[index] == _orders.last,
-                      onTap: isOwner
-                          ? () async {
-                              await pagePresetByStatus(
-                                order: _orders[index],
-                                user: _user,
-                                isCreatedDeals: true,
-                                context: context,
-                              ).then((page) {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => page,
-                                  ),
-                                );
-                              });
-                            }
-                          : () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => ViewOrderScreen(
-                                    order: _orders[index],
-                                    floatingButtonColor: !isOwner
-                                        ? apply || cancelledDeal
-                                            ? AppColor.paragraph.withOpacity(0.3)
-                                            : AppColor.primary
-                                        : null,
-                                    floatingButtonText: !isOwner
-                                        ? apply
-                                            ? Text(
-                                                L10n.of(context)!.applied,
-                                                style: TextStyle(
-                                                  color: AppColor.paragraph.withOpacity(0.7),
-                                                ),
-                                              )
-                                            : cancelledDeal
-                                                ? Text(
-                                                    '無法申請',
-                                                    style: TextStyle(
-                                                      color: AppColor.paragraph.withOpacity(0.7),
-                                                    ),
-                                                  )
-                                                : Text(
-                                                    L10n.of(context)!.apply,
-                                                    style: const TextStyle(
-                                                      color: Colors.white,
-                                                    ),
-                                                  )
-                                        : null,
-                                    floatingButtonAction: !isOwner
-                                        ? apply || cancelledDeal
-                                            ? null
-                                            : () async {
-                                                if (!_user.isLoggedIn) {
-                                                  toast.warn('您尚未登入');
-                                                  Navigator.of(context).push(
-                                                    MaterialPageRoute(
-                                                      builder: (context) => const AuthenticationScreen(),
-                                                    ),
-                                                  );
-                                                  return;
-                                                }
-                                                applyConfirmationDialog(
-                                                  context: context,
-                                                  order: _orders[index],
-                                                );
-                                              }
-                                        : null,
-                                    btnDescription: cancelledDeal ? '*您已經取消申請過兩次 / 您或發DEAL者曾經取消合作過該DEAL:' : null,
-                                  ),
-                                ),
-                              );
-                            },
                     ),
                   );
                 },
-              )
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  minimumSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Image.asset(
+                      'assets/images/btn/cat.png',
+                      height: 15,
+                    ),
+                    const SizedBox(
+                      width: 3,
+                    ),
+                    Text(
+                      L10n.of(context)!.category,
+                      style: TextStyle(
+                        color: AppColor.primary,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const SearchAreaScreen(),
+                    ),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  minimumSize: Size(MediaQuery.of(context).size.width * 0.3, 30),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Image.asset(
+                      'assets/images/btn/area.png',
+                      height: 15,
+                    ),
+                    const SizedBox(
+                      width: 3,
+                    ),
+                    Text(
+                      L10n.of(context)!.area,
+                      style: TextStyle(
+                        color: AppColor.primary,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
-      ),
+        Expanded(
+          child: ScrollConfiguration(
+            behavior: DisableScrollGlow(),
+            child: SingleChildScrollView(
+              child: StreamProvider<NetworkStatus>(
+                create: (context) => NetworkStatusService.instance.networkStream,
+                initialData: NetworkStatus.online,
+                child: NetworkAware(
+                  action: () {
+                    // Call initState again -> refresh the page to fetch the data again when connected
+                    Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(
+                        builder: (context) => DealAppLayout(index: 0),
+                      ),
+                      (route) => false,
+                    );
+                  },
+                  onlineChild: SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.9 - 110,
+                    child: const DealGridView(),
+                  ),
+                  offlineChild: Container(),
+                ),
+              ),
+            ),
+          ),
+        )
+      ],
     );
   }
 }

@@ -1,10 +1,16 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../config/definition.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
 import '../../../../models/payment.dart';
+import '../../../../models/translation.dart';
+import '../../../../styles/box_decoration.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
+import '../../../../utils/toast.dart';
 import '../../../../widgets/screen/view_order_screen.dart';
 import '../../widgets/deal_record.dart';
 
@@ -32,9 +38,9 @@ class FailedDealScreen extends StatelessWidget {
             Navigator.of(context).pop();
           },
         ),
-        title: const Text(
-          '發DEAL内容',
-          style: TextStyle(fontSize: 18.0, color: Colors.white),
+        title: Text(
+          isOwner ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
+          style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
       ),
@@ -45,196 +51,106 @@ class FailedDealScreen extends StatelessWidget {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color.fromRGBO(255, 255, 255, 1),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.18),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset: const Offset(0, 0),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Padding(
-                            padding: EdgeInsets.all(8.0),
-                            child: Text(
-                              '任務失敗',
-                              style: TextStyle(
-                                fontSize: 18,
-                                color: AppColor.primary,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.9,
-                        height: 1.2,
-                        color: AppColor.secondary,
-                      ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: Row(
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '交易編號: ${order?.id}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  '創建時間: ${order != null ? localTimezone(order!.createTime) : ''}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                if (isOwner) ...[
-                                  Text(
-                                    '付款編號: ${payment?.id ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    '付款方式: ${payment?.paymentMethod ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    '付款時間: ${payment?.paymentTime ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                                Text(
-                                  '退款時間: ${localTimezone(DateTime.parse(replyDetails['created_at']))}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color.fromRGBO(255, 255, 255, 1),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.18),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset: const Offset(0, 0),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      const Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: Text(
-                          '任務資料',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: AppColor.primary,
-                          ),
-                        ),
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.9,
-                        height: 1.2,
-                        color: AppColor.secondary,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 5),
-                        child: order != null
-                            ? DealRecord(
-                                order: order!,
-                                disableDate: true,
-                                onTap: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => ViewOrderScreen(
-                                        order: order!,
-                                      ),
-                                    ),
-                                  );
-                                },
-                              )
-                            : Container(),
-                      )
-                    ],
-                  ),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
+                // Container(
+                //   decoration: roundedBoxWithShadow,
+                //   child: Column(
+                //     children: [
+                //       Row(
+                //         children: [
+                //           Padding(
+                //             padding: const EdgeInsets.all(8.0),
+                //             child: Text(
+                //               L10n.of(context)!.failedDeal,
+                //               style: const TextStyle(
+                //                 fontSize: 18,
+                //                 color: Colors.black,
+                //               ),
+                //             ),
+                //           ),
+                //         ],
+                //       ),
+                //       Container(
+                //         width: MediaQuery.of(context).size.width * 0.9,
+                //         height: 1.2,
+                //         color: AppColor.secondary,
+                //       ),
+                //       SizedBox(
+                //         width: MediaQuery.of(context).size.width,
+                //       ),
+                //       Padding(
+                //         padding: const EdgeInsets.all(10),
+                //         child: Row(
+                //           children: [
+                //             Column(
+                //               crossAxisAlignment: CrossAxisAlignment.start,
+                //               children: [
+                //                 Text(
+                //                   '${L10n.of(context)!.transactionNumber}: ${order?.id}',
+                //                   style: TextStyle(
+                //                     color: AppColor.paragraph,
+                //                     fontSize: 14,
+                //                   ),
+                //                 ),
+                //                 Text(
+                //                   '${L10n.of(context)!.createdAt}: ${order != null ? localTimezone(order!.createTime) : ''}',
+                //                   style: TextStyle(
+                //                     color: AppColor.paragraph,
+                //                     fontSize: 14,
+                //                   ),
+                //                 ),
+                //                 if (isOwner) ...[
+                //                   Text(
+                //                     '${L10n.of(context)!.paymentNumber}: ${payment?.id ?? ''}',
+                //                     style: TextStyle(
+                //                       color: AppColor.paragraph,
+                //                       fontSize: 14,
+                //                     ),
+                //                   ),
+                //                   Text(
+                //                     '${L10n.of(context)!.paymentMethod}: ${payment?.paymentMethod ?? ''}',
+                //                     style: TextStyle(
+                //                       color: AppColor.paragraph,
+                //                       fontSize: 14,
+                //                     ),
+                //                   ),
+                //                   Text(
+                //                     '${L10n.of(context)!.paymentTime}: ${payment?.paymentTime ?? ''}',
+                //                     style: TextStyle(
+                //                       color: AppColor.paragraph,
+                //                       fontSize: 14,
+                //                     ),
+                //                   ),
+                //                 ],
+                //                 Text(
+                //                   '${L10n.of(context)!.refundTime}: ${localTimezone(DateTime.parse(replyDetails['created_at']))}',
+                //                   style: TextStyle(
+                //                     color: AppColor.paragraph,
+                //                     fontSize: 14,
+                //                   ),
+                //                 ),
+                //               ],
+                //             ),
+                //           ],
+                //         ),
+                //       ),
+                //     ],
+                //   ),
+                // ),
                 Container(
                   padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color.fromRGBO(255, 255, 255, 1),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.18),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset: const Offset(0, 0),
-                      ),
-                    ],
-                  ),
+                  decoration: roundedBoxWithShadow,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.only(bottom: 8.0),
                             child: Text(
-                              '失敗原因',
-                              style: TextStyle(
+                              L10n.of(context)!.failedDeal,
+                              style: const TextStyle(
                                 fontSize: 18,
-                                color: AppColor.primary,
+                                color: Colors.black,
                               ),
                             ),
                           ),
@@ -251,8 +167,25 @@ class FailedDealScreen extends StatelessWidget {
                       const SizedBox(
                         height: 10,
                       ),
-                      const Text(
-                        '提出理由: ',
+                      Text(
+                        '${L10n.of(context)!.failedTime}: ',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColor.primary,
+                        ),
+                      ),
+                      Text(
+                        '${localTimezone(DateTime.parse(replyDetails['created_at']))}',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColor.paragraph,
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 10,
+                      ),
+                      Text(
+                        '${L10n.of(context)!.proposedReasons}: ',
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,
@@ -266,7 +199,7 @@ class FailedDealScreen extends StatelessWidget {
                           children: [
                             for (var reason in replyDetails['reasons']) ...[
                               Text(
-                                '#${reason['name']['zh-Hant']}',
+                                '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: AppColor.paragraph,
@@ -279,15 +212,15 @@ class FailedDealScreen extends StatelessWidget {
                       const SizedBox(
                         height: 10,
                       ),
-                      const Text(
-                        '詳細説明: ',
+                      Text(
+                        '${L10n.of(context)!.detailComment}: ',
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,
                         ),
                       ),
                       Text(
-                        replyDetails['comment'] ?? '沒有詳細説明',
+                        replyDetails['comment'] ?? L10n.of(context)!.noDetailComment,
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.paragraph,
@@ -296,15 +229,15 @@ class FailedDealScreen extends StatelessWidget {
                       const SizedBox(
                         height: 10,
                       ),
-                      const Text(
-                        '做DEAL者: ',
+                      Text(
+                        '${L10n.of(context)!.doer}: ',
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,
                         ),
                       ),
                       Text(
-                        replyDetails['agree'] == 0 ? '#不同意' : '#同意',
+                        replyDetails['agree'] == 0 ? '#${L10n.of(context)!.disagree}' : '#${L10n.of(context)!.agree}',
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.paragraph,
@@ -313,20 +246,72 @@ class FailedDealScreen extends StatelessWidget {
                       const SizedBox(
                         height: 10,
                       ),
-                      const Text(
-                        '詳細回應: ',
+                      Text(
+                        '${L10n.of(context)!.detailResponse}: ',
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.primary,
                         ),
                       ),
                       Text(
-                        replyDetails['response'] ?? '沒有詳細回應',
+                        replyDetails['response'] ?? L10n.of(context)!.noDetailResponse,
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.paragraph,
                         ),
                       ),
+                    ],
+                  ),
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
+                Container(
+                  decoration: roundedBoxWithShadow,
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Text(
+                              L10n.of(context)!.dealDetail,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Container(
+                        width: MediaQuery.of(context).size.width * 0.9,
+                        height: 1.2,
+                        color: AppColor.secondary,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 5),
+                        child: order != null
+                            ? DealRecord(
+                                order: order!,
+                                disableDate: true,
+                                onTap: () async {
+                                  if ((await Connectivity().checkConnectivity()) != ConnectivityResult.none &&
+                                      context.mounted) {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) => ViewOrderScreen(
+                                          order: order!,
+                                        ),
+                                      ),
+                                    );
+                                  } else {
+                                    AppToast.alert(L10n.of(context)!.noConnection);
+                                  }
+                                },
+                              )
+                            : Container(),
+                      )
                     ],
                   ),
                 ),

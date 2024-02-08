@@ -29,16 +29,20 @@ class IconTextButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextButton(
       style: ButtonStyle(
-        padding: MaterialStateProperty.all(const EdgeInsets.all(3)),
+        padding: MaterialStateProperty.all(EdgeInsets.zero),
         // Disable splash
         overlayColor: MaterialStateProperty.all(Colors.transparent),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        minimumSize: MaterialStateProperty.all(
+          const Size(0, 0),
+        ),
       ),
       onPressed: onPress,
       child: badges.Badge(
         showBadge: badgeContent != null,
-        badgeStyle: const badges.BadgeStyle(
+        badgeStyle: badges.BadgeStyle(
           badgeColor: AppColor.secondary,
-          borderSide: BorderSide(
+          borderSide: const BorderSide(
             color: Colors.white,
             width: 1.5,
           ),
@@ -55,7 +59,7 @@ class IconTextButton extends StatelessWidget {
                     frameBuilder: null,
                     loadingBuilder: (context, child, loadingProgress) {
                       if (loadingProgress == null) return child;
-                      return const CircularProgressIndicator.adaptive();
+                      return const CircularProgressIndicator();
                     },
                     errorBuilder: (context, error, stackTrace) {
                       return Image.asset(

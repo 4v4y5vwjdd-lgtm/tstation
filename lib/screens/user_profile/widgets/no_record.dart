@@ -1,25 +1,22 @@
 import 'package:flutter/widgets.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../styles/color.dart';
 
 class NoRecord extends StatelessWidget {
-  const NoRecord({super.key});
+  final String? customText;
+  const NoRecord({super.key, this.customText});
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      child: Container(
-        alignment: Alignment.center,
-        constraints: BoxConstraints(
-          minHeight: MediaQuery.of(context).size.height * 0.9 - 40,
+    return Container(
+      alignment: Alignment.center,
+      child: Text(
+        customText ?? L10n.of(context)!.currentlyNoRecord,
+        style: TextStyle(
+          color: AppColor.paragraph,
         ),
-        child: Text(
-          '暫時沒有任何記錄',
-          style: TextStyle(
-            color: AppColor.paragraph,
-          ),
-        ),
+        textAlign: TextAlign.center,
       ),
     );
   }
