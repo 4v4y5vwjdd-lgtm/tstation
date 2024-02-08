@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../config/definition.dart';
-import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
@@ -13,7 +12,6 @@ import '../../../models/review.dart';
 import '../../../models/translation.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
-import '../../../styles/text.dart';
 import '../deal_record/static_records/completed_deal_screen.dart';
 
 class RatingRecord extends StatefulWidget {
@@ -91,16 +89,34 @@ class _RatingRecordState extends State<RatingRecord> {
           },
           child: Container(
             alignment: Alignment.center,
-            height: 130,
+            height: 120,
             padding: const EdgeInsets.all(10.0),
             margin: const EdgeInsets.all(5),
             decoration: roundedBoxWithShadow,
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.person_sharp,
+                          color: AppColor.primary,
+                          size: 20,
+                        ),
+                        Text(
+                          widget.review.reviewerName,
+                          style: TextStyle(
+                            fontSize: 15,
+                            color: AppColor.primary,
+                          ),
+                        ),
+                      ],
+                    ),
                     Text(
                       DateFormat('yyyy-MM-dd').format(widget.review.createTime).toString(),
                       style: const TextStyle(
@@ -109,68 +125,18 @@ class _RatingRecordState extends State<RatingRecord> {
                     ),
                   ],
                 ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      constraints: const BoxConstraints(minWidth: 100),
-                      margin: const EdgeInsets.symmetric(vertical: 8),
-                      child: IntrinsicHeight(
-                        child: Row(
-                          children: [
-                            VerticalDivider(
-                              thickness: 1.5,
-                              width: 0,
-                              color: AppColor.secondary,
-                            ),
-                            const SizedBox(
-                              width: 5,
-                            ),
-                            Icon(
-                              Icons.person_sharp,
-                              color: AppColor.primary,
-                              size: 20,
-                            ),
-                            Text(
-                              widget.review.reviewerName,
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.primary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    snapshot.data != null
-                        ? Padding(
-                            padding: const EdgeInsets.only(top: 3.0),
-                            child: UnderlineText(
-                              text: widget.isPost
-                                  ? snapshot.data!.statusName!.replaceAll(RegExp(r'\.'), '')
-                                  : snapshot.data!.acceptStatusName!.replaceAll(RegExp(r'\.'), ''),
-                              style: TextStyle(
-                                color: AppColor.primary,
-                                height: 1.5,
-                              ),
-                              color: AppColor.secondary,
-                            ),
-                          )
-                        : Container(),
-                  ],
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                Wrap(
+                  spacing: 15,
                   children: [
                     for (int i = 0; i < ratingTexts.length; i++) ...[
                       Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
                             ratingTexts[i],
                             style: TextStyle(
                               color: AppColor.paragraph,
-                              fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 11 : 12,
+                              fontSize: 13,
                             ),
                             strutStyle: const StrutStyle(
                               height: 1.5,
@@ -183,19 +149,16 @@ class _RatingRecordState extends State<RatingRecord> {
                             widget.review.criteria![i].toString(),
                             style: TextStyle(
                               color: AppColor.primary,
-                              fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 11 : 12,
+                              fontSize: 13,
                             ),
                             strutStyle: const StrutStyle(
                               height: 1.5,
                             ),
-                          ),
+                          )
                         ],
-                      )
-                    ]
+                      ),
+                    ],
                   ],
-                ),
-                Divider(
-                  color: AppColor.paragraph.withOpacity(0.5),
                 ),
                 Row(
                   children: [

@@ -112,6 +112,9 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
       } else {
         _refreshController[status]!.loadComplete();
       }
+      // Wait for scroll controller to get the max extent of the page
+      await Future.delayed(const Duration(milliseconds: 50));
+      _scrollListener();
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
     } catch (e) {
@@ -131,9 +134,6 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
     });
     await _fetch(_currentPageStatus);
     _refreshController[_currentPageStatus]!.refreshCompleted(resetFooterState: false);
-    // Wait for controller to get the position with the new data
-    await Future.delayed(const Duration(milliseconds: 500));
-    _scrollListener();
   }
 
   @override
@@ -143,7 +143,6 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
       for (int i = 0; i < 5; i++) {
         await _fetch(_getStatusFromIndex(i));
       }
-      _scrollListener();
       if (context.mounted) context.loaderOverlay.hide();
     });
     // Expandable Page View controls
@@ -177,11 +176,14 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
   }
 
   void _scrollListener() {
+    // setState(() {
     if (_scrollController[_currentPage].hasClients && _scrollController[_currentPage].position.maxScrollExtent > 0) {
       _canScroll[_currentPage] = true;
     } else {
       _canScroll[_currentPage] = false;
     }
+    // });
+    print(_canScroll[_currentPage]);
   }
 
   @override
@@ -689,7 +691,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                   buttonsTexts: [
                                                     doerFinish
                                                         ? order.acceptStatusId == 32
-                                                            ? L10n.of(context)!.waitForRespond(L10n.of(context)!.doer)
+                                                            ? L10n.of(context)!.waitForRespond2
                                                             : L10n.of(context)!.notComplete
                                                         : L10n.of(context)!.cancelDeal,
                                                     L10n.of(context)!.done,

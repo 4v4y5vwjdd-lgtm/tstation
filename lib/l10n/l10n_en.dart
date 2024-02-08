@@ -442,9 +442,7 @@ class L10nEn extends L10n {
   String get receiveTime => 'Payment Received Time';
 
   @override
-  String proposedBy(String by) {
-    return 'Proposed By ($by)';
-  }
+  String get proposedBy => 'Proposed By';
 
   @override
   String get closedDeal => 'Closed deal';
@@ -1088,4 +1086,10 @@ class L10nEn extends L10n {
 
   @override
   String get dealDeleted => 'This deal is deleted';
+
+  @override
+  String get publishedDeal => 'Published Deals';
+
+  @override
+  String get waitForRespond2 => 'Waiting for response...';
 }

@@ -15,7 +15,7 @@ class Partner {
   final UserTitle title;
   final String lastname;
   final int? applyTimestamp;
-  final String dob;
+  final String? dob;
   final String registerDate;
   final String? email;
   final String? description;

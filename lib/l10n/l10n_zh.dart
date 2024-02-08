@@ -435,9 +435,7 @@ class L10nZh extends L10n {
   String get receiveTime => '收款时间';
 
   @override
-  String proposedBy(String by) {
-    return '提出 ($by)';
-  }
+  String get proposedBy => '提出';
 
   @override
   String get closedDeal => '任务关闭';
@@ -1081,6 +1079,12 @@ class L10nZh extends L10n {
 
   @override
   String get dealDeleted => '此任务已被删除';
+
+  @override
+  String get publishedDeal => '已发布任務';
+
+  @override
+  String get waitForRespond2 => '等待回应...';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1516,9 +1520,7 @@ class L10nZhHk extends L10nZh {
   String get receiveTime => '收款時間';
 
   @override
-  String proposedBy(String by) {
-    return '提出 ($by)';
-  }
+  String get proposedBy => '提出';
 
   @override
   String get closedDeal => '任務關閉';
@@ -2162,4 +2164,10 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get dealDeleted => '此任務已被刪除';
+
+  @override
+  String get publishedDeal => '已發布任務';
+
+  @override
+  String get waitForRespond2 => '等待回應...';
 }

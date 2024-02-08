@@ -3,7 +3,6 @@ import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
-import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -285,14 +284,21 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                         barrierColor: Colors.black.withOpacity(0.7),
                                         pageBuilder: (context, animation, secondaryAnimation) => Stack(
                                           children: [
-                                            PhotoView.customChild(
+                                            PhotoViewGallery.builder(
                                               backgroundDecoration: const BoxDecoration(color: Colors.transparent),
-                                              minScale: 0.7,
-                                              maxScale: 3.5,
-                                              child: Center(
-                                                child: Image.network(
-                                                  widget.order.imageUrls[0].toString(),
+                                              itemCount: widget.order.imageUrls.length,
+                                              scrollPhysics: const BouncingScrollPhysics(),
+                                              builder: (context, index) => PhotoViewGalleryPageOptions.customChild(
+                                                minScale: 0.7,
+                                                maxScale: 3.5,
+                                                child: Center(
+                                                  child: Image.network(
+                                                    widget.order.imageUrls[index].toString(),
+                                                  ),
                                                 ),
+                                              ),
+                                              loadingBuilder: (context, event) => const Center(
+                                                child: CircularProgressIndicator(),
                                               ),
                                             ),
                                             Positioned(

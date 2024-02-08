@@ -145,14 +145,7 @@
   "receiveNumber": "Payment Receive Number",
   "receiveMethod": "Payment Receive Method",
   "receiveTime": "Payment Received Time",
-  "proposedBy": "Proposed By ({by})",
-  "@proposedBy": {
-    "placeholders": {
-      "by": {
-        "type": "String"
-      }
-    }
-  },
+  "proposedBy": "Proposed By",
   "closedDeal": "Closed deal",
   "closeTime": "Close Time",
   "failedVerification": "Failed Verification",
@@ -369,5 +362,7 @@
   "dealer2": "Dealer",
   "doer2": "Doer",
   "failedTime": "Failed Time",
-  "dealDeleted": "This deal is deleted"
+  "dealDeleted": "This deal is deleted",
+  "publishedDeal": "Published Deals",
+  "waitForRespond2": "Waiting for response..."
 }

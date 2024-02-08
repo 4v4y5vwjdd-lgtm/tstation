@@ -87,25 +87,9 @@ class KeywordBox extends StatelessWidget {
                 focusNode: focusNode,
                 style: const TextStyle(
                   fontSize: 14,
-                  color: Colors.white,
                 ),
-                cursorColor: Colors.white.withOpacity(0.9),
                 onChanged: (value) => onChanged?.call(value),
                 decoration: InputDecoration(
-                  enabledBorder: canClear
-                      ? null
-                      : OutlineInputBorder(
-                          borderSide: const BorderSide(color: Colors.transparent),
-                          borderRadius: BorderRadius.circular(20.0),
-                        ),
-                  focusedBorder: canClear
-                      ? null
-                      : OutlineInputBorder(
-                          borderSide: BorderSide(color: AppColor.paragraph.withOpacity(0.7)),
-                          borderRadius: BorderRadius.circular(20.0),
-                        ),
-                  filled: !canClear,
-                  fillColor: !canClear ? AppColor.paragraph.withOpacity(0.4) : Colors.white,
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(
                     vertical: 6.0,
@@ -156,9 +140,8 @@ class KeywordBox extends StatelessWidget {
                     ),
                   ),
                   hintText: '${hintText ?? L10n.of(context)!.keyword}...',
-                  hintStyle: TextStyle(
+                  hintStyle: const TextStyle(
                     fontSize: 14,
-                    color: canClear ? AppColor.hint : Colors.white,
                   ),
                 ),
                 onFieldSubmitted: (String value) {

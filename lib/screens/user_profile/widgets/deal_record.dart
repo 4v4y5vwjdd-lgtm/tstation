@@ -14,7 +14,7 @@ import '../../../utils/misc.dart';
 
 GetIt _getIt = GetIt.instance;
 
-class DealRecord extends StatefulWidget {
+class DealRecord extends StatelessWidget {
   final Order order;
   final bool enableApplicantCount;
   final bool disableDate;
@@ -50,27 +50,22 @@ class DealRecord extends StatefulWidget {
   });
 
   @override
-  State<DealRecord> createState() => _DealRecordState();
-}
-
-class _DealRecordState extends State<DealRecord> {
-  User user = _getIt.get<User>();
-
-  @override
   Widget build(BuildContext context) {
+    User user = _getIt.get<User>();
+    bool noImage = order.imageUrls.isEmpty;
     return Opacity(
-      opacity: widget.inactive ? 0.6 : 1,
+      opacity: inactive ? 0.6 : 1,
       child: GestureDetector(
-        onTap: widget.inactive ? null : widget.onTap,
+        onTap: inactive ? null : onTap,
         onLongPress: () {
-          widget.onLongPress?.call();
+          onLongPress?.call();
         },
         child: Container(
-          margin: widget.showBorder ? const EdgeInsets.all(8) : null,
+          margin: showBorder ? const EdgeInsets.all(8) : null,
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(5),
-            boxShadow: widget.showBorder
+            boxShadow: showBorder
                 ? [
                     BoxShadow(
                       color: Colors.grey.withOpacity(0.18),
@@ -84,37 +79,34 @@ class _DealRecordState extends State<DealRecord> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(8, 12, 12, 12),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                  mainAxisAlignment: displayStatus != null ? MainAxisAlignment.spaceBetween : MainAxisAlignment.end,
                   children: [
-                    Text(
-                      widget.disableDate // Disable time for record in non-listview pages
-                          ? ''
-                          : widget.customTime != null
-                              ? timeAgoDisplay(widget.customTime!)
-                              : timeAgoDisplay(widget.order.updateTime),
-                      style: const TextStyle(
-                        fontSize: 10,
+                    if (!disableDate)
+                      Text(
+                        customTime != null ? timeAgoDisplay(customTime!) : timeAgoDisplay(order.updateTime),
+                        style: const TextStyle(
+                          fontSize: 10,
+                        ),
+                        strutStyle: const StrutStyle(
+                          height: 1,
+                        ),
                       ),
-                      strutStyle: const StrutStyle(
-                        height: 1,
-                      ),
-                    ),
-                    widget.displayStatus != null
+                    displayStatus != null
                         ? Padding(
                             padding: const EdgeInsets.only(left: 5),
                             child: UnderlineText(
-                              text: widget.order.statusId == 12 &&
-                                      widget.order.applicantsId?.length != null &&
-                                      widget.order.applicantsId!.isNotEmpty &&
-                                      user.id == widget.order.ownerId
+                              text: order.statusId == 12 &&
+                                      order.applicantsId?.length != null &&
+                                      order.applicantsId!.isNotEmpty &&
+                                      user.id == order.ownerId
                                   ? L10n.of(context)!.toBeAccepted
-                                  : widget.displayStatus!.replaceAll(RegExp(r'\.'), ''),
+                                  : displayStatus!.replaceAll(RegExp(r'\.'), ''),
                               style: TextStyle(
                                 color: AppColor.primary,
-                                fontSize: 13,
+                                fontSize: 16,
                               ),
                               color: AppColor.secondary,
                             ),
@@ -122,126 +114,331 @@ class _DealRecordState extends State<DealRecord> {
                         : Container(),
                   ],
                 ),
+                if (!disableDate)
+                  const SizedBox(
+                    height: 5,
+                  ),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisAlignment: noImage ? MainAxisAlignment.start : MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Column(
-                      children: [
-                        // Image
-                        Container(
-                          height: 100,
-                          width: 100,
-                          decoration: BoxDecoration(
-                            image: DecorationImage(
-                              image: widget.order.imageUrls.isEmpty
-                                  ? const AssetImage('assets/images/default_post_icon.png')
-                                  : NetworkImage(
-                                      widget.order.thumbUrls.isEmpty
-                                          ? widget.order.imageUrls[0].toString()
-                                          : widget.order.thumbUrls[0].toString(),
-                                    ) as ImageProvider,
-                              fit: BoxFit.cover,
-                            ),
-                            borderRadius: BorderRadius.circular(5),
-                            border: Border.all(
-                              color: AppColor.paragraph.withOpacity(0.2),
-                              width: 1,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        // Username
-                        if (!widget.disableUsername)
-                          SizedBox(
+                    if (!noImage) ...[
+                      Column(
+                        children: [
+                          // Image
+                          Container(
+                            height: 100,
                             width: 100,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.person_sharp,
-                                  color: AppColor.paragraph,
-                                  size: 20,
-                                ),
-                                Flexible(
-                                  child: Text(
-                                    widget.order.ownerUsername,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: AppColor.paragraph,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
+                            decoration: BoxDecoration(
+                              image: DecorationImage(
+                                image: order.imageUrls.isEmpty
+                                    ? const AssetImage('assets/images/default_post_icon.png')
+                                    : NetworkImage(
+                                        order.thumbUrls.isEmpty
+                                            ? order.imageUrls[0].toString()
+                                            : order.thumbUrls[0].toString(),
+                                      ) as ImageProvider,
+                                fit: BoxFit.cover,
+                              ),
+                              borderRadius: BorderRadius.circular(5),
+                              border: Border.all(
+                                color: AppColor.paragraph.withOpacity(0.2),
+                                width: 1,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(
+                            height: 10,
+                          ),
+                          // Username
+                          if (!disableUsername)
+                            SizedBox(
+                              width: 100,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.person_sharp,
+                                    color: AppColor.paragraph,
+                                    size: 20,
                                   ),
-                                ),
-                              ],
+                                  Flexible(
+                                    child: Text(
+                                      order.ownerUsername,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColor.paragraph,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(
-                      width: 8,
-                    ),
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        const SizedBox(
-                          height: 8,
-                        ),
-                        // Title
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.62,
-                          child: Text(
-                            widget.order.title,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(
-                          height: 5,
-                        ),
-                        // Categories
-                        if (widget.order.categories.isNotEmpty) ...[
+                        ],
+                      ),
+                      const SizedBox(
+                        width: 8,
+                      ),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          // Title
                           SizedBox(
                             width: MediaQuery.of(context).size.width * 0.62,
-                            child: Wrap(
-                              runSpacing: 2.5,
-                              spacing: 5,
-                              children: [
-                                for (var category in widget.order.categories) ...[
-                                  Text(
-                                    '#${category.name.get(AppLocalization.currentLocale ?? SupportedLocale.en)}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 11,
-                                    ),
-                                  ),
-                                ]
-                              ],
+                            child: Text(
+                              order.title,
+                              style: const TextStyle(
+                                fontSize: 17,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           const SizedBox(
                             height: 5,
                           ),
+                          // Categories
+                          if (order.categories.isNotEmpty) ...[
+                            SizedBox(
+                              width: MediaQuery.of(context).size.width * 0.62,
+                              child: Wrap(
+                                runSpacing: 2.5,
+                                spacing: 5,
+                                children: [
+                                  for (var category in order.categories) ...[
+                                    Text(
+                                      '#${category.name.get(AppLocalization.currentLocale ?? SupportedLocale.en)}',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ]
+                                ],
+                              ),
+                            ),
+                            const SizedBox(
+                              height: 5,
+                            ),
+                          ],
+                          SizedBox(
+                            width: MediaQuery.of(context).size.width * 0.62,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                // Location
+                                SizedBox(
+                                  width: MediaQuery.of(context).size.width * 0.34,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      // No circle dot icon in flutter default library
+                                      order.address?.radius != 0 && order.address != null
+                                          ? Padding(
+                                              padding: const EdgeInsets.only(top: 3.0),
+                                              child: ColorFiltered(
+                                                colorFilter: ColorFilter.mode(
+                                                  AppColor.secondary,
+                                                  BlendMode.srcIn,
+                                                ),
+                                                child: Image.asset(
+                                                  'assets/images/circle-dot.png',
+                                                  height: 12,
+                                                ),
+                                              ),
+                                            )
+                                          : Padding(
+                                              padding: const EdgeInsets.only(top: 3.5),
+                                              child: Icon(
+                                                Icons.location_pin,
+                                                color: AppColor.secondary,
+                                                size: 14,
+                                              ),
+                                            ),
+                                      const SizedBox(
+                                        width: 2,
+                                      ),
+                                      Expanded(
+                                        child: Text(
+                                          order.approxAddress ?? L10n.of(context)!.anyLocation,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: AppColor.primary,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          softWrap: false,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                // Price
+                                Expanded(
+                                  child: Text(
+                                    priceFormat(
+                                      context: context,
+                                      price: order.price,
+                                      locale: Localizations.localeOf(context).toString(),
+                                    ),
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: AppColor.paragraph,
+                                    ),
+                                    textAlign: TextAlign.end,
+                                  ),
+                                )
+                              ],
+                            ),
+                          ),
+                          order.statusId == 14 && order.reminded && order.ownerId == user.id && enableReminder
+                              ? Container(
+                                  padding: const EdgeInsets.only(top: 10),
+                                  width: MediaQuery.of(context).size.width * 0.62,
+                                  child: Text(
+                                    L10n.of(context)!.doerComplete,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: AppColor.primary,
+                                    ),
+                                    textAlign: TextAlign.end,
+                                  ),
+                                )
+                              : Container(),
+                          const SizedBox(
+                            height: 15,
+                          ),
+                          if (buttonsOnPressed != null) ...[
+                            SizedBox(
+                              width: MediaQuery.of(context).size.width * 0.62,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  for (int i = 0; i < buttonsOnPressed!.length; i++) ...[
+                                    const SizedBox(
+                                      width: 2.5,
+                                    ),
+                                    OutlinedButton(
+                                      onPressed: buttonsOnPressed![i],
+                                      style: ButtonStyle(
+                                        shape: MaterialStateProperty.all(
+                                          RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(5.0),
+                                          ),
+                                        ),
+                                        padding: MaterialStateProperty.all(
+                                          const EdgeInsets.symmetric(horizontal: 7),
+                                        ),
+                                        minimumSize: MaterialStateProperty.all(
+                                          const Size(0, 30),
+                                        ),
+                                        side: MaterialStateProperty.all(
+                                          BorderSide(
+                                            color: buttonsColors![i],
+                                          ),
+                                        ),
+                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        backgroundColor: (buttonOutlined?[i] ?? true)
+                                            ? null
+                                            : MaterialStateProperty.all(
+                                                buttonsColors![i],
+                                              ),
+                                      ),
+                                      child: Text(
+                                        capitalize(buttonsTexts![i]),
+                                        style: TextStyle(
+                                          color: (buttonOutlined?[i] ?? true) ? buttonsColors![i] : Colors.white,
+                                          fontSize: 14,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
+                                    const SizedBox(
+                                      width: 2.5,
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            )
+                          ],
                         ],
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.62,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              // Location
+                      ),
+                    ],
+                    if (noImage) ...[
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              order.title,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 20,
+                              ),
+                              maxLines: 2,
+                              softWrap: false,
+                            ),
+                            const SizedBox(
+                              height: 5,
+                            ),
+                            if (order.categories.isNotEmpty) ...[
                               SizedBox(
-                                width: MediaQuery.of(context).size.width * 0.34,
-                                child: Row(
+                                width: MediaQuery.of(context).size.width * 0.9,
+                                child: Wrap(
+                                  runSpacing: 2.5,
+                                  spacing: 5,
+                                  children: [
+                                    for (var category in order.categories) ...[
+                                      Text(
+                                        '#${category.name.get(AppLocalization.currentLocale ?? SupportedLocale.en)}',
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ]
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(
+                                height: 5,
+                              ),
+                            ],
+                            if (!disableUsername)
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  Icon(
+                                    Icons.person_sharp,
+                                    color: AppColor.paragraph,
+                                    size: 20,
+                                  ),
+                                  Flexible(
+                                    child: Text(
+                                      order.ownerUsername,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColor.paragraph,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            const SizedBox(
+                              height: 5,
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                // Location
+                                Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
                                     // No circle dot icon in flutter default library
-                                    widget.order.address?.radius != 0 && widget.order.address != null
+                                    order.address?.radius != 0 && order.address != null
                                         ? Padding(
                                             padding: const EdgeInsets.only(top: 3.0),
                                             child: ColorFiltered(
@@ -266,9 +463,9 @@ class _DealRecordState extends State<DealRecord> {
                                     const SizedBox(
                                       width: 2,
                                     ),
-                                    Expanded(
+                                    Flexible(
                                       child: Text(
-                                        widget.order.approxAddress ?? L10n.of(context)!.anyLocation,
+                                        order.approxAddress ?? L10n.of(context)!.anyLocation,
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: AppColor.primary,
@@ -280,57 +477,32 @@ class _DealRecordState extends State<DealRecord> {
                                     ),
                                   ],
                                 ),
-                              ),
-                              // Price
-                              Expanded(
-                                child: Text(
+                                Text(
                                   priceFormat(
                                     context: context,
-                                    price: widget.order.price,
+                                    price: order.price,
                                     locale: Localizations.localeOf(context).toString(),
                                   ),
                                   style: TextStyle(
-                                    fontSize: 15,
+                                    fontSize: 16,
                                     color: AppColor.paragraph,
                                   ),
-                                  textAlign: TextAlign.end,
                                 ),
-                              )
-                            ],
-                          ),
-                        ),
-                        widget.order.statusId == 14 &&
-                                widget.order.reminded &&
-                                widget.order.ownerId == user.id &&
-                                widget.enableReminder
-                            ? Container(
-                                padding: const EdgeInsets.only(top: 10),
-                                width: MediaQuery.of(context).size.width * 0.62,
-                                child: Text(
-                                  L10n.of(context)!.doerComplete,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: AppColor.primary,
-                                  ),
-                                  textAlign: TextAlign.end,
-                                ),
-                              )
-                            : Container(),
-                        const SizedBox(
-                          height: 15,
-                        ),
-                        if (widget.buttonsOnPressed != null) ...[
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.62,
-                            child: Row(
-                              children: [
-                                for (int i = 0; i < widget.buttonsOnPressed!.length; i++) ...[
-                                  const SizedBox(
-                                    width: 2.5,
-                                  ),
-                                  Expanded(
-                                    child: OutlinedButton(
-                                      onPressed: widget.buttonsOnPressed![i],
+                              ],
+                            ),
+                            if (buttonsOnPressed != null) ...[
+                              const SizedBox(
+                                height: 5,
+                              ),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  for (int i = 0; i < buttonsOnPressed!.length; i++) ...[
+                                    const SizedBox(
+                                      width: 2.5,
+                                    ),
+                                    OutlinedButton(
+                                      onPressed: buttonsOnPressed![i],
                                       style: ButtonStyle(
                                         shape: MaterialStateProperty.all(
                                           RoundedRectangleBorder(
@@ -339,45 +511,43 @@ class _DealRecordState extends State<DealRecord> {
                                         ),
                                         side: MaterialStateProperty.all(
                                           BorderSide(
-                                            color: widget.buttonsColors![i],
+                                            color: buttonsColors![i],
                                           ),
                                         ),
                                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                        backgroundColor: (widget.buttonOutlined?[i] ?? true)
+                                        backgroundColor: (buttonOutlined?[i] ?? true)
                                             ? null
                                             : MaterialStateProperty.all(
-                                                widget.buttonsColors![i],
+                                                buttonsColors![i],
                                               ),
+                                        padding: MaterialStateProperty.all(
+                                          const EdgeInsets.symmetric(horizontal: 7),
+                                        ),
                                         minimumSize: MaterialStateProperty.all(
                                           const Size(0, 30),
                                         ),
                                       ),
                                       child: Text(
-                                        capitalize(widget.buttonsTexts![i]),
+                                        capitalize(buttonsTexts![i]),
                                         style: TextStyle(
-                                          color: (widget.buttonOutlined?[i] ?? true)
-                                              ? widget.buttonsColors![i]
-                                              : Colors.white,
-                                          fontSize: 11,
+                                          color: (buttonOutlined?[i] ?? true) ? buttonsColors![i] : Colors.white,
+                                          fontSize: 14,
                                         ),
                                         textAlign: TextAlign.center,
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(
-                                    width: 2.5,
-                                  ),
+                                    const SizedBox(
+                                      width: 2.5,
+                                    ),
+                                  ],
                                 ],
-                              ],
-                            ),
-                          )
-                        ]
-                      ],
-                    ),
+                              )
+                            ],
+                          ],
+                        ),
+                      ),
+                    ]
                   ],
-                ),
-                const SizedBox(
-                  height: 10,
                 ),
               ],
             ),

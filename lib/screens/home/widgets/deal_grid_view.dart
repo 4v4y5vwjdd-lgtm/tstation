@@ -52,9 +52,6 @@ class _DealGridViewState extends State<DealGridView> {
     });
     await _search();
     _refreshController.refreshCompleted(resetFooterState: true);
-    // Wait for controller to get the position with the new data
-    await Future.delayed(const Duration(milliseconds: 500));
-    _scrollListener();
   }
 
   Future<void> _search() async {
@@ -92,6 +89,9 @@ class _DealGridViewState extends State<DealGridView> {
       } else {
         _refreshController.loadComplete();
       }
+      // Wait for scroll controller to get the max extent of the page
+      await Future.delayed(const Duration(milliseconds: 50));
+      _scrollListener();
     } on InternetConnectionException catch (_) {
     } catch (e) {
       if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
@@ -107,7 +107,6 @@ class _DealGridViewState extends State<DealGridView> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       await _search();
-      _scrollListener();
     });
 
     super.initState();

@@ -99,6 +99,9 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
       } else {
         _refreshController[type]!.loadComplete();
       }
+      // Wait for scroll controller to get the max extent of the page
+      await Future.delayed(const Duration(milliseconds: 50));
+      _scrollListener();
     } on InternetConnectionException catch (_) {
     } catch (e) {
       if (context.mounted) AppToast.warn(L10n.of(context)!.unknownError);
@@ -121,9 +124,6 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
     });
     await _fetch(PaymentType.values[_currentPage]);
     _refreshController[PaymentType.values[_currentPage]]!.refreshCompleted(resetFooterState: false);
-    // Wait for controller to get the position with the new data
-    await Future.delayed(const Duration(milliseconds: 500));
-    _scrollListener();
   }
 
   void _scrollListener() {
@@ -141,8 +141,6 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
       for (PaymentType type in PaymentType.values) {
         await _fetch(type);
       }
-      _scrollListener();
-      setState(() {});
       if (context.mounted) context.loaderOverlay.hide();
     });
     super.initState();
@@ -225,7 +223,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
                           child: Text(
                             L10n.of(context)!.pay,
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: 14,
                               color: AppColor.paragraph,
                               fontWeight: FontWeight.w400,
                             ),
@@ -235,7 +233,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
                           child: Text(
                             L10n.of(context)!.receive,
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: 14,
                               color: AppColor.paragraph,
                               fontWeight: FontWeight.w400,
                             ),
@@ -245,7 +243,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
                           child: Text(
                             L10n.of(context)!.refund,
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: 14,
                               color: AppColor.paragraph,
                               fontWeight: FontWeight.w400,
                             ),
@@ -291,7 +289,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
                               ),
                             ),
                             SizedBox(
-                              height: MediaQuery.of(context).size.height * 0.9 - 100,
+                              height: MediaQuery.of(context).size.height * 0.9 - 90,
                               child: SmartRefresher(
                                 enablePullDown: true,
                                 enablePullUp: true,

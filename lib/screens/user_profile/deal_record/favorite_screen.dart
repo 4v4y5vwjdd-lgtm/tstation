@@ -75,6 +75,11 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
       } else {
         _refreshController.loadComplete();
       }
+      if (!refresh) {
+        // Wait for scroll controller to get the max extent of the page
+        await Future.delayed(const Duration(milliseconds: 50));
+        _scrollListener();
+      }
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
     } catch (e) {
@@ -100,10 +105,11 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
       _orders.removeWhere((order) =>
           order.statusId != 12 || (order.verify != VerifyStatus.pending && order.verify != VerifyStatus.verified));
     }
-    _refreshController.refreshCompleted(resetFooterState: true);
-    // Wait for controller to get the position with the new data
-    await Future.delayed(const Duration(milliseconds: 500));
+
+    // Wait for scroll controller to get the max extent of the page
+    await Future.delayed(const Duration(milliseconds: 700));
     _scrollListener();
+    _refreshController.refreshCompleted(resetFooterState: true);
   }
 
   @override
@@ -120,7 +126,6 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
         _orders.removeWhere((order) =>
             order.statusId != 12 || (order.verify != VerifyStatus.pending && order.verify != VerifyStatus.verified));
       }
-      _scrollListener();
       if (context.mounted) context.loaderOverlay.hide();
     });
     super.initState();

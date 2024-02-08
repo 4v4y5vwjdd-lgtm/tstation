@@ -179,8 +179,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                     ),
                                   ),
                                   Text(
-                                    L10n.of(context)!.proposedBy(
-                                        proposedByDealer ? L10n.of(context)!.dealer : L10n.of(context)!.doer),
+                                    L10n.of(context)!.proposedBy,
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -345,7 +344,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               Row(
                                 children: [
                                   Text(
-                                    '${L10n.of(context)!.proposedBy(proposedByDealer ? L10n.of(context)!.dealer : L10n.of(context)!.doer)}: ',
+                                    '${L10n.of(context)!.proposedBy}: ',
                                     style: TextStyle(
                                       color: AppColor.primary,
                                       fontSize: 14,

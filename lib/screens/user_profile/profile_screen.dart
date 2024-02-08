@@ -651,7 +651,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             text: L10n.of(context)!.doDeal,
                             style: TextStyle(
                               color: AppColor.theme,
-                              fontSize: 19,
+                              fontSize: 18,
                               fontWeight: FontWeight.w500,
                             ),
                             color: AppColor.secondary,
@@ -674,7 +674,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               L10n.of(context)!.allRecords,
                               style: TextStyle(
                                 color: AppColor.paragraph,
-                                fontSize: 13,
+                                fontSize: 14,
                               ),
                               textAlign: TextAlign.end,
                             ),

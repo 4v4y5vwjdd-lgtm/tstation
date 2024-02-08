@@ -74,11 +74,14 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
       } else {
         _refreshController.loadComplete();
       }
+      // Wait for scroll controller to get the max extent of the page
+      await Future.delayed(const Duration(milliseconds: 50));
+      _scrollListener();
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
     } catch (e) {
       if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
-    }
+    } finally {}
   }
 
   Future<void> _refresh() async {
@@ -89,9 +92,6 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
     });
     await _fetch();
     _refreshController.refreshCompleted(resetFooterState: true);
-    // Wait for controller to get the position with the new data
-    await Future.delayed(const Duration(milliseconds: 500));
-    _scrollListener();
   }
 
   void _scrollListener() {
@@ -107,7 +107,6 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       await _fetch();
-      _scrollListener();
       if (context.mounted) context.loaderOverlay.hide();
     });
     super.initState();
