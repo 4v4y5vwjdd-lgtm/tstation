@@ -146,14 +146,7 @@
   "receiveNumber": "收款编号",
   "receiveMethod": "收款方式",
   "receiveTime": "收款时间",
-  "proposedBy": "提出 ({by})",
-  "@proposedBy": {
-    "placeholders": {
-      "by": {
-        "type": "String"
-      }
-    }
-  },
+  "proposedBy": "提出",
   "closedDeal": "任务关闭",
   "closeTime": "关闭时间",
   "failedVerification": "审核失败",
@@ -366,5 +359,7 @@
   "dealer2": "发单者",
   "doer2": "接单者",
   "failedTime": "失败时间",
-  "dealDeleted": "此任务已被删除"
+  "dealDeleted": "此任务已被删除",
+  "publishedDeal": "已发布任務",
+  "waitForRespond2": "等待回应..."
 }

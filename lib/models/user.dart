@@ -165,7 +165,6 @@ class User {
           'user_id': userId.toString(),
           'status_id': status?.id.toString(),
           'page': page.toString(),
-          'sort_reviews': review ? '1' : '0',
         },
       );
       if (res?.success ?? false) {

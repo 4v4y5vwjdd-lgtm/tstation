@@ -109,6 +109,9 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
       } else {
         _refreshController.loadComplete();
       }
+      // Wait for scroll controller to get the max extent of the page
+      await Future.delayed(const Duration(milliseconds: 50));
+      _scrollListener();
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware
     } on LocationServiceException catch (l) {
@@ -118,7 +121,6 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
       if (context.mounted) AppToast.warn(L10n.of(context)!.failedToSearch);
     } finally {
       if (context.mounted) context.loaderOverlay.hide();
-      _scrollListener();
       setState(() {
         _isFetching = false;
       });
@@ -132,9 +134,6 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
     });
     await _search();
     _refreshController.refreshCompleted(resetFooterState: true);
-    // Wait for controller to get the position with the new data
-    await Future.delayed(const Duration(milliseconds: 500));
-    _scrollListener();
   }
 
   @override

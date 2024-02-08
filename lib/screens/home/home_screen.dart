@@ -208,7 +208,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   },
                   onlineChild: SizedBox(
-                    height: MediaQuery.of(context).size.height * 0.9 - 115,
+                    height: MediaQuery.of(context).size.height * 0.9 - 110,
                     child: const DealGridView(),
                   ),
                   offlineChild: Container(),

@@ -949,8 +949,8 @@ abstract class L10n {
   /// No description provided for @proposedBy.
   ///
   /// In en, this message translates to:
-  /// **'Proposed By ({by})'**
-  String proposedBy(String by);
+  /// **'Proposed By'**
+  String get proposedBy;
 
   /// No description provided for @closedDeal.
   ///
@@ -2169,6 +2169,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'This deal is deleted'**
   String get dealDeleted;
+
+  /// No description provided for @publishedDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Published Deals'**
+  String get publishedDeal;
+
+  /// No description provided for @waitForRespond2.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for response...'**
+  String get waitForRespond2;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

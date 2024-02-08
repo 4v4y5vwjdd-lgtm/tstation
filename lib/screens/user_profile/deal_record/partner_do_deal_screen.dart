@@ -50,7 +50,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
     initialPage: widget.tabIndex,
   );
 
-  final Map<OrderStatus, List<dynamic>> _orders = {
+  final Map<OrderStatus, List<Order>> _orders = {
     for (var status in OrderStatus.values) status: [],
   };
 
@@ -104,11 +104,32 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
       } else {
         _refreshController[status]!.loadComplete();
       }
+      if (status == OrderStatus.doerDone) {
+        _orders[status]!.removeWhere((order) {
+          var review = order.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull;
+          return review == null;
+        });
+        _orders[status]!.sort(
+          (a, b) {
+            var aReview = a.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull;
+            var bReview = b.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull;
+            if (aReview != null && bReview != null) {
+              return bReview.createTime.compareTo(aReview.createTime);
+            }
+            return 0;
+          },
+        );
+      }
+      // Wait for scroll controller to get the max extent of the page
+      await Future.delayed(const Duration(milliseconds: 50));
+      _scrollListener();
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
-    } catch (e) {
+    } catch (e, s) {
+      print(e);
+      print(s);
       if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
-    }
+    } finally {}
   }
 
   Future<void> _refresh() async {
@@ -123,9 +144,6 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
     });
     await _fetch(_currentPageStatus);
     _refreshController[_currentPageStatus]!.refreshCompleted(resetFooterState: true);
-    // Wait for controller to get the position with the new data
-    await Future.delayed(const Duration(milliseconds: 500));
-    _scrollListener();
   }
 
   @override
@@ -135,7 +153,6 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
       for (int i = 0; i < 3; i++) {
         await _fetch(_getStatusFromIndex(i));
       }
-      _scrollListener();
       if (context.mounted) context.loaderOverlay.hide();
     });
     // Expandable Page View controls

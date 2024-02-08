@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:material_dialogs/dialogs.dart';
 
 import '../../../../config/definition.dart';
 import '../../../../l10n/l10n.dart';
@@ -236,7 +235,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                           Padding(
                             padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              localTimezone(widget.review?.createTime)!,
+                              localTimezone(widget.review?.createTime) ?? '',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: AppColor.paragraph,
@@ -303,15 +302,24 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                                   padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
                                                   minimumSize: const Size(0, 0),
                                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                  backgroundColor: AppColor.primary,
                                                 ),
-                                                child: Text(
-                                                  widget.doRecord ? widget.dealer.username : widget.doer.username,
-                                                  style: const TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w400,
-                                                  ),
+                                                child: Row(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    Icon(
+                                                      Icons.person_sharp,
+                                                      color: AppColor.paragraph,
+                                                      size: 18,
+                                                    ),
+                                                    Text(
+                                                      widget.doRecord ? widget.dealer.username : widget.doer.username,
+                                                      style: TextStyle(
+                                                        color: AppColor.paragraph,
+                                                        fontSize: 12,
+                                                        fontWeight: FontWeight.w400,
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
                                               ),
                                             ),
@@ -377,27 +385,14 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                           width: 5,
                                         ),
                                         Expanded(
-                                          child: GestureDetector(
-                                            onTap: () {
-                                              if (widget.review?.description != null) {
-                                                Dialogs.materialDialog(
-                                                  context: context,
-                                                  title: L10n.of(context)!.rComment,
-                                                  msg: widget.review?.description,
-                                                );
-                                              }
-                                            },
-                                            child: Text(
-                                              widget.review?.description ?? L10n.of(context)!.noRComment,
-                                              style: TextStyle(
-                                                color: AppColor.paragraph,
-                                                fontSize: 12,
-                                              ),
-                                              maxLines: 5,
-                                              overflow: TextOverflow.ellipsis,
-                                              strutStyle: const StrutStyle(
-                                                height: 1.5,
-                                              ),
+                                          child: Text(
+                                            widget.review?.description ?? L10n.of(context)!.noRComment,
+                                            style: TextStyle(
+                                              color: AppColor.paragraph,
+                                              fontSize: 12,
+                                            ),
+                                            strutStyle: const StrutStyle(
+                                              height: 1.5,
                                             ),
                                           ),
                                         )

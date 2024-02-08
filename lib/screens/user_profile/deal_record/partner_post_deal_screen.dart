@@ -2,6 +2,7 @@ import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
+import 'dart:collection';
 
 import '../../../config/definition.dart';
 import '../../../enums/network_status.dart';
@@ -49,7 +50,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
     initialPage: widget.tabIndex,
   );
 
-  final Map<OrderStatus, List<dynamic>> _orders = {
+  final Map<OrderStatus, List<Order>> _orders = {
     for (var status in OrderStatus.values) status: [],
   };
 
@@ -86,6 +87,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
           userId: widget.partnerId,
           status: status,
           page: _page[status]!,
+          review: true,
         );
       }
       _response = response;
@@ -103,11 +105,30 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
       } else {
         _refreshController[status]!.loadComplete();
       }
+      // if (status == OrderStatus.dealerDone) {
+      //   _orders[status]!.removeWhere((order) {
+      //     var review = order.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull;
+      //     return review == null;
+      //   });
+      //   _orders[status]!.sort(
+      //     (a, b) {
+      //       var aReview = a.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull;
+      //       var bReview = b.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull;
+      //       if (aReview != null && bReview != null) {
+      //         return bReview.createTime.compareTo(aReview.createTime);
+      //       }
+      //       return 0;
+      //     },
+      //   );
+      // } else {}
+      // Wait for scroll controller to get the max extent of the page
+      await Future.delayed(const Duration(milliseconds: 50));
+      _scrollListener();
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
     } catch (e) {
       if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
-    }
+    } finally {}
   }
 
   Future<void> _refresh() async {
@@ -122,9 +143,6 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
     });
     await _fetch(_currentPageStatus);
     _refreshController[_currentPageStatus]!.refreshCompleted(resetFooterState: false);
-    // Wait for controller to get the position with the new data
-    await Future.delayed(const Duration(milliseconds: 500));
-    _scrollListener();
   }
 
   void _scrollListener() {
@@ -144,7 +162,6 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
       for (int i = 0; i < 2; i++) {
         await _fetch(_getStatusFromIndex(i));
       }
-      _scrollListener();
       if (context.mounted) context.loaderOverlay.hide();
     });
     // Expandable Page View controls
@@ -196,6 +213,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
       body: ScrollConfiguration(
         behavior: DisableScrollGlow(),
         child: SingleChildScrollView(
+          physics: const NeverScrollableScrollPhysics(),
           child: Column(
             children: [
               Container(
@@ -236,7 +254,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                         child: Text(
                           L10n.of(context)!.completedDeal.split(RegExp(r' '))[0],
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: 14,
                             color: AppColor.paragraph,
                           ),
                         ),
@@ -245,7 +263,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                         child: Text(
                           L10n.of(context)!.cancelDeal.split(RegExp(r' '))[0],
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: 14,
                             color: AppColor.paragraph,
                           ),
                         ),
@@ -317,8 +335,8 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                               disableUsername: true,
                                               customTime: order.reviews
                                                   .where((e) => e.recipientId == widget.partnerId)
-                                                  .first
-                                                  .createTime,
+                                                  .firstOrNull
+                                                  ?.createTime,
                                               onTap: () async {
                                                 context.loaderOverlay.show();
                                                 Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
