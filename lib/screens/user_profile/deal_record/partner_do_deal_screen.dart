@@ -109,7 +109,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
       _scrollListener();
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
-    } catch (e, s) {
+    } catch (e) {
       if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
     } finally {}
   }

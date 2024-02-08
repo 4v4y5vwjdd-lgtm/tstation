@@ -328,10 +328,10 @@ class DealRecord extends StatelessWidget {
                                           ),
                                         ),
                                         padding: MaterialStateProperty.all(
-                                          EdgeInsets.zero,
+                                          const EdgeInsets.symmetric(horizontal: 7),
                                         ),
                                         minimumSize: MaterialStateProperty.all(
-                                          const Size(70, 30),
+                                          const Size(0, 30),
                                         ),
                                         side: MaterialStateProperty.all(
                                           BorderSide(
@@ -349,7 +349,7 @@ class DealRecord extends StatelessWidget {
                                         capitalize(buttonsTexts![i]),
                                         style: TextStyle(
                                           color: (buttonOutlined?[i] ?? true) ? buttonsColors![i] : Colors.white,
-                                          fontSize: 12,
+                                          fontSize: 14,
                                         ),
                                         textAlign: TextAlign.center,
                                       ),
@@ -521,17 +521,17 @@ class DealRecord extends StatelessWidget {
                                                 buttonsColors![i],
                                               ),
                                         padding: MaterialStateProperty.all(
-                                          EdgeInsets.zero,
+                                          const EdgeInsets.symmetric(horizontal: 7),
                                         ),
                                         minimumSize: MaterialStateProperty.all(
-                                          const Size(70, 30),
+                                          const Size(0, 30),
                                         ),
                                       ),
                                       child: Text(
                                         capitalize(buttonsTexts![i]),
                                         style: TextStyle(
                                           color: (buttonOutlined?[i] ?? true) ? buttonsColors![i] : Colors.white,
-                                          fontSize: 12,
+                                          fontSize: 14,
                                         ),
                                         textAlign: TextAlign.center,
                                       ),
