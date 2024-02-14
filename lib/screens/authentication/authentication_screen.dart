@@ -207,7 +207,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                   onPressed: () {
                                     if (_phoneNumber.number.isEmpty) {
-                                      toast.alert('請先輸入電話號碼');
+                                      AppToast.alert('請先輸入電話號碼');
                                       setState(() {
                                         errorMsg?['phone'] = L10n.of(context)!.enterPhoneNumber;
                                       });
