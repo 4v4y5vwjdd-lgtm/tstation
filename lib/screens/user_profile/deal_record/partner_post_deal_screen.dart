@@ -15,6 +15,7 @@ import '../../../models/partner.dart';
 import '../../../models/payment.dart';
 import '../../../models/review.dart';
 import '../../../models/user.dart';
+import '../../../utils/deal.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
@@ -87,7 +88,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
           userId: widget.partnerId,
           status: status,
           page: _page[status]!,
-          sort: 'review',
+          sort: status == OrderStatus.dealerCancelDealing ? 'reply' : 'review',
         );
       }
       _response = response;
@@ -381,6 +382,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                               order: order,
                                               showBorder: true,
                                               disableUsername: true,
+                                              customTime: DateTime.parse(order.replyDetails?['created_at']),
                                               onTap: () async {
                                                 context.loaderOverlay.show();
                                                 Payment? payment = await Payment.fetchPaymentDetails(id: order.id);

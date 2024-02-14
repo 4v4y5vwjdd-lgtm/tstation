@@ -189,6 +189,7 @@ class User {
     BuildContext context, {
     required int userId,
     OrderStatus? acceptStatus,
+    String? sort,
     required int page,
   }) async {
     Map<String, String?> queries = {
@@ -198,6 +199,9 @@ class User {
     };
     if (acceptStatus != null) {
       queries['accept_status_id'] = acceptStatus.id.toString();
+    }
+    if (sort != null) {
+      queries['sort'] = sort;
     }
     var res = await Api().get(
       path: '/api/user/orders/accept',
