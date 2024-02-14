@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:info_popup/info_popup.dart';
@@ -21,8 +20,6 @@ import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
-import '../../../utils/toast.dart';
-import '../../../widgets/screen/view_order_screen.dart';
 import '../../order/widgets/form_fields/photo_form_field.dart';
 import '../widgets/deal_record.dart';
 import 'partner_details_screen.dart';
@@ -142,127 +139,115 @@ class _ReportScreenState extends State<ReportScreen> {
                               height: 1.2,
                               color: AppColor.secondary,
                             ),
-                            GestureDetector(
-                              onTap: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => PartnerDetailsScreen(partner: widget.partner!),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                children: [
+                                  SizedBox(
+                                    width: MediaQuery.of(context).size.width * 0.28,
+                                    child: CircleAvatar(
+                                      radius: 50.0,
+                                      backgroundImage: NetworkImage(widget.partner!.avatar),
+                                    ),
                                   ),
-                                );
-                              },
-                              child: Container(
-                                color: Colors.transparent,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 10),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      SizedBox(
-                                        width: MediaQuery.of(context).size.width * 0.28,
-                                        child: CircleAvatar(
-                                          radius: 50.0,
-                                          backgroundImage: NetworkImage(widget.partner!.avatar),
-                                        ),
-                                      ),
-                                      Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                      Row(
                                         children: [
-                                          Row(
-                                            children: [
-                                              Text('${L10n.of(context)!.username}: '),
-                                              Text(
-                                                widget.partner!.username,
-                                                style: TextStyle(
-                                                  color: AppColor.primary,
-                                                ),
-                                              ),
-                                            ],
+                                          Text('${L10n.of(context)!.username}: '),
+                                          Text(
+                                            widget.partner!.username,
+                                            style: TextStyle(
+                                              color: AppColor.primary,
+                                            ),
                                           ),
-                                          Row(
-                                            children: [
-                                              Text(
-                                                '${L10n.of(context)!.registerDate}: ',
-                                                style: const TextStyle(color: Colors.black),
-                                                strutStyle: const StrutStyle(
-                                                  height: 1.4,
-                                                ),
-                                              ),
-                                              Text(
-                                                DateFormat('yyyy-MM-dd')
-                                                    .format(DateTime.parse(widget.partner!.registerDate))
-                                                    .toString(),
-                                                style: TextStyle(color: AppColor.primary),
-                                                strutStyle: const StrutStyle(
-                                                  height: 1.4,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          widget.partner!.description == null ||
-                                                  (widget.partner!.description?.isEmpty ?? true)
-                                              ? Container()
-                                              : InfoPopupWidget(
-                                                  onControllerCreated: (controller) {
-                                                    setState(() {
-                                                      _popupController = controller;
-                                                    });
-                                                  },
-                                                  contentOffset: Offset(
-                                                    -MediaQuery.of(context).size.width * 0.1,
-                                                    3,
-                                                  ),
-                                                  indicatorOffset: Offset(
-                                                    -MediaQuery.of(context).size.width * 0.165,
-                                                    3,
-                                                  ),
-                                                  dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
-                                                  customContent: () => Container(
-                                                    width: MediaQuery.of(context).size.width * 0.9,
-                                                    decoration: BoxDecoration(
-                                                      color: Colors.white,
-                                                      borderRadius: BorderRadius.circular(8),
-                                                      border: Border.all(
-                                                        color: Colors.grey,
-                                                      ),
-                                                    ),
-                                                    padding: const EdgeInsets.all(8),
-                                                    child: Text(widget.partner!.description!),
-                                                  ),
-                                                  arrowTheme: InfoPopupArrowTheme(
-                                                    color: AppColor.theme,
-                                                  ),
-                                                  child: GestureDetector(
-                                                    onTap: () {
-                                                      _popupController.isShowing
-                                                          ? _popupController.dismissInfoPopup()
-                                                          : _popupController.show();
-                                                    },
-                                                    child: SizedBox(
-                                                      width: 200,
-                                                      child: Row(
-                                                        children: [
-                                                          Expanded(
-                                                            child: Text(
-                                                              widget.partner!.description!,
-                                                              maxLines: 1,
-                                                              overflow: TextOverflow.fade,
-                                                              softWrap: false,
-                                                            ),
-                                                          ),
-                                                          Icon(
-                                                            Icons.arrow_drop_down,
-                                                            color: AppColor.theme,
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
                                         ],
                                       ),
+                                      Row(
+                                        children: [
+                                          Text(
+                                            '${L10n.of(context)!.registerDate}: ',
+                                            style: const TextStyle(color: Colors.black),
+                                            strutStyle: const StrutStyle(
+                                              height: 1.4,
+                                            ),
+                                          ),
+                                          Text(
+                                            DateFormat('yyyy-MM-dd')
+                                                .format(DateTime.parse(widget.partner!.registerDate))
+                                                .toString(),
+                                            style: TextStyle(color: AppColor.primary),
+                                            strutStyle: const StrutStyle(
+                                              height: 1.4,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      widget.partner!.description == null ||
+                                              (widget.partner!.description?.isEmpty ?? true)
+                                          ? Container()
+                                          : InfoPopupWidget(
+                                              onControllerCreated: (controller) {
+                                                setState(() {
+                                                  _popupController = controller;
+                                                });
+                                              },
+                                              contentOffset: Offset(
+                                                -MediaQuery.of(context).size.width * 0.1,
+                                                3,
+                                              ),
+                                              indicatorOffset: Offset(
+                                                -MediaQuery.of(context).size.width * 0.165,
+                                                3,
+                                              ),
+                                              dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
+                                              customContent: () => Container(
+                                                width: MediaQuery.of(context).size.width * 0.9,
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white,
+                                                  borderRadius: BorderRadius.circular(8),
+                                                  border: Border.all(
+                                                    color: Colors.grey,
+                                                  ),
+                                                ),
+                                                padding: const EdgeInsets.all(8),
+                                                child: Text(widget.partner!.description!),
+                                              ),
+                                              arrowTheme: InfoPopupArrowTheme(
+                                                color: AppColor.theme,
+                                              ),
+                                              child: GestureDetector(
+                                                onTap: () {
+                                                  _popupController.isShowing
+                                                      ? _popupController.dismissInfoPopup()
+                                                      : _popupController.show();
+                                                },
+                                                child: SizedBox(
+                                                  width: 200,
+                                                  child: Row(
+                                                    children: [
+                                                      Expanded(
+                                                        child: Text(
+                                                          widget.partner!.description!,
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow.fade,
+                                                          softWrap: false,
+                                                        ),
+                                                      ),
+                                                      Icon(
+                                                        Icons.arrow_drop_down,
+                                                        color: AppColor.theme,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
                                     ],
                                   ),
-                                ),
+                                ],
                               ),
                             ),
                           ],
@@ -293,20 +278,6 @@ class _ReportScreenState extends State<ReportScreen> {
                               child: DealRecord(
                                 order: widget.order!,
                                 disableDate: true,
-                                onTap: () async {
-                                  if ((await Connectivity().checkConnectivity()) != ConnectivityResult.none &&
-                                      context.mounted) {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (context) => ViewOrderScreen(
-                                          order: widget.order!,
-                                        ),
-                                      ),
-                                    );
-                                  } else {
-                                    AppToast.alert(L10n.of(context)!.noConnection);
-                                  }
-                                },
                               ),
                             )
                           ],

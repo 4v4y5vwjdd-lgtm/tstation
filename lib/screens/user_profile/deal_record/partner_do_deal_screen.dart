@@ -87,6 +87,11 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
           userId: widget.partnerId,
           acceptStatus: status,
           page: _page[status]!,
+          sort: status == OrderStatus.doerDone
+              ? 'review'
+              : status == OrderStatus.doerCancelDealing
+                  ? 'reply'
+                  : null,
         );
       }
       _response = response;
@@ -377,6 +382,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                         return DealRecord(
                                           order: order,
                                           showBorder: true,
+                                          customTime: DateTime.parse(order.replyDetails?['created_at']),
                                           onTap: () async {
                                             context.loaderOverlay.show();
                                             Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
@@ -428,6 +434,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                         return DealRecord(
                                           order: order,
                                           showBorder: true,
+                                          customTime: DateTime.parse(order.replyDetails?['created_at']),
                                           onTap: () async {
                                             context.loaderOverlay.show();
                                             Payment? payment = await Payment.fetchPaymentDetails(id: order.id);

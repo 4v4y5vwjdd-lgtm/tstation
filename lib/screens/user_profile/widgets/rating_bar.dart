@@ -46,12 +46,12 @@ class _TextRatingBarState extends State<TextRatingBar> {
             mainAxisAlignment: widget.center ? MainAxisAlignment.center : MainAxisAlignment.start,
             children: [
               SizedBox(
-                width: AppLocalization.currentLocale != SupportedLocale.en ? 60 : 75,
+                width: AppLocalization.currentLocale != SupportedLocale.en ? 60 : 85,
                 child: Text(
                   widget.text ?? '',
                   style: TextStyle(
                     color: AppColor.primary,
-                    fontSize: 12,
+                    fontSize: 14,
                   ),
                   // textAlign: TextAlign.end,
                 ),
@@ -104,7 +104,7 @@ class _TextRatingBarState extends State<TextRatingBar> {
                   widget.appendText ?? (rating?.toStringAsFixed(1) ?? '0.0'),
                   style: TextStyle(
                     color: AppColor.paragraph.withOpacity(0.8),
-                    fontSize: 13,
+                    fontSize: 14,
                   ),
                 ),
               ),

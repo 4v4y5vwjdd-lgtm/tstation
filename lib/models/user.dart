@@ -154,18 +154,22 @@ class User {
     BuildContext context, {
     required int userId,
     OrderStatus? status,
-    bool review = false,
+    String? sort,
     required int page,
   }) async {
     try {
+      Map<String, String?> queries = {
+        'country_code': AppLocalization.currentCountryCode,
+        'user_id': userId.toString(),
+        'status_id': status?.id.toString(),
+        'page': page.toString(),
+      };
+      if (sort != null) {
+        queries['sort'] = sort;
+      }
       var res = await Api().get(
         path: '/api/user/orders',
-        queries: {
-          'country_code': AppLocalization.currentCountryCode,
-          'user_id': userId.toString(),
-          'status_id': status?.id.toString(),
-          'page': page.toString(),
-        },
+        queries: queries,
       );
       if (res?.success ?? false) {
         return PaginatedData.fromDealResponse(
@@ -185,6 +189,7 @@ class User {
     BuildContext context, {
     required int userId,
     OrderStatus? acceptStatus,
+    String? sort,
     required int page,
   }) async {
     Map<String, String?> queries = {
@@ -194,6 +199,9 @@ class User {
     };
     if (acceptStatus != null) {
       queries['accept_status_id'] = acceptStatus.id.toString();
+    }
+    if (sort != null) {
+      queries['sort'] = sort;
     }
     var res = await Api().get(
       path: '/api/user/orders/accept',

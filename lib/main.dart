@@ -54,24 +54,20 @@ Future<void> main() async {
   );
   Locale locale = localeFromLocal(await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ??
       AppLocalization.defaultLocale.locale;
-  DealResponse? res = await Api().get(path: '/api/settings');
-  Global.captchaImagePath = res?.data!['settings']['captcha_image_path'];
-  Global.logoImagePath = res?.data!['settings']['app_logo_path'];
+  Global.captchaImagePath = 'https://app.udealideal.com/cms/images/captcha_image';
+  Global.logoImagePath = 'https://app.udealideal.com/cms/images/app_logo';
   runApp(
     DealApp(
       locale: locale,
-      initResponse: res,
     ),
   );
 }
 
 class DealApp extends StatefulWidget {
   final Locale locale;
-  final DealResponse? initResponse;
   const DealApp({
     super.key,
     required this.locale,
-    this.initResponse,
   });
 
   @override
@@ -99,7 +95,8 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   Future<void> initialize() async {
     LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
 
-    final settings = widget.initResponse?.data!['settings'];
+    var res = await Api().get(path: '/api/settings');
+    final settings = res!.data!['settings'];
     try {
       Global.customTextTheme = GoogleFonts.getTextTheme(settings['google_font_family']);
     } catch (e) {
@@ -193,6 +190,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
             textTheme: Global.customTextTheme,
           ),
           home: CustomSplashScreen(
+            locale: _locale,
             logo: Global.logoImagePath != null
                 ? Image(
                     image: NetworkImage(

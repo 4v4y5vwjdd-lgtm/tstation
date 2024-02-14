@@ -1,17 +1,24 @@
+import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../models/user.dart';
 import '../../config/definition.dart';
 import '../../enums/order_status.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
+import '../../models/order.dart';
+import '../../models/partner.dart';
+import '../../models/review.dart';
+import '../../models/translation.dart';
 import '../../services/api.dart';
 import '../../styles/box_decoration.dart';
 import '../../styles/color.dart';
+import '../../styles/scroll_behavior.dart';
 import '../../styles/text.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
@@ -21,7 +28,10 @@ import '../order/order_screen.dart';
 import 'deal_record/all_record_screen.dart';
 import 'deal_record/do_deal_records_screen.dart';
 import 'deal_record/favorite_screen.dart';
+import 'deal_record/partner_do_deal_screen.dart';
+import 'deal_record/partner_post_deal_screen.dart';
 import 'deal_record/post_deal_records_screen.dart';
+import 'deal_record/static_records/rating_records_screen.dart';
 import 'info_edit/user_info_screen.dart';
 import 'payment_record/payment_history_screen.dart';
 
@@ -34,11 +44,21 @@ class UserProfileScreen extends StatefulWidget {
   State<UserProfileScreen> createState() => _UserProfileScreenState();
 }
 
-class _UserProfileScreenState extends State<UserProfileScreen> {
+class _UserProfileScreenState extends State<UserProfileScreen> with SingleTickerProviderStateMixin {
+  late final TabController _tabController = TabController(
+    length: 2,
+    vsync: this,
+  );
+  late final PageController _pageController = PageController();
+  int _currentPage = 0;
   InfoPopupController? _controller;
 
   final User _user = _getIt.get<User>();
-
+  Map<String, dynamic> count = {};
+  Map<String, dynamic> score = {};
+  bool isFetching = true;
+  List<String> postCriteria = [];
+  List<String> doCriteria = [];
   Widget? _badgeContent(String status) {
     if (_user.statusCount[status] != 0 && _user.statusCount[status] != null) {
       return Padding(
@@ -64,7 +84,25 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       if (_user.description == null) {
         _controller = null;
       }
-      setState(() {});
+      if (!context.mounted) return;
+      Map<String, List<dynamic>> criteria = (await Review.getCriteria(context));
+      for (var reason in criteria['post'] ?? []) {
+        postCriteria.add(
+          Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale ?? SupportedLocale.en),
+        );
+      }
+      for (var reason in criteria['do'] ?? []) {
+        doCriteria.add(
+          Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale ?? SupportedLocale.en),
+        );
+      }
+      await Future.delayed(Duration.zero, () async {
+        count = await Order.getStatusCount(id: _user.id!);
+        if (context.mounted) score = await Partner.fetchPartnerScores(context, id: _user.id!);
+      });
+      setState(() {
+        isFetching = false;
+      });
     });
     super.initState();
   }
@@ -78,14 +116,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           _controller?.dismissInfoPopup();
         }
       },
-      child: Container(
-        width: MediaQuery.of(context).size.width,
-        height: MediaQuery.of(context).size.height,
-        padding: const EdgeInsets.fromLTRB(15, 18, 15, 15),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              Row(
+      child: SingleChildScrollView(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(15, 18, 15, 8),
+              child: Row(
                 children: [
                   _user.avatar == ''
                       ? SizedBox(
@@ -292,8 +328,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 8.0),
-              Row(
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(15, 0, 15, 0),
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   SizedBox(
@@ -425,416 +463,1097 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 15),
-              Container(
-                padding: const EdgeInsets.fromLTRB(10, 5, 10, 10),
-                decoration: roundedBoxWithShadow,
-                child: Column(
-                  children: [
-                    SizedBox(
-                      height: 42,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Padding(
-                            padding: EdgeInsets.zero,
-                            child: UnderlineText(
-                              text: L10n.of(context)!.postDeal,
-                              style: TextStyle(
-                                color: AppColor.theme,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w500,
-                              ),
-                              color: AppColor.secondary,
+            ),
+            const SizedBox(height: 15),
+            Column(
+              children: [
+                Container(
+                  color: Colors.white,
+                  width: MediaQuery.of(context).size.width,
+                  height: 40,
+                  alignment: Alignment.center,
+                  child: Theme(
+                    data: ThemeData(
+                      textTheme: Global.customTextTheme?.merge(
+                        const TextTheme(
+                          bodySmall: TextStyle(letterSpacing: -0.3),
+                          bodyMedium: TextStyle(letterSpacing: -0.3),
+                          bodyLarge: TextStyle(letterSpacing: -0.3),
+                        ),
+                      ),
+                    ),
+                    child: TabBar(
+                      dividerColor: AppColor.paragraph.withOpacity(0.2),
+                      tabAlignment: TabAlignment.fill,
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      labelPadding: EdgeInsets.zero,
+                      onTap: (value) async {
+                        _currentPage = value;
+                        setState(() {
+                          _pageController.animateToPage(
+                            _currentPage,
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.ease,
+                          );
+                        });
+                      },
+                      controller: _tabController,
+                      indicatorColor: AppColor.secondary,
+                      tabs: [
+                        Tab(
+                          child: Text(
+                            L10n.of(context)!.dealStatus,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: AppColor.paragraph,
                             ),
+                            softWrap: false,
+                            overflow: TextOverflow.fade,
                           ),
-                          Padding(
-                            padding: EdgeInsets.zero,
-                            child: TextButton(
-                              // Disable splash
-                              style: ButtonStyle(
-                                overlayColor: MaterialStateProperty.all(
-                                  Colors.transparent,
+                        ),
+                        Tab(
+                          child: Text(
+                            L10n.of(context)!.ratingsRecord,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: AppColor.paragraph,
+                            ),
+                            softWrap: false,
+                            overflow: TextOverflow.fade,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                ExpandablePageView(
+                  controller: _pageController,
+                  pageSnapping: true,
+                  onPageChanged: (value) {
+                    // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
+                    setState(() {
+                      _currentPage = value;
+                      _tabController.animateTo(
+                        _currentPage,
+                        duration: const Duration(
+                          milliseconds: 300,
+                        ),
+                      );
+                    });
+                  },
+                  scrollBehavior: DisableScrollGlow(),
+                  children: [
+                    Column(
+                      children: [
+                        Container(
+                          margin: const EdgeInsets.fromLTRB(15, 15, 15, 0),
+                          padding: const EdgeInsets.fromLTRB(10, 5, 10, 10),
+                          decoration: roundedBoxWithShadow,
+                          child: Column(
+                            children: [
+                              SizedBox(
+                                height: 42,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Padding(
+                                      padding: EdgeInsets.zero,
+                                      child: UnderlineText(
+                                        text: L10n.of(context)!.postDeal,
+                                        style: TextStyle(
+                                          color: AppColor.theme,
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                        color: AppColor.secondary,
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: EdgeInsets.zero,
+                                      child: TextButton(
+                                        // Disable splash
+                                        style: ButtonStyle(
+                                          overlayColor: MaterialStateProperty.all(
+                                            Colors.transparent,
+                                          ),
+                                        ),
+                                        onPressed: () {
+                                          if (context.mounted) {
+                                            Navigator.of(context)
+                                                .push(
+                                              MaterialPageRoute(
+                                                builder: (context) => const AllRecordScreen(
+                                                  isCreatedDeals: true,
+                                                ),
+                                              ),
+                                            )
+                                                .then((value) {
+                                              _controller?.dismissInfoPopup();
+                                            });
+                                          }
+                                        },
+                                        child: Text(
+                                          L10n.of(context)!.allRecords,
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 14,
+                                          ),
+                                          textAlign: TextAlign.end,
+                                        ),
+                                      ),
+                                    )
+                                  ],
                                 ),
                               ),
-                              onPressed: () {
-                                if (context.mounted) {
-                                  Navigator.of(context)
-                                      .push(
-                                    MaterialPageRoute(
-                                      builder: (context) => const AllRecordScreen(
-                                        isCreatedDeals: true,
+                              Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 6.0),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  children: [
+                                    SizedBox(
+                                      width: MediaQuery.of(context).size.width * 0.15,
+                                      child: IconTextButton(
+                                        onPress: () {
+                                          Navigator.of(context)
+                                              .push(
+                                            MaterialPageRoute(
+                                              builder: (context) => const PostDealRecordsScreen(
+                                                tabIndex: 0,
+                                              ),
+                                            ),
+                                          )
+                                              .then((value) {
+                                            _controller?.dismissInfoPopup();
+                                          });
+                                        },
+                                        image: Image.asset('assets/images/btn/applying.png'),
+                                        text: Text(
+                                          L10n.of(context)!.pPost,
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 12,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        badgeContent: _badgeContent(OrderStatus.dealerPost.fieldName),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: MediaQuery.of(context).size.width * 0.15,
+                                      child: IconTextButton(
+                                        onPress: () async {
+                                          Navigator.of(context)
+                                              .push(
+                                            MaterialPageRoute(
+                                              builder: (context) => const PostDealRecordsScreen(
+                                                tabIndex: 1,
+                                              ),
+                                            ),
+                                          )
+                                              .then((value) {
+                                            _controller?.dismissInfoPopup();
+                                          });
+                                        },
+                                        image: Image.asset('assets/images/btn/apply.png'),
+                                        text: Text(
+                                          L10n.of(context)!.pApply,
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 12,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        badgeContent: _badgeContent(OrderStatus.dealerApply.fieldName),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: MediaQuery.of(context).size.width * 0.15,
+                                      child: IconTextButton(
+                                        onPress: () {
+                                          Navigator.of(context)
+                                              .push(
+                                            MaterialPageRoute(
+                                              builder: (context) => const PostDealRecordsScreen(
+                                                tabIndex: 2,
+                                              ),
+                                            ),
+                                          )
+                                              .then((value) {
+                                            _controller?.dismissInfoPopup();
+                                          });
+                                        },
+                                        image: Image.asset('assets/images/btn/complete.png'),
+                                        text: Text(
+                                          L10n.of(context)!.pComplete,
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 12,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        badgeContent: _badgeContent(OrderStatus.dealerWaiting.fieldName),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: MediaQuery.of(context).size.width * 0.15,
+                                      child: IconTextButton(
+                                        onPress: () {
+                                          Navigator.of(context)
+                                              .push(
+                                            MaterialPageRoute(
+                                              builder: (context) => const PostDealRecordsScreen(
+                                                tabIndex: 3,
+                                              ),
+                                            ),
+                                          )
+                                              .then((value) {
+                                            _controller?.dismissInfoPopup();
+                                          });
+                                        },
+                                        image: Image.asset('assets/images/btn/comment.png'),
+                                        text: Text(
+                                          L10n.of(context)!.pRate,
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 12,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        badgeContent: _badgeContent(OrderStatus.dealerRate.fieldName),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: MediaQuery.of(context).size.width * 0.15,
+                                      child: IconTextButton(
+                                        onPress: () {
+                                          Navigator.of(context)
+                                              .push(
+                                            MaterialPageRoute(
+                                              builder: (context) => const PostDealRecordsScreen(
+                                                tabIndex: 4,
+                                              ),
+                                            ),
+                                          )
+                                              .then((value) {
+                                            _controller?.dismissInfoPopup();
+                                          });
+                                        },
+                                        image: Image.asset('assets/images/btn/reply.png'),
+                                        text: Text(
+                                          L10n.of(context)!.pReply,
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 12,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        badgeContent: _badgeContent(OrderStatus.dealerReply.fieldName),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          margin: const EdgeInsets.fromLTRB(15, 15, 15, 5),
+                          padding: const EdgeInsets.fromLTRB(10, 5, 10, 10),
+                          decoration: roundedBoxWithShadow,
+                          child: Column(
+                            children: [
+                              SizedBox(
+                                height: 42,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    UnderlineText(
+                                      text: L10n.of(context)!.doDeal,
+                                      style: TextStyle(
+                                        color: AppColor.theme,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                      color: AppColor.secondary,
+                                    ),
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.of(context)
+                                            .push(
+                                          MaterialPageRoute(
+                                            builder: (context) => const AllRecordScreen(
+                                              isCreatedDeals: false,
+                                            ),
+                                          ),
+                                        )
+                                            .then((value) {
+                                          _controller?.dismissInfoPopup();
+                                        });
+                                      },
+                                      child: Text(
+                                        L10n.of(context)!.allRecords,
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 14,
+                                        ),
+                                        textAlign: TextAlign.end,
+                                      ),
+                                    )
+                                  ],
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 6.0),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  children: [
+                                    SizedBox(
+                                      width: MediaQuery.of(context).size.width * 0.15,
+                                      child: IconTextButton(
+                                        onPress: () {
+                                          Navigator.of(context)
+                                              .push(
+                                            MaterialPageRoute(
+                                              builder: (context) => const DoDealRecordsScreen(
+                                                tabIndex: 0,
+                                              ),
+                                            ),
+                                          )
+                                              .then((value) {
+                                            _controller?.dismissInfoPopup();
+                                          });
+                                        },
+                                        image: Image.asset('assets/images/btn/applying.png'),
+                                        text: Text(
+                                          L10n.of(context)!.applying,
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 12,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        badgeContent: _badgeContent(OrderStatus.doerApplying.fieldName),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: MediaQuery.of(context).size.width * 0.15,
+                                      child: IconTextButton(
+                                        onPress: () {
+                                          Navigator.of(context)
+                                              .push(
+                                            MaterialPageRoute(
+                                              builder: (context) => const DoDealRecordsScreen(
+                                                tabIndex: 1,
+                                              ),
+                                            ),
+                                          )
+                                              .then((value) {
+                                            _controller?.dismissInfoPopup();
+                                          });
+                                        },
+                                        image: Image.asset('assets/images/btn/doing.png'),
+                                        text: Text(
+                                          L10n.of(context)!.inProgress,
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 12,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        badgeContent: _badgeContent(OrderStatus.doerProcessing.fieldName),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: MediaQuery.of(context).size.width * 0.15,
+                                      child: IconTextButton(
+                                        onPress: () {
+                                          Navigator.of(context)
+                                              .push(
+                                            MaterialPageRoute(
+                                              builder: (context) => const DoDealRecordsScreen(
+                                                tabIndex: 2,
+                                              ),
+                                            ),
+                                          )
+                                              .then((value) {
+                                            _controller?.dismissInfoPopup();
+                                          });
+                                        },
+                                        image: Image.asset('assets/images/btn/pay.png'),
+                                        text: Text(
+                                          L10n.of(context)!.waitingPayment,
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 12,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        badgeContent: _badgeContent(OrderStatus.doerPaying.fieldName),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: MediaQuery.of(context).size.width * 0.15,
+                                      child: IconTextButton(
+                                        onPress: () {
+                                          Navigator.of(context)
+                                              .push(
+                                            MaterialPageRoute(
+                                              builder: (context) => const DoDealRecordsScreen(
+                                                tabIndex: 3,
+                                              ),
+                                            ),
+                                          )
+                                              .then((value) {
+                                            _controller?.dismissInfoPopup();
+                                          });
+                                        },
+                                        image: Image.asset('assets/images/btn/comment.png'),
+                                        text: Text(
+                                          L10n.of(context)!.pRate,
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 12,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        badgeContent: _badgeContent(OrderStatus.doerRating.fieldName),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: MediaQuery.of(context).size.width * 0.15,
+                                      child: IconTextButton(
+                                        onPress: () {
+                                          Navigator.of(context)
+                                              .push(
+                                            MaterialPageRoute(
+                                              builder: (context) => const DoDealRecordsScreen(
+                                                tabIndex: 4,
+                                              ),
+                                            ),
+                                          )
+                                              .then((value) {
+                                            _controller?.dismissInfoPopup();
+                                          });
+                                        },
+                                        image: Image.asset('assets/images/btn/reply.png'),
+                                        text: Text(
+                                          L10n.of(context)!.pReply,
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 12,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        badgeContent: _badgeContent(OrderStatus.doerReplying.fieldName),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    Column(
+                      children: [
+                        Container(
+                          decoration: roundedBoxWithShadow,
+                          margin: const EdgeInsets.all(15),
+                          child: Column(
+                            children: [
+                              const SizedBox(
+                                height: 10,
+                              ),
+                              IntrinsicHeight(
+                                child: Padding(
+                                  padding: const EdgeInsets.only(top: 6.0),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                    children: [
+                                      Text.rich(
+                                        TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: AppLocalization.currentLocale == SupportedLocale.en
+                                                  ? '${L10n.of(context)!.postDeal.split(' ')[0]}\n'
+                                                  : '${L10n.of(context)!.postDeal.substring(0, 1)}\n',
+                                              style: TextStyle(
+                                                fontSize: 22,
+                                                color: AppColor.primary,
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text: AppLocalization.currentLocale == SupportedLocale.en
+                                                  ? L10n.of(context)!.postDeal.split(' ')[1]
+                                                  : L10n.of(context)!.postDeal.substring(1),
+                                              style: TextStyle(
+                                                fontSize: 15,
+                                                color: AppColor.primary,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (context) => RatingRecordsScreen(
+                                                tabIndex: 0,
+                                                userId: _user.id!,
+                                                isPost: true,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        child: Column(
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Image.asset(
+                                                  'assets/images/btn/king.png',
+                                                  height: 30,
+                                                ),
+                                                Text(
+                                                  '${!isFetching ? countEstimate(score['create']['good']) : 0}',
+                                                  style: TextStyle(
+                                                    color: AppColor.primary,
+                                                    fontSize: 20,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(
+                                              height: 3,
+                                            ),
+                                            Text(
+                                              L10n.of(context)!.good,
+                                              style: TextStyle(
+                                                color: AppColor.primary,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      VerticalDivider(
+                                        thickness: 1.2,
+                                        color: AppColor.secondary,
+                                        width: 0,
+                                      ),
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (context) => RatingRecordsScreen(
+                                                tabIndex: 1,
+                                                userId: _user.id!,
+                                                isPost: true,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        child: Column(
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Image.asset(
+                                                  'assets/images/btn/pro.png',
+                                                  height: 30,
+                                                ),
+                                                Text(
+                                                  '${!isFetching ? countEstimate(score['create']['mid']) : 0}',
+                                                  style: TextStyle(
+                                                    color: AppColor.primary,
+                                                    fontSize: 20,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(
+                                              height: 3,
+                                            ),
+                                            Text(
+                                              L10n.of(context)!.mid,
+                                              style: TextStyle(
+                                                color: AppColor.primary,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      VerticalDivider(
+                                        thickness: 1.2,
+                                        width: 0,
+                                        color: AppColor.secondary,
+                                      ),
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (context) => RatingRecordsScreen(
+                                                tabIndex: 2,
+                                                userId: _user.id!,
+                                                isPost: true,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        child: Column(
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Image.asset(
+                                                  'assets/images/btn/new.png',
+                                                  height: 30,
+                                                ),
+                                                Text(
+                                                  '${!isFetching ? countEstimate(score['create']['bad']) : 0}',
+                                                  style: TextStyle(
+                                                    color: AppColor.primary,
+                                                    fontSize: 20,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(
+                                              height: 3,
+                                            ),
+                                            Text(
+                                              L10n.of(context)!.bad,
+                                              style: TextStyle(
+                                                color: AppColor.primary,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(
+                                height: 10,
+                              ),
+                              SizedBox(
+                                width: MediaQuery.of(context).size.width,
+                                child: !isFetching
+                                    ? Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                        children: [
+                                          for (int i = 0; i < postCriteria.length; i++)
+                                            SizedBox(
+                                              width: MediaQuery.of(context).size.width * 0.18,
+                                              child: Text(
+                                                '${postCriteria[i]} ${score['create']['c${i + 1}']}',
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: AppColor.paragraph,
+                                                ),
+                                                textAlign: TextAlign.center,
+                                                maxLines: 3,
+                                              ),
+                                            ),
+                                        ],
+                                      )
+                                    : Container(),
+                              ),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                children: [
+                                  Container(
+                                    margin: const EdgeInsets.only(top: 10),
+                                    width: MediaQuery.of(context).size.width * 0.4,
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                        color: AppColor.primary,
+                                      ),
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    child: TextButton(
+                                      onPressed: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (context) => PartnerPostDealScreen(
+                                              tabIndex: 0,
+                                              partnerId: _user.id!,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      style: TextButton.styleFrom(
+                                        padding: EdgeInsets.zero,
+                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                      ),
+                                      child: Text(
+                                        '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${count['dealer_done'] ?? 0}',
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    margin: const EdgeInsets.only(top: 10),
+                                    width: MediaQuery.of(context).size.width * 0.4,
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                        color: AppColor.primary,
+                                      ),
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    child: TextButton(
+                                      onPressed: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (context) => PartnerPostDealScreen(
+                                              tabIndex: 1,
+                                              partnerId: _user.id!,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      style: TextButton.styleFrom(
+                                        padding: EdgeInsets.zero,
+                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                      ),
+                                      child: Text(
+                                        '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ${count['dealer_cancel_dealing'] ?? 0}',
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                        ),
                                       ),
                                     ),
                                   )
-                                      .then((value) {
-                                    _controller?.dismissInfoPopup();
-                                  });
-                                }
-                              },
-                              child: Text(
-                                L10n.of(context)!.allRecords,
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 14,
-                                ),
-                                textAlign: TextAlign.end,
+                                ],
                               ),
-                            ),
-                          )
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6.0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.15,
-                            child: IconTextButton(
-                              onPress: () {
-                                Navigator.of(context)
-                                    .push(
-                                  MaterialPageRoute(
-                                    builder: (context) => const PostDealRecordsScreen(
-                                      tabIndex: 0,
+                              const SizedBox(
+                                height: 10,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          margin: const EdgeInsets.fromLTRB(15, 0, 15, 15),
+                          decoration: roundedBoxWithShadow,
+                          child: Column(
+                            children: [
+                              const SizedBox(
+                                height: 10,
+                              ),
+                              IntrinsicHeight(
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  children: [
+                                    Text.rich(
+                                      TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: AppLocalization.currentLocale == SupportedLocale.en
+                                                ? '${L10n.of(context)!.doDeal.split(' ')[0]}\n'
+                                                : '${L10n.of(context)!.doDeal.substring(0, 1)}\n',
+                                            style: TextStyle(
+                                              fontSize: 22,
+                                              color: AppColor.primary,
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: AppLocalization.currentLocale == SupportedLocale.en
+                                                ? L10n.of(context)!.doDeal.split(' ')[1]
+                                                : L10n.of(context)!.doDeal.substring(1),
+                                            style: TextStyle(
+                                              fontSize: 15,
+                                              color: AppColor.primary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (context) => RatingRecordsScreen(
+                                              tabIndex: 0,
+                                              userId: _user.id!,
+                                              isPost: false,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Image.asset(
+                                                'assets/images/btn/king.png',
+                                                height: 30,
+                                              ),
+                                              Text(
+                                                '${!isFetching ? countEstimate(score['accept']['good']) : 0}',
+                                                style: TextStyle(
+                                                  color: AppColor.primary,
+                                                  fontSize: 20,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(
+                                            height: 3,
+                                          ),
+                                          Text(
+                                            L10n.of(context)!.good,
+                                            style: TextStyle(
+                                              color: AppColor.primary,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    VerticalDivider(
+                                      thickness: 1.2,
+                                      width: 0,
+                                      color: AppColor.secondary,
+                                    ),
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (context) => RatingRecordsScreen(
+                                              tabIndex: 1,
+                                              userId: _user.id!,
+                                              isPost: false,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Image.asset(
+                                                'assets/images/btn/pro.png',
+                                                height: 30,
+                                              ),
+                                              Text(
+                                                '${!isFetching ? countEstimate(score['accept']['mid']) : 0}',
+                                                style: TextStyle(
+                                                  color: AppColor.primary,
+                                                  fontSize: 20,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(
+                                            height: 3,
+                                          ),
+                                          Text(
+                                            L10n.of(context)!.mid,
+                                            style: TextStyle(
+                                              color: AppColor.primary,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    VerticalDivider(
+                                      thickness: 1.2,
+                                      width: 0,
+                                      color: AppColor.secondary,
+                                    ),
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (context) => RatingRecordsScreen(
+                                              tabIndex: 2,
+                                              userId: _user.id!,
+                                              isPost: false,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Image.asset(
+                                                'assets/images/btn/new.png',
+                                                height: 30,
+                                              ),
+                                              Text(
+                                                '${!isFetching ? countEstimate(score['accept']['bad']) : 0}',
+                                                style: TextStyle(
+                                                  color: AppColor.primary,
+                                                  fontSize: 20,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(
+                                            height: 3,
+                                          ),
+                                          Text(
+                                            L10n.of(context)!.bad,
+                                            style: TextStyle(
+                                              color: AppColor.primary,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(
+                                height: 10,
+                              ),
+                              SizedBox(
+                                width: MediaQuery.of(context).size.width,
+                                child: !isFetching
+                                    ? Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                        children: [
+                                          for (int i = 0; i < doCriteria.length; i++)
+                                            SizedBox(
+                                              width: MediaQuery.of(context).size.width * 0.18,
+                                              child: Text(
+                                                '${doCriteria[i]} ${score['accept']['c${i + 1}']}',
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: AppColor.paragraph,
+                                                ),
+                                                textAlign: TextAlign.center,
+                                                maxLines: 3,
+                                              ),
+                                            ),
+                                        ],
+                                      )
+                                    : Container(),
+                              ),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                children: [
+                                  Container(
+                                    margin: const EdgeInsets.symmetric(vertical: 10),
+                                    width: MediaQuery.of(context).size.width * 0.26,
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                        color: AppColor.primary,
+                                      ),
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    child: TextButton(
+                                      onPressed: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (context) => PartnerDoDealScreen(
+                                              tabIndex: 0,
+                                              partnerId: _user.id!,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      style: TextButton.styleFrom(
+                                        padding: EdgeInsets.zero,
+                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                      ),
+                                      child: Text(
+                                        '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${count['doer_done'] ?? 0}',
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                )
-                                    .then((value) {
-                                  _controller?.dismissInfoPopup();
-                                });
-                              },
-                              image: Image.asset('assets/images/btn/applying.png'),
-                              text: Text(
-                                L10n.of(context)!.pPost,
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 12,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                              badgeContent: _badgeContent(OrderStatus.dealerPost.fieldName),
-                            ),
-                          ),
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.15,
-                            child: IconTextButton(
-                              onPress: () async {
-                                Navigator.of(context)
-                                    .push(
-                                  MaterialPageRoute(
-                                    builder: (context) => const PostDealRecordsScreen(
-                                      tabIndex: 1,
+                                  Container(
+                                    margin: const EdgeInsets.symmetric(vertical: 10),
+                                    width: MediaQuery.of(context).size.width * 0.26,
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                        color: AppColor.primary,
+                                      ),
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    child: TextButton(
+                                      onPressed: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (context) => PartnerDoDealScreen(
+                                              tabIndex: 1,
+                                              partnerId: _user.id!,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      style: TextButton.styleFrom(
+                                        padding: EdgeInsets.zero,
+                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                      ),
+                                      child: Text(
+                                        '${L10n.of(context)!.failedDeal.split(RegExp(r' '))[0]} ${count['doer_fail'] ?? 0}',
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                )
-                                    .then((value) {
-                                  _controller?.dismissInfoPopup();
-                                });
-                              },
-                              image: Image.asset('assets/images/btn/apply.png'),
-                              text: Text(
-                                L10n.of(context)!.pApply,
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 12,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                              badgeContent: _badgeContent(OrderStatus.dealerApply.fieldName),
-                            ),
-                          ),
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.15,
-                            child: IconTextButton(
-                              onPress: () {
-                                Navigator.of(context)
-                                    .push(
-                                  MaterialPageRoute(
-                                    builder: (context) => const PostDealRecordsScreen(
-                                      tabIndex: 2,
+                                  Container(
+                                    margin: const EdgeInsets.symmetric(vertical: 10),
+                                    width: MediaQuery.of(context).size.width * 0.26,
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                        color: AppColor.primary,
+                                      ),
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    child: TextButton(
+                                      onPressed: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (context) => PartnerDoDealScreen(
+                                              tabIndex: 2,
+                                              partnerId: _user.id!,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      style: TextButton.styleFrom(
+                                        padding: EdgeInsets.zero,
+                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                      ),
+                                      child: Text(
+                                        '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ${count['doer_cancel_dealing'] ?? 0}',
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                )
-                                    .then((value) {
-                                  _controller?.dismissInfoPopup();
-                                });
-                              },
-                              image: Image.asset('assets/images/btn/complete.png'),
-                              text: Text(
-                                L10n.of(context)!.pComplete,
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 12,
-                                ),
-                                textAlign: TextAlign.center,
+                                ],
                               ),
-                              badgeContent: _badgeContent(OrderStatus.dealerWaiting.fieldName),
-                            ),
-                          ),
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.15,
-                            child: IconTextButton(
-                              onPress: () {
-                                Navigator.of(context)
-                                    .push(
-                                  MaterialPageRoute(
-                                    builder: (context) => const PostDealRecordsScreen(
-                                      tabIndex: 3,
-                                    ),
-                                  ),
-                                )
-                                    .then((value) {
-                                  _controller?.dismissInfoPopup();
-                                });
-                              },
-                              image: Image.asset('assets/images/btn/comment.png'),
-                              text: Text(
-                                L10n.of(context)!.pRate,
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 12,
-                                ),
-                                textAlign: TextAlign.center,
+                              const SizedBox(
+                                height: 10,
                               ),
-                              badgeContent: _badgeContent(OrderStatus.dealerRate.fieldName),
-                            ),
+                            ],
                           ),
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.15,
-                            child: IconTextButton(
-                              onPress: () {
-                                Navigator.of(context)
-                                    .push(
-                                  MaterialPageRoute(
-                                    builder: (context) => const PostDealRecordsScreen(
-                                      tabIndex: 4,
-                                    ),
-                                  ),
-                                )
-                                    .then((value) {
-                                  _controller?.dismissInfoPopup();
-                                });
-                              },
-                              image: Image.asset('assets/images/btn/reply.png'),
-                              text: Text(
-                                L10n.of(context)!.pReply,
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 12,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                              badgeContent: _badgeContent(OrderStatus.dealerReply.fieldName),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 15),
-              Container(
-                padding: const EdgeInsets.fromLTRB(10, 5, 10, 10),
-                decoration: roundedBoxWithShadow,
-                child: Column(
-                  children: [
-                    SizedBox(
-                      height: 42,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          UnderlineText(
-                            text: L10n.of(context)!.doDeal,
-                            style: TextStyle(
-                              color: AppColor.theme,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w500,
-                            ),
-                            color: AppColor.secondary,
-                          ),
-                          TextButton(
-                            onPressed: () {
-                              Navigator.of(context)
-                                  .push(
-                                MaterialPageRoute(
-                                  builder: (context) => const AllRecordScreen(
-                                    isCreatedDeals: false,
-                                  ),
-                                ),
-                              )
-                                  .then((value) {
-                                _controller?.dismissInfoPopup();
-                              });
-                            },
-                            child: Text(
-                              L10n.of(context)!.allRecords,
-                              style: TextStyle(
-                                color: AppColor.paragraph,
-                                fontSize: 14,
-                              ),
-                              textAlign: TextAlign.end,
-                            ),
-                          )
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6.0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.15,
-                            child: IconTextButton(
-                              onPress: () {
-                                Navigator.of(context)
-                                    .push(
-                                  MaterialPageRoute(
-                                    builder: (context) => const DoDealRecordsScreen(
-                                      tabIndex: 0,
-                                    ),
-                                  ),
-                                )
-                                    .then((value) {
-                                  _controller?.dismissInfoPopup();
-                                });
-                              },
-                              image: Image.asset('assets/images/btn/applying.png'),
-                              text: Text(
-                                L10n.of(context)!.applying,
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 12,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                              badgeContent: _badgeContent(OrderStatus.doerApplying.fieldName),
-                            ),
-                          ),
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.15,
-                            child: IconTextButton(
-                              onPress: () {
-                                Navigator.of(context)
-                                    .push(
-                                  MaterialPageRoute(
-                                    builder: (context) => const DoDealRecordsScreen(
-                                      tabIndex: 1,
-                                    ),
-                                  ),
-                                )
-                                    .then((value) {
-                                  _controller?.dismissInfoPopup();
-                                });
-                              },
-                              image: Image.asset('assets/images/btn/doing.png'),
-                              text: Text(
-                                L10n.of(context)!.inProgress,
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 12,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                              badgeContent: _badgeContent(OrderStatus.doerProcessing.fieldName),
-                            ),
-                          ),
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.15,
-                            child: IconTextButton(
-                              onPress: () {
-                                Navigator.of(context)
-                                    .push(
-                                  MaterialPageRoute(
-                                    builder: (context) => const DoDealRecordsScreen(
-                                      tabIndex: 2,
-                                    ),
-                                  ),
-                                )
-                                    .then((value) {
-                                  _controller?.dismissInfoPopup();
-                                });
-                              },
-                              image: Image.asset('assets/images/btn/pay.png'),
-                              text: Text(
-                                L10n.of(context)!.waitingPayment,
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 12,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                              badgeContent: _badgeContent(OrderStatus.doerPaying.fieldName),
-                            ),
-                          ),
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.15,
-                            child: IconTextButton(
-                              onPress: () {
-                                Navigator.of(context)
-                                    .push(
-                                  MaterialPageRoute(
-                                    builder: (context) => const DoDealRecordsScreen(
-                                      tabIndex: 3,
-                                    ),
-                                  ),
-                                )
-                                    .then((value) {
-                                  _controller?.dismissInfoPopup();
-                                });
-                              },
-                              image: Image.asset('assets/images/btn/comment.png'),
-                              text: Text(
-                                L10n.of(context)!.pRate,
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 12,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                              badgeContent: _badgeContent(OrderStatus.doerRating.fieldName),
-                            ),
-                          ),
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.15,
-                            child: IconTextButton(
-                              onPress: () {
-                                Navigator.of(context)
-                                    .push(
-                                  MaterialPageRoute(
-                                    builder: (context) => const DoDealRecordsScreen(
-                                      tabIndex: 4,
-                                    ),
-                                  ),
-                                )
-                                    .then((value) {
-                                  _controller?.dismissInfoPopup();
-                                });
-                              },
-                              image: Image.asset('assets/images/btn/reply.png'),
-                              text: Text(
-                                L10n.of(context)!.pReply,
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 12,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                              badgeContent: _badgeContent(OrderStatus.doerReplying.fieldName),
-                            ),
-                          ),
-                        ],
-                      ),
+                        )
+                      ],
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ),
       ),
     );

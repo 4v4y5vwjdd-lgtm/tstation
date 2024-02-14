@@ -2181,6 +2181,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Waiting for response...'**
   String get waitForRespond2;
+
+  /// No description provided for @dealStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Deal Status'**
+  String get dealStatus;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

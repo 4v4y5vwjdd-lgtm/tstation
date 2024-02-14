@@ -1,4 +1,3 @@
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../config/definition.dart';
@@ -11,8 +10,6 @@ import '../../../../styles/box_decoration.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
-import '../../../../utils/toast.dart';
-import '../../../../widgets/screen/view_order_screen.dart';
 import '../../widgets/deal_record.dart';
 import '../partner_details_screen.dart';
 
@@ -461,20 +458,6 @@ class CancelledDealScreen extends StatelessWidget {
                             ? DealRecord(
                                 order: order!,
                                 disableDate: true,
-                                onTap: () async {
-                                  if ((await Connectivity().checkConnectivity()) != ConnectivityResult.none &&
-                                      context.mounted) {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (context) => ViewOrderScreen(
-                                          order: order!,
-                                        ),
-                                      ),
-                                    );
-                                  } else {
-                                    AppToast.alert(L10n.of(context)!.noConnection);
-                                  }
-                                },
                               )
                             : Container(),
                       )

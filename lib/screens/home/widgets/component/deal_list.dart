@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 
 import '../../../../config/definition.dart';
 import '../../../../enums/supported_locale.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
+import '../../../../models/user.dart';
 import '../../../../styles/box_decoration.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/text.dart';
@@ -15,6 +17,7 @@ class DealList extends StatelessWidget {
   final Order order;
   final bool search;
   final bool showBorder;
+  final String? displayStatus;
   final void Function()? onTap;
   const DealList({
     super.key,
@@ -22,6 +25,7 @@ class DealList extends StatelessWidget {
     this.onTap,
     this.search = true,
     this.showBorder = true,
+    this.displayStatus,
   });
 
   @override
@@ -50,28 +54,38 @@ class DealList extends StatelessWidget {
           color: AppColor.secondary,
           child: Column(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                        child: Row(
-                          children: [
-                            Text(
-                              timeAgoDisplay(order.updateTime),
-                              style: const TextStyle(
-                                fontSize: 10,
-                              ),
-                              textAlign: TextAlign.end,
-                            ),
-                          ],
-                        ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                child: Row(
+                  mainAxisAlignment: displayStatus != null ? MainAxisAlignment.spaceBetween : MainAxisAlignment.end,
+                  children: [
+                    Text(
+                      timeAgoDisplay(order.updateTime),
+                      style: const TextStyle(
+                        fontSize: 10,
                       ),
-                    ],
-                  ),
-                ],
+                      textAlign: TextAlign.end,
+                    ),
+                    displayStatus != null
+                        ? Padding(
+                            padding: const EdgeInsets.only(left: 5),
+                            child: UnderlineText(
+                              text: order.statusId == 12 &&
+                                      order.applicantsId?.length != null &&
+                                      order.applicantsId!.isNotEmpty &&
+                                      GetIt.instance.get<User>().id == order.ownerId
+                                  ? L10n.of(context)!.toBeAccepted
+                                  : displayStatus!.replaceAll(RegExp(r'\.'), ''),
+                              style: TextStyle(
+                                color: AppColor.primary,
+                                fontSize: 16,
+                              ),
+                              color: AppColor.secondary,
+                            ),
+                          )
+                        : Container(),
+                  ],
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 5, 12, 0),
@@ -146,14 +160,14 @@ class DealList extends StatelessWidget {
                               if (noImage) ...[
                                 Row(
                                   children: [
-                                    SizedBox(
-                                      width: MediaQuery.of(context).size.width * 0.7,
+                                    Expanded(
                                       child: Text(
                                         order.title,
                                         style: const TextStyle(
                                           fontWeight: FontWeight.w500,
                                           fontSize: 20,
                                         ),
+                                        textAlign: TextAlign.end,
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                       ),

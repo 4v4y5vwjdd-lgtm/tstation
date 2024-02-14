@@ -109,7 +109,7 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
                               text: '\n${L10n.of(context)!.mapRangeSearch}',
                               style: TextStyle(
                                 color: AppColor.hint,
-                                fontSize: 11,
+                                fontSize: 12,
                               ),
                             ),
                           ],

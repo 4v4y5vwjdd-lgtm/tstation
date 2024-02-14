@@ -15,6 +15,7 @@ import '../../../models/partner.dart';
 import '../../../models/payment.dart';
 import '../../../models/review.dart';
 import '../../../models/user.dart';
+import '../../../utils/deal.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
@@ -87,7 +88,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
           userId: widget.partnerId,
           status: status,
           page: _page[status]!,
-          review: true,
+          sort: status == OrderStatus.dealerCancelDealing ? 'reply' : 'review',
         );
       }
       _response = response;
@@ -105,22 +106,6 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
       } else {
         _refreshController[status]!.loadComplete();
       }
-      // if (status == OrderStatus.dealerDone) {
-      //   _orders[status]!.removeWhere((order) {
-      //     var review = order.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull;
-      //     return review == null;
-      //   });
-      //   _orders[status]!.sort(
-      //     (a, b) {
-      //       var aReview = a.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull;
-      //       var bReview = b.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull;
-      //       if (aReview != null && bReview != null) {
-      //         return bReview.createTime.compareTo(aReview.createTime);
-      //       }
-      //       return 0;
-      //     },
-      //   );
-      // } else {}
       // Wait for scroll controller to get the max extent of the page
       await Future.delayed(const Duration(milliseconds: 50));
       _scrollListener();
@@ -397,6 +382,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                               order: order,
                                               showBorder: true,
                                               disableUsername: true,
+                                              customTime: DateTime.parse(order.replyDetails?['created_at']),
                                               onTap: () async {
                                                 context.loaderOverlay.show();
                                                 Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
