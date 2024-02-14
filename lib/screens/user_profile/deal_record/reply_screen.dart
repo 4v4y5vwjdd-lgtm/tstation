@@ -1,4 +1,3 @@
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
@@ -14,8 +13,6 @@ import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
-import '../../../utils/toast.dart';
-import '../../../widgets/screen/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
 import 'do_deal_records_screen.dart';
@@ -285,20 +282,6 @@ class _ReplyScreenState extends State<ReplyScreen> {
                         child: DealRecord(
                           order: widget.order,
                           disableDate: true,
-                          onTap: () async {
-                            if ((await Connectivity().checkConnectivity()) != ConnectivityResult.none &&
-                                context.mounted) {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => ViewOrderScreen(
-                                    order: widget.order,
-                                  ),
-                                ),
-                              );
-                            } else {
-                              AppToast.alert(L10n.of(context)!.noConnection);
-                            }
-                          },
                         ),
                       )
                     ],

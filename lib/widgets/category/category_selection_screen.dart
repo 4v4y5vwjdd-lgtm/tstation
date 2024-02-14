@@ -133,7 +133,7 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
                           widget.description ?? L10n.of(context)!.maxCategory(widget.max),
                           style: TextStyle(
                             color: AppColor.hint,
-                            fontSize: 12,
+                            fontSize: 13,
                           ),
                         ),
                         for (MainCategory category in snapshot.data ?? [])

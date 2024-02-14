@@ -328,7 +328,7 @@ class DealRecord extends StatelessWidget {
                                           ),
                                         ),
                                         padding: MaterialStateProperty.all(
-                                          const EdgeInsets.symmetric(horizontal: 7),
+                                          const EdgeInsets.symmetric(horizontal: 10),
                                         ),
                                         minimumSize: MaterialStateProperty.all(
                                           const Size(0, 30),
@@ -349,7 +349,7 @@ class DealRecord extends StatelessWidget {
                                         capitalize(buttonsTexts![i]),
                                         style: TextStyle(
                                           color: (buttonOutlined?[i] ?? true) ? buttonsColors![i] : Colors.white,
-                                          fontSize: 14,
+                                          fontSize: 13,
                                         ),
                                         textAlign: TextAlign.center,
                                       ),
@@ -521,7 +521,7 @@ class DealRecord extends StatelessWidget {
                                                 buttonsColors![i],
                                               ),
                                         padding: MaterialStateProperty.all(
-                                          const EdgeInsets.symmetric(horizontal: 7),
+                                          const EdgeInsets.symmetric(horizontal: 10),
                                         ),
                                         minimumSize: MaterialStateProperty.all(
                                           const Size(0, 30),
@@ -531,7 +531,7 @@ class DealRecord extends StatelessWidget {
                                         capitalize(buttonsTexts![i]),
                                         style: TextStyle(
                                           color: (buttonOutlined?[i] ?? true) ? buttonsColors![i] : Colors.white,
-                                          fontSize: 14,
+                                          fontSize: 13,
                                         ),
                                         textAlign: TextAlign.center,
                                       ),

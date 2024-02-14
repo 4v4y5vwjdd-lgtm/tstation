@@ -1081,10 +1081,13 @@ class L10nZh extends L10n {
   String get dealDeleted => '此任务已被删除';
 
   @override
-  String get publishedDeal => '已发布任務';
+  String get publishedDeal => '发布中任務';
 
   @override
   String get waitForRespond2 => '等待回应...';
+
+  @override
+  String get dealStatus => '任务状态';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2166,8 +2169,11 @@ class L10nZhHk extends L10nZh {
   String get dealDeleted => '此任務已被刪除';
 
   @override
-  String get publishedDeal => '已發布任務';
+  String get publishedDeal => '發布中任務';
 
   @override
   String get waitForRespond2 => '等待回應...';
+
+  @override
+  String get dealStatus => '任務狀態';
 }

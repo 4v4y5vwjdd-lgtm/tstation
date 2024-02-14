@@ -1,4 +1,3 @@
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 
@@ -23,7 +22,6 @@ import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/horizontal_icon_text_button.dart';
-import '../../../widgets/screen/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/rating_bar.dart';
 
@@ -259,20 +257,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
                           child: DealRecord(
                             order: widget.order,
                             disableDate: true,
-                            onTap: () async {
-                              if ((await Connectivity().checkConnectivity()) != ConnectivityResult.none &&
-                                  context.mounted) {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => ViewOrderScreen(
-                                      order: widget.order,
-                                    ),
-                                  ),
-                                );
-                              } else {
-                                AppToast.alert(L10n.of(context)!.noConnection);
-                              }
-                            },
                           ),
                         )
                       ],

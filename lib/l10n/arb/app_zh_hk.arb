@@ -360,6 +360,7 @@
   "doer2": "接單者",
   "failedTime": "失敗時間",
   "dealDeleted": "此任務已被刪除",
-  "publishedDeal": "已發布任務",
-  "waitForRespond2": "等待回應..."
+  "publishedDeal": "發布中任務",
+  "waitForRespond2": "等待回應...",
+  "dealStatus": "任務狀態"
 }

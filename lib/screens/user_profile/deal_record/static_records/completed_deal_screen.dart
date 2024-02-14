@@ -1,4 +1,3 @@
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
@@ -16,8 +15,6 @@ import '../../../../styles/box_decoration.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
-import '../../../../utils/toast.dart';
-import '../../../../widgets/screen/view_order_screen.dart';
 import '../../widgets/deal_record.dart';
 import '../../widgets/rating_bar.dart';
 import '../partner_details_screen.dart';
@@ -280,7 +277,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                                   : '${L10n.of(context)!.doer2}: ',
                                               style: TextStyle(
                                                 color: AppColor.primary,
-                                                fontSize: 12,
+                                                fontSize: 14,
                                               ),
                                             ),
                                             const SizedBox(
@@ -315,7 +312,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                                       widget.doRecord ? widget.dealer.username : widget.doer.username,
                                                       style: TextStyle(
                                                         color: AppColor.paragraph,
-                                                        fontSize: 12,
+                                                        fontSize: 14,
                                                         fontWeight: FontWeight.w400,
                                                       ),
                                                     ),
@@ -375,7 +372,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                           '${L10n.of(context)!.rComment}: ',
                                           style: TextStyle(
                                             color: AppColor.primary,
-                                            fontSize: 12,
+                                            fontSize: 14,
                                           ),
                                           strutStyle: const StrutStyle(
                                             height: 1.5,
@@ -389,7 +386,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                             widget.review?.description ?? L10n.of(context)!.noRComment,
                                             style: TextStyle(
                                               color: AppColor.paragraph,
-                                              fontSize: 12,
+                                              fontSize: 14,
                                             ),
                                             strutStyle: const StrutStyle(
                                               height: 1.5,
@@ -436,20 +433,6 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                         child: DealRecord(
                           order: widget.order,
                           disableDate: true,
-                          onTap: () async {
-                            if ((await Connectivity().checkConnectivity()) != ConnectivityResult.none &&
-                                context.mounted) {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => ViewOrderScreen(
-                                    order: widget.order,
-                                  ),
-                                ),
-                              );
-                            } else {
-                              AppToast.alert(L10n.of(context)!.noConnection);
-                            }
-                          },
                         ),
                       )
                     ],

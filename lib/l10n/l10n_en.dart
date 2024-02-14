@@ -1092,4 +1092,7 @@ class L10nEn extends L10n {
 
   @override
   String get waitForRespond2 => 'Waiting for response...';
+
+  @override
+  String get dealStatus => 'Deal Status';
 }

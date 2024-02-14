@@ -1,4 +1,3 @@
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
@@ -18,9 +17,7 @@ import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
-import '../../../utils/toast.dart';
 import '../../../widgets/popup_menu.dart';
-import '../../../widgets/screen/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
 import 'do_deal_records_screen.dart';
@@ -675,20 +672,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                           child: DealRecord(
                             order: widget.order,
                             disableDate: true,
-                            onTap: () async {
-                              if ((await Connectivity().checkConnectivity()) != ConnectivityResult.none &&
-                                  context.mounted) {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => ViewOrderScreen(
-                                      order: widget.order,
-                                    ),
-                                  ),
-                                );
-                              } else {
-                                AppToast.alert(L10n.of(context)!.noConnection);
-                              }
-                            },
                           ),
                         )
                       ],
@@ -750,18 +733,27 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                             );
                                           },
                                           style: TextButton.styleFrom(
-                                            padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
+                                            padding: EdgeInsets.zero,
                                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                             minimumSize: const Size(0, 0),
-                                            backgroundColor: AppColor.primary,
                                           ),
-                                          child: Text(
-                                            widget.partner.username,
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w400,
-                                            ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(
+                                                Icons.person,
+                                                color: AppColor.paragraph,
+                                                size: 16,
+                                              ),
+                                              Text(
+                                                widget.partner.username,
+                                                style: TextStyle(
+                                                  color: AppColor.paragraph,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ),

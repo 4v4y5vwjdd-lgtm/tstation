@@ -87,7 +87,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
           userId: widget.partnerId,
           status: status,
           page: _page[status]!,
-          review: true,
+          sort: 'review',
         );
       }
       _response = response;
@@ -105,22 +105,6 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
       } else {
         _refreshController[status]!.loadComplete();
       }
-      // if (status == OrderStatus.dealerDone) {
-      //   _orders[status]!.removeWhere((order) {
-      //     var review = order.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull;
-      //     return review == null;
-      //   });
-      //   _orders[status]!.sort(
-      //     (a, b) {
-      //       var aReview = a.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull;
-      //       var bReview = b.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull;
-      //       if (aReview != null && bReview != null) {
-      //         return bReview.createTime.compareTo(aReview.createTime);
-      //       }
-      //       return 0;
-      //     },
-      //   );
-      // } else {}
       // Wait for scroll controller to get the max extent of the page
       await Future.delayed(const Duration(milliseconds: 50));
       _scrollListener();

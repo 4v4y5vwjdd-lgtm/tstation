@@ -95,6 +95,7 @@ class _RatingRecordState extends State<RatingRecord> {
             decoration: roundedBoxWithShadow,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

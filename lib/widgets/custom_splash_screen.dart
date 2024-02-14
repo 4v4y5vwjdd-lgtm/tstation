@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../config/definition.dart';
 import '../main.dart';
 import '../models/review.dart';
 import '../services/api.dart';
@@ -18,6 +19,7 @@ class CustomSplashScreen extends StatefulWidget {
   final bool showStatusBar;
 
   final Future future;
+  final Locale locale;
 
   final Widget done;
   final Uri? initialUri;
@@ -29,6 +31,7 @@ class CustomSplashScreen extends StatefulWidget {
     required this.done,
     this.showStatusBar = true,
     this.initialUri,
+    required this.locale,
   });
 
   @override
@@ -59,6 +62,8 @@ class _CustomSplashScreenState extends State<CustomSplashScreen> {
     hideStatusBar(widget.showStatusBar);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await widget.future.then((value) async {
+        // For google font to correctly identify the initial app language
+        DealApp.setLocale(context, widget.locale);
         Navigator.of(navigatorKey.currentContext!).pushAndRemoveUntil(
           MaterialPageRoute(
             builder: (context) => widget.done,

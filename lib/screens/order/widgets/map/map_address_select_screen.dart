@@ -130,7 +130,9 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
                       ),
                     ),
                     TitledTextFormField(
-                      title: Text(L10n.of(context)!.selectedLocation),
+                      title: Text(
+                        L10n.of(context)!.selectedLocation,
+                      ),
                       field: TextFormField(
                         style: TextStyle(color: AppColor.primary),
                         decoration: InputDecoration(
@@ -170,7 +172,9 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
                     highlightElevation: 0,
                     backgroundColor: AppColor.primary.withOpacity(0.7),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                    label: WhiteText(L10n.of(context)!.proceed),
+                    label: WhiteText(
+                      L10n.of(context)!.proceed,
+                    ),
                   ),
                 ),
               ),

@@ -364,5 +364,6 @@
   "failedTime": "Failed Time",
   "dealDeleted": "This deal is deleted",
   "publishedDeal": "Published Deals",
-  "waitForRespond2": "Waiting for response..."
+  "waitForRespond2": "Waiting for response...",
+  "dealStatus": "Deal Status"
 }

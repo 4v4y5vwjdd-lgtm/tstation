@@ -1,4 +1,3 @@
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
@@ -13,8 +12,6 @@ import '../../../../styles/box_decoration.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
-import '../../../../utils/toast.dart';
-import '../../../../widgets/screen/view_order_screen.dart';
 import '../../../order/order_screen.dart';
 import '../../widgets/deal_record.dart';
 
@@ -214,20 +211,6 @@ class ClosedDealScreen extends StatelessWidget {
                         child: DealRecord(
                           order: order,
                           disableDate: true,
-                          onTap: () async {
-                            if ((await Connectivity().checkConnectivity()) != ConnectivityResult.none &&
-                                context.mounted) {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => ViewOrderScreen(
-                                    order: order,
-                                  ),
-                                ),
-                              );
-                            } else {
-                              AppToast.alert(L10n.of(context)!.noConnection);
-                            }
-                          },
                         ),
                       ),
                     ],

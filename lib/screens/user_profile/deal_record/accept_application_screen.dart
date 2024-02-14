@@ -1,4 +1,3 @@
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
 import '../../../config/definition.dart';
@@ -10,8 +9,6 @@ import '../../../models/payment.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
-import '../../../utils/toast.dart';
-import '../../../widgets/screen/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
 import 'partner_details_screen.dart';
@@ -181,20 +178,6 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           order: widget.order,
                           disableDate: true,
                           enableApplicantCount: false,
-                          onTap: () async {
-                            if ((await Connectivity().checkConnectivity()) != ConnectivityResult.none &&
-                                context.mounted) {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => ViewOrderScreen(
-                                    order: widget.order,
-                                  ),
-                                ),
-                              );
-                            } else {
-                              AppToast.alert(L10n.of(context)!.noConnection);
-                            }
-                          },
                         ),
                       )
                     ],
