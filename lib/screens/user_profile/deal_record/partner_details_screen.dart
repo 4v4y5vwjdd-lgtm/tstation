@@ -509,7 +509,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                             });
                           },
                           controller: _tabController,
-                          indicatorColor: AppColor.secondary,
+                          indicatorColor: AppColor.primary,
                           tabs: [
                             Tab(
                               child: Text(

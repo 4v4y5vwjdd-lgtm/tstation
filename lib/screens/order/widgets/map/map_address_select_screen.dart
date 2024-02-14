@@ -136,11 +136,15 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
                       field: TextFormField(
                         style: TextStyle(color: AppColor.primary),
                         decoration: InputDecoration(
-                            isDense: true,
-                            border: InputBorder.none,
-                            errorBorder: const UnderlineInputBorder(),
-                            hintText: L10n.of(context)!.locNotYetSelected,
-                            hintStyle: const TextStyle(color: Colors.grey)),
+                          isDense: true,
+                          border: InputBorder.none,
+                          errorBorder: const UnderlineInputBorder(),
+                          hintText: L10n.of(context)!.locNotYetSelected,
+                          hintStyle: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 15,
+                          ),
+                        ),
                         readOnly: true,
                         enabled: true,
                         controller: _locationController,
