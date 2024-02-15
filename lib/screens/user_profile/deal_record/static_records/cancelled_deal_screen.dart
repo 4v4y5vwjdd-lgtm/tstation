@@ -197,7 +197,7 @@ class CancelledDealScreen extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            '${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.dealer2 : L10n.of(context)!.doer2}: ',
+                            '${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.dealer : L10n.of(context)!.doer}: ',
                             style: TextStyle(
                               fontSize: 14,
                               color: AppColor.primary,
@@ -314,7 +314,7 @@ class CancelledDealScreen extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            '${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.doer2 : L10n.of(context)!.dealer2}: ',
+                            '${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.doer : L10n.of(context)!.dealer}: ',
                             style: TextStyle(
                               fontSize: 14,
                               color: AppColor.primary,

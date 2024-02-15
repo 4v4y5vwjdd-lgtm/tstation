@@ -167,7 +167,6 @@ class DealList extends StatelessWidget {
                                           fontWeight: FontWeight.w500,
                                           fontSize: 20,
                                         ),
-                                        textAlign: TextAlign.end,
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                       ),

@@ -77,6 +77,9 @@ class _SearchScreenState extends State<SearchScreen> {
         children: [
           Text(
             L10n.of(context)!.sorting,
+            style: const TextStyle(
+              fontSize: 15,
+            ),
           ),
           const SizedBox(
             height: 5,
@@ -96,6 +99,9 @@ class _SearchScreenState extends State<SearchScreen> {
           TitledTextFormField.nopad(
             title: Text(
               L10n.of(context)!.keyword,
+              style: const TextStyle(
+                fontSize: 15,
+              ),
             ),
             field: SizedBox(
               height: 40.0,
@@ -133,7 +139,12 @@ class _SearchScreenState extends State<SearchScreen> {
             height: 28,
           ),
           TitledTextFormField.nopad(
-            title: Text(L10n.of(context)!.category),
+            title: Text(
+              L10n.of(context)!.category,
+              style: const TextStyle(
+                fontSize: 15,
+              ),
+            ),
             field: CategoryFormField(
               capacity: 5,
               boxHeight: 38,
@@ -169,6 +180,9 @@ class _SearchScreenState extends State<SearchScreen> {
           TitledTextFormField.nopad(
             title: Text(
               L10n.of(context)!.area,
+              style: const TextStyle(
+                fontSize: 15,
+              ),
             ),
             field: SizedBox(
               height: 40.0,
@@ -202,12 +216,17 @@ class _SearchScreenState extends State<SearchScreen> {
                 title: Text.rich(
                   TextSpan(
                     children: [
-                      TextSpan(text: L10n.of(context)!.specifyRange),
+                      TextSpan(
+                        text: L10n.of(context)!.specifyRange,
+                        style: const TextStyle(
+                          fontSize: 15,
+                        ),
+                      ),
                       TextSpan(
                         text: '\n${L10n.of(context)!.mapRangeSearch}',
                         style: TextStyle(
                           color: AppColor.hint,
-                          fontSize: 12,
+                          fontSize: 13,
                         ),
                       ),
                     ],
@@ -258,6 +277,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 L10n.of(context)!.search,
                 style: const TextStyle(
                   color: Colors.white,
+                  fontSize: 16,
                 ),
               ),
             ),

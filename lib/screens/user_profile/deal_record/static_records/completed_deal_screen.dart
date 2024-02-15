@@ -273,8 +273,8 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                           children: [
                                             Text(
                                               widget.doRecord
-                                                  ? '${L10n.of(context)!.dealer2}: '
-                                                  : '${L10n.of(context)!.doer2}: ',
+                                                  ? '${L10n.of(context)!.dealer}: '
+                                                  : '${L10n.of(context)!.doer}: ',
                                               style: TextStyle(
                                                 color: AppColor.primary,
                                                 fontSize: 14,

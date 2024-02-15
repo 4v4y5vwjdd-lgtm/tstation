@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../config/definition.dart';
 import '../main.dart';
 import '../models/review.dart';
 import '../services/api.dart';

@@ -251,7 +251,7 @@ void viewApplicationDialog({
                       height: 15,
                     ),
                     Text(
-                      '${L10n.of(context)!.total}${L10n.of(context)!.application(applicantListLength)}',
+                      L10n.of(context)!.totalApplication(applicantListLength),
                       style: TextStyle(
                         color: AppColor.primary,
                         fontSize: 18,
@@ -279,89 +279,101 @@ void viewApplicationDialog({
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 for (int i = 0; i < snapshot.data![0].length; i++)
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      SizedBox(
-                                        width: 66,
-                                        child: Text(
-                                          timeago.format(
-                                            DateTime.fromMillisecondsSinceEpoch(
-                                              snapshot.data![0][i].applyTimestamp! * 1000,
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 8.0),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        SizedBox(
+                                          width: 66,
+                                          child: Text(
+                                            timeago.format(
+                                              DateTime.fromMillisecondsSinceEpoch(
+                                                snapshot.data![0][i].applyTimestamp! * 1000,
+                                              ),
+                                              locale: AppLocalization.currentLocale == SupportedLocale.en
+                                                  ? 'en'
+                                                  : AppLocalization.currentLocale == SupportedLocale.zhCn
+                                                      ? 'zh_CN'
+                                                      : 'zh',
                                             ),
-                                            locale: AppLocalization.currentLocale == SupportedLocale.en
-                                                ? 'en'
-                                                : AppLocalization.currentLocale == SupportedLocale.zhCn
-                                                    ? 'zh_CN'
-                                                    : 'zh',
-                                          ),
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 13,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.fade,
-                                          softWrap: false,
-                                          textAlign: TextAlign.center,
-                                        ),
-                                      ),
-                                      GestureDetector(
-                                        onTap: () {
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(
-                                              builder: (context) => PartnerDetailsScreen(partner: snapshot.data![0][i]),
-                                            ),
-                                          );
-                                        },
-                                        child: Row(
-                                          children: [
-                                            Icon(
-                                              Icons.person,
-                                              size: 18,
+                                            style: TextStyle(
                                               color: AppColor.paragraph,
+                                              fontSize: 13,
                                             ),
-                                            Text(
-                                              snapshot.data![0][i].username,
-                                              style: TextStyle(
-                                                color: AppColor.paragraph,
-                                                fontSize: 13,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      ElevatedButton(
-                                        onPressed: () {
-                                          Navigator.of(context).pop();
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(
-                                              builder: (context) => AcceptApplicationScreen(
-                                                order: order,
-                                                partner: snapshot.data![0][i],
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                        style: ElevatedButton.styleFrom(
-                                          elevation: 0,
-                                          backgroundColor: AppColor.secondary,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(5),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.fade,
+                                            softWrap: false,
+                                            textAlign: TextAlign.center,
                                           ),
-                                          padding: EdgeInsets.zero,
-                                          fixedSize: const Size(75, 5),
                                         ),
-                                        child: Text(
-                                          L10n.of(context)!.acceptApplication,
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w400,
+                                        GestureDetector(
+                                          onTap: () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (context) =>
+                                                    PartnerDetailsScreen(partner: snapshot.data![0][i]),
+                                              ),
+                                            );
+                                          },
+                                          child: SizedBox(
+                                            width: MediaQuery.of(context).size.width * 0.3,
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.start,
+                                              children: [
+                                                Icon(
+                                                  Icons.person,
+                                                  size: 18,
+                                                  color: AppColor.paragraph,
+                                                ),
+                                                Expanded(
+                                                  child: Text(
+                                                    snapshot.data![0][i].username,
+                                                    style: TextStyle(
+                                                      color: AppColor.paragraph,
+                                                      fontSize: 13,
+                                                    ),
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
-                                          textAlign: TextAlign.center,
                                         ),
-                                      )
-                                    ],
+                                        ElevatedButton(
+                                          onPressed: () {
+                                            Navigator.of(context).pop();
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (context) => AcceptApplicationScreen(
+                                                  order: order,
+                                                  partner: snapshot.data![0][i],
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                          style: ElevatedButton.styleFrom(
+                                            elevation: 0,
+                                            backgroundColor: AppColor.secondary,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(5),
+                                            ),
+                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                            padding: EdgeInsets.zero,
+                                            minimumSize: const Size(60, 30),
+                                          ),
+                                          child: Text(
+                                            L10n.of(context)!.accept,
+                                            style: TextStyle(
+                                              color: AppColor.paragraph,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                            textAlign: TextAlign.center,
+                                          ),
+                                        )
+                                      ],
+                                    ),
                                   ),
                                 for (int i = 0; i < snapshot.data![1].length; i++)
                                   Row(
@@ -466,10 +478,6 @@ void Function()? closeDealDialog({
   Dialogs.materialDialog(
     context: context,
     title: L10n.of(context)!.userCloseDeal,
-    titleStyle: const TextStyle(
-      color: Colors.black,
-      fontSize: 17,
-    ),
     customViewPosition: CustomViewPosition.BEFORE_ACTION,
     customView: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -481,9 +489,8 @@ void Function()? closeDealDialog({
               Expanded(
                 child: Text(
                   '*${L10n.of(context)!.closeDealTip}',
-                  style: TextStyle(
-                    color: AppColor.paragraph,
-                    fontSize: 12,
+                  style: const TextStyle(
+                    fontSize: 15,
                   ),
                   maxLines: 2,
                 ),
@@ -517,7 +524,7 @@ void Function()? closeDealDialog({
                 floatingLabelBehavior: FloatingLabelBehavior.always,
                 labelText: L10n.of(context)!.enterPwd,
                 labelStyle: TextStyle(
-                  fontSize: 16,
+                  fontSize: 20,
                   color: AppColor.primary,
                 ),
                 errorStyle: const TextStyle(
@@ -620,10 +627,6 @@ void Function()? finishDealDialog({
   Dialogs.materialDialog(
     context: context,
     title: L10n.of(context)!.completeDeal,
-    titleStyle: TextStyle(
-      color: AppColor.primary,
-      fontSize: 17,
-    ),
     customViewPosition: CustomViewPosition.BEFORE_ACTION,
     customView: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -655,7 +658,7 @@ void Function()? finishDealDialog({
                 floatingLabelBehavior: FloatingLabelBehavior.always,
                 labelText: L10n.of(context)!.enterPwd,
                 labelStyle: TextStyle(
-                  fontSize: 16,
+                  fontSize: 20,
                   color: AppColor.primary,
                 ),
                 errorStyle: const TextStyle(
@@ -1418,6 +1421,73 @@ void deleteDealDialog({
   );
 }
 
+void unpublishDealDialog({
+  required Order order,
+  required BuildContext context,
+}) {
+  Dialogs.materialDialog(
+    context: context,
+    title: L10n.of(context)!.unpublish,
+    msg: L10n.of(context)!.sureUnpublish,
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: AppColor.paragraph,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                L10n.of(context)!.cancel,
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: AppColor.error,
+              ),
+              onPressed: () async {
+                await Order.unpublishDeal(
+                  context,
+                  id: order.id,
+                  fromCreate: false,
+                ).then((value) {
+                  Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(
+                      builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
+                    ),
+                  );
+                });
+              },
+              child: Text(
+                L10n.of(context)!.confirm,
+                style: const TextStyle(
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+}
+
 void dealDisputeDialog({
   required Order order,
   required Partner partner,
@@ -2068,17 +2138,7 @@ void captchaDialog({
   required Function() onConfirm,
 }) async {
   SliderController controller = SliderController();
-  if (Global.captchaImagePath != null) {
-    context.loaderOverlay.show();
-    await precacheImage(
-      NetworkImage(
-        Global.captchaImagePath!,
-      ),
-      context,
-    );
-    if (!context.mounted) return;
-    context.loaderOverlay.hide();
-  }
+
   showAdaptiveDialog(
     context: context,
     barrierDismissible: true,

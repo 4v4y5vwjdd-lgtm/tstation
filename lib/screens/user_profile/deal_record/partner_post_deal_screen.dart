@@ -15,7 +15,6 @@ import '../../../models/partner.dart';
 import '../../../models/payment.dart';
 import '../../../models/review.dart';
 import '../../../models/user.dart';
-import '../../../utils/deal.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';

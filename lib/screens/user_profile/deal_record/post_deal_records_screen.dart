@@ -515,7 +515,9 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                             ? L10n.of(context)!.userCloseDeal
                                                             : L10n.of(context)!.unpublish,
                                                         applied
-                                                            ? '${L10n.of(context)!.view}${L10n.of(context)!.application((order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0))}'
+                                                            ? L10n.of(context)!.application(
+                                                                (order.applicantsId?.length ?? 0) +
+                                                                    (order.cancelApplicantsId?.length ?? 0))
                                                             : L10n.of(context)!.extraFee,
                                                       ],
                                                       buttonsColors: [
@@ -538,19 +540,10 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                               order: order,
                                                             );
                                                           } else {
-                                                            await Order.unpublishDeal(
-                                                              context,
-                                                              id: order.id,
-                                                              fromCreate: false,
+                                                            unpublishDealDialog(
+                                                              order: order,
+                                                              context: context,
                                                             );
-                                                            if (context.mounted) {
-                                                              Navigator.of(context).pushReplacement(
-                                                                MaterialPageRoute(
-                                                                  builder: (context) =>
-                                                                      const PostDealRecordsScreen(tabIndex: 0),
-                                                                ),
-                                                              );
-                                                            }
                                                           }
                                                         },
                                                         () {
@@ -597,24 +590,18 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                       order: order,
                                                                     );
                                                                   } else {
-                                                                    await Order.unpublishDeal(
-                                                                      context,
-                                                                      id: order.id,
-                                                                      fromCreate: false,
+                                                                    unpublishDealDialog(
+                                                                      order: order,
+                                                                      context: context,
                                                                     );
-                                                                    if (context.mounted) {
-                                                                      Navigator.of(context).pushReplacement(
-                                                                        MaterialPageRoute(
-                                                                          builder: (context) =>
-                                                                              const PostDealRecordsScreen(tabIndex: 0),
-                                                                        ),
-                                                                      );
-                                                                    }
                                                                   }
                                                                 },
                                                                 secondaryButtonText: applied
                                                                     ? Text(
-                                                                        '${L10n.of(context)!.view}${L10n.of(context)!.application((order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0))}',
+                                                                        L10n.of(context)!.application(
+                                                                            (order.applicantsId?.length ?? 0) +
+                                                                                (order.cancelApplicantsId?.length ??
+                                                                                    0)),
                                                                         style: TextStyle(
                                                                             color: AppColor.paragraph, fontSize: 12),
                                                                       )

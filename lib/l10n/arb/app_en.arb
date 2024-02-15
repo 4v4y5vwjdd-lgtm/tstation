@@ -203,7 +203,7 @@
   "filter": "Filter",
   "application": "{count, plural, =1 {1 application} other {{count} applications}}",
   "view": "View ",
-  "total": "Total ",
+  "total": "Total",
   "acceptApplication": "Accept Application",
   "chosenDoer": "Chosen doer",
   "finishForYou": "Will finish the task for you!",
@@ -323,6 +323,7 @@
   "inactiveFavorites": "These deals are no longer active, they'll be remove automatically",
   "unfavorite": "Unfavorite",
   "sureToUnfavorite": "Are you sure you want to unfavorite?",
+  "sureUnpublish": "Are you sure you want to unpublish this deal?",
   "selectAll": "Select All",
   "unpublished": "Unpublished",
   "published": "Published",
@@ -359,11 +360,12 @@
   "reportTip": "We will follow up on the report as soon as possible. If any more information is needed we will be in touch.",
   "cancelTime": "Cancel Time",
   "yourLocation": "Your Location",
-  "dealer2": "Dealer",
-  "doer2": "Doer",
   "failedTime": "Failed Time",
   "dealDeleted": "This deal is deleted",
   "publishedDeal": "Published Deals",
   "waitForRespond2": "Waiting for response...",
-  "dealStatus": "Deal Status"
+  "dealStatus": "Deal Status",
+  "totalApplication": "{count, plural, =1 {Total 1 application} other {Total {count} applications}}",
+  "dealer2": "Dealer",
+  "doer2": "Doer"
 }

@@ -4,7 +4,7 @@ import 'l10n.dart';
 
 /// The translations for English (`en`).
 class L10nEn extends L10n {
-  L10nEn([String locale = 'en']) : super(locale);
+  L10nEn([super.locale = 'en']);
 
   @override
   String get homePage => 'Home';
@@ -332,14 +332,14 @@ class L10nEn extends L10n {
 
   @override
   String times(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count times',
       two: 'twice',
       one: 'once',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -611,20 +611,20 @@ class L10nEn extends L10n {
 
   @override
   String application(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count applications',
       one: '1 application',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
   String get view => 'View ';
 
   @override
-  String get total => 'Total ';
+  String get total => 'Total';
 
   @override
   String get acceptApplication => 'Accept Application';
@@ -652,13 +652,13 @@ class L10nEn extends L10n {
 
   @override
   String maxPhoto(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'You can only select $count photos',
       one: 'You can only select 1 photo',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -750,13 +750,13 @@ class L10nEn extends L10n {
 
   @override
   String maxCategory(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'You can select $count categories at maximum',
       one: 'You can select 1 category at maximum',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -981,6 +981,9 @@ class L10nEn extends L10n {
   String get sureToUnfavorite => 'Are you sure you want to unfavorite?';
 
   @override
+  String get sureUnpublish => 'Are you sure you want to unpublish this deal?';
+
+  @override
   String get selectAll => 'Select All';
 
   @override
@@ -1076,12 +1079,6 @@ class L10nEn extends L10n {
   String get yourLocation => 'Your Location';
 
   @override
-  String get dealer2 => 'Dealer';
-
-  @override
-  String get doer2 => 'Doer';
-
-  @override
   String get failedTime => 'Failed Time';
 
   @override
@@ -1095,4 +1092,21 @@ class L10nEn extends L10n {
 
   @override
   String get dealStatus => 'Deal Status';
+
+  @override
+  String totalApplication(num count) {
+    String temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Total $count applications',
+      one: 'Total 1 application',
+    );
+    return temp0;
+  }
+
+  @override
+  String get dealer2 => 'Dealer';
+
+  @override
+  String get doer2 => 'Doer';
 }

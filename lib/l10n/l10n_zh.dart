@@ -4,7 +4,7 @@ import 'l10n.dart';
 
 /// The translations for Chinese (`zh`).
 class L10nZh extends L10n {
-  L10nZh([String locale = 'zh']) : super(locale);
+  L10nZh([super.locale = 'zh']);
 
   @override
   String get homePage => '主页';
@@ -262,7 +262,7 @@ class L10nZh extends L10n {
   String get dealDetail => '任务资料';
 
   @override
-  String get doer => '接者';
+  String get doer => '接单者';
 
   @override
   String get name => '姓氏称谓';
@@ -286,7 +286,7 @@ class L10nZh extends L10n {
   String get paymentTime => '付款时间';
 
   @override
-  String get doerFinishTip => '如接者完成任务请按<确定完成>';
+  String get doerFinishTip => '如接单者完成任务请按<确定完成>';
 
   @override
   String get doerFinishTip2 => '如完成任务请按<任务完成>';
@@ -423,7 +423,7 @@ class L10nZh extends L10n {
   String get acceptTime => '接受时间';
 
   @override
-  String get notCompleteSubmitTip => '请与接者协商解决才提出没有完成';
+  String get notCompleteSubmitTip => '请与接单者协商解决才提出没有完成';
 
   @override
   String get receiveNumber => '收款编号';
@@ -604,13 +604,13 @@ class L10nZh extends L10n {
 
   @override
   String application(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count个申请',
-      one: '1个申请',
+      other: '$count 个申请',
+      one: '1 个申请',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -623,7 +623,7 @@ class L10nZh extends L10n {
   String get acceptApplication => '接受申请';
 
   @override
-  String get chosenDoer => '你选的接者';
+  String get chosenDoer => '你选的接单者';
 
   @override
   String get finishForYou => '将会为你完成任务!';
@@ -645,13 +645,13 @@ class L10nZh extends L10n {
 
   @override
   String maxPhoto(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '最多只能选择$count张照片',
       one: '最多只能选择1张照片',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -667,7 +667,7 @@ class L10nZh extends L10n {
   String get deleteDeal => '删除任务';
 
   @override
-  String get sureDelete => '确定删除任务? 此操作不可被撤销';
+  String get sureDelete => '确定删除任务? 此操作不可被撤销。';
 
   @override
   String get notLoggedIn => '您尚未登入';
@@ -743,13 +743,13 @@ class L10nZh extends L10n {
 
   @override
   String maxCategory(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '最多可选$count个类别',
       one: '最多可选1个类别',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -762,7 +762,7 @@ class L10nZh extends L10n {
   String get cancelled => '已取消';
 
   @override
-  String get closeDealTip => '关闭任务后该任务将不能再被申请\n此操作不能被撤销';
+  String get closeDealTip => '关闭后该任务将不能再被申请，此操作不能被撤销。';
 
   @override
   String get pwdEmpty => '密码不得为空';
@@ -807,7 +807,7 @@ class L10nZh extends L10n {
   String get failedToRetrieve => '无法取得记录';
 
   @override
-  String get dealer => '发者';
+  String get dealer => '发单者';
 
   @override
   String get noDetailComment => '没有详细说明';
@@ -852,7 +852,7 @@ class L10nZh extends L10n {
   String get noRespondTip => '3天内未能作出回应系统会自动确认任务没有完成';
 
   @override
-  String get noRespondTip2 => '如接者3天内没有回应系统将会为你自动确认任务没有完成';
+  String get noRespondTip2 => '如接单者3天内没有回应系统将会为你自动确认任务没有完成';
 
   @override
   String get agreeNotCompleteTip => '同意代表任务没有完成因此不会获得任务费';
@@ -923,7 +923,7 @@ class L10nZh extends L10n {
   String get profile2 => '我的';
 
   @override
-  String get mapRangeSearch => '您需要在地点附近800米范围内';
+  String get mapRangeSearch => '任务起点800米范围内才能申请的任务';
 
   @override
   String get searchDeal => '搜寻任务';
@@ -972,6 +972,9 @@ class L10nZh extends L10n {
 
   @override
   String get sureToUnfavorite => '确定取消收藏?';
+
+  @override
+  String get sureUnpublish => '確定取消刊登?';
 
   @override
   String get selectAll => '全选';
@@ -1069,12 +1072,6 @@ class L10nZh extends L10n {
   String get yourLocation => '您的位置';
 
   @override
-  String get dealer2 => '发单者';
-
-  @override
-  String get doer2 => '接单者';
-
-  @override
   String get failedTime => '失败时间';
 
   @override
@@ -1088,6 +1085,17 @@ class L10nZh extends L10n {
 
   @override
   String get dealStatus => '任务状态';
+
+  @override
+  String totalApplication(num count) {
+    return '申请者共有 $count 个';
+  }
+
+  @override
+  String get dealer2 => '发者';
+
+  @override
+  String get doer2 => '接者';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1350,7 +1358,7 @@ class L10nZhHk extends L10nZh {
   String get dealDetail => '任務資料';
 
   @override
-  String get doer => '接者';
+  String get doer => '接單者';
 
   @override
   String get name => '姓氏稱謂';
@@ -1374,7 +1382,7 @@ class L10nZhHk extends L10nZh {
   String get paymentTime => '付款時間';
 
   @override
-  String get doerFinishTip => '如接者完成任務請按<確定完成>';
+  String get doerFinishTip => '如接單者完成任務請按<確定完成>';
 
   @override
   String get doerFinishTip2 => '如完成任務請按<任務完成>';
@@ -1511,7 +1519,7 @@ class L10nZhHk extends L10nZh {
   String get acceptTime => '接受時間';
 
   @override
-  String get notCompleteSubmitTip => '請與接者協商解決才提出沒有完成';
+  String get notCompleteSubmitTip => '請與接單者協商解決才提出沒有完成';
 
   @override
   String get receiveNumber => '收款編號';
@@ -1692,13 +1700,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String application(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count個申請',
-      one: '1個申請',
+      other: '$count 個申請',
+      one: '1 個申請',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -1711,7 +1719,7 @@ class L10nZhHk extends L10nZh {
   String get acceptApplication => '接受申請';
 
   @override
-  String get chosenDoer => '你選的接者';
+  String get chosenDoer => '你選的接單者';
 
   @override
   String get finishForYou => '將會爲你完成任務!';
@@ -1733,13 +1741,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String maxPhoto(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '最多只能選擇$count張照片',
       one: '最多只能選擇1張照片',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -1755,7 +1763,7 @@ class L10nZhHk extends L10nZh {
   String get deleteDeal => '刪除任務';
 
   @override
-  String get sureDelete => '確定刪除任務? 此操作不可被撤銷';
+  String get sureDelete => '確定刪除任務? 此操作不可被撤銷。';
 
   @override
   String get notLoggedIn => '您尚未登入';
@@ -1831,13 +1839,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String maxCategory(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '最多可選$count個類別',
       one: '最多可選1個類別',
     );
-    return '$_temp0';
+    return temp0;
   }
 
   @override
@@ -1850,7 +1858,7 @@ class L10nZhHk extends L10nZh {
   String get cancelled => '已取消';
 
   @override
-  String get closeDealTip => '關閉任務後該任務將不能再被申請\n此操作不能被撤銷';
+  String get closeDealTip => '關閉後該任務將不能再被申請，此操作不能被撤銷。';
 
   @override
   String get pwdEmpty => '密碼不得爲空';
@@ -1895,7 +1903,7 @@ class L10nZhHk extends L10nZh {
   String get failedToRetrieve => '無法取得記錄';
 
   @override
-  String get dealer => '發者';
+  String get dealer => '發單者';
 
   @override
   String get noDetailComment => '沒有詳細説明';
@@ -1940,7 +1948,7 @@ class L10nZhHk extends L10nZh {
   String get noRespondTip => '3天內未能作出回應系統會自動確認任務沒有完成';
 
   @override
-  String get noRespondTip2 => '如接者3天內沒有回應系統將會為你自動確認任務沒有完成';
+  String get noRespondTip2 => '如接單者3天內沒有回應系統將會為你自動確認任務沒有完成';
 
   @override
   String get agreeNotCompleteTip => '同意代表任務沒有完成因此不會獲得任務費';
@@ -2011,7 +2019,7 @@ class L10nZhHk extends L10nZh {
   String get profile2 => '我的';
 
   @override
-  String get mapRangeSearch => '您需要在地點附近800米範圍內';
+  String get mapRangeSearch => '任務起點800米範圍內才能申請的任務';
 
   @override
   String get searchDeal => '搜尋任務';
@@ -2060,6 +2068,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get sureToUnfavorite => '確定取消收藏?';
+
+  @override
+  String get sureUnpublish => '確定取消刊登?';
 
   @override
   String get selectAll => '全選';
@@ -2157,12 +2168,6 @@ class L10nZhHk extends L10nZh {
   String get yourLocation => '您的位置';
 
   @override
-  String get dealer2 => '發單者';
-
-  @override
-  String get doer2 => '接單者';
-
-  @override
   String get failedTime => '失敗時間';
 
   @override
@@ -2176,4 +2181,15 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get dealStatus => '任務狀態';
+
+  @override
+  String totalApplication(num count) {
+    return '申請者共有 $count 個';
+  }
+
+  @override
+  String get dealer2 => '發者';
+
+  @override
+  String get doer2 => '接者';
 }

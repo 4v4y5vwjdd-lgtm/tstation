@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
-import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../models/user.dart';
 import '../../config/definition.dart';
@@ -468,9 +467,19 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
             Column(
               children: [
                 Container(
-                  color: Colors.white,
                   width: MediaQuery.of(context).size.width,
                   height: 40,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withOpacity(0.18),
+                        spreadRadius: 1,
+                        blurRadius: 2,
+                        offset: const Offset(0, 0),
+                      ),
+                    ],
+                  ),
                   alignment: Alignment.center,
                   child: Theme(
                     data: ThemeData(
@@ -498,7 +507,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                         });
                       },
                       controller: _tabController,
-                      indicatorColor: AppColor.secondary,
+                      indicatorColor: AppColor.primary,
                       tabs: [
                         Tab(
                           child: Text(

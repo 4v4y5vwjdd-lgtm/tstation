@@ -54,8 +54,8 @@ Future<void> main() async {
   );
   Locale locale = localeFromLocal(await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ??
       AppLocalization.defaultLocale.locale;
-  Global.captchaImagePath = 'https://app.udealideal.com/cms/images/captcha_image';
-  Global.logoImagePath = 'https://app.udealideal.com/cms/images/app_logo';
+  Global.logoImagePath = 'https://app.udealideal.com/cms/images/app_logo.png';
+
   runApp(
     DealApp(
       locale: locale,
@@ -122,11 +122,26 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     });
     Global.mapSearchActive = settings['google_map_status'] == 'active';
     Global.maxDeal = int.parse(settings['max_create']);
+    Global.captchaImagePath = settings['captcha_image'];
     AppConnectivity.shareUrl = settings['share_url'];
     tz.initializeTimeZones();
     timeago.setLocaleMessages('en', CustomEnMessages());
     timeago.setLocaleMessages('zh', CustomZhHKMessages());
     timeago.setLocaleMessages('zh_CN', CustomZhMessages());
+    if (!context.mounted) return;
+    await precacheImage(
+      NetworkImage(
+        Global.captchaImagePath!,
+      ),
+      context,
+    ).then((value) async {
+      await precacheImage(
+        NetworkImage(
+          Global.logoImagePath!,
+        ),
+        context,
+      );
+    });
     if (context.mounted) AppLocalization.supportedCountries = await AppLocalization.getSupportedCountries(context);
     if (context.mounted) await User.initialize(context);
   }
@@ -191,17 +206,10 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           ),
           home: CustomSplashScreen(
             locale: _locale,
-            logo: Global.logoImagePath != null
-                ? Image(
-                    image: NetworkImage(
-                      Global.logoImagePath!,
-                    ),
-                    height: 60,
-                    width: 60,
-                  )
-                : const Image(
-                    image: AssetImage('assets/images/icon/default.png'),
-                  ),
+            logo: const Image(
+              image: AssetImage('assets/images/icon_100.png'),
+              height: 75,
+            ),
             loadingIndicator: Padding(
               padding: const EdgeInsets.only(top: 20.0),
               child: SizedBox(

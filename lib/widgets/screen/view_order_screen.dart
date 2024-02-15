@@ -913,7 +913,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   );
                                 }
                               },
-                              text: L10n.of(context)!.dealer,
+                              text: L10n.of(context)!.dealer2,
                               child: Image.asset(
                                 'assets/images/btn/user.png',
                                 height: 18,

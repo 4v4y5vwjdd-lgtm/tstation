@@ -1297,7 +1297,7 @@ abstract class L10n {
   /// No description provided for @total.
   ///
   /// In en, this message translates to:
-  /// **'Total '**
+  /// **'Total'**
   String get total;
 
   /// No description provided for @acceptApplication.
@@ -1972,6 +1972,12 @@ abstract class L10n {
   /// **'Are you sure you want to unfavorite?'**
   String get sureToUnfavorite;
 
+  /// No description provided for @sureUnpublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to unpublish this deal?'**
+  String get sureUnpublish;
+
   /// No description provided for @selectAll.
   ///
   /// In en, this message translates to:
@@ -2146,18 +2152,6 @@ abstract class L10n {
   /// **'Your Location'**
   String get yourLocation;
 
-  /// No description provided for @dealer2.
-  ///
-  /// In en, this message translates to:
-  /// **'Dealer'**
-  String get dealer2;
-
-  /// No description provided for @doer2.
-  ///
-  /// In en, this message translates to:
-  /// **'Doer'**
-  String get doer2;
-
   /// No description provided for @failedTime.
   ///
   /// In en, this message translates to:
@@ -2187,6 +2181,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Deal Status'**
   String get dealStatus;
+
+  /// No description provided for @totalApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {Total 1 application} other {Total {count} applications}}'**
+  String totalApplication(num count);
+
+  /// No description provided for @dealer2.
+  ///
+  /// In en, this message translates to:
+  /// **'Dealer'**
+  String get dealer2;
+
+  /// No description provided for @doer2.
+  ///
+  /// In en, this message translates to:
+  /// **'Doer'**
+  String get doer2;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

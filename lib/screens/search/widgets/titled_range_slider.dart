@@ -50,7 +50,23 @@ class _TitledRangeSliderState extends State<TitledRangeSlider> {
       children: [
         if (widget.textDisplay)
           Text.rich(
-            TextSpan(children: [if (widget.title != null) TextSpan(text: widget.title), TextSpan(text: _rangeText())]),
+            TextSpan(
+              children: [
+                if (widget.title != null)
+                  TextSpan(
+                    text: widget.title,
+                    style: const TextStyle(
+                      fontSize: 15,
+                    ),
+                  ),
+                TextSpan(
+                  text: _rangeText(),
+                  style: const TextStyle(
+                    fontSize: 15,
+                  ),
+                ),
+              ],
+            ),
           ),
         RangeSlider(
           values: _priceRange,

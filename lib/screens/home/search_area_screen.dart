@@ -104,12 +104,17 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
                       title: Text.rich(
                         TextSpan(
                           children: [
-                            TextSpan(text: L10n.of(context)!.specifyRange),
+                            TextSpan(
+                              text: L10n.of(context)!.specifyRange,
+                              style: const TextStyle(
+                                fontSize: 15,
+                              ),
+                            ),
                             TextSpan(
                               text: '\n${L10n.of(context)!.mapRangeSearch}',
                               style: TextStyle(
                                 color: AppColor.hint,
-                                fontSize: 12,
+                                fontSize: 13,
                               ),
                             ),
                           ],

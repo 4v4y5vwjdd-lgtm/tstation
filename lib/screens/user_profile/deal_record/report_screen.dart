@@ -22,7 +22,6 @@ import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../order/widgets/form_fields/photo_form_field.dart';
 import '../widgets/deal_record.dart';
-import 'partner_details_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 

@@ -75,7 +75,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
     Future.delayed(Duration.zero, () {
       partnerName = AppLocalization.currentLocale == SupportedLocale.en
           ? '${widget.partner.title.name.en} ${widget.partner.lastname}'
-          : '${widget.partner.lastname} ${widget.partner.title.name.get(AppLocalization.currentLocale!)}';
+          : '${widget.partner.lastname} (${widget.partner.title.name.get(AppLocalization.currentLocale!)})';
       popupMenuButtons = widget.enableReminder
           ? [
               PopupMenuItem(
@@ -342,14 +342,14 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                           ? Text(
                                               L10n.of(context)!.waitForRespond(L10n.of(context)!.doer),
                                               style: TextStyle(
-                                                fontSize: 12,
+                                                fontSize: 14,
                                                 color: AppColor.primary,
                                               ),
                                             )
                                           : Text(
                                               L10n.of(context)!.doerFinishTip,
                                               style: TextStyle(
-                                                fontSize: 12,
+                                                fontSize: 14,
                                                 color: AppColor.primary,
                                               ),
                                             ),
@@ -358,7 +358,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                         child: Text(
                                           L10n.of(context)!.noRespondTip2,
                                           style: TextStyle(
-                                            fontSize: 12,
+                                            fontSize: 14,
                                             color: AppColor.primary,
                                           ),
                                           maxLines: 2,
@@ -368,14 +368,14 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                       Text(
                                         L10n.of(context)!.waitForDealerConfirm,
                                         style: TextStyle(
-                                          fontSize: 12,
+                                          fontSize: 14,
                                           color: AppColor.primary,
                                         ),
                                       ),
                                       Text(
                                         L10n.of(context)!.dealerNotConfirmTip,
                                         style: TextStyle(
-                                          fontSize: 12,
+                                          fontSize: 14,
                                           color: AppColor.primary,
                                         ),
                                       ),
@@ -387,7 +387,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                                 ? L10n.of(context)!.doerFinishTip
                                                 : L10n.of(context)!.doerFinishTip2,
                                             style: TextStyle(
-                                              fontSize: 12,
+                                              fontSize: 14,
                                               color: AppColor.primary,
                                             ),
                                           )
@@ -401,7 +401,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                                   child: Text(
                                                     L10n.of(context)!.finishTimeLimit,
                                                     style: TextStyle(
-                                                      fontSize: 12,
+                                                      fontSize: 14,
                                                       color: AppColor.primary,
                                                     ),
                                                     maxLines: 2,
@@ -716,7 +716,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   Row(
                                     children: [
                                       Text(
-                                        '${L10n.of(context)!.username}: ',
+                                        '${AppLocalization.currentLocale != SupportedLocale.en ? L10n.of(context)!.username.substring(0, 2) : L10n.of(context)!.username}: ',
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,
@@ -760,7 +760,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     ],
                                   ),
                                   Text(
-                                    '${L10n.of(context)!.name}: $partnerName',
+                                    '${AppLocalization.currentLocale != SupportedLocale.en ? L10n.of(context)!.name.substring(0, 2) : L10n.of(context)!.name}: $partnerName',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -769,7 +769,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   Row(
                                     children: [
                                       Text(
-                                        '${L10n.of(context)!.phoneNumber}: ',
+                                        '${AppLocalization.currentLocale != SupportedLocale.en ? L10n.of(context)!.phoneNumber.substring(0, 2) : L10n.of(context)!.phoneNumber}: ',
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,

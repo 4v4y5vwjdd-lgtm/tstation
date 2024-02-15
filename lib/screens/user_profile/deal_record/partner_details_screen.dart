@@ -9,7 +9,6 @@ import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../config/definition.dart';
-import '../../../enums/order_status.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
@@ -28,7 +27,6 @@ import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/popup_menu.dart';
-import '../../../widgets/screen/view_order_screen.dart';
 import '../../home/widgets/component/deal_list.dart';
 import '../widgets/no_record.dart';
 import 'partner_do_deal_screen.dart';
@@ -53,7 +51,7 @@ class PartnerDetailsScreen extends StatefulWidget {
 
 class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with SingleTickerProviderStateMixin {
   late final TabController _tabController = TabController(
-    length: 3,
+    length: 2,
     vsync: this,
   );
   late final PageController _pageController = PageController();
@@ -65,11 +63,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
   bool isFetching = true;
   List<String> postCriteria = [];
   List<String> doCriteria = [];
-  final List<RefreshController> _refreshController = [
-    RefreshController(initialRefresh: false),
-    RefreshController(initialRefresh: false),
-    RefreshController(initialRefresh: false),
-  ];
+  final RefreshController _refreshController = RefreshController(initialRefresh: false);
   bool _isFetching = false; // to avoid duplicate attemps at fetching from api
 
   int _page = 1;
@@ -85,7 +79,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
       _page = 1;
     });
     await _fetch();
-    _refreshController[_currentPage].refreshCompleted(resetFooterState: false);
+    _refreshController.refreshCompleted(resetFooterState: false);
   }
 
   Future<void> _fetch() async {
@@ -107,9 +101,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
         _isFetching = false;
       });
       if (!_response!.hasNextPage()) {
-        _refreshController[_currentPage].loadNoData();
+        _refreshController.loadNoData();
       } else {
-        _refreshController[_currentPage].loadComplete();
+        _refreshController.loadComplete();
       }
     } on InternetConnectionException catch (_) {
     } catch (e) {
@@ -479,7 +473,17 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      color: Colors.white,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.18),
+                            spreadRadius: 1,
+                            blurRadius: 2,
+                            offset: const Offset(0, 0),
+                          ),
+                        ],
+                      ),
                       width: MediaQuery.of(context).size.width,
                       height: 40,
                       alignment: Alignment.center,
@@ -509,7 +513,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                             });
                           },
                           controller: _tabController,
-                          indicatorColor: AppColor.secondary,
+                          indicatorColor: AppColor.primary,
                           tabs: [
                             Tab(
                               child: Text(
@@ -525,17 +529,6 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                             Tab(
                               child: Text(
                                 L10n.of(context)!.publishedDeal,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColor.paragraph,
-                                ),
-                                softWrap: false,
-                                overflow: TextOverflow.fade,
-                              ),
-                            ),
-                            Tab(
-                              child: Text(
-                                '其他任務',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: AppColor.paragraph,
@@ -1162,7 +1155,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                         SizedBox(
                           height: MediaQuery.of(context).size.height * 0.67,
                           child: SmartRefresher(
-                            controller: _refreshController[1],
+                            controller: _refreshController,
                             enablePullDown: true,
                             enablePullUp: true,
                             onRefresh: _refresh,
@@ -1195,63 +1188,6 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                   ),
                                                 );
                                               });
-                                            },
-                                          );
-                                        },
-                                      ),
-                          ),
-                        ),
-                        SizedBox(
-                          height: MediaQuery.of(context).size.height * 0.67,
-                          child: SmartRefresher(
-                            controller: _refreshController[2],
-                            enablePullDown: true,
-                            enablePullUp: true,
-                            onRefresh: _refresh,
-                            onLoading: () {
-                              _fetch();
-                            },
-                            footer: customFooter(),
-                            child: _isFetching
-                                ? Container()
-                                : _orders.where((e) => e.statusId != 11 && e.statusId != 12 && e.statusId != 35).isEmpty
-                                    ? const NoRecord()
-                                    : ListView.builder(
-                                        controller: _scrollController,
-                                        itemCount: _orders
-                                            .where((e) => e.statusId != 11 && e.statusId != 12 && e.statusId != 35)
-                                            .length,
-                                        itemBuilder: (context, index) {
-                                          Order order = _orders
-                                              .where((e) => e.statusId != 11 && e.statusId != 12 && e.statusId != 35)
-                                              .toList()[index];
-                                          return DealList(
-                                            order: order,
-                                            displayStatus: order.statusName,
-                                            search: false,
-                                            onTap: () async {
-                                              if (order.ownerId == user.id || order.finalApplicant?.id == user.id) {
-                                                await pagePresetByStatus(
-                                                  context: context,
-                                                  order: order,
-                                                  user: user,
-                                                  isCreatedDeals: user.id == widget.partner.id,
-                                                ).then((page) {
-                                                  Navigator.of(context).push(
-                                                    MaterialPageRoute(
-                                                      builder: (context) => page,
-                                                    ),
-                                                  );
-                                                });
-                                              } else {
-                                                Navigator.of(context).push(
-                                                  MaterialPageRoute(
-                                                    builder: (context) => ViewOrderScreen(
-                                                      order: order,
-                                                    ),
-                                                  ),
-                                                );
-                                              }
                                             },
                                           );
                                         },
