@@ -367,5 +367,6 @@
   "dealStatus": "Deal Status",
   "totalApplication": "{count, plural, =1 {Total 1 application} other {Total {count} applications}}",
   "dealer2": "Dealer",
-  "doer2": "Doer"
+  "doer2": "Doer",
+  "paymentDetails": "Payment Details"
 }

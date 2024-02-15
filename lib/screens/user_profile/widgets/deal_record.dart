@@ -86,7 +86,11 @@ class DealRecord extends StatelessWidget {
                   children: [
                     if (!disableDate)
                       Text(
-                        customTime != null ? timeAgoDisplay(customTime!) : timeAgoDisplay(order.updateTime),
+                        customTime != null
+                            ? customTime == DateTime(1980, 1, 1, 0, 0)
+                                ? '尚未有評價'
+                                : timeAgoDisplay(customTime!)
+                            : timeAgoDisplay(order.updateTime),
                         style: const TextStyle(
                           fontSize: 10,
                         ),
@@ -185,7 +189,7 @@ class DealRecord extends StatelessWidget {
                         children: [
                           // Title
                           SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.62,
+                            width: MediaQuery.of(context).size.width * 0.6,
                             child: Text(
                               order.title,
                               style: const TextStyle(
@@ -201,7 +205,7 @@ class DealRecord extends StatelessWidget {
                           // Categories
                           if (order.categories.isNotEmpty) ...[
                             SizedBox(
-                              width: MediaQuery.of(context).size.width * 0.62,
+                              width: MediaQuery.of(context).size.width * 0.6,
                               child: Wrap(
                                 runSpacing: 2.5,
                                 spacing: 5,
@@ -223,7 +227,7 @@ class DealRecord extends StatelessWidget {
                             ),
                           ],
                           SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.62,
+                            width: MediaQuery.of(context).size.width * 0.6,
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [

@@ -266,8 +266,8 @@
   "postRatings": "发任务评级",
   "doRatings": "接任务评级",
   "startTime": "开始时间",
-  "dealerReview": "发者评价",
-  "doerReview": "接者评价",
+  "dealerReview": "发单者评价",
+  "doerReview": "接单者评价",
   "rComment": "评语",
   "noRComment": "没有评语",
   "changeToApply": "系统已为你把任务转为<待申请>",
@@ -364,5 +364,6 @@
   "dealStatus": "任务状态",
   "totalApplication": "申请者共有 {count} 个",
   "dealer2": "发者",
-  "doer2": "接者"
+  "doer2": "接者",
+  "paymentDetails": "付款资料"
 }

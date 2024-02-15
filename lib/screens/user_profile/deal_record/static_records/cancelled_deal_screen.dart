@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 
 import '../../../../config/definition.dart';
 import '../../../../l10n/l10n.dart';
@@ -6,12 +7,15 @@ import '../../../../models/order.dart';
 import '../../../../models/partner.dart';
 import '../../../../models/payment.dart';
 import '../../../../models/translation.dart';
+import '../../../../models/user.dart';
 import '../../../../styles/box_decoration.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
 import '../../widgets/deal_record.dart';
 import '../partner_details_screen.dart';
+
+GetIt _getIt = GetIt.instance;
 
 class CancelledDealScreen extends StatelessWidget {
   final Order? order;
@@ -34,6 +38,8 @@ class CancelledDealScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final User user = _getIt.get<User>();
+    bool isOwner = user.id == dealer.id;
     return Scaffold(
       appBar: AppBar(
         elevation: 0.0,
@@ -56,91 +62,6 @@ class CancelledDealScreen extends StatelessWidget {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
-                // Container(
-                //   decoration: roundedBoxWithShadow,
-                //   child: Column(
-                //     children: [
-                //       Row(
-                //         children: [
-                //           Padding(
-                //             padding: const EdgeInsets.all(8.0),
-                //             child: Text(
-                //               L10n.of(context)!.cancelDeal,
-                //               style: const TextStyle(
-                //                 fontSize: 18,
-                //                 color: Colors.black,
-                //               ),
-                //             ),
-                //           ),
-                //         ],
-                //       ),
-                //       Container(
-                //         width: MediaQuery.of(context).size.width * 0.9,
-                //         height: 1.2,
-                //         color: AppColor.secondary,
-                //       ),
-                //       SizedBox(
-                //         width: MediaQuery.of(context).size.width,
-                //       ),
-                //       Padding(
-                //         padding: const EdgeInsets.all(10),
-                //         child: Row(
-                //           children: [
-                //             Column(
-                //               crossAxisAlignment: CrossAxisAlignment.start,
-                //               children: [
-                //                 Text(
-                //                   '${L10n.of(context)!.transactionNumber}: ${order?.id}',
-                //                   style: TextStyle(
-                //                     color: AppColor.paragraph,
-                //                     fontSize: 14,
-                //                   ),
-                //                 ),
-                //                 Text(
-                //                   '${L10n.of(context)!.createdAt}: ${order != null ? localTimezone(order!.createTime) : ''}',
-                //                   style: TextStyle(
-                //                     color: AppColor.paragraph,
-                //                     fontSize: 14,
-                //                   ),
-                //                 ),
-                //                 if (isOwner && enablePaymentDetails) ...[
-                //                   Text(
-                //                     '${L10n.of(context)!.paymentNumber}: ${payment?.id ?? ''}',
-                //                     style: TextStyle(
-                //                       color: AppColor.paragraph,
-                //                       fontSize: 14,
-                //                     ),
-                //                   ),
-                //                   Text(
-                //                     '${L10n.of(context)!.paymentMethod}: ${payment?.paymentMethod ?? ''}',
-                //                     style: TextStyle(
-                //                       color: AppColor.paragraph,
-                //                       fontSize: 14,
-                //                     ),
-                //                   ),
-                //                   Text(
-                //                     '${L10n.of(context)!.paymentTime}: ${payment?.paymentTime ?? ''}',
-                //                     style: TextStyle(
-                //                       color: AppColor.paragraph,
-                //                       fontSize: 14,
-                //                     ),
-                //                   ),
-                //                 ],
-                //                 Text(
-                //                   '${L10n.of(context)!.proposeCancelDeal}: ${replyDetails['cancel_user_id'] == dealer.id ? L10n.of(context)!.dealer : L10n.of(context)!.doer}',
-                //                   style: TextStyle(
-                //                     color: AppColor.paragraph,
-                //                     fontSize: 14,
-                //                   ),
-                //                 ),
-                //               ],
-                //             ),
-                //           ],
-                //         ),
-                //       ),
-                //     ],
-                //   ),
-                // ),
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: roundedBoxWithShadow,
@@ -429,6 +350,84 @@ class CancelledDealScreen extends StatelessWidget {
                 const SizedBox(
                   height: 10,
                 ),
+                if (isOwner)
+                  Container(
+                    decoration: roundedBoxWithShadow,
+                    margin: const EdgeInsets.only(bottom: 10),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Text(
+                                L10n.of(context)!.paymentDetails,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  color: Colors.black,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        Container(
+                          width: MediaQuery.of(context).size.width * 0.9,
+                          height: 1.2,
+                          color: AppColor.secondary,
+                        ),
+                        SizedBox(
+                          width: MediaQuery.of(context).size.width,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: Row(
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.transactionNumber}: ${order?.id}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${L10n.of(context)!.createdAt}: ${order != null ? localTimezone(order!.createTime) : ''}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${L10n.of(context)!.paymentNumber}: ${payment?.id ?? ''}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${L10n.of(context)!.paymentMethod}: ${payment?.paymentMethod ?? ''}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${L10n.of(context)!.paymentTime}: ${payment?.paymentTime ?? ''}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 Container(
                   decoration: roundedBoxWithShadow,
                   child: Column(

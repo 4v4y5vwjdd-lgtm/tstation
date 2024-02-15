@@ -247,15 +247,79 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                         color: AppColor.secondary,
                       ),
                       widget.review?.rating == null
-                          ? SizedBox(
-                              height: 200,
-                              child: Center(
-                                child: Text(
-                                  widget.doRecord
-                                      ? '${L10n.of(context)!.waitFor}${L10n.of(context)!.dealerReview}...'
-                                      : '${L10n.of(context)!.waitFor}${L10n.of(context)!.doerReview}...',
-                                  style: TextStyle(color: AppColor.primary),
-                                ),
+                          ? Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 12),
+                              child: Column(
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        widget.doRecord
+                                            ? '${L10n.of(context)!.dealer}: '
+                                            : '${L10n.of(context)!.doer}: ',
+                                        style: TextStyle(
+                                          color: AppColor.primary,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                      const SizedBox(
+                                        width: 5,
+                                      ),
+                                      SizedBox(
+                                        height: 26,
+                                        child: TextButton(
+                                          onPressed: () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (context) => PartnerDetailsScreen(
+                                                  partner: widget.doRecord ? widget.dealer : widget.doer,
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                          style: TextButton.styleFrom(
+                                            padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
+                                            minimumSize: const Size(0, 0),
+                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(
+                                                Icons.person_sharp,
+                                                color: AppColor.paragraph,
+                                                size: 18,
+                                              ),
+                                              Text(
+                                                widget.doRecord ? widget.dealer.username : widget.doer.username,
+                                                style: TextStyle(
+                                                  color: AppColor.paragraph,
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        widget.doRecord
+                                            ? '${L10n.of(context)!.waitFor}${L10n.of(context)!.dealerReview}...'
+                                            : '${L10n.of(context)!.waitFor}${L10n.of(context)!.doerReview}...',
+                                        style: TextStyle(
+                                          color: AppColor.primary,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
                             )
                           : Padding(

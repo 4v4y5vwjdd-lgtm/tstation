@@ -266,8 +266,8 @@
   "postRatings": "發任務評級",
   "doRatings": "接任務評級",
   "startTime": "開始時間",
-  "dealerReview": "發者評價",
-  "doerReview": "接者評價",
+  "dealerReview": "發單者評價",
+  "doerReview": "接單者評價",
   "rComment": "評語",
   "noRComment": "沒有評語",
   "changeToApply": "系統已為你把任務轉為<待申請>",
@@ -364,5 +364,6 @@
   "dealStatus": "任務狀態",
   "totalApplication": "申請者共有 {count} 個",
   "dealer2": "發者",
-  "doer2": "接者"
+  "doer2": "接者",
+  "paymentDetails": "付款資料"
 }

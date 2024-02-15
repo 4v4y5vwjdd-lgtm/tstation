@@ -2199,6 +2199,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Doer'**
   String get doer2;
+
+  /// No description provided for @paymentDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Details'**
+  String get paymentDetails;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -478,6 +478,10 @@ void Function()? closeDealDialog({
   Dialogs.materialDialog(
     context: context,
     title: L10n.of(context)!.userCloseDeal,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
     customViewPosition: CustomViewPosition.BEFORE_ACTION,
     customView: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -489,7 +493,8 @@ void Function()? closeDealDialog({
               Expanded(
                 child: Text(
                   '*${L10n.of(context)!.closeDealTip}',
-                  style: const TextStyle(
+                  style: TextStyle(
+                    color: AppColor.paragraph,
                     fontSize: 15,
                   ),
                   maxLines: 2,
@@ -498,7 +503,7 @@ void Function()? closeDealDialog({
             ],
           ),
           const SizedBox(
-            height: 10,
+            height: 15,
           ),
           Form(
             key: formKey,
@@ -627,6 +632,10 @@ void Function()? finishDealDialog({
   Dialogs.materialDialog(
     context: context,
     title: L10n.of(context)!.completeDeal,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
     customViewPosition: CustomViewPosition.BEFORE_ACTION,
     customView: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -767,34 +776,15 @@ void showDistanceLimitationDialog({
 }) {
   Dialogs.materialDialog(
     context: context,
-    customViewPosition: CustomViewPosition.BEFORE_ACTION,
-    customView: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Column(
-        children: [
-          Text(
-            L10n.of(context)!.apply800Alert,
-            style: TextStyle(
-              color: AppColor.primary,
-              fontSize: 17,
-            ),
-          ),
-          Divider(
-            color: AppColor.secondary,
-            thickness: 2,
-          ),
-          const SizedBox(
-            height: 10,
-          ),
-          Text(
-            '${remainingDistance.abs()} Km ${L10n.of(context)!.enter800Area}',
-            style: TextStyle(
-              color: AppColor.paragraph,
-            ),
-          ),
-        ],
-      ),
+    title: L10n.of(context)!.apply800Alert,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
     ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    msg: '${remainingDistance.abs()} Km ${L10n.of(context)!.enter800Area}',
     actions: [
       ElevatedButton(
         onPressed: () {
@@ -844,25 +834,19 @@ void showDoerFinishDealDialog({
 
   Dialogs.materialDialog(
     context: context,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    title: L10n.of(context)!.completeDeal,
     customViewPosition: CustomViewPosition.BEFORE_ACTION,
     customView: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
       child: Column(
         children: [
-          Text(
-            L10n.of(context)!.completeDeal,
-            style: TextStyle(
-              color: AppColor.primary,
-              fontSize: 17,
-            ),
-          ),
-          Divider(
-            color: AppColor.secondary,
-            thickness: 2,
-          ),
-          const SizedBox(
-            height: 10,
-          ),
           Text(
             L10n.of(context)!.canAddPhoto,
             style: TextStyle(
@@ -1173,34 +1157,15 @@ void applyConfirmationDialog({
       if (context.mounted) {
         Dialogs.materialDialog(
           context: context,
-          customViewPosition: CustomViewPosition.BEFORE_ACTION,
-          customView: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0),
-            child: Column(
-              children: [
-                Text(
-                  L10n.of(context)!.apply,
-                  style: TextStyle(
-                    color: AppColor.primary,
-                    fontSize: 17,
-                  ),
-                ),
-                Divider(
-                  color: AppColor.secondary,
-                  thickness: 2,
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                Text(
-                  L10n.of(context)!.sureApply,
-                  style: TextStyle(
-                    color: AppColor.paragraph,
-                  ),
-                ),
-              ],
-            ),
+          titleStyle: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
           ),
+          msgStyle: TextStyle(
+            color: AppColor.paragraph,
+          ),
+          title: L10n.of(context)!.apply,
+          msg: L10n.of(context)!.sureApply,
           actions: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -1264,34 +1229,15 @@ void applyConfirmationDialog({
     if (context.mounted) {
       Dialogs.materialDialog(
         context: context,
-        customViewPosition: CustomViewPosition.BEFORE_ACTION,
-        customView: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0),
-          child: Column(
-            children: [
-              Text(
-                L10n.of(context)!.apply,
-                style: TextStyle(
-                  color: AppColor.primary,
-                  fontSize: 17,
-                ),
-              ),
-              Divider(
-                color: AppColor.secondary,
-                thickness: 2,
-              ),
-              const SizedBox(
-                height: 10,
-              ),
-              Text(
-                L10n.of(context)!.sureApply,
-                style: TextStyle(
-                  color: AppColor.paragraph,
-                ),
-              ),
-            ],
-          ),
+        titleStyle: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
         ),
+        msgStyle: TextStyle(
+          color: AppColor.paragraph,
+        ),
+        title: L10n.of(context)!.apply,
+        msg: L10n.of(context)!.sureApply,
         actions: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -1308,7 +1254,7 @@ void applyConfirmationDialog({
                     Navigator.of(context).pop();
                   },
                   child: Text(
-                    L10n.of(context)!.close,
+                    L10n.of(context)!.cancel,
                     style: TextStyle(
                       color: AppColor.paragraph,
                       fontSize: 14,
@@ -1337,7 +1283,7 @@ void applyConfirmationDialog({
                     });
                   },
                   child: Text(
-                    L10n.of(context)!.yes,
+                    L10n.of(context)!.confirm,
                     style: TextStyle(
                       color: AppColor.paragraph,
                       fontSize: 14,
@@ -1360,6 +1306,13 @@ void deleteDealDialog({
   Dialogs.materialDialog(
     context: context,
     title: L10n.of(context)!.deleteDeal,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
     msg: L10n.of(context)!.sureDelete,
     actions: [
       Row(
@@ -1428,6 +1381,13 @@ void unpublishDealDialog({
   Dialogs.materialDialog(
     context: context,
     title: L10n.of(context)!.unpublish,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
     msg: L10n.of(context)!.sureUnpublish,
     actions: [
       Row(
@@ -1497,57 +1457,23 @@ void dealDisputeDialog({
 }) {
   Dialogs.materialDialog(
     context: context,
-    customViewPosition: CustomViewPosition.BEFORE_ACTION,
-    customView: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20.0),
-        child: Column(
-          children: [
-            Text(
-              doerFinish != null
-                  ? (doerFinish && isOwner)
-                      ? '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}'
-                      : L10n.of(context)!.proposeCancelDeal
-                  : '',
-              style: TextStyle(
-                color: AppColor.primary,
-                fontSize: 17,
-              ),
-            ),
-            // 调整标题和线之间的间距
-            Divider(
-              color: AppColor.secondary,
-              thickness: 2,
-            ),
-            const SizedBox(
-              height: 20,
-            ),
-            Text(
-              doerFinish != null
-                  ? (doerFinish && isOwner)
-                      ? L10n.of(context)!.sureNotComplete
-                      : L10n.of(context)!.cancelDealConfirm
-                  : '',
-              style: TextStyle(color: AppColor.paragraph),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(
-              height: 8,
-            ),
-            Text(
-              doerFinish != null
-                  ? (doerFinish && isOwner)
-                      ? '*${L10n.of(context)!.notCompleteLimitTip}'
-                      : L10n.of(context)!.cancelDealRecordTip
-                  : '',
-              style: TextStyle(
-                color: AppColor.paragraph,
-                fontSize: 12,
-                fontStyle: FontStyle.italic,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        )),
+    title: doerFinish != null
+        ? (doerFinish && isOwner)
+            ? '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}'
+            : L10n.of(context)!.proposeCancelDeal
+        : '',
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msg: doerFinish != null
+        ? (doerFinish && isOwner)
+            ? '${L10n.of(context)!.sureNotComplete}\n*${L10n.of(context)!.notCompleteLimitTip}'
+            : '${L10n.of(context)!.cancelDealConfirm}\n${L10n.of(context)!.cancelDealRecordTip}'
+        : '',
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
     actions: [
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -1564,7 +1490,7 @@ void dealDisputeDialog({
                 Navigator.of(context).pop();
               },
               child: Text(
-                L10n.of(context)!.no,
+                L10n.of(context)!.cancel,
                 style: TextStyle(
                   color: AppColor.paragraph,
                   fontSize: 14,
@@ -1578,7 +1504,7 @@ void dealDisputeDialog({
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 elevation: 0,
-                backgroundColor: AppColor.secondary,
+                backgroundColor: AppColor.error,
               ),
               onPressed: () async {
                 Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
@@ -1604,8 +1530,8 @@ void dealDisputeDialog({
               },
               child: Text(
                 L10n.of(context)!.confirm,
-                style: TextStyle(
-                  color: AppColor.paragraph,
+                style: const TextStyle(
+                  color: Colors.white,
                   fontSize: 14,
                 ),
               ),
@@ -1622,36 +1548,15 @@ void maxNotCompleteCountDialog({
 }) {
   Dialogs.materialDialog(
     context: context,
-    customViewPosition: CustomViewPosition.BEFORE_ACTION,
-    customView: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20.0),
-        child: Column(
-          children: [
-            Text(
-              L10n.of(context)!.proposeCancelDeal,
-              style: TextStyle(
-                color: AppColor.primary,
-                fontSize: 17,
-              ),
-            ),
-            // 调整标题和线之间的间距
-            Divider(
-              color: AppColor.secondary,
-              thickness: 2,
-            ),
-            const SizedBox(
-              height: 20,
-            ),
-            Text(
-              L10n.of(context)!.cannotComplainNotComplete,
-              style: TextStyle(color: AppColor.paragraph),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(
-              height: 8,
-            ),
-          ],
-        )),
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    title: L10n.of(context)!.proposeCancelDeal,
+    msg: L10n.of(context)!.cannotComplainNotComplete,
     actions: [
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -1705,32 +1610,15 @@ void remindedDialog({
 }) {
   Dialogs.materialDialog(
     context: context,
-    customViewPosition: CustomViewPosition.BEFORE_ACTION,
-    customView: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20.0),
-        child: Column(
-          children: [
-            Text(
-              L10n.of(context)!.reminded,
-              style: TextStyle(
-                color: AppColor.primary,
-                fontSize: 20,
-              ),
-            ),
-            // 调整标题和线之间的间距
-            Divider(
-              color: AppColor.secondary,
-              thickness: 2,
-            ),
-            const SizedBox(
-              height: 20,
-            ),
-            Text(
-              L10n.of(context)!.remindedDealer,
-              style: TextStyle(color: AppColor.paragraph),
-            ),
-          ],
-        )),
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    title: L10n.of(context)!.reminded,
+    msg: L10n.of(context)!.remindedDealer,
     actions: [
       OutlinedButton(
         style: OutlinedButton.styleFrom(
@@ -1759,7 +1647,14 @@ void showNoInternetDialog({
   Dialogs.materialDialog(
     context: context,
     title: L10n.of(context)!.noConnection,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
     msg: L10n.of(context)!.connectToInternet,
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
     barrierDismissible: false,
     actions: [
       ElevatedButton(
@@ -2012,42 +1907,15 @@ void cancelApplyDialog({
 }) {
   Dialogs.materialDialog(
     context: context,
-    customViewPosition: CustomViewPosition.BEFORE_ACTION,
-    customView: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20.0),
-        child: Column(
-          children: [
-            Text(
-              L10n.of(context)!.cancelApply,
-              style: TextStyle(
-                color: AppColor.primary,
-                fontSize: 20,
-              ),
-            ),
-            Divider(
-              color: AppColor.secondary,
-              thickness: 2,
-            ),
-            const SizedBox(
-              height: 20,
-            ),
-            Text(
-              L10n.of(context)!.sureCancelApply,
-              style: TextStyle(color: AppColor.paragraph),
-            ),
-            const SizedBox(
-              height: 8,
-            ),
-            Text(
-              '*${L10n.of(context)!.cancelApplyTip}',
-              style: TextStyle(
-                color: AppColor.paragraph.withOpacity(0.7),
-                fontSize: 12,
-                fontStyle: FontStyle.italic,
-              ),
-            ),
-          ],
-        )),
+    title: L10n.of(context)!.cancelApply,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    msg: '${L10n.of(context)!.sureCancelApply}\n*${L10n.of(context)!.cancelApplyTip}',
     actions: [
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -2063,7 +1931,7 @@ void cancelApplyDialog({
                 Navigator.of(context).pop();
               },
               child: Text(
-                L10n.of(context)!.no,
+                L10n.of(context)!.cancel,
                 style: TextStyle(
                   color: AppColor.paragraph,
                   fontSize: 14,
@@ -2077,7 +1945,7 @@ void cancelApplyDialog({
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 elevation: 0,
-                backgroundColor: AppColor.secondary,
+                backgroundColor: AppColor.error,
               ),
               onPressed: () async {
                 await Order.cancelApplication(id: id).then((value) {
@@ -2087,9 +1955,9 @@ void cancelApplyDialog({
                 });
               },
               child: Text(
-                L10n.of(context)!.yes,
-                style: TextStyle(
-                  color: AppColor.paragraph,
+                L10n.of(context)!.confirm,
+                style: const TextStyle(
+                  color: Colors.white,
                   fontSize: 14,
                 ),
               ),
@@ -2105,8 +1973,14 @@ void reportDialog(BuildContext context) {
   Dialogs.materialDialog(
     context: context,
     title: L10n.of(context)!.reportSubmitted,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
     msg: L10n.of(context)!.reportTip,
-    msgAlign: TextAlign.center,
     actions: [
       ElevatedButton(
         onPressed: () async {
@@ -2197,6 +2071,13 @@ void reviewSubmittedDialog({
     context: context,
     customViewPosition: CustomViewPosition.BEFORE_ACTION,
     title: L10n.of(context)!.reviewSubmitted,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
     msg: L10n.of(context)!.reviewPublish(days, receipient),
     actions: [
       ElevatedButton(

@@ -831,10 +831,10 @@ class L10nZh extends L10n {
   String get startTime => '开始时间';
 
   @override
-  String get dealerReview => '发者评价';
+  String get dealerReview => '发单者评价';
 
   @override
-  String get doerReview => '接者评价';
+  String get doerReview => '接单者评价';
 
   @override
   String get rComment => '评语';
@@ -1096,6 +1096,9 @@ class L10nZh extends L10n {
 
   @override
   String get doer2 => '接者';
+
+  @override
+  String get paymentDetails => '付款资料';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1927,10 +1930,10 @@ class L10nZhHk extends L10nZh {
   String get startTime => '開始時間';
 
   @override
-  String get dealerReview => '發者評價';
+  String get dealerReview => '發單者評價';
 
   @override
-  String get doerReview => '接者評價';
+  String get doerReview => '接單者評價';
 
   @override
   String get rComment => '評語';
@@ -2192,4 +2195,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get doer2 => '接者';
+
+  @override
+  String get paymentDetails => '付款資料';
 }

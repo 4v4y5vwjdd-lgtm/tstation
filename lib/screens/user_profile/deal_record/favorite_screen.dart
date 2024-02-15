@@ -262,6 +262,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                                             showBorder: true,
                                                             inactive: true,
                                                             onLongPress: () {
+                                                              _scrollListener();
                                                               setState(() {
                                                                 selectMode = !selectMode;
                                                                 selected.clear();
@@ -334,6 +335,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                           children: [
                                             DealRecord(
                                               onLongPress: () {
+                                                _scrollListener();
                                                 setState(() {
                                                   selectMode = !selectMode;
                                                   selected.clear();
@@ -492,6 +494,13 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                         context: context,
                                         title: L10n.of(context)!.unfavorite,
                                         msg: L10n.of(context)!.sureToUnfavorite,
+                                        titleStyle: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                        msgStyle: TextStyle(
+                                          color: AppColor.paragraph,
+                                        ),
                                         actions: [
                                           Row(
                                             mainAxisAlignment: MainAxisAlignment.spaceAround,

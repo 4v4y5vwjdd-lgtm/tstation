@@ -188,7 +188,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                           child: Text(
                                             L10n.of(context)!.changeToApply,
                                             style: TextStyle(
-                                              fontSize: 12,
+                                              fontSize: 14,
                                               color: AppColor.primary,
                                             ),
                                             maxLines: 2,
@@ -236,7 +236,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                     child: Text(
                                       L10n.of(context)!.noRespondTip,
                                       style: TextStyle(
-                                        fontSize: 12,
+                                        fontSize: 14,
                                         color: AppColor.primary,
                                       ),
                                       maxLines: 2,
