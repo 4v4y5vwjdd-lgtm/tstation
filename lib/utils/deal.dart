@@ -121,7 +121,8 @@ Future<Widget> pagePresetByStatus({
           },
           secondaryButtonText: applied
               ? Text(
-                  '${L10n.of(context)!.view}${L10n.of(context)!.application((order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0))}',
+                  L10n.of(context)!
+                      .application((order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0)),
                   style: TextStyle(
                     color: AppColor.paragraph,
                     fontSize: 14,
