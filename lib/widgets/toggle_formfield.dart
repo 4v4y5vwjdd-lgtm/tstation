@@ -22,6 +22,7 @@ class ToggleFormField extends FormField<bool> {
             dense: state.hasError,
             contentPadding: const EdgeInsets.symmetric(horizontal: 0.0),
             value: state.value ?? initialValue,
+            activeColor: AppColor.primary,
             subtitle: state.hasError
                 ? Builder(
                     builder: (BuildContext context) => Text(

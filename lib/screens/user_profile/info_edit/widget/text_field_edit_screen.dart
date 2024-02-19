@@ -221,6 +221,7 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
               Container(
                 decoration: roundedBoxWithShadow,
                 child: SwitchListTile(
+                  activeColor: AppColor.primary,
                   value: showAge,
                   title: Text(
                     L10n.of(context)!.showAge,

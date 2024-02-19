@@ -31,6 +31,7 @@ import '../widgets/no_record.dart';
 
 import 'reply_screen.dart';
 import 'review_screen.dart';
+import 'application_selection_screen.dart';
 import 'waiting_deal_screen.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -549,9 +550,12 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                         },
                                                         () {
                                                           if (applied) {
-                                                            viewApplicationDialog(
-                                                              context: context,
-                                                              order: order,
+                                                            Navigator.of(context).push(
+                                                              MaterialPageRoute(
+                                                                builder: (context) => ApplicationSelectionScreen(
+                                                                  order: order,
+                                                                ),
+                                                              ),
                                                             );
                                                           } else {
                                                             showPriceUpdateModal(
@@ -615,9 +619,13 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                       ),
                                                                 secondaryButtonAction: applied
                                                                     ? () {
-                                                                        viewApplicationDialog(
-                                                                          context: context,
-                                                                          order: order,
+                                                                        Navigator.of(context).push(
+                                                                          MaterialPageRoute(
+                                                                            builder: (context) =>
+                                                                                ApplicationSelectionScreen(
+                                                                              order: order,
+                                                                            ),
+                                                                          ),
                                                                         );
                                                                       }
                                                                     : () {

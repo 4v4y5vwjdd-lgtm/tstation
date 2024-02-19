@@ -14,6 +14,7 @@ import '../models/translation.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../screens/order/order_screen.dart';
+import '../screens/user_profile/deal_record/application_selection_screen.dart';
 import '../widgets/screen/view_order_screen.dart';
 import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
 import '../screens/user_profile/deal_record/reply_screen.dart';
@@ -135,9 +136,10 @@ Future<Widget> pagePresetByStatus({
                 ),
           secondaryButtonAction: applied
               ? () {
-                  viewApplicationDialog(
-                    context: context,
-                    order: order,
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => ApplicationSelectionScreen(order: order),
+                    ),
                   );
                 }
               : () {

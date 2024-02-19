@@ -365,5 +365,6 @@
   "totalApplication": "申請者共有 {count} 個",
   "dealer2": "發者",
   "doer2": "接者",
-  "paymentDetails": "付款資料"
+  "paymentDetails": "付款資料",
+  "selectDoer": "選擇接單者"
 }

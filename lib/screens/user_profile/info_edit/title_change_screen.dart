@@ -195,6 +195,7 @@ class _TitleChangeScreenState extends State<TitleChangeScreen> {
             decoration: roundedBoxWithShadow,
             child: SwitchListTile(
               value: showTitle,
+              activeColor: AppColor.primary,
               title: Text(
                 L10n.of(context)!.showTitle,
                 style: const TextStyle(

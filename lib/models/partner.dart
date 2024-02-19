@@ -19,6 +19,7 @@ class Partner {
   final String registerDate;
   final String? email;
   final String? description;
+  final Map<String, dynamic>? scores;
   final bool showTitle;
   final bool showAge;
 
@@ -34,6 +35,7 @@ class Partner {
     required this.description,
     required this.avatar,
     this.applyTimestamp,
+    this.scores,
     required this.showTitle,
     required this.showAge,
   });
@@ -52,6 +54,7 @@ class Partner {
       description: userData['des'],
       avatar: userData['photo_url'],
       applyTimestamp: json['timestamp'],
+      scores: userData['scores'],
       showAge: userData['show_age'] == 1,
       showTitle: userData['show_title'] == 1,
     );

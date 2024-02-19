@@ -1099,6 +1099,9 @@ class L10nZh extends L10n {
 
   @override
   String get paymentDetails => '付款资料';
+
+  @override
+  String get selectDoer => '选择接单者';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2198,4 +2201,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get paymentDetails => '付款資料';
+
+  @override
+  String get selectDoer => '選擇接單者';
 }

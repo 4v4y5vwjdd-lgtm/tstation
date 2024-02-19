@@ -368,5 +368,6 @@
   "totalApplication": "{count, plural, =1 {Total 1 application} other {Total {count} applications}}",
   "dealer2": "Dealer",
   "doer2": "Doer",
-  "paymentDetails": "Payment Details"
+  "paymentDetails": "Payment Details",
+  "selectDoer": "Select Doer"
 }

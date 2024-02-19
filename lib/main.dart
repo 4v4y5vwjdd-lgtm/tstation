@@ -52,6 +52,12 @@ Future<void> main() async {
   _getIt.registerSingleton<User>(
     await User.fromLocal(lstorage: _getIt.get<LocalStorage>()),
   );
+  LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
+  String? primary = (await lstorage.read(key: 'primary_color'));
+  if (primary != null) {
+    print(Color(int.parse(primary, radix: 16)));
+    AppColor.setProperty('primary', Color(int.parse(primary, radix: 16)));
+  }
   Locale locale = localeFromLocal(await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ??
       AppLocalization.defaultLocale.locale;
   Global.logoImagePath = 'https://app.udealideal.com/cms/images/app_logo.png';
@@ -116,7 +122,9 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     }).toList();
 
     AppColor.key.asMap().forEach((index, key) {
-      if (index < newColor.length) {
+      if (key == 'primary') {
+        lstorage.write(key: 'primary_color', value: newColor[index].value.toRadixString(16));
+      } else if (index < newColor.length) {
         AppColor.setProperty(key, newColor[index]);
       }
     });
