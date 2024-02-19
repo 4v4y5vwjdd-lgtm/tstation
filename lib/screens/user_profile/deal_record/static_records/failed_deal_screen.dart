@@ -28,6 +28,7 @@ class FailedDealScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppColor.primary,
         elevation: 0.0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),

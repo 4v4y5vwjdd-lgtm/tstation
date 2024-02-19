@@ -74,17 +74,14 @@ void showPriceUpdateModal({
                 ),
                 Text(
                   L10n.of(context)!.extraFee,
-                  style: TextStyle(
-                    color: AppColor.primary,
-                    fontSize: 18,
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                Divider(
-                  thickness: 1.2,
-                  color: AppColor.secondary,
-                ),
                 const SizedBox(
-                  height: 5,
+                  height: 10,
                 ),
                 Text(
                   L10n.of(context)!.hkd,
@@ -482,29 +479,16 @@ void Function()? closeDealDialog({
       fontSize: 16,
       fontWeight: FontWeight.w600,
     ),
+    msg: '*${L10n.of(context)!.closeDealTip}',
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
     customViewPosition: CustomViewPosition.BEFORE_ACTION,
     customView: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+      padding: const EdgeInsets.fromLTRB(20, 15, 20, 0),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '*${L10n.of(context)!.closeDealTip}',
-                  style: TextStyle(
-                    color: AppColor.paragraph,
-                    fontSize: 15,
-                  ),
-                  maxLines: 2,
-                ),
-              )
-            ],
-          ),
-          const SizedBox(
-            height: 15,
-          ),
           Form(
             key: formKey,
             child: TextFormField(

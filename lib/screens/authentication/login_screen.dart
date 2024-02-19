@@ -55,7 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _LoginMode _loginMode = _LoginMode.password;
 
   late PhoneNumber _phoneNumber;
-  final TextEditingController _passwdController = TextEditingController();
+  final TextEditingController _pwdController = TextEditingController();
 
   Map<String, dynamic>? errorMsg;
   bool isRequesting = false;
@@ -68,7 +68,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
-    _passwdController.dispose();
+    _pwdController.dispose();
     super.dispose();
   }
 
@@ -130,7 +130,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       Padding(
                         padding: const EdgeInsets.all(8.0),
                         child: TextFormField(
-                          controller: _passwdController,
+                          cursorColor: AppColor.primary,
+                          controller: _pwdController,
                           obscureText: _pwdObscure,
                           onChanged: (value) {
                             setState(() {
@@ -140,12 +141,25 @@ class _LoginScreenState extends State<LoginScreen> {
                           decoration: InputDecoration(
                             floatingLabelBehavior: FloatingLabelBehavior.always,
                             labelStyle: TextStyle(
-                              color: AppColor.theme,
+                              color: AppColor.primary,
+                            ),
+                            focusedBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(
+                                color: AppColor.primary,
+                              ),
                             ),
                             errorText: errorMsg?['password'],
                             label: Text(L10n.of(context)!.pwd),
+                            suffixIconColor: MaterialStateColor.resolveWith(
+                              (states) =>
+                                  states.contains(MaterialState.focused) ? AppColor.primary : AppColor.paragraph,
+                            ),
                             suffixIcon: IconButton(
-                              icon: _pwdObscure ? const Icon(Icons.visibility) : const Icon(Icons.visibility_off),
+                              icon: _pwdObscure
+                                  ? const Icon(Icons.visibility)
+                                  : const Icon(
+                                      Icons.visibility_off,
+                                    ),
                               onPressed: () {
                                 setState(
                                   () => _pwdObscure = !_pwdObscure,
@@ -186,7 +200,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   'country': _phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
                                   'number': _phoneNumber.number,
                                 },
-                                'password': _passwdController.text,
+                                'password': _pwdController.text,
                               },
                             );
 

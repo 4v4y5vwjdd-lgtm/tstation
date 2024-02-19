@@ -106,6 +106,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
+          backgroundColor: AppColor.primary,
           elevation: 0.0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
@@ -189,7 +190,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   Text(
                                     widget.isOwner
                                         ? '${L10n.of(context)!.paymentMethod}: ${widget.payment?.paymentMethod ?? ''}'
-                                        : '${L10n.of(context)!.receiveMethod}: ${widget.payment?.receiveMethod ?? ''}',
+                                        : '${L10n.of(context)!.receiveMethod}: ${widget.payment?.receiveMethod ?? '待確認...'}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,

@@ -19,6 +19,7 @@ class SecurityScreen extends StatelessWidget {
     String obsuredPhone = user.phoneNumber.replaceRange(2, 5, '****');
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppColor.primary,
         elevation: 0.0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),

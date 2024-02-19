@@ -161,6 +161,10 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                       Padding(
                         padding: const EdgeInsets.all(8.0),
                         child: IntlPhoneField(
+                          dropdownIcon: Icon(
+                            Icons.arrow_drop_down,
+                            color: AppColor.primary,
+                          ),
                           autofocus: true,
                           invalidNumberMessage: L10n.of(context)!.invalidPhoneNumber,
                           initialCountryCode: AppLocalization.defaultCountry.code,

@@ -15,6 +15,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppColor.primary,
         titleSpacing: 0,
         automaticallyImplyLeading: false,
         leading: IconButton(

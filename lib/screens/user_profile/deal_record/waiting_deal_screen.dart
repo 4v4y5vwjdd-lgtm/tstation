@@ -216,6 +216,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
+          backgroundColor: AppColor.primary,
           elevation: 0.0,
           actions: <Widget>[
             PopupMenu(

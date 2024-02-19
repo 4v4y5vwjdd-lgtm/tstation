@@ -200,7 +200,8 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           localizationsDelegates: L10n.localizationsDelegates,
           supportedLocales: L10n.supportedLocales,
           theme: ThemeData(
-            primarySwatch: AppColor.theme,
+            primaryColor: AppColor.primary,
+            colorScheme: const ColorScheme.light().copyWith(primary: AppColor.primary),
             useMaterial3: false,
             textTheme: Global.customTextTheme,
           ),

@@ -33,6 +33,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppColor.primary,
         elevation: 0.0,
         title: Text(
           L10n.of(context)!.pwdSetting,
@@ -72,7 +73,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                           floatingLabelBehavior: FloatingLabelBehavior.always,
                           labelText: L10n.of(context)!.pwd,
                           labelStyle: TextStyle(
-                            color: AppColor.theme,
+                            color: AppColor.primary,
                             fontSize: 16,
                           ),
                           errorMaxLines: 2,
@@ -109,7 +110,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                           floatingLabelBehavior: FloatingLabelBehavior.always,
                           labelText: L10n.of(context)!.confirmPwd,
                           labelStyle: TextStyle(
-                            color: AppColor.theme,
+                            color: AppColor.primary,
                             fontSize: 16,
                           ),
                           suffixIcon: IconButton(

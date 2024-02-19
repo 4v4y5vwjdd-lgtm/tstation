@@ -226,6 +226,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
+          backgroundColor: AppColor.primary,
           actions: popupMenuButtons.isNotEmpty
               ? <Widget>[
                   PopupMenu(

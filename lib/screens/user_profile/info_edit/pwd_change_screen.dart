@@ -29,6 +29,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppColor.primary,
         elevation: 0.0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
@@ -77,7 +78,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                           labelText: L10n.of(context)!.oldPwd,
                           errorText: errorMsg?['old_password'],
                           labelStyle: TextStyle(
-                            color: AppColor.theme,
+                            color: AppColor.primary,
                             fontSize: 16,
                           ),
                           suffixIcon: IconButton(
@@ -113,7 +114,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                           floatingLabelBehavior: FloatingLabelBehavior.always,
                           labelText: L10n.of(context)!.newPwd,
                           labelStyle: TextStyle(
-                            color: AppColor.theme,
+                            color: AppColor.primary,
                             fontSize: 16,
                           ),
                           suffixIcon: IconButton(
@@ -149,7 +150,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                           floatingLabelBehavior: FloatingLabelBehavior.always,
                           labelText: L10n.of(context)!.confirmPwd,
                           labelStyle: TextStyle(
-                            color: AppColor.theme,
+                            color: AppColor.primary,
                             fontSize: 16,
                           ),
                           suffixIcon: IconButton(

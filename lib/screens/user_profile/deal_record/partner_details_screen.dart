@@ -162,6 +162,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppColor.primary,
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios,
@@ -433,7 +434,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                           )),
                                     ),
                                     arrowTheme: InfoPopupArrowTheme(
-                                      color: AppColor.theme,
+                                      color: AppColor.primary,
                                     ),
                                     child: GestureDetector(
                                       onTap: () {
@@ -454,7 +455,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                           ),
                                           Icon(
                                             Icons.arrow_drop_down,
-                                            color: AppColor.theme,
+                                            color: AppColor.primary,
                                           ),
                                         ],
                                       ),
@@ -794,8 +795,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                           ),
                                           child: Text(
                                             '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${count['dealer_done'] ?? 0}',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 14,
+                                              color: AppColor.primary,
                                             ),
                                           ),
                                         ),
@@ -826,8 +828,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                           ),
                                           child: Text(
                                             '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ${count['dealer_cancel_dealing'] ?? 0}',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 14,
+                                              color: AppColor.primary,
                                             ),
                                           ),
                                         ),
@@ -1072,8 +1075,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                           child: Text(
                                             '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${count['doer_done'] ?? 0}',
                                             textAlign: TextAlign.center,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 14,
+                                              color: AppColor.primary,
                                             ),
                                           ),
                                         ),
@@ -1104,8 +1108,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                           ),
                                           child: Text(
                                             '${L10n.of(context)!.failedDeal.split(RegExp(r' '))[0]} ${count['doer_fail'] ?? 0}',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 14,
+                                              color: AppColor.primary,
                                             ),
                                           ),
                                         ),
@@ -1136,8 +1141,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                           ),
                                           child: Text(
                                             '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ${count['doer_cancel_dealing'] ?? 0}',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 14,
+                                              color: AppColor.primary,
                                             ),
                                           ),
                                         ),

@@ -74,6 +74,7 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
+          backgroundColor: AppColor.primary,
           elevation: 0.0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_outlined, color: Colors.white),

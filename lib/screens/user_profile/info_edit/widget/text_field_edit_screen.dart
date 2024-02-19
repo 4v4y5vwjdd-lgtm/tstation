@@ -69,6 +69,7 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppColor.primary,
         elevation: 0.0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
@@ -205,7 +206,7 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
                     floatingLabelBehavior: FloatingLabelBehavior.always,
                     labelText: widget.fieldType.toLocalizedString(context),
                     labelStyle: TextStyle(
-                      color: AppColor.theme,
+                      color: AppColor.primary,
                       fontSize: 16,
                     ),
                   ),

@@ -186,9 +186,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                   ),
                                   if (_user.showTitle)
                                     _user.title?.id == 1
-                                        ? Icon(
+                                        ? const Icon(
                                             Icons.male,
-                                            color: AppColor.primary,
+                                            color: Color(0xff00affa),
                                             size: 20,
                                           )
                                         : Icon(
@@ -293,7 +293,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         ),
                                       ),
                                       arrowTheme: InfoPopupArrowTheme(
-                                        color: AppColor.theme,
+                                        color: AppColor.primary,
                                       ),
                                       child: GestureDetector(
                                         onTap: () {
@@ -316,7 +316,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             ),
                                             Icon(
                                               Icons.arrow_drop_down,
-                                              color: AppColor.theme,
+                                              color: AppColor.primary,
                                             ),
                                           ],
                                         ),
@@ -570,7 +570,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       child: UnderlineText(
                                         text: L10n.of(context)!.postDeal,
                                         style: TextStyle(
-                                          color: AppColor.theme,
+                                          color: AppColor.primary,
                                           fontSize: 18,
                                           fontWeight: FontWeight.w500,
                                         ),
@@ -779,7 +779,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                     UnderlineText(
                                       text: L10n.of(context)!.doDeal,
                                       style: TextStyle(
-                                        color: AppColor.theme,
+                                        color: AppColor.primary,
                                         fontSize: 18,
                                         fontWeight: FontWeight.w500,
                                       ),
@@ -1200,8 +1200,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       ),
                                       child: Text(
                                         '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${count['dealer_done'] ?? 0}',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 14,
+                                          color: AppColor.primary,
                                         ),
                                       ),
                                     ),
@@ -1232,8 +1233,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       ),
                                       child: Text(
                                         '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ${count['dealer_cancel_dealing'] ?? 0}',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 14,
+                                          color: AppColor.primary,
                                         ),
                                       ),
                                     ),
@@ -1478,8 +1480,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       child: Text(
                                         '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${count['doer_done'] ?? 0}',
                                         textAlign: TextAlign.center,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 14,
+                                          color: AppColor.primary,
                                         ),
                                       ),
                                     ),
@@ -1510,8 +1513,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       ),
                                       child: Text(
                                         '${L10n.of(context)!.failedDeal.split(RegExp(r' '))[0]} ${count['doer_fail'] ?? 0}',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 14,
+                                          color: AppColor.primary,
                                         ),
                                       ),
                                     ),
@@ -1542,8 +1546,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       ),
                                       child: Text(
                                         '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ${count['doer_cancel_dealing'] ?? 0}',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 14,
+                                          color: AppColor.primary,
                                         ),
                                       ),
                                     ),

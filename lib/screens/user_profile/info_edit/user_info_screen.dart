@@ -133,6 +133,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
+          backgroundColor: AppColor.primary,
           elevation: 0.0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
@@ -175,7 +176,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                                 child: Icon(
                                   Icons.edit,
                                   size: 18,
-                                  color: AppColor.theme,
+                                  color: AppColor.primary,
                                 ),
                               ),
                             ],
@@ -295,10 +296,9 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                                   fontWeight: FontWeight.w400,
                                 ),
                               ),
-                              
-                                Row(
-                                  children: [
-                                    if (_user.dob != null)
+                              Row(
+                                children: [
+                                  if (_user.dob != null)
                                     Text(
                                       DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.dob!)).toString(),
                                       style: TextStyle(
@@ -307,16 +307,16 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                                         fontSize: 14,
                                       ),
                                     ),
-                                    const SizedBox(
-                                      width: 3,
-                                    ),
-                                    Icon(
-                                      Icons.arrow_forward_ios_rounded,
-                                      color: AppColor.paragraph,
-                                      size: 16,
-                                    ),
-                                  ],
-                                )
+                                  const SizedBox(
+                                    width: 3,
+                                  ),
+                                  Icon(
+                                    Icons.arrow_forward_ios_rounded,
+                                    color: AppColor.paragraph,
+                                    size: 16,
+                                  ),
+                                ],
+                              )
                             ],
                           ),
                           Divider(

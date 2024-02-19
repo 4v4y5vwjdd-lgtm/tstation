@@ -61,14 +61,14 @@ class _CustomSplashScreenState extends State<CustomSplashScreen> {
     hideStatusBar(widget.showStatusBar);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await widget.future.then((value) async {
-        // For google font to correctly identify the initial app language
-        DealApp.setLocale(context, widget.locale);
         Navigator.of(navigatorKey.currentContext!).pushAndRemoveUntil(
           MaterialPageRoute(
             builder: (context) => widget.done,
           ),
           (route) => false,
         );
+        // For google font to correctly identify the initial app language
+        DealApp.setLocale(context, widget.locale);
         var res = await Api().get(
           path: '/api/review/check-unpublished',
         );

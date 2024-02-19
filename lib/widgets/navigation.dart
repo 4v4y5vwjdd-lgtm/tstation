@@ -319,6 +319,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       child: Scaffold(
         appBar: _currentIndex == 1
             ? AppBar(
+                backgroundColor: AppColor.primary,
                 actions: [
                   PopupMenu(
                     iconColor: AppColor.primary,
@@ -372,6 +373,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w400,
+                          color: Colors.black,
                         ),
                       ),
                       Padding(

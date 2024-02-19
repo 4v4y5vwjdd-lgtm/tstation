@@ -58,17 +58,4 @@ class AppColor {
     };
     update[key]!();
   }
-
-  static final MaterialColor theme = MaterialColor(AppColor.primary.value, <int, Color>{
-    50: const Color(0xFFE0F5FE),
-    100: const Color(0xFFB3E7FE),
-    200: const Color(0xFF80D7FD),
-    300: const Color(0xFF4DC7FC),
-    400: const Color(0xFF26BBFB),
-    500: AppColor.primary,
-    600: const Color(0xFF00A8F9),
-    700: const Color(0xFF009FF9),
-    800: const Color(0xFF0096F8),
-    900: const Color(0xFF0086F6),
-  });
 }

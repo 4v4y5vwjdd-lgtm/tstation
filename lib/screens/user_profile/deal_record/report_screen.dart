@@ -91,6 +91,7 @@ class _ReportScreenState extends State<ReportScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppColor.primary,
         elevation: 0.0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
@@ -215,7 +216,7 @@ class _ReportScreenState extends State<ReportScreen> {
                                                 child: Text(widget.partner!.description!),
                                               ),
                                               arrowTheme: InfoPopupArrowTheme(
-                                                color: AppColor.theme,
+                                                color: AppColor.primary,
                                               ),
                                               child: GestureDetector(
                                                 onTap: () {
@@ -237,7 +238,7 @@ class _ReportScreenState extends State<ReportScreen> {
                                                       ),
                                                       Icon(
                                                         Icons.arrow_drop_down,
-                                                        color: AppColor.theme,
+                                                        color: AppColor.primary,
                                                       ),
                                                     ],
                                                   ),
