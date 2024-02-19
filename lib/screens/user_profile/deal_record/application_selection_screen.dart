@@ -9,6 +9,7 @@ import '../../../models/partner.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/deal.dart';
 import '../../../utils/misc.dart';
 import '../widgets/deal_record.dart';
 import 'accept_application_screen.dart';
@@ -136,60 +137,36 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Column(
-                                      children: [
-                                        Text(
-                                          timeago.format(
-                                            DateTime.fromMillisecondsSinceEpoch(
-                                              _applicants[0][i].applyTimestamp! * 1000,
+                                    ElevatedButton(
+                                      onPressed: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (context) => AcceptApplicationScreen(
+                                              order: widget.order,
+                                              partner: _applicants[0][i],
                                             ),
-                                            locale: AppLocalization.currentLocale == SupportedLocale.en
-                                                ? 'en'
-                                                : AppLocalization.currentLocale == SupportedLocale.zhCn
-                                                    ? 'zh_CN'
-                                                    : 'zh',
                                           ),
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 13,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.fade,
-                                          softWrap: false,
-                                          textAlign: TextAlign.center,
+                                        );
+                                      },
+                                      style: ElevatedButton.styleFrom(
+                                        elevation: 0,
+                                        backgroundColor: AppColor.secondary,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(5),
                                         ),
-                                        ElevatedButton(
-                                          onPressed: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) => AcceptApplicationScreen(
-                                                  order: widget.order,
-                                                  partner: _applicants[0][i],
-                                                ),
-                                              ),
-                                            );
-                                          },
-                                          style: ElevatedButton.styleFrom(
-                                            elevation: 0,
-                                            backgroundColor: AppColor.secondary,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(5),
-                                            ),
-                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                            padding: EdgeInsets.zero,
-                                            minimumSize: const Size(60, 30),
-                                          ),
-                                          child: Text(
-                                            L10n.of(context)!.accept,
-                                            style: TextStyle(
-                                              color: AppColor.paragraph,
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                            textAlign: TextAlign.center,
-                                          ),
-                                        )
-                                      ],
+                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        padding: EdgeInsets.zero,
+                                        minimumSize: const Size(60, 30),
+                                      ),
+                                      child: Text(
+                                        L10n.of(context)!.accept,
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
                                     ),
                                     SizedBox(
                                       width: MediaQuery.of(context).size.width * 0.4,
@@ -201,13 +178,13 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                               Icon(
                                                 Icons.person,
                                                 size: 18,
-                                                color: AppColor.paragraph,
+                                                color: AppColor.primary,
                                               ),
                                               Expanded(
                                                 child: Text(
                                                   _applicants[0][i].username,
                                                   style: TextStyle(
-                                                    color: AppColor.paragraph,
+                                                    color: AppColor.primary,
                                                     fontSize: 13,
                                                   ),
                                                   overflow: TextOverflow.ellipsis,
@@ -310,10 +287,32 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                           ),
                                         );
                                       },
-                                      child: Icon(
-                                        Icons.arrow_forward_ios,
-                                        size: 18,
-                                        color: AppColor.paragraph,
+                                      child: Column(
+                                        children: [
+                                          Text(
+                                            timeAgoDisplay(
+                                              DateTime.fromMillisecondsSinceEpoch(
+                                                _applicants[0][i].applyTimestamp! * 1000,
+                                              ),
+                                            ),
+                                            style: TextStyle(
+                                              color: AppColor.paragraph,
+                                              fontSize: 12,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.fade,
+                                            softWrap: false,
+                                            textAlign: TextAlign.center,
+                                          ),
+                                          const SizedBox(
+                                            height: 3,
+                                          ),
+                                          Icon(
+                                            Icons.arrow_forward_ios,
+                                            size: 18,
+                                            color: AppColor.paragraph,
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ],
@@ -331,26 +330,6 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                   children: [
                                     Column(
                                       children: [
-                                        Text(
-                                          timeago.format(
-                                            DateTime.fromMillisecondsSinceEpoch(
-                                              _applicants[1][i].applyTimestamp! * 1000,
-                                            ),
-                                            locale: AppLocalization.currentLocale == SupportedLocale.en
-                                                ? 'en'
-                                                : AppLocalization.currentLocale == SupportedLocale.zhCn
-                                                    ? 'zh_CN'
-                                                    : 'zh',
-                                          ),
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 13,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.fade,
-                                          softWrap: false,
-                                          textAlign: TextAlign.center,
-                                        ),
                                         ElevatedButton(
                                           onPressed: null,
                                           style: ElevatedButton.styleFrom(
@@ -407,10 +386,32 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                           ),
                                         );
                                       },
-                                      child: Icon(
-                                        Icons.arrow_forward_ios,
-                                        size: 18,
-                                        color: AppColor.paragraph,
+                                      child: Column(
+                                        children: [
+                                          Text(
+                                            timeAgoDisplay(
+                                              DateTime.fromMillisecondsSinceEpoch(
+                                                _applicants[1][i].applyTimestamp! * 1000,
+                                              ),
+                                            ),
+                                            style: TextStyle(
+                                              color: AppColor.paragraph,
+                                              fontSize: 12,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.fade,
+                                            softWrap: false,
+                                            textAlign: TextAlign.center,
+                                          ),
+                                          const SizedBox(
+                                            height: 3,
+                                          ),
+                                          Icon(
+                                            Icons.arrow_forward_ios,
+                                            size: 18,
+                                            color: AppColor.paragraph,
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ],
