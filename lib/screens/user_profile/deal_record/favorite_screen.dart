@@ -70,16 +70,23 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
         _page++;
         _isFetching = false;
       });
+      for (var order in _orders) {
+        if (order.statusId != 12 || (order.verify != VerifyStatus.pending && order.verify != VerifyStatus.verified)) {
+          _inactiveOrders.add(order);
+        }
+      }
+      if (_orders.isNotEmpty) {
+        _orders.removeWhere((order) =>
+            order.statusId != 12 || (order.verify != VerifyStatus.pending && order.verify != VerifyStatus.verified));
+      }
       if (!_response!.hasNextPage()) {
         _refreshController.loadNoData();
       } else {
         _refreshController.loadComplete();
       }
-      if (!refresh) {
-        // Wait for scroll controller to get the max extent of the page
-        await Future.delayed(const Duration(milliseconds: 50));
-        _scrollListener();
-      }
+      // Wait for scroll controller to get the max extent of the page
+      await Future.delayed(const Duration(milliseconds: 50));
+      _scrollListener();
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
     } catch (e) {
@@ -96,19 +103,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
     });
 
     await _fetch(true);
-    for (var order in _orders) {
-      if (order.statusId != 12 || (order.verify != VerifyStatus.pending && order.verify != VerifyStatus.verified)) {
-        _inactiveOrders.add(order);
-      }
-    }
-    if (_orders.isNotEmpty) {
-      _orders.removeWhere((order) =>
-          order.statusId != 12 || (order.verify != VerifyStatus.pending && order.verify != VerifyStatus.verified));
-    }
 
-    // Wait for scroll controller to get the max extent of the page
-    await Future.delayed(const Duration(milliseconds: 700));
-    _scrollListener();
     _refreshController.refreshCompleted(resetFooterState: true);
   }
 
@@ -117,15 +112,6 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       await _fetch(true);
-      for (var order in _orders) {
-        if (order.statusId != 12 || (order.verify != VerifyStatus.pending && order.verify != VerifyStatus.verified)) {
-          _inactiveOrders.add(order);
-        }
-      }
-      if (_orders.isNotEmpty) {
-        _orders.removeWhere((order) =>
-            order.statusId != 12 || (order.verify != VerifyStatus.pending && order.verify != VerifyStatus.verified));
-      }
       if (context.mounted) context.loaderOverlay.hide();
     });
     super.initState();

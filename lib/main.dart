@@ -55,7 +55,6 @@ Future<void> main() async {
   LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
   String? primary = (await lstorage.read(key: 'primary_color'));
   if (primary != null) {
-    print(Color(int.parse(primary, radix: 16)));
     AppColor.setProperty('primary', Color(int.parse(primary, radix: 16)));
   }
   Locale locale = localeFromLocal(await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ??
@@ -91,7 +90,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   late AppLinks _appLinks;
   Uri? initLink;
   StreamSubscription<Uri>? _linkSubscription;
-
+  bool initialized = false; // To avoid duplicate API call
   final NetworkStatusService _connectivity = NetworkStatusService.instance;
 
   void setLocale(Locale value) {
@@ -99,59 +98,62 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   }
 
   Future<void> initialize() async {
-    LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
+    if (!initialized) {
+      initialized = true;
+      LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
 
-    var res = await Api().get(path: '/api/settings');
-    final settings = res!.data!['settings'];
-    try {
-      Global.customTextTheme = GoogleFonts.getTextTheme(settings['google_font_family']);
-    } catch (e) {
-      Global.customTextTheme = GoogleFonts.getTextTheme('Montserrat');
-    }
-    if (await lstorage.read(key: 'country') == null) {
-      AppLocalization.currentCountryCode = settings['country_code'];
-      lstorage.write(key: 'country', value: AppLocalization.currentCountryCode!);
-    } else {
-      AppLocalization.currentCountryCode = await lstorage.read(key: 'country');
-    }
-
-    final newColor = AppColor.key.map((k) {
-      final colorValue = settings['${k}_color']?.toString().replaceFirst(RegExp(r'#'), 'ff');
-      final colorInt = int.parse(colorValue!, radix: 16);
-      return Color(colorInt);
-    }).toList();
-
-    AppColor.key.asMap().forEach((index, key) {
-      if (key == 'primary') {
-        lstorage.write(key: 'primary_color', value: newColor[index].value.toRadixString(16));
-      } else if (index < newColor.length) {
-        AppColor.setProperty(key, newColor[index]);
+      var res = await Api().get(path: '/api/settings');
+      final settings = res!.data!['settings'];
+      try {
+        Global.customTextTheme = GoogleFonts.getTextTheme(settings['google_font_family']);
+      } catch (e) {
+        Global.customTextTheme = GoogleFonts.getTextTheme('Montserrat');
       }
-    });
-    Global.mapSearchActive = settings['google_map_status'] == 'active';
-    Global.maxDeal = int.parse(settings['max_create']);
-    Global.captchaImagePath = settings['captcha_image'];
-    AppConnectivity.shareUrl = settings['share_url'];
-    tz.initializeTimeZones();
-    timeago.setLocaleMessages('en', CustomEnMessages());
-    timeago.setLocaleMessages('zh', CustomZhHKMessages());
-    timeago.setLocaleMessages('zh_CN', CustomZhMessages());
-    if (!context.mounted) return;
-    await precacheImage(
-      NetworkImage(
-        Global.captchaImagePath!,
-      ),
-      context,
-    ).then((value) async {
+      if (await lstorage.read(key: 'country') == null) {
+        AppLocalization.currentCountryCode = settings['country_code'];
+        lstorage.write(key: 'country', value: AppLocalization.currentCountryCode!);
+      } else {
+        AppLocalization.currentCountryCode = await lstorage.read(key: 'country');
+      }
+
+      final newColor = AppColor.key.map((k) {
+        final colorValue = settings['${k}_color']?.toString().replaceFirst(RegExp(r'#'), 'ff');
+        final colorInt = int.parse(colorValue!, radix: 16);
+        return Color(colorInt);
+      }).toList();
+
+      AppColor.key.asMap().forEach((index, key) {
+        if (key == 'primary') {
+          lstorage.write(key: 'primary_color', value: newColor[index].value.toRadixString(16));
+        } else if (index < newColor.length) {
+          AppColor.setProperty(key, newColor[index]);
+        }
+      });
+      Global.mapSearchActive = settings['google_map_status'] == 'active';
+      Global.maxDeal = int.parse(settings['max_create']);
+      Global.captchaImagePath = settings['captcha_image'];
+      AppConnectivity.shareUrl = settings['share_url'];
+      tz.initializeTimeZones();
+      timeago.setLocaleMessages('en', CustomEnMessages());
+      timeago.setLocaleMessages('zh', CustomZhHKMessages());
+      timeago.setLocaleMessages('zh_CN', CustomZhMessages());
+      if (!context.mounted) return;
       await precacheImage(
         NetworkImage(
-          Global.logoImagePath!,
+          Global.captchaImagePath!,
         ),
         context,
-      );
-    });
-    if (context.mounted) AppLocalization.supportedCountries = await AppLocalization.getSupportedCountries(context);
-    if (context.mounted) await User.initialize(context);
+      ).then((value) async {
+        await precacheImage(
+          NetworkImage(
+            Global.logoImagePath!,
+          ),
+          context,
+        );
+      });
+      if (context.mounted) AppLocalization.supportedCountries = await AppLocalization.getSupportedCountries(context);
+      if (context.mounted) await User.initialize(context);
+    }
   }
 
   Future<void> initDeepLinks() async {

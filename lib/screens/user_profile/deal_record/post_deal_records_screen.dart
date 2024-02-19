@@ -177,14 +177,11 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
   }
 
   void _scrollListener() {
-    // setState(() {
     if (_scrollController[_currentPage].hasClients && _scrollController[_currentPage].position.maxScrollExtent > 0) {
       _canScroll[_currentPage] = true;
     } else {
       _canScroll[_currentPage] = false;
     }
-    // });
-    print(_canScroll[_currentPage]);
   }
 
   @override

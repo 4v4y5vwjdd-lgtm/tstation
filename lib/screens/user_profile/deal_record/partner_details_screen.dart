@@ -70,7 +70,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
   final List<Order> _orders = [];
   PaginatedData<List<Order>>? _response;
   final ScrollController _scrollController = ScrollController();
-  bool canScroll = true;
+  bool _canScroll = true;
 
   Future<void> _refresh() async {
     setState(() {
@@ -105,6 +105,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
       } else {
         _refreshController.loadComplete();
       }
+      // Wait for scroll controller to get the max extent of the page
+      await Future.delayed(const Duration(milliseconds: 50));
+      _scrollListener();
     } on InternetConnectionException catch (_) {
     } catch (e) {
       if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
@@ -156,6 +159,14 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
       }
     });
     super.initState();
+  }
+
+  void _scrollListener() {
+    if (_scrollController.hasClients && _scrollController.position.maxScrollExtent > 0) {
+      _canScroll = true;
+    } else {
+      _canScroll = false;
+    }
   }
 
   @override
@@ -327,9 +338,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                 ),
                                 if (widget.partner.showTitle)
                                   widget.partner.title.id == 1
-                                      ? Icon(
+                                      ? const Icon(
                                           Icons.male,
-                                          color: AppColor.primary,
+                                          color: Color(0xff00affa),
                                           size: 20,
                                         )
                                       : Icon(
@@ -549,6 +560,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                         // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
                         setState(() {
                           _currentPage = value;
+                          _scrollListener();
                           _tabController.animateTo(
                             _currentPage,
                             duration: const Duration(
@@ -1165,10 +1177,10 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                             enablePullDown: true,
                             enablePullUp: true,
                             onRefresh: _refresh,
-                            onLoading: () {
-                              _fetch();
-                            },
-                            footer: customFooter(),
+                            onLoading: _fetch,
+                            footer: customFooter(
+                              hide: !_canScroll,
+                            ),
                             child: _isFetching
                                 ? Container()
                                 : _orders.isEmpty

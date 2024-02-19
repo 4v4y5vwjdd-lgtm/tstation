@@ -82,7 +82,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
       // Handled by NetworkAware widget
     } catch (e) {
       if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
-    } finally {}
+    }
   }
 
   Future<void> _refresh() async {

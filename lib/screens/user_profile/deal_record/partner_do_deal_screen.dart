@@ -325,9 +325,10 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                           order: order,
                                           showBorder: true,
                                           customTime: order.reviews
-                                              .where((e) => e.recipientId == widget.partnerId)
-                                              .first
-                                              .createTime,
+                                                  .where((e) => e.recipientId == widget.partnerId)
+                                                  .firstOrNull
+                                                  ?.createTime ??
+                                              DateTime(1980, 1, 1),
                                           onTap: () async {
                                             context.loaderOverlay.show();
                                             Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
