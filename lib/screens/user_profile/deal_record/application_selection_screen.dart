@@ -136,269 +136,283 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(
-                                      timeago.format(
-                                        DateTime.fromMillisecondsSinceEpoch(
-                                          _applicants[0][i].applyTimestamp! * 1000,
+                                    Column(
+                                      children: [
+                                        Text(
+                                          timeago.format(
+                                            DateTime.fromMillisecondsSinceEpoch(
+                                              _applicants[0][i].applyTimestamp! * 1000,
+                                            ),
+                                            locale: AppLocalization.currentLocale == SupportedLocale.en
+                                                ? 'en'
+                                                : AppLocalization.currentLocale == SupportedLocale.zhCn
+                                                    ? 'zh_CN'
+                                                    : 'zh',
+                                          ),
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 13,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.fade,
+                                          softWrap: false,
+                                          textAlign: TextAlign.center,
                                         ),
-                                        locale: AppLocalization.currentLocale == SupportedLocale.en
-                                            ? 'en'
-                                            : AppLocalization.currentLocale == SupportedLocale.zhCn
-                                                ? 'zh_CN'
-                                                : 'zh',
-                                      ),
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 13,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.fade,
-                                      softWrap: false,
-                                      textAlign: TextAlign.center,
+                                        ElevatedButton(
+                                          onPressed: () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (context) => AcceptApplicationScreen(
+                                                  order: widget.order,
+                                                  partner: _applicants[0][i],
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                          style: ElevatedButton.styleFrom(
+                                            elevation: 0,
+                                            backgroundColor: AppColor.secondary,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(5),
+                                            ),
+                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                            padding: EdgeInsets.zero,
+                                            minimumSize: const Size(60, 30),
+                                          ),
+                                          child: Text(
+                                            L10n.of(context)!.accept,
+                                            style: TextStyle(
+                                              color: AppColor.paragraph,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                            textAlign: TextAlign.center,
+                                          ),
+                                        )
+                                      ],
                                     ),
-                                    GestureDetector(
-                                      onTap: () {
+                                    SizedBox(
+                                      width: MediaQuery.of(context).size.width * 0.4,
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.start,
+                                            children: [
+                                              Icon(
+                                                Icons.person,
+                                                size: 18,
+                                                color: AppColor.paragraph,
+                                              ),
+                                              Expanded(
+                                                child: Text(
+                                                  _applicants[0][i].username,
+                                                  style: TextStyle(
+                                                    color: AppColor.paragraph,
+                                                    fontSize: 13,
+                                                  ),
+                                                  overflow: TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(
+                                            height: 5,
+                                          ),
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                            children: [
+                                              Text.rich(
+                                                TextSpan(
+                                                  children: [
+                                                    TextSpan(
+                                                      text: L10n.of(context)!.good,
+                                                      style: TextStyle(
+                                                        color: AppColor.paragraph,
+                                                      ),
+                                                    ),
+                                                    const WidgetSpan(
+                                                      child: SizedBox(width: 2),
+                                                    ),
+                                                    TextSpan(
+                                                      text: countEstimate(_applicants[0][i].scores?['accept']['good']),
+                                                      style: TextStyle(
+                                                        color: AppColor.primary,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                                style: const TextStyle(
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                              Text.rich(
+                                                TextSpan(
+                                                  children: [
+                                                    TextSpan(
+                                                      text: L10n.of(context)!.mid,
+                                                      style: TextStyle(
+                                                        color: AppColor.paragraph,
+                                                      ),
+                                                    ),
+                                                    const WidgetSpan(
+                                                      child: SizedBox(width: 2),
+                                                    ),
+                                                    TextSpan(
+                                                      text: countEstimate(_applicants[0][i].scores?['accept']['mid']),
+                                                      style: TextStyle(
+                                                        color: AppColor.primary,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                                style: const TextStyle(
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                              Text.rich(
+                                                TextSpan(
+                                                  children: [
+                                                    TextSpan(
+                                                      text: L10n.of(context)!.bad,
+                                                      style: TextStyle(
+                                                        color: AppColor.paragraph,
+                                                      ),
+                                                    ),
+                                                    const WidgetSpan(
+                                                      child: SizedBox(width: 2),
+                                                    ),
+                                                    TextSpan(
+                                                      text: countEstimate(_applicants[0][i].scores?['accept']['bad']),
+                                                      style: TextStyle(
+                                                        color: AppColor.primary,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                                style: const TextStyle(
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                            ],
+                                          )
+                                        ],
+                                      ),
+                                    ),
+                                    TextButton(
+                                      style: TextButton.styleFrom(
+                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        minimumSize: const Size(0, 0),
+                                      ),
+                                      onPressed: () {
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
                                             builder: (context) => PartnerDetailsScreen(partner: _applicants[0][i]),
                                           ),
                                         );
                                       },
-                                      child: Container(
-                                        color: Colors.transparent,
-                                        width: MediaQuery.of(context).size.width * 0.4,
-                                        child: Column(
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment: MainAxisAlignment.start,
-                                              children: [
-                                                Icon(
-                                                  Icons.person,
-                                                  size: 18,
-                                                  color: AppColor.paragraph,
-                                                ),
-                                                Expanded(
-                                                  child: Text(
-                                                    _applicants[0][i].username,
-                                                    style: TextStyle(
-                                                      color: AppColor.paragraph,
-                                                      fontSize: 13,
-                                                    ),
-                                                    overflow: TextOverflow.ellipsis,
-                                                  ),
-                                                ),
-                                                Icon(
-                                                  Icons.arrow_forward_ios,
-                                                  size: 18,
-                                                  color: AppColor.paragraph,
-                                                ),
-                                              ],
-                                            ),
-                                            const SizedBox(
-                                              height: 5,
-                                            ),
-                                            Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                              children: [
-                                                Text.rich(
-                                                  TextSpan(
-                                                    children: [
-                                                      TextSpan(
-                                                        text: L10n.of(context)!.good,
-                                                        style: TextStyle(
-                                                          color: AppColor.paragraph,
-                                                        ),
-                                                      ),
-                                                      const WidgetSpan(
-                                                        child: SizedBox(width: 2),
-                                                      ),
-                                                      TextSpan(
-                                                        text:
-                                                            countEstimate(_applicants[0][i].scores?['accept']['good']),
-                                                        style: TextStyle(
-                                                          color: AppColor.primary,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  style: const TextStyle(
-                                                    fontSize: 12,
-                                                  ),
-                                                ),
-                                                Text.rich(
-                                                  TextSpan(
-                                                    children: [
-                                                      TextSpan(
-                                                        text: L10n.of(context)!.mid,
-                                                        style: TextStyle(
-                                                          color: AppColor.paragraph,
-                                                        ),
-                                                      ),
-                                                      const WidgetSpan(
-                                                        child: SizedBox(width: 2),
-                                                      ),
-                                                      TextSpan(
-                                                        text: countEstimate(_applicants[0][i].scores?['accept']['mid']),
-                                                        style: TextStyle(
-                                                          color: AppColor.primary,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  style: const TextStyle(
-                                                    fontSize: 12,
-                                                  ),
-                                                ),
-                                                Text.rich(
-                                                  TextSpan(
-                                                    children: [
-                                                      TextSpan(
-                                                        text: L10n.of(context)!.bad,
-                                                        style: TextStyle(
-                                                          color: AppColor.paragraph,
-                                                        ),
-                                                      ),
-                                                      const WidgetSpan(
-                                                        child: SizedBox(width: 2),
-                                                      ),
-                                                      TextSpan(
-                                                        text: countEstimate(_applicants[0][i].scores?['accept']['bad']),
-                                                        style: TextStyle(
-                                                          color: AppColor.primary,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  style: const TextStyle(
-                                                    fontSize: 12,
-                                                  ),
-                                                ),
-                                              ],
-                                            )
-                                          ],
-                                        ),
+                                      child: Icon(
+                                        Icons.arrow_forward_ios,
+                                        size: 18,
+                                        color: AppColor.paragraph,
                                       ),
                                     ),
-                                    ElevatedButton(
-                                      onPressed: () {
-                                        Navigator.of(context).push(
-                                          MaterialPageRoute(
-                                            builder: (context) => AcceptApplicationScreen(
-                                              order: widget.order,
-                                              partner: _applicants[0][i],
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                      style: ElevatedButton.styleFrom(
-                                        elevation: 0,
-                                        backgroundColor: AppColor.secondary,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(5),
-                                        ),
-                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                        padding: EdgeInsets.zero,
-                                        minimumSize: const Size(60, 30),
-                                      ),
-                                      child: Text(
-                                        L10n.of(context)!.accept,
-                                        style: TextStyle(
-                                          color: AppColor.paragraph,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                        textAlign: TextAlign.center,
-                                      ),
-                                    )
                                   ],
                                 ),
                               ),
-                            Divider(
-                              color: AppColor.paragraph,
-                            ),
+                            if (_applicants[1].isNotEmpty)
+                              Divider(
+                                color: AppColor.paragraph,
+                              ),
                             for (int i = 0; i < _applicants[1].length; i++)
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 15.0),
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(
-                                      timeago.format(
-                                        DateTime.fromMillisecondsSinceEpoch(
-                                          _applicants[1][i].applyTimestamp! * 1000,
+                                    Column(
+                                      children: [
+                                        Text(
+                                          timeago.format(
+                                            DateTime.fromMillisecondsSinceEpoch(
+                                              _applicants[1][i].applyTimestamp! * 1000,
+                                            ),
+                                            locale: AppLocalization.currentLocale == SupportedLocale.en
+                                                ? 'en'
+                                                : AppLocalization.currentLocale == SupportedLocale.zhCn
+                                                    ? 'zh_CN'
+                                                    : 'zh',
+                                          ),
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 13,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.fade,
+                                          softWrap: false,
+                                          textAlign: TextAlign.center,
                                         ),
-                                        locale: AppLocalization.currentLocale == SupportedLocale.en
-                                            ? 'en'
-                                            : AppLocalization.currentLocale == SupportedLocale.zhCn
-                                                ? 'zh_CN'
-                                                : 'zh',
-                                      ),
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 13,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.fade,
-                                      softWrap: false,
-                                      textAlign: TextAlign.center,
+                                        ElevatedButton(
+                                          onPressed: null,
+                                          style: ElevatedButton.styleFrom(
+                                            elevation: 0,
+                                            backgroundColor: AppColor.paragraph.withOpacity(0.5),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(5),
+                                            ),
+                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                            padding: EdgeInsets.zero,
+                                            minimumSize: const Size(60, 30),
+                                          ),
+                                          child: Text(
+                                            L10n.of(context)!.cancelled,
+                                            style: TextStyle(
+                                              color: AppColor.paragraph,
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    GestureDetector(
-                                      onTap: () {
+                                    SizedBox(
+                                      width: MediaQuery.of(context).size.width * 0.4,
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            Icons.person,
+                                            size: 18,
+                                            color: AppColor.paragraph,
+                                          ),
+                                          Expanded(
+                                            child: Text(
+                                              _applicants[1][i].username,
+                                              style: TextStyle(
+                                                color: AppColor.paragraph,
+                                                fontSize: 13,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    TextButton(
+                                      style: TextButton.styleFrom(
+                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        minimumSize: const Size(0, 0),
+                                      ),
+                                      onPressed: () {
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
                                             builder: (context) => PartnerDetailsScreen(partner: _applicants[1][i]),
                                           ),
                                         );
                                       },
-                                      child: Container(
-                                        width: MediaQuery.of(context).size.width * 0.4,
-                                        color: Colors.transparent,
-                                        child: Row(
-                                          children: [
-                                            Icon(
-                                              Icons.person,
-                                              size: 18,
-                                              color: AppColor.paragraph,
-                                            ),
-                                            Expanded(
-                                              child: Text(
-                                                _applicants[1][i].username,
-                                                style: TextStyle(
-                                                  color: AppColor.paragraph,
-                                                  fontSize: 13,
-                                                ),
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                            ),
-                                            Icon(
-                                              Icons.arrow_forward_ios,
-                                              size: 18,
-                                              color: AppColor.paragraph,
-                                            ),
-                                          ],
-                                        ),
+                                      child: Icon(
+                                        Icons.arrow_forward_ios,
+                                        size: 18,
+                                        color: AppColor.paragraph,
                                       ),
                                     ),
-                                    ElevatedButton(
-                                      onPressed: null,
-                                      style: ElevatedButton.styleFrom(
-                                        elevation: 0,
-                                        backgroundColor: AppColor.paragraph.withOpacity(0.5),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(5),
-                                        ),
-                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                        padding: EdgeInsets.zero,
-                                        minimumSize: const Size(60, 30),
-                                      ),
-                                      child: Text(
-                                        L10n.of(context)!.cancelled,
-                                        style: TextStyle(
-                                          color: AppColor.paragraph,
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                    )
                                   ],
                                 ),
                               )

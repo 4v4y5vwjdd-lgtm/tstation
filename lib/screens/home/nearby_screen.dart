@@ -36,7 +36,7 @@ class _NearbyScreenState extends State<NearbyScreen> {
               );
             },
             onlineChild: SizedBox(
-              height: MediaQuery.of(context).size.height * 0.9 - 40,
+              height: MediaQuery.of(context).size.height * 0.9 - 60,
               child: const DealGridView(
                 option: SortingOption.distance,
               ),
