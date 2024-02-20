@@ -227,7 +227,7 @@ void Function()? closeDealDialog({
     ),
     customViewPosition: CustomViewPosition.BEFORE_ACTION,
     customView: Padding(
-      padding: const EdgeInsets.fromLTRB(20, 15, 20, 0),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -480,8 +480,8 @@ void Function()? finishDealDialog({
                   },
                   child: Text(
                     L10n.of(context)!.confirm,
-                    style: TextStyle(
-                      color: AppColor.paragraph,
+                    style: const TextStyle(
+                      color: Colors.white,
                       fontSize: 14,
                     ),
                   ),
@@ -511,6 +511,7 @@ void showDistanceLimitationDialog({
       color: AppColor.paragraph,
     ),
     msg: '${remainingDistance.abs()} Km ${L10n.of(context)!.enter800Area}',
+    msgAlign: TextAlign.center,
     actions: [
       ElevatedButton(
         onPressed: () {
@@ -814,8 +815,8 @@ void showDoerFinishDealDialog({
                 },
                 child: Text(
                   L10n.of(context)!.confirm,
-                  style: TextStyle(
-                    color: AppColor.paragraph,
+                  style: const TextStyle(
+                    color: Colors.white,
                     fontSize: 14,
                   ),
                 ),
@@ -892,6 +893,7 @@ void applyConfirmationDialog({
           ),
           title: L10n.of(context)!.apply,
           msg: L10n.of(context)!.sureApply,
+          msgAlign: TextAlign.center,
           actions: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -938,8 +940,8 @@ void applyConfirmationDialog({
                     },
                     child: Text(
                       L10n.of(context)!.yes,
-                      style: TextStyle(
-                        color: AppColor.paragraph,
+                      style: const TextStyle(
+                        color: Colors.white,
                         fontSize: 14,
                       ),
                     ),
@@ -964,6 +966,7 @@ void applyConfirmationDialog({
         ),
         title: L10n.of(context)!.apply,
         msg: L10n.of(context)!.sureApply,
+        msgAlign: TextAlign.center,
         actions: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -1010,8 +1013,8 @@ void applyConfirmationDialog({
                   },
                   child: Text(
                     L10n.of(context)!.confirm,
-                    style: TextStyle(
-                      color: AppColor.paragraph,
+                    style: const TextStyle(
+                      color: Colors.white,
                       fontSize: 14,
                     ),
                   ),
@@ -1040,6 +1043,7 @@ void deleteDealDialog({
       color: AppColor.paragraph,
     ),
     msg: L10n.of(context)!.sureDelete,
+    msgAlign: TextAlign.center,
     actions: [
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -1115,6 +1119,7 @@ void unpublishDealDialog({
       color: AppColor.paragraph,
     ),
     msg: L10n.of(context)!.sureUnpublish,
+    msgAlign: TextAlign.center,
     actions: [
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -1200,6 +1205,7 @@ void dealDisputeDialog({
     msgStyle: TextStyle(
       color: AppColor.paragraph,
     ),
+    msgAlign: TextAlign.center,
     actions: [
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -1283,6 +1289,7 @@ void maxNotCompleteCountDialog({
     ),
     title: L10n.of(context)!.proposeCancelDeal,
     msg: L10n.of(context)!.cannotComplainNotComplete,
+    msgAlign: TextAlign.center,
     actions: [
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -1318,8 +1325,8 @@ void maxNotCompleteCountDialog({
               onPressed: () async {},
               child: Text(
                 L10n.of(context)!.contactCs,
-                style: TextStyle(
-                  color: AppColor.paragraph,
+                style: const TextStyle(
+                  color: Colors.white,
                   fontSize: 14,
                 ),
               ),
@@ -1345,6 +1352,7 @@ void remindedDialog({
     ),
     title: L10n.of(context)!.reminded,
     msg: L10n.of(context)!.remindedDealer,
+    msgAlign: TextAlign.center,
     actions: [
       OutlinedButton(
         style: OutlinedButton.styleFrom(
@@ -1381,6 +1389,7 @@ void showNoInternetDialog({
     msgStyle: TextStyle(
       color: AppColor.paragraph,
     ),
+    msgAlign: TextAlign.center,
     barrierDismissible: false,
     actions: [
       ElevatedButton(
@@ -1642,6 +1651,7 @@ void cancelApplyDialog({
       color: AppColor.paragraph,
     ),
     msg: '${L10n.of(context)!.sureCancelApply}\n*${L10n.of(context)!.cancelApplyTip}',
+    msgAlign: TextAlign.center,
     actions: [
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -1707,6 +1717,7 @@ void reportDialog(BuildContext context) {
       color: AppColor.paragraph,
     ),
     msg: L10n.of(context)!.reportTip,
+    msgAlign: TextAlign.center,
     actions: [
       ElevatedButton(
         onPressed: () async {
@@ -1805,6 +1816,7 @@ void reviewSubmittedDialog({
       color: AppColor.paragraph,
     ),
     msg: L10n.of(context)!.reviewPublish(days, receipient),
+    msgAlign: TextAlign.center,
     actions: [
       ElevatedButton(
         onPressed: () {

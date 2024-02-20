@@ -42,12 +42,12 @@ Future<Widget> pagePresetByStatus({
         order: order,
         floatingButtonText: Text(
           L10n.of(context)!.edit,
-          style: TextStyle(
-            color: AppColor.paragraph,
+          style: const TextStyle(
+            color: Colors.white,
             fontSize: 14,
           ),
         ),
-        floatingButtonColor: AppColor.secondary.withOpacity(0.7),
+        floatingButtonColor: AppColor.secondary,
         floatingButtonAction: () {
           Navigator.of(context).push(
             MaterialPageRoute(
@@ -64,7 +64,7 @@ Future<Widget> pagePresetByStatus({
             fontSize: 14,
           ),
         ),
-        secondaryButtonColor: AppColor.primary.withOpacity(0.7),
+        secondaryButtonColor: AppColor.primary,
         secondaryButtonAction: () async {
           await Order.publishDeal(
             context,
@@ -92,7 +92,7 @@ Future<Widget> pagePresetByStatus({
               fontSize: 14,
             ),
           ),
-          floatingButtonColor: AppColor.paragraph.withOpacity(0.5),
+          floatingButtonColor: AppColor.paragraph,
           floatingButtonAction: () async {
             if (applied) {
               final GlobalKey<FormState> formKey = GlobalKey<FormState>();
@@ -122,8 +122,8 @@ Future<Widget> pagePresetByStatus({
               ? Text(
                   L10n.of(context)!
                       .application((order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0)),
-                  style: TextStyle(
-                    color: AppColor.paragraph,
+                  style: const TextStyle(
+                    color: Colors.white,
                     fontSize: 14,
                   ),
                 )
@@ -151,7 +151,7 @@ Future<Widget> pagePresetByStatus({
                     formKey: GlobalKey<FormState>(),
                   );
                 },
-          secondaryButtonColor: applied ? AppColor.secondary.withOpacity(0.7) : AppColor.primary.withOpacity(0.7),
+          secondaryButtonColor: applied ? AppColor.secondary : AppColor.primary,
         );
       });
     case 14:

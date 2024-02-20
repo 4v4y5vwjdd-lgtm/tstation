@@ -248,7 +248,7 @@ class _SearchScreenState extends State<SearchScreen> {
               heroTag: null,
               elevation: 0,
               highlightElevation: 0,
-              backgroundColor: AppColor.primary.withOpacity(0.7),
+              backgroundColor: AppColor.primary,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
               onPressed: () async {
                 Navigator.of(context).push(

@@ -835,7 +835,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   highlightElevation: 0,
                                   backgroundColor: widget.order.acceptStatusId == 32
                                       ? AppColor.paragraph.withOpacity(0.2)
-                                      : AppColor.paragraph.withOpacity(0.5),
+                                      : AppColor.paragraph,
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                   label: Text(
                                     doerFinish != null
@@ -889,9 +889,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                       elevation: 0,
                                       highlightElevation: 0,
                                       backgroundColor: widget.isOwner
-                                          ? AppColor.primary.withOpacity(0.7)
+                                          ? AppColor.primary
                                           : time == null
-                                              ? AppColor.primary.withOpacity(0.7)
+                                              ? AppColor.primary
                                               : AppColor.paragraph.withOpacity(0.2),
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                       label: Text(

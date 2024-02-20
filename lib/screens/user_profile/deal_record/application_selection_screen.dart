@@ -162,8 +162,8 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                         ),
                                         child: Text(
                                           L10n.of(context)!.accept,
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
+                                          style: const TextStyle(
+                                            color: Colors.white,
                                             fontSize: 12,
                                             fontWeight: FontWeight.w400,
                                           ),

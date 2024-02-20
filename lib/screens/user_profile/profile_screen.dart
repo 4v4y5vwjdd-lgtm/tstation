@@ -64,8 +64,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
         padding: const EdgeInsets.all(3),
         child: Text(
           _user.statusCount[status].toString(),
-          style: TextStyle(
-            color: AppColor.paragraph,
+          style: const TextStyle(
+            color: Colors.white,
             fontSize: 12,
           ),
         ),
@@ -174,14 +174,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         );
                                       }
                                     },
-                                    child: UnderlineText(
-                                      text: _user.username,
+                                    child: Text(
+                                      _user.username,
                                       style: TextStyle(
                                         height: 1.3,
                                         fontSize: 18,
                                         color: AppColor.primary,
                                       ),
-                                      color: AppColor.secondary,
                                     ),
                                   ),
                                   if (_user.showTitle)
@@ -197,9 +196,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             size: 20,
                                           ),
                                 ],
-                              ),
-                              const SizedBox(
-                                height: 5,
                               ),
                               if (_user.showAge && _user.dob != null)
                                 Row(
@@ -1049,7 +1045,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       ),
                                       VerticalDivider(
                                         thickness: 1.2,
-                                        color: AppColor.secondary,
+                                        color: AppColor.paragraph,
                                         width: 0,
                                       ),
                                       TextButton(
@@ -1097,7 +1093,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       VerticalDivider(
                                         thickness: 1.2,
                                         width: 0,
-                                        color: AppColor.secondary,
+                                        color: AppColor.paragraph,
                                       ),
                                       TextButton(
                                         onPressed: () {
@@ -1330,7 +1326,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                     VerticalDivider(
                                       thickness: 1.2,
                                       width: 0,
-                                      color: AppColor.secondary,
+                                      color: AppColor.paragraph,
                                     ),
                                     TextButton(
                                       onPressed: () {
@@ -1377,7 +1373,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                     VerticalDivider(
                                       thickness: 1.2,
                                       width: 0,
-                                      color: AppColor.secondary,
+                                      color: AppColor.paragraph,
                                     ),
                                     TextButton(
                                       onPressed: () {

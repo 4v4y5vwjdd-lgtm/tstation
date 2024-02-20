@@ -426,7 +426,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                         heroTag: null,
                         elevation: 0,
                         highlightElevation: 0,
-                        backgroundColor: AppColor.primary.withOpacity(0.7),
+                        backgroundColor: AppColor.primary,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                         label: Text(
                           L10n.of(context)!.submit,

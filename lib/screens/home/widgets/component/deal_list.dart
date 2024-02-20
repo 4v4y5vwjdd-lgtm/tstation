@@ -212,9 +212,9 @@ class DealList extends StatelessWidget {
                                             order.categories[index].name.get(
                                               AppLocalization.currentLocale ?? SupportedLocale.en,
                                             ),
-                                            style: TextStyle(
+                                            style: const TextStyle(
                                               fontSize: 10,
-                                              color: AppColor.paragraph,
+                                              color: Colors.white,
                                             ),
                                           ),
                                         );

@@ -549,7 +549,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                       heroTag: null,
                       elevation: 0,
                       highlightElevation: 0,
-                      backgroundColor: AppColor.primary.withOpacity(0.7),
+                      backgroundColor: AppColor.primary,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                       onPressed: () async {
                         setState(() {});

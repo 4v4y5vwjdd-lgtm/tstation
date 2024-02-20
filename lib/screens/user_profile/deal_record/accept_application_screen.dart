@@ -94,7 +94,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
               elevation: 0,
               highlightElevation: 0,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-              backgroundColor: AppColor.primary.withOpacity(0.7),
+              backgroundColor: AppColor.primary,
               onPressed: () async {
                 if (!_formKey.currentState!.validate()) {
                   setState(() {
@@ -277,20 +277,19 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                 children: [
                                   Row(
                                     children: [
-                                      UnderlineText(
-                                        text: widget.partner.username,
+                                      Text(
+                                        widget.partner.username,
                                         style: TextStyle(
                                           height: 1.3,
                                           fontSize: 18,
                                           color: AppColor.primary,
                                         ),
-                                        color: AppColor.secondary,
                                       ),
                                       if (widget.partner.showTitle)
                                         widget.partner.title.id == 1
-                                            ? Icon(
+                                            ? const Icon(
                                                 Icons.male,
-                                                color: AppColor.primary,
+                                                color: Color(0xff00affa),
                                                 size: 20,
                                               )
                                             : Icon(
@@ -299,9 +298,6 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                                 size: 20,
                                               ),
                                     ],
-                                  ),
-                                  const SizedBox(
-                                    height: 5,
                                   ),
                                   if (widget.partner.showAge && widget.partner.dob != null)
                                     Row(

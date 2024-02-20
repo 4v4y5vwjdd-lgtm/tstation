@@ -497,21 +497,18 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                         });
                       }
                     },
-                    backgroundColor: Colors.white,
+                    backgroundColor: Colors.transparent,
                     elevation: 0,
-                    shape: CircleBorder(
-                      side: BorderSide(color: AppColor.primary),
-                    ),
                     child: Global.logoImagePath != null
                         ? Image.network(
                             Global.logoImagePath!,
-                            width: 35,
-                            height: 35,
+                            width: 50,
+                            height: 50,
                           )
                         : Image.asset(
                             'assets/images/icon_100.png',
-                            width: 35,
-                            height: 35,
+                            width: 50,
+                            height: 50,
                           ),
                   ),
                 ),

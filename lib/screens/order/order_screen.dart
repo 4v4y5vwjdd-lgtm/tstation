@@ -173,6 +173,17 @@ class _OrderScreenState extends State<OrderScreen> {
                   ),
                   padding: const EdgeInsets.symmetric(vertical: 6.0),
                 ),
+                // TitledTextFormField(
+                //   title: const Text('標簽'),
+                //   field: CategoryFormField(
+                //     initialValues: widget.order?.categories,
+                //     capacity: 5,
+                //     boxHeight: 38,
+                //     onChanged: (categories) => _selectedCategories = categories,
+                //     onDeleted: (category) => _selectedCategories.remove(category),
+                //   ),
+                //   padding: const EdgeInsets.symmetric(vertical: 6.0),
+                // ),
                 TitledTextFormField(
                   title: Text(L10n.of(context)!.content),
                   field: TextFormField(
@@ -259,13 +270,12 @@ class _OrderScreenState extends State<OrderScreen> {
                         heroTag: null,
                         elevation: 0,
                         highlightElevation: 0,
-                        backgroundColor:
-                            _isLoading ? AppColor.secondary.withOpacity(0.3) : AppColor.secondary.withOpacity(0.7),
+                        backgroundColor: _isLoading ? AppColor.secondary.withOpacity(0.3) : AppColor.secondary,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                         label: Text(
                           L10n.of(context)!.draft,
                           style: TextStyle(
-                            color: _isLoading ? AppColor.paragraph.withOpacity(0.7) : AppColor.paragraph,
+                            color: _isLoading ? AppColor.paragraph.withOpacity(0.7) : Colors.white,
                           ),
                         ),
                       ),
@@ -305,8 +315,7 @@ class _OrderScreenState extends State<OrderScreen> {
                           heroTag: null,
                           elevation: 0,
                           highlightElevation: 0,
-                          backgroundColor:
-                              _isLoading ? AppColor.primary.withOpacity(0.3) : AppColor.primary.withOpacity(0.7),
+                          backgroundColor: _isLoading ? AppColor.primary.withOpacity(0.3) : AppColor.primary,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                           label: Text(
                             L10n.of(context)!.publish,

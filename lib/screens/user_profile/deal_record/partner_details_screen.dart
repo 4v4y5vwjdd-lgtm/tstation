@@ -327,14 +327,13 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                           children: [
                             Row(
                               children: [
-                                UnderlineText(
-                                  text: widget.partner.username,
+                                Text(
+                                  widget.partner.username,
                                   style: TextStyle(
                                     height: 1.3,
                                     fontSize: 18,
                                     color: AppColor.primary,
                                   ),
-                                  color: AppColor.secondary,
                                 ),
                                 if (widget.partner.showTitle)
                                   widget.partner.title.id == 1
@@ -349,9 +348,6 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                           size: 20,
                                         ),
                               ],
-                            ),
-                            const SizedBox(
-                              height: 5,
                             ),
                             if (widget.partner.showAge && widget.partner.dob != null)
                               Row(
@@ -656,7 +652,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                           ),
                                           VerticalDivider(
                                             thickness: 1.2,
-                                            color: AppColor.secondary,
+                                            color: AppColor.paragraph,
                                             width: 0,
                                           ),
                                           TextButton(
@@ -704,7 +700,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                           VerticalDivider(
                                             thickness: 1.2,
                                             width: 0,
-                                            color: AppColor.secondary,
+                                            color: AppColor.paragraph,
                                           ),
                                           TextButton(
                                             onPressed: () {
@@ -937,7 +933,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                         VerticalDivider(
                                           thickness: 1.2,
                                           width: 0,
-                                          color: AppColor.secondary,
+                                          color: AppColor.paragraph,
                                         ),
                                         TextButton(
                                           onPressed: () {
@@ -984,7 +980,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                         VerticalDivider(
                                           thickness: 1.2,
                                           width: 0,
-                                          color: AppColor.secondary,
+                                          color: AppColor.paragraph,
                                         ),
                                         TextButton(
                                           onPressed: () {

@@ -47,10 +47,10 @@ class DealGrid extends StatelessWidget {
           content: Text.rich(
             TextSpan(
               text: isPriceUpdated ? L10n.of(context)!.extra : '',
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
-                color: AppColor.paragraph,
+                color: Colors.white,
               ),
             ),
           ),
@@ -142,9 +142,9 @@ class DealGrid extends StatelessWidget {
                                 order.categories[index].name.get(
                                   AppLocalization.currentLocale ?? SupportedLocale.en,
                                 ),
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 10,
-                                  color: AppColor.paragraph,
+                                  color: Colors.white,
                                 ),
                               ),
                             );

@@ -430,12 +430,12 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                               deletable: true,
                                                               floatingButtonText: Text(
                                                                 L10n.of(context)!.edit,
-                                                                style: TextStyle(
-                                                                  color: AppColor.paragraph,
+                                                                style: const TextStyle(
+                                                                  color: Colors.white,
                                                                   fontSize: 14,
                                                                 ),
                                                               ),
-                                                              floatingButtonColor: AppColor.secondary.withOpacity(0.7),
+                                                              floatingButtonColor: AppColor.secondary,
                                                               floatingButtonAction: () {
                                                                 Navigator.of(context).push(
                                                                   MaterialPageRoute(
@@ -452,7 +452,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                   fontSize: 14,
                                                                 ),
                                                               ),
-                                                              secondaryButtonColor: AppColor.primary.withOpacity(0.7),
+                                                              secondaryButtonColor: AppColor.primary,
                                                               secondaryButtonAction: () async {
                                                                 await Order.publishDeal(
                                                                   context,
@@ -579,8 +579,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                     fontSize: 14,
                                                                   ),
                                                                 ),
-                                                                floatingButtonColor:
-                                                                    AppColor.paragraph.withOpacity(0.5),
+                                                                floatingButtonColor: AppColor.paragraph,
                                                                 floatingButtonAction: () async {
                                                                   if (applied) {
                                                                     final TextEditingController controller =
@@ -604,8 +603,8 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                             (order.applicantsId?.length ?? 0) +
                                                                                 (order.cancelApplicantsId?.length ??
                                                                                     0)),
-                                                                        style: TextStyle(
-                                                                            color: AppColor.paragraph, fontSize: 12),
+                                                                        style: const TextStyle(
+                                                                            color: Colors.white, fontSize: 12),
                                                                       )
                                                                     : Text(
                                                                         L10n.of(context)!.extraFee,
@@ -634,9 +633,8 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                           formKey: formKey as GlobalKey<FormState>,
                                                                         );
                                                                       },
-                                                                secondaryButtonColor: applied
-                                                                    ? AppColor.secondary.withOpacity(0.7)
-                                                                    : AppColor.primary.withOpacity(0.7),
+                                                                secondaryButtonColor:
+                                                                    applied ? AppColor.secondary : AppColor.primary,
                                                                 reversePopup: true,
                                                               );
                                                             },
