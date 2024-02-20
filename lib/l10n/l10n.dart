@@ -2211,6 +2211,30 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Select Doer'**
   String get selectDoer;
+
+  /// No description provided for @createNewTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Create New Tag'**
+  String get createNewTag;
+
+  /// No description provided for @selectTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Tags'**
+  String get selectTags;
+
+  /// No description provided for @maxTags.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {You can select 1 tag at maximum} other {You can select {count} tags at maximum}}'**
+  String maxTags(num count);
+
+  /// No description provided for @tags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get tags;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

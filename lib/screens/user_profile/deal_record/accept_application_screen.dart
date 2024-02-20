@@ -13,7 +13,6 @@ import '../../../models/payment.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
-import '../../../styles/text.dart';
 import '../../../utils/misc.dart';
 import '../widgets/deal_record.dart';
 

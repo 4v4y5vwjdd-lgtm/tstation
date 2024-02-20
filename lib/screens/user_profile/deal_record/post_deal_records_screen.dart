@@ -118,7 +118,9 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
       _scrollListener();
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
-    } catch (e) {
+    } catch (e, s) {
+      print(e);
+      print(s);
       if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
     }
   }

@@ -1115,4 +1115,24 @@ class L10nEn extends L10n {
 
   @override
   String get selectDoer => 'Select Doer';
+
+  @override
+  String get createNewTag => 'Create New Tag';
+
+  @override
+  String get selectTags => 'Select Tags';
+
+  @override
+  String maxTags(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You can select $count tags at maximum',
+      one: 'You can select 1 tag at maximum',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tags => 'Tags';
 }

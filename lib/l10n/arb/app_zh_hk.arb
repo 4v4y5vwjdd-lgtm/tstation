@@ -366,5 +366,9 @@
   "dealer2": "發者",
   "doer2": "接者",
   "paymentDetails": "付款資料",
-  "selectDoer": "選擇接單者"
+  "selectDoer": "選擇接單者",
+  "createNewTag": "建立新標簽",
+  "selectTags": "選擇標簽",
+  "maxTags": "最多可選{count}個標簽",
+  "tags": "標簽"
 }

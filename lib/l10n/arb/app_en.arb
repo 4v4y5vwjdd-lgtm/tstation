@@ -369,5 +369,9 @@
   "dealer2": "Dealer",
   "doer2": "Doer",
   "paymentDetails": "Payment Details",
-  "selectDoer": "Select Doer"
+  "selectDoer": "Select Doer",
+  "createNewTag": "Create New Tag",
+  "selectTags": "Select Tags",
+  "maxTags": "{count, plural, =1 {You can select 1 tag at maximum} other {You can select {count} tags at maximum}}",
+  "tags": "Tags"
 }

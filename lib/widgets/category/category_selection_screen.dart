@@ -110,7 +110,7 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
         ],
       ),
       body: Padding(
-        padding: const EdgeInsets.all(12.0),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
         child: FutureBuilder(
           future: MainCategory.fetch(context),
           builder: (context, snapshot) {
@@ -171,8 +171,9 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
                   ),
                   Align(
                     alignment: Alignment.bottomCenter,
-                    child: SizedBox(
+                    child: Container(
                       width: MediaQuery.of(context).size.width * 0.8,
+                      margin: const EdgeInsets.only(bottom: 12),
                       child: FloatingActionButton.extended(
                         heroTag: null,
                         elevation: 0,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 
@@ -17,6 +18,7 @@ import 'paginated_data.dart';
 import 'partner.dart';
 import 'payment.dart';
 import 'review.dart';
+import 'tag.dart';
 
 /// A dataclass representing table "deals"/deal JSON response.
 @immutable
@@ -45,6 +47,7 @@ class Order {
     required this.imageNames,
     required this.imageUrls,
     this.evident,
+    this.tags,
     this.verify,
     this.views,
     this.payment,
@@ -85,6 +88,7 @@ class Order {
   final Map<String, dynamic>? replyDetails;
   final Partner? finalApplicant;
   final Partner? owner;
+  final List<Tag>? tags;
   final List<Review> reviews;
   final DateTime createTime;
   final DateTime updateTime;
@@ -162,6 +166,9 @@ class Order {
               .map((img) => Uri.tryParse(img['url'] ?? '::Not valid URI::'))
               .firstOrNull
           : null,
+      tags: json['tags'] == null || (jsonDecode(json['tags']) as List).isEmpty
+          ? []
+          : (jsonDecode(json['tags']) as List).map<Tag>((e) => Tag(text: e)).toList(),
       verify: VerifyStatus.fromFieldName(json['verify']),
       views: json['views'],
       payment: json['payment'] == null ? null : Payment.fromJson(json['payment']),

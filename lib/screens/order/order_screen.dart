@@ -12,6 +12,7 @@ import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
 import '../../models/order.dart';
+import '../../models/tag.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
@@ -21,6 +22,7 @@ import '../../utils/misc.dart';
 import '../../utils/validation.dart';
 import '../../widgets/category/components/category_form_field.dart';
 import '../../widgets/category/components/category_option.dart';
+import '../../widgets/tag/component/tag_form_field.dart';
 import '../user_profile/deal_record/post_deal_records_screen.dart';
 
 import 'models/new_order.dart';
@@ -43,6 +45,7 @@ class _OrderScreenState extends State<OrderScreen> {
   final TextEditingController _priceController = TextEditingController();
   final TextEditingController _contentController = TextEditingController();
   List<CategoryOption> _selectedCategories = [];
+  List<Tag> _selectedTags = [];
   List<File>? _selectedImages = [];
   Address? _selectedAddress;
   bool _isLoading = true;
@@ -55,6 +58,7 @@ class _OrderScreenState extends State<OrderScreen> {
       details: _contentController.text,
       images: _selectedImages,
       address: _selectedAddress,
+      tags: _selectedTags,
     );
   }
 
@@ -173,17 +177,21 @@ class _OrderScreenState extends State<OrderScreen> {
                   ),
                   padding: const EdgeInsets.symmetric(vertical: 6.0),
                 ),
-                // TitledTextFormField(
-                //   title: const Text('標簽'),
-                //   field: CategoryFormField(
-                //     initialValues: widget.order?.categories,
-                //     capacity: 5,
-                //     boxHeight: 38,
-                //     onChanged: (categories) => _selectedCategories = categories,
-                //     onDeleted: (category) => _selectedCategories.remove(category),
-                //   ),
-                //   padding: const EdgeInsets.symmetric(vertical: 6.0),
-                // ),
+                TitledTextFormField(
+                  title: Text(L10n.of(context)!.tags),
+                  field: TagFormField(
+                    initialValues: widget.order?.tags,
+                    capacity: 10,
+                    boxHeight: 38,
+                    onChanged: (tags) => _selectedTags = tags,
+                    onDeleted: (tag) {
+                      print(tag);
+                      _selectedTags.remove(tag);
+                      print(_selectedTags);
+                    },
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 6.0),
+                ),
                 TitledTextFormField(
                   title: Text(L10n.of(context)!.content),
                   field: TextFormField(

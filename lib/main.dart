@@ -125,7 +125,8 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       AppColor.key.asMap().forEach((index, key) {
         if (key == 'primary') {
           lstorage.write(key: 'primary_color', value: newColor[index].value.toRadixString(16));
-        } else if (index < newColor.length) {
+        }
+        if (index < newColor.length) {
           AppColor.setProperty(key, newColor[index]);
         }
       });

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
-import '../../../config/definition.dart';
-import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
@@ -14,7 +12,6 @@ import '../../../utils/misc.dart';
 import '../widgets/deal_record.dart';
 import 'accept_application_screen.dart';
 import 'partner_details_screen.dart';
-import 'package:timeago/timeago.dart' as timeago;
 
 class ApplicationSelectionScreen extends StatefulWidget {
   final Order order;
