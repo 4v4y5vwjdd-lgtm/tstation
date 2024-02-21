@@ -185,9 +185,7 @@ class _OrderScreenState extends State<OrderScreen> {
                     boxHeight: 38,
                     onChanged: (tags) => _selectedTags = tags,
                     onDeleted: (tag) {
-                      print(tag);
                       _selectedTags.remove(tag);
-                      print(_selectedTags);
                     },
                   ),
                   padding: const EdgeInsets.symmetric(vertical: 6.0),

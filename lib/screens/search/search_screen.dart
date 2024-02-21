@@ -41,7 +41,6 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _keywordContoller = TextEditingController();
   final List<CategoryOption> _categories = [];
-  int? _index;
   bool searchCategory = false;
 
   late SearchQuery _query;
