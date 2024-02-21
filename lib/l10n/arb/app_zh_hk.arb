@@ -370,5 +370,6 @@
   "createNewTag": "建立新標簽",
   "selectTags": "選擇標簽",
   "maxTags": "最多可選{count}個標簽",
-  "tags": "標簽"
+  "tags": "標簽",
+  "selectedTags": "已選標簽"
 }

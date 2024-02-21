@@ -229,7 +229,7 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                         Padding(
                           padding: const EdgeInsets.only(bottom: 5.0),
                           child: Text(
-                            '已選標簽' ' ${_selectedOptions.length}/${widget.max}',
+                            '${L10n.of(context)!.selectedTags} ${_selectedOptions.length}/${widget.max}',
                             style: const TextStyle(fontSize: 14),
                           ),
                         ),

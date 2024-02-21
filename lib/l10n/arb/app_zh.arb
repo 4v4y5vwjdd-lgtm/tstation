@@ -370,5 +370,6 @@
   "createNewTag": "建立新标签",
   "selectTags": "选择标签",
   "maxTags": "最多可选{count}个标签",
-  "tags": "标签"
+  "tags": "标签",
+  "selectedTags": "已选标签"
 }

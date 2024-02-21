@@ -2235,6 +2235,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Tags'**
   String get tags;
+
+  /// No description provided for @selectedTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected Tags'**
+  String get selectedTags;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

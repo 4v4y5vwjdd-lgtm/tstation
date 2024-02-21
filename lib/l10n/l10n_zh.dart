@@ -1116,6 +1116,9 @@ class L10nZh extends L10n {
 
   @override
   String get tags => '标签';
+
+  @override
+  String get selectedTags => '已选标签';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2232,4 +2235,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get tags => '標簽';
+
+  @override
+  String get selectedTags => '已選標簽';
 }
