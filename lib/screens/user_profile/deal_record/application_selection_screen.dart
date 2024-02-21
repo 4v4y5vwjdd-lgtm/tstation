@@ -168,151 +168,159 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                         ),
                                       ),
                                     ),
-                                    SizedBox(
-                                      width: MediaQuery.of(context).size.width * 0.4,
-                                      child: Column(
-                                        children: [
-                                          Row(
-                                            mainAxisAlignment: MainAxisAlignment.start,
-                                            children: [
-                                              Icon(
-                                                Icons.person,
-                                                size: 18,
-                                                color: AppColor.primary,
-                                              ),
-                                              Expanded(
-                                                child: Text(
-                                                  _applicants[0][i].username,
-                                                  style: TextStyle(
-                                                    color: AppColor.primary,
-                                                    fontSize: 13,
-                                                  ),
-                                                  overflow: TextOverflow.ellipsis,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          const SizedBox(
-                                            height: 5,
-                                          ),
-                                          Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                            children: [
-                                              Text.rich(
-                                                TextSpan(
-                                                  children: [
-                                                    TextSpan(
-                                                      text: L10n.of(context)!.good,
-                                                      style: TextStyle(
-                                                        color: AppColor.paragraph,
-                                                      ),
-                                                    ),
-                                                    const WidgetSpan(
-                                                      child: SizedBox(width: 2),
-                                                    ),
-                                                    TextSpan(
-                                                      text: countEstimate(_applicants[0][i].scores?['accept']['good']),
-                                                      style: TextStyle(
-                                                        color: AppColor.primary,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                style: const TextStyle(
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                              Text.rich(
-                                                TextSpan(
-                                                  children: [
-                                                    TextSpan(
-                                                      text: L10n.of(context)!.mid,
-                                                      style: TextStyle(
-                                                        color: AppColor.paragraph,
-                                                      ),
-                                                    ),
-                                                    const WidgetSpan(
-                                                      child: SizedBox(width: 2),
-                                                    ),
-                                                    TextSpan(
-                                                      text: countEstimate(_applicants[0][i].scores?['accept']['mid']),
-                                                      style: TextStyle(
-                                                        color: AppColor.primary,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                style: const TextStyle(
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                              Text.rich(
-                                                TextSpan(
-                                                  children: [
-                                                    TextSpan(
-                                                      text: L10n.of(context)!.bad,
-                                                      style: TextStyle(
-                                                        color: AppColor.paragraph,
-                                                      ),
-                                                    ),
-                                                    const WidgetSpan(
-                                                      child: SizedBox(width: 2),
-                                                    ),
-                                                    TextSpan(
-                                                      text: countEstimate(_applicants[0][i].scores?['accept']['bad']),
-                                                      style: TextStyle(
-                                                        color: AppColor.primary,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                style: const TextStyle(
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                            ],
-                                          )
-                                        ],
-                                      ),
-                                    ),
-                                    TextButton(
-                                      style: TextButton.styleFrom(
-                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                        minimumSize: const Size(0, 0),
-                                      ),
-                                      onPressed: () {
+                                    GestureDetector(
+                                      onTap: () {
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
                                             builder: (context) => PartnerDetailsScreen(partner: _applicants[0][i]),
                                           ),
                                         );
                                       },
-                                      child: Column(
-                                        children: [
-                                          Text(
-                                            timeAgoDisplay(
-                                              DateTime.fromMillisecondsSinceEpoch(
-                                                _applicants[0][i].applyTimestamp! * 1000,
+                                      child: Container(
+                                        margin: const EdgeInsets.only(right: 8),
+                                        color: Colors.transparent,
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              margin: const EdgeInsets.only(right: 30),
+                                              width: MediaQuery.of(context).size.width * 0.5,
+                                              child: Column(
+                                                children: [
+                                                  Row(
+                                                    mainAxisAlignment: MainAxisAlignment.start,
+                                                    children: [
+                                                      Icon(
+                                                        Icons.person,
+                                                        size: 18,
+                                                        color: AppColor.primary,
+                                                      ),
+                                                      Expanded(
+                                                        child: Text(
+                                                          _applicants[0][i].username,
+                                                          style: TextStyle(
+                                                            color: AppColor.primary,
+                                                            fontSize: 13,
+                                                          ),
+                                                          overflow: TextOverflow.ellipsis,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  const SizedBox(
+                                                    height: 5,
+                                                  ),
+                                                  Row(
+                                                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                                    children: [
+                                                      Text.rich(
+                                                        TextSpan(
+                                                          children: [
+                                                            TextSpan(
+                                                              text: L10n.of(context)!.good,
+                                                              style: TextStyle(
+                                                                color: AppColor.paragraph,
+                                                              ),
+                                                            ),
+                                                            const WidgetSpan(
+                                                              child: SizedBox(width: 2),
+                                                            ),
+                                                            TextSpan(
+                                                              text: countEstimate(
+                                                                  _applicants[0][i].scores?['accept']['good']),
+                                                              style: TextStyle(
+                                                                color: AppColor.primary,
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                        style: const TextStyle(
+                                                          fontSize: 12,
+                                                        ),
+                                                      ),
+                                                      Text.rich(
+                                                        TextSpan(
+                                                          children: [
+                                                            TextSpan(
+                                                              text: L10n.of(context)!.mid,
+                                                              style: TextStyle(
+                                                                color: AppColor.paragraph,
+                                                              ),
+                                                            ),
+                                                            const WidgetSpan(
+                                                              child: SizedBox(width: 2),
+                                                            ),
+                                                            TextSpan(
+                                                              text: countEstimate(
+                                                                  _applicants[0][i].scores?['accept']['mid']),
+                                                              style: TextStyle(
+                                                                color: AppColor.primary,
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                        style: const TextStyle(
+                                                          fontSize: 12,
+                                                        ),
+                                                      ),
+                                                      Text.rich(
+                                                        TextSpan(
+                                                          children: [
+                                                            TextSpan(
+                                                              text: L10n.of(context)!.bad,
+                                                              style: TextStyle(
+                                                                color: AppColor.paragraph,
+                                                              ),
+                                                            ),
+                                                            const WidgetSpan(
+                                                              child: SizedBox(width: 2),
+                                                            ),
+                                                            TextSpan(
+                                                              text: countEstimate(
+                                                                  _applicants[0][i].scores?['accept']['bad']),
+                                                              style: TextStyle(
+                                                                color: AppColor.primary,
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                        style: const TextStyle(
+                                                          fontSize: 12,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  )
+                                                ],
                                               ),
                                             ),
-                                            style: TextStyle(
-                                              color: AppColor.paragraph,
-                                              fontSize: 10,
+                                            Column(
+                                              children: [
+                                                Text(
+                                                  timeAgoDisplay(
+                                                    DateTime.fromMillisecondsSinceEpoch(
+                                                      _applicants[0][i].applyTimestamp! * 1000,
+                                                    ),
+                                                  ),
+                                                  style: TextStyle(
+                                                    color: AppColor.paragraph,
+                                                    fontSize: 10,
+                                                  ),
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.fade,
+                                                  softWrap: false,
+                                                  textAlign: TextAlign.center,
+                                                ),
+                                                const SizedBox(
+                                                  height: 5,
+                                                ),
+                                                Icon(
+                                                  Icons.arrow_forward_ios,
+                                                  size: 15,
+                                                  color: AppColor.paragraph,
+                                                ),
+                                              ],
                                             ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.fade,
-                                            softWrap: false,
-                                            textAlign: TextAlign.center,
-                                          ),
-                                          const SizedBox(
-                                            height: 5,
-                                          ),
-                                          Icon(
-                                            Icons.arrow_forward_ios,
-                                            size: 15,
-                                            color: AppColor.paragraph,
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ],

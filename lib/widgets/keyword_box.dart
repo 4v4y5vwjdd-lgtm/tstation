@@ -1,12 +1,11 @@
 import 'dart:math';
 
-import '../models/category.dart';
 import 'package:flutter/material.dart';
 
-import '../config/definition.dart';
 import '../l10n/l10n.dart';
+import '../models/tag.dart';
 import '../styles/color.dart';
-import '../utils/category.dart';
+import '../utils/tag.dart';
 import '../utils/toast.dart';
 
 class KeywordBox extends StatelessWidget {
@@ -34,7 +33,7 @@ class KeywordBox extends StatelessWidget {
   final TextEditingController? textEditingController;
   final FocusNode? focusNode;
   final Color? backgroundColor;
-  final Function(Category category)? onSelected;
+  final Function(Tag tag)? onSelected;
   final Function(String value)? onChanged;
   final Function(String value)? onSubmitted;
 
@@ -44,8 +43,8 @@ class KeywordBox extends StatelessWidget {
   final dynamic initialValue;
 
   final VoidCallback? onCleared;
-  String _getDisplayString(Category category) {
-    return category.name.get(AppLocalization.currentLocale!);
+  String _getDisplayString(Tag tag) {
+    return tag.text;
   }
 
   @override
@@ -54,9 +53,9 @@ class KeywordBox extends StatelessWidget {
     // See: https://stackoverflow.com/a/76134055
     return LayoutBuilder(
       builder: (context, raints) {
-        return RawAutocomplete<Category>(
+        return RawAutocomplete<Tag>(
           optionsBuilder: (TextEditingValue textEditingValue) {
-            return categorySearchAutoComplete(
+            return tagAutoComplete(
               context,
               textEditingValue.text,
             );
@@ -72,7 +71,7 @@ class KeywordBox extends StatelessWidget {
             VoidCallback onFieldSubmitted,
           ) {
             if (initialValue != null) {
-              if (initialValue is Category) {
+              if (initialValue is Tag) {
                 textEditingController.text = _getDisplayString(initialValue);
                 onSelected?.call(initialValue);
               } else if (initialValue is String) {
@@ -158,8 +157,7 @@ class KeywordBox extends StatelessWidget {
               ),
             );
           },
-          optionsViewBuilder:
-              (BuildContext context, AutocompleteOnSelected<Category> onSelected, Iterable<Category> options) {
+          optionsViewBuilder: (BuildContext context, AutocompleteOnSelected<Tag> onSelected, Iterable<Tag> options) {
             return Align(
               alignment: Alignment.topLeft,
               child: ConstrainedBox(
@@ -177,7 +175,7 @@ class KeywordBox extends StatelessWidget {
                     padding: const EdgeInsets.all(2.0),
                     itemCount: options.length,
                     itemBuilder: (BuildContext context, int index) {
-                      final Category option = options.elementAt(index);
+                      final Tag option = options.elementAt(index);
                       return GestureDetector(
                         onTap: () => onSelected(option),
                         child: ListTile(

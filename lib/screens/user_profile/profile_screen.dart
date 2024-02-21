@@ -125,9 +125,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                   _user.avatar == ''
                       ? SizedBox(
                           width: MediaQuery.of(context).size.width * 0.28,
-                          child: const CircleAvatar(
+                          child: CircleAvatar(
                             radius: 50.0,
-                            backgroundImage: AssetImage('assets/images/default.png'),
+                            backgroundImage: const AssetImage('assets/images/default.png'),
+                            backgroundColor: AppColor.primary,
                           ),
                         )
                       : SizedBox(
@@ -148,6 +149,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                             child: CircleAvatar(
                               radius: 50.0,
                               backgroundImage: NetworkImage(_user.avatar),
+                              backgroundColor: AppColor.primary,
                             ),
                           ),
                         ),

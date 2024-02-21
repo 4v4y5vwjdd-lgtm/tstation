@@ -1088,7 +1088,7 @@ class L10nZh extends L10n {
 
   @override
   String totalApplication(num count) {
-    return '申请者共有 $count 个';
+    return '申请者共有: $count 个';
   }
 
   @override
@@ -2204,7 +2204,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String totalApplication(num count) {
-    return '申請者共有 $count 個';
+    return '申請者共有: $count 個';
   }
 
   @override

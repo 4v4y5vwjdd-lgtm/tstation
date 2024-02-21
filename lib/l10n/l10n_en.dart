@@ -1098,8 +1098,8 @@ class L10nEn extends L10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Total $count applications',
-      one: 'Total 1 application',
+      other: 'Total: $count applications',
+      one: 'Total: 1 application',
     );
     return '$_temp0';
   }

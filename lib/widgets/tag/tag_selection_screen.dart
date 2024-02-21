@@ -225,6 +225,14 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                       const SizedBox(
                         height: 10,
                       ),
+                      if (_selectedOptions.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 5.0),
+                          child: Text(
+                            '已選標簽' ' ${_selectedOptions.length}/${widget.max}',
+                            style: const TextStyle(fontSize: 14),
+                          ),
+                        ),
                       Wrap(
                         children: _selectedOptions.map(
                           (Tag tag) {
@@ -272,6 +280,17 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                           },
                         ).toList(),
                       ),
+                      const SizedBox(
+                        height: 10,
+                      ),
+                      if (_selectedOptions.length < (_options?.length ?? 0))
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 5.0),
+                          child: Text(
+                            L10n.of(context)!.tags,
+                            style: const TextStyle(fontSize: 14),
+                          ),
+                        ),
                       if (_options != null && _options!.isNotEmpty)
                         Wrap(
                           children: [

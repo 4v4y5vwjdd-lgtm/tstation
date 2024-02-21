@@ -2185,7 +2185,7 @@ abstract class L10n {
   /// No description provided for @totalApplication.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1 {Total 1 application} other {Total {count} applications}}'**
+  /// **'{count, plural, =1 {Total: 1 application} other {Total: {count} applications}}'**
   String totalApplication(num count);
 
   /// No description provided for @dealer2.

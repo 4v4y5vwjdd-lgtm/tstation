@@ -6,7 +6,6 @@ import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 
 import '../config/definition.dart';
-import '../enums/category_type.dart';
 import '../enums/order_status.dart';
 import '../enums/sorting_order.dart';
 import '../l10n/l10n.dart';
@@ -29,7 +28,6 @@ import '../styles/color.dart';
 import '../utils/deal.dart';
 import '../utils/dialog.dart';
 import '../../../utils/toast.dart';
-import 'category/components/category_option.dart';
 import 'keyword_box.dart';
 import 'popup_menu.dart';
 import '../screens/home/nearby_screen.dart';
@@ -82,8 +80,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   int _currentIndex = 0;
   int lastTime = 0;
   DateTime? currentBackPressTime;
-  final List<CategoryOption> _categories = [];
-  Category? _category;
   final currentCountry =
       AppLocalization.countries!.where((country) => country['code'] == AppLocalization.currentCountryCode).first;
 
@@ -392,14 +388,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                   child: KeywordBox(
                     minListHeight: 40.0,
                     maxListHeight: 160,
-                    onSelected: (category) {
-                      _category = category;
-                      _categories.add(
-                        category.type == CategoryType.mainCategory
-                            ? CategoryOption.fromCategory(category as MainCategory)
-                            : CategoryOption.fromSubcategory(category as SubCategory),
-                      );
-                    },
                     hintText: L10n.of(context)!.findSomeGoodStuff,
                     onSubmitted: (value) {
                       Navigator.of(context).push(
@@ -412,7 +400,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                               ),
                             );
                             query = query.copyWith(
-                              categories: Optional(_categories.toSet().toList()),
                               keyword: Optional(value),
                               status: Optional(OrderStatus.dealerApply),
                               searchCategory: Optional(false),
@@ -425,7 +412,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                                     builder: (context) => DealAppLayout(
                                       index: 1,
                                       lastIndex: 0,
-                                      keyword: _category ?? value,
+                                      keyword: value,
                                     ),
                                   ),
                                   (route) => false,
@@ -435,11 +422,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                           },
                         ),
                       );
-                    },
-                    onChanged: (value) {
-                      if (_categories.isNotEmpty) {
-                        _categories.clear();
-                      }
                     },
                   ),
                 ),

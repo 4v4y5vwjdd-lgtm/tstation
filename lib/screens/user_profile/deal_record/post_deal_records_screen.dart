@@ -606,7 +606,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                                 (order.cancelApplicantsId?.length ??
                                                                                     0)),
                                                                         style: const TextStyle(
-                                                                            color: Colors.white, fontSize: 12),
+                                                                            color: Colors.white, fontSize: 14),
                                                                       )
                                                                     : Text(
                                                                         L10n.of(context)!.extraFee,

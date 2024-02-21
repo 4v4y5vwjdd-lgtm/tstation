@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../widgets/category/components/category_form_field.dart';
-import '../../enums/category_type.dart';
 import '../../enums/order_status.dart';
 import '../../enums/sorting_order.dart';
 import '../../l10n/l10n.dart';
@@ -113,24 +112,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 maxListHeight: 160,
                 focusNode: FocusNode(),
                 textEditingController: _keywordContoller,
-                onSelected: (category) {
-                  _categories.add(
-                    category.type == CategoryType.mainCategory
-                        ? CategoryOption.fromCategory(category as MainCategory)
-                        : CategoryOption.fromSubcategory(category as SubCategory),
-                  );
-                  _index = _categories.length - 1;
-                },
-                onChanged: (value) {
-                  if (_index != null && _categories.contains(_categories[_index!])) {
-                    _categories.removeAt(_index!);
-                  }
-                },
-                onCleared: () {
-                  if (_index != null && _categories.contains(_categories[_index!])) {
-                    _categories.removeAt(_index!);
-                  }
-                },
+                onSelected: (tag) => _keywordContoller.text = tag.text,
               ),
             ),
           ),

@@ -365,7 +365,7 @@
   "publishedDeal": "Published Deals",
   "waitForRespond2": "Waiting for response...",
   "dealStatus": "Deal Status",
-  "totalApplication": "{count, plural, =1 {Total 1 application} other {Total {count} applications}}",
+  "totalApplication": "{count, plural, =1 {Total: 1 application} other {Total: {count} applications}}",
   "dealer2": "Dealer",
   "doer2": "Doer",
   "paymentDetails": "Payment Details",

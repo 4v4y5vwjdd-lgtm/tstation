@@ -924,9 +924,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 }
                               },
                               text: L10n.of(context)!.dealer2,
-                              child: Image.asset(
-                                'assets/images/btn/user.png',
-                                height: 18,
+                              child: Icon(
+                                Icons.person_outline,
+                                color: AppColor.primary,
                               ),
                             ),
                             const SizedBox(

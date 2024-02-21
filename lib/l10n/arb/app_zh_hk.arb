@@ -362,7 +362,7 @@
   "publishedDeal": "發布中任務",
   "waitForRespond2": "等待回應...",
   "dealStatus": "任務狀態",
-  "totalApplication": "申請者共有 {count} 個",
+  "totalApplication": "申請者共有: {count} 個",
   "dealer2": "發者",
   "doer2": "接者",
   "paymentDetails": "付款資料",
