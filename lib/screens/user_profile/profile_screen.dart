@@ -60,8 +60,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
   List<String> doCriteria = [];
   Widget? _badgeContent(String status) {
     if (_user.statusCount[status] != 0 && _user.statusCount[status] != null) {
-      return Padding(
-        padding: const EdgeInsets.all(3),
+      return Container(
+        alignment: Alignment.center,
+        width: 15,
+        height: 15,
         child: Text(
           _user.statusCount[status].toString(),
           style: const TextStyle(
@@ -1017,36 +1019,37 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         },
                                         child: Column(
                                           children: [
-                                            Row(
-                                              children: [
-                                                Image.asset(
-                                                  'assets/images/btn/king.png',
-                                                  height: 30,
-                                                ),
-                                                Text(
-                                                  '${!isFetching ? countEstimate(score['create']['good']) : 0}',
-                                                  style: TextStyle(
-                                                    color: AppColor.primary,
-                                                    fontSize: 20,
-                                                  ),
-                                                ),
-                                              ],
+                                            Text(
+                                              '${!isFetching ? countEstimate(score['create']['good']) : 0}',
+                                              style: TextStyle(
+                                                color: AppColor.primary,
+                                                fontSize: 20,
+                                              ),
                                             ),
                                             const SizedBox(
                                               height: 3,
                                             ),
-                                            Text(
-                                              L10n.of(context)!.good,
-                                              style: TextStyle(
-                                                color: AppColor.primary,
-                                                fontSize: 14,
+                                            Container(
+                                              decoration: BoxDecoration(
+                                                color: AppColor.secondary,
+                                                borderRadius: BorderRadius.circular(5),
+                                              ),
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                              child: Text(
+                                                L10n.of(context)!.good,
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 14,
+                                                ),
                                               ),
                                             ),
                                           ],
                                         ),
                                       ),
                                       VerticalDivider(
-                                        thickness: 1.2,
+                                        thickness: 1,
+                                        indent: 15,
+                                        endIndent: 15,
                                         color: AppColor.paragraph,
                                         width: 0,
                                       ),
@@ -1064,36 +1067,37 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         },
                                         child: Column(
                                           children: [
-                                            Row(
-                                              children: [
-                                                Image.asset(
-                                                  'assets/images/btn/pro.png',
-                                                  height: 30,
-                                                ),
-                                                Text(
-                                                  '${!isFetching ? countEstimate(score['create']['mid']) : 0}',
-                                                  style: TextStyle(
-                                                    color: AppColor.primary,
-                                                    fontSize: 20,
-                                                  ),
-                                                ),
-                                              ],
+                                            Text(
+                                              '${!isFetching ? countEstimate(score['create']['mid']) : 0}',
+                                              style: TextStyle(
+                                                color: AppColor.primary,
+                                                fontSize: 20,
+                                              ),
                                             ),
                                             const SizedBox(
                                               height: 3,
                                             ),
-                                            Text(
-                                              L10n.of(context)!.mid,
-                                              style: TextStyle(
-                                                color: AppColor.primary,
-                                                fontSize: 14,
+                                            Container(
+                                              decoration: BoxDecoration(
+                                                color: AppColor.secondary,
+                                                borderRadius: BorderRadius.circular(5),
+                                              ),
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                              child: Text(
+                                                L10n.of(context)!.mid,
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 14,
+                                                ),
                                               ),
                                             ),
                                           ],
                                         ),
                                       ),
                                       VerticalDivider(
-                                        thickness: 1.2,
+                                        thickness: 1,
+                                        indent: 15,
+                                        endIndent: 15,
                                         width: 0,
                                         color: AppColor.paragraph,
                                       ),
@@ -1111,29 +1115,28 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         },
                                         child: Column(
                                           children: [
-                                            Row(
-                                              children: [
-                                                Image.asset(
-                                                  'assets/images/btn/new.png',
-                                                  height: 30,
-                                                ),
-                                                Text(
-                                                  '${!isFetching ? countEstimate(score['create']['bad']) : 0}',
-                                                  style: TextStyle(
-                                                    color: AppColor.primary,
-                                                    fontSize: 20,
-                                                  ),
-                                                ),
-                                              ],
+                                            Text(
+                                              '${!isFetching ? countEstimate(score['create']['bad']) : 0}',
+                                              style: TextStyle(
+                                                color: AppColor.primary,
+                                                fontSize: 20,
+                                              ),
                                             ),
                                             const SizedBox(
                                               height: 3,
                                             ),
-                                            Text(
-                                              L10n.of(context)!.bad,
-                                              style: TextStyle(
-                                                color: AppColor.primary,
-                                                fontSize: 14,
+                                            Container(
+                                              decoration: BoxDecoration(
+                                                color: AppColor.secondary,
+                                                borderRadius: BorderRadius.circular(5),
+                                              ),
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                              child: Text(
+                                                L10n.of(context)!.bad,
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 14,
+                                                ),
                                               ),
                                             ),
                                           ],
@@ -1154,11 +1157,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         children: [
                                           for (int i = 0; i < postCriteria.length; i++)
                                             SizedBox(
-                                              width: MediaQuery.of(context).size.width * 0.18,
+                                              width: MediaQuery.of(context).size.width * 0.2,
                                               child: Text(
                                                 '${postCriteria[i]} ${score['create']['c${i + 1}']}',
                                                 style: TextStyle(
-                                                  fontSize: 12,
+                                                  fontSize: 13,
                                                   color: AppColor.paragraph,
                                                 ),
                                                 textAlign: TextAlign.center,
@@ -1297,36 +1300,37 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       },
                                       child: Column(
                                         children: [
-                                          Row(
-                                            children: [
-                                              Image.asset(
-                                                'assets/images/btn/king.png',
-                                                height: 30,
-                                              ),
-                                              Text(
-                                                '${!isFetching ? countEstimate(score['accept']['good']) : 0}',
-                                                style: TextStyle(
-                                                  color: AppColor.primary,
-                                                  fontSize: 20,
-                                                ),
-                                              ),
-                                            ],
+                                          Text(
+                                            '${!isFetching ? countEstimate(score['accept']['good']) : 0}',
+                                            style: TextStyle(
+                                              color: AppColor.primary,
+                                              fontSize: 20,
+                                            ),
                                           ),
                                           const SizedBox(
                                             height: 3,
                                           ),
-                                          Text(
-                                            L10n.of(context)!.good,
-                                            style: TextStyle(
-                                              color: AppColor.primary,
-                                              fontSize: 14,
+                                          Container(
+                                            decoration: BoxDecoration(
+                                              color: AppColor.secondary,
+                                              borderRadius: BorderRadius.circular(5),
+                                            ),
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                            child: Text(
+                                              L10n.of(context)!.good,
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 14,
+                                              ),
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
                                     VerticalDivider(
-                                      thickness: 1.2,
+                                      thickness: 1,
+                                      indent: 15,
+                                      endIndent: 15,
                                       width: 0,
                                       color: AppColor.paragraph,
                                     ),
@@ -1344,36 +1348,37 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       },
                                       child: Column(
                                         children: [
-                                          Row(
-                                            children: [
-                                              Image.asset(
-                                                'assets/images/btn/pro.png',
-                                                height: 30,
-                                              ),
-                                              Text(
-                                                '${!isFetching ? countEstimate(score['accept']['mid']) : 0}',
-                                                style: TextStyle(
-                                                  color: AppColor.primary,
-                                                  fontSize: 20,
-                                                ),
-                                              ),
-                                            ],
+                                          Text(
+                                            '${!isFetching ? countEstimate(score['accept']['mid']) : 0}',
+                                            style: TextStyle(
+                                              color: AppColor.primary,
+                                              fontSize: 20,
+                                            ),
                                           ),
                                           const SizedBox(
                                             height: 3,
                                           ),
-                                          Text(
-                                            L10n.of(context)!.mid,
-                                            style: TextStyle(
-                                              color: AppColor.primary,
-                                              fontSize: 14,
+                                          Container(
+                                            decoration: BoxDecoration(
+                                              color: AppColor.secondary,
+                                              borderRadius: BorderRadius.circular(5),
+                                            ),
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                            child: Text(
+                                              L10n.of(context)!.mid,
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 14,
+                                              ),
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
                                     VerticalDivider(
-                                      thickness: 1.2,
+                                      thickness: 1,
+                                      indent: 15,
+                                      endIndent: 15,
                                       width: 0,
                                       color: AppColor.paragraph,
                                     ),
@@ -1391,29 +1396,28 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       },
                                       child: Column(
                                         children: [
-                                          Row(
-                                            children: [
-                                              Image.asset(
-                                                'assets/images/btn/new.png',
-                                                height: 30,
-                                              ),
-                                              Text(
-                                                '${!isFetching ? countEstimate(score['accept']['bad']) : 0}',
-                                                style: TextStyle(
-                                                  color: AppColor.primary,
-                                                  fontSize: 20,
-                                                ),
-                                              ),
-                                            ],
+                                          Text(
+                                            '${!isFetching ? countEstimate(score['accept']['bad']) : 0}',
+                                            style: TextStyle(
+                                              color: AppColor.primary,
+                                              fontSize: 20,
+                                            ),
                                           ),
                                           const SizedBox(
                                             height: 3,
                                           ),
-                                          Text(
-                                            L10n.of(context)!.bad,
-                                            style: TextStyle(
-                                              color: AppColor.primary,
-                                              fontSize: 14,
+                                          Container(
+                                            decoration: BoxDecoration(
+                                              color: AppColor.secondary,
+                                              borderRadius: BorderRadius.circular(5),
+                                            ),
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                            child: Text(
+                                              L10n.of(context)!.bad,
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 14,
+                                              ),
                                             ),
                                           ),
                                         ],
@@ -1433,11 +1437,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         children: [
                                           for (int i = 0; i < doCriteria.length; i++)
                                             SizedBox(
-                                              width: MediaQuery.of(context).size.width * 0.18,
+                                              width: MediaQuery.of(context).size.width * 0.2,
                                               child: Text(
                                                 '${doCriteria[i]} ${score['accept']['c${i + 1}']}',
                                                 style: TextStyle(
-                                                  fontSize: 12,
+                                                  fontSize: 13,
                                                   color: AppColor.paragraph,
                                                 ),
                                                 textAlign: TextAlign.center,

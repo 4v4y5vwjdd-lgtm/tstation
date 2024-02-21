@@ -120,7 +120,7 @@ void showPriceUpdateModal({
                         border: const OutlineInputBorder(),
                         hintText: L10n.of(context)!.enterFee,
                         hintStyle: TextStyle(
-                          color: AppColor.hint.withOpacity(0.7),
+                          color: AppColor.paragraph,
                           fontSize: 15,
                         ),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 8),

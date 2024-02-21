@@ -321,8 +321,8 @@ class _ReportScreenState extends State<ReportScreen> {
                               padding: const EdgeInsets.only(left: 8.0),
                               child: Text(
                                 L10n.of(context)!.reportReason,
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
+                                style: const TextStyle(
+                                  color: Colors.black,
                                   fontSize: 14,
                                 ),
                               ),
@@ -416,8 +416,8 @@ class _ReportScreenState extends State<ReportScreen> {
                               padding: const EdgeInsets.all(8.0),
                               child: Text(
                                 L10n.of(context)!.reportEvident,
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
+                                style: const TextStyle(
+                                  color: Colors.black,
                                   fontSize: 14,
                                 ),
                               ),
@@ -434,8 +434,8 @@ class _ReportScreenState extends State<ReportScreen> {
                               padding: const EdgeInsets.all(8.0),
                               child: Text(
                                 L10n.of(context)!.detailComment,
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
+                                style: const TextStyle(
+                                  color: Colors.black,
                                   fontSize: 14,
                                 ),
                               ),

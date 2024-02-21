@@ -44,10 +44,10 @@ class DealList extends StatelessWidget {
           content: Text.rich(
             TextSpan(
               text: isPriceUpdated ? L10n.of(context)!.extra : '',
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
-                color: AppColor.paragraph,
+                color: Colors.white,
               ),
             ),
           ),

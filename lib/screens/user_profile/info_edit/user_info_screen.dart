@@ -170,6 +170,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                               CircleAvatar(
                                 radius: MediaQuery.of(context).size.width * 0.15,
                                 backgroundImage: FileImage(_image!),
+                                backgroundColor: AppColor.primary,
                               ),
                               Padding(
                                 padding: const EdgeInsets.fromLTRB(0, 95, 0, 0),

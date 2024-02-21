@@ -294,7 +294,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                   TextSpan(text: L10n.of(context)!.specifyRange),
                   TextSpan(
                     text: '\n${L10n.of(context)!.mapRange800}',
-                    style: TextStyle(color: AppColor.hint, fontSize: 11),
+                    style: TextStyle(color: AppColor.paragraph, fontSize: 11),
                   ),
                 ]),
               ),

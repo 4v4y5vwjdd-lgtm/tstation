@@ -1138,4 +1138,7 @@ class L10nEn extends L10n {
 
   @override
   String get selectedTags => 'Selected Tags';
+
+  @override
+  String get searchOrCreateTag => 'Search or Create Tag...';
 }

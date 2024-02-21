@@ -131,8 +131,8 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
                       children: [
                         Text(
                           widget.description ?? L10n.of(context)!.maxCategory(widget.max),
-                          style: TextStyle(
-                            color: AppColor.hint,
+                          style: const TextStyle(
+                            color: Colors.black,
                             fontSize: 13,
                           ),
                         ),

@@ -126,8 +126,8 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                     children: [
                       Text(
                         L10n.of(context)!.maxTags(widget.max),
-                        style: TextStyle(
-                          color: AppColor.hint,
+                        style: const TextStyle(
+                          color: Colors.black,
                           fontSize: 13,
                         ),
                       ),
@@ -138,7 +138,6 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                         key: _formKey,
                         child: TextFormField(
                           controller: _searchQueryController,
-                          autofocus: true,
                           onChanged: (value) {
                             setState(() {
                               errorMsg = null;
@@ -152,6 +151,10 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                               left: 12,
                             ),
                             errorText: errorMsg,
+                            hintText: L10n.of(context)!.searchOrCreateTag,
+                            hintStyle: TextStyle(
+                              color: AppColor.paragraph,
+                            ),
                             suffixIcon: _options != null && _options!.isEmpty
                                 ? Container(
                                     margin: const EdgeInsets.all(10),
