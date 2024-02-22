@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../widgets/category/components/category_form_field.dart';
 import '../../enums/order_status.dart';
 import '../../enums/sorting_order.dart';
 import '../../l10n/l10n.dart';
@@ -154,14 +153,20 @@ class _SearchScreenState extends State<SearchScreen> {
                 fontSize: 15,
               ),
             ),
-            field: TagFormField(
-              capacity: 10,
+            field: TagCategoryFormField(
+              initialValues: const [],
+              categoriesCapacity: 5,
+              tagsCapacity: 10,
               boxHeight: 30,
-              onChanged: (tags) {
-                _tags.addAll(tags);
+              onChanged: (value) {
+                _tags.addAll(value.whereType<Tag>());
+                _categories.addAll(value.whereType<CategoryOption>());
               },
-              onDeleted: (tag) {
-                _tags.removeWhere((e) => e == tag);
+              onDeleted: (value) {
+                setState(() {
+                  _tags.removeWhere((e) => e == value);
+                  _categories.removeWhere((e) => e == value);
+                });
               },
             ),
           ),

@@ -41,10 +41,11 @@ class CategorySelectionScreen extends StatefulWidget {
 class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
   late final List<CategoryOption> _selectedOptions;
 
-  bool _isOptionSelectable(bool isSelected) => isSelected || _selectedOptions.length < widget.max;
+  bool _isOptionSelectable(CategoryOption selected, Type type) =>
+      _selectedOptions.length < widget.max && !_selectedOptions.contains(selected);
 
-  void _optionOnPressed(bool isSelected, CategoryOption option) {
-    if (isSelected) {
+  void _optionOnPressed(CategoryOption option) {
+    if (_selectedOptions.contains(option)) {
       _selectedOptions.add(option);
     } else {
       _selectedOptions.remove(option);
@@ -118,8 +119,6 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
               if (snapshot.hasError) {
                 return Text('Error: ${snapshot.error}');
               }
-
-              // return snapshot.data!;
               return Stack(
                 children: [
                   ScrollConfiguration(

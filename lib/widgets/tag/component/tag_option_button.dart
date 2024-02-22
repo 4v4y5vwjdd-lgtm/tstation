@@ -7,14 +7,12 @@ class TagOptionButton extends StatefulWidget {
   const TagOptionButton({
     super.key,
     required this.option,
-    this.selected = false,
     required this.canSelect,
     this.onPressed,
   });
 
   final Tag option;
-  final bool selected;
-  final bool Function(Tag tag) canSelect;
+  final bool Function(Tag tag, Type type) canSelect;
   final void Function(Tag option)? onPressed;
 
   @override
@@ -25,7 +23,7 @@ class _TagOptionButtonState extends State<TagOptionButton> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(4.0),
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: OutlinedButton(
         style: ButtonStyle(
           side: MaterialStateProperty.all(
@@ -33,7 +31,7 @@ class _TagOptionButtonState extends State<TagOptionButton> {
           ),
         ),
         onPressed: () {
-          if (widget.canSelect.call(widget.option)) {
+          if (widget.canSelect.call(widget.option, Tag)) {
             widget.onPressed?.call(widget.option);
           }
         },

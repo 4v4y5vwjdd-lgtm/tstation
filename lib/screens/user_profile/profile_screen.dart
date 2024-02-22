@@ -61,12 +61,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
   List<String> doCriteria = [];
   Widget? _badgeContent(String status) {
     if (_user.statusCount[status] != 0 && _user.statusCount[status] != null) {
+      int count = _user.statusCount[status];
       return Container(
         alignment: Alignment.center,
         width: 15,
         height: 15,
         child: Text(
-          _user.statusCount[status].toString(),
+          count >= 100 ? '99+' : count.toString(),
           style: const TextStyle(
             color: Colors.white,
             fontSize: 12,

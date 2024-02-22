@@ -38,6 +38,8 @@ class CategorySelectionDisplay extends StatelessWidget {
             minimumSize: const Size(0, 0),
           ),
           child: Container(
+            padding: const EdgeInsets.only(left: 10),
+            margin: const EdgeInsets.only(right: 5),
             width: width,
             height: height,
             decoration: BoxDecoration(
@@ -64,26 +66,6 @@ class CategorySelectionDisplay extends StatelessWidget {
             ),
           ),
         ),
-        // if (deletable)
-        //   Positioned(
-        //     top: -5.0,
-        //     right: -22.0,
-        //     child: ElevatedButton(
-        //       onPressed: () => onDeleted?.call(this),
-        //       style: ElevatedButton.styleFrom(
-        //         elevation: 5,
-        //         backgroundColor: Colors.transparent,
-        //         shadowColor: Colors.transparent.withOpacity(0.1),
-        //         shape: const CircleBorder(),
-        //         splashFactory: NoSplash.splashFactory,
-        //       ),
-        //       child: Icon(
-        //         Icons.close,
-        //         color: AppColor.primary,
-        //         size: 14.0,
-        //       ),
-        //     ),
-        //   ),
       ],
     );
   }
