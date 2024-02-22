@@ -62,7 +62,7 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
                     },
                     child: Container(
                       alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      padding: const EdgeInsets.only(left: 10),
                       child: Text(
                         e.name.get(AppLocalization.currentLocale ?? SupportedLocale.en),
                       ),
@@ -102,7 +102,6 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
                 : CategoryOption.fromSubcategory(category as SubCategory),
             child: Container(
               alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: 18.0),
               child: Text(
                 category.name.get(AppLocalization.currentLocale ?? SupportedLocale.en),
               ),
@@ -146,7 +145,7 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
                           color: Colors.grey,
                           width: 1.0,
                         ),
-                        borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                        borderRadius: const BorderRadius.all(Radius.circular(5.0)),
                       ),
                       child: IconButton(
                         icon: const Icon(Icons.add, size: 14.0),

@@ -4,7 +4,7 @@ import 'l10n.dart';
 
 /// The translations for English (`en`).
 class L10nEn extends L10n {
-  L10nEn([super.locale = 'en']);
+  L10nEn([String locale = 'en']) : super(locale);
 
   @override
   String get homePage => 'Home';
@@ -332,14 +332,14 @@ class L10nEn extends L10n {
 
   @override
   String times(num count) {
-    String temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count times',
       two: 'twice',
       one: 'once',
     );
-    return temp0;
+    return '$_temp0';
   }
 
   @override
@@ -611,13 +611,13 @@ class L10nEn extends L10n {
 
   @override
   String application(num count) {
-    String temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count applications',
       one: '1 application',
     );
-    return temp0;
+    return '$_temp0';
   }
 
   @override
@@ -652,13 +652,13 @@ class L10nEn extends L10n {
 
   @override
   String maxPhoto(num count) {
-    String temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'You can only select $count photos',
       one: 'You can only select 1 photo',
     );
-    return temp0;
+    return '$_temp0';
   }
 
   @override
@@ -750,13 +750,13 @@ class L10nEn extends L10n {
 
   @override
   String maxCategory(num count) {
-    String temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'You can select $count categories at maximum',
       one: 'You can select 1 category at maximum',
     );
-    return temp0;
+    return '$_temp0';
   }
 
   @override
@@ -1095,13 +1095,13 @@ class L10nEn extends L10n {
 
   @override
   String totalApplication(num count) {
-    String temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'Total: $count applications',
       one: 'Total: 1 application',
     );
-    return temp0;
+    return '$_temp0';
   }
 
   @override
@@ -1124,13 +1124,13 @@ class L10nEn extends L10n {
 
   @override
   String maxTags(num count) {
-    String temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'You can select $count tags at maximum',
       one: 'You can select 1 tag at maximum',
     );
-    return temp0;
+    return '$_temp0';
   }
 
   @override
@@ -1140,5 +1140,5 @@ class L10nEn extends L10n {
   String get selectedTags => 'Selected Tags';
 
   @override
-  String get searchOrCreateTag => 'Search or Create Tag...';
+  String get searchTag => 'Search or Create Tag...';
 }

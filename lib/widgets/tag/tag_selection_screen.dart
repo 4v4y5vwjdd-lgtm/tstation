@@ -14,6 +14,7 @@ import '../../styles/scroll_behavior.dart';
 import '../../utils/dialog.dart';
 import '../../utils/toast.dart';
 import 'component/tag_option_button.dart';
+import 'component/tag_selection_display.dart';
 
 class TagSelectionScreen extends StatefulWidget {
   const TagSelectionScreen({
@@ -151,7 +152,7 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                               left: 12,
                             ),
                             errorText: errorMsg,
-                            hintText: L10n.of(context)!.searchOrCreateTag,
+                            hintText: L10n.of(context)!.searchTag,
                             hintStyle: TextStyle(
                               color: AppColor.paragraph,
                             ),
@@ -239,47 +240,7 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                       Wrap(
                         children: _selectedOptions.map(
                           (Tag tag) {
-                            return Container(
-                              height: 30.0,
-                              decoration: BoxDecoration(
-                                borderRadius: const BorderRadius.all(
-                                  Radius.circular(5.0),
-                                ),
-                                color: AppColor.primary,
-                              ),
-                              margin: const EdgeInsets.only(left: 5.0, bottom: 5),
-                              child: OutlinedButton(
-                                onPressed: () {
-                                  setState(() {
-                                    _selectedOptions.remove(tag);
-                                  });
-                                },
-                                style: ButtonStyle(
-                                  side: MaterialStateProperty.all(
-                                    BorderSide(color: AppColor.primary, width: 1.0, style: BorderStyle.solid),
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      tag.text,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 15,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 4.0),
-                                    const Icon(
-                                      Icons.cancel,
-                                      size: 14.0,
-                                      color: Colors.white,
-                                    )
-                                  ],
-                                ),
-                              ),
-                            );
+                            return TagSelectionDisplay(tag: tag);
                           },
                         ).toList(),
                       ),

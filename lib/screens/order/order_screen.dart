@@ -166,23 +166,23 @@ class _OrderScreenState extends State<OrderScreen> {
                   ),
                   padding: const EdgeInsets.only(bottom: 6),
                 ),
+                // TitledTextFormField(
+                //   title: Text(L10n.of(context)!.category),
+                //   field: CategoryFormField(
+                //     initialValues: widget.order?.categories,
+                //     capacity: 5,
+                //     boxHeight: 30,
+                //     onChanged: (categories) => _selectedCategories = categories,
+                //     onDeleted: (category) => _selectedCategories.remove(category),
+                //   ),
+                //   padding: const EdgeInsets.symmetric(vertical: 6.0),
+                // ),
                 TitledTextFormField(
-                  title: Text(L10n.of(context)!.category),
-                  field: CategoryFormField(
-                    initialValues: widget.order?.categories,
-                    capacity: 5,
-                    boxHeight: 38,
-                    onChanged: (categories) => _selectedCategories = categories,
-                    onDeleted: (category) => _selectedCategories.remove(category),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 6.0),
-                ),
-                TitledTextFormField(
-                  title: Text(L10n.of(context)!.tags),
+                  title: Text('${L10n.of(context)!.category}/${L10n.of(context)!.tags}'),
                   field: TagFormField(
                     initialValues: widget.order?.tags,
                     capacity: 10,
-                    boxHeight: 38,
+                    boxHeight: 30,
                     onChanged: (tags) => _selectedTags = tags,
                     onDeleted: (tag) {
                       _selectedTags.remove(tag);
@@ -281,7 +281,7 @@ class _OrderScreenState extends State<OrderScreen> {
                         label: Text(
                           L10n.of(context)!.draft,
                           style: TextStyle(
-                            color: _isLoading ? AppColor.paragraph.withOpacity(0.7) : Colors.white,
+                            color: _isLoading ? Colors.white.withOpacity(0.7) : Colors.white,
                           ),
                         ),
                       ),

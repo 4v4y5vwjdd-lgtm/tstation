@@ -26,39 +26,64 @@ class CategorySelectionDisplay extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        Container(
-          width: width,
-          height: height,
-          decoration: BoxDecoration(
-            shape: BoxShape.rectangle,
-            border: Border.all(
-              color: AppColor.primary,
-              width: 1.0,
-            ),
-            borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+        TextButton(
+          onPressed: () {
+            if (deletable) {
+              onDeleted?.call(this);
+            }
+          },
+          style: TextButton.styleFrom(
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(0, 0),
           ),
-          child: child,
-        ),
-        if (deletable)
-          Positioned(
-            top: -5.0,
-            right: -22.0,
-            child: ElevatedButton(
-              onPressed: () => onDeleted?.call(this),
-              style: ElevatedButton.styleFrom(
-                elevation: 5,
-                backgroundColor: Colors.transparent,
-                shadowColor: Colors.transparent.withOpacity(0.1),
-                shape: const CircleBorder(),
-                splashFactory: NoSplash.splashFactory,
-              ),
-              child: Icon(
-                Icons.close,
+          child: Container(
+            width: width,
+            height: height,
+            decoration: BoxDecoration(
+              shape: BoxShape.rectangle,
+              border: Border.all(
                 color: AppColor.primary,
-                size: 14.0,
+                width: 1.0,
               ),
+              borderRadius: const BorderRadius.all(Radius.circular(5.0)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                child,
+                Icon(
+                  Icons.close,
+                  color: AppColor.primary,
+                  size: 14.0,
+                ),
+                const SizedBox(
+                  width: 5,
+                ),
+              ],
             ),
           ),
+        ),
+        // if (deletable)
+        //   Positioned(
+        //     top: -5.0,
+        //     right: -22.0,
+        //     child: ElevatedButton(
+        //       onPressed: () => onDeleted?.call(this),
+        //       style: ElevatedButton.styleFrom(
+        //         elevation: 5,
+        //         backgroundColor: Colors.transparent,
+        //         shadowColor: Colors.transparent.withOpacity(0.1),
+        //         shape: const CircleBorder(),
+        //         splashFactory: NoSplash.splashFactory,
+        //       ),
+        //       child: Icon(
+        //         Icons.close,
+        //         color: AppColor.primary,
+        //         size: 14.0,
+        //       ),
+        //     ),
+        //   ),
       ],
     );
   }

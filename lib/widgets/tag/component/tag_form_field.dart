@@ -34,7 +34,7 @@ class _TagFormFieldState extends State<TagFormField> {
     Navigator.of(context).push(MaterialPageRoute(
       builder: (BuildContext context) => TagSelectionScreen(
         max: widget.capacity,
-        initialOptions: _tagBoxes.map((e) => e.option).toList(),
+        initialOptions: _tagBoxes.map((e) => e.tag).toList(),
         onSubmitted: (selectedOptions) {
           setState(() {
             _tagBoxes = selectedOptions
@@ -42,22 +42,15 @@ class _TagFormFieldState extends State<TagFormField> {
                   (e) => TagSelectionDisplay(
                     width: widget.boxWidth,
                     height: widget.boxHeight,
-                    option: e,
+                    tag: e,
                     onDeleted: (box) {
                       setState(() {
                         _tagBoxes.remove(box);
                         state.didChange(_getTags());
                         widget.onChanged?.call(_getTags());
-                        widget.onDeleted?.call(box.option);
+                        widget.onDeleted?.call(box.tag);
                       });
                     },
-                    child: Container(
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                      child: Text(
-                        e.text,
-                      ),
-                    ),
                   ),
                 )
                 .toList();
@@ -71,7 +64,7 @@ class _TagFormFieldState extends State<TagFormField> {
   }
 
   List<Tag> _getTags() {
-    return _tagBoxes.map((e) => e.option).toList();
+    return _tagBoxes.map((e) => e.tag).toList();
   }
 
   @override
@@ -85,17 +78,10 @@ class _TagFormFieldState extends State<TagFormField> {
             onDeleted: (box) {
               setState(() {
                 _tagBoxes.remove(box);
-                widget.onDeleted?.call(box.option);
+                widget.onDeleted?.call(box.tag);
               });
             },
-            option: tag,
-            child: Container(
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: 18.0),
-              child: Text(
-                tag.text,
-              ),
-            ),
+            tag: tag,
           ),
         );
       }
@@ -109,13 +95,12 @@ class _TagFormFieldState extends State<TagFormField> {
     return FormField(
       builder: (FormFieldState<List<Tag>> state) {
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
               width: MediaQuery.of(context).size.width,
               child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
                 runSpacing: 5,
-                spacing: 5,
                 children: [
                   ..._tagBoxes.map((box) {
                     return Row(
@@ -133,7 +118,7 @@ class _TagFormFieldState extends State<TagFormField> {
                           color: Colors.grey,
                           width: 1.0,
                         ),
-                        borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                        borderRadius: const BorderRadius.all(Radius.circular(5.0)),
                       ),
                       child: IconButton(
                         icon: const Icon(Icons.add, size: 14.0),

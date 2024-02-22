@@ -10,55 +10,57 @@ class TagSelectionDisplay extends StatelessWidget {
     this.height,
     this.deletable = true,
     this.onDeleted,
-    required this.option,
-    required this.child,
+    this.onPressed,
+    required this.tag,
   });
 
   final double? width;
   final double? height;
   final bool deletable;
   final void Function(TagSelectionDisplay box)? onDeleted;
-  final Tag option;
-  final Widget child;
+  final void Function(Tag tag)? onPressed;
+  final Tag tag;
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Container(
-          width: width,
-          height: height,
-          decoration: BoxDecoration(
-            shape: BoxShape.rectangle,
-            border: Border.all(
-              color: AppColor.primary,
-              width: 1.0,
-            ),
-            borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-          ),
-          child: child,
+    return Container(
+      height: 30.0,
+      decoration: BoxDecoration(
+        borderRadius: const BorderRadius.all(
+          Radius.circular(5.0),
         ),
-        if (deletable)
-          Positioned(
-            top: -5.0,
-            right: -22.0,
-            child: ElevatedButton(
-              onPressed: () => onDeleted?.call(this),
-              style: ElevatedButton.styleFrom(
-                elevation: 5,
-                backgroundColor: Colors.transparent,
-                shadowColor: Colors.transparent.withOpacity(0.1),
-                shape: const CircleBorder(),
-                splashFactory: NoSplash.splashFactory,
-              ),
-              child: Icon(
-                Icons.close,
-                color: AppColor.primary,
-                size: 14.0,
+        color: AppColor.primary,
+      ),
+      margin: const EdgeInsets.only(right: 5.0),
+      child: OutlinedButton(
+        onPressed: () {
+          onDeleted != null ? onDeleted?.call(this) : onPressed?.call(tag);
+        },
+        style: ButtonStyle(
+          side: MaterialStateProperty.all(
+            BorderSide(color: AppColor.primary, width: 1.0, style: BorderStyle.solid),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              tag.text,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 15,
               ),
             ),
-          ),
-      ],
+            const SizedBox(width: 4.0),
+            const Icon(
+              Icons.cancel,
+              size: 14.0,
+              color: Colors.white,
+            )
+          ],
+        ),
+      ),
     );
   }
 }
