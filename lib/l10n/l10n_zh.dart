@@ -1121,7 +1121,7 @@ class L10nZh extends L10n {
   String get selectedTags => '已选标签';
 
   @override
-  String get searchOrCreateTag => '搜寻或建立标签...';
+  String get searchTag => '搜寻标签...';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2226,22 +2226,22 @@ class L10nZhHk extends L10nZh {
   String get selectDoer => '選擇接單者';
 
   @override
-  String get createNewTag => '建立新標簽';
+  String get createNewTag => '建立新標籤';
 
   @override
-  String get selectTags => '選擇標簽';
+  String get selectTags => '選擇標籤';
 
   @override
   String maxTags(num count) {
-    return '最多可選$count個標簽';
+    return '最多可選$count個標籤';
   }
 
   @override
-  String get tags => '標簽';
+  String get tags => '標籤';
 
   @override
-  String get selectedTags => '已選標簽';
+  String get selectedTags => '已選標籤';
 
   @override
-  String get searchOrCreateTag => '搜尋或建立標簽...';
+  String get searchTag => '搜尋標籤...';
 }

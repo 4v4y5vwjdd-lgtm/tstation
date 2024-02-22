@@ -649,10 +649,10 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             ),
                                           ),
                                           VerticalDivider(
-                                            thickness: 1,
+                                            thickness: 0.5,
                                             indent: 15,
                                             endIndent: 15,
-                                            color: AppColor.paragraph,
+                                            color: AppColor.paragraph.withOpacity(0.7),
                                             width: 0,
                                           ),
                                           TextButton(
@@ -697,11 +697,11 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             ),
                                           ),
                                           VerticalDivider(
-                                            thickness: 1,
+                                            thickness: 0.5,
                                             indent: 15,
                                             endIndent: 15,
+                                            color: AppColor.paragraph.withOpacity(0.7),
                                             width: 0,
-                                            color: AppColor.paragraph,
                                           ),
                                           TextButton(
                                             onPressed: () {
@@ -930,11 +930,11 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                           ),
                                         ),
                                         VerticalDivider(
-                                          thickness: 1,
+                                          thickness: 0.5,
                                           indent: 15,
                                           endIndent: 15,
+                                          color: AppColor.paragraph.withOpacity(0.7),
                                           width: 0,
-                                          color: AppColor.paragraph,
                                         ),
                                         TextButton(
                                           onPressed: () {
@@ -978,11 +978,11 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                           ),
                                         ),
                                         VerticalDivider(
-                                          thickness: 1,
+                                          thickness: 0.5,
                                           indent: 15,
                                           endIndent: 15,
+                                          color: AppColor.paragraph.withOpacity(0.7),
                                           width: 0,
-                                          color: AppColor.paragraph,
                                         ),
                                         TextButton(
                                           onPressed: () {

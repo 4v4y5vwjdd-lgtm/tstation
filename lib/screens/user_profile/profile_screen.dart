@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../models/user.dart';
 import '../../config/definition.dart';
@@ -60,12 +61,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
   List<String> doCriteria = [];
   Widget? _badgeContent(String status) {
     if (_user.statusCount[status] != 0 && _user.statusCount[status] != null) {
+      int count = _user.statusCount[status];
       return Container(
         alignment: Alignment.center,
         width: 15,
         height: 15,
         child: Text(
-          _user.statusCount[status].toString(),
+          count >= 100 ? '99+' : count.toString(),
           style: const TextStyle(
             color: Colors.white,
             fontSize: 12,
@@ -635,7 +637,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             _controller?.dismissInfoPopup();
                                           });
                                         },
-                                        image: Image.asset('assets/images/btn/applying.png'),
+                                        icon: Icon(
+                                          Symbols.draft,
+                                          color: AppColor.primary,
+                                          size: 48,
+                                          weight: 400,
+                                        ),
                                         text: Text(
                                           L10n.of(context)!.pPost,
                                           style: TextStyle(
@@ -644,7 +651,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           ),
                                           textAlign: TextAlign.center,
                                         ),
-                                        badgeContent: _badgeContent(OrderStatus.dealerPost.fieldName),
+                                        badgeContent: _badgeContent(OrderStatus.dealerPost.name),
                                       ),
                                     ),
                                     SizedBox(
@@ -663,7 +670,17 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             _controller?.dismissInfoPopup();
                                           });
                                         },
-                                        image: Image.asset('assets/images/btn/apply.png'),
+                                        icon: IconTheme(
+                                          data: const IconThemeData(
+                                            weight: 1000,
+                                          ),
+                                          child: Icon(
+                                            Symbols.plagiarism,
+                                            color: AppColor.primary,
+                                            size: 48,
+                                            weight: 400,
+                                          ),
+                                        ),
                                         text: Text(
                                           L10n.of(context)!.pApply,
                                           style: TextStyle(
@@ -672,7 +689,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           ),
                                           textAlign: TextAlign.center,
                                         ),
-                                        badgeContent: _badgeContent(OrderStatus.dealerApply.fieldName),
+                                        badgeContent: _badgeContent(OrderStatus.dealerApply.name),
                                       ),
                                     ),
                                     SizedBox(
@@ -691,7 +708,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             _controller?.dismissInfoPopup();
                                           });
                                         },
-                                        image: Image.asset('assets/images/btn/complete.png'),
+                                        icon: Icon(
+                                          Symbols.task,
+                                          color: AppColor.primary,
+                                          size: 48,
+                                          weight: 400,
+                                        ),
                                         text: Text(
                                           L10n.of(context)!.pComplete,
                                           style: TextStyle(
@@ -700,7 +722,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           ),
                                           textAlign: TextAlign.center,
                                         ),
-                                        badgeContent: _badgeContent(OrderStatus.dealerWaiting.fieldName),
+                                        badgeContent: _badgeContent(OrderStatus.dealerWaiting.name),
                                       ),
                                     ),
                                     SizedBox(
@@ -719,7 +741,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             _controller?.dismissInfoPopup();
                                           });
                                         },
-                                        image: Image.asset('assets/images/btn/comment.png'),
+                                        icon: Icon(
+                                          Symbols.reviews,
+                                          color: AppColor.primary,
+                                          size: 48,
+                                          weight: 400,
+                                        ),
                                         text: Text(
                                           L10n.of(context)!.pRate,
                                           style: TextStyle(
@@ -728,7 +755,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           ),
                                           textAlign: TextAlign.center,
                                         ),
-                                        badgeContent: _badgeContent(OrderStatus.dealerRate.fieldName),
+                                        badgeContent: _badgeContent(OrderStatus.dealerRate.name),
                                       ),
                                     ),
                                     SizedBox(
@@ -747,7 +774,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             _controller?.dismissInfoPopup();
                                           });
                                         },
-                                        image: Image.asset('assets/images/btn/reply.png'),
+                                        icon: Icon(
+                                          Symbols.sms,
+                                          color: AppColor.primary,
+                                          size: 48,
+                                          weight: 400,
+                                        ),
                                         text: Text(
                                           L10n.of(context)!.pReply,
                                           style: TextStyle(
@@ -756,7 +788,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           ),
                                           textAlign: TextAlign.center,
                                         ),
-                                        badgeContent: _badgeContent(OrderStatus.dealerReply.fieldName),
+                                        badgeContent: _badgeContent(OrderStatus.dealerReply.name),
                                       ),
                                     ),
                                   ],
@@ -832,7 +864,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             _controller?.dismissInfoPopup();
                                           });
                                         },
-                                        image: Image.asset('assets/images/btn/applying.png'),
+                                        icon: Icon(
+                                          Symbols.pending_actions,
+                                          color: AppColor.primary,
+                                          size: 48,
+                                          weight: 400,
+                                        ),
                                         text: Text(
                                           L10n.of(context)!.applying,
                                           style: TextStyle(
@@ -841,7 +878,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           ),
                                           textAlign: TextAlign.center,
                                         ),
-                                        badgeContent: _badgeContent(OrderStatus.doerApplying.fieldName),
+                                        badgeContent: _badgeContent(OrderStatus.doerApplying.name),
                                       ),
                                     ),
                                     SizedBox(
@@ -860,7 +897,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             _controller?.dismissInfoPopup();
                                           });
                                         },
-                                        image: Image.asset('assets/images/btn/doing.png'),
+                                        icon: Icon(
+                                          Symbols.note_alt,
+                                          color: AppColor.primary,
+                                          size: 48,
+                                          weight: 400,
+                                        ),
                                         text: Text(
                                           L10n.of(context)!.inProgress,
                                           style: TextStyle(
@@ -869,7 +911,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           ),
                                           textAlign: TextAlign.center,
                                         ),
-                                        badgeContent: _badgeContent(OrderStatus.doerProcessing.fieldName),
+                                        badgeContent: _badgeContent(OrderStatus.doerProcessing.name),
                                       ),
                                     ),
                                     SizedBox(
@@ -888,7 +930,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             _controller?.dismissInfoPopup();
                                           });
                                         },
-                                        image: Image.asset('assets/images/btn/pay.png'),
+                                        icon: Icon(
+                                          Symbols.request_page,
+                                          color: AppColor.primary,
+                                          size: 48,
+                                          weight: 400,
+                                        ),
                                         text: Text(
                                           L10n.of(context)!.waitingPayment,
                                           style: TextStyle(
@@ -897,7 +944,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           ),
                                           textAlign: TextAlign.center,
                                         ),
-                                        badgeContent: _badgeContent(OrderStatus.doerPaying.fieldName),
+                                        badgeContent: _badgeContent(OrderStatus.doerPaying.name),
                                       ),
                                     ),
                                     SizedBox(
@@ -916,7 +963,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             _controller?.dismissInfoPopup();
                                           });
                                         },
-                                        image: Image.asset('assets/images/btn/comment.png'),
+                                        icon: Icon(
+                                          Symbols.reviews,
+                                          color: AppColor.primary,
+                                          size: 48,
+                                          weight: 400,
+                                        ),
                                         text: Text(
                                           L10n.of(context)!.pRate,
                                           style: TextStyle(
@@ -925,7 +977,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           ),
                                           textAlign: TextAlign.center,
                                         ),
-                                        badgeContent: _badgeContent(OrderStatus.doerRating.fieldName),
+                                        badgeContent: _badgeContent(OrderStatus.doerRating.name),
                                       ),
                                     ),
                                     SizedBox(
@@ -944,7 +996,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             _controller?.dismissInfoPopup();
                                           });
                                         },
-                                        image: Image.asset('assets/images/btn/reply.png'),
+                                        icon: Icon(
+                                          Symbols.sms,
+                                          color: AppColor.primary,
+                                          size: 48,
+                                          weight: 400,
+                                        ),
                                         text: Text(
                                           L10n.of(context)!.pReply,
                                           style: TextStyle(
@@ -953,7 +1010,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           ),
                                           textAlign: TextAlign.center,
                                         ),
-                                        badgeContent: _badgeContent(OrderStatus.doerReplying.fieldName),
+                                        badgeContent: _badgeContent(OrderStatus.doerReplying.name),
                                       ),
                                     ),
                                   ],
@@ -1047,10 +1104,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         ),
                                       ),
                                       VerticalDivider(
-                                        thickness: 1,
+                                        thickness: 0.5,
                                         indent: 15,
                                         endIndent: 15,
-                                        color: AppColor.paragraph,
+                                        color: AppColor.paragraph.withOpacity(0.7),
                                         width: 0,
                                       ),
                                       TextButton(
@@ -1095,11 +1152,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         ),
                                       ),
                                       VerticalDivider(
-                                        thickness: 1,
+                                        thickness: 0.5,
                                         indent: 15,
                                         endIndent: 15,
+                                        color: AppColor.paragraph.withOpacity(0.7),
                                         width: 0,
-                                        color: AppColor.paragraph,
                                       ),
                                       TextButton(
                                         onPressed: () {
@@ -1328,11 +1385,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       ),
                                     ),
                                     VerticalDivider(
-                                      thickness: 1,
+                                      thickness: 0.5,
                                       indent: 15,
                                       endIndent: 15,
+                                      color: AppColor.paragraph.withOpacity(0.7),
                                       width: 0,
-                                      color: AppColor.paragraph,
                                     ),
                                     TextButton(
                                       onPressed: () {
@@ -1376,11 +1433,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       ),
                                     ),
                                     VerticalDivider(
-                                      thickness: 1,
+                                      thickness: 0.5,
                                       indent: 15,
                                       endIndent: 15,
+                                      color: AppColor.paragraph.withOpacity(0.7),
                                       width: 0,
-                                      color: AppColor.paragraph,
                                     ),
                                     TextButton(
                                       onPressed: () {

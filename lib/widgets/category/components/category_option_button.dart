@@ -18,8 +18,8 @@ class CategoryOptionButton extends StatefulWidget {
 
   final CategoryOption option;
   final bool isSelected;
-  final bool Function(bool isSelected) canSelect;
-  final void Function(bool isSelected, CategoryOption option)? onPressed;
+  final bool Function(CategoryOption option, Type type) canSelect;
+  final void Function(CategoryOption option)? onPressed;
 
   @override
   State<CategoryOptionButton> createState() => _CategoryOptionButtonState();
@@ -49,17 +49,17 @@ class _CategoryOptionButtonState extends State<CategoryOptionButton> {
             ),
             backgroundColor: _isSelected ? MaterialStateProperty.all<Color>(_typeColor()) : null),
         onPressed: () {
-          if (widget.canSelect.call(_isSelected)) {
+          if (widget.canSelect.call(widget.option, CategoryOption)) {
             setState(() {
               _isSelected = !_isSelected;
             });
-            widget.onPressed?.call(_isSelected, widget.option);
+            widget.onPressed?.call(widget.option);
           }
         },
         child: Text(
           widget.option.name.get(AppLocalization.currentLocale ?? SupportedLocale.en),
           style: TextStyle(
-            color: _isSelected && _typeColor() == AppColor.primary ? Colors.white : null,
+            color: _isSelected ? Colors.white : null,
             fontSize: 15,
           ),
         ),

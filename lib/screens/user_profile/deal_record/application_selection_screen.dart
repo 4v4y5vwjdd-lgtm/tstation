@@ -182,12 +182,11 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                         child: Row(
                                           children: [
                                             Container(
-                                              margin: const EdgeInsets.only(right: 30),
-                                              width: MediaQuery.of(context).size.width * 0.5,
+                                              margin: EdgeInsets.only(right: MediaQuery.of(context).size.width * 0.09),
+                                              width: MediaQuery.of(context).size.width * 0.4,
                                               child: Column(
                                                 children: [
                                                   Row(
-                                                    mainAxisAlignment: MainAxisAlignment.start,
                                                     children: [
                                                       Icon(
                                                         Icons.person,
@@ -210,7 +209,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                                     height: 5,
                                                   ),
                                                   Row(
-                                                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                     children: [
                                                       Text.rich(
                                                         TextSpan(

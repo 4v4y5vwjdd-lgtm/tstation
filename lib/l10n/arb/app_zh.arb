@@ -372,5 +372,5 @@
   "maxTags": "最多可选{count}个标签",
   "tags": "标签",
   "selectedTags": "已选标签",
-  "searchOrCreateTag": "搜寻或建立标签..."
+  "searchTag": "搜寻标签..."
 }

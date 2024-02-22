@@ -47,8 +47,8 @@ enum OrderStatus {
     OrderStatus.dealerCancelDealing,
   ];
 
-  const OrderStatus(this.id, this.fieldName);
+  const OrderStatus(this.id, this.name);
 
   final int id;
-  final String fieldName;
+  final String name;
 }

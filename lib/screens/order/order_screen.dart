@@ -20,7 +20,6 @@ import '../../styles/scroll_behavior.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/validation.dart';
-import '../../widgets/category/components/category_form_field.dart';
 import '../../widgets/category/components/category_option.dart';
 import '../../widgets/tag/component/tag_form_field.dart';
 import '../user_profile/deal_record/post_deal_records_screen.dart';
@@ -47,6 +46,7 @@ class _OrderScreenState extends State<OrderScreen> {
   List<CategoryOption> _selectedCategories = [];
   List<Tag> _selectedTags = [];
   List<File>? _selectedImages = [];
+  List<Object?> joinedList = [];
   Address? _selectedAddress;
   bool _isLoading = true;
 
@@ -68,6 +68,10 @@ class _OrderScreenState extends State<OrderScreen> {
     _priceController.text = widget.order?.price.toString() ?? '';
     _contentController.text = widget.order?.details ?? '';
     _selectedAddress = widget.order?.address;
+    if (widget.order != null) {
+      joinedList.addAll(widget.order?.categories as Iterable<Object?>);
+      joinedList.addAll(widget.order?.tags as Iterable<Object?>);
+    }
     super.initState();
   }
 
@@ -167,25 +171,21 @@ class _OrderScreenState extends State<OrderScreen> {
                   padding: const EdgeInsets.only(bottom: 6),
                 ),
                 TitledTextFormField(
-                  title: Text(L10n.of(context)!.category),
-                  field: CategoryFormField(
-                    initialValues: widget.order?.categories,
-                    capacity: 5,
-                    boxHeight: 38,
-                    onChanged: (categories) => _selectedCategories = categories,
-                    onDeleted: (category) => _selectedCategories.remove(category),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 6.0),
-                ),
-                TitledTextFormField(
-                  title: Text(L10n.of(context)!.tags),
-                  field: TagFormField(
-                    initialValues: widget.order?.tags,
-                    capacity: 10,
-                    boxHeight: 38,
-                    onChanged: (tags) => _selectedTags = tags,
-                    onDeleted: (tag) {
-                      _selectedTags.remove(tag);
+                  title: Text('${L10n.of(context)!.category}/${L10n.of(context)!.tags}'),
+                  field: TagCategoryFormField(
+                    initialValues: joinedList,
+                    categoriesCapacity: 5,
+                    tagsCapacity: 10,
+                    boxHeight: 30,
+                    onChanged: (values) {
+                      _selectedTags = values.whereType<Tag>().toList();
+                      _selectedCategories = values.whereType<CategoryOption>().toList();
+                    },
+                    onDeleted: (values) {
+                      setState(() {
+                        _selectedTags.remove(values);
+                        _selectedCategories.remove(values);
+                      });
                     },
                   ),
                   padding: const EdgeInsets.symmetric(vertical: 6.0),
@@ -281,7 +281,7 @@ class _OrderScreenState extends State<OrderScreen> {
                         label: Text(
                           L10n.of(context)!.draft,
                           style: TextStyle(
-                            color: _isLoading ? AppColor.paragraph.withOpacity(0.7) : Colors.white,
+                            color: _isLoading ? Colors.white.withOpacity(0.7) : Colors.white,
                           ),
                         ),
                       ),

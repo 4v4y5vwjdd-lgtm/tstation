@@ -20,7 +20,7 @@ class IconTextButton extends StatelessWidget {
   });
 
   final VoidCallback onPress;
-  final Icon? icon;
+  final Widget? icon;
   final Image? image;
   final Text text;
   final Widget? badgeContent;
@@ -84,18 +84,7 @@ class IconTextButton extends StatelessWidget {
                     isAntiAlias: image!.isAntiAlias,
                     filterQuality: image!.filterQuality,
                   )
-                : Icon(
-                    icon?.icon,
-                    size: 48,
-                    fill: icon?.fill,
-                    weight: icon?.weight,
-                    grade: icon?.grade,
-                    opticalSize: icon?.opticalSize,
-                    color: icon?.color,
-                    shadows: icon?.shadows,
-                    semanticLabel: icon?.semanticLabel,
-                    textDirection: icon?.textDirection,
-                  ),
+                : icon ?? Container(),
             text
           ],
         ),

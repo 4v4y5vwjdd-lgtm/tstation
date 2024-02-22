@@ -2242,11 +2242,11 @@ abstract class L10n {
   /// **'Selected Tags'**
   String get selectedTags;
 
-  /// No description provided for @searchOrCreateTag.
+  /// No description provided for @searchTag.
   ///
   /// In en, this message translates to:
   /// **'Search or Create Tag...'**
-  String get searchOrCreateTag;
+  String get searchTag;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
