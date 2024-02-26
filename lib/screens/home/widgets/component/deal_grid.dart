@@ -229,7 +229,7 @@ class DealGrid extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w600,
-                                      color: AppColor.secondary,
+                                      color: AppColor.primary,
                                     ),
                                   ),
                                   if (('\$${currency.format(order.price)}').split('.').length > 1)
@@ -238,7 +238,7 @@ class DealGrid extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
-                                        color: AppColor.secondary,
+                                        color: AppColor.primary,
                                         height: 1.5,
                                       ),
                                     ),
@@ -253,7 +253,7 @@ class DealGrid extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColor.secondary,
+                                  color: AppColor.primary,
                                 ),
                               )
                       ],

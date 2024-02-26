@@ -295,7 +295,7 @@ class DealList extends StatelessWidget {
                                           style: TextStyle(
                                             fontSize: 16,
                                             fontWeight: FontWeight.w600,
-                                            color: AppColor.secondary,
+                                            color: AppColor.primary,
                                           ),
                                         ),
                                         if (('\$${currency.format(order.price)}').split('.').length > 1)
@@ -304,7 +304,7 @@ class DealList extends StatelessWidget {
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600,
-                                              color: AppColor.secondary,
+                                              color: AppColor.primary,
                                               height: 1.5,
                                             ),
                                           ),
@@ -319,7 +319,7 @@ class DealList extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w600,
-                                        color: AppColor.secondary,
+                                        color: AppColor.primary,
                                       ),
                                     )
                             ],
