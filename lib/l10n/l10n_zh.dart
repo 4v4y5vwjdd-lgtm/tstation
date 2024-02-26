@@ -1100,7 +1100,7 @@ class L10nZh extends L10n {
   String get doer2 => '接者';
 
   @override
-  String get paymentDetails => '付款资料';
+  String get paymentDetails => '款项资料';
 
   @override
   String get selectDoer => '选择接单者';
@@ -2227,7 +2227,7 @@ class L10nZhHk extends L10nZh {
   String get doer2 => '接者';
 
   @override
-  String get paymentDetails => '付款資料';
+  String get paymentDetails => '款項資料';
 
   @override
   String get selectDoer => '選擇接單者';

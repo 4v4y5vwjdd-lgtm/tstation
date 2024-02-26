@@ -64,13 +64,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
       int count = _user.statusCount[status];
       return Container(
         alignment: Alignment.center,
-        width: 10,
-        height: 10,
+        width: 14,
+        height: 14,
         child: Text(
           count >= 100 ? '99+' : count.toString(),
           style: const TextStyle(
             color: Colors.white,
-            fontSize: 9,
+            fontSize: 12,
           ),
         ),
       );
@@ -607,7 +607,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           L10n.of(context)!.allRecords,
                                           style: TextStyle(
                                             color: AppColor.paragraph,
-                                            fontSize: 12,
+                                            fontSize: 13,
                                           ),
                                           textAlign: TextAlign.end,
                                         ),
@@ -647,7 +647,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           L10n.of(context)!.pPost,
                                           style: TextStyle(
                                             color: AppColor.paragraph,
-                                            fontSize: 12,
+                                            fontSize: 13,
                                           ),
                                           textAlign: TextAlign.center,
                                         ),
@@ -685,7 +685,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           L10n.of(context)!.pApply,
                                           style: TextStyle(
                                             color: AppColor.paragraph,
-                                            fontSize: 12,
+                                            fontSize: 13,
                                           ),
                                           textAlign: TextAlign.center,
                                         ),
@@ -718,7 +718,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           L10n.of(context)!.pComplete,
                                           style: TextStyle(
                                             color: AppColor.paragraph,
-                                            fontSize: 12,
+                                            fontSize: 13,
                                           ),
                                           textAlign: TextAlign.center,
                                         ),
@@ -751,7 +751,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           L10n.of(context)!.pRate,
                                           style: TextStyle(
                                             color: AppColor.paragraph,
-                                            fontSize: 12,
+                                            fontSize: 13,
                                           ),
                                           textAlign: TextAlign.center,
                                         ),
@@ -784,7 +784,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           L10n.of(context)!.pReply,
                                           style: TextStyle(
                                             color: AppColor.paragraph,
-                                            fontSize: 12,
+                                            fontSize: 13,
                                           ),
                                           textAlign: TextAlign.center,
                                         ),
@@ -835,7 +835,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         L10n.of(context)!.allRecords,
                                         style: TextStyle(
                                           color: AppColor.paragraph,
-                                          fontSize: 12,
+                                          fontSize: 13,
                                         ),
                                         textAlign: TextAlign.end,
                                       ),
@@ -874,7 +874,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           L10n.of(context)!.applying,
                                           style: TextStyle(
                                             color: AppColor.paragraph,
-                                            fontSize: 12,
+                                            fontSize: 13,
                                           ),
                                           textAlign: TextAlign.center,
                                         ),
@@ -907,7 +907,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           L10n.of(context)!.inProgress,
                                           style: TextStyle(
                                             color: AppColor.paragraph,
-                                            fontSize: 12,
+                                            fontSize: 13,
                                           ),
                                           textAlign: TextAlign.center,
                                         ),
@@ -940,7 +940,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           L10n.of(context)!.waitingPayment,
                                           style: TextStyle(
                                             color: AppColor.paragraph,
-                                            fontSize: 12,
+                                            fontSize: 13,
                                           ),
                                           textAlign: TextAlign.center,
                                         ),
@@ -973,7 +973,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           L10n.of(context)!.pRate,
                                           style: TextStyle(
                                             color: AppColor.paragraph,
-                                            fontSize: 12,
+                                            fontSize: 13,
                                           ),
                                           textAlign: TextAlign.center,
                                         ),
@@ -1006,7 +1006,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           L10n.of(context)!.pReply,
                                           style: TextStyle(
                                             color: AppColor.paragraph,
-                                            fontSize: 12,
+                                            fontSize: 13,
                                           ),
                                           textAlign: TextAlign.center,
                                         ),
@@ -1096,7 +1096,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                                 L10n.of(context)!.good,
                                                 style: const TextStyle(
                                                   color: Colors.white,
-                                                  fontSize: 14,
+                                                  fontSize: 13,
                                                 ),
                                               ),
                                             ),
@@ -1144,7 +1144,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                                 L10n.of(context)!.mid,
                                                 style: const TextStyle(
                                                   color: Colors.white,
-                                                  fontSize: 14,
+                                                  fontSize: 13,
                                                 ),
                                               ),
                                             ),

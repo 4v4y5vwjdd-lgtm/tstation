@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../../styles/color.dart';
 
@@ -56,15 +57,9 @@ class PhotoSelectionDisplay extends StatelessWidget {
                 shadowColor: Colors.transparent.withOpacity(0.1),
                 shape: const CircleBorder(),
               ),
-              child: ColorFiltered(
-                colorFilter: ColorFilter.mode(
-                  AppColor.primary,
-                  BlendMode.srcIn,
-                ),
-                child: Image.asset(
-                  'assets/images/btn/cancel-outlined-2.png',
-                  height: 20,
-                ),
+              child: Icon(
+                Symbols.cancel_rounded,
+                color: AppColor.primary,
               ),
             ),
           ),

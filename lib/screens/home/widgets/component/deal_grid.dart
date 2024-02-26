@@ -39,7 +39,7 @@ class DealGrid extends StatelessWidget {
           ],
         ),
         child: ColoredCorner(
-          /// Minimize size to make it appears that it is not rendered
+          // Minimize size to make it appears that it is not rendered
           size: isPriceUpdated ? 45 : 0,
           content: Text.rich(
             TextSpan(
@@ -206,7 +206,7 @@ class DealGrid extends StatelessWidget {
                               size: 16,
                             ),
                             SizedBox(
-                              width: width / 2.35,
+                              width: width / 2.4,
                               child: Text(
                                 order.ownerUsername,
                                 style: TextStyle(
