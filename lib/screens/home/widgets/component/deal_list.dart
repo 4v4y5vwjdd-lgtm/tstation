@@ -290,37 +290,37 @@ class DealList extends StatelessWidget {
                               order.price < 10000
                                   ? Row(
                                       children: [
-                                        UnderlineText(
-                                          text: ('\$${currency.format(order.price)}').split('.')[0],
+                                        Text(
+                                          ('\$${currency.format(order.price)}').split('.')[0],
                                           style: TextStyle(
                                             fontSize: 16,
-                                            color: AppColor.primary,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColor.secondary,
                                           ),
-                                          color: AppColor.secondary,
                                         ),
                                         if (('\$${currency.format(order.price)}').split('.').length > 1)
-                                          UnderlineText(
-                                            text: '.${('\$${currency.format(order.price)}').split('.')[1]}',
+                                          Text(
+                                            '.${('\$${currency.format(order.price)}').split('.')[1]}',
                                             style: TextStyle(
                                               fontSize: 12,
-                                              color: AppColor.primary,
-                                              height: 1.65,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppColor.secondary,
+                                              height: 1.5,
                                             ),
-                                            color: AppColor.secondary,
                                           ),
                                       ],
                                     )
-                                  : UnderlineText(
-                                      text: priceFormat(
+                                  : Text(
+                                      priceFormat(
                                         context: context,
                                         price: order.price,
                                         locale: Localizations.localeOf(context).toString(),
                                       ),
                                       style: TextStyle(
                                         fontSize: 16,
-                                        color: AppColor.primary,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColor.secondary,
                                       ),
-                                      color: AppColor.secondary,
                                     )
                             ],
                           ),

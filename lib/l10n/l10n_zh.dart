@@ -994,7 +994,9 @@ class L10nZh extends L10n {
   String get chooseInterest => '选择兴趣';
 
   @override
-  String get maxInterest => '最多可选5项兴趣';
+  String maxInterest(Object count) {
+    return '最多可选$count项兴趣';
+  }
 
   @override
   String get skip => '略过';
@@ -2116,7 +2118,9 @@ class L10nZhHk extends L10nZh {
   String get chooseInterest => '選擇興趣';
 
   @override
-  String get maxInterest => '最多可選5項興趣';
+  String maxInterest(Object count) {
+    return '最多可選$count項興趣';
+  }
 
   @override
   String get skip => '略過';

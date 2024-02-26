@@ -336,7 +336,7 @@
     }
   },
   "chooseInterest": "Choose Interest",
-  "maxInterest": "You can choose 5 interests at maximum",
+  "maxInterest": "You can choose {count} interests at maximum",
   "skip": "Skip",
   "interest": "Interest",
   "searchCategory": "Search Category",

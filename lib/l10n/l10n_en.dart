@@ -1001,7 +1001,9 @@ class L10nEn extends L10n {
   String get chooseInterest => 'Choose Interest';
 
   @override
-  String get maxInterest => 'You can choose 5 interests at maximum';
+  String maxInterest(Object count) {
+    return 'You can choose $count interests at maximum';
+  }
 
   @override
   String get skip => 'Skip';

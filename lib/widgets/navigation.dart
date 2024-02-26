@@ -508,8 +508,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
             elevation: 5,
             backgroundColor: Colors.white,
             type: BottomNavigationBarType.fixed,
-            selectedItemColor: AppColor.primary,
-            unselectedItemColor: AppColor.disabled,
+            selectedItemColor: AppColor.secondary,
+            unselectedItemColor: AppColor.paragraph,
             showSelectedLabels: true,
             showUnselectedLabels: true,
             items: <BottomNavigationBarItem>[

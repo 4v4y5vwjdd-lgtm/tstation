@@ -2011,8 +2011,8 @@ abstract class L10n {
   /// No description provided for @maxInterest.
   ///
   /// In en, this message translates to:
-  /// **'You can choose 5 interests at maximum'**
-  String get maxInterest;
+  /// **'You can choose {count} interests at maximum'**
+  String maxInterest(Object count);
 
   /// No description provided for @skip.
   ///

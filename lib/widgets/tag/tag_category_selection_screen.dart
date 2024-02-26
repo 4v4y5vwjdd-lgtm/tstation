@@ -27,11 +27,15 @@ class TagSelectionScreen extends StatefulWidget {
     this.onSubmitted,
     required this.capacity,
     this.canCreate = true,
+    this.title,
+    this.description,
   });
 
   /// Maximum amount of selection
   final int capacity;
   final List<Tag>? initialOptions;
+  final String? title;
+  final String? description;
   final void Function(List<Tag> selectedOptions)? onSubmitted;
   final bool canCreate;
 
@@ -115,9 +119,9 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () => Navigator.of(context).pop(),
           ),
-          title: const Text(
-            '選擇類別及標籤',
-            style: TextStyle(fontSize: 18.0, color: Colors.white),
+          title: Text(
+            widget.title ?? '選擇類別及標籤',
+            style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,
         ),
@@ -138,7 +142,7 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                L10n.of(context)!.maxTags(widget.capacity),
+                                widget.description ?? L10n.of(context)!.maxTags(widget.capacity),
                                 style: const TextStyle(
                                   color: Colors.black,
                                   fontSize: 13,

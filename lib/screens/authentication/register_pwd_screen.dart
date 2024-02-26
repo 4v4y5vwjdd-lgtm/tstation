@@ -172,7 +172,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                             max: 5,
                             canSkip: true,
                             title: L10n.of(context)!.chooseInterest,
-                            description: L10n.of(context)!.maxInterest,
+                            description: L10n.of(context)!.maxInterest(10),
                             onSubmitted: (selectedOptions) async {
                               String interest =
                                   selectedOptions.map((e) => jsonEncode({e.type.queryText: e.id})).toList().toString();
