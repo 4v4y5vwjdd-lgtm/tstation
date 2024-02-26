@@ -192,7 +192,7 @@ class DealList extends StatelessWidget {
                                 SizedBox(
                                   width: noImage ? null : MediaQuery.of(context).size.width * 0.7,
                                   child: Wrap(
-                                    runSpacing: 4,
+                                    runSpacing: 0,
                                     spacing: 4,
                                     children: List.generate(
                                       order.tags!.length,

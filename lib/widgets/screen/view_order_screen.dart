@@ -569,7 +569,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             SizedBox(
                               width: MediaQuery.of(context).size.width * 0.6,
                               child: Wrap(
-                                runSpacing: 6,
+                                runSpacing: 0,
                                 spacing: 6,
                                 children: List.generate(
                                   widget.order.tags?.length ?? 0,

@@ -122,7 +122,7 @@ class DealGrid extends StatelessWidget {
                     SizedBox(
                       width: width,
                       child: Wrap(
-                        runSpacing: 4,
+                        runSpacing: 0,
                         spacing: 4,
                         children: List.generate(
                           order.tags!.length,
