@@ -12,7 +12,7 @@ class TagOptionButton extends StatefulWidget {
   });
 
   final Tag option;
-  final bool Function(Tag tag, Type type) canSelect;
+  final bool Function(Tag tag) canSelect;
   final void Function(Tag option)? onPressed;
 
   @override
@@ -31,7 +31,7 @@ class _TagOptionButtonState extends State<TagOptionButton> {
           ),
         ),
         onPressed: () {
-          if (widget.canSelect.call(widget.option, Tag)) {
+          if (widget.canSelect.call(widget.option)) {
             widget.onPressed?.call(widget.option);
           }
         },

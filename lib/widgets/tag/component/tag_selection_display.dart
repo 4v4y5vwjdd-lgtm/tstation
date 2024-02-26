@@ -31,7 +31,7 @@ class TagSelectionDisplay extends StatelessWidget {
         ),
         color: AppColor.primary,
       ),
-      margin: const EdgeInsets.only(right: 5.0),
+      margin: const EdgeInsets.only(right: 5.0, bottom: 5),
       child: OutlinedButton(
         onPressed: () {
           onDeleted != null ? onDeleted?.call(this) : onPressed?.call(tag);

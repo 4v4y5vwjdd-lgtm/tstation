@@ -24,7 +24,6 @@ class SearchQuery {
   final String? keyword;
   final OrderStatus? status;
   final Map<String, dynamic>? address;
-  final bool? searchCategory;
 
   SearchQuery({
     this.googleMapId,
@@ -37,7 +36,6 @@ class SearchQuery {
     this.position,
     this.status,
     this.address,
-    this.searchCategory,
   });
 
   Map<String, String?> toQuery() {
@@ -56,7 +54,6 @@ class SearchQuery {
       'categories': categories?.map((e) => jsonEncode('${e.type.queryText},${e.id}')).toList().toString(),
       'tags': jsonEncode(tags?.map((e) => e.text).toList()),
       'address': jsonEncode(address),
-      'search_category': (searchCategory ?? false) ? '1' : '0',
       'country_code': AppLocalization.currentCountryCode,
     }..removeWhere((key, value) => value == null || value.isEmpty || value == 'NONE' || value == 'null');
   }
@@ -72,7 +69,6 @@ class SearchQuery {
     Optional<String>? keyword,
     Optional<OrderStatus>? status,
     Optional<Map<String, dynamic>>? address,
-    Optional<bool>? searchCategory,
   }) {
     return SearchQuery(
       position: position == null ? this.position : position.value,
@@ -85,7 +81,6 @@ class SearchQuery {
       keyword: keyword == null ? this.keyword : keyword.value,
       status: status == null ? this.status : status.value,
       address: address == null ? this.address : address.value,
-      searchCategory: searchCategory == null ? this.searchCategory : searchCategory.value,
     );
   }
 }

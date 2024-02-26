@@ -13,10 +13,10 @@ import '../../enums/sorting_order.dart';
 import '../../enums/supported_locale.dart';
 import '../../enums/verify_status.dart';
 import '../../l10n/l10n.dart';
-import '../../models/category.dart';
 import '../../models/order.dart';
 import '../../models/partner.dart';
 import '../../models/search_query.dart';
+import '../../models/tag.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/authentication_screen.dart';
 import '../../screens/search/enums/sorting_option.dart';
@@ -29,7 +29,6 @@ import '../../styles/text.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
-import '../category/components/category_option.dart';
 import '../navigation.dart';
 import '../popup_menu.dart';
 import '../../screens/user_profile/deal_record/partner_details_screen.dart';
@@ -562,7 +561,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         height: 8,
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -573,9 +572,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 runSpacing: 6,
                                 spacing: 6,
                                 children: List.generate(
-                                  widget.order.categories.length,
+                                  widget.order.tags?.length ?? 0,
                                   (index) {
-                                    Category category = widget.order.categories[index];
+                                    Tag tag = widget.order.tags![index];
                                     return GestureDetector(
                                       onTap: () {
                                         Navigator.of(context).push(
@@ -586,21 +585,14 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                                   MaterialPageRoute(
                                                     builder: (context) => DealAppLayout(
                                                       index: 1,
-                                                      categories: [category],
+                                                      tags: [tag],
                                                     ),
                                                   ),
                                                   (route) => false,
                                                 );
                                               },
                                               query: SearchQuery(
-                                                categories: [
-                                                  CategoryOption(
-                                                    id: category.id,
-                                                    name: category.name,
-                                                    type: category.type,
-                                                  ),
-                                                ],
-                                                searchCategory: true,
+                                                tags: [tag],
                                                 radius: 0,
                                                 sortingOptions: Map.fromIterable(
                                                   SortingOption.values,
@@ -611,22 +603,14 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                           ),
                                         );
                                       },
-                                      child: Container(
-                                        decoration: BoxDecoration(
+                                      child: Text(
+                                        '#${widget.order.tags![index].text}',
+                                        style: TextStyle(
                                           color: AppColor.secondary,
-                                          borderRadius: BorderRadius.circular(5),
+                                          fontSize: 12,
                                         ),
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 4,
-                                          horizontal: 8,
-                                        ),
-                                        child: Text(
-                                          widget.order.categories[index].name
-                                              .get(AppLocalization.currentLocale ?? SupportedLocale.en),
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 12,
-                                          ),
+                                        strutStyle: const StrutStyle(
+                                          height: 1.5,
                                         ),
                                       ),
                                     );

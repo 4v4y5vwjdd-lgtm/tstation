@@ -11,9 +11,9 @@ import '../enums/sorting_order.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/address.dart';
-import '../models/category.dart';
 import '../models/optional.dart';
 import '../models/search_query.dart';
+import '../models/tag.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../screens/home/home_screen.dart';
@@ -39,7 +39,7 @@ class DealAppLayout extends StatefulWidget {
     super.key,
     required this.index,
     this.lastIndex,
-    this.categories,
+    this.tags,
     this.address,
     this.radius,
     this.keyword,
@@ -47,8 +47,8 @@ class DealAppLayout extends StatefulWidget {
   final int index;
   final int? lastIndex;
 
-  /// Initial values of [categories] search page when filter is clicked
-  final List<Category>? categories;
+  /// Initial values of [tags] search page when filter is clicked
+  final List<Tag>? tags;
 
   /// Initial values of [address] search page when filter is clicked
   final Address? address;
@@ -62,7 +62,7 @@ class DealAppLayout extends StatefulWidget {
   late final List<Widget> pages = [
     const HomeScreen(),
     SearchScreen(
-      categories: categories,
+      tags: tags,
       address: address,
       radius: radius,
       keyword: keyword,
@@ -402,7 +402,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                             query = query.copyWith(
                               keyword: Optional(value),
                               status: Optional(OrderStatus.dealerApply),
-                              searchCategory: Optional(false),
                             );
                             return SearchResultScreen(
                               query: query,

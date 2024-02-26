@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 
-import '../../../config/definition.dart';
-import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/user.dart';
@@ -203,16 +201,16 @@ class DealRecord extends StatelessWidget {
                             height: 5,
                           ),
                           // Categories
-                          if (order.categories.isNotEmpty) ...[
+                          if (order.tags?.isNotEmpty ?? false) ...[
                             SizedBox(
                               width: MediaQuery.of(context).size.width * 0.6,
                               child: Wrap(
                                 runSpacing: 2.5,
                                 spacing: 5,
                                 children: [
-                                  for (var category in order.categories) ...[
+                                  for (var tag in order.tags!) ...[
                                     Text(
-                                      '#${category.name.get(AppLocalization.currentLocale ?? SupportedLocale.en)}',
+                                      '#${tag.text}',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 12,
@@ -386,16 +384,16 @@ class DealRecord extends StatelessWidget {
                             const SizedBox(
                               height: 5,
                             ),
-                            if (order.categories.isNotEmpty) ...[
+                            if (order.tags?.isNotEmpty ?? false) ...[
                               SizedBox(
                                 width: MediaQuery.of(context).size.width * 0.9,
                                 child: Wrap(
                                   runSpacing: 2.5,
                                   spacing: 5,
                                   children: [
-                                    for (var category in order.categories) ...[
+                                    for (var tag in order.tags!) ...[
                                       Text(
-                                        '#${category.name.get(AppLocalization.currentLocale ?? SupportedLocale.en)}',
+                                        '#${tag.text}',
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 12,

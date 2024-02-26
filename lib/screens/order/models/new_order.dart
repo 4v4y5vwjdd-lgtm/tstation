@@ -2,17 +2,15 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../../../config/definition.dart';
-import '../../../enums/category_type.dart';
 import '../../../models/address.dart';
 import '../../../models/optional.dart';
 import '../../../models/tag.dart';
-import '../../../widgets/category/components/category_option.dart';
 
 class NewOrder {
   NewOrder({
     this.title,
     this.price,
-    this.categories,
+    // this.categories,
     this.details,
     this.images,
     this.address,
@@ -21,7 +19,7 @@ class NewOrder {
 
   final String? title;
   final double? price;
-  final List<CategoryOption>? categories;
+  // final List<CategoryOption>? categories;
   final String? details;
   final List<File>? images;
   final Address? address;
@@ -30,7 +28,7 @@ class NewOrder {
   NewOrder copyWith({
     String? title,
     double? price,
-    List<CategoryOption>? categories,
+    // List<CategoryOption>? categories,
     String? details,
     List<File>? images,
     List<Tag>? tags,
@@ -39,7 +37,7 @@ class NewOrder {
     return NewOrder(
       title: title ?? this.title,
       price: price ?? this.price,
-      categories: categories ?? this.categories,
+      // categories: categories ?? this.categories,
       details: details ?? this.details,
       images: images ?? this.images,
       tags: tags ?? this.tags,
@@ -48,19 +46,19 @@ class NewOrder {
   }
 
   Map<String, dynamic> toJson() {
-    var categories_ = {'main_category': [], 'sub_category': []};
-    for (CategoryOption cat in categories ?? []) {
-      if (cat.type == CategoryType.mainCategory) {
-        categories_['main_category']?.add(cat.id);
-      } else {
-        categories_['sub_category']?.add(cat.id);
-      }
-    }
+    // var categories_ = {'main_category': [], 'sub_category': []};
+    // for (CategoryOption cat in categories ?? []) {
+    //   if (cat.type == CategoryType.mainCategory) {
+    //     categories_['main_category']?.add(cat.id);
+    //   } else {
+    //     categories_['sub_category']?.add(cat.id);
+    //   }
+    // }
 
     return {
       'title': title,
       'price': price,
-      'categories': categories_,
+      // 'categories': categories_,
       'details': details,
       'tags': tags?.map((e) => e.text).toList(),
       'images': images?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
@@ -72,7 +70,7 @@ class NewOrder {
   @override
   String toString() {
     return '$runtimeType '
-        '(title: "$title", price: $price, category: ${categories.toString()}), '
+        '(title: "$title", price: $price), '
         'details: ${details?.length} word(s), '
         'images: ${images?.length} piece(s), address: ${address.toString()}';
   }

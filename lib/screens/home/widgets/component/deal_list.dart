@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
-import '../../../../config/definition.dart';
-import '../../../../enums/supported_locale.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
 import '../../../../models/user.dart';
@@ -187,7 +185,7 @@ class DealList extends StatelessWidget {
                                   ),
                                 ),
                               ],
-                              if (order.categories.isNotEmpty) ...[
+                              if (order.tags?.isNotEmpty ?? false) ...[
                                 const SizedBox(
                                   height: 5,
                                 ),
@@ -195,27 +193,18 @@ class DealList extends StatelessWidget {
                                   width: noImage ? null : MediaQuery.of(context).size.width * 0.7,
                                   child: Wrap(
                                     runSpacing: 4,
+                                    spacing: 4,
                                     children: List.generate(
-                                      order.categories.length,
+                                      order.tags!.length,
                                       (index) {
-                                        return Container(
-                                          decoration: BoxDecoration(
+                                        return Text(
+                                          '#${order.tags![index].text}',
+                                          style: TextStyle(
+                                            fontSize: 12,
                                             color: AppColor.secondary,
-                                            borderRadius: BorderRadius.circular(5),
                                           ),
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 4,
-                                            horizontal: 6,
-                                          ),
-                                          margin: const EdgeInsets.only(right: 4),
-                                          child: Text(
-                                            order.categories[index].name.get(
-                                              AppLocalization.currentLocale ?? SupportedLocale.en,
-                                            ),
-                                            style: const TextStyle(
-                                              fontSize: 10,
-                                              color: Colors.white,
-                                            ),
+                                          strutStyle: const StrutStyle(
+                                            height: 1.5,
                                           ),
                                         );
                                       },
