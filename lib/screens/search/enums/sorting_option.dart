@@ -12,13 +12,11 @@ enum SortingOption {
   final String queryText;
 
   String text(BuildContext context) {
-    switch (this) {
-      case distance:
-        return L10n.of(context)!.distance;
-      case price:
-        return L10n.of(context)!.price;
-      case time:
-        return L10n.of(context)!.latest;
-    }
+    Map<SortingOption, String> map = {
+      distance: L10n.of(context)!.distance,
+      price: L10n.of(context)!.price,
+      time: L10n.of(context)!.latest,
+    };
+    return map[this] ?? 'Invalid Type';
   }
 }

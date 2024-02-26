@@ -365,7 +365,7 @@
   "totalApplication": "申请者共有: {count} 个",
   "dealer2": "发者",
   "doer2": "接者",
-  "paymentDetails": "付款资料",
+  "paymentDetails": "款项资料",
   "selectDoer": "选择接单者",
   "createNewTag": "建立新标签",
   "selectTags": "选择标签",

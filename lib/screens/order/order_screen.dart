@@ -43,9 +43,8 @@ class _OrderScreenState extends State<OrderScreen> {
   final TextEditingController _priceController = TextEditingController();
   final TextEditingController _contentController = TextEditingController();
   // final List<CategoryOption> _selectedCategories = [];
-  List<Tag> _selectedTags = [];
+  List<Tag>? _selectedTags = [];
   List<File>? _selectedImages = [];
-  List<Object?> joinedList = [];
   Address? _selectedAddress;
   bool _isLoading = true;
 
@@ -67,10 +66,7 @@ class _OrderScreenState extends State<OrderScreen> {
     _priceController.text = widget.order?.price.toString() ?? '';
     _contentController.text = widget.order?.details ?? '';
     _selectedAddress = widget.order?.address;
-    if (widget.order != null) {
-      joinedList.addAll(widget.order?.categories as Iterable<Object?>);
-      joinedList.addAll(widget.order?.tags as Iterable<Object?>);
-    }
+    _selectedTags = widget.order?.tags;
     super.initState();
   }
 
@@ -180,7 +176,7 @@ class _OrderScreenState extends State<OrderScreen> {
                     },
                     onDeleted: (values) {
                       setState(() {
-                        _selectedTags.remove(values);
+                        _selectedTags!.remove(values);
                       });
                     },
                   ),

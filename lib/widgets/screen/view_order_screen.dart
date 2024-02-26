@@ -458,13 +458,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                           const SizedBox(
                                             width: 4,
                                           ),
-                                          UnderlineText(
-                                            text: ('\$${currency.format(widget.order.price)}'),
+                                          Text(
+                                            ('\$${currency.format(widget.order.price)}'),
                                             style: TextStyle(
                                               fontSize: 20,
                                               color: AppColor.primary,
+                                              fontWeight: FontWeight.w600,
                                             ),
-                                            color: AppColor.secondary,
                                           ),
                                         ]
                                       : [
@@ -481,23 +481,23 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                           const SizedBox(
                                             width: 4,
                                           ),
-                                          UnderlineText(
-                                            text: ('\$${currency.format(widget.order.price)}').split('.')[0],
+                                          Text(
+                                            ('\$${currency.format(widget.order.price)}').split('.')[0],
                                             style: TextStyle(
                                               fontSize: 20,
                                               color: AppColor.primary,
+                                              fontWeight: FontWeight.w600,
                                             ),
-                                            color: AppColor.secondary,
                                           ),
                                           if (('\$${currency.format(widget.order.price)}').split('.').length > 1)
-                                            UnderlineText(
-                                              text: '.${('\$${currency.format(widget.order.price)}').split('.')[1]}',
+                                            Text(
+                                              '.${('\$${currency.format(widget.order.price)}').split('.')[1]}',
                                               style: TextStyle(
                                                 fontSize: 14,
                                                 color: AppColor.primary,
-                                                // height: 1.65,
+                                                fontWeight: FontWeight.w600,
+                                                height: 1.5,
                                               ),
-                                              color: AppColor.secondary,
                                             ),
                                           const SizedBox(
                                             width: 4,
@@ -569,7 +569,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             Flexible(
                               child: Wrap(
                                 runSpacing: 0,
-                                spacing: 6,
+                                spacing: 8,
                                 children: List.generate(
                                   widget.order.tags?.length ?? 0,
                                   (index) {
@@ -606,7 +606,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                         '#${widget.order.tags![index].text}',
                                         style: TextStyle(
                                           color: AppColor.secondary,
-                                          fontSize: 12,
+                                          fontSize: 15,
                                         ),
                                         strutStyle: const StrutStyle(
                                           height: 1.5,

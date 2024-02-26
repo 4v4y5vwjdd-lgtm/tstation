@@ -49,91 +49,6 @@ class FailedDealScreen extends StatelessWidget {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
-                // Container(
-                //   decoration: roundedBoxWithShadow,
-                //   child: Column(
-                //     children: [
-                //       Row(
-                //         children: [
-                //           Padding(
-                //             padding: const EdgeInsets.all(8.0),
-                //             child: Text(
-                //               L10n.of(context)!.failedDeal,
-                //               style: const TextStyle(
-                //                 fontSize: 18,
-                //                 color: Colors.black,
-                //               ),
-                //             ),
-                //           ),
-                //         ],
-                //       ),
-                //       Container(
-                //         width: MediaQuery.of(context).size.width * 0.9,
-                //         height: 1.2,
-                //         color: AppColor.secondary,
-                //       ),
-                //       SizedBox(
-                //         width: MediaQuery.of(context).size.width,
-                //       ),
-                //       Padding(
-                //         padding: const EdgeInsets.all(10),
-                //         child: Row(
-                //           children: [
-                //             Column(
-                //               crossAxisAlignment: CrossAxisAlignment.start,
-                //               children: [
-                //                 Text(
-                //                   '${L10n.of(context)!.transactionNumber}: ${order?.id}',
-                //                   style: TextStyle(
-                //                     color: AppColor.paragraph,
-                //                     fontSize: 14,
-                //                   ),
-                //                 ),
-                //                 Text(
-                //                   '${L10n.of(context)!.createdAt}: ${order != null ? localTimezone(order!.createTime) : ''}',
-                //                   style: TextStyle(
-                //                     color: AppColor.paragraph,
-                //                     fontSize: 14,
-                //                   ),
-                //                 ),
-                //                 if (isOwner) ...[
-                //                   Text(
-                //                     '${L10n.of(context)!.paymentNumber}: ${payment?.id ?? ''}',
-                //                     style: TextStyle(
-                //                       color: AppColor.paragraph,
-                //                       fontSize: 14,
-                //                     ),
-                //                   ),
-                //                   Text(
-                //                     '${L10n.of(context)!.paymentMethod}: ${payment?.paymentMethod ?? ''}',
-                //                     style: TextStyle(
-                //                       color: AppColor.paragraph,
-                //                       fontSize: 14,
-                //                     ),
-                //                   ),
-                //                   Text(
-                //                     '${L10n.of(context)!.paymentTime}: ${payment?.paymentTime ?? ''}',
-                //                     style: TextStyle(
-                //                       color: AppColor.paragraph,
-                //                       fontSize: 14,
-                //                     ),
-                //                   ),
-                //                 ],
-                //                 Text(
-                //                   '${L10n.of(context)!.refundTime}: ${localTimezone(DateTime.parse(replyDetails['created_at']))}',
-                //                   style: TextStyle(
-                //                     color: AppColor.paragraph,
-                //                     fontSize: 14,
-                //                   ),
-                //                 ),
-                //               ],
-                //             ),
-                //           ],
-                //         ),
-                //       ),
-                //     ],
-                //   ),
-                // ),
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: roundedBoxWithShadow,
@@ -256,6 +171,92 @@ class FailedDealScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColor.paragraph,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  margin: const EdgeInsets.only(top: 10),
+                  decoration: roundedBoxWithShadow,
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Text(
+                              L10n.of(context)!.paymentDetails,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Container(
+                        width: MediaQuery.of(context).size.width * 0.9,
+                        height: 1.2,
+                        color: AppColor.secondary,
+                      ),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: Row(
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${L10n.of(context)!.transactionNumber}: ${order?.id}',
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                Text(
+                                  '${L10n.of(context)!.createdAt}: ${order != null ? localTimezone(order!.createTime) : ''}',
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                if (isOwner) ...[
+                                  Text(
+                                    '${L10n.of(context)!.paymentNumber}: ${payment?.id ?? ''}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${L10n.of(context)!.paymentMethod}: ${payment?.paymentMethod ?? ''}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${L10n.of(context)!.paymentTime}: ${payment?.paymentTime ?? ''}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ],
+                                Text(
+                                  '${L10n.of(context)!.refundTime}: ${localTimezone(DateTime.parse(replyDetails['created_at']))}',
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
                     ],
