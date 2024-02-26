@@ -3,7 +3,7 @@
   "homePage": "主頁",
   "price": "價格",
   "taskFee": "任務費",
-  "blueCircle": "此任務必須在地圖藍色圈内才可申請",
+  "withinCircle": "此任務必須在地圖圈内才可申請",
   "location": "任務起點",
   "content": "内容",
   "around": "約",
@@ -333,7 +333,7 @@
     }
   },
   "chooseInterest": "選擇興趣",
-  "maxInterest": "最多可選5項興趣",
+  "maxInterest": "最多可選{count}項興趣",
   "skip": "略過",
   "interest": "興趣",
   "searchCategory": "搜尋類別",
@@ -372,5 +372,6 @@
   "maxTags": "最多可選{count}個標籤",
   "tags": "標籤",
   "selectedTags": "已選標籤",
-  "searchTag": "搜尋標籤..."
+  "searchTag": "搜尋標籤...",
+  "selectTagOrCategory": "選擇類別或標簽"
 }

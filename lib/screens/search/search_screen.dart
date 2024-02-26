@@ -4,13 +4,11 @@ import '../../enums/order_status.dart';
 import '../../enums/sorting_order.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
-import '../../models/category.dart';
 import '../../models/optional.dart';
 import '../../models/search_query.dart';
 import '../../models/tag.dart';
 import '../../screens/search/widgets/titled_range_slider.dart';
 import '../../styles/color.dart';
-import '../../widgets/category/components/category_option.dart';
 import '../../widgets/keyword_box.dart';
 import '../../widgets/place_search_box.dart';
 import '../../widgets/tag/component/tag_form_field.dart';
@@ -23,13 +21,13 @@ import 'widgets/sorting_button_group.dart';
 
 class SearchScreen extends StatefulWidget {
   // Initial values
-  final List<Category>? categories;
+  final List<Tag>? tags;
   final Address? address;
   final double? radius;
   final dynamic keyword;
   const SearchScreen({
     super.key,
-    this.categories,
+    this.tags,
     this.address,
     this.radius,
     this.keyword,
@@ -41,7 +39,7 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _keywordContoller = TextEditingController();
-  final List<CategoryOption> _categories = [];
+  // final List<CategoryOption> _categories = [];
   final List<Tag> _tags = [];
   bool searchCategory = false;
 
@@ -121,31 +119,6 @@ class _SearchScreenState extends State<SearchScreen> {
             thickness: 1.1,
             height: 28,
           ),
-          // TitledTextFormField.nopad(
-          //   title: Text(
-          //     L10n.of(context)!.category,
-          //     style: const TextStyle(
-          //       fontSize: 15,
-          //     ),
-          //   ),
-          //   field: CategoryFormField(
-          //     capacity: 5,
-          //     boxHeight: 38,
-          //     initialValues: widget.categories,
-          //     onChanged: (categories) {
-          //       _categories.addAll(categories);
-          //       searchCategory = true;
-          //     },
-          //     onDeleted: (category) {
-          //       _categories.removeWhere((e) => e == category);
-          //       if (_categories.isEmpty) {
-          //         setState(() {
-          //           searchCategory = false;
-          //         });
-          //       }
-          //     },
-          //   ),
-          // ),
           TitledTextFormField.nopad(
             title: Text(
               '${L10n.of(context)!.category}/${L10n.of(context)!.tags}',
@@ -154,18 +127,16 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
             ),
             field: TagCategoryFormField(
-              initialValues: const [],
-              categoriesCapacity: 5,
-              tagsCapacity: 10,
+              initialValues: widget.tags,
+              canCreate: false,
+              capacity: 10,
               boxHeight: 30,
               onChanged: (value) {
-                _tags.addAll(value.whereType<Tag>());
-                _categories.addAll(value.whereType<CategoryOption>());
+                _tags.addAll(value);
               },
               onDeleted: (value) {
                 setState(() {
                   _tags.removeWhere((e) => e == value);
-                  _categories.removeWhere((e) => e == value);
                 });
               },
             ),
@@ -263,10 +234,8 @@ class _SearchScreenState extends State<SearchScreen> {
                     builder: (context) {
                       _query = _query.copyWith(
                         tags: Optional(_tags),
-                        categories: Optional(_categories.toSet().toList()),
                         keyword: Optional(_keywordContoller.text),
                         status: Optional(OrderStatus.dealerApply),
-                        searchCategory: Optional(searchCategory),
                       );
 
                       return SearchResultScreen(

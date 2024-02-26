@@ -20,7 +20,6 @@ import '../../styles/scroll_behavior.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/validation.dart';
-import '../../widgets/category/components/category_option.dart';
 import '../../widgets/tag/component/tag_form_field.dart';
 import '../user_profile/deal_record/post_deal_records_screen.dart';
 
@@ -43,7 +42,7 @@ class _OrderScreenState extends State<OrderScreen> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _priceController = TextEditingController();
   final TextEditingController _contentController = TextEditingController();
-  List<CategoryOption> _selectedCategories = [];
+  // final List<CategoryOption> _selectedCategories = [];
   List<Tag> _selectedTags = [];
   List<File>? _selectedImages = [];
   List<Object?> joinedList = [];
@@ -54,7 +53,7 @@ class _OrderScreenState extends State<OrderScreen> {
     return NewOrder(
       title: _titleController.text,
       price: double.tryParse(_priceController.text),
-      categories: _selectedCategories,
+      // categories: _selectedCategories,
       details: _contentController.text,
       images: _selectedImages,
       address: _selectedAddress,
@@ -173,18 +172,15 @@ class _OrderScreenState extends State<OrderScreen> {
                 TitledTextFormField(
                   title: Text('${L10n.of(context)!.category}/${L10n.of(context)!.tags}'),
                   field: TagCategoryFormField(
-                    initialValues: joinedList,
-                    categoriesCapacity: 5,
-                    tagsCapacity: 10,
+                    initialValues: widget.order?.tags,
+                    capacity: 10,
                     boxHeight: 30,
                     onChanged: (values) {
-                      _selectedTags = values.whereType<Tag>().toList();
-                      _selectedCategories = values.whereType<CategoryOption>().toList();
+                      _selectedTags = values.toList();
                     },
                     onDeleted: (values) {
                       setState(() {
                         _selectedTags.remove(values);
-                        _selectedCategories.remove(values);
                       });
                     },
                   ),
@@ -396,18 +392,18 @@ class _OrderScreenState extends State<OrderScreen> {
           order['address']['city_code'] = null;
         }
       }
-      bool categoryUpdate = _getOrder().categories?.length != widget.order!.categories.length;
-      if (!categoryUpdate) {
-        for (int i = 0; i < widget.order!.categories.length; i++) {
-          if (_getOrder().categories?[i].name != widget.order!.categories[i].name) {
-            categoryUpdate = true;
-            break;
-          }
-        }
-      }
-      if (!categoryUpdate) {
-        order['categories'] = null;
-      }
+      // bool categoryUpdate = _getOrder().categories?.length != widget.order!.categories.length;
+      // if (!categoryUpdate) {
+      //   for (int i = 0; i < widget.order!.categories.length; i++) {
+      //     if (_getOrder().categories?[i].name != widget.order!.categories[i].name) {
+      //       categoryUpdate = true;
+      //       break;
+      //     }
+      //   }
+      // }
+      // if (!categoryUpdate) {
+      //   order['categories'] = null;
+      // }
       try {
         await Api()
             .post(

@@ -3,7 +3,7 @@
   "homePage": "主页",
   "price": "价格",
   "taskFee": "任务费",
-  "blueCircle": "此任务必须在地图蓝色圈内才可申请",
+  "withinCircle": "此任务必须在地图圈内才可申请",
   "location": "任务起点",
   "content": "内容",
   "around": "约",
@@ -333,7 +333,7 @@
     }
   },
   "chooseInterest": "选择兴趣",
-  "maxInterest": "最多可选5项兴趣",
+  "maxInterest": "最多可选{count}项兴趣",
   "skip": "略过",
   "interest": "兴趣",
   "searchCategory": "搜寻类别",
@@ -372,5 +372,6 @@
   "maxTags": "最多可选{count}个标签",
   "tags": "标签",
   "selectedTags": "已选标签",
-  "searchTag": "搜寻标签..."
+  "searchTag": "搜寻标签...",
+  "selectTagOrCategory": "选择类别或标签"
 }

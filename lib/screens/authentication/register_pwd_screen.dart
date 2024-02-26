@@ -10,8 +10,8 @@ import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
-import '../../widgets/category/category_selection_screen.dart';
 import '../../widgets/navigation.dart';
+import '../../widgets/tag/tag_category_selection_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -168,14 +168,13 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                     if (context.mounted) {
                       Navigator.of(context).pushReplacement(
                         MaterialPageRoute(
-                          builder: (context) => CategorySelectionScreen(
-                            max: 5,
+                          builder: (context) => TagSelectionScreen(
+                            capacity: 10,
                             canSkip: true,
                             title: L10n.of(context)!.chooseInterest,
-                            description: L10n.of(context)!.maxInterest,
+                            description: L10n.of(context)!.maxInterest(10),
                             onSubmitted: (selectedOptions) async {
-                              String interest =
-                                  selectedOptions.map((e) => jsonEncode({e.type.queryText: e.id})).toList().toString();
+                              String interest = selectedOptions.map((e) => jsonEncode(e.text)).toList().toString();
                               var res = await Api().put(
                                 path: '/api/user',
                                 payload: {

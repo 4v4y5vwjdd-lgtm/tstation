@@ -13,8 +13,8 @@ import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/toast.dart';
-import '../../../widgets/category/category_selection_screen.dart';
 import '../../../widgets/navigation.dart';
+import '../../../widgets/tag/tag_category_selection_screen.dart';
 import '../info_edit/user_info_screen.dart';
 import 'language_screen.dart';
 import 'security_screen.dart';
@@ -183,16 +183,14 @@ class _SettingScreenState extends State<SettingScreen> {
                           onPressed: () async {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) => CategorySelectionScreen(
-                                  max: 5,
-                                  title: L10n.of(context)!.chooseInterest,
-                                  description: L10n.of(context)!.maxInterest,
+                                builder: (context) => TagSelectionScreen(
+                                  capacity: 10,
                                   initialOptions: _user.interest,
+                                  title: L10n.of(context)!.chooseInterest,
+                                  description: L10n.of(context)!.maxInterest(10),
                                   onSubmitted: (selectedOptions) async {
-                                    String interest = selectedOptions
-                                        .map((e) => jsonEncode({e.type.queryText: e.id}))
-                                        .toList()
-                                        .toString();
+                                    String interest =
+                                        selectedOptions.map((e) => jsonEncode(e.text)).toList().toString();
                                     var res = await Api().put(
                                       path: '/api/user',
                                       payload: {

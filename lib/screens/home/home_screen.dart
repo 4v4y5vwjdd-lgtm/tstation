@@ -4,22 +4,20 @@ import 'package:logger/logger.dart';
 
 import 'package:provider/provider.dart';
 
-import '../../enums/category_type.dart';
 import '../../enums/network_status.dart';
 import '../../enums/order_status.dart';
 import '../../enums/sorting_order.dart';
 import '../../l10n/l10n.dart';
-import '../../models/category.dart';
 import '../../models/optional.dart';
 import '../../models/search_query.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/network.dart';
-import '../../widgets/category/category_selection_screen.dart';
 import '../../widgets/navigation.dart';
 import '../../widgets/network_aware.dart';
 
+import '../../widgets/tag/tag_category_selection_screen.dart';
 import '../search/enums/sorting_option.dart';
 import '../search/search_result_screen.dart';
 import 'search_area_screen.dart';
@@ -86,9 +84,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (context) => CategorySelectionScreen(
-                        max: 5,
-                        title: L10n.of(context)!.searchCategory,
+                      builder: (context) => TagSelectionScreen(
+                        capacity: 10,
                         onSubmitted: (selectedOptions) {
                           SearchQuery query = SearchQuery(
                             sortingOptions: Map.fromIterable(
@@ -97,11 +94,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           );
                           query = query.copyWith(
-                            categories: Optional(selectedOptions),
-                            searchCategory: Optional(true),
+                            tags: Optional(selectedOptions),
                             status: Optional(OrderStatus.dealerApply),
                           );
-                          Navigator.of(context).push(
+                          Navigator.of(context).pushReplacement(
                             MaterialPageRoute(
                               builder: (context) => SearchResultScreen(
                                 query: query,
@@ -111,11 +107,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       builder: (context) => DealAppLayout(
                                         index: 1,
                                         lastIndex: 0,
-                                        categories: selectedOptions
-                                            .map((e) => e.type == CategoryType.mainCategory
-                                                ? MainCategory(id: e.id, name: e.name)
-                                                : SubCategory(id: e.id, name: e.name))
-                                            .toList(),
+                                        tags: selectedOptions,
                                       ),
                                     ),
                                     (route) => false,

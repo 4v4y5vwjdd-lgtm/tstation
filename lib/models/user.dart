@@ -15,11 +15,10 @@ import '../services/api.dart';
 import '../services/local_storage.dart';
 
 import '../utils/fileio.dart';
-import '../widgets/category/components/category_option.dart';
-import 'category.dart';
 import 'order.dart';
 import 'paginated_data.dart';
 import 'payment.dart';
+import 'tag.dart';
 import 'user_title.dart';
 
 final Logger _logger = GetIt.instance.get<Logger>();
@@ -49,7 +48,7 @@ class User {
   String? description;
   String avatar = '';
   File? avatarImage;
-  List<CategoryOption>? interest;
+  List<Tag>? interest;
   Map<String, dynamic> statusCount = {};
   String phoneCountryCode = '';
   String phoneNumber = '';
@@ -137,11 +136,7 @@ class User {
       if (userData['interest'] == null) {
         interest = null;
       } else {
-        interest = userData['interest']
-            .map<CategoryOption>((e) => e['category_id'] == null
-                ? CategoryOption.fromCategory(MainCategory.fromJson(e))
-                : CategoryOption.fromSubcategory(SubCategory.fromJson(e)))
-            .toList();
+        interest = userData['interest'].map<Tag>((e) => Tag.fromJson(e)).toList();
       }
       statusCount = await Order.getStatusCount(id: id!);
       registerDate = userData['created_at'];

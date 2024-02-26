@@ -16,7 +16,7 @@ class L10nEn extends L10n {
   String get taskFee => 'Task Fee';
 
   @override
-  String get blueCircle => 'You must be within the blue circle on the map to apply for this deal';
+  String get withinCircle => 'You must be within the circle on the map to apply for this deal';
 
   @override
   String get location => 'Location';
@@ -1001,7 +1001,9 @@ class L10nEn extends L10n {
   String get chooseInterest => 'Choose Interest';
 
   @override
-  String get maxInterest => 'You can choose 5 interests at maximum';
+  String maxInterest(Object count) {
+    return 'You can choose $count interests at maximum';
+  }
 
   @override
   String get skip => 'Skip';
@@ -1141,4 +1143,7 @@ class L10nEn extends L10n {
 
   @override
   String get searchTag => 'Search or Create Tag...';
+
+  @override
+  String get selectTagOrCategory => 'Select Tags/Categories';
 }

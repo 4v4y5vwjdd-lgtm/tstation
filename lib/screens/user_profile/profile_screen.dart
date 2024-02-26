@@ -64,13 +64,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
       int count = _user.statusCount[status];
       return Container(
         alignment: Alignment.center,
-        width: 15,
-        height: 15,
+        width: 10,
+        height: 10,
         child: Text(
           count >= 100 ? '99+' : count.toString(),
           style: const TextStyle(
             color: Colors.white,
-            fontSize: 12,
+            fontSize: 9,
           ),
         ),
       );
@@ -573,7 +573,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         text: L10n.of(context)!.postDeal,
                                         style: TextStyle(
                                           color: AppColor.primary,
-                                          fontSize: 18,
+                                          fontSize: 16,
                                           fontWeight: FontWeight.w500,
                                         ),
                                         color: AppColor.secondary,
@@ -607,7 +607,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           L10n.of(context)!.allRecords,
                                           style: TextStyle(
                                             color: AppColor.paragraph,
-                                            fontSize: 14,
+                                            fontSize: 12,
                                           ),
                                           textAlign: TextAlign.end,
                                         ),
@@ -640,8 +640,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         icon: Icon(
                                           Symbols.draft,
                                           color: AppColor.primary,
-                                          size: 48,
-                                          weight: 400,
+                                          size: 30,
+                                          weight: 300,
                                         ),
                                         text: Text(
                                           L10n.of(context)!.pPost,
@@ -677,8 +677,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           child: Icon(
                                             Symbols.plagiarism,
                                             color: AppColor.primary,
-                                            size: 48,
-                                            weight: 400,
+                                            size: 30,
+                                            weight: 300,
                                           ),
                                         ),
                                         text: Text(
@@ -711,8 +711,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         icon: Icon(
                                           Symbols.task,
                                           color: AppColor.primary,
-                                          size: 48,
-                                          weight: 400,
+                                          size: 30,
+                                          weight: 300,
                                         ),
                                         text: Text(
                                           L10n.of(context)!.pComplete,
@@ -744,8 +744,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         icon: Icon(
                                           Symbols.reviews,
                                           color: AppColor.primary,
-                                          size: 48,
-                                          weight: 400,
+                                          size: 30,
+                                          weight: 300,
                                         ),
                                         text: Text(
                                           L10n.of(context)!.pRate,
@@ -777,8 +777,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         icon: Icon(
                                           Symbols.sms,
                                           color: AppColor.primary,
-                                          size: 48,
-                                          weight: 400,
+                                          size: 30,
+                                          weight: 300,
                                         ),
                                         text: Text(
                                           L10n.of(context)!.pReply,
@@ -812,7 +812,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       text: L10n.of(context)!.doDeal,
                                       style: TextStyle(
                                         color: AppColor.primary,
-                                        fontSize: 18,
+                                        fontSize: 16,
                                         fontWeight: FontWeight.w500,
                                       ),
                                       color: AppColor.secondary,
@@ -835,7 +835,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         L10n.of(context)!.allRecords,
                                         style: TextStyle(
                                           color: AppColor.paragraph,
-                                          fontSize: 14,
+                                          fontSize: 12,
                                         ),
                                         textAlign: TextAlign.end,
                                       ),
@@ -865,10 +865,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           });
                                         },
                                         icon: Icon(
-                                          Symbols.pending_actions,
+                                          Symbols.integration_instructions,
                                           color: AppColor.primary,
-                                          size: 48,
-                                          weight: 400,
+                                          size: 30,
+                                          weight: 300,
                                         ),
                                         text: Text(
                                           L10n.of(context)!.applying,
@@ -900,8 +900,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         icon: Icon(
                                           Symbols.note_alt,
                                           color: AppColor.primary,
-                                          size: 48,
-                                          weight: 400,
+                                          size: 30,
+                                          weight: 300,
                                         ),
                                         text: Text(
                                           L10n.of(context)!.inProgress,
@@ -933,8 +933,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         icon: Icon(
                                           Symbols.request_page,
                                           color: AppColor.primary,
-                                          size: 48,
-                                          weight: 400,
+                                          size: 30,
+                                          weight: 300,
                                         ),
                                         text: Text(
                                           L10n.of(context)!.waitingPayment,
@@ -966,8 +966,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         icon: Icon(
                                           Symbols.reviews,
                                           color: AppColor.primary,
-                                          size: 48,
-                                          weight: 400,
+                                          size: 30,
+                                          weight: 300,
                                         ),
                                         text: Text(
                                           L10n.of(context)!.pRate,
@@ -999,8 +999,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         icon: Icon(
                                           Symbols.sms,
                                           color: AppColor.primary,
-                                          size: 48,
-                                          weight: 400,
+                                          size: 30,
+                                          weight: 300,
                                         ),
                                         text: Text(
                                           L10n.of(context)!.pReply,
