@@ -77,7 +77,6 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
     if (_query.address != null && _query.address!.isNotEmpty) count += 1;
     if (_query.radius != null && _query.radius! > 0) count += 1;
     if (_query.priceRange != null) count += 1;
-    if (_query.categories != null && _query.categories!.isNotEmpty) count += 1;
     if (_query.tags != null && _query.tags!.isNotEmpty) count += 1;
     return count;
   }

@@ -112,11 +112,11 @@ abstract class L10n {
   /// **'Task Fee'**
   String get taskFee;
 
-  /// No description provided for @blueCircle.
+  /// No description provided for @withinCircle.
   ///
   /// In en, this message translates to:
-  /// **'You must be within the blue circle on the map to apply for this deal'**
-  String get blueCircle;
+  /// **'You must be within the circle on the map to apply for this deal'**
+  String get withinCircle;
 
   /// No description provided for @location.
   ///
@@ -2247,6 +2247,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Search or Create Tag...'**
   String get searchTag;
+
+  /// No description provided for @selectTagOrCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Tags/Categories'**
+  String get selectTagOrCategory;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

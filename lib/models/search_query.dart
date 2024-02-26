@@ -8,7 +8,6 @@ import '../config/definition.dart';
 import '../enums/order_status.dart';
 import '../enums/sorting_order.dart';
 import '../screens/search/enums/sorting_option.dart';
-import '../widgets/category/components/category_option.dart';
 
 import 'optional.dart';
 import 'tag.dart';
@@ -17,7 +16,6 @@ class SearchQuery {
   final Position? position;
   final String? googleMapId;
   Map<SortingOption, SortingOrder>? sortingOptions;
-  final List<CategoryOption>? categories;
   final List<Tag>? tags;
   final RangeValues? priceRange;
   final double? radius;
@@ -28,7 +26,6 @@ class SearchQuery {
   SearchQuery({
     this.googleMapId,
     this.sortingOptions,
-    this.categories,
     this.tags,
     this.priceRange,
     this.radius,
@@ -51,7 +48,6 @@ class SearchQuery {
       'prange_to': priceRange?.end.toString(),
       'keywords': keyword,
       'status': status?.id.toString(),
-      'categories': categories?.map((e) => jsonEncode('${e.type.queryText},${e.id}')).toList().toString(),
       'tags': jsonEncode(tags?.map((e) => e.text).toList()),
       'address': jsonEncode(address),
       'country_code': AppLocalization.currentCountryCode,
@@ -62,7 +58,6 @@ class SearchQuery {
     Optional<Position>? position,
     Optional<String>? placeId,
     Optional<Map<SortingOption, SortingOrder>>? sortingOptions,
-    Optional<List<CategoryOption>>? categories,
     Optional<List<Tag>>? tags,
     Optional<RangeValues>? priceRange,
     Optional<double>? radius,
@@ -74,7 +69,6 @@ class SearchQuery {
       position: position == null ? this.position : position.value,
       googleMapId: placeId == null ? googleMapId : placeId.value,
       sortingOptions: sortingOptions == null ? this.sortingOptions : sortingOptions.value,
-      categories: categories == null ? this.categories : categories.value,
       tags: tags == null ? this.tags : tags.value,
       priceRange: priceRange == null ? this.priceRange : priceRange.value,
       radius: radius == null ? this.radius : radius.value,

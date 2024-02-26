@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
 import '../../../../styles/color.dart';
-import '../../../../styles/text.dart';
 import '../../../../utils/deal.dart';
 import '../../../../utils/misc.dart';
 import '../../../../widgets/colored_corner.dart';
@@ -207,7 +206,7 @@ class DealGrid extends StatelessWidget {
                               size: 16,
                             ),
                             SizedBox(
-                              width: width / 2.7,
+                              width: width / 2.35,
                               child: Text(
                                 order.ownerUsername,
                                 style: TextStyle(

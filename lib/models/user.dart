@@ -15,8 +15,6 @@ import '../services/api.dart';
 import '../services/local_storage.dart';
 
 import '../utils/fileio.dart';
-import '../widgets/category/components/category_option.dart';
-import 'category.dart';
 import 'order.dart';
 import 'paginated_data.dart';
 import 'payment.dart';

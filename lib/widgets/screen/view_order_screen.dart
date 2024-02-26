@@ -374,7 +374,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                       ],
                       if (widget.order.statusId == 35) ...[
                         Padding(
-                          padding: const EdgeInsets.only(left: 10),
+                          padding: const EdgeInsets.only(left: 10, top: 5),
                           child: Row(
                             children: [
                               Icon(
@@ -566,8 +566,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            SizedBox(
-                              width: MediaQuery.of(context).size.width * 0.6,
+                            Flexible(
                               child: Wrap(
                                 runSpacing: 0,
                                 spacing: 6,
@@ -619,6 +618,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               ),
                             ),
                             Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
                                   Icons.visibility,
@@ -810,7 +810,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   ),
                                   Expanded(
                                     child: Text(
-                                      L10n.of(context)!.blueCircle,
+                                      L10n.of(context)!.withinCircle,
                                       style: TextStyle(color: AppColor.paragraph),
                                     ),
                                   ),

@@ -865,7 +865,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           });
                                         },
                                         icon: Icon(
-                                          Symbols.pending_actions,
+                                          Symbols.integration_instructions,
                                           color: AppColor.primary,
                                           size: 30,
                                           weight: 300,

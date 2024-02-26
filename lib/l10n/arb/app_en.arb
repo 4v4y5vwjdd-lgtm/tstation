@@ -6,7 +6,7 @@
   },
   "price": "Price",
   "taskFee": "Task Fee",
-  "blueCircle": "You must be within the blue circle on the map to apply for this deal",
+  "withinCircle": "You must be within the circle on the map to apply for this deal",
   "location": "Location",
   "content": "Content",
   "around": "~",
@@ -375,5 +375,6 @@
   "maxTags": "{count, plural, =1 {You can select 1 tag at maximum} other {You can select {count} tags at maximum}}",
   "tags": "Tags",
   "selectedTags": "Selected Tags",
-  "searchTag": "Search or Create Tag..."
+  "searchTag": "Search or Create Tag...",
+  "selectTagOrCategory": "Select Tags/Categories"
 }

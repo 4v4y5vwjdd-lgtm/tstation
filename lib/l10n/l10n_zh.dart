@@ -16,7 +16,7 @@ class L10nZh extends L10n {
   String get taskFee => '任务费';
 
   @override
-  String get blueCircle => '此任务必须在地图蓝色圈内才可申请';
+  String get withinCircle => '此任务必须在地图圈内才可申请';
 
   @override
   String get location => '任务起点';
@@ -1124,6 +1124,9 @@ class L10nZh extends L10n {
 
   @override
   String get searchTag => '搜寻标签...';
+
+  @override
+  String get selectTagOrCategory => '选择类别或标签';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1140,7 +1143,7 @@ class L10nZhHk extends L10nZh {
   String get taskFee => '任務費';
 
   @override
-  String get blueCircle => '此任務必須在地圖藍色圈内才可申請';
+  String get withinCircle => '此任務必須在地圖圈内才可申請';
 
   @override
   String get location => '任務起點';
@@ -2248,4 +2251,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get searchTag => '搜尋標籤...';
+
+  @override
+  String get selectTagOrCategory => '選擇類別或標簽';
 }
