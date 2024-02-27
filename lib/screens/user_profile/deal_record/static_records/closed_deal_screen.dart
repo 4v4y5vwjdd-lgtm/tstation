@@ -56,12 +56,24 @@ class ClosedDealScreen extends StatelessWidget {
                   title: L10n.of(context)!.closedDeal,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
-                    child: Text(
-                      '${L10n.of(context)!.closeTime}: ${localTimezone(order.updateTime)}',
-                      style: TextStyle(
-                        color: AppColor.paragraph,
-                        fontSize: 14,
-                      ),
+                    child: Row(
+                      children: [
+                        Text(
+                          '${L10n.of(context)!.closeTime}:',
+                          style: TextStyle(
+                            color: AppColor.title,
+                            fontSize: 14,
+                          ),
+                        ),
+                        Text(
+                          '${localTimezone(order.updateTime)}',
+                          style: TextStyle(
+                            color: AppColor.paragraph,
+                            fontSize: 14,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

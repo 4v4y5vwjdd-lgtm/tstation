@@ -120,24 +120,43 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              '${L10n.of(context)!.transactionNumber}: ${widget.order.id}',
-                              style: TextStyle(
-                                color: AppColor.paragraph,
-                                fontSize: 14,
-                              ),
+                            Row(
+                              children: [
+                                Text(
+                                  '${L10n.of(context)!.transactionNumber}: ',
+                                  style: TextStyle(
+                                    color: AppColor.title,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                Text(
+                                  '${widget.order.id}',
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 14,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ],
                             ),
-                            AppLocalization.currentLocale == SupportedLocale.en
-                                ? const SizedBox(
-                                    height: 3,
-                                  )
-                                : Container(),
-                            Text(
-                              '${L10n.of(context)!.createdAt}: ${DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.createTime)}',
-                              style: TextStyle(
-                                color: AppColor.paragraph,
-                                fontSize: 14,
-                              ),
+                            Row(
+                              children: [
+                                Text(
+                                  '${L10n.of(context)!.createdAt}: ',
+                                  style: TextStyle(
+                                    color: AppColor.title,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                Text(
+                                  DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.createTime),
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 14,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ],
                             ),
                             const SizedBox(
                               height: 8,

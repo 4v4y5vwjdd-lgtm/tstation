@@ -1127,6 +1127,9 @@ class L10nZh extends L10n {
 
   @override
   String get selectTagOrCategory => '选择类别或标签';
+
+  @override
+  String get maxTagsException => '标签数量已达上限';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2254,4 +2257,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get selectTagOrCategory => '選擇類別或標簽';
+
+  @override
+  String get maxTagsException => '標簽數量已達上限';
 }

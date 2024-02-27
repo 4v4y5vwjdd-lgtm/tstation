@@ -376,5 +376,6 @@
   "tags": "Tags",
   "selectedTags": "Selected Tags",
   "searchTag": "Search or Create Tag...",
-  "selectTagOrCategory": "Select Tags/Categories"
+  "selectTagOrCategory": "Select Tags/Categories",
+  "maxTagsException": "Number of tags selected has reached the maximum."
 }

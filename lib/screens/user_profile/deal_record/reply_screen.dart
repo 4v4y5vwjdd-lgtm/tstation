@@ -105,57 +105,139 @@ class _ReplyScreenState extends State<ReplyScreen> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              '${L10n.of(context)!.transactionNumber}: ${widget.cancelledOrder?.id ?? widget.order.id}',
-                              style: TextStyle(
-                                color: AppColor.paragraph,
-                                fontSize: 14,
-                              ),
-                            ),
-                            Text(
-                              '${L10n.of(context)!.createdAt}: ${localTimezone(widget.order.createTime)}',
-                              style: TextStyle(
-                                color: AppColor.paragraph,
-                                fontSize: 14,
-                              ),
-                            ),
-                            if (widget.cancelledOrder != null) ...[
-                              if (widget.isOwner) ...[
+                            Row(
+                              children: [
                                 Text(
-                                  '${L10n.of(context)!.paymentNumber}: ${paymentId ?? ''}',
+                                  '${L10n.of(context)!.transactionNumber}: ',
                                   style: TextStyle(
-                                    color: AppColor.paragraph,
+                                    color: AppColor.title,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '${L10n.of(context)!.paymentMethod}: ${paymentMethod ?? ''}',
+                                  '${widget.cancelledOrder?.id ?? widget.order.id}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  '${L10n.of(context)!.paymentTime}: ${paymentTime ?? ''}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
+                                    height: 1.4,
                                   ),
                                 ),
                               ],
-                              Text(
-                                '${L10n.of(context)!.cancelDeal}: ${replyTime ?? ''}',
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 14,
+                            ),
+                            Row(
+                              children: [
+                                Text(
+                                  '${L10n.of(context)!.createdAt}: ',
+                                  style: TextStyle(
+                                    color: AppColor.title,
+                                    fontSize: 14,
+                                  ),
                                 ),
+                                Text(
+                                  '${localTimezone(widget.order.createTime)}',
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 14,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            if (widget.cancelledOrder != null) ...[
+                              if (widget.isOwner) ...[
+                                Row(
+                                  children: [
+                                    Text(
+                                      '${L10n.of(context)!.paymentNumber}: ',
+                                      style: TextStyle(
+                                        color: AppColor.title,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    Text(
+                                      '${paymentId ?? ''}',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Row(
+                                  children: [
+                                    Text(
+                                      '${L10n.of(context)!.paymentMethod}: ',
+                                      style: TextStyle(
+                                        color: AppColor.title,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    Text(
+                                      paymentMethod ?? '',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Row(
+                                  children: [
+                                    Text(
+                                      '${L10n.of(context)!.paymentTime}: ',
+                                      style: TextStyle(
+                                        color: AppColor.title,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    Text(
+                                      paymentTime ?? '',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                              Row(
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.cancelDeal}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    replyTime ?? '',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              Text(
-                                '${L10n.of(context)!.proposedBy}: ${proposedByDealer ? L10n.of(context)!.dealer : L10n.of(context)!.doer}',
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 14,
-                                ),
+                              Row(
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.proposedBy}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    proposedByDealer ? L10n.of(context)!.dealer : L10n.of(context)!.doer,
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ],
                               ),
                               widget.isOwner
                                   ? SizedBox(
@@ -171,40 +253,99 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                     )
                                   : Container(),
                             ] else ...[
-                              Text(
-                                '${L10n.of(context)!.startTime}: ${paymentTime ?? ''}',
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 14,
-                                ),
+                              Row(
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.startTime}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    paymentTime ?? '',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              Text(
-                                '${L10n.of(context)!.finishTime}: ${finishTime ?? ''}',
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 14,
-                                ),
+                              Row(
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.finishTime}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    finishTime ?? '',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              Text(
-                                '${L10n.of(context)!.receiveMethod}: ${paymentMethod ?? ''}',
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 14,
-                                ),
+                              Row(
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.receiveMethod}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    paymentMethod ?? '',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              Text(
-                                '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}: ${replyTime ?? ''}',
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 14,
-                                ),
+                              Row(
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    replyTime ?? '',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              Text(
-                                '${L10n.of(context)!.proposeNotCompleteCount}: ${complainCount ?? ''}',
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 14,
-                                ),
+                              Row(
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.proposeNotCompleteCount}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    complainCount ?? '',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
                               ),
                               SizedBox(
                                 width: MediaQuery.of(context).size.width * 0.9,

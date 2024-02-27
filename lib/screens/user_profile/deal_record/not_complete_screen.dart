@@ -108,33 +108,81 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              '${L10n.of(context)!.transactionNumber}: ${widget.order.id}',
-                              style: TextStyle(
-                                color: AppColor.paragraph,
-                                fontSize: 14,
-                              ),
+                            Row(
+                              children: [
+                                Text(
+                                  '${L10n.of(context)!.transactionNumber}: ',
+                                  style: TextStyle(
+                                    color: AppColor.title,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                Text(
+                                  '${widget.order.id}',
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 14,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ],
                             ),
-                            Text(
-                              '${L10n.of(context)!.createdAt}: ${localTimezone(widget.order.createTime)}',
-                              style: TextStyle(
-                                color: AppColor.paragraph,
-                                fontSize: 14,
-                              ),
+                            Row(
+                              children: [
+                                Text(
+                                  '${L10n.of(context)!.createdAt}: ',
+                                  style: TextStyle(
+                                    color: AppColor.title,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                Text(
+                                  '${localTimezone(widget.order.createTime)}',
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 14,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ],
                             ),
-                            Text(
-                              '${L10n.of(context)!.acceptTime}: ${widget.payment?.paymentTime ?? ''}',
-                              style: TextStyle(
-                                color: AppColor.paragraph,
-                                fontSize: 14,
-                              ),
+                            Row(
+                              children: [
+                                Text(
+                                  '${L10n.of(context)!.acceptTime}: ',
+                                  style: TextStyle(
+                                    color: AppColor.title,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                Text(
+                                  widget.payment?.paymentTime ?? '',
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 14,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ],
                             ),
-                            Text(
-                              '${L10n.of(context)!.finishTime}: ${widget.payment?.finishTime ?? ''}',
-                              style: TextStyle(
-                                color: AppColor.paragraph,
-                                fontSize: 14,
-                              ),
+                            Row(
+                              children: [
+                                Text(
+                                  '${L10n.of(context)!.finishTime}: ',
+                                  style: TextStyle(
+                                    color: AppColor.title,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                Text(
+                                  widget.payment?.finishTime ?? '',
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 14,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         )

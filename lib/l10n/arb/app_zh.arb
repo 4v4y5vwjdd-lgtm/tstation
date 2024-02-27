@@ -373,5 +373,6 @@
   "tags": "标签",
   "selectedTags": "已选标签",
   "searchTag": "搜寻标签...",
-  "selectTagOrCategory": "选择类别或标签"
+  "selectTagOrCategory": "选择类别或标签",
+  "maxTagsException": "标签数量已达上限"
 }

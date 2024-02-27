@@ -263,51 +263,121 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                '${L10n.of(context)!.transactionNumber}: ${widget.order.id}',
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 14,
-                                ),
+                              Row(
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.transactionNumber}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${widget.order.id}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              Text(
-                                '${L10n.of(context)!.createdAt}: ${createdTime ?? ''}',
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 14,
-                                ),
+                              Row(
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.createdAt}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    createdTime ?? '',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              Text(
-                                '${widget.isOwner ? L10n.of(context)!.paymentNumber : L10n.of(context)!.receiveNumber}: ${paymentId ?? ''}',
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 14,
-                                ),
+                              Row(
+                                children: [
+                                  Text(
+                                    '${widget.isOwner ? L10n.of(context)!.paymentNumber : L10n.of(context)!.receiveNumber}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${paymentId ?? ''}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
                               ),
                               widget.isOwner
-                                  ? Text(
-                                      '${L10n.of(context)!.paymentMethod}: ${paymentMethod ?? ''}',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                      ),
-                                    )
-                                  : receiveMethod != null
-                                      ? Text(
-                                          '${L10n.of(context)!.receiveMethod}: ${receiveMethod ?? ''}',
+                                  ? Row(
+                                      children: [
+                                        Text(
+                                          '${L10n.of(context)!.paymentMethod}: ',
+                                          style: TextStyle(
+                                            color: AppColor.title,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                        Text(
+                                          paymentMethod ?? '',
                                           style: TextStyle(
                                             color: AppColor.paragraph,
                                             fontSize: 14,
                                           ),
+                                        ),
+                                      ],
+                                    )
+                                  : receiveMethod != null
+                                      ? Row(
+                                          children: [
+                                            Text(
+                                              '${L10n.of(context)!.receiveMethod}: ',
+                                              style: TextStyle(
+                                                color: AppColor.title,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                            Text(
+                                              receiveMethod ?? '',
+                                              style: TextStyle(
+                                                color: AppColor.paragraph,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                          ],
                                         )
                                       : Container(),
                               widget.isOwner
-                                  ? Text(
-                                      '${L10n.of(context)!.paymentTime}: ${paymentTime ?? ''}',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                      ),
+                                  ? Row(
+                                      children: [
+                                        Text(
+                                          '${L10n.of(context)!.paymentTime}: ',
+                                          style: TextStyle(
+                                            color: AppColor.title,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                        Text(
+                                          paymentTime ?? '',
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 14,
+                                            height: 1.4,
+                                          ),
+                                        ),
+                                      ],
                                     )
                                   : Container(),
                               const SizedBox(

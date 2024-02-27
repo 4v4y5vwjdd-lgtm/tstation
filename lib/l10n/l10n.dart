@@ -2253,6 +2253,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Select Tags/Categories'**
   String get selectTagOrCategory;
+
+  /// No description provided for @maxTagsException.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of tags selected has reached the maximum.'**
+  String get maxTagsException;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

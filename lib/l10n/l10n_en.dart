@@ -1146,4 +1146,7 @@ class L10nEn extends L10n {
 
   @override
   String get selectTagOrCategory => 'Select Tags/Categories';
+
+  @override
+  String get maxTagsException => 'Number of tags selected has reached the maximum.';
 }

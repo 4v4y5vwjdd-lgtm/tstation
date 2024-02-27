@@ -16,7 +16,7 @@ class AppLocalization {
 
   static Future<List<Country>?> getSupportedCountries(BuildContext context) async {
     try {
-      countries = (await Api().get(
+      AppLocalization.countries = (await Api().get(
         path: '/api/location/countries',
       ))
           ?.data!['location'];

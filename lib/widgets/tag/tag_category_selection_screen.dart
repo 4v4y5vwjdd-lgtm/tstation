@@ -207,6 +207,10 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                                               if (!(_formKey.currentState as FormState).validate()) {
                                                 return;
                                               }
+                                              if (_selectedOptions.length >= widget.capacity) {
+                                                AppToast.warn(L10n.of(context)!.maxTagsException);
+                                                return;
+                                              }
                                               try {
                                                 var res = await Api().post(
                                                   path: '/api/tag',
@@ -276,12 +280,12 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 5.0),
                                 child: Text(
-                                  '${L10n.of(context)!.selectedTags} ${_selectedOptions.whereType<Tag>().length}/${widget.capacity}',
+                                  '${L10n.of(context)!.selectedTags} ${_selectedOptions.length}/${widget.capacity}',
                                   style: const TextStyle(fontSize: 14),
                                 ),
                               ),
                               Wrap(
-                                children: _selectedOptions.whereType<Tag>().map(
+                                children: _selectedOptions.map(
                                   (Tag tag) {
                                     return TagSelectionDisplay(
                                       tag: tag,
