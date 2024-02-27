@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
 import '../../../../styles/color.dart';
-import '../../../../utils/deal.dart';
 import '../../../../utils/misc.dart';
+import '../../../../utils/package.dart';
 import '../../../../widgets/colored_corner.dart';
 
 class DealGrid extends StatelessWidget {

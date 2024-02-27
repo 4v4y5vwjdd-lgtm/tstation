@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../config/definition.dart';
@@ -27,7 +26,6 @@ import '../screens/user_profile/deal_record/waiting_deal_screen.dart';
 import '../styles/color.dart';
 import 'dialog.dart';
 import 'toast.dart';
-import 'package:timeago/timeago.dart' as timeago;
 
 Future<Widget> pagePresetByStatus({
   required Order order,
@@ -556,17 +554,4 @@ String displayCountryName(Map<String, dynamic> country) {
   } else {
     return country['iso_code'];
   }
-}
-
-String timeAgoDisplay(DateTime time) {
-  return DateTime.now().difference(time) >= const Duration(days: 7)
-      ? DateFormat('yyyy-MM-dd').format(time)
-      : timeago.format(
-          time,
-          locale: AppLocalization.currentLocale == SupportedLocale.en
-              ? 'en'
-              : AppLocalization.currentLocale == SupportedLocale.zhCn
-                  ? 'zh_CN'
-                  : 'zh',
-        );
 }

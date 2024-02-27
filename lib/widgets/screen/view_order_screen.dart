@@ -2,11 +2,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:intl/intl.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 import 'package:share_plus/share_plus.dart';
-
-import 'package:timeago/timeago.dart' as timeago;
 
 import '../../config/definition.dart';
 import '../../enums/sorting_order.dart';
@@ -25,9 +22,9 @@ import '../../screens/user_profile/deal_record/report_screen.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
-import '../../utils/deal.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
+import '../../utils/package.dart';
 import '../../utils/toast.dart';
 import '../navigation.dart';
 import '../popup_menu.dart';

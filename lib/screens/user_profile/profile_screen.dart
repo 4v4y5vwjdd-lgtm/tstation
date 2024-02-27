@@ -184,7 +184,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       style: TextStyle(
                                         height: 1.3,
                                         fontSize: 18,
-                                        color: AppColor.primary,
+                                        color: AppColor.title,
                                       ),
                                     ),
                                   ),
@@ -222,8 +222,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                     ),
                                     Text(
                                       '${calculateAge(DateTime.parse(_user.dob!))}${L10n.of(context)!.age}',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 14,
+                                        color: AppColor.title,
                                       ),
                                       strutStyle: const StrutStyle(
                                         height: 1.4,
@@ -250,8 +251,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                   ),
                                   Text(
                                     DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.registerDate)).toString(),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 14,
+                                      color: AppColor.title,
                                     ),
                                     strutStyle: const StrutStyle(
                                       height: 1.4,
@@ -307,8 +309,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             Expanded(
                                               child: Text(
                                                 _user.description!,
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   fontSize: 14,
+                                                  color: AppColor.title,
                                                 ),
                                                 maxLines: 1,
                                                 overflow: TextOverflow.fade,

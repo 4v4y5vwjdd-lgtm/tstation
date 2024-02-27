@@ -7,8 +7,8 @@ import '../../../../models/user.dart';
 import '../../../../styles/box_decoration.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/text.dart';
-import '../../../../utils/deal.dart';
 import '../../../../utils/misc.dart';
+import '../../../../utils/package.dart';
 import '../../../../widgets/colored_corner.dart';
 
 class DealList extends StatelessWidget {
