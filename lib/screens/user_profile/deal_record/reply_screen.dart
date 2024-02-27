@@ -8,11 +8,11 @@ import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
 import '../../../models/translation.dart';
-import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
+import '../../../widgets/layout_box.dart';
 import '../widgets/deal_record.dart';
 
 import 'do_deal_records_screen.dart';
@@ -96,449 +96,369 @@ class _ReplyScreenState extends State<ReplyScreen> {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
-                Container(
-                  decoration: roundedBoxWithShadow,
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text(
-                              widget.cancelledOrder == null
-                                  ? L10n.of(context)!.notComplete
-                                  : L10n.of(context)!.cancelDeal,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.9,
-                        height: 1.2,
-                        color: AppColor.secondary,
-                      ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: Row(
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.transactionNumber}: ${widget.cancelledOrder?.id ?? widget.order.id}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  '${L10n.of(context)!.createdAt}: ${localTimezone(widget.order.createTime)}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                if (widget.cancelledOrder != null) ...[
-                                  if (widget.isOwner) ...[
-                                    Text(
-                                      '${L10n.of(context)!.paymentNumber}: ${paymentId ?? ''}',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    Text(
-                                      '${L10n.of(context)!.paymentMethod}: ${paymentMethod ?? ''}',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    Text(
-                                      '${L10n.of(context)!.paymentTime}: ${paymentTime ?? ''}',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ],
-                                  Text(
-                                    '${L10n.of(context)!.cancelDeal}: ${replyTime ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${L10n.of(context)!.proposedBy}: ${proposedByDealer ? L10n.of(context)!.dealer : L10n.of(context)!.doer}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  widget.isOwner
-                                      ? SizedBox(
-                                          width: MediaQuery.of(context).size.width * 0.9,
-                                          child: Text(
-                                            L10n.of(context)!.changeToApply,
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              color: AppColor.primary,
-                                            ),
-                                            maxLines: 2,
-                                          ),
-                                        )
-                                      : Container(),
-                                ] else ...[
-                                  Text(
-                                    '${L10n.of(context)!.startTime}: ${paymentTime ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${L10n.of(context)!.finishTime}: ${finishTime ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${L10n.of(context)!.receiveMethod}: ${paymentMethod ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}: ${replyTime ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${L10n.of(context)!.proposeNotCompleteCount}: ${complainCount ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: MediaQuery.of(context).size.width * 0.9,
-                                    child: Text(
-                                      L10n.of(context)!.noRespondTip,
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: AppColor.primary,
-                                      ),
-                                      maxLines: 2,
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                Container(
-                  decoration: roundedBoxWithShadow,
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text(
-                              capitalize(L10n.of(context)!.dealDetail),
-                              style: const TextStyle(
-                                fontSize: 18,
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.9,
-                        height: 1.2,
-                        color: AppColor.secondary,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 5),
-                        child: DealRecord(
-                          order: widget.order,
-                          disableDate: true,
-                        ),
-                      )
-                    ],
-                  ),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                Container(
-                  decoration: roundedBoxWithShadow,
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text(
-                              widget.cancelledOrder == null
-                                  ? '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete} - ${L10n.of(context)!.times(int.parse(complainCount ?? '0'))}'
-                                  : L10n.of(context)!.cancelReasons,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.9,
-                        height: 1.2,
-                        color: AppColor.secondary,
-                      ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: Column(
+                LayoutBox(
+                  title: widget.cancelledOrder == null ? L10n.of(context)!.notComplete : L10n.of(context)!.cancelDeal,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
+                    child: Row(
+                      children: [
+                        Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            if (widget.cancelledOrder != null) ...[
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.proposedBy}: ',
-                                    style: TextStyle(
-                                      color: AppColor.primary,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    height: 26,
-                                    child: TextButton(
-                                      style: TextButton.styleFrom(
-                                        padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
-                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                        minimumSize: const Size(0, 0),
-                                      ),
-                                      onPressed: () {
-                                        Navigator.of(context).push(
-                                          MaterialPageRoute(
-                                            builder: (context) => PartnerDetailsScreen(partner: widget.partner),
-                                          ),
-                                        );
-                                      },
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            Icons.person,
-                                            color: AppColor.paragraph,
-                                            size: 18,
-                                          ),
-                                          Text(
-                                            widget.partner.username,
-                                            style: TextStyle(
-                                              color: AppColor.paragraph,
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                            Text(
+                              '${L10n.of(context)!.transactionNumber}: ${widget.cancelledOrder?.id ?? widget.order.id}',
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 14,
                               ),
-                            ],
-                            const SizedBox(
-                              height: 10,
                             ),
-                            Row(
-                              children: [
+                            Text(
+                              '${L10n.of(context)!.createdAt}: ${localTimezone(widget.order.createTime)}',
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 14,
+                              ),
+                            ),
+                            if (widget.cancelledOrder != null) ...[
+                              if (widget.isOwner) ...[
                                 Text(
-                                  '${widget.cancelledOrder != null ? L10n.of(context)!.reason : L10n.of(context)!.proposedReasons}: ',
+                                  '${L10n.of(context)!.paymentNumber}: ${paymentId ?? ''}',
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                Text(
+                                  '${L10n.of(context)!.paymentMethod}: ${paymentMethod ?? ''}',
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                Text(
+                                  '${L10n.of(context)!.paymentTime}: ${paymentTime ?? ''}',
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                              Text(
+                                '${L10n.of(context)!.cancelDeal}: ${replyTime ?? ''}',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              Text(
+                                '${L10n.of(context)!.proposedBy}: ${proposedByDealer ? L10n.of(context)!.dealer : L10n.of(context)!.doer}',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              widget.isOwner
+                                  ? SizedBox(
+                                      width: MediaQuery.of(context).size.width * 0.9,
+                                      child: Text(
+                                        L10n.of(context)!.changeToApply,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: AppColor.primary,
+                                        ),
+                                        maxLines: 2,
+                                      ),
+                                    )
+                                  : Container(),
+                            ] else ...[
+                              Text(
+                                '${L10n.of(context)!.startTime}: ${paymentTime ?? ''}',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              Text(
+                                '${L10n.of(context)!.finishTime}: ${finishTime ?? ''}',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              Text(
+                                '${L10n.of(context)!.receiveMethod}: ${paymentMethod ?? ''}',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              Text(
+                                '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}: ${replyTime ?? ''}',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              Text(
+                                '${L10n.of(context)!.proposeNotCompleteCount}: ${complainCount ?? ''}',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              SizedBox(
+                                width: MediaQuery.of(context).size.width * 0.9,
+                                child: Text(
+                                  L10n.of(context)!.noRespondTip,
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: AppColor.primary,
                                   ),
+                                  maxLines: 2,
                                 ),
-                                Flexible(
-                                  child: Wrap(
-                                    runSpacing: 5,
-                                    spacing: 5,
+                              ),
+                            ],
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
+                LayoutBox(
+                  title: L10n.of(context)!.dealDetail,
+                  child: DealRecord(
+                    order: widget.order,
+                    disableDate: true,
+                  ),
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
+                LayoutBox(
+                  title: widget.cancelledOrder == null
+                      ? '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete} - ${L10n.of(context)!.times(int.parse(complainCount ?? '0'))}'
+                      : L10n.of(context)!.cancelReasons,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (widget.cancelledOrder != null) ...[
+                          Row(
+                            children: [
+                              Text(
+                                '${L10n.of(context)!.proposedBy}: ',
+                                style: TextStyle(
+                                  color: AppColor.primary,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              SizedBox(
+                                height: 26,
+                                child: TextButton(
+                                  style: TextButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
+                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                    minimumSize: const Size(0, 0),
+                                  ),
+                                  onPressed: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) => PartnerDetailsScreen(partner: widget.partner),
+                                      ),
+                                    );
+                                  },
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      for (var reason in widget.replyDetails?['reasons']) ...[
-                                        Text(
-                                          '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            color: AppColor.paragraph,
-                                          ),
+                                      Icon(
+                                        Icons.person,
+                                        color: AppColor.paragraph,
+                                        size: 18,
+                                      ),
+                                      Text(
+                                        widget.partner.username,
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w400,
                                         ),
-                                      ]
+                                      ),
                                     ],
                                   ),
                                 ),
-                              ],
+                              ),
+                            ],
+                          ),
+                        ],
+                        const SizedBox(
+                          height: 10,
+                        ),
+                        Row(
+                          children: [
+                            Text(
+                              '${widget.cancelledOrder != null ? L10n.of(context)!.reason : L10n.of(context)!.proposedReasons}: ',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.primary,
+                              ),
                             ),
-                            const SizedBox(
-                              height: 10,
-                            ),
-                            Text.rich(
-                              TextSpan(
+                            Flexible(
+                              child: Wrap(
+                                runSpacing: 5,
+                                spacing: 5,
                                 children: [
-                                  TextSpan(
-                                    text: '${L10n.of(context)!.detailComment}: ',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: AppColor.primary,
+                                  for (var reason in widget.replyDetails?['reasons']) ...[
+                                    Text(
+                                      '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: AppColor.paragraph,
+                                      ),
                                     ),
-                                  ),
-                                  TextSpan(
-                                    text: widget.replyDetails?['comment'] ??
-                                        L10n.of(context)!.haveNo + L10n.of(context)!.detailComment,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: AppColor.paragraph,
-                                    ),
-                                  ),
+                                  ]
                                 ],
                               ),
                             ),
-                            const SizedBox(
-                              height: 5,
-                            ),
-                            Row(
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.respond}: ',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: AppColor.primary,
-                                  ),
-                                ),
-                                Container(
-                                  width: MediaQuery.of(context).size.width * 0.18,
-                                  height: 25,
-                                  decoration: BoxDecoration(
-                                    color: agree ? AppColor.primary : Colors.white,
-                                    border: Border.all(color: AppColor.primary),
-                                    borderRadius: BorderRadius.circular(5),
-                                  ),
-                                  child: TextButton(
-                                    onPressed: () {
-                                      setState(() {
-                                        agree = true;
-                                      });
-                                    },
-                                    style: TextButton.styleFrom(
-                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                      padding: EdgeInsets.zero,
-                                    ),
-                                    child: Text(
-                                      L10n.of(context)!.agree,
-                                      style: TextStyle(
-                                        color: agree ? Colors.white : AppColor.primary,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(
-                                  width: 5,
-                                ),
-                                Container(
-                                  width: MediaQuery.of(context).size.width * 0.18,
-                                  height: 25,
-                                  decoration: BoxDecoration(
-                                    color: !agree ? AppColor.primary : Colors.white,
-                                    border: Border.all(color: AppColor.primary),
-                                    borderRadius: BorderRadius.circular(5),
-                                  ),
-                                  child: TextButton(
-                                    onPressed: () {
-                                      setState(() {
-                                        agree = false;
-                                      });
-                                    },
-                                    style: TextButton.styleFrom(
-                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                      padding: EdgeInsets.zero,
-                                    ),
-                                    child: Text(
-                                      L10n.of(context)!.disagree,
-                                      style: TextStyle(
-                                        color: !agree ? Colors.white : AppColor.primary,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            if (widget.cancelledOrder == null)
-                              Text(
-                                '*${L10n.of(context)!.agreeNotCompleteTip}',
+                          ],
+                        ),
+                        const SizedBox(
+                          height: 10,
+                        ),
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: '${L10n.of(context)!.detailComment}: ',
                                 style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: 14,
+                                  color: AppColor.primary,
+                                ),
+                              ),
+                              TextSpan(
+                                text: widget.replyDetails?['comment'] ??
+                                    L10n.of(context)!.haveNo + L10n.of(context)!.detailComment,
+                                style: TextStyle(
+                                  fontSize: 14,
                                   color: AppColor.paragraph,
-                                  fontStyle: FontStyle.italic,
                                 ),
                               ),
-                            const SizedBox(
-                              height: 10,
+                            ],
+                          ),
+                        ),
+                        const SizedBox(
+                          height: 10,
+                        ),
+                        Row(
+                          children: [
+                            Text(
+                              '${L10n.of(context)!.respond}: ',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.primary,
+                              ),
                             ),
-                            TextFormField(
-                              maxLength: 800,
-                              controller: _controller,
-                              onChanged: (_) => setState(() {
-                                // to update the counterText
-                              }),
-                              maxLines: 5,
-                              keyboardType: TextInputType.multiline,
-                              decoration: OlDealInputDecoration(
-                                counterText: '${_controller.text.length} / 800',
-                                contentPadding: const EdgeInsets.symmetric(
-                                  vertical: 10.0,
-                                  horizontal: 10.0,
+                            Container(
+                              width: MediaQuery.of(context).size.width * 0.18,
+                              height: 25,
+                              decoration: BoxDecoration(
+                                color: agree ? AppColor.primary : Colors.white,
+                                border: Border.all(color: AppColor.primary),
+                                borderRadius: BorderRadius.circular(5),
+                              ),
+                              child: TextButton(
+                                onPressed: () {
+                                  setState(() {
+                                    agree = true;
+                                  });
+                                },
+                                style: TextButton.styleFrom(
+                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  padding: EdgeInsets.zero,
                                 ),
-                                hintText: L10n.of(context)!.comment,
-                                hintStyle: const TextStyle(
-                                  fontSize: 15,
+                                child: Text(
+                                  L10n.of(context)!.agree,
+                                  style: TextStyle(
+                                    color: agree ? Colors.white : AppColor.primary,
+                                    fontSize: 12,
+                                  ),
                                 ),
                               ),
-                              style: const TextStyle(
-                                fontSize: 15,
+                            ),
+                            const SizedBox(
+                              width: 5,
+                            ),
+                            Container(
+                              width: MediaQuery.of(context).size.width * 0.18,
+                              height: 25,
+                              decoration: BoxDecoration(
+                                color: !agree ? AppColor.primary : Colors.white,
+                                border: Border.all(color: AppColor.primary),
+                                borderRadius: BorderRadius.circular(5),
                               ),
-                              minLines: 5,
-                              validator: (String? value) => null,
+                              child: TextButton(
+                                onPressed: () {
+                                  setState(() {
+                                    agree = false;
+                                  });
+                                },
+                                style: TextButton.styleFrom(
+                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  padding: EdgeInsets.zero,
+                                ),
+                                child: Text(
+                                  L10n.of(context)!.disagree,
+                                  style: TextStyle(
+                                    color: !agree ? Colors.white : AppColor.primary,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
                             ),
                           ],
                         ),
-                      ),
-                    ],
+                        if (widget.cancelledOrder == null)
+                          Text(
+                            '*${L10n.of(context)!.agreeNotCompleteTip}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColor.paragraph,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                        const SizedBox(
+                          height: 10,
+                        ),
+                        TextFormField(
+                          maxLength: 800,
+                          controller: _controller,
+                          onChanged: (_) => setState(() {
+                            // to update the counterText
+                          }),
+                          maxLines: 5,
+                          keyboardType: TextInputType.multiline,
+                          decoration: OlDealInputDecoration(
+                            counterText: '${_controller.text.length} / 800',
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 10.0,
+                              horizontal: 10.0,
+                            ),
+                            hintText: L10n.of(context)!.comment,
+                            hintStyle: const TextStyle(
+                              fontSize: 15,
+                            ),
+                          ),
+                          style: const TextStyle(
+                            fontSize: 15,
+                          ),
+                          minLines: 5,
+                          validator: (String? value) => null,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 SizedBox(

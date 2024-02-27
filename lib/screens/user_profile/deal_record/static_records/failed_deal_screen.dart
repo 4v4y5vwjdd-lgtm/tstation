@@ -5,10 +5,10 @@ import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
 import '../../../../models/payment.dart';
 import '../../../../models/translation.dart';
-import '../../../../styles/box_decoration.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
+import '../../../../widgets/layout_box.dart';
 import '../../widgets/deal_record.dart';
 
 class FailedDealScreen extends StatelessWidget {
@@ -49,256 +49,204 @@ class FailedDealScreen extends StatelessWidget {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: roundedBoxWithShadow,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8.0),
-                            child: Text(
-                              L10n.of(context)!.failedDeal,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                color: Colors.black,
+                LayoutBox(
+                  title: L10n.of(context)!.failedDeal,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              '${L10n.of(context)!.failedTime}: ',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.primary,
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.9,
-                        height: 1.2,
-                        color: AppColor.secondary,
-                      ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width,
-                      ),
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      Text(
-                        '${L10n.of(context)!.failedTime}: ',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.primary,
-                        ),
-                      ),
-                      Text(
-                        '${localTimezone(DateTime.parse(replyDetails['created_at']))}',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.paragraph,
-                        ),
-                      ),
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      Text(
-                        '${L10n.of(context)!.proposedReasons}: ',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.primary,
-                        ),
-                      ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width,
-                        child: Wrap(
-                          runSpacing: 5,
-                          spacing: 5,
-                          children: [
-                            for (var reason in replyDetails['reasons']) ...[
-                              Text(
-                                '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColor.paragraph,
-                                ),
+                            Text(
+                              '${localTimezone(DateTime.parse(replyDetails['created_at']))}',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.paragraph,
                               ),
-                            ]
+                            ),
                           ],
                         ),
-                      ),
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      Text(
-                        '${L10n.of(context)!.detailComment}: ',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.primary,
+                        const SizedBox(
+                          height: 5,
                         ),
-                      ),
-                      Text(
-                        replyDetails['comment'] ?? L10n.of(context)!.noDetailComment,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.paragraph,
-                        ),
-                      ),
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      Text(
-                        '${L10n.of(context)!.doer}: ',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.primary,
-                        ),
-                      ),
-                      Text(
-                        replyDetails['agree'] == 0 ? '#${L10n.of(context)!.disagree}' : '#${L10n.of(context)!.agree}',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.paragraph,
-                        ),
-                      ),
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      Text(
-                        '${L10n.of(context)!.detailResponse}: ',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.primary,
-                        ),
-                      ),
-                      Text(
-                        replyDetails['response'] ?? L10n.of(context)!.noDetailResponse,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColor.paragraph,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  margin: const EdgeInsets.only(top: 10),
-                  decoration: roundedBoxWithShadow,
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text(
-                              L10n.of(context)!.paymentDetails,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                color: Colors.black,
+                        Row(
+                          children: [
+                            Text(
+                              '${L10n.of(context)!.proposedReasons}: ',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.primary,
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.9,
-                        height: 1.2,
-                        color: AppColor.secondary,
-                      ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: Row(
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.transactionNumber}: ${order?.id}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  '${L10n.of(context)!.createdAt}: ${order != null ? localTimezone(order!.createTime) : ''}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                if (isOwner) ...[
-                                  Text(
-                                    '${L10n.of(context)!.paymentNumber}: ${payment?.id ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
+                            Flexible(
+                              child: Wrap(
+                                runSpacing: 5,
+                                spacing: 5,
+                                children: [
+                                  for (var reason in replyDetails['reasons']) ...[
+                                    Text(
+                                      '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: AppColor.paragraph,
+                                      ),
                                     ),
-                                  ),
-                                  Text(
-                                    '${L10n.of(context)!.paymentMethod}: ${payment?.paymentMethod ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${L10n.of(context)!.paymentTime}: ${payment?.paymentTime ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
+                                  ]
                                 ],
-                                Text(
-                                  '${L10n.of(context)!.refundTime}: ${localTimezone(DateTime.parse(replyDetails['created_at']))}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
                           ],
                         ),
-                      ),
-                    ],
+                        const SizedBox(
+                          height: 5,
+                        ),
+                        Row(
+                          children: [
+                            Text(
+                              '${L10n.of(context)!.detailComment}: ',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.primary,
+                              ),
+                            ),
+                            Text(
+                              replyDetails['comment'] ?? L10n.of(context)!.noDetailComment,
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.paragraph,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(
+                          height: 5,
+                        ),
+                        Row(
+                          children: [
+                            Text(
+                              '${L10n.of(context)!.doer}: ',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.primary,
+                              ),
+                            ),
+                            Text(
+                              replyDetails['agree'] == 0
+                                  ? '#${L10n.of(context)!.disagree}'
+                                  : '#${L10n.of(context)!.agree}',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.paragraph,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(
+                          height: 5,
+                        ),
+                        Row(
+                          children: [
+                            Text(
+                              '${L10n.of(context)!.detailResponse}: ',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.primary,
+                              ),
+                            ),
+                            Text(
+                              replyDetails['response'] ?? L10n.of(context)!.noDetailResponse,
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.paragraph,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(
                   height: 10,
                 ),
-                Container(
-                  decoration: roundedBoxWithShadow,
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text(
-                              L10n.of(context)!.dealDetail,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                color: Colors.black,
+                LayoutBox(
+                  title: L10n.of(context)!.paymentDetails,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
+                    child: Row(
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${L10n.of(context)!.transactionNumber}: ${order?.id}',
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 14,
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.9,
-                        height: 1.2,
-                        color: AppColor.secondary,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 5),
-                        child: order != null
-                            ? DealRecord(
-                                order: order!,
-                                disableDate: true,
-                              )
-                            : Container(),
-                      )
-                    ],
+                            Text(
+                              '${L10n.of(context)!.createdAt}: ${order != null ? localTimezone(order!.createTime) : ''}',
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 14,
+                              ),
+                            ),
+                            if (isOwner) ...[
+                              Text(
+                                '${L10n.of(context)!.paymentNumber}: ${payment?.id ?? ''}',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              Text(
+                                '${L10n.of(context)!.paymentMethod}: ${payment?.paymentMethod ?? ''}',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              Text(
+                                '${L10n.of(context)!.paymentTime}: ${payment?.paymentTime ?? ''}',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
+                            Text(
+                              '${L10n.of(context)!.refundTime}: ${localTimezone(DateTime.parse(replyDetails['created_at']))}',
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
+                LayoutBox(
+                  title: L10n.of(context)!.dealDetail,
+                  child: order != null
+                      ? DealRecord(
+                          order: order!,
+                          disableDate: true,
+                        )
+                      : Container(),
                 ),
               ],
             ),

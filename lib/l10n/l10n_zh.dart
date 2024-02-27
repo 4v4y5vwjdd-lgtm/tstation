@@ -629,7 +629,7 @@ class L10nZh extends L10n {
   String get finishForYou => '将会为你完成任务!';
 
   @override
-  String get selectPaymentMethod => '任务费付款方式: ';
+  String get selectPaymentMethod => '任务费付款方式';
 
   @override
   String get userTitle2 => '用户称谓';
@@ -1090,7 +1090,7 @@ class L10nZh extends L10n {
 
   @override
   String totalApplication(num count) {
-    return '申请者共有: $count 个';
+    return '申请者共有: $count';
   }
 
   @override
@@ -1756,7 +1756,7 @@ class L10nZhHk extends L10nZh {
   String get finishForYou => '將會爲你完成任務!';
 
   @override
-  String get selectPaymentMethod => '任務費付款方式: ';
+  String get selectPaymentMethod => '任務費付款方式';
 
   @override
   String get userTitle2 => '用戶稱謂';
@@ -2217,7 +2217,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String totalApplication(num count) {
-    return '申請者共有: $count 個';
+    return '申請者共有: $count';
   }
 
   @override

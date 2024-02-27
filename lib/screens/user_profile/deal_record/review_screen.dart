@@ -14,7 +14,6 @@ import '../../../models/review.dart';
 import '../../../models/translation.dart';
 import '../../../models/user.dart';
 import '../../../services/api.dart';
-import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -22,6 +21,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/horizontal_icon_text_button.dart';
+import '../../../widgets/layout_box.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/rating_bar.dart';
 
@@ -133,285 +133,295 @@ class _ReviewScreenState extends State<ReviewScreen> {
               padding: const EdgeInsets.all(8.0),
               child: Column(
                 children: [
-                  Container(
-                    decoration: roundedBoxWithShadow,
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Text(
-                                L10n.of(context)!.pRate,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  color: Colors.black,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        Container(
-                          width: MediaQuery.of(context).size.width * 0.9,
-                          height: 1.2,
-                          color: AppColor.secondary,
-                        ),
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width,
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(10),
-                          child: Row(
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.transactionNumber}: ${widget.order.id}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${L10n.of(context)!.createdAt}: ${localTimezone(widget.order.createTime)}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${widget.isOwner ? L10n.of(context)!.paymentNumber : L10n.of(context)!.receiveNumber}: ${widget.payment?.id ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    widget.isOwner
-                                        ? '${L10n.of(context)!.paymentMethod}: ${widget.payment?.paymentMethod ?? ''}'
-                                        : '${L10n.of(context)!.receiveMethod}: ${widget.payment?.receiveMethod ?? '待確認...'}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    widget.isOwner
-                                        ? '${L10n.of(context)!.paymentTime}: ${widget.payment?.paymentTime ?? ''}'
-                                        : '${L10n.of(context)!.receiveTime}: ${widget.payment?.confirmTime}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${L10n.of(context)!.finishTime}: ${widget.payment?.finishTime ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${L10n.of(context)!.confirmTime}: ${widget.payment?.confirmTime ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(
-                    height: 10,
-                  ),
-                  Container(
-                    decoration: roundedBoxWithShadow,
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Text(
-                                L10n.of(context)!.dealDetail,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  color: Colors.black,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        Container(
-                          width: MediaQuery.of(context).size.width * 0.9,
-                          height: 1.2,
-                          color: AppColor.secondary,
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 5),
-                          child: DealRecord(
-                            order: widget.order,
-                            disableDate: true,
-                          ),
-                        )
-                      ],
-                    ),
-                  ),
-                  const SizedBox(
-                    height: 10,
-                  ),
-                  Container(
-                    decoration: roundedBoxWithShadow,
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Text(
-                                '${L10n.of(context)!.rate}${widget.isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer} - ${widget.partner.username}',
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  color: Colors.black,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        Container(
-                          width: MediaQuery.of(context).size.width * 0.9,
-                          height: 1.2,
-                          color: AppColor.secondary,
-                        ),
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width,
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(10),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.center,
+                  LayoutBox(
+                    title: L10n.of(context)!.pRate,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
+                      child: Row(
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                 children: [
-                                  HorizontalIconTextButton(
-                                    image: 'assets/images/btn/king.png',
-                                    text: L10n.of(context)!.good,
-                                    isSelected: _good,
-                                    onTap: () {
-                                      setState(() {
-                                        _good = true;
-                                        _mid = false;
-                                        _bad = false;
-                                      });
-                                    },
+                                  Text(
+                                    '${L10n.of(context)!.transactionNumber}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
                                   ),
-                                  HorizontalIconTextButton(
-                                    image: 'assets/images/btn/pro.png',
-                                    text: L10n.of(context)!.mid,
-                                    isSelected: _mid,
-                                    onTap: () {
-                                      setState(() {
-                                        _good = false;
-                                        _mid = true;
-                                        _bad = false;
-                                      });
-                                    },
+                                  Text(
+                                    widget.order.id.toString(),
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
+                                  )
+                                ],
+                              ),
+                              Row(
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.createdAt}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
                                   ),
-                                  HorizontalIconTextButton(
-                                    image: 'assets/images/btn/new.png',
-                                    text: L10n.of(context)!.bad,
-                                    isSelected: _bad,
-                                    onTap: () {
-                                      setState(() {
-                                        _good = false;
-                                        _mid = false;
-                                        _bad = true;
-                                      });
-                                    },
+                                  Text(
+                                    '${localTimezone(widget.order.createTime)}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
                                   ),
                                 ],
                               ),
-                              Form(
-                                key: _formKey,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                      color: validate ? Colors.transparent : const Color.fromARGB(255, 212, 58, 47),
-                                    ),
-                                    borderRadius: BorderRadius.circular(5),
-                                  ),
-                                  child: SizedBox(
-                                    height: 146,
-                                    width: MediaQuery.of(context).size.width,
-                                    child: ListView.builder(
-                                      physics: const NeverScrollableScrollPhysics(),
-                                      itemCount: ratingTexts.length,
-                                      itemBuilder: (context, index) {
-                                        return TextRatingBar(
-                                          text: ratingTexts[index],
-                                          onChanged: (value) {
-                                            setState(() {
-                                              ratings[index] = value;
-                                            });
-                                          },
-                                        );
-                                      },
+                              Row(
+                                children: [
+                                  Text(
+                                    '${widget.isOwner ? L10n.of(context)!.paymentNumber : L10n.of(context)!.receiveNumber}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
                                     ),
                                   ),
-                                ),
-                              ),
-                              !validate
-                                  ? const Padding(
-                                      padding: EdgeInsets.only(top: 10),
-                                      child: Text(
-                                        '請選擇評分',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w500,
-                                          color: Color.fromARGB(255, 212, 58, 47),
-                                        ),
-                                      ),
-                                    )
-                                  : Container(),
-                              const SizedBox(
-                                height: 10,
-                              ),
-                              TextFormField(
-                                maxLength: 800,
-                                controller: _controller,
-                                onChanged: (_) => setState(() {
-                                  // to update the counterText
-                                }),
-                                maxLines: 5,
-                                keyboardType: TextInputType.multiline,
-                                decoration: OlDealInputDecoration(
-                                  counterText: '${_controller.text.length} / 800',
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    vertical: 10.0,
-                                    horizontal: 10.0,
+                                  Text(
+                                    '${widget.payment?.id ?? ''}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
                                   ),
-                                  hintText: L10n.of(context)!.writeComment,
-                                  hintStyle: const TextStyle(
-                                    fontSize: 15,
+                                ],
+                              ),
+                              Row(
+                                children: [
+                                  Text(
+                                    widget.isOwner
+                                        ? '${L10n.of(context)!.paymentMethod}: '
+                                        : '${L10n.of(context)!.receiveMethod}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
                                   ),
-                                ),
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                ),
-                                minLines: 5,
-                                validator: (String? value) => null,
+                                  Text(
+                                    widget.isOwner
+                                        ? widget.payment?.paymentMethod ?? ''
+                                        : widget.payment?.receiveMethod ?? '待確認...',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Row(
+                                children: [
+                                  Text(
+                                    widget.isOwner
+                                        ? '${L10n.of(context)!.paymentTime}: '
+                                        : '${L10n.of(context)!.receiveTime}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    widget.isOwner
+                                        ? widget.payment?.paymentTime ?? ''
+                                        : '${widget.payment?.confirmTime}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Row(
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.finishTime}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    widget.payment?.finishTime ?? '',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Row(
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.confirmTime}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    widget.payment?.confirmTime ?? '',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(
+                    height: 10,
+                  ),
+                  LayoutBox(
+                    title: L10n.of(context)!.dealDetail,
+                    child: DealRecord(
+                      order: widget.order,
+                      disableDate: true,
+                    ),
+                  ),
+                  const SizedBox(
+                    height: 10,
+                  ),
+                  LayoutBox(
+                    title:
+                        '${L10n.of(context)!.rate}${widget.isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer} - ${widget.partner.username}',
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              HorizontalIconTextButton(
+                                image: 'assets/images/btn/king.png',
+                                text: L10n.of(context)!.good,
+                                isSelected: _good,
+                                onTap: () {
+                                  setState(() {
+                                    _good = true;
+                                    _mid = false;
+                                    _bad = false;
+                                  });
+                                },
+                              ),
+                              HorizontalIconTextButton(
+                                image: 'assets/images/btn/pro.png',
+                                text: L10n.of(context)!.mid,
+                                isSelected: _mid,
+                                onTap: () {
+                                  setState(() {
+                                    _good = false;
+                                    _mid = true;
+                                    _bad = false;
+                                  });
+                                },
+                              ),
+                              HorizontalIconTextButton(
+                                image: 'assets/images/btn/new.png',
+                                text: L10n.of(context)!.bad,
+                                isSelected: _bad,
+                                onTap: () {
+                                  setState(() {
+                                    _good = false;
+                                    _mid = false;
+                                    _bad = true;
+                                  });
+                                },
+                              ),
+                            ],
+                          ),
+                          Form(
+                            key: _formKey,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  color: validate ? Colors.transparent : const Color.fromARGB(255, 212, 58, 47),
+                                ),
+                                borderRadius: BorderRadius.circular(5),
+                              ),
+                              child: SizedBox(
+                                height: 140,
+                                width: MediaQuery.of(context).size.width,
+                                child: ListView.builder(
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: ratingTexts.length,
+                                  itemBuilder: (context, index) {
+                                    return TextRatingBar(
+                                      text: ratingTexts[index],
+                                      onChanged: (value) {
+                                        setState(() {
+                                          ratings[index] = value;
+                                        });
+                                      },
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                          !validate
+                              ? const Padding(
+                                  padding: EdgeInsets.only(top: 10),
+                                  child: Text(
+                                    '請選擇評分',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w500,
+                                      color: Color.fromARGB(255, 212, 58, 47),
+                                    ),
+                                  ),
+                                )
+                              : Container(),
+                          const SizedBox(
+                            height: 10,
+                          ),
+                          TextFormField(
+                            maxLength: 800,
+                            controller: _controller,
+                            onChanged: (_) => setState(() {
+                              // to update the counterText
+                            }),
+                            maxLines: 5,
+                            keyboardType: TextInputType.multiline,
+                            decoration: OlDealInputDecoration(
+                              counterText: '${_controller.text.length} / 800',
+                              contentPadding: const EdgeInsets.symmetric(
+                                vertical: 10.0,
+                                horizontal: 10.0,
+                              ),
+                              hintText: L10n.of(context)!.writeComment,
+                              hintStyle: const TextStyle(
+                                fontSize: 15,
+                              ),
+                            ),
+                            style: const TextStyle(
+                              fontSize: 15,
+                            ),
+                            minLines: 5,
+                            validator: (String? value) => null,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(

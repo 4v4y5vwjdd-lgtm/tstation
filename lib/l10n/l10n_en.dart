@@ -636,7 +636,7 @@ class L10nEn extends L10n {
   String get finishForYou => 'Will finish the task for you!';
 
   @override
-  String get selectPaymentMethod => 'Select the payment method: ';
+  String get selectPaymentMethod => 'Select the payment method';
 
   @override
   String get userTitle2 => 'User\'s title';

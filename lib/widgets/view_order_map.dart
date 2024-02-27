@@ -122,8 +122,8 @@ class ViewOrderMapState extends State<ViewOrderMap> {
                 center: LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
                 radius: widget.order.address!.radius!.toDouble(),
                 strokeWidth: 2,
-                strokeColor: AppColor.primary,
-                fillColor: AppColor.primary.withOpacity(0.2),
+                strokeColor: AppColor.secondary,
+                fillColor: AppColor.secondary.withOpacity(0.2),
               )
             },
             // onCameraIdle: _onCameraIdle,

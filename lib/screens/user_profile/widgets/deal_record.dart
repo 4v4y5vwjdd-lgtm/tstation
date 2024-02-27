@@ -286,7 +286,8 @@ class DealRecord extends StatelessWidget {
                                     ),
                                     style: TextStyle(
                                       fontSize: 16,
-                                      color: AppColor.paragraph,
+                                      color: AppColor.primary,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                     textAlign: TextAlign.end,
                                   ),
@@ -487,7 +488,8 @@ class DealRecord extends StatelessWidget {
                                   ),
                                   style: TextStyle(
                                     fontSize: 16,
-                                    color: AppColor.paragraph,
+                                    color: AppColor.primary,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ],

@@ -1,0 +1,53 @@
+import 'package:flutter/material.dart';
+
+import '../styles/box_decoration.dart';
+import '../styles/color.dart';
+
+class LayoutBox extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final Widget child;
+  const LayoutBox({
+    super.key,
+    required this.title,
+    required this.child,
+    this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: roundedBoxWithShadow,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: AppColor.title,
+                  ),
+                ),
+                if (subtitle != null)
+                  Text(
+                    subtitle!,
+                    style: TextStyle(
+                      color: AppColor.paragraph,
+                      fontSize: 12,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          child,
+        ],
+      ),
+    );
+  }
+}

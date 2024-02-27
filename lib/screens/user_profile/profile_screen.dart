@@ -19,7 +19,6 @@ import '../../services/api.dart';
 import '../../styles/box_decoration.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
-import '../../styles/text.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../../widgets/icon_text_button.dart';
@@ -509,7 +508,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                         });
                       },
                       controller: _tabController,
-                      indicatorColor: AppColor.primary,
+                      indicatorColor: AppColor.secondary,
                       tabs: [
                         Tab(
                           child: Text(
@@ -567,50 +566,43 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Padding(
-                                      padding: EdgeInsets.zero,
-                                      child: UnderlineText(
-                                        text: L10n.of(context)!.postDeal,
-                                        style: TextStyle(
-                                          color: AppColor.primary,
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                        color: AppColor.secondary,
+                                    Text(
+                                      L10n.of(context)!.postDeal,
+                                      style: TextStyle(
+                                        color: AppColor.title,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
                                       ),
                                     ),
-                                    Padding(
-                                      padding: EdgeInsets.zero,
-                                      child: TextButton(
-                                        // Disable splash
-                                        style: ButtonStyle(
-                                          overlayColor: MaterialStateProperty.all(
-                                            Colors.transparent,
-                                          ),
+                                    TextButton(
+                                      // Disable splash
+                                      style: ButtonStyle(
+                                        overlayColor: MaterialStateProperty.all(
+                                          Colors.transparent,
                                         ),
-                                        onPressed: () {
-                                          if (context.mounted) {
-                                            Navigator.of(context)
-                                                .push(
-                                              MaterialPageRoute(
-                                                builder: (context) => const AllRecordScreen(
-                                                  isCreatedDeals: true,
-                                                ),
+                                      ),
+                                      onPressed: () {
+                                        if (context.mounted) {
+                                          Navigator.of(context)
+                                              .push(
+                                            MaterialPageRoute(
+                                              builder: (context) => const AllRecordScreen(
+                                                isCreatedDeals: true,
                                               ),
-                                            )
-                                                .then((value) {
-                                              _controller?.dismissInfoPopup();
-                                            });
-                                          }
-                                        },
-                                        child: Text(
-                                          L10n.of(context)!.allRecords,
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 13,
-                                          ),
-                                          textAlign: TextAlign.end,
+                                            ),
+                                          )
+                                              .then((value) {
+                                            _controller?.dismissInfoPopup();
+                                          });
+                                        }
+                                      },
+                                      child: Text(
+                                        L10n.of(context)!.allRecords,
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 13,
                                         ),
+                                        textAlign: TextAlign.end,
                                       ),
                                     )
                                   ],
@@ -808,14 +800,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    UnderlineText(
-                                      text: L10n.of(context)!.doDeal,
+                                    Text(
+                                      L10n.of(context)!.doDeal,
                                       style: TextStyle(
-                                        color: AppColor.primary,
+                                        color: AppColor.title,
                                         fontSize: 16,
                                         fontWeight: FontWeight.w500,
                                       ),
-                                      color: AppColor.secondary,
                                     ),
                                     TextButton(
                                       onPressed: () {

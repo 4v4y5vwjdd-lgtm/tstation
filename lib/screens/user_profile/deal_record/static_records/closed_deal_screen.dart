@@ -8,10 +8,10 @@ import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
 import '../../../../models/translation.dart';
 import '../../../../models/user.dart';
-import '../../../../styles/box_decoration.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
+import '../../../../widgets/layout_box.dart';
 import '../../../order/order_screen.dart';
 import '../../widgets/deal_record.dart';
 
@@ -52,169 +52,95 @@ class ClosedDealScreen extends StatelessWidget {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
-                Container(
-                  decoration: roundedBoxWithShadow,
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text(
-                              L10n.of(context)!.closedDeal,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
+                LayoutBox(
+                  title: L10n.of(context)!.closedDeal,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
+                    child: Text(
+                      '${L10n.of(context)!.closeTime}: ${localTimezone(order.updateTime)}',
+                      style: TextStyle(
+                        color: AppColor.paragraph,
+                        fontSize: 14,
                       ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.9,
-                        height: 1.2,
-                        color: AppColor.secondary,
-                      ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: Row(
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.closeTime}: ${localTimezone(order.updateTime)}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
                 if (declinedDetails != null && order.statusId == 34) ...[
                   const SizedBox(
                     height: 10,
                   ),
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: roundedBoxWithShadow,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8.0),
-                              child: Text(
-                                L10n.of(context)!.failedVerification,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  color: Colors.black,
+                  LayoutBox(
+                    title: L10n.of(context)!.failedVerification,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                '${L10n.of(context)!.failedReason}: ',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: AppColor.primary,
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                        Container(
-                          width: MediaQuery.of(context).size.width * 0.9,
-                          height: 1.2,
-                          color: AppColor.secondary,
-                        ),
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width,
-                        ),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        Text(
-                          '${L10n.of(context)!.failedReason}: ',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppColor.primary,
+                              Flexible(
+                                child: Wrap(
+                                  runSpacing: 5,
+                                  spacing: 5,
+                                  children: [
+                                    for (var reason in declinedDetails!['reasons']) ...[
+                                      Text(
+                                        '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: AppColor.paragraph,
+                                        ),
+                                      ),
+                                    ]
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width,
-                          child: Wrap(
-                            runSpacing: 5,
-                            spacing: 5,
+                          const SizedBox(
+                            height: 5,
+                          ),
+                          Row(
                             children: [
-                              for (var reason in declinedDetails!['reasons']) ...[
-                                Text(
-                                  '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
+                              Text(
+                                '${L10n.of(context)!.detailComment}: ',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: AppColor.primary,
+                                ),
+                              ),
+                              Flexible(
+                                child: Text(
+                                  declinedDetails!['comment'] ??
+                                      L10n.of(context)!.haveNo + L10n.of(context)!.detailComment,
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: AppColor.paragraph,
                                   ),
                                 ),
-                              ]
+                              ),
                             ],
                           ),
-                        ),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        Text(
-                          '${L10n.of(context)!.detailComment}: ',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppColor.primary,
-                          ),
-                        ),
-                        Text(
-                          declinedDetails!['comment'] ?? L10n.of(context)!.haveNo + L10n.of(context)!.detailComment,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppColor.paragraph,
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ],
                 const SizedBox(
                   height: 10,
                 ),
-                Container(
-                  decoration: roundedBoxWithShadow,
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text(
-                              L10n.of(context)!.dealDetail,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.9,
-                        height: 1.2,
-                        color: AppColor.secondary,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 5),
-                        child: DealRecord(
-                          order: order,
-                          disableDate: true,
-                        ),
-                      ),
-                    ],
+                LayoutBox(
+                  title: L10n.of(context)!.dealDetail,
+                  child: DealRecord(
+                    order: order,
+                    disableDate: true,
                   ),
                 ),
                 const SizedBox(

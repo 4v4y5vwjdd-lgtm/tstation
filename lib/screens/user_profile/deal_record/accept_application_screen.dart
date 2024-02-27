@@ -10,10 +10,10 @@ import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
-import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
+import '../../../widgets/layout_box.dart';
 import '../widgets/deal_record.dart';
 
 import 'waiting_deal_screen.dart';
@@ -155,316 +155,243 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
-                Container(
-                  decoration: roundedBoxWithShadow,
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text(
-                              L10n.of(context)!.dealDetail,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.9,
-                        height: 1.2,
-                        color: AppColor.secondary,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 5),
-                        child: DealRecord(
-                          order: widget.order,
-                          disableDate: true,
-                          enableApplicantCount: false,
-                        ),
-                      )
-                    ],
+                LayoutBox(
+                  title: L10n.of(context)!.dealDetail,
+                  child: DealRecord(
+                    order: widget.order,
+                    disableDate: true,
+                    enableApplicantCount: false,
                   ),
                 ),
                 const SizedBox(
                   height: 10,
                 ),
-                Container(
-                  decoration: roundedBoxWithShadow,
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(10),
-                            child: Text(
-                              L10n.of(context)!.chosenDoer,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.9,
-                        height: 1.2,
-                        color: AppColor.secondary,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            SizedBox(
-                              width: MediaQuery.of(context).size.width * 0.28,
-                              child: GestureDetector(
-                                onTap: () {
-                                  Navigator.of(context).push(
-                                    PageRouteBuilder(
-                                      opaque: false,
-                                      barrierColor: Colors.black.withOpacity(0.7),
-                                      pageBuilder: (context, animation, secondaryAnimation) => Stack(
-                                        children: [
-                                          PhotoView.customChild(
-                                            backgroundDecoration: const BoxDecoration(color: Colors.transparent),
-                                            minScale: 0.7,
-                                            maxScale: 3.5,
-                                            child: Center(
-                                              child: Image.network(
-                                                widget.partner.avatar,
-                                              ),
-                                            ),
-                                          ),
-                                          Positioned(
-                                            top: 20,
-                                            right: 10,
-                                            child: TextButton(
-                                              onPressed: () {
-                                                Navigator.of(context).pop();
-                                              },
-                                              style: TextButton.styleFrom(
-                                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                minimumSize: const Size(0, 0),
-                                              ),
-                                              child: const Icon(
-                                                Icons.close,
-                                                color: Colors.white,
-                                              ),
-                                            ),
-                                          )
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                },
-                                child: CircleAvatar(
-                                  radius: 50.0,
-                                  backgroundImage: NetworkImage(widget.partner.avatar),
-                                ),
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.only(left: 20),
-                              width: MediaQuery.of(context).size.width * 0.64,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
+                LayoutBox(
+                  title: L10n.of(context)!.chosenDoer,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.28,
+                          child: GestureDetector(
+                            onTap: () {
+                              Navigator.of(context).push(
+                                PageRouteBuilder(
+                                  opaque: false,
+                                  barrierColor: Colors.black.withOpacity(0.7),
+                                  pageBuilder: (context, animation, secondaryAnimation) => Stack(
                                     children: [
-                                      Text(
-                                        widget.partner.username,
-                                        style: TextStyle(
-                                          height: 1.3,
-                                          fontSize: 18,
-                                          color: AppColor.primary,
+                                      PhotoView.customChild(
+                                        backgroundDecoration: const BoxDecoration(color: Colors.transparent),
+                                        minScale: 0.7,
+                                        maxScale: 3.5,
+                                        child: Center(
+                                          child: Image.network(
+                                            widget.partner.avatar,
+                                          ),
                                         ),
                                       ),
-                                      if (widget.partner.showTitle)
-                                        widget.partner.title.id == 1
-                                            ? const Icon(
-                                                Icons.male,
-                                                color: Color(0xff00affa),
-                                                size: 20,
-                                              )
-                                            : Icon(
-                                                Icons.female,
-                                                color: Colors.pinkAccent.shade400,
-                                                size: 20,
-                                              ),
+                                      Positioned(
+                                        top: 20,
+                                        right: 10,
+                                        child: TextButton(
+                                          onPressed: () {
+                                            Navigator.of(context).pop();
+                                          },
+                                          style: TextButton.styleFrom(
+                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                            minimumSize: const Size(0, 0),
+                                          ),
+                                          child: const Icon(
+                                            Icons.close,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      )
                                     ],
                                   ),
-                                  if (widget.partner.showAge && widget.partner.dob != null)
-                                    Row(
-                                      children: [
-                                        Text(
-                                          L10n.of(context)!.ageTitle,
-                                          style: TextStyle(
-                                            color: AppColor.primary,
-                                            fontSize: 11,
+                                ),
+                              );
+                            },
+                            child: CircleAvatar(
+                              radius: 50.0,
+                              backgroundImage: NetworkImage(widget.partner.avatar),
+                            ),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.only(left: 20),
+                          width: MediaQuery.of(context).size.width * 0.64,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Text(
+                                    widget.partner.username,
+                                    style: TextStyle(
+                                      height: 1.3,
+                                      fontSize: 18,
+                                      color: AppColor.primary,
+                                    ),
+                                  ),
+                                  if (widget.partner.showTitle)
+                                    widget.partner.title.id == 1
+                                        ? const Icon(
+                                            Icons.male,
+                                            color: Color(0xff00affa),
+                                            size: 20,
+                                          )
+                                        : Icon(
+                                            Icons.female,
+                                            color: Colors.pinkAccent.shade400,
+                                            size: 20,
                                           ),
-                                          strutStyle: AppLocalization.currentLocale == SupportedLocale.en
-                                              ? const StrutStyle(
-                                                  height: 1.4,
-                                                )
-                                              : null,
+                                ],
+                              ),
+                              if (widget.partner.showAge && widget.partner.dob != null)
+                                Row(
+                                  children: [
+                                    Text(
+                                      L10n.of(context)!.ageTitle,
+                                      style: TextStyle(
+                                        color: AppColor.primary,
+                                        fontSize: 11,
+                                      ),
+                                      strutStyle: AppLocalization.currentLocale == SupportedLocale.en
+                                          ? const StrutStyle(
+                                              height: 1.4,
+                                            )
+                                          : null,
+                                    ),
+                                    const SizedBox(
+                                      width: 3,
+                                    ),
+                                    Text(
+                                      '${calculateAge(DateTime.parse(widget.partner.dob!))}${L10n.of(context)!.age}',
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                      ),
+                                      strutStyle: const StrutStyle(
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              Row(
+                                children: [
+                                  Text(
+                                    L10n.of(context)!.register,
+                                    style: TextStyle(
+                                      color: AppColor.primary,
+                                      fontSize: 11,
+                                    ),
+                                    strutStyle: AppLocalization.currentLocale == SupportedLocale.en
+                                        ? const StrutStyle(
+                                            height: 1.4,
+                                          )
+                                        : null,
+                                  ),
+                                  const SizedBox(
+                                    width: 3,
+                                  ),
+                                  Text(
+                                    DateFormat('yyyy-MM-dd')
+                                        .format(DateTime.parse(widget.partner.registerDate))
+                                        .toString(),
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                    ),
+                                    strutStyle: const StrutStyle(
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              widget.partner.description == null || (widget.partner.description?.isEmpty ?? true)
+                                  ? Container()
+                                  : InfoPopupWidget(
+                                      onControllerCreated: (controller) {
+                                        setState(() {
+                                          _controller = controller;
+                                        });
+                                      },
+                                      contentOffset: Offset(
+                                        -MediaQuery.of(context).size.width * 0.1,
+                                        3,
+                                      ),
+                                      indicatorOffset: Offset(
+                                        -MediaQuery.of(context).size.width * 0.165,
+                                        3,
+                                      ),
+                                      dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
+                                      customContent: () => Container(
+                                        width: MediaQuery.of(context).size.width * 0.9,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(8),
+                                          border: Border.all(
+                                            color: Colors.grey,
+                                          ),
                                         ),
-                                        const SizedBox(
-                                          width: 3,
-                                        ),
-                                        Text(
-                                          '${calculateAge(DateTime.parse(widget.partner.dob!))}${L10n.of(context)!.age}',
+                                        padding: const EdgeInsets.all(8),
+                                        child: Text(
+                                          widget.partner.description!,
                                           style: const TextStyle(
                                             fontSize: 14,
                                           ),
-                                          strutStyle: const StrutStyle(
-                                            height: 1.4,
-                                          ),
                                         ),
-                                      ],
+                                      ),
+                                      arrowTheme: InfoPopupArrowTheme(
+                                        color: AppColor.primary,
+                                      ),
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          _controller.isShowing ? _controller.dismissInfoPopup() : _controller.show();
+                                        },
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                widget.partner.description!,
+                                                style: const TextStyle(
+                                                  fontSize: 14,
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.fade,
+                                                softWrap: false,
+                                              ),
+                                            ),
+                                            Icon(
+                                              Icons.arrow_drop_down,
+                                              color: AppColor.primary,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
                                     ),
-                                  Row(
-                                    children: [
-                                      Text(
-                                        L10n.of(context)!.register,
-                                        style: TextStyle(
-                                          color: AppColor.primary,
-                                          fontSize: 11,
-                                        ),
-                                        strutStyle: AppLocalization.currentLocale == SupportedLocale.en
-                                            ? const StrutStyle(
-                                                height: 1.4,
-                                              )
-                                            : null,
-                                      ),
-                                      const SizedBox(
-                                        width: 3,
-                                      ),
-                                      Text(
-                                        DateFormat('yyyy-MM-dd')
-                                            .format(DateTime.parse(widget.partner.registerDate))
-                                            .toString(),
-                                        style: const TextStyle(
-                                          fontSize: 14,
-                                        ),
-                                        strutStyle: const StrutStyle(
-                                          height: 1.4,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  widget.partner.description == null || (widget.partner.description?.isEmpty ?? true)
-                                      ? Container()
-                                      : InfoPopupWidget(
-                                          onControllerCreated: (controller) {
-                                            setState(() {
-                                              _controller = controller;
-                                            });
-                                          },
-                                          contentOffset: Offset(
-                                            -MediaQuery.of(context).size.width * 0.1,
-                                            3,
-                                          ),
-                                          indicatorOffset: Offset(
-                                            -MediaQuery.of(context).size.width * 0.165,
-                                            3,
-                                          ),
-                                          dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
-                                          customContent: () => Container(
-                                            width: MediaQuery.of(context).size.width * 0.9,
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              borderRadius: BorderRadius.circular(8),
-                                              border: Border.all(
-                                                color: Colors.grey,
-                                              ),
-                                            ),
-                                            padding: const EdgeInsets.all(8),
-                                            child: Text(
-                                              widget.partner.description!,
-                                              style: const TextStyle(
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                          ),
-                                          arrowTheme: InfoPopupArrowTheme(
-                                            color: AppColor.primary,
-                                          ),
-                                          child: GestureDetector(
-                                            onTap: () {
-                                              _controller.isShowing
-                                                  ? _controller.dismissInfoPopup()
-                                                  : _controller.show();
-                                            },
-                                            child: Row(
-                                              children: [
-                                                Expanded(
-                                                  child: Text(
-                                                    widget.partner.description!,
-                                                    style: const TextStyle(
-                                                      fontSize: 14,
-                                                    ),
-                                                    maxLines: 1,
-                                                    overflow: TextOverflow.fade,
-                                                    softWrap: false,
-                                                  ),
-                                                ),
-                                                Icon(
-                                                  Icons.arrow_drop_down,
-                                                  color: AppColor.primary,
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                ],
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(
                   height: 10,
                 ),
-                Container(
-                  decoration: roundedBoxWithShadow,
+                LayoutBox(
+                  title: L10n.of(context)!.selectPaymentMethod,
                   child: Column(
                     children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(10),
-                            child: Text(
-                              L10n.of(context)!.selectPaymentMethod,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.9,
-                        height: 1.2,
-                        color: AppColor.secondary,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(top: 15.0),
-                        child: Text(
-                          'HKD\$${widget.order.finalPrice.toStringAsFixed(2)}',
-                          style: const TextStyle(
-                            fontSize: 23,
-                            letterSpacing: 0.5,
-                            fontWeight: FontWeight.w600,
-                          ),
+                      Text(
+                        'HKD\$${widget.order.finalPrice.toStringAsFixed(2)}',
+                        style: const TextStyle(
+                          fontSize: 23,
+                          letterSpacing: 0.5,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       Form(

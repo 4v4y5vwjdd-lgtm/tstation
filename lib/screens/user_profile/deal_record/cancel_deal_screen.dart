@@ -13,11 +13,11 @@ import '../../../models/order.dart';
 import '../../../models/payment.dart';
 import '../../../models/translation.dart';
 import '../../../models/user.dart';
-import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
+import '../../../widgets/layout_box.dart';
 import '../widgets/deal_record.dart';
 
 import 'do_deal_records_screen.dart';
@@ -111,253 +111,174 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
-                Container(
-                  decoration: roundedBoxWithShadow,
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text(
-                              L10n.of(context)!.proposeCancelDeal,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.9,
-                        height: 1.2,
-                        color: AppColor.secondary,
-                      ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: Row(
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.transactionNumber}: ${widget.order.id}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                AppLocalization.currentLocale == SupportedLocale.en
-                                    ? const SizedBox(
-                                        height: 3,
-                                      )
-                                    : Container(),
-                                Text(
-                                  '${L10n.of(context)!.createdAt}: ${DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.createTime)}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                const SizedBox(
-                                  height: 8,
-                                ),
-                                isOwner
-                                    ? SizedBox(
-                                        width: MediaQuery.of(context).size.width * 0.9,
-                                        child: Text(
-                                          L10n.of(context)!.afterCancelDealTip,
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: AppColor.primary,
-                                          ),
-                                          maxLines: 2,
-                                        ),
-                                      )
-                                    : Container(),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                Container(
-                  decoration: roundedBoxWithShadow,
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text(
-                              L10n.of(context)!.dealDetail,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.9,
-                        height: 1.2,
-                        color: AppColor.secondary,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 5),
-                        child: DealRecord(
-                          order: widget.order,
-                          disableDate: true,
-                        ),
-                      )
-                    ],
-                  ),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                Container(
-                  decoration: roundedBoxWithShadow,
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text(
-                              L10n.of(context)!.cancelReasons,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.9,
-                        height: 1.2,
-                        color: AppColor.secondary,
-                      ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: Column(
+                LayoutBox(
+                  title: L10n.of(context)!.proposeCancelDeal,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Row(
+                      children: [
+                        Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: validateReason ? Colors.transparent : const Color.fromARGB(255, 212, 58, 47),
-                                ),
-                                borderRadius: BorderRadius.circular(5),
+                            Text(
+                              '${L10n.of(context)!.transactionNumber}: ${widget.order.id}',
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 14,
                               ),
-                              height: 125,
-                              child: FutureBuilder(
-                                  future: future,
-                                  builder: (context, snapshot) {
-                                    if (snapshot.connectionState == ConnectionState.done) {
-                                      return GridView.count(
-                                        primary: false,
-                                        crossAxisCount: 3,
-                                        mainAxisSpacing: 10,
-                                        crossAxisSpacing: 10,
-                                        childAspectRatio: (MediaQuery.of(context).size.width * 0.3) /
-                                            (AppLocalization.currentLocale == SupportedLocale.en ? 53 : 40),
-                                        padding: EdgeInsets.zero,
-                                        children: reasonText.map((text) {
-                                          int index = reasonText.indexOf(text);
-                                          return Container(
-                                            decoration: BoxDecoration(
-                                              color: selectedReason[index] ? AppColor.primary : Colors.white,
-                                              border: Border.all(color: AppColor.primary),
-                                              borderRadius: BorderRadius.circular(5),
-                                            ),
-                                            child: TextButton(
-                                              onPressed: () {
-                                                setState(() {
-                                                  if (selectedReason[index]) {
-                                                    selectedReasonIds.remove(reasonId[index]);
-                                                  } else {
-                                                    selectedReasonIds.add(reasonId[index]);
-                                                  }
-                                                  selectedReason[index] = !selectedReason[index];
-                                                });
-                                              },
-                                              child: Text(
-                                                text,
-                                                style: TextStyle(
-                                                  color: selectedReason[index] ? Colors.white : AppColor.primary,
-                                                  fontSize: 13,
-                                                  fontWeight: FontWeight.w400,
-                                                ),
-                                                textAlign: TextAlign.center,
-                                              ),
-                                            ),
-                                          );
-                                        }).toList(),
-                                      );
-                                    } else {
-                                      return const Center(
-                                        child: CircularProgressIndicator(),
-                                      );
-                                    }
-                                  }),
                             ),
-                            validateReason
-                                ? Container()
-                                : Padding(
-                                    padding: const EdgeInsets.only(bottom: 8.0),
-                                    child: Text(
-                                      L10n.of(context)!.selectReasonException,
-                                      style: const TextStyle(
-                                        color: Color.fromARGB(255, 212, 58, 47),
-                                        fontSize: 13,
-                                      ),
-                                    ),
+                            AppLocalization.currentLocale == SupportedLocale.en
+                                ? const SizedBox(
+                                    height: 3,
+                                  )
+                                : Container(),
+                            Text(
+                              '${L10n.of(context)!.createdAt}: ${DateFormat('yyyy-MM-dd hh:mm:ss').format(widget.order.createTime)}',
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 14,
+                              ),
+                            ),
+                            const SizedBox(
+                              height: 8,
+                            ),
+                            if (isOwner)
+                              SizedBox(
+                                width: MediaQuery.of(context).size.width * 0.9,
+                                child: Text(
+                                  L10n.of(context)!.afterCancelDealTip,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: AppColor.primary,
                                   ),
-                            TextFormField(
-                              maxLength: 800,
-                              controller: _controller,
-                              onChanged: (_) => setState(() {
-                                // to update the counterText
-                              }),
-                              maxLines: 5,
-                              keyboardType: TextInputType.multiline,
-                              decoration: OlDealInputDecoration(
-                                counterText: '${_controller.text.length} / 800',
-                                contentPadding: const EdgeInsets.symmetric(
-                                  vertical: 10.0,
-                                  horizontal: 10.0,
+                                  maxLines: 2,
                                 ),
-                                hintText: L10n.of(context)!.comment,
-                                hintStyle: const TextStyle(
-                                  fontSize: 15,
-                                ),
-                              ),
-                              style: const TextStyle(
-                                fontSize: 15,
-                              ),
-                              minLines: 5,
-                              validator: (String? value) => null,
-                            ),
+                              )
                           ],
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
+                LayoutBox(
+                  title: L10n.of(context)!.dealDetail,
+                  child: DealRecord(
+                    order: widget.order,
+                    disableDate: true,
+                  ),
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
+                LayoutBox(
+                  title: L10n.of(context)!.cancelReasons,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: validateReason ? Colors.transparent : const Color.fromARGB(255, 212, 58, 47),
+                            ),
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                          height: 125,
+                          child: FutureBuilder(
+                              future: future,
+                              builder: (context, snapshot) {
+                                if (snapshot.connectionState == ConnectionState.done) {
+                                  return GridView.count(
+                                    primary: false,
+                                    crossAxisCount: 3,
+                                    mainAxisSpacing: 10,
+                                    crossAxisSpacing: 10,
+                                    childAspectRatio: (MediaQuery.of(context).size.width * 0.3) /
+                                        (AppLocalization.currentLocale == SupportedLocale.en ? 53 : 40),
+                                    padding: EdgeInsets.zero,
+                                    children: reasonText.map((text) {
+                                      int index = reasonText.indexOf(text);
+                                      return Container(
+                                        decoration: BoxDecoration(
+                                          color: selectedReason[index] ? AppColor.primary : Colors.white,
+                                          border: Border.all(color: AppColor.primary),
+                                          borderRadius: BorderRadius.circular(5),
+                                        ),
+                                        child: TextButton(
+                                          onPressed: () {
+                                            setState(() {
+                                              if (selectedReason[index]) {
+                                                selectedReasonIds.remove(reasonId[index]);
+                                              } else {
+                                                selectedReasonIds.add(reasonId[index]);
+                                              }
+                                              selectedReason[index] = !selectedReason[index];
+                                            });
+                                          },
+                                          child: Text(
+                                            text,
+                                            style: TextStyle(
+                                              color: selectedReason[index] ? Colors.white : AppColor.primary,
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                            textAlign: TextAlign.center,
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
+                                  );
+                                } else {
+                                  return const Center(
+                                    child: CircularProgressIndicator(),
+                                  );
+                                }
+                              }),
+                        ),
+                        validateReason
+                            ? Container()
+                            : Padding(
+                                padding: const EdgeInsets.only(bottom: 8.0),
+                                child: Text(
+                                  L10n.of(context)!.selectReasonException,
+                                  style: const TextStyle(
+                                    color: Color.fromARGB(255, 212, 58, 47),
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
+                        TextFormField(
+                          maxLength: 800,
+                          controller: _controller,
+                          onChanged: (_) => setState(() {
+                            // to update the counterText
+                          }),
+                          maxLines: 5,
+                          keyboardType: TextInputType.multiline,
+                          decoration: OlDealInputDecoration(
+                            counterText: '${_controller.text.length} / 800',
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 10.0,
+                              horizontal: 10.0,
+                            ),
+                            hintText: L10n.of(context)!.comment,
+                            hintStyle: const TextStyle(
+                              fontSize: 15,
+                            ),
+                          ),
+                          style: const TextStyle(
+                            fontSize: 15,
+                          ),
+                          minLines: 5,
+                          validator: (String? value) => null,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 Padding(

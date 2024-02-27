@@ -1321,7 +1321,7 @@ abstract class L10n {
   /// No description provided for @selectPaymentMethod.
   ///
   /// In en, this message translates to:
-  /// **'Select the payment method: '**
+  /// **'Select the payment method'**
   String get selectPaymentMethod;
 
   /// No description provided for @userTitle2.

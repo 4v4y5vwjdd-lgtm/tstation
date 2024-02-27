@@ -15,6 +15,7 @@ class AppColor {
   static Color warning = const Color(0xffe4a11b);
   static Color error = const Color(0xffdc4c64);
   static Color paragraph = const Color(0xff757575);
+  static Color title = const Color(0xff000000);
 
   static List<String> key = [
     'primary',
@@ -25,6 +26,7 @@ class AppColor {
     'warning',
     'error',
     'paragraph',
+    'title',
   ];
   static void setProperty(String key, Color value) {
     Map<String, Function> update = {
@@ -51,6 +53,9 @@ class AppColor {
       },
       'paragraph': () {
         paragraph = value;
+      },
+      'title': () {
+        title = value;
       },
     };
     update[key]!();

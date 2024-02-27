@@ -25,7 +25,6 @@ import '../../screens/user_profile/deal_record/report_screen.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
-import '../../styles/text.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
@@ -421,6 +420,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           ),
                         ),
                       ],
+                      const SizedBox(
+                        height: 5,
+                      ),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
                         child: SizedBox(
@@ -505,117 +507,54 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                         ],
                                 ),
                               ),
-                              SizedBox(
-                                width: MediaQuery.of(context).size.width * 0.26,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.end,
-                                      children: [
-                                        const Icon(
-                                          Icons.location_on,
-                                          color: Colors.grey,
-                                          size: 17,
-                                        ),
-                                        Flexible(
-                                          child: Text(
-                                            widget.order.approxAddress ?? L10n.of(context)!.anyLocation,
-                                            style: TextStyle(
-                                              color: AppColor.primary,
-                                              fontSize: 14,
-                                            ),
-                                            maxLines: 2,
-                                            textAlign: TextAlign.end,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(
-                                      height: 5,
-                                    ),
-                                    Text(
-                                      DateTime.now().difference(widget.order.updateTime) >= const Duration(days: 7)
-                                          ? DateFormat('yyyy-MM-dd').format(widget.order.updateTime)
-                                          : timeago.format(
-                                              widget.order.updateTime,
-                                              locale: AppLocalization.currentLocale == SupportedLocale.en
-                                                  ? 'en'
-                                                  : AppLocalization.currentLocale == SupportedLocale.zhCn
-                                                      ? 'zh_CN'
-                                                      : 'zh',
-                                            ),
-                                      style: const TextStyle(
-                                        fontSize: 12,
+                              Text(
+                                DateTime.now().difference(widget.order.updateTime) >= const Duration(days: 7)
+                                    ? DateFormat('yyyy-MM-dd').format(widget.order.updateTime)
+                                    : timeago.format(
+                                        widget.order.updateTime,
+                                        locale: AppLocalization.currentLocale == SupportedLocale.en
+                                            ? 'en'
+                                            : AppLocalization.currentLocale == SupportedLocale.zhCn
+                                                ? 'zh_CN'
+                                                : 'zh',
                                       ),
-                                      textAlign: TextAlign.end,
-                                    ),
-                                  ],
+                                style: const TextStyle(
+                                  fontSize: 12,
                                 ),
+                                textAlign: TextAlign.end,
                               ),
                             ],
                           ),
                         ),
                       ),
                       const SizedBox(
-                        height: 8,
+                        height: 5,
                       ),
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        padding: const EdgeInsets.symmetric(horizontal: 10.0),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Flexible(
-                              child: Wrap(
-                                runSpacing: 0,
-                                spacing: 8,
-                                children: List.generate(
-                                  widget.order.tags?.length ?? 0,
-                                  (index) {
-                                    Tag tag = widget.order.tags![index];
-                                    return GestureDetector(
-                                      onTap: () {
-                                        Navigator.of(context).push(
-                                          MaterialPageRoute(
-                                            builder: (context) => SearchResultScreen(
-                                              onFilter: () {
-                                                Navigator.of(context).pushAndRemoveUntil(
-                                                  MaterialPageRoute(
-                                                    builder: (context) => DealAppLayout(
-                                                      index: 1,
-                                                      tags: [tag],
-                                                    ),
-                                                  ),
-                                                  (route) => false,
-                                                );
-                                              },
-                                              query: SearchQuery(
-                                                tags: [tag],
-                                                radius: 0,
-                                                sortingOptions: Map.fromIterable(
-                                                  SortingOption.values,
-                                                  value: (e) => SortingOrder.none,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                      child: Text(
-                                        '#${widget.order.tags![index].text}',
-                                        style: TextStyle(
-                                          color: AppColor.secondary,
-                                          fontSize: 15,
-                                        ),
-                                        strutStyle: const StrutStyle(
-                                          height: 1.5,
-                                        ),
-                                      ),
-                                    );
-                                  },
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.location_on,
+                                  color: Colors.grey,
+                                  size: 17,
                                 ),
-                              ),
+                                Flexible(
+                                  child: Text(
+                                    widget.order.approxAddress ?? L10n.of(context)!.anyLocation,
+                                    style: TextStyle(
+                                      color: AppColor.primary,
+                                      fontSize: 14,
+                                    ),
+                                    maxLines: 2,
+                                    textAlign: TextAlign.end,
+                                  ),
+                                ),
+                              ],
                             ),
                             Row(
                               mainAxisSize: MainAxisSize.min,
@@ -640,8 +579,69 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           ],
                         ),
                       ),
+                      if (widget.order.tags != null && widget.order.tags!.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 5, 12, 0),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Flexible(
+                                child: Wrap(
+                                  runSpacing: 0,
+                                  spacing: 8,
+                                  children: List.generate(
+                                    widget.order.tags?.length ?? 0,
+                                    (index) {
+                                      Tag tag = widget.order.tags![index];
+                                      return GestureDetector(
+                                        onTap: () {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (context) => SearchResultScreen(
+                                                onFilter: () {
+                                                  Navigator.of(context).pushAndRemoveUntil(
+                                                    MaterialPageRoute(
+                                                      builder: (context) => DealAppLayout(
+                                                        index: 1,
+                                                        tags: [tag],
+                                                      ),
+                                                    ),
+                                                    (route) => false,
+                                                  );
+                                                },
+                                                query: SearchQuery(
+                                                  tags: [tag],
+                                                  radius: 0,
+                                                  sortingOptions: Map.fromIterable(
+                                                    SortingOption.values,
+                                                    value: (e) => SortingOrder.none,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        child: Text(
+                                          '#${widget.order.tags![index].text}',
+                                          style: TextStyle(
+                                            color: AppColor.secondary,
+                                            fontSize: 15,
+                                          ),
+                                          strutStyle: const StrutStyle(
+                                            height: 1.5,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
+                        padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
