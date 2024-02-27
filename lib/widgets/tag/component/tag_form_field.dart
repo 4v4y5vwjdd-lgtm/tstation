@@ -4,8 +4,8 @@ import '../../../models/tag.dart';
 import '../tag_category_selection_screen.dart';
 import 'tag_selection_display.dart';
 
-class TagCategoryFormField extends StatefulWidget {
-  const TagCategoryFormField({
+class TagFormField extends StatefulWidget {
+  const TagFormField({
     super.key,
     required this.capacity,
     this.boxWidth,
@@ -25,10 +25,10 @@ class TagCategoryFormField extends StatefulWidget {
   final bool canCreate;
 
   @override
-  State<TagCategoryFormField> createState() => _TagCategoryFormFieldState();
+  State<TagFormField> createState() => _TagFormFieldState();
 }
 
-class _TagCategoryFormFieldState extends State<TagCategoryFormField> {
+class _TagFormFieldState extends State<TagFormField> {
   List<TagSelectionDisplay> _tagBoxes = [];
 
   void _onSelectTag(FormFieldState<List<Object>> state) {

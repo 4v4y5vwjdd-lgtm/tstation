@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../styles/color.dart';
+
 class TitledRangeSlider extends StatefulWidget {
   const TitledRangeSlider(
     this.range, {
@@ -55,14 +57,16 @@ class _TitledRangeSliderState extends State<TitledRangeSlider> {
                 if (widget.title != null)
                   TextSpan(
                     text: widget.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
+                      color: AppColor.title,
                     ),
                   ),
                 TextSpan(
                   text: _rangeText(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
+                    color: AppColor.title,
                   ),
                 ),
               ],

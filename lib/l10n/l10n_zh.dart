@@ -2256,8 +2256,8 @@ class L10nZhHk extends L10nZh {
   String get searchTag => '搜尋標籤...';
 
   @override
-  String get selectTagOrCategory => '選擇類別或標簽';
+  String get selectTagOrCategory => '選擇類別或標籤';
 
   @override
-  String get maxTagsException => '標簽數量已達上限';
+  String get maxTagsException => '標籤數量已達上限';
 }

@@ -203,6 +203,9 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
                     contentPadding: EdgeInsets.all(widget.fieldType == AccountSettings.description ? 12 : 8),
                     counterText:
                         widget.fieldType == AccountSettings.description ? '${_controller.text.length} / 800' : null,
+                    counterStyle: TextStyle(
+                      color: AppColor.paragraph,
+                    ),
                     floatingLabelBehavior: FloatingLabelBehavior.always,
                     labelText: widget.fieldType.toLocalizedString(context),
                     labelStyle: TextStyle(

@@ -583,6 +583,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                           keyboardType: TextInputType.multiline,
                           decoration: OlDealInputDecoration(
                             counterText: '${_controller.text.length} / 800',
+                            counterStyle: TextStyle(
+                              color: AppColor.paragraph,
+                            ),
                             contentPadding: const EdgeInsets.symmetric(
                               vertical: 10.0,
                               horizontal: 10.0,

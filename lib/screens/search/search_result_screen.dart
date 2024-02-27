@@ -139,7 +139,6 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
   @override
   void initState() {
     _query = widget.query;
-    print(_query.toQuery());
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       await _search();

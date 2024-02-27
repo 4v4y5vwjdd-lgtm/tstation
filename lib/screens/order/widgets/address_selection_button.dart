@@ -105,7 +105,13 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 8.0),
-          child: Text(L10n.of(context)!.location),
+          child: Text(
+            L10n.of(context)!.location,
+            style: TextStyle(
+              fontSize: 15,
+              color: AppColor.title,
+            ),
+          ),
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,

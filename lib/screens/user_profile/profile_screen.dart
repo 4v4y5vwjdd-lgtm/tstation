@@ -208,7 +208,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                     Text(
                                       L10n.of(context)!.ageTitle,
                                       style: TextStyle(
-                                        color: AppColor.primary,
+                                        color: AppColor.paragraph,
                                         fontSize: 12,
                                       ),
                                       strutStyle: AppLocalization.currentLocale == SupportedLocale.en
@@ -236,8 +236,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                   Text(
                                     L10n.of(context)!.register,
                                     style: TextStyle(
-                                      color: AppColor.primary,
-                                      fontSize: 11,
+                                      color: AppColor.paragraph,
+                                      fontSize: 12,
                                     ),
                                     strutStyle: AppLocalization.currentLocale == SupportedLocale.en
                                         ? const StrutStyle(

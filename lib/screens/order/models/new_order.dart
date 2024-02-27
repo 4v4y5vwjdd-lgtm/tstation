@@ -28,7 +28,6 @@ class NewOrder {
   NewOrder copyWith({
     String? title,
     double? price,
-    // List<CategoryOption>? categories,
     String? details,
     List<File>? images,
     List<Tag>? tags,
@@ -37,7 +36,6 @@ class NewOrder {
     return NewOrder(
       title: title ?? this.title,
       price: price ?? this.price,
-      // categories: categories ?? this.categories,
       details: details ?? this.details,
       images: images ?? this.images,
       tags: tags ?? this.tags,
@@ -46,19 +44,9 @@ class NewOrder {
   }
 
   Map<String, dynamic> toJson() {
-    // var categories_ = {'main_category': [], 'sub_category': []};
-    // for (CategoryOption cat in categories ?? []) {
-    //   if (cat.type == CategoryType.mainCategory) {
-    //     categories_['main_category']?.add(cat.id);
-    //   } else {
-    //     categories_['sub_category']?.add(cat.id);
-    //   }
-    // }
-
     return {
       'title': title,
       'price': price,
-      // 'categories': categories_,
       'details': details,
       'tags': tags?.map((e) => e.text).toList(),
       'images': images?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),

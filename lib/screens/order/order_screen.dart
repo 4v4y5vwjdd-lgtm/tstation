@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../utils/toast.dart';
+import '../../config/definition.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
@@ -106,7 +107,13 @@ class _OrderScreenState extends State<OrderScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TitledTextFormField(
-                  title: Text(L10n.of(context)!.title),
+                  title: Text(
+                    L10n.of(context)!.title,
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: AppColor.title,
+                    ),
+                  ),
                   field: TextFormField(
                     maxLength: 30,
                     controller: _titleController,
@@ -117,6 +124,9 @@ class _OrderScreenState extends State<OrderScreen> {
                     }),
                     decoration: OlDealInputDecoration(
                       counterText: '${_titleController.text.length} / 30',
+                      counterStyle: TextStyle(
+                        color: AppColor.paragraph,
+                      ),
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(
                         vertical: 10.0,
@@ -133,7 +143,13 @@ class _OrderScreenState extends State<OrderScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 6.0),
                 ),
                 TitledTextFormField(
-                  title: Text(L10n.of(context)!.price),
+                  title: Text(
+                    L10n.of(context)!.price,
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: AppColor.title,
+                    ),
+                  ),
                   field: TextFormField(
                     controller: _priceController,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -166,10 +182,16 @@ class _OrderScreenState extends State<OrderScreen> {
                   padding: const EdgeInsets.only(bottom: 6),
                 ),
                 TitledTextFormField(
-                  title: Text('${L10n.of(context)!.category}/${L10n.of(context)!.tags}'),
-                  field: TagCategoryFormField(
+                  title: Text(
+                    '${L10n.of(context)!.category}/${L10n.of(context)!.tags}',
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: AppColor.title,
+                    ),
+                  ),
+                  field: TagFormField(
                     initialValues: widget.order?.tags,
-                    capacity: 10,
+                    capacity: Global.tagCapacity ?? 10,
                     boxHeight: 30,
                     onChanged: (values) {
                       _selectedTags = values.toList();
@@ -183,7 +205,13 @@ class _OrderScreenState extends State<OrderScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 6.0),
                 ),
                 TitledTextFormField(
-                  title: Text(L10n.of(context)!.content),
+                  title: Text(
+                    L10n.of(context)!.content,
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: AppColor.title,
+                    ),
+                  ),
                   field: TextFormField(
                     maxLength: 500,
                     controller: _contentController,
@@ -194,6 +222,9 @@ class _OrderScreenState extends State<OrderScreen> {
                     keyboardType: TextInputType.multiline,
                     decoration: OlDealInputDecoration(
                       counterText: '${_contentController.text.length} / 500',
+                      counterStyle: TextStyle(
+                        color: AppColor.paragraph,
+                      ),
                       contentPadding: const EdgeInsets.symmetric(
                         vertical: 13.0,
                         horizontal: 10.0,
@@ -205,7 +236,13 @@ class _OrderScreenState extends State<OrderScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 6.0),
                 ),
                 TitledTextFormField(
-                  title: Text(L10n.of(context)!.photo),
+                  title: Text(
+                    L10n.of(context)!.photo,
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: AppColor.title,
+                    ),
+                  ),
                   field: PhotoFormField(
                     thumbnails: (widget.order?.thumbUrls.isNotEmpty ?? false) ? widget.order?.thumbUrls : null,
                     initialValues: widget.order?.imageUrls != null

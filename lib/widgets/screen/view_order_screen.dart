@@ -25,6 +25,7 @@ import '../../screens/user_profile/deal_record/report_screen.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
+import '../../utils/deal.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
@@ -440,7 +441,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       ? [
                                           Text(
                                             L10n.of(context)!.taskFee,
-                                            style: TextStyle(color: AppColor.paragraph),
+                                            style: TextStyle(color: AppColor.title),
                                             strutStyle: const StrutStyle(
                                               height: 1,
                                             ),
@@ -473,7 +474,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                           Text(
                                             L10n.of(context)!.taskFee,
                                             style: TextStyle(
-                                              color: AppColor.paragraph,
+                                              color: AppColor.title,
                                               fontSize: 16,
                                             ),
                                             strutStyle: const StrutStyle(
@@ -508,17 +509,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 ),
                               ),
                               Text(
-                                DateTime.now().difference(widget.order.updateTime) >= const Duration(days: 7)
-                                    ? DateFormat('yyyy-MM-dd').format(widget.order.updateTime)
-                                    : timeago.format(
-                                        widget.order.updateTime,
-                                        locale: AppLocalization.currentLocale == SupportedLocale.en
-                                            ? 'en'
-                                            : AppLocalization.currentLocale == SupportedLocale.zhCn
-                                                ? 'zh_CN'
-                                                : 'zh',
-                                      ),
-                                style: const TextStyle(
+                                timeAgoDisplay(widget.order.updateTime),
+                                style: TextStyle(
+                                  color: AppColor.title,
                                   fontSize: 12,
                                 ),
                                 textAlign: TextAlign.end,
@@ -538,16 +531,16 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.location_on,
-                                  color: Colors.grey,
+                                  color: AppColor.title,
                                   size: 17,
                                 ),
                                 Flexible(
                                   child: Text(
                                     widget.order.approxAddress ?? L10n.of(context)!.anyLocation,
                                     style: TextStyle(
-                                      color: AppColor.primary,
+                                      color: AppColor.title,
                                       fontSize: 14,
                                     ),
                                     maxLines: 2,
@@ -561,7 +554,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               children: [
                                 Icon(
                                   Icons.visibility,
-                                  color: AppColor.paragraph,
+                                  color: AppColor.title,
                                   size: 18,
                                 ),
                                 const SizedBox(
@@ -570,7 +563,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 Text(
                                   widget.order.views.toString(),
                                   style: TextStyle(
-                                    color: AppColor.paragraph,
+                                    color: AppColor.title,
                                     fontSize: 13,
                                   ),
                                 )
@@ -652,7 +645,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   L10n.of(context)!.content,
                                   style: TextStyle(
                                     fontSize: 16,
-                                    color: AppColor.paragraph,
+                                    color: AppColor.title,
                                   ),
                                 ),
                                 const SizedBox(
@@ -663,14 +656,14 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     width: MediaQuery.of(context).size.width * 0.9,
                                     child: Text(
                                       widget.order.details ?? '',
-                                      style: TextStyle(color: AppColor.primary),
+                                      style: TextStyle(color: AppColor.paragraph),
                                       softWrap: true,
                                     ),
                                   ),
                                 ] else ...[
                                   Text(
                                     L10n.of(context)!.notProvided,
-                                    style: TextStyle(color: AppColor.primary),
+                                    style: TextStyle(color: AppColor.paragraph),
                                   ),
                                 ]
                               ],
@@ -774,7 +767,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       L10n.of(context)!.location,
                                       style: TextStyle(
                                         fontSize: 16,
-                                        color: AppColor.paragraph,
+                                        color: AppColor.title,
                                       ),
                                     ),
                                     const SizedBox(
@@ -782,7 +775,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     ),
                                     Text(
                                       widget.order.address!.fullAddress.get(AppLocalization.currentLocale!),
-                                      style: TextStyle(color: AppColor.primary),
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                      ),
                                       maxLines: 2,
                                     ),
                                   ],
@@ -811,7 +806,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   Expanded(
                                     child: Text(
                                       L10n.of(context)!.withinCircle,
-                                      style: TextStyle(color: AppColor.paragraph),
+                                      style: TextStyle(color: AppColor.title),
                                     ),
                                   ),
                                 ],

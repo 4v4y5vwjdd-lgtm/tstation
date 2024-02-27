@@ -234,7 +234,7 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
                         ? Text(
                             '${L10n.of(context)!.resend}(${30 - _timer!.tick})',
                             style: TextStyle(
-                              color: AppColor.disabled.withOpacity(0.6),
+                              color: AppColor.paragraph.withOpacity(0.4),
                               fontSize: 14,
                               fontWeight: FontWeight.w400,
                             ),
@@ -243,7 +243,7 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
                             L10n.of(context)!.sendOtp,
                             style: TextStyle(
                               fontSize: 14,
-                              color: !_isTimerActivated() ? AppColor.primary : AppColor.disabled.withOpacity(0.6),
+                              color: !_isTimerActivated() ? AppColor.primary : AppColor.paragraph.withOpacity(0.4),
                               fontWeight: FontWeight.w400,
                             ),
                           ),

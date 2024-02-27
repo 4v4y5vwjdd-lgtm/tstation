@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../config/definition.dart';
 import '../../enums/order_status.dart';
 import '../../enums/sorting_order.dart';
 import '../../l10n/l10n.dart';
@@ -75,8 +76,9 @@ class _SearchScreenState extends State<SearchScreen> {
         children: [
           Text(
             L10n.of(context)!.sorting,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
+              color: AppColor.title,
             ),
           ),
           const SizedBox(
@@ -97,8 +99,9 @@ class _SearchScreenState extends State<SearchScreen> {
           TitledTextFormField.nopad(
             title: Text(
               L10n.of(context)!.keyword,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
+                color: AppColor.title,
               ),
             ),
             field: SizedBox(
@@ -122,14 +125,15 @@ class _SearchScreenState extends State<SearchScreen> {
           TitledTextFormField.nopad(
             title: Text(
               '${L10n.of(context)!.category}/${L10n.of(context)!.tags}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
+                color: AppColor.title,
               ),
             ),
-            field: TagCategoryFormField(
+            field: TagFormField(
               initialValues: widget.tags,
               canCreate: false,
-              capacity: 10,
+              capacity: Global.tagCapacity ?? 10,
               boxHeight: 30,
               onChanged: (value) {
                 _tags.addAll(value);
@@ -158,8 +162,9 @@ class _SearchScreenState extends State<SearchScreen> {
           TitledTextFormField.nopad(
             title: Text(
               L10n.of(context)!.area,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
+                color: AppColor.title,
               ),
             ),
             field: SizedBox(
@@ -196,8 +201,9 @@ class _SearchScreenState extends State<SearchScreen> {
                     children: [
                       TextSpan(
                         text: L10n.of(context)!.specifyRange,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
+                          color: AppColor.title,
                         ),
                       ),
                       TextSpan(

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 
+import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
@@ -169,7 +170,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                       Navigator.of(context).pushReplacement(
                         MaterialPageRoute(
                           builder: (context) => TagSelectionScreen(
-                            capacity: 10,
+                            capacity: Global.tagCapacity ?? 10,
                             canSkip: true,
                             title: L10n.of(context)!.chooseInterest,
                             description: L10n.of(context)!.maxInterest(10),

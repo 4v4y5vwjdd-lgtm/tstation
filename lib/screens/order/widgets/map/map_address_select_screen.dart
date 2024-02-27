@@ -133,6 +133,10 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
                     TitledTextFormField(
                       title: Text(
                         L10n.of(context)!.selectedLocation,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: AppColor.title,
+                        ),
                       ),
                       field: TextFormField(
                         style: TextStyle(color: AppColor.primary),

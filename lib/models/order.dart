@@ -12,7 +12,6 @@ import '../l10n/l10n.dart';
 import '../services/api.dart';
 
 import '../utils/misc.dart';
-import 'category.dart';
 import 'order_address.dart';
 import 'paginated_data.dart';
 import 'partner.dart';
@@ -31,7 +30,6 @@ class Order {
     required this.priceHistory,
     required this.price,
     required this.finalPrice,
-    required this.categories,
     this.address,
     this.approxAddress,
     this.applicantsId,
@@ -66,7 +64,6 @@ class Order {
   final num price;
   final num finalPrice;
   final List<Map<String, num>> priceHistory;
-  final List<Category> categories;
   final OrderAddress? address;
   final String? approxAddress;
   final List<Map<String, num>>? applicantsId;
@@ -102,22 +99,6 @@ class Order {
       price: json['price'],
       priceHistory: (json['price_history'] as List).map((e) => Map<String, num>.from(e)).toList(),
       finalPrice: json['price_final'],
-      categories: [
-        ...[
-          for (Map<String, dynamic> category in json['main_categories'])
-            MainCategory(
-              id: category['id'],
-              name: Translation.fromFieldName('name', category),
-            )
-        ],
-        ...[
-          for (Map<String, dynamic> category in json['sub_categories'])
-            SubCategory(
-              id: category['id'],
-              name: Translation.fromFieldName('name', category),
-            )
-        ]
-      ],
       address: json['address'] == null ? null : OrderAddress.fromJson(json['address']),
       approxAddress: json['address'] == null || json['address']['approx_address'] == null
           ? null
@@ -684,7 +665,6 @@ class Order {
   @override
   String toString() {
     return '$runtimeType (id: $id, title: $title, price: $priceHistory, '
-        'categories: ${categories.toString()}), '
         'thumbUrl: ${thumbUrls.toString()},  imageUrls: ${imageUrls.toString()}, '
         'details: $details, createTime: $createTime';
   }

@@ -4,6 +4,7 @@ import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../../config/definition.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/user.dart';
@@ -184,7 +185,7 @@ class _SettingScreenState extends State<SettingScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) => TagSelectionScreen(
-                                  capacity: 10,
+                                  capacity: Global.tagCapacity ?? 10,
                                   initialOptions: _user.interest,
                                   title: L10n.of(context)!.chooseInterest,
                                   description: L10n.of(context)!.maxInterest(10),

@@ -4,6 +4,7 @@ import 'package:logger/logger.dart';
 
 import 'package:provider/provider.dart';
 
+import '../../config/definition.dart';
 import '../../enums/network_status.dart';
 import '../../enums/order_status.dart';
 import '../../enums/sorting_order.dart';
@@ -85,7 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => TagSelectionScreen(
-                        capacity: 10,
+                        capacity: Global.tagCapacity ?? 10,
                         onSubmitted: (selectedOptions) {
                           SearchQuery query = SearchQuery(
                             sortingOptions: Map.fromIterable(

@@ -131,7 +131,8 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
         }
       });
       Global.mapSearchActive = settings['google_map_status'] == 'active';
-      Global.maxDeal = int.parse(settings['max_create']);
+      Global.dealCapacity = int.parse(settings['max_create']);
+      Global.tagCapacity = int.parse(settings['tag_capacity']);
       Global.captchaImagePath = settings['captcha_image'];
       AppConnectivity.shareUrl = settings['share_url'];
       tz.initializeTimeZones();

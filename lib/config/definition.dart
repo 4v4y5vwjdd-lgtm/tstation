@@ -64,6 +64,7 @@ class Global {
   static String? logoImagePath;
   static bool? mapSearchActive;
   static int? lastIndex;
-  static int? maxDeal;
+  static int? dealCapacity;
+  static int? tagCapacity;
   static TextTheme? customTextTheme;
 }

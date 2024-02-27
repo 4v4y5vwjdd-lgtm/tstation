@@ -372,6 +372,9 @@ class _ReportScreenState extends State<ReportScreen> {
                             keyboardType: TextInputType.multiline,
                             decoration: OlDealInputDecoration(
                               counterText: '${_controller.text.length} / 800',
+                              counterStyle: TextStyle(
+                                color: AppColor.paragraph,
+                              ),
                               contentPadding: const EdgeInsets.symmetric(
                                 vertical: 10.0,
                                 horizontal: 10.0,

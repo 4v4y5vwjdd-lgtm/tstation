@@ -9,7 +9,6 @@ class AppColor {
   /// across the entire project
   static Color primary = const Color(0xff000000);
   static Color secondary = const Color(0xffffdf0d);
-  static Color disabled = const Color(0xff9e9e9e);
   static Color url = const Color(0xff2962ff);
   static Color success = const Color(0xff14a44d);
   static Color warning = const Color(0xffe4a11b);
@@ -20,7 +19,6 @@ class AppColor {
   static List<String> key = [
     'primary',
     'secondary',
-    'disabled',
     'url',
     'success',
     'warning',
@@ -35,9 +33,6 @@ class AppColor {
       },
       'secondary': () {
         secondary = value;
-      },
-      'disabled': () {
-        disabled = value;
       },
       'url': () {
         url = value;
