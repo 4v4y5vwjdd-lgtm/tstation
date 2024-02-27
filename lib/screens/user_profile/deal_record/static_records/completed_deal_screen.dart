@@ -124,6 +124,9 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                   ),
                                 ],
                               ),
+                              const SizedBox(
+                                height: 5,
+                              ),
                               Row(
                                 children: [
                                   Text(
@@ -144,6 +147,9 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                 ],
                               ),
                               if (widget.enablePaymentDetails) ...[
+                                const SizedBox(
+                                  height: 5,
+                                ),
                                 Row(
                                   children: [
                                     Text(
@@ -162,6 +168,9 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                       ),
                                     ),
                                   ],
+                                ),
+                                const SizedBox(
+                                  height: 5,
                                 ),
                                 Row(
                                   children: [
@@ -184,6 +193,9 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                       ),
                                     ),
                                   ],
+                                ),
+                                const SizedBox(
+                                  height: 5,
                                 ),
                                 Row(
                                   children: [
@@ -208,6 +220,9 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                     ),
                                   ],
                                 ),
+                                const SizedBox(
+                                  height: 5,
+                                ),
                                 Row(
                                   children: [
                                     Text(
@@ -228,6 +243,9 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                   ],
                                 ),
                               ] else ...[
+                                const SizedBox(
+                                  height: 5,
+                                ),
                                 Row(
                                   children: [
                                     Text(
@@ -246,6 +264,9 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                       ),
                                     ),
                                   ],
+                                ),
+                                const SizedBox(
+                                  height: 5,
                                 ),
                                 Row(
                                   children: [
@@ -267,6 +288,9 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                   ],
                                 ),
                               ],
+                              const SizedBox(
+                                height: 5,
+                              ),
                               Row(
                                 children: [
                                   Text(
@@ -330,7 +354,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                         );
                                       },
                                       style: TextButton.styleFrom(
-                                        padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
+                                        padding: const EdgeInsets.symmetric(horizontal: 5.0),
                                         minimumSize: const Size(0, 0),
                                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                       ),
@@ -377,91 +401,97 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                           padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
                           child: Column(
                             children: [
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        widget.doRecord
-                                            ? '${L10n.of(context)!.dealer}: '
-                                            : '${L10n.of(context)!.doer}: ',
-                                        style: TextStyle(
-                                          color: AppColor.primary,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                      const SizedBox(
-                                        width: 5,
-                                      ),
-                                      SizedBox(
-                                        height: 26,
-                                        child: TextButton(
-                                          onPressed: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) => PartnerDetailsScreen(
-                                                  partner: widget.doRecord ? widget.dealer : widget.doer,
-                                                ),
-                                              ),
-                                            );
-                                          },
-                                          style: TextButton.styleFrom(
-                                            padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
-                                            minimumSize: const Size(0, 0),
-                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 5.0),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          widget.doRecord
+                                              ? '${L10n.of(context)!.dealer}: '
+                                              : '${L10n.of(context)!.doer}: ',
+                                          style: TextStyle(
+                                            color: AppColor.primary,
+                                            fontSize: 14,
                                           ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(
-                                                Icons.person_sharp,
-                                                color: AppColor.paragraph,
-                                                size: 18,
-                                              ),
-                                              Text(
-                                                widget.doRecord ? widget.dealer.username : widget.doer.username,
-                                                style: TextStyle(
+                                        ),
+                                        const SizedBox(
+                                          width: 5,
+                                        ),
+                                        SizedBox(
+                                          height: 26,
+                                          child: TextButton(
+                                            onPressed: () {
+                                              Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (context) => PartnerDetailsScreen(
+                                                    partner: widget.doRecord ? widget.dealer : widget.doer,
+                                                  ),
+                                                ),
+                                              );
+                                            },
+                                            style: TextButton.styleFrom(
+                                              padding: const EdgeInsets.symmetric(horizontal: 5.0),
+                                              minimumSize: const Size(0, 0),
+                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  Icons.person_sharp,
                                                   color: AppColor.paragraph,
-                                                  fontSize: 14,
-                                                  fontWeight: FontWeight.w400,
+                                                  size: 18,
                                                 ),
-                                              ),
-                                            ],
+                                                Text(
+                                                  widget.doRecord ? widget.dealer.username : widget.doer.username,
+                                                  style: TextStyle(
+                                                    color: AppColor.paragraph,
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w400,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      color: AppColor.secondary,
-                                      borderRadius: BorderRadius.circular(5),
+                                      ],
                                     ),
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                    child: Text(
-                                      widget.review?.rating == 'good'
-                                          ? L10n.of(context)!.good
-                                          : widget.review?.rating == 'mid'
-                                              ? L10n.of(context)!.mid
-                                              : L10n.of(context)!.bad,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 13,
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        color: AppColor.secondary,
+                                        borderRadius: BorderRadius.circular(5),
+                                      ),
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                      child: Text(
+                                        widget.review?.rating == 'good'
+                                            ? L10n.of(context)!.good
+                                            : widget.review?.rating == 'mid'
+                                                ? L10n.of(context)!.mid
+                                                : L10n.of(context)!.bad,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 13,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                               for (int i = 0; i < (widget.review?.criteria! ?? []).length; i++)
                                 ratingTexts.isNotEmpty
-                                    ? TextRatingBar(
-                                        center: false,
-                                        text: ratingTexts[i],
-                                        initialValue: widget.review?.criteria![i].toString(),
-                                        appendText: widget.review?.criteria![i].toStringAsFixed(1),
+                                    ? Padding(
+                                        padding: const EdgeInsets.only(bottom: 8.0),
+                                        child: TextRatingBar(
+                                          center: false,
+                                          text: ratingTexts[i],
+                                          initialValue: widget.review?.criteria![i].toString(),
+                                          appendText: widget.review?.criteria![i].toStringAsFixed(1),
+                                        ),
                                       )
                                     : const SizedBox(
                                         height: 35,

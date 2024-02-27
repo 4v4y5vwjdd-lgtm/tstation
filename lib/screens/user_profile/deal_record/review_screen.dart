@@ -366,13 +366,16 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   physics: const NeverScrollableScrollPhysics(),
                                   itemCount: ratingTexts.length,
                                   itemBuilder: (context, index) {
-                                    return TextRatingBar(
-                                      text: ratingTexts[index],
-                                      onChanged: (value) {
-                                        setState(() {
-                                          ratings[index] = value;
-                                        });
-                                      },
+                                    return Padding(
+                                      padding: const EdgeInsets.only(bottom: 8.0),
+                                      child: TextRatingBar(
+                                        text: ratingTexts[index],
+                                        onChanged: (value) {
+                                          setState(() {
+                                            ratings[index] = value;
+                                          });
+                                        },
+                                      ),
                                     );
                                   },
                                 ),
@@ -392,9 +395,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   ),
                                 )
                               : Container(),
-                          const SizedBox(
-                            height: 10,
-                          ),
                           TextFormField(
                             maxLength: 800,
                             controller: _controller,

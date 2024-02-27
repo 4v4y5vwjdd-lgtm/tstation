@@ -169,7 +169,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                 LayoutBox(
                   title: L10n.of(context)!.chosenDoer,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                    padding: const EdgeInsets.symmetric(vertical: 12.0),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -216,7 +216,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                               );
                             },
                             child: CircleAvatar(
-                              radius: 50.0,
+                              radius: 42.0,
                               backgroundImage: NetworkImage(widget.partner.avatar),
                             ),
                           ),
@@ -384,37 +384,37 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                 ),
                 LayoutBox(
                   title: L10n.of(context)!.selectPaymentMethod,
-                  child: Column(
-                    children: [
-                      Text(
-                        'HKD\$${widget.order.finalPrice.toStringAsFixed(2)}',
-                        style: const TextStyle(
-                          fontSize: 23,
-                          letterSpacing: 0.5,
-                          fontWeight: FontWeight.w600,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 10, 0, 15),
+                    child: Column(
+                      children: [
+                        Text(
+                          'HKD\$${widget.order.finalPrice.toStringAsFixed(2)}',
+                          style: const TextStyle(
+                            fontSize: 23,
+                            letterSpacing: 0.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      Form(
-                        key: _formKey,
-                        child: FormField(
-                          key: _toggleFieldKey,
-                          initialValue: false,
-                          validator: (value) {
-                            if (value == false) {
-                              return L10n.of(context)!.selectPaymentMethodException;
-                            }
-                            return null;
-                          },
-                          builder: (FormFieldState<bool> field) {
-                            return InputDecorator(
-                              decoration: InputDecoration(
-                                isCollapsed: true,
-                                border: InputBorder.none,
-                                errorBorder: InputBorder.none,
-                                error: !validate
-                                    ? Padding(
-                                        padding: const EdgeInsets.symmetric(vertical: 10),
-                                        child: Center(
+                        Form(
+                          key: _formKey,
+                          child: FormField(
+                            key: _toggleFieldKey,
+                            initialValue: false,
+                            validator: (value) {
+                              if (value == false) {
+                                return L10n.of(context)!.selectPaymentMethodException;
+                              }
+                              return null;
+                            },
+                            builder: (FormFieldState<bool> field) {
+                              return InputDecorator(
+                                decoration: InputDecoration(
+                                  isCollapsed: true,
+                                  border: InputBorder.none,
+                                  errorBorder: InputBorder.none,
+                                  error: !validate
+                                      ? Center(
                                           child: Text(
                                             field.errorText ?? '',
                                             style: const TextStyle(
@@ -423,90 +423,90 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                               fontSize: 14,
                                             ),
                                           ),
-                                        ),
-                                      )
-                                    : null,
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                children: [
-                                  TextButton(
-                                    onPressed: () {
-                                      setState(() {
-                                        validate = true;
-                                        _wechatPay = false;
-                                        _aliPay = true;
-                                        field.didChange(true);
-                                      });
-                                    },
-                                    style: TextButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(vertical: 10),
-                                      splashFactory: NoSplash.splashFactory,
-                                      foregroundColor: Colors.white,
-                                    ),
-                                    child: Container(
-                                      height: 100,
-                                      width: 150,
-                                      padding: const EdgeInsets.all(5),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(5),
-                                        border: Border.all(
-                                          color: !validate
-                                              ? Colors.red
-                                              : _aliPay
-                                                  ? AppColor.primary
-                                                  : AppColor.paragraph.withOpacity(0.2),
-                                          width: 1,
-                                        ),
+                                        )
+                                      : null,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  children: [
+                                    TextButton(
+                                      onPressed: () {
+                                        setState(() {
+                                          validate = true;
+                                          _wechatPay = false;
+                                          _aliPay = true;
+                                          field.didChange(true);
+                                        });
+                                      },
+                                      style: TextButton.styleFrom(
+                                        padding: const EdgeInsets.only(top: 10),
+                                        splashFactory: NoSplash.splashFactory,
+                                        foregroundColor: Colors.white,
                                       ),
-                                      child: Image.asset(
-                                        'assets/images/alipay.png',
-                                        fit: BoxFit.fitWidth,
-                                      ),
-                                    ),
-                                  ),
-                                  TextButton(
-                                    onPressed: () {
-                                      setState(() {
-                                        validate = true;
-                                        _aliPay = false;
-                                        _wechatPay = true;
-                                        field.didChange(true);
-                                      });
-                                    },
-                                    style: TextButton.styleFrom(
-                                      padding: const EdgeInsets.fromLTRB(0, 15, 0, 10),
-                                      splashFactory: NoSplash.splashFactory,
-                                      foregroundColor: Colors.white,
-                                    ),
-                                    child: Container(
-                                      height: 100,
-                                      width: 150,
-                                      padding: const EdgeInsets.all(5),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(5),
-                                        border: Border.all(
-                                          color: !validate
-                                              ? Colors.red
-                                              : _wechatPay
-                                                  ? AppColor.primary
-                                                  : AppColor.paragraph.withOpacity(0.2),
-                                          width: 1,
+                                      child: Container(
+                                        height: 75,
+                                        width: 120,
+                                        padding: const EdgeInsets.all(5),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(5),
+                                          border: Border.all(
+                                            color: !validate
+                                                ? Colors.red
+                                                : _aliPay
+                                                    ? AppColor.primary
+                                                    : AppColor.paragraph.withOpacity(0.2),
+                                            width: 1,
+                                          ),
+                                        ),
+                                        child: Image.asset(
+                                          'assets/images/alipay.png',
+                                          fit: BoxFit.fitWidth,
                                         ),
                                       ),
-                                      child: Image.asset(
-                                        'assets/images/wechatpay.jpg',
-                                        fit: BoxFit.contain,
+                                    ),
+                                    TextButton(
+                                      onPressed: () {
+                                        setState(() {
+                                          validate = true;
+                                          _aliPay = false;
+                                          _wechatPay = true;
+                                          field.didChange(true);
+                                        });
+                                      },
+                                      style: TextButton.styleFrom(
+                                        padding: const EdgeInsets.only(top: 10),
+                                        splashFactory: NoSplash.splashFactory,
+                                        foregroundColor: Colors.white,
+                                      ),
+                                      child: Container(
+                                        height: 75,
+                                        width: 120,
+                                        padding: const EdgeInsets.all(5),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(5),
+                                          border: Border.all(
+                                            color: !validate
+                                                ? Colors.red
+                                                : _wechatPay
+                                                    ? AppColor.primary
+                                                    : AppColor.paragraph.withOpacity(0.2),
+                                            width: 1,
+                                          ),
+                                        ),
+                                        child: Image.asset(
+                                          'assets/images/wechatpay.jpg',
+                                          fit: BoxFit.contain,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                      )
-                    ],
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        )
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(

@@ -117,14 +117,14 @@ class _ReportScreenState extends State<ReportScreen> {
                 LayoutBox(
                   title: L10n.of(context)!.userInfo,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         SizedBox(
                           width: MediaQuery.of(context).size.width * 0.28,
                           child: CircleAvatar(
-                            radius: 50.0,
+                            radius: 42.0,
                             backgroundImage: NetworkImage(widget.partner!.avatar),
                           ),
                         ),

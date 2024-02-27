@@ -59,7 +59,7 @@ class ClosedDealScreen extends StatelessWidget {
                     child: Row(
                       children: [
                         Text(
-                          '${L10n.of(context)!.closeTime}:',
+                          '${L10n.of(context)!.closeTime}: ',
                           style: TextStyle(
                             color: AppColor.title,
                             fontSize: 14,

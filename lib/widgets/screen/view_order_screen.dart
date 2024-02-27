@@ -170,16 +170,20 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             ),
             PopupMenuItem(
               value: 3,
-              onTap: () {
+              onTap: () async {
+                Partner? owner = await Partner.fetchPartnerById(widget.order.ownerId);
                 if (_user.isLoggedIn) {
+                  if (!context.mounted) return;
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => ReportScreen(
                         order: widget.order,
+                        partner: owner,
                       ),
                     ),
                   );
                 } else {
+                  if (!context.mounted) return;
                   AppToast.warn(L10n.of(context)!.notLoggedIn);
                   Navigator.of(context).push(
                     MaterialPageRoute(
@@ -353,13 +357,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           ),
                         ),
                         Container(
-                          margin: const EdgeInsets.only(bottom: 10),
+                          margin: const EdgeInsets.only(bottom: 15),
                           height: 5,
                           color: AppColor.secondary,
                         ),
                       ] else ...[
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(10, 12, 10, 0),
+                          padding: const EdgeInsets.fromLTRB(10, 12, 10, 15),
                           child: Text(
                             widget.order.title,
                             style: TextStyle(
@@ -418,9 +422,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           ),
                         ),
                       ],
-                      const SizedBox(
-                        height: 5,
-                      ),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
                         child: SizedBox(
@@ -518,7 +519,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         ),
                       ),
                       const SizedBox(
-                        height: 5,
+                        height: 8,
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 10.0),
@@ -527,11 +528,12 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           children: [
                             Row(
                               mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Icon(
                                   Icons.location_on,
-                                  color: AppColor.title,
-                                  size: 17,
+                                  color: AppColor.paragraph,
+                                  size: 18,
                                 ),
                                 Flexible(
                                   child: Text(
@@ -551,7 +553,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               children: [
                                 Icon(
                                   Icons.visibility,
-                                  color: AppColor.title,
+                                  color: AppColor.paragraph,
                                   size: 18,
                                 ),
                                 const SizedBox(
@@ -561,7 +563,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   widget.order.views.toString(),
                                   style: TextStyle(
                                     color: AppColor.title,
-                                    fontSize: 13,
+                                    fontSize: 14,
                                   ),
                                 )
                               ],
@@ -571,7 +573,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                       ),
                       if (widget.order.tags != null && widget.order.tags!.isNotEmpty)
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 5, 12, 0),
+                          padding: const EdgeInsets.fromLTRB(12, 15, 12, 0),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -631,7 +633,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           ),
                         ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+                        padding: const EdgeInsets.fromLTRB(12, 15, 12, 0),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
@@ -670,7 +672,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                       ),
                       widget.order.imageUrls.isNotEmpty
                           ? Padding(
-                              padding: const EdgeInsets.all(12),
+                              padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
@@ -752,7 +754,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             )
                           : Container(),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                        padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
                         child: widget.order.address?.fullAddress.get(SupportedLocale.zhHk) != null
                             ? SizedBox(
                                 width: MediaQuery.of(context).size.width * 0.9,

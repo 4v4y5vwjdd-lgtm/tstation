@@ -40,76 +40,73 @@ class _TextRatingBarState extends State<TextRatingBar> {
     return FormField(
       key: _fieldKey,
       builder: (FormFieldState<double> field) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5.0),
-          child: Row(
-            mainAxisAlignment: widget.center ? MainAxisAlignment.center : MainAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: AppLocalization.currentLocale != SupportedLocale.en ? 60 : 85,
-                child: Text(
-                  widget.text ?? '',
-                  style: TextStyle(
-                    color: AppColor.primary,
-                    fontSize: 14,
-                  ),
-                  // textAlign: TextAlign.end,
+        return Row(
+          mainAxisAlignment: widget.center ? MainAxisAlignment.center : MainAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: AppLocalization.currentLocale != SupportedLocale.en ? 60 : 85,
+              child: Text(
+                widget.text ?? '',
+                style: TextStyle(
+                  color: AppColor.primary,
+                  fontSize: 14,
                 ),
+                // textAlign: TextAlign.end,
               ),
-              SizedBox(
-                width: 110,
-                child: PannableRatingBar(
-                  rate: rating ?? 0.0,
-                  valueTransformer:
-                      widget.initialValue != null ? rawValueTransformer : (value) => value.round().toDouble(),
-                  gestureType: GestureType.tapOnly,
-                  items: List.generate(
-                    5,
-                    (index) => RatingWidget(
-                      selectedColor: AppColor.secondary,
-                      unSelectedColor: Colors.grey,
-                      child: TextButton(
-                        onPressed: null,
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size(0, 0),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          padding: EdgeInsets.zero,
+            ),
+            SizedBox(
+              width: 110,
+              child: PannableRatingBar(
+                rate: rating ?? 0.0,
+                valueTransformer:
+                    widget.initialValue != null ? rawValueTransformer : (value) => value.round().toDouble(),
+                gestureType: GestureType.tapOnly,
+                items: List.generate(
+                  5,
+                  (index) => RatingWidget(
+                    selectedColor: AppColor.secondary,
+                    unSelectedColor: Colors.grey,
+                    child: TextButton(
+                      onPressed: null,
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(0, 0),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: EdgeInsets.zero,
+                      ),
+                      child: ColorFiltered(
+                        colorFilter: const ColorFilter.mode(
+                          Colors.grey,
+                          BlendMode.srcIn,
                         ),
-                        child: ColorFiltered(
-                          colorFilter: const ColorFilter.mode(
-                            Colors.grey,
-                            BlendMode.srcIn,
-                          ),
-                          child: Image.asset(
-                            'assets/images/square-star.png',
-                            height: 20,
-                          ),
+                        child: Image.asset(
+                          'assets/images/square-star.png',
+                          height: 20,
                         ),
                       ),
                     ),
                   ),
-                  onChanged: widget.initialValue != null
-                      ? null
-                      : (value) {
-                          setState(() {
-                            rating = value;
-                          });
-                          widget.onChanged?.call(value);
-                        },
+                ),
+                onChanged: widget.initialValue != null
+                    ? null
+                    : (value) {
+                        setState(() {
+                          rating = value;
+                        });
+                        widget.onChanged?.call(value);
+                      },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 8.0),
+              child: Text(
+                widget.appendText ?? (rating?.toStringAsFixed(1) ?? '0.0'),
+                style: TextStyle(
+                  color: AppColor.paragraph.withOpacity(0.8),
+                  fontSize: 14,
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.only(left: 8.0),
-                child: Text(
-                  widget.appendText ?? (rating?.toStringAsFixed(1) ?? '0.0'),
-                  style: TextStyle(
-                    color: AppColor.paragraph.withOpacity(0.8),
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         );
       },
     );

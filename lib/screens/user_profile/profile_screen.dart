@@ -183,7 +183,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       _user.username,
                                       style: TextStyle(
                                         height: 1.3,
-                                        fontSize: 18,
+                                        fontSize: 16,
                                         color: AppColor.title,
                                       ),
                                     ),

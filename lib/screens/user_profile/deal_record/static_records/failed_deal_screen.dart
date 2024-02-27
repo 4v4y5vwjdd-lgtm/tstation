@@ -205,6 +205,9 @@ class FailedDealScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
+                            const SizedBox(
+                              height: 5,
+                            ),
                             Row(
                               children: [
                                 Text(
@@ -225,6 +228,9 @@ class FailedDealScreen extends StatelessWidget {
                               ],
                             ),
                             if (isOwner) ...[
+                              const SizedBox(
+                                height: 5,
+                              ),
                               Row(
                                 children: [
                                   Text(
@@ -244,6 +250,9 @@ class FailedDealScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
+                              const SizedBox(
+                                height: 5,
+                              ),
                               Row(
                                 children: [
                                   Text(
@@ -261,6 +270,9 @@ class FailedDealScreen extends StatelessWidget {
                                     ),
                                   ),
                                 ],
+                              ),
+                              const SizedBox(
+                                height: 5,
                               ),
                               Row(
                                 children: [
@@ -281,6 +293,9 @@ class FailedDealScreen extends StatelessWidget {
                                 ],
                               ),
                             ],
+                            const SizedBox(
+                              height: 5,
+                            ),
                             Row(
                               children: [
                                 Text(

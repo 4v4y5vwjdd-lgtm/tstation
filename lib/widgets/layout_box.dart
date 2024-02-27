@@ -32,6 +32,7 @@ class LayoutBox extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     color: AppColor.title,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 if (subtitle != null)

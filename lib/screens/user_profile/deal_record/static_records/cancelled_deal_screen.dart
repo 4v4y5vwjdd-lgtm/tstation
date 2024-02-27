@@ -347,6 +347,9 @@ class CancelledDealScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
+                              const SizedBox(
+                                height: 5,
+                              ),
                               Row(
                                 children: [
                                   Text(
@@ -365,6 +368,9 @@ class CancelledDealScreen extends StatelessWidget {
                                     ),
                                   ),
                                 ],
+                              ),
+                              const SizedBox(
+                                height: 5,
                               ),
                               Row(
                                 children: [
@@ -385,6 +391,9 @@ class CancelledDealScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
+                              const SizedBox(
+                                height: 5,
+                              ),
                               Row(
                                 children: [
                                   Text(
@@ -402,6 +411,9 @@ class CancelledDealScreen extends StatelessWidget {
                                     ),
                                   ),
                                 ],
+                              ),
+                              const SizedBox(
+                                height: 5,
                               ),
                               Row(
                                 children: [
