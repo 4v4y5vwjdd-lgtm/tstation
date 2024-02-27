@@ -233,8 +233,8 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                             children: [
                               Text(
                                 L10n.of(context)!.username,
-                                style: const TextStyle(
-                                  color: Colors.black,
+                                style: TextStyle(
+                                  color: AppColor.title,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w400,
                                 ),
@@ -291,8 +291,8 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                             children: [
                               Text(
                                 L10n.of(context)!.birth,
-                                style: const TextStyle(
-                                  color: Colors.black,
+                                style: TextStyle(
+                                  color: AppColor.title,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w400,
                                 ),
@@ -347,8 +347,8 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                             children: [
                               Text(
                                 L10n.of(context)!.userTitle,
-                                style: const TextStyle(
-                                  color: Colors.black,
+                                style: TextStyle(
+                                  color: AppColor.title,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w400,
                                 ),
@@ -403,8 +403,8 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                             children: [
                               Text(
                                 L10n.of(context)!.firstname,
-                                style: const TextStyle(
-                                  color: Colors.black,
+                                style: TextStyle(
+                                  color: AppColor.title,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w400,
                                 ),
@@ -459,8 +459,8 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                             children: [
                               Text(
                                 L10n.of(context)!.lastname,
-                                style: const TextStyle(
-                                  color: Colors.black,
+                                style: TextStyle(
+                                  color: AppColor.title,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w400,
                                 ),
@@ -524,8 +524,8 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                             children: [
                               Text(
                                 L10n.of(context)!.email,
-                                style: const TextStyle(
-                                  color: Colors.black,
+                                style: TextStyle(
+                                  color: AppColor.title,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w400,
                                 ),
@@ -581,8 +581,8 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                             children: [
                               Text(
                                 L10n.of(context)!.des,
-                                style: const TextStyle(
-                                  color: Colors.black,
+                                style: TextStyle(
+                                  color: AppColor.title,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w400,
                                 ),

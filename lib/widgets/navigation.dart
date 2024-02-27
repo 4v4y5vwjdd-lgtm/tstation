@@ -366,10 +366,10 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                     children: [
                       Text(
                         displayCountryName(currentCountry),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w400,
-                          color: Colors.black,
+                          color: AppColor.title,
                         ),
                       ),
                       Padding(

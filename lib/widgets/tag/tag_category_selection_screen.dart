@@ -170,8 +170,8 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                           children: [
                             Text(
                               widget.description ?? L10n.of(context)!.maxTags(widget.capacity),
-                              style: const TextStyle(
-                                color: Colors.black,
+                              style: TextStyle(
+                                color: AppColor.title,
                                 fontSize: 13,
                               ),
                             ),
@@ -281,7 +281,10 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                                 padding: const EdgeInsets.only(bottom: 5.0),
                                 child: Text(
                                   '${L10n.of(context)!.selectedTags} ${_selectedOptions.length}/${widget.capacity}',
-                                  style: const TextStyle(fontSize: 14),
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: AppColor.title,
+                                  ),
                                 ),
                               ),
                               Wrap(
@@ -307,7 +310,10 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                                 padding: const EdgeInsets.only(bottom: 5.0),
                                 child: Text(
                                   L10n.of(context)!.tags,
-                                  style: const TextStyle(fontSize: 14),
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: AppColor.title,
+                                  ),
                                 ),
                               ),
                             if (_currentOptions != null && _currentOptions!.isNotEmpty)
