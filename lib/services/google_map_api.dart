@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 //import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +15,8 @@ Map<String, String> _header = {
   'Content-type': 'application/json',
   'Accept': 'application/json',
 };
+
+final String _apiKey = Platform.isIOS ? dotenv.get('IOS_GOOGLE_GEO_API_KEY') : dotenv.get('GOOGLE_GEO_API_KEY');
 
 /// Query list of places matching the text string and any location bias that has been set.
 ///
@@ -40,7 +43,7 @@ Future<Iterable<MapAddress>> textSearch(
       '/maps/api/place/textsearch/json',
       {
         'query': input,
-        'key': apiKey ?? dotenv.get('GOOGLE_GEO_API_KEY'),
+        'key': apiKey ?? _apiKey,
         'radius': radius,
         'language': language,
         'location': location,
@@ -82,7 +85,7 @@ Future<Iterable<MapAddress>> rGeocoding(
       '/maps/api/geocode/json',
       {
         'latlng': '${latlng.latitude},${latlng.longitude}',
-        'key': apiKey ?? dotenv.get('GOOGLE_GEO_API_KEY'),
+        'key': apiKey ?? _apiKey,
         'language': language,
         'result_type': resultType,
         'location_type': locationType,
