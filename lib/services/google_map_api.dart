@@ -15,8 +15,6 @@ Map<String, String> _header = {
   'Accept': 'application/json',
 };
 
-// final String _apiKey = dotenv.get('GOOGLE_GEO_API_KEY');
-
 /// Query list of places matching the text string and any location bias that has been set.
 ///
 /// https://developers.google.com/maps/documentation/places/web-service/search-text
@@ -56,6 +54,7 @@ Future<Iterable<MapAddress>> textSearch(
     headers: _header,
   )
       .then((value) {
+    print(value.body);
     var results = (json.decode(value.body)['results'] as List).cast<Map<String, dynamic>>();
     return results.map(
       (addr) => MapAddress.fromMapApiJson(addr),
@@ -92,6 +91,7 @@ Future<Iterable<MapAddress>> rGeocoding(
     headers: _header,
   )
       .then((value) {
+    print(value.body);
     var results = (json.decode(value.body)['results'] as List).cast<Map<String, dynamic>>();
     return results.map((addr) => MapAddress.fromMapApiJson(addr));
   });

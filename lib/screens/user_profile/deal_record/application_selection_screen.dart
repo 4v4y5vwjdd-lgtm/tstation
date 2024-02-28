@@ -85,7 +85,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                             children: [
                               for (int i = 0; i < _applicants[0].length; i++)
                                 Padding(
-                                  padding: EdgeInsets.only(bottom: i != _applicants[0].length - 1 ? 15.0 : 0),
+                                  padding: EdgeInsets.only(bottom: i != _applicants[0].length - 1 ? 25.0 : 0),
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
@@ -290,7 +290,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                 ),
                               for (int i = 0; i < _applicants[1].length; i++)
                                 Padding(
-                                  padding: const EdgeInsets.only(bottom: 15.0),
+                                  padding: EdgeInsets.only(bottom: i != _applicants[1].length - 1 ? 25.0 : 0),
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
@@ -317,66 +317,75 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                           ),
                                         ),
                                       ),
-                                      SizedBox(
-                                        width: MediaQuery.of(context).size.width * 0.4,
-                                        child: Row(
-                                          children: [
-                                            Icon(
-                                              Icons.person,
-                                              size: 18,
-                                              color: AppColor.primary,
-                                            ),
-                                            Expanded(
-                                              child: Text(
-                                                _applicants[1][i].username,
-                                                style: TextStyle(
-                                                  color: AppColor.primary,
-                                                  fontSize: 13,
-                                                ),
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      TextButton(
-                                        style: TextButton.styleFrom(
-                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                          minimumSize: const Size(0, 0),
-                                        ),
-                                        onPressed: () {
+                                      GestureDetector(
+                                        onTap: () {
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
                                               builder: (context) => PartnerDetailsScreen(partner: _applicants[1][i]),
                                             ),
                                           );
                                         },
-                                        child: Column(
-                                          children: [
-                                            Text(
-                                              timeAgoDisplay(
-                                                DateTime.fromMillisecondsSinceEpoch(
-                                                  _applicants[1][i].applyTimestamp! * 1000,
+                                        child: Container(
+                                          margin: const EdgeInsets.only(right: 8),
+                                          color: Colors.transparent,
+                                          child: Row(
+                                            children: [
+                                              Container(
+                                                margin:
+                                                    EdgeInsets.only(right: MediaQuery.of(context).size.width * 0.09),
+                                                width: MediaQuery.of(context).size.width * 0.4,
+                                                child: Row(
+                                                  children: [
+                                                    Icon(
+                                                      Icons.person,
+                                                      size: 18,
+                                                      color: AppColor.primary,
+                                                    ),
+                                                    Expanded(
+                                                      child: Text(
+                                                        _applicants[1][i].username,
+                                                        style: TextStyle(
+                                                          color: AppColor.primary,
+                                                          fontSize: 13,
+                                                        ),
+                                                        overflow: TextOverflow.ellipsis,
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
                                               ),
-                                              style: TextStyle(
-                                                color: AppColor.paragraph,
-                                                fontSize: 10,
+                                              Column(
+                                                children: [
+                                                  SizedBox(
+                                                    width: MediaQuery.of(context).size.width * 0.15,
+                                                    child: Text(
+                                                      timeAgoDisplay(
+                                                        DateTime.fromMillisecondsSinceEpoch(
+                                                          _applicants[1][i].applyTimestamp! * 1000,
+                                                        ),
+                                                      ),
+                                                      style: TextStyle(
+                                                        color: AppColor.paragraph,
+                                                        fontSize: 10,
+                                                      ),
+                                                      maxLines: 1,
+                                                      overflow: TextOverflow.fade,
+                                                      softWrap: false,
+                                                      textAlign: TextAlign.center,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(
+                                                    height: 5,
+                                                  ),
+                                                  Icon(
+                                                    Icons.arrow_forward_ios,
+                                                    size: 15,
+                                                    color: AppColor.paragraph,
+                                                  ),
+                                                ],
                                               ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.fade,
-                                              softWrap: false,
-                                              textAlign: TextAlign.center,
-                                            ),
-                                            const SizedBox(
-                                              height: 5,
-                                            ),
-                                            Icon(
-                                              Icons.arrow_forward_ios,
-                                              size: 15,
-                                              color: AppColor.paragraph,
-                                            ),
-                                          ],
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ],

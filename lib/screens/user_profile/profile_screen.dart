@@ -63,8 +63,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
       int count = _user.statusCount[status];
       return Container(
         alignment: Alignment.center,
-        width: 14,
-        height: 14,
+        width: 15,
+        height: 15,
         child: Text(
           count >= 100 ? '99+' : count.toString(),
           style: const TextStyle(

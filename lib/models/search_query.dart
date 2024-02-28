@@ -14,7 +14,6 @@ import 'tag.dart';
 
 class SearchQuery {
   final Position? position;
-  final String? googleMapId;
   Map<SortingOption, SortingOrder>? sortingOptions;
   final List<Tag>? tags;
   final RangeValues? priceRange;
@@ -24,7 +23,6 @@ class SearchQuery {
   final Map<String, dynamic>? address;
 
   SearchQuery({
-    this.googleMapId,
     this.sortingOptions,
     this.tags,
     this.priceRange,
@@ -39,7 +37,6 @@ class SearchQuery {
     return {
       'pos_lat': position?.latitude.toString(),
       'pos_lng': position?.longitude.toString(),
-      'google_map_id': googleMapId,
       'sort_price': sortingOptions?[SortingOption.price]?.queryText,
       'sort_distance': sortingOptions?[SortingOption.distance]?.queryText,
       'sort_time': sortingOptions?[SortingOption.time]?.queryText,
@@ -67,7 +64,6 @@ class SearchQuery {
   }) {
     return SearchQuery(
       position: position == null ? this.position : position.value,
-      googleMapId: placeId == null ? googleMapId : placeId.value,
       sortingOptions: sortingOptions == null ? this.sortingOptions : sortingOptions.value,
       tags: tags == null ? this.tags : tags.value,
       priceRange: priceRange == null ? this.priceRange : priceRange.value,

@@ -375,7 +375,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                       ],
                       if (widget.order.statusId == 35) ...[
                         Padding(
-                          padding: const EdgeInsets.only(left: 10, top: 5),
+                          padding: const EdgeInsets.only(left: 10, bottom: 15),
                           child: Row(
                             children: [
                               Icon(

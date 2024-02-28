@@ -89,6 +89,7 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
           ),
           centerTitle: true,
         ),
+        resizeToAvoidBottomInset: false,
         body: Stack(
           children: [
             SingleChildScrollView(

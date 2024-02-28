@@ -452,6 +452,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                   child: FloatingActionButton(
                     heroTag: null,
                     onPressed: () async {
+                      print(_getIt.get<User>().token);
                       if (!_getIt.get<User>().isLoggedIn) {
                         AppToast.info(L10n.of(context)!.notLoggedIn);
                         Navigator.of(context).push(

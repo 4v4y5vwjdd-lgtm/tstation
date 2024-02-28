@@ -73,7 +73,6 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
   int _filterCount() {
     var count = 0;
     if (_query.keyword != null && _query.keyword!.isNotEmpty) count += 1;
-    if (_query.googleMapId != null && _query.googleMapId!.isNotEmpty) count += 1;
     if (_query.address != null && _query.address!.isNotEmpty) count += 1;
     if (_query.radius != null && _query.radius! > 0) count += 1;
     if (_query.priceRange != null) count += 1;
