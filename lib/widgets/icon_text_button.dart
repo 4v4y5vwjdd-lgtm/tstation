@@ -61,13 +61,6 @@ class IconTextButton extends StatelessWidget {
                       if (loadingProgress == null) return child;
                       return const CircularProgressIndicator();
                     },
-                    errorBuilder: (context, error, stackTrace) {
-                      return Image.asset(
-                        'assets/images/btn/file_not_found.png',
-                        width: 50,
-                        height: 50,
-                      );
-                    },
                     semanticLabel: image?.semanticLabel,
                     excludeFromSemantics: image!.excludeFromSemantics,
                     width: 50,

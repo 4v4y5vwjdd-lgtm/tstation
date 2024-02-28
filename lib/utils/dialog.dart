@@ -1763,17 +1763,12 @@ void captchaDialog({
               fontWeight: FontWeight.w400,
             ),
             controller: controller,
-            image: Global.captchaImagePath != null
-                ? Image.network(
-                    Global.captchaImagePath!,
-                    fit: BoxFit.fitWidth,
-                  )
-                : Image.asset(
-                    'assets/images/slider-photo-sample.jpeg',
-                    fit: BoxFit.fitWidth,
-                  ),
-            colorBar: AppColor.primary.withOpacity(0.9),
-            colorCaptChar: AppColor.primary.withOpacity(0.9),
+            image: Image.network(
+              Global.captchaImagePath!,
+              fit: BoxFit.fitWidth,
+            ),
+            colorBar: AppColor.secondary,
+            colorCaptChar: AppColor.secondary,
             onConfirm: (confirm) async {
               await Future.delayed(
                 const Duration(milliseconds: 500),

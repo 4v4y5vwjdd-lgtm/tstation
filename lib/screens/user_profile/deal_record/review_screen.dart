@@ -331,7 +331,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
                               HorizontalIconTextButton(
-                                image: 'assets/images/btn/king.png',
                                 text: L10n.of(context)!.good,
                                 isSelected: _good,
                                 onTap: () {
@@ -343,7 +342,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                 },
                               ),
                               HorizontalIconTextButton(
-                                image: 'assets/images/btn/pro.png',
                                 text: L10n.of(context)!.mid,
                                 isSelected: _mid,
                                 onTap: () {
@@ -355,7 +353,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                 },
                               ),
                               HorizontalIconTextButton(
-                                image: 'assets/images/btn/new.png',
                                 text: L10n.of(context)!.bad,
                                 isSelected: _bad,
                                 onTap: () {
