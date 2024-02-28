@@ -187,6 +187,15 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                                     errorMsg = null;
                                   });
                                 },
+                                validator: (value) {
+                                  if (value!.contains(
+                                    RegExp(
+                                        r'(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])'),
+                                  )) {
+                                    return L10n.of(context)!.tagNoEmoji;
+                                  }
+                                  return null;
+                                },
                                 decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(5),
@@ -215,7 +224,7 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                                                 var res = await Api().post(
                                                   path: '/api/tag',
                                                   payload: {
-                                                    'tag': _searchQueryController.text,
+                                                    'tag': _searchQueryController.text.replaceAll(RegExp(r'\s+'), ''),
                                                   },
                                                 );
                                                 if (!(res?.success ?? false)) {
@@ -226,7 +235,10 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                                                   AppToast.success(res!.message);
                                                   setState(() {
                                                     _selectedOptions.add(
-                                                      Tag(text: _searchQueryController.text),
+                                                      Tag(
+                                                        text:
+                                                            _searchQueryController.text.replaceAll(RegExp(r'\s+'), ''),
+                                                      ),
                                                     );
                                                   });
                                                 }

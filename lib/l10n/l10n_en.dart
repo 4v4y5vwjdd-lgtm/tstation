@@ -906,7 +906,7 @@ class L10nEn extends L10n {
   String get waitingReply => 'Waiting for reply...';
 
   @override
-  String get findSomeGoodStuff => 'Find some good stuff...';
+  String get findSomeGoodStuff => 'What to pick up today...';
 
   @override
   String get noMore => 'You\'ve reached the end';
@@ -1149,4 +1149,7 @@ class L10nEn extends L10n {
 
   @override
   String get maxTagsException => 'Number of tags selected has reached the maximum.';
+
+  @override
+  String get tagNoEmoji => 'Tag cannot contain emojis';
 }

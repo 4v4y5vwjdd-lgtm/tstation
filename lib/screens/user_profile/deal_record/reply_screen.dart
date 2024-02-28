@@ -124,6 +124,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 ),
                               ],
                             ),
+                            const SizedBox(
+                              height: 5,
+                            ),
                             Row(
                               children: [
                                 Text(
@@ -145,6 +148,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             ),
                             if (widget.cancelledOrder != null) ...[
                               if (widget.isOwner) ...[
+                                const SizedBox(
+                                  height: 5,
+                                ),
                                 Row(
                                   children: [
                                     Text(
@@ -164,6 +170,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                     ),
                                   ],
                                 ),
+                                const SizedBox(
+                                  height: 5,
+                                ),
                                 Row(
                                   children: [
                                     Text(
@@ -181,6 +190,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                       ),
                                     ),
                                   ],
+                                ),
+                                const SizedBox(
+                                  height: 5,
                                 ),
                                 Row(
                                   children: [
@@ -202,6 +214,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                   ],
                                 ),
                               ],
+                              const SizedBox(
+                                height: 5,
+                              ),
                               Row(
                                 children: [
                                   Text(
@@ -221,6 +236,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                   ),
                                 ],
                               ),
+                              const SizedBox(
+                                height: 5,
+                              ),
                               Row(
                                 children: [
                                   Text(
@@ -239,20 +257,26 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                   ),
                                 ],
                               ),
-                              widget.isOwner
-                                  ? SizedBox(
-                                      width: MediaQuery.of(context).size.width * 0.9,
-                                      child: Text(
-                                        L10n.of(context)!.changeToApply,
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: AppColor.primary,
-                                        ),
-                                        maxLines: 2,
-                                      ),
-                                    )
-                                  : Container(),
+                              if (widget.isOwner) ...[
+                                const SizedBox(
+                                  height: 5,
+                                ),
+                                SizedBox(
+                                  width: MediaQuery.of(context).size.width * 0.9,
+                                  child: Text(
+                                    L10n.of(context)!.changeToApply,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: AppColor.primary,
+                                    ),
+                                    maxLines: 2,
+                                  ),
+                                )
+                              ],
                             ] else ...[
+                              const SizedBox(
+                                height: 5,
+                              ),
                               Row(
                                 children: [
                                   Text(
@@ -271,6 +295,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                     ),
                                   ),
                                 ],
+                              ),
+                              const SizedBox(
+                                height: 5,
                               ),
                               Row(
                                 children: [
@@ -291,6 +318,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                   ),
                                 ],
                               ),
+                              const SizedBox(
+                                height: 5,
+                              ),
                               Row(
                                 children: [
                                   Text(
@@ -308,6 +338,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                     ),
                                   ),
                                 ],
+                              ),
+                              const SizedBox(
+                                height: 5,
                               ),
                               Row(
                                 children: [
@@ -328,6 +361,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                   ),
                                 ],
                               ),
+                              const SizedBox(
+                                height: 5,
+                              ),
                               Row(
                                 children: [
                                   Text(
@@ -346,6 +382,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                     ),
                                   ),
                                 ],
+                              ),
+                              const SizedBox(
+                                height: 5,
                               ),
                               SizedBox(
                                 width: MediaQuery.of(context).size.width * 0.9,

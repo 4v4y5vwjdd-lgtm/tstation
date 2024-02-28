@@ -37,7 +37,7 @@
   "pReply": "待回应",
   "pComplete": "待完成",
   "pRate": "待评价",
-  "pApply": "待申请",
+  "pApply": "待接单",
   "pPost": "待发布",
   "applying": "申请中",
   "processing": "进行中",
@@ -295,12 +295,12 @@
   "waitForDealerConfirm": "等待发者确认...",
   "dealerNotConfirmTip": "如发者3天内没有确认系统将会为你自动确认任务完成",
   "waitingReply": "待回应...",
-  "findSomeGoodStuff": "找好东西...",
+  "findSomeGoodStuff": "今天想接什么...",
   "noMore": "已到底",
   "loading": "加载中...",
   "pullToLoadMore": "上拉以加载更多",
   "favorite": "收藏",
-  "favorited": "Favorited",
+  "favorited": "已收藏",
   "refreshed": "已重新整理",
   "profile2": "我的",
   "mapRangeSearch": "任务起点800米范围内才能申请的任务",
@@ -374,5 +374,6 @@
   "selectedTags": "已选标签",
   "searchTag": "搜寻标签...",
   "selectTagOrCategory": "选择类别或标签",
-  "maxTagsException": "标签数量已达上限"
+  "maxTagsException": "标签数量已达上限",
+  "tagNoEmoji": "标签不得包含表情符号"
 }

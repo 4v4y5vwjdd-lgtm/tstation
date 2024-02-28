@@ -298,7 +298,7 @@
   "waitForDealerConfirm": "Waiting for dealer to confirm...",
   "dealerNotConfirmTip": "If dealer does not confirm within 3 days, the system will automatically confirm that the deal has been completed.",
   "waitingReply": "Waiting for reply...",
-  "findSomeGoodStuff": "Find some good stuff...",
+  "findSomeGoodStuff": "What to pick up today...",
   "noMore": "You've reached the end",
   "loading": "Loading...",
   "pullToLoadMore": "Pull to load more",
@@ -377,5 +377,6 @@
   "selectedTags": "Selected Tags",
   "searchTag": "Search or Create Tag...",
   "selectTagOrCategory": "Select Tags/Categories",
-  "maxTagsException": "Number of tags selected has reached the maximum."
+  "maxTagsException": "Number of tags selected has reached the maximum.",
+  "tagNoEmoji": "Tag cannot contain emojis"
 }

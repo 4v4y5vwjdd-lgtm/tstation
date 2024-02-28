@@ -425,18 +425,10 @@ class _OrderScreenState extends State<OrderScreen> {
           order['address']['city_code'] = null;
         }
       }
-      // bool categoryUpdate = _getOrder().categories?.length != widget.order!.categories.length;
-      // if (!categoryUpdate) {
-      //   for (int i = 0; i < widget.order!.categories.length; i++) {
-      //     if (_getOrder().categories?[i].name != widget.order!.categories[i].name) {
-      //       categoryUpdate = true;
-      //       break;
-      //     }
-      //   }
-      // }
-      // if (!categoryUpdate) {
-      //   order['categories'] = null;
-      // }
+      if (const DeepCollectionEquality().equals(_getOrder().tags, widget.order?.tags)) {
+        // To indicate that the tags do not need to be updated
+        order['tags'] = null;
+      }
       try {
         await Api()
             .post(

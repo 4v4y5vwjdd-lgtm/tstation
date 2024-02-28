@@ -331,8 +331,8 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                     ),
                     child: Icon(
                       listView ? Icons.grid_view_outlined : Icons.format_list_bulleted,
-                      color: AppColor.paragraph.withOpacity(0.8),
-                      size: 20,
+                      color: AppColor.primary,
+                      size: 25,
                     ),
                   ),
                 ),

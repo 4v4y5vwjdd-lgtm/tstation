@@ -106,7 +106,7 @@ class L10nZh extends L10n {
   String get pRate => '待评价';
 
   @override
-  String get pApply => '待申请';
+  String get pApply => '待接单';
 
   @override
   String get pPost => '待发布';
@@ -899,7 +899,7 @@ class L10nZh extends L10n {
   String get waitingReply => '待回应...';
 
   @override
-  String get findSomeGoodStuff => '找好东西...';
+  String get findSomeGoodStuff => '今天想接什么...';
 
   @override
   String get noMore => '已到底';
@@ -914,7 +914,7 @@ class L10nZh extends L10n {
   String get favorite => '收藏';
 
   @override
-  String get favorited => 'Favorited';
+  String get favorited => '已收藏';
 
   @override
   String get refreshed => '已重新整理';
@@ -1130,6 +1130,9 @@ class L10nZh extends L10n {
 
   @override
   String get maxTagsException => '标签数量已达上限';
+
+  @override
+  String get tagNoEmoji => '标签不得包含表情符号';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1236,7 +1239,7 @@ class L10nZhHk extends L10nZh {
   String get pRate => '待評價';
 
   @override
-  String get pApply => '待申請';
+  String get pApply => '待接單';
 
   @override
   String get pPost => '待發佈';
@@ -2029,7 +2032,7 @@ class L10nZhHk extends L10nZh {
   String get waitingReply => '待回應...';
 
   @override
-  String get findSomeGoodStuff => '找好東西...';
+  String get findSomeGoodStuff => '今天想接什麼...';
 
   @override
   String get noMore => '已到底';
@@ -2260,4 +2263,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get maxTagsException => '標籤數量已達上限';
+
+  @override
+  String get tagNoEmoji => '標籤不得包含表情符號';
 }

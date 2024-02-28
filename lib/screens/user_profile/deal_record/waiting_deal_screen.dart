@@ -282,6 +282,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   ),
                                 ],
                               ),
+                              const SizedBox(
+                                height: 5,
+                              ),
                               Row(
                                 children: [
                                   Text(
@@ -300,6 +303,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     ),
                                   ),
                                 ],
+                              ),
+                              const SizedBox(
+                                height: 5,
                               ),
                               Row(
                                 children: [
@@ -320,68 +326,77 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   ),
                                 ],
                               ),
-                              widget.isOwner
-                                  ? Row(
-                                      children: [
-                                        Text(
-                                          '${L10n.of(context)!.paymentMethod}: ',
-                                          style: TextStyle(
-                                            color: AppColor.title,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        Text(
-                                          paymentMethod ?? '',
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                      ],
-                                    )
-                                  : receiveMethod != null
-                                      ? Row(
-                                          children: [
-                                            Text(
-                                              '${L10n.of(context)!.receiveMethod}: ',
-                                              style: TextStyle(
-                                                color: AppColor.title,
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                            Text(
-                                              receiveMethod ?? '',
-                                              style: TextStyle(
-                                                color: AppColor.paragraph,
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                          ],
-                                        )
-                                      : Container(),
-                              widget.isOwner
-                                  ? Row(
-                                      children: [
-                                        Text(
-                                          '${L10n.of(context)!.paymentTime}: ',
-                                          style: TextStyle(
-                                            color: AppColor.title,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        Text(
-                                          paymentTime ?? '',
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 14,
-                                            height: 1.4,
-                                          ),
-                                        ),
-                                      ],
-                                    )
-                                  : Container(),
+                              if (widget.isOwner) ...[
+                                const SizedBox(
+                                  height: 5,
+                                ),
+                                Row(
+                                  children: [
+                                    Text(
+                                      '${L10n.of(context)!.paymentMethod}: ',
+                                      style: TextStyle(
+                                        color: AppColor.title,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    Text(
+                                      paymentMethod ?? '',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              ] else if (receiveMethod != null) ...[
+                                const SizedBox(
+                                  height: 5,
+                                ),
+                                Row(
+                                  children: [
+                                    Text(
+                                      '${L10n.of(context)!.receiveMethod}: ',
+                                      style: TextStyle(
+                                        color: AppColor.title,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    Text(
+                                      receiveMethod ?? '',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              ],
+                              if (widget.isOwner) ...[
+                                const SizedBox(
+                                  height: 5,
+                                ),
+                                Row(
+                                  children: [
+                                    Text(
+                                      '${L10n.of(context)!.paymentTime}: ',
+                                      style: TextStyle(
+                                        color: AppColor.title,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    Text(
+                                      paymentTime ?? '',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              ],
                               const SizedBox(
-                                height: 8,
+                                height: 5,
                               ),
                               if (widget.replyDetails != null && widget.replyDetails?.isNotEmpty == true) ...[
                                 if (widget.isOwner) ...[
@@ -400,6 +415,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                             color: AppColor.primary,
                                           ),
                                         ),
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
                                   SizedBox(
                                     width: MediaQuery.of(context).size.width * 0.9,
                                     child: Text(
@@ -419,6 +437,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                       color: AppColor.primary,
                                     ),
                                   ),
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
                                   Text(
                                     L10n.of(context)!.dealerNotConfirmTip,
                                     style: TextStyle(
@@ -428,35 +449,36 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   ),
                                 ]
                               ] else ...[
-                                widget.order.acceptStatusId == 21
-                                    ? Text(
-                                        widget.isOwner
-                                            ? L10n.of(context)!.doerFinishTip
-                                            : L10n.of(context)!.doerFinishTip2,
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: AppColor.primary,
-                                        ),
-                                      )
-                                    : Container(),
-                                !widget.isOwner && widget.order.acceptStatusId == 21
-                                    ? DateTime.now().isBefore(DateTime.fromMillisecondsSinceEpoch(endTime!))
-                                        ? Padding(
-                                            padding: const EdgeInsets.only(top: 4.0),
-                                            child: SizedBox(
-                                              width: MediaQuery.of(context).size.width * 0.9,
-                                              child: Text(
-                                                L10n.of(context)!.finishTimeLimit,
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: AppColor.primary,
-                                                ),
-                                                maxLines: 2,
+                                if (widget.order.acceptStatusId == 21) ...[
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
+                                  Text(
+                                    widget.isOwner ? L10n.of(context)!.doerFinishTip : L10n.of(context)!.doerFinishTip2,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: AppColor.primary,
+                                    ),
+                                  )
+                                ],
+                                if (!widget.isOwner && widget.order.acceptStatusId == 21) ...[
+                                  DateTime.now().isBefore(DateTime.fromMillisecondsSinceEpoch(endTime!))
+                                      ? Padding(
+                                          padding: const EdgeInsets.only(top: 5.0),
+                                          child: SizedBox(
+                                            width: MediaQuery.of(context).size.width * 0.9,
+                                            child: Text(
+                                              L10n.of(context)!.finishTimeLimit,
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color: AppColor.primary,
                                               ),
+                                              maxLines: 2,
                                             ),
-                                          )
-                                        : Container()
-                                    : Container(),
+                                          ),
+                                        )
+                                      : Container()
+                                ],
                               ]
                             ],
                           )
@@ -670,7 +692,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   Text(
                                     '${AppLocalization.currentLocale != SupportedLocale.en ? L10n.of(context)!.username.substring(0, 2) : L10n.of(context)!.username}: ',
                                     style: TextStyle(
-                                      color: AppColor.paragraph,
+                                      color: AppColor.title,
                                       fontSize: 14,
                                     ),
                                   ),
@@ -701,7 +723,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                             widget.partner.username,
                                             style: TextStyle(
                                               color: AppColor.paragraph,
-                                              fontSize: 12,
+                                              fontSize: 14,
                                               fontWeight: FontWeight.w400,
                                             ),
                                           ),
@@ -711,19 +733,36 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   ),
                                 ],
                               ),
-                              Text(
-                                '${AppLocalization.currentLocale != SupportedLocale.en ? L10n.of(context)!.name.substring(0, 2) : L10n.of(context)!.name}: $partnerName',
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 14,
-                                ),
+                              const SizedBox(
+                                height: 5,
+                              ),
+                              Row(
+                                children: [
+                                  Text(
+                                    '${AppLocalization.currentLocale != SupportedLocale.en ? L10n.of(context)!.name.substring(0, 2) : L10n.of(context)!.name}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    '$partnerName',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(
+                                height: 5,
                               ),
                               Row(
                                 children: [
                                   Text(
                                     '${AppLocalization.currentLocale != SupportedLocale.en ? L10n.of(context)!.phoneNumber.substring(0, 2) : L10n.of(context)!.phoneNumber}: ',
                                     style: TextStyle(
-                                      color: AppColor.paragraph,
+                                      color: AppColor.title,
                                       fontSize: 14,
                                     ),
                                   ),

@@ -508,7 +508,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
             elevation: 5,
             backgroundColor: Colors.white,
             type: BottomNavigationBarType.fixed,
-            selectedItemColor: AppColor.secondary,
+            selectedItemColor: AppColor.primary,
             unselectedItemColor: AppColor.paragraph,
             showSelectedLabels: true,
             showUnselectedLabels: true,
@@ -536,10 +536,21 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                 label: L10n.of(context)!.search,
               ),
               BottomNavigationBarItem(
-                icon: const SizedBox(
-                  height: 18,
+                icon: Stack(
+                  children: [
+                    Transform.translate(
+                      offset: const Offset(0, 18),
+                      child: Text(
+                        L10n.of(context)!.post,
+                        style: TextStyle(
+                          color: AppColor.secondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                label: L10n.of(context)!.post,
+                label: '',
               ),
               BottomNavigationBarItem(
                 icon: Image.asset(

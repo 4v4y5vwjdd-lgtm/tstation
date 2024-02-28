@@ -357,13 +357,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           ),
                         ),
                         Container(
-                          margin: const EdgeInsets.only(bottom: 15),
+                          margin: const EdgeInsets.only(bottom: 20),
                           height: 5,
                           color: AppColor.secondary,
                         ),
                       ] else ...[
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(10, 12, 10, 15),
+                          padding: const EdgeInsets.fromLTRB(10, 20, 10, 15),
                           child: Text(
                             widget.order.title,
                             style: TextStyle(
@@ -519,7 +519,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         ),
                       ),
                       const SizedBox(
-                        height: 8,
+                        height: 10,
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 10.0),
@@ -573,7 +573,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                       ),
                       if (widget.order.tags != null && widget.order.tags!.isNotEmpty)
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 15, 12, 0),
+                          padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -633,7 +633,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           ),
                         ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 15, 12, 0),
+                        padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
@@ -672,7 +672,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                       ),
                       widget.order.imageUrls.isNotEmpty
                           ? Padding(
-                              padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
+                              padding: const EdgeInsets.fromLTRB(12, 25, 12, 0),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
@@ -754,7 +754,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             )
                           : Container(),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
+                        padding: const EdgeInsets.fromLTRB(12, 25, 12, 0),
                         child: widget.order.address?.fullAddress.get(SupportedLocale.zhHk) != null
                             ? SizedBox(
                                 width: MediaQuery.of(context).size.width * 0.9,

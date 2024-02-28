@@ -34,6 +34,7 @@ dependencies:
   collection: ^1.18.0
   connectivity_plus: ^5.0.2
   custom_will_pop_scope: ^2.1.1
+  delete_un_used_assets: ^1.0.1
   email_validator: ^2.1.17
   expandable_page_view: ^1.0.17
   flutter:
@@ -98,4 +99,3 @@ flutter:
     - .env
     - assets/images/
     - assets/images/btn/
-    - assets/images/icon/default.png

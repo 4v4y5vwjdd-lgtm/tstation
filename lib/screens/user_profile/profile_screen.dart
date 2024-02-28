@@ -125,37 +125,28 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
               padding: const EdgeInsets.fromLTRB(15, 18, 15, 8),
               child: Row(
                 children: [
-                  _user.avatar == ''
-                      ? SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.28,
-                          child: CircleAvatar(
-                            radius: 50.0,
-                            backgroundImage: const AssetImage('assets/images/default.png'),
-                            backgroundColor: AppColor.primary,
-                          ),
-                        )
-                      : SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.28,
-                          child: GestureDetector(
-                            onTap: () async {
-                              await _user.fetchUserData(context);
-                              if (context.mounted) {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => UserInfoScreen(
-                                      passedInAvatar: _user.avatarImage!,
-                                    ),
-                                  ),
-                                );
-                              }
-                            },
-                            child: CircleAvatar(
-                              radius: 50.0,
-                              backgroundImage: NetworkImage(_user.avatar),
-                              backgroundColor: AppColor.primary,
+                  SizedBox(
+                    width: MediaQuery.of(context).size.width * 0.28,
+                    child: GestureDetector(
+                      onTap: () async {
+                        await _user.fetchUserData(context);
+                        if (context.mounted) {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => UserInfoScreen(
+                                passedInAvatar: _user.avatarImage!,
+                              ),
                             ),
-                          ),
-                        ),
+                          );
+                        }
+                      },
+                      child: CircleAvatar(
+                        radius: 50.0,
+                        backgroundImage: NetworkImage(_user.avatar),
+                        backgroundColor: AppColor.primary,
+                      ),
+                    ),
+                  ),
                   Container(
                     padding: const EdgeInsets.only(left: 20),
                     width: MediaQuery.of(context).size.width * 0.64,

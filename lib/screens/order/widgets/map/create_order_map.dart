@@ -110,6 +110,8 @@ class CreateOrderMapState extends State<CreateOrderMap> {
         AppToast.alert(L10n.of(context)!.googleServiceException);
         return;
       }
+      print(error);
+      print(stackTrace);
       AppToast.info(L10n.of(context)!.unknownError);
     });
   }

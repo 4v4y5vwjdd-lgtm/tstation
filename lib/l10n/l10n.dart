@@ -1825,7 +1825,7 @@ abstract class L10n {
   /// No description provided for @findSomeGoodStuff.
   ///
   /// In en, this message translates to:
-  /// **'Find some good stuff...'**
+  /// **'What to pick up today...'**
   String get findSomeGoodStuff;
 
   /// No description provided for @noMore.
@@ -2259,6 +2259,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Number of tags selected has reached the maximum.'**
   String get maxTagsException;
+
+  /// No description provided for @tagNoEmoji.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag cannot contain emojis'**
+  String get tagNoEmoji;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

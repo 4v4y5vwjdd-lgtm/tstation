@@ -10,7 +10,6 @@ class NewOrder {
   NewOrder({
     this.title,
     this.price,
-    // this.categories,
     this.details,
     this.images,
     this.address,
@@ -19,7 +18,6 @@ class NewOrder {
 
   final String? title;
   final double? price;
-  // final List<CategoryOption>? categories;
   final String? details;
   final List<File>? images;
   final Address? address;

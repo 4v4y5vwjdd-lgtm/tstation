@@ -161,6 +161,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   )
                                 ],
                               ),
+                              const SizedBox(
+                                height: 5,
+                              ),
                               Row(
                                 children: [
                                   Text(
@@ -180,6 +183,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   ),
                                 ],
                               ),
+                              const SizedBox(
+                                height: 5,
+                              ),
                               Row(
                                 children: [
                                   Text(
@@ -198,6 +204,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                     ),
                                   ),
                                 ],
+                              ),
+                              const SizedBox(
+                                height: 5,
                               ),
                               Row(
                                 children: [
@@ -220,6 +229,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                     ),
                                   ),
                                 ],
+                              ),
+                              const SizedBox(
+                                height: 5,
                               ),
                               Row(
                                 children: [
@@ -244,6 +256,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   ),
                                 ],
                               ),
+                              const SizedBox(
+                                height: 5,
+                              ),
                               Row(
                                 children: [
                                   Text(
@@ -262,6 +277,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                     ),
                                   ),
                                 ],
+                              ),
+                              const SizedBox(
+                                height: 5,
                               ),
                               Row(
                                 children: [

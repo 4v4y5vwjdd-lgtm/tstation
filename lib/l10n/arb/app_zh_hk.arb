@@ -38,7 +38,7 @@
   "pReply": "待回應",
   "pComplete": "待完成",
   "pRate": "待評價",
-  "pApply": "待申請",
+  "pApply": "待接單",
   "pPost": "待發佈",
   "applying": "申請中",
   "processing": "進行中",
@@ -295,7 +295,7 @@
   "waitForDealerConfirm": "等待發者確認...",
   "dealerNotConfirmTip": "如發者3天內沒有確認系統將會為你自動確認任務完成",
   "waitingReply": "待回應...",
-  "findSomeGoodStuff": "找好東西...",
+  "findSomeGoodStuff": "今天想接什麼...",
   "noMore": "已到底",
   "loading": "加載中...",
   "pullToLoadMore": "上拉以加載更多",
@@ -374,5 +374,6 @@
   "selectedTags": "已選標籤",
   "searchTag": "搜尋標籤...",
   "selectTagOrCategory": "選擇類別或標籤",
-  "maxTagsException": "標籤數量已達上限"
+  "maxTagsException": "標籤數量已達上限",
+  "tagNoEmoji": "標籤不得包含表情符號"
 }
