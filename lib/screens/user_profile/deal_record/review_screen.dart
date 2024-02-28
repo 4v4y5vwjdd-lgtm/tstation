@@ -374,32 +374,27 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                 ),
                                 borderRadius: BorderRadius.circular(5),
                               ),
-                              child: SizedBox(
-                                height: 140,
-                                width: MediaQuery.of(context).size.width,
-                                child: ListView.builder(
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  itemCount: ratingTexts.length,
-                                  itemBuilder: (context, index) {
-                                    return Padding(
-                                      padding: const EdgeInsets.only(bottom: 8.0),
+                              child: Column(
+                                children: [
+                                  for (var text in ratingTexts)
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 5.0),
                                       child: TextRatingBar(
-                                        text: ratingTexts[index],
+                                        text: text,
                                         onChanged: (value) {
                                           setState(() {
-                                            ratings[index] = value;
+                                            ratings[ratingTexts.indexOf(text)] = value;
                                           });
                                         },
                                       ),
-                                    );
-                                  },
-                                ),
+                                    ),
+                                ],
                               ),
                             ),
                           ),
                           !validate
                               ? const Padding(
-                                  padding: EdgeInsets.only(top: 10),
+                                  padding: EdgeInsets.symmetric(vertical: 10),
                                   child: Text(
                                     '請選擇評分',
                                     style: TextStyle(
@@ -410,33 +405,36 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   ),
                                 )
                               : Container(),
-                          TextFormField(
-                            maxLength: 800,
-                            controller: _controller,
-                            onChanged: (_) => setState(() {
-                              // to update the counterText
-                            }),
-                            maxLines: 5,
-                            keyboardType: TextInputType.multiline,
-                            decoration: OlDealInputDecoration(
-                              counterText: '${_controller.text.length} / 800',
-                              counterStyle: TextStyle(
-                                color: AppColor.paragraph,
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8.0),
+                            child: TextFormField(
+                              maxLength: 800,
+                              controller: _controller,
+                              onChanged: (_) => setState(() {
+                                // to update the counterText
+                              }),
+                              maxLines: 5,
+                              keyboardType: TextInputType.multiline,
+                              decoration: OlDealInputDecoration(
+                                counterText: '${_controller.text.length} / 800',
+                                counterStyle: TextStyle(
+                                  color: AppColor.paragraph,
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 10.0,
+                                  horizontal: 10.0,
+                                ),
+                                hintText: L10n.of(context)!.writeComment,
+                                hintStyle: const TextStyle(
+                                  fontSize: 15,
+                                ),
                               ),
-                              contentPadding: const EdgeInsets.symmetric(
-                                vertical: 10.0,
-                                horizontal: 10.0,
-                              ),
-                              hintText: L10n.of(context)!.writeComment,
-                              hintStyle: const TextStyle(
+                              style: const TextStyle(
                                 fontSize: 15,
                               ),
+                              minLines: 5,
+                              validator: (String? value) => null,
                             ),
-                            style: const TextStyle(
-                              fontSize: 15,
-                            ),
-                            minLines: 5,
-                            validator: (String? value) => null,
                           ),
                         ],
                       ),

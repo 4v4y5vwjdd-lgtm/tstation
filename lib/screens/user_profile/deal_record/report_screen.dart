@@ -249,9 +249,6 @@ class _ReportScreenState extends State<ReportScreen> {
                         ),
                         Container(
                           decoration: BoxDecoration(
-                            border: Border.all(
-                              color: validateReason ? Colors.transparent : const Color.fromARGB(255, 212, 58, 47),
-                            ),
                             borderRadius: BorderRadius.circular(5),
                           ),
                           height: widget.order != null && widget.partner == null
@@ -263,7 +260,7 @@ class _ReportScreenState extends State<ReportScreen> {
                                   : 150,
 
                           /// Fix when loading is needed,
-                          /// but the time is too short for the loader's animation to be played out
+                          /// but the time is too short for the loader's animation
                           child: FutureBuilder(
                             future: future,
                             builder: (context, snapshot) {
@@ -277,7 +274,7 @@ class _ReportScreenState extends State<ReportScreen> {
                                     crossAxisSpacing: 10,
                                     childAspectRatio: MediaQuery.of(context).size.width *
                                         0.3 /
-                                        (AppLocalization.currentLocale == SupportedLocale.en ? 53 : 40),
+                                        (AppLocalization.currentLocale == SupportedLocale.en ? 55 : 40),
                                   ),
                                   padding: EdgeInsets.zero,
                                   itemCount: reasonText.length,
@@ -285,12 +282,16 @@ class _ReportScreenState extends State<ReportScreen> {
                                     return Container(
                                       decoration: BoxDecoration(
                                         color: selectedReason[index] ? AppColor.primary : Colors.white,
-                                        border: Border.all(color: AppColor.primary),
+                                        border: Border.all(
+                                          color: validateReason ? AppColor.primary : AppColor.error,
+                                          width: validateReason ? 1 : 1.5,
+                                        ),
                                         borderRadius: BorderRadius.circular(5),
                                       ),
                                       child: TextButton(
                                         onPressed: () {
                                           setState(() {
+                                            validateReason = true;
                                             if (selectedReason[index]) {
                                               selectedReasonIds.remove(reasonId[index]);
                                             } else {
@@ -303,7 +304,7 @@ class _ReportScreenState extends State<ReportScreen> {
                                           reasonText[index],
                                           style: TextStyle(
                                             color: selectedReason[index] ? Colors.white : AppColor.primary,
-                                            fontSize: 12,
+                                            fontSize: 14,
                                           ),
                                           textAlign: TextAlign.center,
                                         ),
@@ -322,7 +323,7 @@ class _ReportScreenState extends State<ReportScreen> {
                         validateReason
                             ? Container()
                             : Padding(
-                                padding: const EdgeInsets.only(bottom: 8.0),
+                                padding: const EdgeInsets.only(bottom: 8.0, left: 8),
                                 child: Text(
                                   L10n.of(context)!.selectReasonException,
                                   style: const TextStyle(

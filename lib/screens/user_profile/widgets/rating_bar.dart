@@ -41,6 +41,7 @@ class _TextRatingBarState extends State<TextRatingBar> {
       key: _fieldKey,
       builder: (FormFieldState<double> field) {
         return Row(
+          // mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: widget.center ? MainAxisAlignment.center : MainAxisAlignment.start,
           children: [
             SizedBox(
