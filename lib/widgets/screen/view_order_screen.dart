@@ -363,7 +363,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         ),
                       ] else ...[
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(10, 20, 10, 15),
+                          padding: const EdgeInsets.fromLTRB(10, 25, 10, 15),
                           child: Text(
                             widget.order.title,
                             style: TextStyle(
@@ -533,7 +533,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 Icon(
                                   Icons.location_on,
                                   color: AppColor.paragraph,
-                                  size: 18,
+                                  size: 17,
                                 ),
                                 Flexible(
                                   child: Text(
@@ -554,7 +554,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 Icon(
                                   Icons.visibility,
                                   color: AppColor.paragraph,
-                                  size: 18,
+                                  size: 17,
                                 ),
                                 const SizedBox(
                                   width: 5,
@@ -672,7 +672,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                       ),
                       widget.order.imageUrls.isNotEmpty
                           ? Padding(
-                              padding: const EdgeInsets.fromLTRB(12, 25, 12, 0),
+                              padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
@@ -754,7 +754,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             )
                           : Container(),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 25, 12, 0),
+                        padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
                         child: widget.order.address?.fullAddress.get(SupportedLocale.zhHk) != null
                             ? SizedBox(
                                 width: MediaQuery.of(context).size.width * 0.9,
