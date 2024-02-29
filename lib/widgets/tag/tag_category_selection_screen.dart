@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
@@ -55,7 +56,7 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
   final List<Tag> _selectedOptions = [];
 
   String? errorMsg;
-  final _searchQueryController = TextEditingController();
+  final _searchTagController = TextEditingController();
 
   String query = '';
   Timer? _debounce;
@@ -79,8 +80,8 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
   void _onSearchChanged() {
     if (_debounce?.isActive ?? false) _debounce?.cancel();
     _debounce = Timer(Duration(milliseconds: _debouncetime), () async {
-      if (_searchQueryController.text != '') {
-        _currentOptions = await Tag.search(_searchQueryController.text);
+      if (_searchTagController.text != '') {
+        _currentOptions = await Tag.search(_searchTagController.text);
       } else {
         _currentOptions = _defaultOptions;
       }
@@ -97,7 +98,7 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
       setState(() {});
       if (context.mounted) context.loaderOverlay.hide();
     });
-    _searchQueryController.addListener(_onSearchChanged);
+    _searchTagController.addListener(_onSearchChanged);
     if (widget.initialOptions != null) {
       _selectedOptions.addAll(widget.initialOptions!);
     }
@@ -107,8 +108,8 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
 
   @override
   void dispose() {
-    _searchQueryController.removeListener(_onSearchChanged);
-    _searchQueryController.dispose();
+    _searchTagController.removeListener(_onSearchChanged);
+    _searchTagController.dispose();
     super.dispose();
   }
 
@@ -181,7 +182,8 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                             Form(
                               key: _formKey,
                               child: TextFormField(
-                                controller: _searchQueryController,
+                                maxLength: 10,
+                                controller: _searchTagController,
                                 onChanged: (value) {
                                   setState(() {
                                     errorMsg = null;
@@ -196,6 +198,12 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                                   }
                                   return null;
                                 },
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(
+                                    RegExp(r'^[\p{L}\p{N}]+$', unicode: true),
+                                    replacementString: _searchTagController.text,
+                                  ),
+                                ],
                                 decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(5),
@@ -208,7 +216,14 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                                   hintStyle: TextStyle(
                                     color: AppColor.paragraph,
                                   ),
-                                  suffixIcon: _currentOptions != null && _currentOptions!.isEmpty && widget.canCreate
+                                  counterText: '${_searchTagController.text.length} / 10',
+                                  counterStyle: TextStyle(
+                                    color: AppColor.paragraph,
+                                  ),
+                                  suffixIcon: _currentOptions != null &&
+                                          _currentOptions!.isEmpty &&
+                                          widget.canCreate &&
+                                          _selectedOptions.where((e) => e.text == _searchTagController.text).isEmpty
                                       ? Container(
                                           margin: const EdgeInsets.all(10),
                                           child: TextButton(
@@ -224,7 +239,7 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                                                 var res = await Api().post(
                                                   path: '/api/tag',
                                                   payload: {
-                                                    'tag': _searchQueryController.text.replaceAll(RegExp(r'\s+'), ''),
+                                                    'tag': _searchTagController.text,
                                                   },
                                                 );
                                                 if (!(res?.success ?? false)) {
@@ -232,12 +247,10 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                                                     errorMsg = res?.message;
                                                   });
                                                 } else {
-                                                  AppToast.success(res!.message);
                                                   setState(() {
                                                     _selectedOptions.add(
                                                       Tag(
-                                                        text:
-                                                            _searchQueryController.text.replaceAll(RegExp(r'\s+'), ''),
+                                                        text: _searchTagController.text,
                                                       ),
                                                     );
                                                   });

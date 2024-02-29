@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../styles/color.dart';
 
-class HorizontalIconTextButton extends StatefulWidget {
+class RatingLevelButton extends StatefulWidget {
   final String text;
   final bool isSelected;
   final Function() onTap;
-  const HorizontalIconTextButton({
+  const RatingLevelButton({
     super.key,
     required this.text,
     required this.isSelected,
@@ -14,16 +14,19 @@ class HorizontalIconTextButton extends StatefulWidget {
   });
 
   @override
-  State<HorizontalIconTextButton> createState() => _HorizontalIconTextButtonState();
+  State<RatingLevelButton> createState() => _RatingLevelButtonState();
 }
 
-class _HorizontalIconTextButtonState extends State<HorizontalIconTextButton> {
+class _RatingLevelButtonState extends State<RatingLevelButton> {
   @override
   Widget build(BuildContext context) {
     return TextButton(
       onPressed: widget.onTap,
       style: TextButton.styleFrom(
         splashFactory: NoSplash.splashFactory,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(0, 0),
       ),
       child: SizedBox(
         height: 30,

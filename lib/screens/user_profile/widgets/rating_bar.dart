@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:flutter_pannable_rating_bar/flutter_pannable_rating_bar.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
@@ -41,7 +42,6 @@ class _TextRatingBarState extends State<TextRatingBar> {
       key: _fieldKey,
       builder: (FormFieldState<double> field) {
         return Row(
-          // mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: widget.center ? MainAxisAlignment.center : MainAxisAlignment.start,
           children: [
             SizedBox(
@@ -67,23 +67,10 @@ class _TextRatingBarState extends State<TextRatingBar> {
                   (index) => RatingWidget(
                     selectedColor: AppColor.secondary,
                     unSelectedColor: Colors.grey,
-                    child: TextButton(
-                      onPressed: null,
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(0, 0),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        padding: EdgeInsets.zero,
-                      ),
-                      child: ColorFiltered(
-                        colorFilter: const ColorFilter.mode(
-                          Colors.grey,
-                          BlendMode.srcIn,
-                        ),
-                        child: Image.asset(
-                          'assets/images/square-star.png',
-                          height: 20,
-                        ),
-                      ),
+                    child: const Icon(
+                      Symbols.kid_star_rounded,
+                      size: 20,
+                      fill: 1,
                     ),
                   ),
                 ),
@@ -97,15 +84,21 @@ class _TextRatingBarState extends State<TextRatingBar> {
                       },
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(left: 8.0),
-              child: Text(
-                widget.appendText ?? (rating?.toStringAsFixed(1) ?? '0.0'),
-                style: TextStyle(
-                  color: AppColor.paragraph.withOpacity(0.8),
-                  fontSize: 14,
+            SizedBox(
+              width: 30,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 8.0),
+                child: Text(
+                  widget.appendText ?? (rating?.toStringAsFixed(1) ?? '0.0'),
+                  style: TextStyle(
+                    color: AppColor.paragraph.withOpacity(0.8),
+                    fontSize: 14,
+                  ),
                 ),
               ),
+            ),
+            const SizedBox(
+              width: 12,
             ),
           ],
         );

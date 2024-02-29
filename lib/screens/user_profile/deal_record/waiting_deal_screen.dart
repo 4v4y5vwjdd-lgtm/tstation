@@ -47,7 +47,6 @@ class WaitingDealScreen extends StatefulWidget {
 
 class _WaitingDealScreenState extends State<WaitingDealScreen> {
   final TextEditingController controller = TextEditingController();
-  String? createdTime;
   int? paymentId;
   String? paymentMethod;
   String? receiveMethod;
@@ -62,7 +61,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
   @override
   void initState() {
     endTime = (DateTime.tryParse(widget.payment!.paymentTime!)!.millisecondsSinceEpoch + 1800000);
-    createdTime = localTimezone(widget.order.createTime);
     paymentId = widget.payment?.id;
     paymentMethod = widget.payment?.paymentMethod;
     receiveMethod = widget.payment?.receiveMethod;
@@ -295,7 +293,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     ),
                                   ),
                                   Text(
-                                    createdTime ?? '',
+                                    paymentTime ?? '',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -304,28 +302,30 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   ),
                                 ],
                               ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              Row(
-                                children: [
-                                  Text(
-                                    '${widget.isOwner ? L10n.of(context)!.paymentNumber : L10n.of(context)!.receiveNumber}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
+                              if (widget.isOwner) ...[
+                                const SizedBox(
+                                  height: 5,
+                                ),
+                                Row(
+                                  children: [
+                                    Text(
+                                      '${L10n.of(context)!.paymentNumber}: ',
+                                      style: TextStyle(
+                                        color: AppColor.title,
+                                        fontSize: 14,
+                                      ),
                                     ),
-                                  ),
-                                  Text(
-                                    '${paymentId ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
+                                    Text(
+                                      '${paymentId ?? ''}',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                        height: 1.4,
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
+                                  ],
+                                ),
+                              ],
                               if (widget.isOwner) ...[
                                 const SizedBox(
                                   height: 5,
@@ -405,14 +405,14 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                           L10n.of(context)!.waitForRespond(L10n.of(context)!.doer),
                                           style: TextStyle(
                                             fontSize: 14,
-                                            color: AppColor.primary,
+                                            color: AppColor.secondary,
                                           ),
                                         )
                                       : Text(
                                           L10n.of(context)!.doerFinishTip,
                                           style: TextStyle(
                                             fontSize: 14,
-                                            color: AppColor.primary,
+                                            color: AppColor.secondary,
                                           ),
                                         ),
                                   const SizedBox(
@@ -424,7 +424,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                       L10n.of(context)!.noRespondTip2,
                                       style: TextStyle(
                                         fontSize: 14,
-                                        color: AppColor.primary,
+                                        color: AppColor.secondary,
                                       ),
                                       maxLines: 2,
                                     ),
@@ -434,7 +434,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     L10n.of(context)!.waitForDealerConfirm,
                                     style: TextStyle(
                                       fontSize: 14,
-                                      color: AppColor.primary,
+                                      color: AppColor.secondary,
                                     ),
                                   ),
                                   const SizedBox(
@@ -444,7 +444,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     L10n.of(context)!.dealerNotConfirmTip,
                                     style: TextStyle(
                                       fontSize: 14,
-                                      color: AppColor.primary,
+                                      color: AppColor.secondary,
                                     ),
                                   ),
                                 ]
@@ -457,7 +457,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     widget.isOwner ? L10n.of(context)!.doerFinishTip : L10n.of(context)!.doerFinishTip2,
                                     style: TextStyle(
                                       fontSize: 14,
-                                      color: AppColor.primary,
+                                      color: AppColor.secondary,
                                     ),
                                   )
                                 ],
@@ -471,7 +471,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                               L10n.of(context)!.finishTimeLimit,
                                               style: TextStyle(
                                                 fontSize: 14,
-                                                color: AppColor.primary,
+                                                color: AppColor.secondary,
                                               ),
                                               maxLines: 2,
                                             ),

@@ -4,14 +4,17 @@ import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_exif_rotation/flutter_exif_rotation.dart';
 
 import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:slider_captcha/slider_captcha.dart';
 import 'package:hl_image_picker/hl_image_picker.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
+import 'package:path/path.dart' as path;
 
 import '../../../models/order.dart';
 import '../../../utils/misc.dart';
@@ -596,8 +599,15 @@ void showDoerFinishDealDialog({
                   ),
                 );
 
+                Directory tempDir = await getTemporaryDirectory();
+                String filename = DateTime.timestamp().toString();
+                String extension = path.extension(images[0].path).substring(1);
+                File imageCopied = File('${tempDir.absolute.path}/$filename.$extension');
+                imageCopied.writeAsBytesSync(File(images[0].path).readAsBytesSync());
+                File finalImg = await FlutterExifRotation.rotateAndSaveImage(path: imageCopied.path);
+
                 setState(() {
-                  image = File(images[0].path);
+                  image = finalImg;
                   state.didChange(image);
                 });
               }

@@ -271,7 +271,7 @@ class L10nZh extends L10n {
   String get phoneNumber => '电话号码';
 
   @override
-  String get transactionNumber => '交易编号';
+  String get transactionNumber => '任务编号';
 
   @override
   String get createdAt => '创建时间';
@@ -706,7 +706,7 @@ class L10nZh extends L10n {
   String get cannotApply => '无法申请';
 
   @override
-  String get cannotApplyTip => '您已经取消申请过两次 / 您或发者曾经取消合作过该任务';
+  String get cannotApplyTip => '您已两次取消申请或取消合作此任务';
 
   @override
   String get priceLimit => '任务金额不得少于1元';
@@ -1404,7 +1404,7 @@ class L10nZhHk extends L10nZh {
   String get phoneNumber => '電話號碼';
 
   @override
-  String get transactionNumber => '交易編號';
+  String get transactionNumber => '任務編號';
 
   @override
   String get createdAt => '創建時間';
@@ -1839,7 +1839,7 @@ class L10nZhHk extends L10nZh {
   String get cannotApply => '無法申請';
 
   @override
-  String get cannotApplyTip => '您已經取消申請過兩次 / 您或發者曾經取消合作過該任務';
+  String get cannotApplyTip => '您已兩次取消申請或取消合作此任務';
 
   @override
   String get priceLimit => '任務金額不得少於1元';

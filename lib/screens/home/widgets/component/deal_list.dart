@@ -185,30 +185,44 @@ class DealList extends StatelessWidget {
                                   ),
                                 ),
                               ],
-                              if (order.tags?.isNotEmpty ?? false) ...[
+                              // if (order.tags?.isNotEmpty ?? false) ...[
+                              //   const SizedBox(
+                              //     height: 5,
+                              //   ),
+                              //   SizedBox(
+                              //     width: noImage ? null : MediaQuery.of(context).size.width * 0.7,
+                              //     child: Wrap(
+                              //       runSpacing: 0,
+                              //       spacing: 4,
+                              //       children: List.generate(
+                              //         order.tags!.length,
+                              //         (index) {
+                              //           return Text(
+                              //             '#${order.tags![index].text}',
+                              //             style: TextStyle(
+                              //               fontSize: 12,
+                              //               color: AppColor.secondary,
+                              //             ),
+                              //             strutStyle: const StrutStyle(
+                              //               height: 1.5,
+                              //             ),
+                              //           );
+                              //         },
+                              //       ),
+                              //     ),
+                              //   ),
+                              // ],
+                              if (order.details != null) ...[
                                 const SizedBox(
                                   height: 5,
                                 ),
                                 SizedBox(
                                   width: noImage ? null : MediaQuery.of(context).size.width * 0.7,
-                                  child: Wrap(
-                                    runSpacing: 0,
-                                    spacing: 4,
-                                    children: List.generate(
-                                      order.tags!.length,
-                                      (index) {
-                                        return Text(
-                                          '#${order.tags![index].text}',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: AppColor.secondary,
-                                          ),
-                                          strutStyle: const StrutStyle(
-                                            height: 1.5,
-                                          ),
-                                        );
-                                      },
-                                    ),
+                                  child: Text(
+                                    order.details!,
+                                    style: TextStyle(fontSize: 12, color: AppColor.paragraph),
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                               ],
@@ -251,7 +265,7 @@ class DealList extends StatelessWidget {
                                   if (order.address?.radius != 0 && order.address != null) ...[
                                     ColorFiltered(
                                       colorFilter: ColorFilter.mode(
-                                        AppColor.secondary,
+                                        AppColor.primary,
                                         BlendMode.srcIn,
                                       ),
                                       child: Image.asset(
@@ -262,7 +276,7 @@ class DealList extends StatelessWidget {
                                   ] else ...[
                                     Icon(
                                       Icons.location_pin,
-                                      color: AppColor.secondary,
+                                      color: AppColor.primary,
                                       size: 14,
                                     ),
                                   ],
@@ -295,7 +309,7 @@ class DealList extends StatelessWidget {
                                           style: TextStyle(
                                             fontSize: 16,
                                             fontWeight: FontWeight.w600,
-                                            color: AppColor.primary,
+                                            color: AppColor.secondary,
                                           ),
                                         ),
                                         if (('\$${currency.format(order.price)}').split('.').length > 1)
@@ -304,7 +318,7 @@ class DealList extends StatelessWidget {
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600,
-                                              color: AppColor.primary,
+                                              color: AppColor.secondary,
                                               height: 1.5,
                                             ),
                                           ),
@@ -319,7 +333,7 @@ class DealList extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w600,
-                                        color: AppColor.primary,
+                                        color: AppColor.secondary,
                                       ),
                                     )
                             ],

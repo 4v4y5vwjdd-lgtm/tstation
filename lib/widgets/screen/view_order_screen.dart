@@ -460,13 +460,23 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                             width: 4,
                                           ),
                                           Text(
-                                            ('\$${currency.format(widget.order.price)}'),
+                                            ('\$${currency.format(widget.order.price)}').split('.')[0],
                                             style: TextStyle(
                                               fontSize: 20,
-                                              color: AppColor.primary,
+                                              color: AppColor.secondary,
                                               fontWeight: FontWeight.w600,
                                             ),
                                           ),
+                                          if (('\$${currency.format(widget.order.price)}').split('.').length > 1)
+                                            Text(
+                                              '.${('\$${currency.format(widget.order.price)}').split('.')[1]}',
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color: AppColor.secondary,
+                                                fontWeight: FontWeight.w600,
+                                                height: 1.5,
+                                              ),
+                                            ),
                                         ]
                                       : [
                                           Text(
@@ -486,7 +496,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                             ('\$${currency.format(widget.order.price)}').split('.')[0],
                                             style: TextStyle(
                                               fontSize: 20,
-                                              color: AppColor.primary,
+                                              color: AppColor.secondary,
                                               fontWeight: FontWeight.w600,
                                             ),
                                           ),
@@ -495,7 +505,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                               '.${('\$${currency.format(widget.order.price)}').split('.')[1]}',
                                               style: TextStyle(
                                                 fontSize: 14,
-                                                color: AppColor.primary,
+                                                color: AppColor.secondary,
                                                 fontWeight: FontWeight.w600,
                                                 height: 1.5,
                                               ),
@@ -560,7 +570,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   width: 5,
                                 ),
                                 Text(
-                                  widget.order.views.toString(),
+                                  countEstimate(widget.order.views ?? 0),
                                   style: TextStyle(
                                     color: AppColor.title,
                                     fontSize: 14,
@@ -863,7 +873,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       widget.btnDescription!,
                                       style: TextStyle(
                                         color: AppColor.paragraph,
-                                        fontSize: 10,
+                                        fontSize: 12,
                                         fontStyle: FontStyle.italic,
                                       ),
                                       textAlign: TextAlign.center,

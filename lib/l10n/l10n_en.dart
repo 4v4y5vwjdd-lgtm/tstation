@@ -271,7 +271,7 @@ class L10nEn extends L10n {
   String get phoneNumber => 'Phone Number';
 
   @override
-  String get transactionNumber => 'Transaction Number';
+  String get transactionNumber => 'Deal ID';
 
   @override
   String get createdAt => 'Created At';
@@ -713,7 +713,7 @@ class L10nEn extends L10n {
   String get cannotApply => 'Cannot Apply';
 
   @override
-  String get cannotApplyTip => 'You have already applied for this deal twice / You or the dealer have cooperated and cancelled this deal before';
+  String get cannotApplyTip => 'You have already applied for this deal twice or cancelled this deal before';
 
   @override
   String get priceLimit => 'Price must be at least \$1';

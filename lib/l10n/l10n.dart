@@ -625,7 +625,7 @@ abstract class L10n {
   /// No description provided for @transactionNumber.
   ///
   /// In en, this message translates to:
-  /// **'Transaction Number'**
+  /// **'Deal ID'**
   String get transactionNumber;
 
   /// No description provided for @createdAt.
@@ -1459,7 +1459,7 @@ abstract class L10n {
   /// No description provided for @cannotApplyTip.
   ///
   /// In en, this message translates to:
-  /// **'You have already applied for this deal twice / You or the dealer have cooperated and cancelled this deal before'**
+  /// **'You have already applied for this deal twice or cancelled this deal before'**
   String get cannotApplyTip;
 
   /// No description provided for @priceLimit.
