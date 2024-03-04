@@ -93,7 +93,9 @@ class _DealGridViewState extends State<DealGridView> {
       await Future.delayed(const Duration(milliseconds: 50));
       _scrollListener();
     } on InternetConnectionException catch (_) {
-    } catch (e) {
+    } catch (e, s) {
+      print(e);
+      print(s);
       if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
     } finally {
       if (context.mounted) {

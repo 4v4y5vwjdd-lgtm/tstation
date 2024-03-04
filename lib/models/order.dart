@@ -54,7 +54,11 @@ class Order {
     required this.reviews,
     required this.createTime,
     required this.updateTime,
-    required this.reminded,
+    required this.completeTime,
+    required this.confirmedTime,
+    required this.remindedTime,
+    required this.startTime,
+    required this.completedRemarks,
   });
 
   final int id;
@@ -75,7 +79,7 @@ class Order {
   final String? acceptStatusName;
   final List<String>? thumbNames;
   final List<Uri?> thumbUrls;
-  final bool reminded;
+  final DateTime? remindedTime;
   final List<String>? imageNames;
   final List<Uri?> imageUrls;
   final Uri? evident;
@@ -89,6 +93,10 @@ class Order {
   final List<Review> reviews;
   final DateTime createTime;
   final DateTime updateTime;
+  final DateTime? completeTime;
+  final DateTime? confirmedTime;
+  final DateTime? startTime;
+  final String? completedRemarks;
 
   static Order fromJson(Map<String, dynamic> json) {
     return Order(
@@ -161,7 +169,11 @@ class Order {
           : [],
       createTime: toUtc(json['created_at']),
       updateTime: toUtc(json['updated_at']),
-      reminded: json['reminded'] == 1,
+      completeTime: json['completed_at'] != null ? toUtc(json['completed_at']) : null,
+      confirmedTime: json['confirmed_at'] != null ? toUtc(json['confirmed_at']) : null,
+      startTime: json['started_at'] != null ? toUtc(json['started_at']) : null,
+      remindedTime: json['reminded_at'] != null ? toUtc(json['reminded_at']) : null,
+      completedRemarks: json['completed_remarks'],
     );
   }
 
@@ -510,15 +522,15 @@ class Order {
 
   static Future<void> doerFinishDeal({
     required int id,
-    required int receiveMethod,
     String? image,
+    String? remarks,
   }) async {
     var res = await Api().post(
-      path: '/api/order/doerFinish',
+      path: '/api/order/doer-finish',
       payload: {
         'id': id,
-        'receive_method': receiveMethod,
         'image': image,
+        'remarks': remarks,
       },
     );
     if (res?.success ?? false) {

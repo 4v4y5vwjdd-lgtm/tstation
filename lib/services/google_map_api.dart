@@ -57,7 +57,6 @@ Future<Iterable<MapAddress>> textSearch(
     headers: _header,
   )
       .then((value) {
-    print(value.body);
     var results = (json.decode(value.body)['results'] as List).cast<Map<String, dynamic>>();
     return results.map(
       (addr) => MapAddress.fromMapApiJson(addr),
@@ -94,7 +93,6 @@ Future<Iterable<MapAddress>> rGeocoding(
     headers: _header,
   )
       .then((value) {
-    print(value.body);
     var results = (json.decode(value.body)['results'] as List).cast<Map<String, dynamic>>();
     return results.map((addr) => MapAddress.fromMapApiJson(addr));
   });

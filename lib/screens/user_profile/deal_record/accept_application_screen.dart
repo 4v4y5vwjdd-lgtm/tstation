@@ -138,7 +138,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                 }
               },
               label: Text(
-                L10n.of(context)!.proceed,
+                L10n.of(context)!.confirmPayment,
                 style: const TextStyle(
                   color: Colors.white,
                 ),
@@ -218,6 +218,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                             child: CircleAvatar(
                               radius: 42.0,
                               backgroundImage: NetworkImage(widget.partner.avatar),
+                              backgroundColor: Colors.transparent,
                             ),
                           ),
                         ),
@@ -257,7 +258,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                     Text(
                                       L10n.of(context)!.ageTitle,
                                       style: TextStyle(
-                                        color: AppColor.primary,
+                                        color: AppColor.paragraph,
                                         fontSize: 11,
                                       ),
                                       strutStyle: AppLocalization.currentLocale == SupportedLocale.en
@@ -285,7 +286,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                   Text(
                                     L10n.of(context)!.register,
                                     style: TextStyle(
-                                      color: AppColor.primary,
+                                      color: AppColor.paragraph,
                                       fontSize: 11,
                                     ),
                                     strutStyle: AppLocalization.currentLocale == SupportedLocale.en
@@ -383,18 +384,96 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   height: 10,
                 ),
                 LayoutBox(
-                  title: L10n.of(context)!.selectPaymentMethod,
+                  title: L10n.of(context)!.paymentDetails2,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(0, 10, 0, 15),
+                    padding: const EdgeInsets.fromLTRB(8, 5, 8, 15),
                     child: Column(
                       children: [
-                        Text(
-                          'HKD\$${widget.order.finalPrice.toStringAsFixed(2)}',
-                          style: const TextStyle(
-                            fontSize: 23,
-                            letterSpacing: 0.5,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        Row(
+                          children: [
+                            Text(
+                              '${L10n.of(context)!.taskFee}: ',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.title,
+                              ),
+                            ),
+                            Text(
+                              '\$${(widget.order.price).toStringAsFixed(2)}',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.paragraph,
+                              ),
+                              strutStyle: const StrutStyle(
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(
+                          height: 5,
+                        ),
+                        Row(
+                          children: [
+                            Text(
+                              '平台費: ',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.title,
+                              ),
+                            ),
+                            Text(
+                              '\$${(widget.order.finalPrice - widget.order.price).toStringAsFixed(2)} (${Global.commissionPercentage}%)',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.paragraph,
+                              ),
+                              strutStyle: const StrutStyle(
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(
+                          height: 5,
+                        ),
+                        Row(
+                          children: [
+                            Text(
+                              '總共金額: ',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.title,
+                              ),
+                            ),
+                            Text(
+                              '\$${widget.order.finalPrice.toStringAsFixed(2)}',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.paragraph,
+                              ),
+                              strutStyle: const StrutStyle(
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(
+                          height: 5,
+                        ),
+                        Row(
+                          children: [
+                            Text(
+                              '${L10n.of(context)!.selectPaymentMethod}: ',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.title,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(
+                          height: 5,
                         ),
                         Form(
                           key: _formKey,
@@ -414,20 +493,22 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                   border: InputBorder.none,
                                   errorBorder: InputBorder.none,
                                   error: !validate
-                                      ? Center(
-                                          child: Text(
-                                            field.errorText ?? '',
-                                            style: const TextStyle(
-                                              color: Colors.red,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 14,
+                                      ? Row(
+                                          children: [
+                                            Text(
+                                              field.errorText ?? '',
+                                              style: const TextStyle(
+                                                color: Colors.red,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: 14,
+                                              ),
                                             ),
-                                          ),
+                                          ],
                                         )
                                       : null,
                                 ),
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     TextButton(
                                       onPressed: () {
@@ -439,7 +520,8 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                         });
                                       },
                                       style: TextButton.styleFrom(
-                                        padding: const EdgeInsets.only(top: 10),
+                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        padding: EdgeInsets.zero,
                                         splashFactory: NoSplash.splashFactory,
                                         foregroundColor: Colors.white,
                                       ),
@@ -464,6 +546,9 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                         ),
                                       ),
                                     ),
+                                    const SizedBox(
+                                      width: 10,
+                                    ),
                                     TextButton(
                                       onPressed: () {
                                         setState(() {
@@ -474,7 +559,8 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                         });
                                       },
                                       style: TextButton.styleFrom(
-                                        padding: const EdgeInsets.only(top: 10),
+                                        padding: EdgeInsets.zero,
+                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                         splashFactory: NoSplash.splashFactory,
                                         foregroundColor: Colors.white,
                                       ),

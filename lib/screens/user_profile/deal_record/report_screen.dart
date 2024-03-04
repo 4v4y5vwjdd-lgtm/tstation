@@ -126,6 +126,7 @@ class _ReportScreenState extends State<ReportScreen> {
                           child: CircleAvatar(
                             radius: 42.0,
                             backgroundImage: NetworkImage(widget.partner!.avatar),
+                            backgroundColor: Colors.transparent,
                           ),
                         ),
                         Column(

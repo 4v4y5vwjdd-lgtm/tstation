@@ -204,7 +204,7 @@
   "acceptApplication": "接受申请",
   "chosenDoer": "你选的接单者",
   "finishForYou": "将会为你完成任务!",
-  "selectPaymentMethod": "任务费付款方式",
+  "selectPaymentMethod": "付款方式",
   "userTitle2": "用户称谓",
   "selectPaymentMethodException": "请选择付款方式",
   "ms": "女士",
@@ -375,5 +375,8 @@
   "searchTag": "搜寻标签...",
   "selectTagOrCategory": "选择类别或标签",
   "maxTagsException": "标签数量已达上限",
-  "tagNoEmoji": "标签不得包含表情符号"
+  "tagNoEmoji": "标签不得包含表情符号",
+  "confirmPayment": "确认付款",
+  "paymentDetails2": "付款资料",
+  "paymentProcess": "费用详细流程"
 }

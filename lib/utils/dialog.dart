@@ -1,26 +1,19 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_exif_rotation/flutter_exif_rotation.dart';
 
 import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:slider_captcha/slider_captcha.dart';
-import 'package:hl_image_picker/hl_image_picker.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
-import 'package:path/path.dart' as path;
 
 import '../../../models/order.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../config/definition.dart';
-import '../enums/payment_method.dart';
 import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
@@ -537,304 +530,6 @@ void showDistanceLimitationDialog({
   );
 }
 
-void showDoerFinishDealDialog({
-  required BuildContext context,
-  required int id,
-}) {
-  bool aliPay = false;
-  bool wechatPay = false;
-  final GlobalKey<FormState> formKey = GlobalKey();
-  final GlobalKey<FormFieldState> toggleFieldKey = GlobalKey();
-  bool validate = true;
-  File? image;
-  final picker = HLImagePicker();
-
-  int paymentMethodId() {
-    if (aliPay) {
-      return PaymentGateway.aliPay.id;
-    } else if (wechatPay) {
-      return PaymentGateway.wechatPay.id;
-    }
-    return 0;
-  }
-
-  Dialogs.materialDialog(
-    context: context,
-    titleStyle: const TextStyle(
-      fontSize: 16,
-      fontWeight: FontWeight.w600,
-    ),
-    msgStyle: TextStyle(
-      color: AppColor.paragraph,
-    ),
-    title: L10n.of(context)!.completeDeal,
-    customViewPosition: CustomViewPosition.BEFORE_ACTION,
-    customView: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-      child: Column(
-        children: [
-          Text(
-            L10n.of(context)!.canAddPhoto,
-            style: TextStyle(
-              color: AppColor.primary,
-            ),
-          ),
-          const SizedBox(
-            height: 10,
-          ),
-          StatefulBuilder(
-            builder: (context, setState) {
-              void imageUpload(FormFieldState<File> state) async {
-                final images = await picker.openPicker(
-                  pickerOptions: const HLPickerOptions(
-                    maxSelectedAssets: 1,
-                    mediaType: MediaType.image,
-                    enablePreview: true,
-                  ),
-                  localized: LocalizedImagePicker(
-                    doneText: L10n.of(context)!.done,
-                    maxSelectedAssetsErrorText: L10n.of(context)!.maxPhoto(3),
-                    okText: 'OK',
-                    defaultAlbumName: L10n.of(context)!.recent,
-                  ),
-                );
-
-                Directory tempDir = await getTemporaryDirectory();
-                String filename = DateTime.timestamp().toString();
-                String extension = path.extension(images[0].path).substring(1);
-                File imageCopied = File('${tempDir.absolute.path}/$filename.$extension');
-                imageCopied.writeAsBytesSync(File(images[0].path).readAsBytesSync());
-                File finalImg = await FlutterExifRotation.rotateAndSaveImage(path: imageCopied.path);
-
-                setState(() {
-                  image = finalImg;
-                  state.didChange(image);
-                });
-              }
-
-              return FormField(builder: (FormFieldState<File> state) {
-                return GestureDetector(
-                  onTap: () async {
-                    imageUpload(state);
-                  },
-                  child: Container(
-                    width: 100,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.rectangle,
-                      border: Border.all(
-                        color: Colors.grey,
-                        width: 1.0,
-                      ),
-                      borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-                      image: image != null
-                          ? DecorationImage(
-                              image: FileImage(image!),
-                              fit: BoxFit.cover,
-                            )
-                          : null,
-                    ),
-                    child: image != null
-                        ? null
-                        : const Icon(
-                            Icons.image,
-                            size: 40,
-                          ),
-                  ),
-                );
-              });
-            },
-          ),
-          const SizedBox(
-            height: 20,
-          ),
-          Text(
-            L10n.of(context)!.selectReceiveMethod,
-            style: TextStyle(color: AppColor.primary),
-          ),
-          StatefulBuilder(builder: (context, setState) {
-            return Form(
-              key: formKey,
-              child: FormField(
-                key: toggleFieldKey,
-                initialValue: false,
-                validator: (value) {
-                  if (value == false) {
-                    return L10n.of(context)!.selectReceiveMethod;
-                  }
-                  return null;
-                },
-                builder: (FormFieldState<bool> field) {
-                  return InputDecorator(
-                    decoration: InputDecoration(
-                      isCollapsed: true,
-                      border: InputBorder.none,
-                      errorBorder: InputBorder.none,
-                      error: !validate
-                          ? Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              child: Center(
-                                child: Text(
-                                  field.errorText ?? '',
-                                  style: const TextStyle(
-                                    color: Colors.red,
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ),
-                            )
-                          : null,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        TextButton(
-                          onPressed: () {
-                            setState(() {
-                              validate = true;
-                              wechatPay = false;
-                              aliPay = true;
-                              field.didChange(true);
-                            });
-                          },
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            splashFactory: NoSplash.splashFactory,
-                            foregroundColor: Colors.white,
-                          ),
-                          child: Container(
-                            height: 100,
-                            width: 115,
-                            padding: const EdgeInsets.all(5),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(5),
-                              border: Border.all(
-                                color: !validate
-                                    ? Colors.red
-                                    : aliPay
-                                        ? AppColor.primary
-                                        : AppColor.paragraph.withOpacity(0.2),
-                                width: 1,
-                              ),
-                            ),
-                            child: Image.asset(
-                              'assets/images/alipay.png',
-                              fit: BoxFit.contain,
-                            ),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            setState(() {
-                              validate = true;
-                              aliPay = false;
-                              wechatPay = true;
-                              field.didChange(true);
-                            });
-                          },
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.fromLTRB(0, 10, 0, 10),
-                            splashFactory: NoSplash.splashFactory,
-                            foregroundColor: Colors.white,
-                          ),
-                          child: Container(
-                            height: 100,
-                            width: 115,
-                            padding: const EdgeInsets.all(5),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(5),
-                              border: Border.all(
-                                color: !validate
-                                    ? Colors.red
-                                    : wechatPay
-                                        ? AppColor.primary
-                                        : AppColor.paragraph.withOpacity(0.2),
-                                width: 1,
-                              ),
-                            ),
-                            child: Image.asset(
-                              'assets/images/wechatpay.jpg',
-                              fit: BoxFit.contain,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            );
-          })
-        ],
-      ),
-    ),
-    actions: [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          SizedBox(
-            width: MediaQuery.of(context).size.width * 0.32,
-            height: 35,
-            child: OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                foregroundColor: AppColor.paragraph,
-              ),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: Text(
-                L10n.of(context)!.close,
-                style: TextStyle(
-                  color: AppColor.paragraph,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          ),
-          StatefulBuilder(builder: (context, setState) {
-            return SizedBox(
-              width: MediaQuery.of(context).size.width * 0.32,
-              height: 35,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  elevation: 0,
-                  backgroundColor: AppColor.secondary,
-                ),
-                onPressed: () async {
-                  if (!formKey.currentState!.validate()) {
-                    setState(() {
-                      validate = false;
-                    });
-                    return;
-                  }
-                  await Order.doerFinishDeal(
-                    id: id,
-                    image: image != null ? base64Encode(image!.readAsBytesSync()) : null,
-                    receiveMethod: paymentMethodId(),
-                  ).then((value) {
-                    Navigator.of(context).popUntil(
-                      (route) => route.isFirst,
-                    );
-                  });
-                },
-                child: Text(
-                  L10n.of(context)!.confirm,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            );
-          }),
-        ],
-      ),
-    ],
-  );
-}
-
 void applyConfirmationDialog({
   required BuildContext context,
   required Order order,
@@ -1344,7 +1039,8 @@ void maxNotCompleteCountDialog({
   );
 }
 
-void remindedDialog({
+void reminderDialog({
+  required bool reminded,
   required BuildContext context,
 }) {
   Dialogs.materialDialog(
@@ -1357,7 +1053,7 @@ void remindedDialog({
       color: AppColor.paragraph,
     ),
     title: L10n.of(context)!.reminded,
-    msg: L10n.of(context)!.remindedDealer,
+    msg: reminded ? '不能在24小時内重複發出提醒' : L10n.of(context)!.remindedDealer,
     msgAlign: TextAlign.center,
     actions: [
       OutlinedButton(

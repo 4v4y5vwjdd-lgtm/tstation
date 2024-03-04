@@ -672,7 +672,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                               itemCount: _orders[OrderStatus.dealerWaiting]!.length,
                                               itemBuilder: (context, index) {
                                                 Order order = _orders[OrderStatus.dealerWaiting]![index];
-                                                bool doerFinish = order.payment!.finishTime != null;
+                                                bool doerFinish = order.completeTime != null;
                                                 final GlobalKey dialogFormKey = GlobalKey<FormState>();
                                                 final TextEditingController controller = TextEditingController();
                                                 return DealRecord(

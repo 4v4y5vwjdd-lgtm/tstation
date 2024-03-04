@@ -138,9 +138,9 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      for (PaymentType type in PaymentType.values) {
-        await _fetch(type);
-      }
+      // for (PaymentType type in PaymentType.values) {
+      //   await _fetch(type);
+      // }
       if (context.mounted) context.loaderOverlay.hide();
     });
     super.initState();

@@ -174,7 +174,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                     ),
                                   ),
                                   Text(
-                                    '${localTimezone(widget.order.createTime)}',
+                                    '${localTimezone(DateTime.tryParse(widget.payment?.paymentTime ?? ''))}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -186,79 +186,73 @@ class _ReviewScreenState extends State<ReviewScreen> {
                               const SizedBox(
                                 height: 5,
                               ),
-                              Row(
-                                children: [
-                                  Text(
-                                    '${widget.isOwner ? L10n.of(context)!.paymentNumber : L10n.of(context)!.receiveNumber}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
+                              if (widget.isOwner) ...[
+                                Row(
+                                  children: [
+                                    Text(
+                                      '${L10n.of(context)!.paymentNumber}: ',
+                                      style: TextStyle(
+                                        color: AppColor.title,
+                                        fontSize: 14,
+                                      ),
                                     ),
-                                  ),
-                                  Text(
-                                    '${widget.payment?.id ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
+                                    Text(
+                                      '${widget.payment?.id ?? ''}',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                        height: 1.4,
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              Row(
-                                children: [
-                                  Text(
-                                    widget.isOwner
-                                        ? '${L10n.of(context)!.paymentMethod}: '
-                                        : '${L10n.of(context)!.receiveMethod}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
+                                  ],
+                                ),
+                                const SizedBox(
+                                  height: 5,
+                                ),
+                                Row(
+                                  children: [
+                                    Text(
+                                      '${L10n.of(context)!.paymentMethod}: ',
+                                      style: TextStyle(
+                                        color: AppColor.title,
+                                        fontSize: 14,
+                                      ),
                                     ),
-                                  ),
-                                  Text(
-                                    widget.isOwner
-                                        ? widget.payment?.paymentMethod ?? ''
-                                        : widget.payment?.receiveMethod ?? '待確認...',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
+                                    Text(
+                                      widget.payment?.paymentMethod ?? '',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              Row(
-                                children: [
-                                  Text(
-                                    widget.isOwner
-                                        ? '${L10n.of(context)!.paymentTime}: '
-                                        : '${L10n.of(context)!.receiveTime}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
+                                  ],
+                                ),
+                                const SizedBox(
+                                  height: 5,
+                                ),
+                                Row(
+                                  children: [
+                                    Text(
+                                      '${L10n.of(context)!.paymentTime}: ',
+                                      style: TextStyle(
+                                        color: AppColor.title,
+                                        fontSize: 14,
+                                      ),
                                     ),
-                                  ),
-                                  Text(
-                                    widget.isOwner
-                                        ? widget.payment?.paymentTime ?? ''
-                                        : '${widget.payment?.confirmTime}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
+                                    Text(
+                                      widget.payment?.paymentTime ?? '',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                        height: 1.4,
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
+                                  ],
+                                ),
+                                const SizedBox(
+                                  height: 5,
+                                ),
+                              ],
                               Row(
                                 children: [
                                   Text(
@@ -269,7 +263,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                     ),
                                   ),
                                   Text(
-                                    widget.payment?.finishTime ?? '',
+                                    localTimezone(widget.order.completeTime) ?? '',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -290,14 +284,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                       fontSize: 14,
                                     ),
                                   ),
-                                  Text(
-                                    widget.payment?.confirmTime ?? '',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
+                                  // Text(
+                                  //   widget.payment?.confirmTime ?? '',
+                                  //   style: TextStyle(
+                                  //     color: AppColor.paragraph,
+                                  //     fontSize: 14,
+                                  //     height: 1.4,
+                                  //   ),
+                                  // ),
                                 ],
                               ),
                             ],

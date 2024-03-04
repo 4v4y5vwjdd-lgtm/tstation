@@ -197,27 +197,17 @@ class DealRecord extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          const SizedBox(
-                            height: 5,
-                          ),
-                          // Categories
-                          if (order.tags?.isNotEmpty ?? false) ...[
+                          if (order.details != null) ...[
+                            const SizedBox(
+                              height: 5,
+                            ),
                             SizedBox(
                               width: MediaQuery.of(context).size.width * 0.6,
-                              child: Wrap(
-                                runSpacing: 2.5,
-                                spacing: 5,
-                                children: [
-                                  for (var tag in order.tags!) ...[
-                                    Text(
-                                      '#${tag.text}',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ]
-                                ],
+                              child: Text(
+                                order.details!,
+                                style: TextStyle(fontSize: 12, color: AppColor.paragraph),
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                             const SizedBox(
@@ -241,7 +231,7 @@ class DealRecord extends StatelessWidget {
                                               padding: const EdgeInsets.only(top: 3.0),
                                               child: ColorFiltered(
                                                 colorFilter: ColorFilter.mode(
-                                                  AppColor.secondary,
+                                                  AppColor.primary,
                                                   BlendMode.srcIn,
                                                 ),
                                                 child: Image.asset(
@@ -254,7 +244,7 @@ class DealRecord extends StatelessWidget {
                                               padding: const EdgeInsets.only(top: 3.5),
                                               child: Icon(
                                                 Icons.location_pin,
-                                                color: AppColor.secondary,
+                                                color: AppColor.primary,
                                                 size: 14,
                                               ),
                                             ),
@@ -286,7 +276,7 @@ class DealRecord extends StatelessWidget {
                                     ),
                                     style: TextStyle(
                                       fontSize: 16,
-                                      color: AppColor.primary,
+                                      color: AppColor.secondary,
                                       fontWeight: FontWeight.w600,
                                     ),
                                     textAlign: TextAlign.end,
@@ -295,7 +285,10 @@ class DealRecord extends StatelessWidget {
                               ],
                             ),
                           ),
-                          order.statusId == 14 && order.reminded && order.ownerId == user.id && enableReminder
+                          order.statusId == 14 &&
+                                  order.remindedTime != null &&
+                                  order.ownerId == user.id &&
+                                  enableReminder
                               ? Container(
                                   padding: const EdgeInsets.only(top: 10),
                                   width: MediaQuery.of(context).size.width * 0.62,
@@ -385,23 +378,14 @@ class DealRecord extends StatelessWidget {
                             const SizedBox(
                               height: 5,
                             ),
-                            if (order.tags?.isNotEmpty ?? false) ...[
+                            if (order.details != null) ...[
                               SizedBox(
                                 width: MediaQuery.of(context).size.width * 0.9,
-                                child: Wrap(
-                                  runSpacing: 2.5,
-                                  spacing: 5,
-                                  children: [
-                                    for (var tag in order.tags!) ...[
-                                      Text(
-                                        '#${tag.text}',
-                                        style: TextStyle(
-                                          color: AppColor.paragraph,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                    ]
-                                  ],
+                                child: Text(
+                                  order.details!,
+                                  style: TextStyle(fontSize: 12, color: AppColor.paragraph),
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                               const SizedBox(
@@ -446,7 +430,7 @@ class DealRecord extends StatelessWidget {
                                             padding: const EdgeInsets.only(top: 3.0),
                                             child: ColorFiltered(
                                               colorFilter: ColorFilter.mode(
-                                                AppColor.secondary,
+                                                AppColor.primary,
                                                 BlendMode.srcIn,
                                               ),
                                               child: Image.asset(
@@ -459,7 +443,7 @@ class DealRecord extends StatelessWidget {
                                             padding: const EdgeInsets.only(top: 3.5),
                                             child: Icon(
                                               Icons.location_pin,
-                                              color: AppColor.secondary,
+                                              color: AppColor.primary,
                                               size: 14,
                                             ),
                                           ),
@@ -488,7 +472,7 @@ class DealRecord extends StatelessWidget {
                                   ),
                                   style: TextStyle(
                                     fontSize: 16,
-                                    color: AppColor.primary,
+                                    color: AppColor.secondary,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),

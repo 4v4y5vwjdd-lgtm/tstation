@@ -143,7 +143,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                       child: CircleAvatar(
                         radius: 50.0,
                         backgroundImage: NetworkImage(_user.avatar),
-                        backgroundColor: AppColor.primary,
+                        backgroundColor: Colors.transparent,
                       ),
                     ),
                   ),
@@ -916,7 +916,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           });
                                         },
                                         icon: Icon(
-                                          Symbols.request_page,
+                                          Symbols.assignment_turned_in,
                                           color: AppColor.primary,
                                           size: 30,
                                           weight: 300,

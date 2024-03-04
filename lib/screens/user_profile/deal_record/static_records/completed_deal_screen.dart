@@ -147,79 +147,53 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                 ],
                               ),
                               if (widget.enablePaymentDetails) ...[
-                                const SizedBox(
-                                  height: 5,
-                                ),
-                                Row(
-                                  children: [
-                                    Text(
-                                      '${user.id == widget.dealer.id ? L10n.of(context)!.paymentNumber : L10n.of(context)!.receiveNumber}: ',
-                                      style: TextStyle(
-                                        color: AppColor.title,
-                                        fontSize: 14,
+                                if (user.id == widget.dealer.id) ...[
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
+                                  Row(
+                                    children: [
+                                      Text(
+                                        '${L10n.of(context)!.paymentMethod}: ',
+                                        style: TextStyle(
+                                          color: AppColor.title,
+                                          fontSize: 14,
+                                        ),
                                       ),
-                                    ),
-                                    Text(
-                                      '${widget.payment?.id ?? ''}',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                        height: 1.4,
+                                      Text(
+                                        widget.payment?.paymentMethod ?? '',
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 14,
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(
-                                  height: 5,
-                                ),
-                                Row(
-                                  children: [
-                                    Text(
-                                      user.id == widget.dealer.id
-                                          ? '${L10n.of(context)!.paymentMethod}: '
-                                          : '${L10n.of(context)!.receiveMethod}: ',
-                                      style: TextStyle(
-                                        color: AppColor.title,
-                                        fontSize: 14,
+                                    ],
+                                  )
+                                ],
+                                if (user.id == widget.dealer.id) ...[
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
+                                  Row(
+                                    children: [
+                                      Text(
+                                        '${L10n.of(context)!.paymentTime}: ',
+                                        style: TextStyle(
+                                          color: AppColor.title,
+                                          fontSize: 14,
+                                        ),
                                       ),
-                                    ),
-                                    Text(
-                                      user.id == widget.dealer.id
-                                          ? widget.payment?.paymentMethod ?? ''
-                                          : widget.payment?.receiveMethod ?? '',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
+                                      Text(
+                                        widget.payment?.paymentTime ?? '',
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 14,
+                                          height: 1.4,
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(
-                                  height: 5,
-                                ),
-                                Row(
-                                  children: [
-                                    Text(
-                                      user.id == widget.dealer.id
-                                          ? '${L10n.of(context)!.paymentTime}: '
-                                          : '${L10n.of(context)!.receiveTime}: ',
-                                      style: TextStyle(
-                                        color: AppColor.title,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    Text(
-                                      user.id == widget.dealer.id
-                                          ? widget.payment?.paymentTime ?? ''
-                                          : widget.payment?.finishTime ?? '',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                        height: 1.4,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                    ],
+                                  )
+                                ],
                                 const SizedBox(
                                   height: 5,
                                 ),
@@ -233,7 +207,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                       ),
                                     ),
                                     Text(
-                                      widget.payment?.finishTime ?? '',
+                                      localTimezone(widget.order.completeTime) ?? '',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -278,7 +252,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                       ),
                                     ),
                                     Text(
-                                      widget.payment?.finishTime ?? '',
+                                      localTimezone(widget.order.completeTime) ?? '',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -300,14 +274,14 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                       fontSize: 14,
                                     ),
                                   ),
-                                  Text(
-                                    widget.payment?.confirmTime ?? '',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
+                                  // Text(
+                                  //   widget.payment?.confirmTime ?? '',
+                                  //   style: TextStyle(
+                                  //     color: AppColor.paragraph,
+                                  //     fontSize: 14,
+                                  //     height: 1.4,
+                                  //   ),
+                                  // ),
                                 ],
                               ),
                             ],

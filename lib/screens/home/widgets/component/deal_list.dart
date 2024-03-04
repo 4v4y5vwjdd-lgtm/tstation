@@ -185,33 +185,6 @@ class DealList extends StatelessWidget {
                                   ),
                                 ),
                               ],
-                              // if (order.tags?.isNotEmpty ?? false) ...[
-                              //   const SizedBox(
-                              //     height: 5,
-                              //   ),
-                              //   SizedBox(
-                              //     width: noImage ? null : MediaQuery.of(context).size.width * 0.7,
-                              //     child: Wrap(
-                              //       runSpacing: 0,
-                              //       spacing: 4,
-                              //       children: List.generate(
-                              //         order.tags!.length,
-                              //         (index) {
-                              //           return Text(
-                              //             '#${order.tags![index].text}',
-                              //             style: TextStyle(
-                              //               fontSize: 12,
-                              //               color: AppColor.secondary,
-                              //             ),
-                              //             strutStyle: const StrutStyle(
-                              //               height: 1.5,
-                              //             ),
-                              //           );
-                              //         },
-                              //       ),
-                              //     ),
-                              //   ),
-                              // ],
                               if (order.details != null) ...[
                                 const SizedBox(
                                   height: 5,

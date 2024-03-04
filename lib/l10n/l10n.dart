@@ -2265,6 +2265,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Tag cannot contain emojis'**
   String get tagNoEmoji;
+
+  /// No description provided for @confirmPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Payment'**
+  String get confirmPayment;
+
+  /// No description provided for @paymentDetails2.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Details'**
+  String get paymentDetails2;
+
+  /// No description provided for @paymentProcess.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment process details'**
+  String get paymentProcess;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -1152,4 +1152,13 @@ class L10nEn extends L10n {
 
   @override
   String get tagNoEmoji => 'Tag cannot contain emojis';
+
+  @override
+  String get confirmPayment => 'Confirm Payment';
+
+  @override
+  String get paymentDetails2 => 'Payment Details';
+
+  @override
+  String get paymentProcess => 'Payment process details';
 }

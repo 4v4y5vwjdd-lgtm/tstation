@@ -55,9 +55,10 @@ class _TextRatingBarState extends State<TextRatingBar> {
                 // textAlign: TextAlign.end,
               ),
             ),
-            SizedBox(
-              width: 110,
+            Padding(
+              padding: const EdgeInsets.only(right: 20.0, left: 10),
               child: PannableRatingBar(
+                spacing: 3,
                 rate: rating ?? 0.0,
                 valueTransformer:
                     widget.initialValue != null ? rawValueTransformer : (value) => value.round().toDouble(),
@@ -83,22 +84,6 @@ class _TextRatingBarState extends State<TextRatingBar> {
                         widget.onChanged?.call(value);
                       },
               ),
-            ),
-            SizedBox(
-              width: 30,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 8.0),
-                child: Text(
-                  widget.appendText ?? (rating?.toStringAsFixed(1) ?? '0.0'),
-                  style: TextStyle(
-                    color: AppColor.paragraph.withOpacity(0.8),
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(
-              width: 12,
             ),
           ],
         );

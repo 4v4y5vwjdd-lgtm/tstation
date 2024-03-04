@@ -104,7 +104,7 @@ class PaymentRecord extends StatelessWidget {
                     width: MediaQuery.of(context).size.width * 0.3,
                     child: Text(
                       priceFormat(
-                        price: payment.amount,
+                        price: 100,
                         locale: Localizations.localeOf(context).toString(),
                         context: context,
                       ),

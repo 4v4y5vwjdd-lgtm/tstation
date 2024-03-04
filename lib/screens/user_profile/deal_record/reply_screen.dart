@@ -57,7 +57,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
       paymentId = widget.payment?.id;
       paymentMethod = widget.payment?.paymentMethod;
       paymentTime = widget.payment?.paymentTime;
-      finishTime = widget.payment?.finishTime;
+      finishTime = localTimezone(widget.order.completeTime);
       replyTime = localTimezone(DateTime.parse(widget.replyDetails!['created_at']));
       complainCount = widget.replyDetails!['count'].toString();
       proposedByDealer = widget.order.ownerId == widget.partner.id;
@@ -320,24 +320,6 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               ),
                               const SizedBox(
                                 height: 5,
-                              ),
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.receiveMethod}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    paymentMethod ?? '',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
                               ),
                               const SizedBox(
                                 height: 5,

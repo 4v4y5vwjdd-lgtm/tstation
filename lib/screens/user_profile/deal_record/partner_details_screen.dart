@@ -315,6 +315,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                           child: CircleAvatar(
                             radius: 50.0,
                             backgroundImage: NetworkImage(widget.partner.avatar),
+                            backgroundColor: Colors.transparent,
                           ),
                         ),
                       ),

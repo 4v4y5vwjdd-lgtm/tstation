@@ -16,11 +16,13 @@ import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
+import '../../../utils/toast.dart';
 import '../../../widgets/layout_box.dart';
 import '../../../widgets/popup_menu.dart';
 import '../widgets/deal_record.dart';
 
 import 'do_deal_records_screen.dart';
+import 'doer_finish_screen.dart';
 import 'post_deal_records_screen.dart';
 import 'partner_details_screen.dart';
 
@@ -49,7 +51,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
   final TextEditingController controller = TextEditingController();
   int? paymentId;
   String? paymentMethod;
-  String? receiveMethod;
   String? paymentTime;
   bool? doerFinish;
   String? complainCount;
@@ -63,9 +64,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
     endTime = (DateTime.tryParse(widget.payment!.paymentTime!)!.millisecondsSinceEpoch + 1800000);
     paymentId = widget.payment?.id;
     paymentMethod = widget.payment?.paymentMethod;
-    receiveMethod = widget.payment?.receiveMethod;
     paymentTime = widget.payment?.paymentTime;
-    doerFinish = widget.payment?.finishTime != null;
+    doerFinish = widget.order.completeTime != null;
     if (widget.replyDetails?.isNotEmpty ?? false) {
       complainCount = widget.replyDetails!['count'].toString();
     }
@@ -79,13 +79,20 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
               PopupMenuItem(
                 value: 0,
                 onTap: () async {
-                  await Order.finishDealreminder(
-                    id: widget.order.id,
-                  ).then((value) {
-                    remindedDialog(
-                      context: context,
+                  if (widget.order.remindedTime == null ||
+                      DateTime.now().difference(widget.order.remindedTime!).inHours >= 24) {
+                    await Order.finishDealreminder(id: widget.order.id).then(
+                      (value) => reminderDialog(
+                        context: context,
+                        reminded: false,
+                      ),
                     );
-                  });
+                  } else {
+                    reminderDialog(
+                      context: context,
+                      reminded: true,
+                    );
+                  }
                 },
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
@@ -158,9 +165,10 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                       }
                     : canFinish
                         ? () {
-                            showDoerFinishDealDialog(
-                              context: context,
-                              id: widget.order.id,
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => DoerFinishScreen(id: widget.order.id),
+                              ),
                             );
                           }
                         : null,
@@ -302,6 +310,28 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   ),
                                 ],
                               ),
+                              const SizedBox(
+                                height: 5,
+                              ),
+                              Row(
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.startTime}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    localTimezone(widget.order.startTime) ?? '',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
                               if (widget.isOwner) ...[
                                 const SizedBox(
                                   height: 5,
@@ -341,28 +371,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     ),
                                     Text(
                                       paymentMethod ?? '',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              ] else if (receiveMethod != null) ...[
-                                const SizedBox(
-                                  height: 5,
-                                ),
-                                Row(
-                                  children: [
-                                    Text(
-                                      '${L10n.of(context)!.receiveMethod}: ',
-                                      style: TextStyle(
-                                        color: AppColor.title,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    Text(
-                                      receiveMethod ?? '',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -500,81 +508,104 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  '${L10n.of(context)!.proposedReasons}: ',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: AppColor.primary,
-                                  ),
-                                ),
                                 SizedBox(
                                   width: MediaQuery.of(context).size.width * 0.9,
-                                  child: Wrap(
-                                    runSpacing: 5,
-                                    spacing: 5,
+                                  child: Row(
                                     children: [
-                                      for (var reason in widget.replyDetails?['reasons']) ...[
-                                        Text(
-                                          '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            color: AppColor.paragraph,
-                                          ),
+                                      Text(
+                                        '${L10n.of(context)!.proposedReasons}: ',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: AppColor.primary,
                                         ),
-                                      ]
+                                      ),
+                                      Flexible(
+                                        child: Wrap(
+                                          children: [
+                                            for (var reason in widget.replyDetails?['reasons']) ...[
+                                              Text(
+                                                '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor.paragraph,
+                                                ),
+                                              ),
+                                            ],
+                                          ],
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
                                 const SizedBox(
                                   height: 10,
                                 ),
-                                Text(
-                                  '${L10n.of(context)!.detailComment}: ',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: AppColor.primary,
-                                  ),
-                                ),
-                                Text(
-                                  widget.replyDetails?['comment'] ?? L10n.of(context)!.noDetailComment,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: AppColor.paragraph,
+                                Text.rich(
+                                  TextSpan(
+                                    children: [
+                                      TextSpan(
+                                        text: '${L10n.of(context)!.detailComment}: ',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: AppColor.primary,
+                                        ),
+                                      ),
+                                      TextSpan(
+                                        text: widget.replyDetails?['comment'] ?? L10n.of(context)!.noDetailComment,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: AppColor.paragraph,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                                 const SizedBox(
-                                  height: 10,
+                                  height: 8,
                                 ),
                                 if (widget.replyDetails?['agree'] != null) ...[
-                                  Text(
-                                    '${L10n.of(context)!.doer}:',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: AppColor.primary,
-                                    ),
-                                  ),
-                                  Text(
-                                    '#${L10n.of(context)!.disagree}',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: AppColor.paragraph,
-                                    ),
+                                  Row(
+                                    children: [
+                                      Text(
+                                        '${L10n.of(context)!.doer}:',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: AppColor.primary,
+                                        ),
+                                      ),
+                                      const SizedBox(
+                                        width: 5,
+                                      ),
+                                      Text(
+                                        '#${L10n.of(context)!.disagree}',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: AppColor.paragraph,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                   const SizedBox(
                                     height: 5,
                                   ),
-                                  Text(
-                                    '${L10n.of(context)!.detailResponse}: ',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: AppColor.primary,
-                                    ),
-                                  ),
-                                  Text(
-                                    widget.replyDetails?['response'] ?? L10n.of(context)!.noDetailResponse,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: AppColor.paragraph,
+                                  Text.rich(
+                                    TextSpan(
+                                      children: [
+                                        TextSpan(
+                                          text: '${L10n.of(context)!.detailResponse}: ',
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: AppColor.primary,
+                                          ),
+                                        ),
+                                        TextSpan(
+                                          text: widget.replyDetails?['response'] ?? L10n.of(context)!.noDetailResponse,
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: AppColor.paragraph,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ] else ...[
@@ -598,53 +629,107 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                   ),
                   if (widget.order.evident != null) ...[
                     LayoutBox(
-                      title: L10n.of(context)!.finishImage,
+                      title: L10n.of(context)!.completeDeal,
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                        child: GestureDetector(
-                          onTap: () {
-                            Navigator.of(context).push(
-                              PageRouteBuilder(
-                                opaque: false,
-                                barrierColor: Colors.black.withOpacity(0.7),
-                                pageBuilder: (context, animation, secondaryAnimation) => Stack(
-                                  children: [
-                                    PhotoView.customChild(
-                                      backgroundDecoration: const BoxDecoration(color: Colors.transparent),
-                                      minScale: 0.7,
-                                      maxScale: 3.5,
-                                      child: Center(
-                                        child: Image.network(
-                                          widget.order.evident.toString(),
-                                        ),
-                                      ),
-                                    ),
-                                    Positioned(
-                                      top: 20,
-                                      right: 10,
-                                      child: TextButton(
-                                        onPressed: () {
-                                          Navigator.of(context).pop();
-                                        },
-                                        style: TextButton.styleFrom(
-                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                          minimumSize: const Size(0, 0),
-                                        ),
-                                        child: const Icon(
-                                          Icons.close,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    )
-                                  ],
+                        padding: const EdgeInsets.all(8.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Text(
+                                  '${L10n.of(context)!.finishTime}: ',
+                                  style: TextStyle(
+                                    color: AppColor.title,
+                                    fontSize: 14,
+                                  ),
                                 ),
+                                Text(
+                                  localTimezone(widget.order.completeTime) ?? '',
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(
+                              height: 5,
+                            ),
+                            Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: '${L10n.of(context)!.detailComment}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: widget.order.completedRemarks,
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                    ),
+                                  )
+                                ],
                               ),
-                            );
-                          },
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
+                            ),
+                            const SizedBox(
+                              height: 5,
+                            ),
+                            Text(
+                              '${L10n.of(context)!.finishImage}: ',
+                              style: TextStyle(
+                                color: AppColor.title,
+                                fontSize: 14,
+                              ),
+                            ),
+                            const SizedBox(
+                              height: 5,
+                            ),
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.of(context).push(
+                                  PageRouteBuilder(
+                                    opaque: false,
+                                    barrierColor: Colors.black.withOpacity(0.7),
+                                    pageBuilder: (context, animation, secondaryAnimation) => Stack(
+                                      children: [
+                                        PhotoView.customChild(
+                                          backgroundDecoration: const BoxDecoration(color: Colors.transparent),
+                                          minScale: 0.7,
+                                          maxScale: 3.5,
+                                          child: Center(
+                                            child: Image.network(
+                                              widget.order.evident.toString(),
+                                            ),
+                                          ),
+                                        ),
+                                        Positioned(
+                                          top: 20,
+                                          right: 10,
+                                          child: TextButton(
+                                            onPressed: () {
+                                              Navigator.of(context).pop();
+                                            },
+                                            style: TextButton.styleFrom(
+                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                              minimumSize: const Size(0, 0),
+                                            ),
+                                            child: const Icon(
+                                              Icons.close,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                              child: Container(
                                 height: 100,
                                 width: 100,
                                 decoration: BoxDecoration(
@@ -659,8 +744,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   ),
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -907,9 +992,10 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                             controller: controller,
                                           );
                                         } else {
-                                          showDoerFinishDealDialog(
-                                            context: context,
-                                            id: widget.order.id,
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (context) => DoerFinishScreen(id: widget.order.id),
+                                            ),
                                           );
                                           if (time == null) {}
                                         }
@@ -922,7 +1008,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                           ],
                         )
                       : SizedBox(
-                          width: 150,
+                          width: MediaQuery.of(context).size.width * 0.7,
                           child: Padding(
                             padding: const EdgeInsets.fromLTRB(0, 20, 0, 20),
                             child: FloatingActionButton.extended(
@@ -937,13 +1023,20 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                 style: const TextStyle(color: Colors.white),
                               ),
                               onPressed: () async {
-                                await Order.finishDealreminder(
-                                  id: widget.order.id,
-                                ).then((value) {
-                                  remindedDialog(
-                                    context: context,
+                                if (widget.order.remindedTime == null ||
+                                    DateTime.now().difference(widget.order.remindedTime!).inHours >= 24) {
+                                  await Order.finishDealreminder(id: widget.order.id).then(
+                                    (value) => reminderDialog(
+                                      context: context,
+                                      reminded: false,
+                                    ),
                                   );
-                                });
+                                } else {
+                                  reminderDialog(
+                                    context: context,
+                                    reminded: true,
+                                  );
+                                }
                               },
                             ),
                           ),

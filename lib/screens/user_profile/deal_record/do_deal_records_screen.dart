@@ -31,6 +31,7 @@ import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 
+import 'doer_finish_screen.dart';
 import 'reply_screen.dart';
 import 'review_screen.dart';
 import 'waiting_deal_screen.dart';
@@ -449,14 +450,15 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                   order: order,
                                                   partner: order.owner!,
                                                   isOwner: false,
-                                                  doerFinish: order.payment?.finishTime != null,
+                                                  doerFinish: order.completeTime != null,
                                                 );
                                               },
                                               () {
                                                 if (canFinish) {
-                                                  showDoerFinishDealDialog(
-                                                    context: context,
-                                                    id: order.id,
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                      builder: (context) => DoerFinishScreen(id: order.id),
+                                                    ),
                                                   );
                                                 } else {
                                                   return;
@@ -533,13 +535,20 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                             showBorder: true,
                                             buttonsOnPressed: [
                                               () async {
-                                                await Order.finishDealreminder(
-                                                  id: order.id,
-                                                ).then((value) {
-                                                  remindedDialog(
-                                                    context: context,
+                                                if (order.remindedTime == null ||
+                                                    DateTime.now().difference(order.remindedTime!).inHours >= 24) {
+                                                  await Order.finishDealreminder(id: order.id).then(
+                                                    (value) => reminderDialog(
+                                                      context: context,
+                                                      reminded: false,
+                                                    ),
                                                   );
-                                                });
+                                                } else {
+                                                  reminderDialog(
+                                                    context: context,
+                                                    reminded: true,
+                                                  );
+                                                }
                                               }
                                             ],
                                             buttonsTexts: [

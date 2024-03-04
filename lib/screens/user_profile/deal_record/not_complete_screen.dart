@@ -175,7 +175,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                                   ),
                                 ),
                                 Text(
-                                  widget.payment?.finishTime ?? '',
+                                  localTimezone(widget.order.completeTime) ?? '',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,

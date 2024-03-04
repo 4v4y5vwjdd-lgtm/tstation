@@ -378,5 +378,8 @@
   "searchTag": "Search or Create Tag...",
   "selectTagOrCategory": "Select Tags/Categories",
   "maxTagsException": "Number of tags selected has reached the maximum.",
-  "tagNoEmoji": "Tag cannot contain emojis"
+  "tagNoEmoji": "Tag cannot contain emojis",
+  "confirmPayment": "Confirm Payment",
+  "paymentDetails2": "Payment Details",
+  "paymentProcess": "Payment process details"
 }

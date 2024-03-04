@@ -538,13 +538,30 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           children: [
                             Row(
                               mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.end,
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                Icon(
-                                  Icons.location_on,
-                                  color: AppColor.paragraph,
-                                  size: 17,
-                                ),
+                                widget.order.address?.radius != 0 && widget.order.address != null
+                                    ? Padding(
+                                        padding: const EdgeInsets.only(right: 3.0, top: 3),
+                                        child: ColorFiltered(
+                                          colorFilter: ColorFilter.mode(
+                                            AppColor.primary,
+                                            BlendMode.srcIn,
+                                          ),
+                                          child: Image.asset(
+                                            'assets/images/circle-dot.png',
+                                            height: 14,
+                                          ),
+                                        ),
+                                      )
+                                    : Padding(
+                                        padding: const EdgeInsets.only(top: 2.0),
+                                        child: Icon(
+                                          Icons.location_pin,
+                                          color: AppColor.primary,
+                                          size: 17,
+                                        ),
+                                      ),
                                 Flexible(
                                   child: Text(
                                     widget.order.approxAddress ?? L10n.of(context)!.anyLocation,
