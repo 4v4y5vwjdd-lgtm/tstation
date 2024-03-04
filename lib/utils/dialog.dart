@@ -24,6 +24,7 @@ import '../models/translation.dart';
 import '../models/user.dart';
 import '../screens/user_profile/deal_record/all_record_screen.dart';
 import '../screens/user_profile/deal_record/cancel_deal_screen.dart';
+import '../screens/user_profile/deal_record/do_deal_records_screen.dart';
 import '../screens/user_profile/deal_record/not_complete_screen.dart';
 import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
 import '../screens/user_profile/deal_record/review_screen.dart';
@@ -1063,6 +1064,11 @@ void reminderDialog({
         ),
         onPressed: () {
           Navigator.of(context).pop();
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder: (context) => const DoDealRecordsScreen(tabIndex: 2),
+            ),
+          );
         },
         child: Text(
           L10n.of(context)!.close,
