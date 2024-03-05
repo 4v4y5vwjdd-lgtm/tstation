@@ -134,7 +134,8 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       Global.dealCapacity = int.parse(settings['max_create']);
       Global.tagCapacity = int.parse(settings['tag_capacity']);
       Global.captchaImagePath = settings['captcha_image'];
-      Global.commissionPercentage = double.parse(settings['commission_percentage']);
+      double percentage = double.parse(settings['commission_percentage']);
+      Global.commissionPercentage = percentage.toStringAsFixed(percentage.truncateToDouble() == percentage ? 0 : 1);
       AppConnectivity.shareUrl = settings['share_url'];
       tz.initializeTimeZones();
       timeago.setLocaleMessages('en', CustomEnMessages());

@@ -12,14 +12,12 @@ class TextRatingBar extends StatefulWidget {
   final String? appendText;
   final String? initialValue;
   final Function(double? value)? onChanged;
-  final bool center;
   const TextRatingBar({
     super.key,
     this.text,
     this.appendText,
     this.initialValue,
     this.onChanged,
-    this.center = true,
   });
 
   @override
@@ -42,7 +40,6 @@ class _TextRatingBarState extends State<TextRatingBar> {
       key: _fieldKey,
       builder: (FormFieldState<double> field) {
         return Row(
-          mainAxisAlignment: widget.center ? MainAxisAlignment.center : MainAxisAlignment.start,
           children: [
             SizedBox(
               width: AppLocalization.currentLocale != SupportedLocale.en ? 60 : 85,
@@ -52,11 +49,10 @@ class _TextRatingBarState extends State<TextRatingBar> {
                   color: AppColor.primary,
                   fontSize: 14,
                 ),
-                // textAlign: TextAlign.end,
               ),
             ),
             Padding(
-              padding: EdgeInsets.only(right: 20.0, left: widget.center ? 10 : 5),
+              padding: const EdgeInsets.only(right: 20.0, left: 3),
               child: PannableRatingBar(
                 spacing: 3,
                 rate: rating ?? 0.0,

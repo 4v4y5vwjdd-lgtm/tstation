@@ -333,10 +333,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
                               child: Column(
                                 children: [
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       SizedBox(
-                                        width: 60,
+                                        width: 65,
                                         child: Text(
                                           '綜合評價',
                                           style: TextStyle(
@@ -389,9 +388,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                       ),
                                     ],
                                   ),
+                                  const SizedBox(
+                                    height: 2,
+                                  ),
                                   for (var text in ratingTexts)
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 6.0),
+                                      padding: const EdgeInsets.symmetric(vertical: 8.0),
                                       child: TextRatingBar(
                                         text: text,
                                         onChanged: (value) {

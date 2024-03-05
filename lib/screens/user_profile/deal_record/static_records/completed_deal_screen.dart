@@ -461,7 +461,6 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                     ? Padding(
                                         padding: const EdgeInsets.only(bottom: 8.0),
                                         child: TextRatingBar(
-                                          center: false,
                                           text: ratingTexts[i],
                                           initialValue: widget.review?.criteria![i].toString(),
                                           appendText: widget.review?.criteria![i].toStringAsFixed(1),
