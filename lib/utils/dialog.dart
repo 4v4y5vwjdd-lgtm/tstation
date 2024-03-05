@@ -1041,7 +1041,7 @@ void maxNotCompleteCountDialog({
 }
 
 void reminderDialog({
-  required bool reminded,
+  required String msg,
   required BuildContext context,
 }) {
   Dialogs.materialDialog(
@@ -1054,7 +1054,7 @@ void reminderDialog({
       color: AppColor.paragraph,
     ),
     title: L10n.of(context)!.reminded,
-    msg: reminded ? '不能在24小時内重複發出提醒' : L10n.of(context)!.remindedDealer,
+    msg: msg,
     msgAlign: TextAlign.center,
     actions: [
       OutlinedButton(
@@ -1064,11 +1064,6 @@ void reminderDialog({
         ),
         onPressed: () {
           Navigator.of(context).pop();
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-              builder: (context) => const DoDealRecordsScreen(tabIndex: 2),
-            ),
-          );
         },
         child: Text(
           L10n.of(context)!.close,

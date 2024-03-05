@@ -535,20 +535,12 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                             showBorder: true,
                                             buttonsOnPressed: [
                                               () async {
-                                                if (order.remindedTime == null ||
-                                                    DateTime.now().difference(order.remindedTime!).inHours >= 24) {
-                                                  await Order.finishDealreminder(id: order.id).then(
-                                                    (value) => reminderDialog(
-                                                      context: context,
-                                                      reminded: false,
-                                                    ),
-                                                  );
-                                                } else {
-                                                  reminderDialog(
+                                                await Order.finishDealreminder(id: order.id).then(
+                                                  (res) => reminderDialog(
                                                     context: context,
-                                                    reminded: true,
-                                                  );
-                                                }
+                                                    msg: res,
+                                                  ),
+                                                );
                                               }
                                             ],
                                             buttonsTexts: [

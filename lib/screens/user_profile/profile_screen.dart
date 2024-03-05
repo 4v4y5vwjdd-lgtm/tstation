@@ -608,7 +608,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                   children: [
                                     SizedBox(
-                                      width: MediaQuery.of(context).size.width * 0.15,
+                                      width: MediaQuery.of(context).size.width * 0.17,
                                       child: IconTextButton(
                                         onPress: () {
                                           Navigator.of(context)
@@ -641,7 +641,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       ),
                                     ),
                                     SizedBox(
-                                      width: MediaQuery.of(context).size.width * 0.15,
+                                      width: MediaQuery.of(context).size.width * 0.17,
                                       child: IconTextButton(
                                         onPress: () async {
                                           Navigator.of(context)
@@ -679,7 +679,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       ),
                                     ),
                                     SizedBox(
-                                      width: MediaQuery.of(context).size.width * 0.15,
+                                      width: MediaQuery.of(context).size.width * 0.17,
                                       child: IconTextButton(
                                         onPress: () {
                                           Navigator.of(context)
@@ -712,7 +712,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       ),
                                     ),
                                     SizedBox(
-                                      width: MediaQuery.of(context).size.width * 0.15,
+                                      width: MediaQuery.of(context).size.width * 0.17,
                                       child: IconTextButton(
                                         onPress: () {
                                           Navigator.of(context)
@@ -745,7 +745,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       ),
                                     ),
                                     SizedBox(
-                                      width: MediaQuery.of(context).size.width * 0.15,
+                                      width: MediaQuery.of(context).size.width * 0.17,
                                       child: IconTextButton(
                                         onPress: () {
                                           Navigator.of(context)
@@ -834,7 +834,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                   children: [
                                     SizedBox(
-                                      width: MediaQuery.of(context).size.width * 0.15,
+                                      width: MediaQuery.of(context).size.width * 0.17,
                                       child: IconTextButton(
                                         onPress: () {
                                           Navigator.of(context)
@@ -867,7 +867,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       ),
                                     ),
                                     SizedBox(
-                                      width: MediaQuery.of(context).size.width * 0.15,
+                                      width: MediaQuery.of(context).size.width * 0.17,
                                       child: IconTextButton(
                                         onPress: () {
                                           Navigator.of(context)
@@ -900,7 +900,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       ),
                                     ),
                                     SizedBox(
-                                      width: MediaQuery.of(context).size.width * 0.15,
+                                      width: MediaQuery.of(context).size.width * 0.17,
                                       child: IconTextButton(
                                         onPress: () {
                                           Navigator.of(context)
@@ -933,7 +933,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       ),
                                     ),
                                     SizedBox(
-                                      width: MediaQuery.of(context).size.width * 0.15,
+                                      width: MediaQuery.of(context).size.width * 0.17,
                                       child: IconTextButton(
                                         onPress: () {
                                           Navigator.of(context)
@@ -966,7 +966,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       ),
                                     ),
                                     SizedBox(
-                                      width: MediaQuery.of(context).size.width * 0.15,
+                                      width: MediaQuery.of(context).size.width * 0.17,
                                       child: IconTextButton(
                                         onPress: () {
                                           Navigator.of(context)

@@ -252,7 +252,7 @@
   "cannotComplainNotComplete": "您已經提出兩次沒有完成\n請聯絡客服處理本次投訴",
   "contactCs": "聯絡客服",
   "reminded": "已提醒",
-  "remindedDealer": "已聯絡發者確認完成任務",
+  "remindedDealer": "已通知發者確認完成任務",
   "connectToInternet": "請連接網絡後繼續...",
   "failToConnect": "連接失敗",
   "retry": "重試",

@@ -661,17 +661,13 @@ class Order {
     return null;
   }
 
-  static Future<void> finishDealreminder({
+  static Future<String> finishDealreminder({
     required int id,
   }) async {
     var res = await Api().get(
       path: '/api/order/do/reminder/$id',
     );
-    if (res?.success ?? false) {
-      AppToast.success(res?.message ?? '');
-    } else {
-      AppToast.alert(res?.message ?? '');
-    }
+    return res?.message ?? '';
   }
 
   @override

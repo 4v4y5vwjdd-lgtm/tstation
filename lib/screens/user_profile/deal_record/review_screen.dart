@@ -284,14 +284,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                       fontSize: 14,
                                     ),
                                   ),
-                                  // Text(
-                                  //   widget.payment?.confirmTime ?? '',
-                                  //   style: TextStyle(
-                                  //     color: AppColor.paragraph,
-                                  //     fontSize: 14,
-                                  //     height: 1.4,
-                                  //   ),
-                                  // ),
+                                  Text(
+                                    localTimezone(widget.order.confirmedTime) ?? '',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ],

@@ -79,20 +79,12 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
               PopupMenuItem(
                 value: 0,
                 onTap: () async {
-                  if (widget.order.remindedTime == null ||
-                      DateTime.now().difference(widget.order.remindedTime!).inHours >= 24) {
-                    await Order.finishDealreminder(id: widget.order.id).then(
-                      (value) => reminderDialog(
-                        context: context,
-                        reminded: false,
-                      ),
-                    );
-                  } else {
-                    reminderDialog(
+                  await Order.finishDealreminder(id: widget.order.id).then(
+                    (res) => reminderDialog(
                       context: context,
-                      reminded: true,
-                    );
-                  }
+                      msg: res,
+                    ),
+                  );
                 },
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
@@ -1023,20 +1015,12 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                 style: const TextStyle(color: Colors.white),
                               ),
                               onPressed: () async {
-                                if (widget.order.remindedTime == null ||
-                                    DateTime.now().difference(widget.order.remindedTime!).inHours >= 24) {
-                                  await Order.finishDealreminder(id: widget.order.id).then(
-                                    (value) => reminderDialog(
-                                      context: context,
-                                      reminded: false,
-                                    ),
-                                  );
-                                } else {
-                                  reminderDialog(
+                                await Order.finishDealreminder(id: widget.order.id).then(
+                                  (res) => reminderDialog(
                                     context: context,
-                                    reminded: true,
-                                  );
-                                }
+                                    msg: res,
+                                  ),
+                                );
                               },
                             ),
                           ),
