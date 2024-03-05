@@ -1161,4 +1161,7 @@ class L10nEn extends L10n {
 
   @override
   String get paymentProcess => 'Payment process details';
+
+  @override
+  String get confirming => 'Confirm';
 }

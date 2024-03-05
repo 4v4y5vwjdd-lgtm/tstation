@@ -2283,6 +2283,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Payment process details'**
   String get paymentProcess;
+
+  /// No description provided for @confirming.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirming;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -56,7 +56,7 @@ class _TextRatingBarState extends State<TextRatingBar> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.only(right: 20.0, left: 10),
+              padding: EdgeInsets.only(right: 20.0, left: widget.center ? 10 : 5),
               child: PannableRatingBar(
                 spacing: 3,
                 rate: rating ?? 0.0,

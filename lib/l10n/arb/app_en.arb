@@ -381,5 +381,6 @@
   "tagNoEmoji": "Tag cannot contain emojis",
   "confirmPayment": "Confirm Payment",
   "paymentDetails2": "Payment Details",
-  "paymentProcess": "Payment process details"
+  "paymentProcess": "Payment process details",
+  "confirming": "Confirm"
 }

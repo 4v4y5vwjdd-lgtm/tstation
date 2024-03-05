@@ -1142,6 +1142,9 @@ class L10nZh extends L10n {
 
   @override
   String get paymentProcess => '费用详细流程';
+
+  @override
+  String get confirming => '待确认';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1931,7 +1934,7 @@ class L10nZhHk extends L10nZh {
   String get reminded => '已提醒';
 
   @override
-  String get remindedDealer => '已聯絡發者確認完成任務';
+  String get remindedDealer => '已通知發者確認完成任務';
 
   @override
   String get connectToInternet => '請連接網絡後繼續...';
@@ -2284,4 +2287,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get paymentProcess => '費用詳細流程';
+
+  @override
+  String get confirming => '待確認';
 }

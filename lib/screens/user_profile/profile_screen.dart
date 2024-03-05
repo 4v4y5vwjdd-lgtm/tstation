@@ -922,7 +922,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           weight: 300,
                                         ),
                                         text: Text(
-                                          L10n.of(context)!.waitingPayment,
+                                          L10n.of(context)!.confirming,
                                           style: TextStyle(
                                             color: AppColor.paragraph,
                                             fontSize: 13,

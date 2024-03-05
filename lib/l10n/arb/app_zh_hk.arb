@@ -378,5 +378,6 @@
   "tagNoEmoji": "標籤不得包含表情符號",
   "confirmPayment": "確認付款",
   "paymentDetails2": "付款資料",
-  "paymentProcess": "費用詳細流程"
+  "paymentProcess": "費用詳細流程",
+  "confirming": "待確認"
 }
