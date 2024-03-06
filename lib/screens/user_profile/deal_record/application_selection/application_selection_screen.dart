@@ -146,7 +146,9 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                     initialData: NetworkStatus.online,
                     child: NetworkAware(
                       onlineChild: SizedBox(
-                        height: MediaQuery.of(context).size.height * 0.5,
+                        height: _applicants.length < 7 && !_isFetching
+                            ? _applicants.length * 70
+                            : MediaQuery.of(context).size.height * 0.5,
                         child: ptr.SmartRefresher(
                           enablePullDown: true,
                           enablePullUp: true,
