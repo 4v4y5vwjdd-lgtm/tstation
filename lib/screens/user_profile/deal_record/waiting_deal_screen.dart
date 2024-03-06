@@ -16,7 +16,6 @@ import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
-import '../../../utils/toast.dart';
 import '../../../widgets/layout_box.dart';
 import '../../../widgets/popup_menu.dart';
 import '../widgets/deal_record.dart';

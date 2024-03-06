@@ -372,21 +372,25 @@ class Order {
     }
   }
 
-  static Future<List<List<Partner>>> fetchApplicantsData({
+  static Future<PaginatedData<List<Partner>>?> fetchApplicantsData({
     required int id,
+    int page = 1,
   }) async {
     var res = await Api().get(
       path: '/api/order/applicants/$id',
+      queries: {
+        'page': page.toString(),
+      },
     );
     if (res?.success ?? false) {
-      return [
-        [for (var user in res?.data!['applicants']) Partner.fromJson(user)],
-        [for (var user in res?.data!['cancel']) Partner.fromJson(user)],
-      ];
+      return PaginatedData.fromDealResponse(
+        res!.data!,
+        [for (var partner in res.data!['data']) Partner.fromJson(partner)],
+      );
     } else {
       AppToast.alert(res?.message ?? '');
-      return [[]];
     }
+    return null;
   }
 
   static Future<List<Partner>> fetchOwnerData({

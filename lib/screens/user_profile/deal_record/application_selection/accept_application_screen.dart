@@ -1,22 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:photo_view/photo_view.dart';
 
-import '../../../config/definition.dart';
-import '../../../enums/payment_method.dart';
-import '../../../enums/supported_locale.dart';
-import '../../../l10n/l10n.dart';
-import '../../../models/order.dart';
-import '../../../models/partner.dart';
-import '../../../models/payment.dart';
-import '../../../styles/color.dart';
-import '../../../styles/scroll_behavior.dart';
-import '../../../utils/misc.dart';
-import '../../../widgets/layout_box.dart';
-import '../widgets/deal_record.dart';
+import '../../../../config/definition.dart';
+import '../../../../enums/supported_locale.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../models/order.dart';
+import '../../../../models/partner.dart';
+import '../../../../models/payment.dart';
+import '../../../../models/payment_method.dart';
+import '../../../../styles/color.dart';
+import '../../../../styles/scroll_behavior.dart';
+import '../../../../utils/misc.dart';
+import '../../../../widgets/layout_box.dart';
+import '../../widgets/deal_record.dart';
 
-import 'waiting_deal_screen.dart';
+import '../waiting_deal_screen.dart';
+import 'payment_method_screen.dart';
 
 class AcceptApplicationScreen extends StatefulWidget {
   final Order order;
@@ -32,22 +34,12 @@ class AcceptApplicationScreen extends StatefulWidget {
 }
 
 class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
-  bool _aliPay = false;
-  bool _wechatPay = false;
+  PaymentMethod? _selectedPaymentMethod;
   final GlobalKey<FormState> _formKey = GlobalKey();
-  final GlobalKey<FormFieldState> _toggleFieldKey = GlobalKey();
+  final GlobalKey<FormFieldState> _formFieldKey = GlobalKey();
+  final TextEditingController _textEditingController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
-  bool validate = true;
   late final InfoPopupController _controller;
-
-  int paymentMethodId() {
-    if (_aliPay) {
-      return PaymentGateway.aliPay.id;
-    } else if (_wechatPay) {
-      return PaymentGateway.wechatPay.id;
-    }
-    return 0;
-  }
 
   @override
   void dispose() {
@@ -95,25 +87,13 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
               backgroundColor: AppColor.primary,
               onPressed: () async {
-                if (!_formKey.currentState!.validate()) {
-                  setState(() {
-                    validate = false;
-                  });
-                  // Wait for error msg display for scroll controller to calculate maxScrollExtent
-                  await Future.delayed(
-                    const Duration(milliseconds: 10),
-                  );
-                  _scrollController.animateTo(
-                    _scrollController.position.maxScrollExtent,
-                    curve: Curves.easeOut,
-                    duration: const Duration(milliseconds: 300),
-                  );
+                if (!((_formKey.currentState as FormState).validate())) {
                   return;
                 }
                 await Order.acceptDeal(
                   dealId: widget.order.id,
                   applicantId: widget.partner.id,
-                  paymentMethod: paymentMethodId(),
+                  paymentMethod: _selectedPaymentMethod!.id,
                 );
                 if (context.mounted) {
                   Payment? payment = await Payment.fetchPaymentDetails(
@@ -390,9 +370,10 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                     child: Column(
                       children: [
                         Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              '${L10n.of(context)!.taskFee}: ',
+                              L10n.of(context)!.taskFee,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.title,
@@ -414,16 +395,17 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           height: 5,
                         ),
                         Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              '平台費: ',
+                              '平台費 (${Global.commissionPercentage}%)',
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.title,
                               ),
                             ),
                             Text(
-                              '\$${(widget.order.finalPrice - widget.order.price).toStringAsFixed(2)} (${Global.commissionPercentage}%)',
+                              '\$${(widget.order.finalPrice - widget.order.price).toStringAsFixed(2)}',
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.paragraph,
@@ -434,13 +416,14 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(
-                          height: 5,
+                        Divider(
+                          color: AppColor.title,
                         ),
                         Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              '總共金額: ',
+                              '總共金額',
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.title,
@@ -450,7 +433,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                               '\$${widget.order.finalPrice.toStringAsFixed(2)}',
                               style: TextStyle(
                                 fontSize: 14,
-                                color: AppColor.paragraph,
+                                color: AppColor.title,
                               ),
                               strutStyle: const StrutStyle(
                                 height: 1.4,
@@ -459,136 +442,68 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           ],
                         ),
                         const SizedBox(
-                          height: 5,
+                          height: 15,
                         ),
-                        Row(
-                          children: [
-                            Text(
-                              '${L10n.of(context)!.selectPaymentMethod}: ',
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => PaymentMethodScreen(
+                                  initialValue: _selectedPaymentMethod?.id,
+                                  onSubmitted: (method) {
+                                    setState(() {
+                                      _selectedPaymentMethod = method;
+                                      _textEditingController.text = method.name.get(AppLocalization.currentLocale!);
+                                      (_formKey.currentState as FormState).validate();
+                                    });
+                                  },
+                                ),
+                              ),
+                            );
+                          },
+                          child: Form(
+                            key: _formKey,
+                            child: TextFormField(
+                              autovalidateMode: AutovalidateMode.always,
+                              key: _formFieldKey,
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return L10n.of(context)!.selectPaymentMethodException;
+                                }
+                                return null;
+                              },
+                              controller: _textEditingController,
+                              decoration: InputDecoration(
+                                contentPadding: const EdgeInsets.only(left: 10),
+                                enabled: false,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                                errorBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(5),
+                                  borderSide: BorderSide(
+                                    color: AppColor.error,
+                                  ),
+                                ),
+                                hintText: '${L10n.of(context)!.selectPaymentMethod}...',
+                                hintStyle: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 14,
+                                ),
+                                suffixIcon: Icon(
+                                  Symbols.chevron_right,
+                                  color: AppColor.paragraph,
+                                  size: 20,
+                                ),
+                                errorStyle: TextStyle(
+                                  color: AppColor.error,
+                                ),
+                              ),
                               style: TextStyle(
-                                fontSize: 14,
                                 color: AppColor.title,
+                                fontSize: 14,
                               ),
                             ),
-                          ],
-                        ),
-                        const SizedBox(
-                          height: 5,
-                        ),
-                        Form(
-                          key: _formKey,
-                          child: FormField(
-                            key: _toggleFieldKey,
-                            initialValue: false,
-                            validator: (value) {
-                              if (value == false) {
-                                return L10n.of(context)!.selectPaymentMethodException;
-                              }
-                              return null;
-                            },
-                            builder: (FormFieldState<bool> field) {
-                              return InputDecorator(
-                                decoration: InputDecoration(
-                                  isCollapsed: true,
-                                  border: InputBorder.none,
-                                  errorBorder: InputBorder.none,
-                                  error: !validate
-                                      ? Row(
-                                          children: [
-                                            Text(
-                                              field.errorText ?? '',
-                                              style: const TextStyle(
-                                                color: Colors.red,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                          ],
-                                        )
-                                      : null,
-                                ),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    TextButton(
-                                      onPressed: () {
-                                        setState(() {
-                                          validate = true;
-                                          _wechatPay = false;
-                                          _aliPay = true;
-                                          field.didChange(true);
-                                        });
-                                      },
-                                      style: TextButton.styleFrom(
-                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                        padding: EdgeInsets.zero,
-                                        splashFactory: NoSplash.splashFactory,
-                                        foregroundColor: Colors.white,
-                                      ),
-                                      child: Container(
-                                        height: 75,
-                                        width: 120,
-                                        padding: const EdgeInsets.all(5),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(5),
-                                          border: Border.all(
-                                            color: !validate
-                                                ? Colors.red
-                                                : _aliPay
-                                                    ? AppColor.primary
-                                                    : AppColor.paragraph.withOpacity(0.2),
-                                            width: 1,
-                                          ),
-                                        ),
-                                        child: Image.asset(
-                                          'assets/images/alipay.png',
-                                          fit: BoxFit.fitWidth,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(
-                                      width: 10,
-                                    ),
-                                    TextButton(
-                                      onPressed: () {
-                                        setState(() {
-                                          validate = true;
-                                          _aliPay = false;
-                                          _wechatPay = true;
-                                          field.didChange(true);
-                                        });
-                                      },
-                                      style: TextButton.styleFrom(
-                                        padding: EdgeInsets.zero,
-                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                        splashFactory: NoSplash.splashFactory,
-                                        foregroundColor: Colors.white,
-                                      ),
-                                      child: Container(
-                                        height: 75,
-                                        width: 120,
-                                        padding: const EdgeInsets.all(5),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(5),
-                                          border: Border.all(
-                                            color: !validate
-                                                ? Colors.red
-                                                : _wechatPay
-                                                    ? AppColor.primary
-                                                    : AppColor.paragraph.withOpacity(0.2),
-                                            width: 1,
-                                          ),
-                                        ),
-                                        child: Image.asset(
-                                          'assets/images/wechatpay.jpg',
-                                          fit: BoxFit.contain,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
                           ),
                         )
                       ],

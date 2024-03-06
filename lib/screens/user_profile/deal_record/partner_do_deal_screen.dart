@@ -332,7 +332,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                           onTap: () async {
                                             context.loaderOverlay.show();
                                             Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
-                                            Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
+                                            Partner doer = order.finalApplicant!;
                                             Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
                                             Review? review =
                                                 await Order.getReview(recipientId: doer.id, dealId: order.id);
@@ -443,7 +443,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                             Map<String, dynamic>? replyDetails =
                                                 await Order.getDealReplyDetails(id: order.id);
                                             Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
-                                            Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
+                                            Partner doer = order.finalApplicant!;
                                             if (!context.mounted) return;
                                             Navigator.of(context).push(
                                               MaterialPageRoute(

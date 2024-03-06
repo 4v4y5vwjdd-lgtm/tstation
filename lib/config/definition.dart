@@ -68,4 +68,5 @@ class Global {
   static int? tagCapacity;
   static TextTheme? customTextTheme;
   static String? commissionPercentage;
+  static String? paymentDetails;
 }

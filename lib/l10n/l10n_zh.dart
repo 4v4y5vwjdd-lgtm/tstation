@@ -974,7 +974,7 @@ class L10nZh extends L10n {
   String get sureToUnfavorite => '确定取消收藏?';
 
   @override
-  String get sureUnpublish => '確定取消刊登?';
+  String get sureUnpublish => '任务将转为草稿，状态为待发布。';
 
   @override
   String get selectAll => '全选';
@@ -1141,7 +1141,7 @@ class L10nZh extends L10n {
   String get paymentDetails2 => '付款资料';
 
   @override
-  String get paymentProcess => '费用详细流程';
+  String get paymentProcess => '收费细明';
 
   @override
   String get confirming => '待确认';
@@ -2119,7 +2119,7 @@ class L10nZhHk extends L10nZh {
   String get sureToUnfavorite => '確定取消收藏?';
 
   @override
-  String get sureUnpublish => '確定取消刊登?';
+  String get sureUnpublish => '任務將轉為草稿，狀態為待發佈。';
 
   @override
   String get selectAll => '全選';
@@ -2286,7 +2286,7 @@ class L10nZhHk extends L10nZh {
   String get paymentDetails2 => '付款資料';
 
   @override
-  String get paymentProcess => '費用詳細流程';
+  String get paymentProcess => '收費細明';
 
   @override
   String get confirming => '待確認';

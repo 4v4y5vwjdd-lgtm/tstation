@@ -1975,7 +1975,7 @@ abstract class L10n {
   /// No description provided for @sureUnpublish.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to unpublish this deal?'**
+  /// **'The deal will be saved in draft, and the status will be updated to To Be Published.'**
   String get sureUnpublish;
 
   /// No description provided for @selectAll.

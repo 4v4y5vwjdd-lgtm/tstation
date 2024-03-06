@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../enums/apply_status.dart';
 import '../l10n/l10n.dart';
 import '../services/api.dart';
 import 'user_title.dart';
@@ -22,6 +23,7 @@ class Partner {
   final Map<String, dynamic>? scores;
   final bool showTitle;
   final bool showAge;
+  final ApplyStatus applyStatus;
 
   Partner({
     required this.id,
@@ -38,6 +40,7 @@ class Partner {
     this.scores,
     required this.showTitle,
     required this.showAge,
+    required this.applyStatus,
   });
 
   static Partner fromJson(Map<String, dynamic> json) {
@@ -57,6 +60,7 @@ class Partner {
       scores: userData['scores'],
       showAge: userData['show_age'] == 1,
       showTitle: userData['show_title'] == 1,
+      applyStatus: ApplyStatus.fromFieldName(json['applyStatus']),
     );
   }
 

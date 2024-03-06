@@ -13,7 +13,7 @@ import '../models/translation.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../screens/order/order_screen.dart';
-import '../screens/user_profile/deal_record/application_selection_screen.dart';
+import '../screens/user_profile/deal_record/application_selection/application_selection_screen.dart';
 import '../widgets/screen/view_order_screen.dart';
 import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
 import '../screens/user_profile/deal_record/reply_screen.dart';
@@ -158,7 +158,7 @@ Future<Widget> pagePresetByStatus({
 
       Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
 
-      Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
+      Partner partner = order.finalApplicant!;
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
@@ -176,7 +176,7 @@ Future<Widget> pagePresetByStatus({
       }
       Payment? payment = (await Payment.fetchPaymentDetails(id: order.id));
 
-      Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
+      Partner partner = order.finalApplicant!;
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
@@ -199,7 +199,7 @@ Future<Widget> pagePresetByStatus({
         if (context.mounted) {
           cancelledOrder = (await Order.getDealById(context: context, ids: replyDetails['deal_id']));
         }
-        Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
+        Partner partner = order.finalApplicant!;
         if (context.mounted) {
           context.loaderOverlay.hide();
         }
@@ -238,7 +238,7 @@ Future<Widget> pagePresetByStatus({
       Review? review = (await Order.getReview(recipientId: user.id!, dealId: order.id));
 
       Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
-      Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
+      Partner doer = order.finalApplicant!;
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
@@ -265,7 +265,7 @@ Future<Widget> pagePresetByStatus({
         }
         Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
 
-        Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
+        Partner doer = order.finalApplicant!;
         if (context.mounted) {
           context.loaderOverlay.hide();
         }
@@ -359,7 +359,7 @@ Future<Widget> pagePresetByStatus({
         }
         Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
 
-        Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
+        Partner doer = order.finalApplicant!;
         if (context.mounted) {
           context.loaderOverlay.hide();
         }
@@ -402,7 +402,7 @@ Future<Widget> pagePresetByStatus({
       Review? review = (await Order.getReview(recipientId: user.id!, dealId: order.id));
 
       Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
-      Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
+      Partner doer = order.finalApplicant!;
 
       if (context.mounted) {
         context.loaderOverlay.hide();

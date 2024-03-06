@@ -320,7 +320,7 @@
   "inactiveFavorites": "以下任務已失效，將會自動移岀收藏",
   "unfavorite": "取消收藏",
   "sureToUnfavorite": "確定取消收藏?",
-  "sureUnpublish": "確定取消刊登?",
+  "sureUnpublish": "任務將轉為草稿，狀態為待發佈。",
   "selectAll": "全選",
   "unpublished": "已取消刊登",
   "published": "已刊登",
@@ -378,6 +378,6 @@
   "tagNoEmoji": "標籤不得包含表情符號",
   "confirmPayment": "確認付款",
   "paymentDetails2": "付款資料",
-  "paymentProcess": "費用詳細流程",
+  "paymentProcess": "收費細明",
   "confirming": "待確認"
 }

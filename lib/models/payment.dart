@@ -1,8 +1,8 @@
 import '../config/definition.dart';
-import '../enums/payment_method.dart';
 import '../services/api.dart';
 import '../utils/misc.dart';
 import '../../../utils/toast.dart';
+import 'translation.dart';
 
 class Payment {
   final int id;
@@ -27,7 +27,7 @@ class Payment {
       dealId: json['deal_id'],
       dealerId: json['user_id'],
       doerId: json['doer_id'],
-      paymentMethod: PaymentGateway.fromId(json['payment_method'])?.get(AppLocalization.currentLocale!),
+      paymentMethod: Translation.fromFieldName('name', json['payment_method']).get(AppLocalization.currentLocale!),
       paymentTime: localTimezone(DateTime.tryParse(json['created_at'] ?? '')),
     );
   }

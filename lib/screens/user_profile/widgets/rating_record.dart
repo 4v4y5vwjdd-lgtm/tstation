@@ -30,7 +30,7 @@ class RatingRecord extends StatefulWidget {
 class _RatingRecordState extends State<RatingRecord> {
   final List<String> ratingTexts = [];
   Payment? payment;
-  Future? future;
+  Future<Order?>? future;
   late Partner dealer;
   late Partner doer;
 
@@ -68,7 +68,7 @@ class _RatingRecordState extends State<RatingRecord> {
             if (snapshot.data != null) {
               context.loaderOverlay.show();
               dealer = (await Order.fetchOwnerData(id: snapshot.data!.id))[0];
-              doer = (await Order.fetchApplicantsData(id: snapshot.data!.id))[0][0];
+              doer = snapshot.data!.finalApplicant!;
               if (context.mounted) {
                 Navigator.of(context).push(
                   MaterialPageRoute(

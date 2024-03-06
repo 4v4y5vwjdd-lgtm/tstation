@@ -323,7 +323,7 @@
   "inactiveFavorites": "These deals are no longer active, they'll be remove automatically",
   "unfavorite": "Unfavorite",
   "sureToUnfavorite": "Are you sure you want to unfavorite?",
-  "sureUnpublish": "Are you sure you want to unpublish this deal?",
+  "sureUnpublish": "The deal will be saved in draft, and the status will be updated to To Be Published.",
   "selectAll": "Select All",
   "unpublished": "Unpublished",
   "published": "Published",

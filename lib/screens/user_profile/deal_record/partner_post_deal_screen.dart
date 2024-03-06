@@ -327,7 +327,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                                 context.loaderOverlay.show();
                                                 Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
                                                 Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
-                                                Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
+                                                Partner doer = order.finalApplicant!;
                                                 Review? review =
                                                     await Order.getReview(recipientId: dealer.id, dealId: order.id);
                                                 if (!context.mounted) return;
@@ -390,7 +390,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                                 Map<String, dynamic>? replyDetails =
                                                     await Order.getDealReplyDetails(id: order.id);
                                                 Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
-                                                Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
+                                                Partner doer = order.finalApplicant!;
                                                 if (!context.mounted) return;
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(

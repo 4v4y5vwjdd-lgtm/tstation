@@ -24,7 +24,6 @@ import '../models/translation.dart';
 import '../models/user.dart';
 import '../screens/user_profile/deal_record/all_record_screen.dart';
 import '../screens/user_profile/deal_record/cancel_deal_screen.dart';
-import '../screens/user_profile/deal_record/do_deal_records_screen.dart';
 import '../screens/user_profile/deal_record/not_complete_screen.dart';
 import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
 import '../screens/user_profile/deal_record/review_screen.dart';
@@ -1620,7 +1619,7 @@ void unpublishedReviewDialog({
               onPressed: () async {
                 Partner? partner;
                 if (isOwner) {
-                  partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
+                  partner = order.finalApplicant!;
                 } else {
                   partner = (await Order.fetchOwnerData(id: order.id))[0];
                 }

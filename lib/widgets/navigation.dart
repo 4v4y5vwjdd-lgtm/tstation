@@ -248,13 +248,15 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       ),
       PopupMenuItem(
         value: 4,
-        onTap: () {
+        onTap: () async {
           _getIt.get<User>().logout();
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(
-              builder: (context) => DealAppLayout(index: 0),
+          await Future.delayed(Duration.zero).then(
+            (value) => Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => DealAppLayout(index: 0),
+              ),
+              (route) => false,
             ),
-            (route) => false,
           );
         },
         child: Row(

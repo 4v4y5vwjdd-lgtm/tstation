@@ -981,7 +981,7 @@ class L10nEn extends L10n {
   String get sureToUnfavorite => 'Are you sure you want to unfavorite?';
 
   @override
-  String get sureUnpublish => 'Are you sure you want to unpublish this deal?';
+  String get sureUnpublish => 'The deal will be saved in draft, and the status will be updated to To Be Published.';
 
   @override
   String get selectAll => 'Select All';

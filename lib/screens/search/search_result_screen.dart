@@ -94,6 +94,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
           ..addAll(
             {
               'page': _page.toString(),
+              'filter_post': '0',
             },
           ),
       );

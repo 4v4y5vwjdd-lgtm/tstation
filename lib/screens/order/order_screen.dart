@@ -193,6 +193,7 @@ class _OrderScreenState extends State<OrderScreen> {
                   },
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       Text(
                         '*${L10n.of(context)!.paymentProcess}',

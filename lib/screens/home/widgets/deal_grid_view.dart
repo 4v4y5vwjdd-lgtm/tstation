@@ -62,7 +62,11 @@ class _DealGridViewState extends State<DealGridView> {
       Map<String, String> query = {
         'page': _page.toString(),
         'country_code': AppLocalization.currentCountryCode!,
+        'filter_post': '1'
       };
+      if (_user.isLoggedIn) {
+        query['user_id'] = _user.id.toString();
+      }
       if (widget.option == SortingOption.distance) {
         query['sort_distance'] = 'ASC';
         Position? currentPosition = await getCurrentPosition().onError(
@@ -93,9 +97,7 @@ class _DealGridViewState extends State<DealGridView> {
       await Future.delayed(const Duration(milliseconds: 50));
       _scrollListener();
     } on InternetConnectionException catch (_) {
-    } catch (e, s) {
-      print(e);
-      print(s);
+    } catch (e) {
       if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
     } finally {
       if (context.mounted) {
