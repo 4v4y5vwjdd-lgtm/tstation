@@ -442,7 +442,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           ],
                         ),
                         const SizedBox(
-                          height: 15,
+                          height: 20,
                         ),
                         GestureDetector(
                           onTap: () {
@@ -490,6 +490,19 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                   color: AppColor.paragraph,
                                   fontSize: 14,
                                 ),
+                                prefixIcon: _selectedPaymentMethod != null
+                                    ? Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                                        child: Image.asset(
+                                          'assets/images/${_selectedPaymentMethod!.name.en.replaceAll(RegExp(r' '), '').toLowerCase()}.png',
+                                          width: 50,
+                                          errorBuilder: (context, error, stackTrace) => Image.asset(
+                                            'assets/images/${_selectedPaymentMethod!.name.en.replaceAll(RegExp(r' '), '').toLowerCase()}.jpg',
+                                            width: 50,
+                                          ),
+                                        ),
+                                      )
+                                    : null,
                                 suffixIcon: Icon(
                                   Symbols.chevron_right,
                                   color: AppColor.paragraph,

@@ -86,7 +86,6 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
           itemCount: methods.length,
           itemBuilder: (context, index) {
             Translation name = methods[index].name;
-            print(name.en.replaceAll(RegExp(r' '), '').toLowerCase());
             return ListTile(
               dense: true,
               visualDensity: const VisualDensity(

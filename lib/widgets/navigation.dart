@@ -80,6 +80,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   int _currentIndex = 0;
   int lastTime = 0;
   DateTime? currentBackPressTime;
+  final User _user = _getIt.get<User>();
   final currentCountry =
       AppLocalization.countries!.where((country) => country['code'] == AppLocalization.currentCountryCode).first;
 
@@ -90,188 +91,89 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     super.initState();
   }
 
-  late List<PopupMenuEntry> popupMenuItems = [
-    if (_getIt.get<User>().isLoggedIn) ...[
-      PopupMenuItem(
-        value: 0,
-        onTap: () async {
-          await Api().get(
-            path: '/api/order/check-limit',
-            queries: {
-              'country_code': AppLocalization.currentCountryCode,
-            },
-          )?.then((res) {
-            if (res.success) {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => const OrderScreen(),
-                ),
-              );
-            } else {
-              AppToast.info(res.message);
-            }
-          });
-        },
-        child: Row(
-          children: [
-            Icon(
-              Icons.add,
-              color: AppColor.paragraph,
-              size: 15,
-            ),
-            const SizedBox(
-              width: 5,
-            ),
-            Text.rich(
-              TextSpan(
-                text: L10n.of(context)!.post,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w400,
+  List<PopupMenuEntry> popupMenuItems = [];
+
+  @override
+  void didChangeDependencies() {
+    popupMenuItems = [
+      if (_user.isLoggedIn) ...[
+        PopupMenuItem(
+          value: 0,
+          onTap: () async {
+            await Api().get(
+              path: '/api/order/check-limit',
+              queries: {
+                'country_code': AppLocalization.currentCountryCode,
+              },
+            )?.then((res) {
+              if (res.success) {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const OrderScreen(),
+                  ),
+                );
+              } else {
+                AppToast.info(res.message);
+              }
+            });
+          },
+          child: Row(
+            children: [
+              Icon(
+                Icons.add,
+                color: AppColor.paragraph,
+                size: 15,
+              ),
+              const SizedBox(
+                width: 5,
+              ),
+              Text.rich(
+                TextSpan(
+                  text: L10n.of(context)!.post,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-      const PopupMenuDivider(
-        height: 5,
-      ),
-    ],
-    PopupMenuItem(
-      value: 1,
-      onTap: () {
-        if (_getIt.get<User>().isLoggedIn) {
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(
-              builder: (context) => DealAppLayout(index: 4),
-            ),
-            (route) => false,
-          );
-        } else {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => const AuthenticationScreen(),
-            ),
-          );
-        }
-      },
-      child: Row(
-        children: [
-          Image.asset(
-            'assets/images/btn/user_inactive.png',
-            height: 15,
-            width: 15,
-          ),
-          const SizedBox(
-            width: 5,
-          ),
-          Text.rich(
-            TextSpan(
-              text: L10n.of(context)!.profile2,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-          ),
-        ],
-      ),
-    ),
-    const PopupMenuDivider(
-      height: 5,
-    ),
-    PopupMenuItem(
-      value: 2,
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => const SettingScreen(),
-          ),
-        );
-      },
-      child: Row(
-        children: [
-          Icon(
-            Icons.settings,
-            color: AppColor.paragraph,
-            size: 15,
-          ),
-          const SizedBox(
-            width: 5,
-          ),
-          Text.rich(
-            TextSpan(
-              text: L10n.of(context)!.setting,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-          ),
-        ],
-      ),
-    ),
-    const PopupMenuDivider(
-      height: 5,
-    ),
-    PopupMenuItem(
-      value: 3,
-      onTap: () {
-        languageSwitch(context);
-      },
-      child: Row(
-        children: [
-          Icon(
-            Icons.language,
-            color: AppColor.paragraph,
-            size: 15,
-          ),
-          const SizedBox(
-            width: 5,
-          ),
-          Text.rich(
-            TextSpan(
-              text: L10n.of(context)!.language,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-          ),
-        ],
-      ),
-    ),
-    if (_getIt.get<User>().isLoggedIn) ...[
-      const PopupMenuDivider(
-        height: 5,
-      ),
+        const PopupMenuDivider(
+          height: 5,
+        ),
+      ],
       PopupMenuItem(
-        value: 4,
-        onTap: () async {
-          _getIt.get<User>().logout();
-          await Future.delayed(Duration.zero).then(
-            (value) => Navigator.of(context).pushAndRemoveUntil(
+        value: 1,
+        onTap: () {
+          if (_user.isLoggedIn) {
+            Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(
-                builder: (context) => DealAppLayout(index: 0),
+                builder: (context) => DealAppLayout(index: 4),
               ),
               (route) => false,
-            ),
-          );
+            );
+          } else {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => const AuthenticationScreen(),
+              ),
+            );
+          }
         },
         child: Row(
           children: [
-            Icon(
-              Icons.logout,
-              color: AppColor.paragraph,
-              size: 15,
+            Image.asset(
+              'assets/images/btn/user_inactive.png',
+              height: 15,
+              width: 15,
             ),
             const SizedBox(
               width: 5,
             ),
             Text.rich(
               TextSpan(
-                text: L10n.of(context)!.logout,
+                text: L10n.of(context)!.profile2,
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w400,
@@ -281,8 +183,115 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           ],
         ),
       ),
-    ],
-  ];
+      const PopupMenuDivider(
+        height: 5,
+      ),
+      PopupMenuItem(
+        value: 2,
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => const SettingScreen(),
+            ),
+          );
+        },
+        child: Row(
+          children: [
+            Icon(
+              Icons.settings,
+              color: AppColor.paragraph,
+              size: 15,
+            ),
+            const SizedBox(
+              width: 5,
+            ),
+            Text.rich(
+              TextSpan(
+                text: L10n.of(context)!.setting,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      const PopupMenuDivider(
+        height: 5,
+      ),
+      PopupMenuItem(
+        value: 3,
+        onTap: () {
+          languageSwitch(context);
+        },
+        child: Row(
+          children: [
+            Icon(
+              Icons.language,
+              color: AppColor.paragraph,
+              size: 15,
+            ),
+            const SizedBox(
+              width: 5,
+            ),
+            Text.rich(
+              TextSpan(
+                text: L10n.of(context)!.language,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      if (_user.isLoggedIn) ...[
+        const PopupMenuDivider(
+          height: 5,
+        ),
+        PopupMenuItem(
+          value: 4,
+          onTap: () async {
+            _user.logout();
+            await Future.delayed(
+              const Duration(milliseconds: 500),
+            ).then((value) {
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(
+                  builder: (context) => DealAppLayout(index: 0),
+                ),
+                (route) => false,
+              );
+            });
+          },
+          child: Row(
+            children: [
+              Icon(
+                Icons.logout,
+                color: AppColor.paragraph,
+                size: 15,
+              ),
+              const SizedBox(
+                width: 5,
+              ),
+              Text.rich(
+                TextSpan(
+                  text: L10n.of(context)!.logout,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ];
+    super.didChangeDependencies();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -454,8 +463,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                   child: FloatingActionButton(
                     heroTag: null,
                     onPressed: () async {
-                      print(_getIt.get<User>().token);
-                      if (!_getIt.get<User>().isLoggedIn) {
+                      print(_user.token);
+                      if (!_user.isLoggedIn) {
                         AppToast.info(L10n.of(context)!.notLoggedIn);
                         Navigator.of(context).push(
                           MaterialPageRoute(
