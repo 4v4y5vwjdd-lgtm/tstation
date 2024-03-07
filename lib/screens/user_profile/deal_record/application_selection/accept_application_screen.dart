@@ -493,13 +493,10 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                 prefixIcon: _selectedPaymentMethod != null
                                     ? Padding(
                                         padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                                        child: Image.asset(
-                                          'assets/images/${_selectedPaymentMethod!.name.en.replaceAll(RegExp(r' '), '').toLowerCase()}.png',
-                                          width: 50,
-                                          errorBuilder: (context, error, stackTrace) => Image.asset(
-                                            'assets/images/${_selectedPaymentMethod!.name.en.replaceAll(RegExp(r' '), '').toLowerCase()}.jpg',
-                                            width: 50,
-                                          ),
+                                        child: Image.network(
+                                          _selectedPaymentMethod!.photoUrl ?? 'invalid url',
+                                          width: 45,
+                                          fit: BoxFit.contain,
                                         ),
                                       )
                                     : null,

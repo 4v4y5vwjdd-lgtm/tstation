@@ -94,13 +94,10 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
               title: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Image.asset(
-                    'assets/images/${name.en.replaceAll(RegExp(r' '), '').toLowerCase()}.png',
+                  Image.network(
+                    methods[index].photoUrl ?? 'invalid url',
                     height: 15,
-                    errorBuilder: (context, error, stackTrace) => Image.asset(
-                      'assets/images/${name.en.replaceAll(RegExp(r' '), '').toLowerCase()}.jpg',
-                      height: 15,
-                    ),
+                    errorBuilder: (context, error, stackTrace) => Container(),
                   ),
                   const SizedBox(
                     width: 5,

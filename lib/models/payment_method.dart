@@ -4,16 +4,19 @@ import 'translation.dart';
 class PaymentMethod {
   final int id;
   final Translation name;
+  final String? photoUrl;
 
   PaymentMethod({
     required this.id,
     required this.name,
+    this.photoUrl,
   });
 
   static PaymentMethod fromJson(Map<String, dynamic> json) {
     return PaymentMethod(
       id: json['id'],
       name: Translation.fromFieldName('name', json),
+      photoUrl: json['photo_url'],
     );
   }
 
