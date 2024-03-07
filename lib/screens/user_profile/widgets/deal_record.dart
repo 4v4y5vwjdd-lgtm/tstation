@@ -124,248 +124,11 @@ class DealRecord extends StatelessWidget {
                   mainAxisAlignment: noImage ? MainAxisAlignment.start : MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (!noImage) ...[
-                      Column(
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Image
-                          Container(
-                            height: 100,
-                            width: 100,
-                            decoration: BoxDecoration(
-                              image: DecorationImage(
-                                image: order.imageUrls.isEmpty
-                                    ? const AssetImage('assets/images/default_post_icon.png')
-                                    : NetworkImage(
-                                        order.thumbUrls.isEmpty
-                                            ? order.imageUrls[0].toString()
-                                            : order.thumbUrls[0].toString(),
-                                      ) as ImageProvider,
-                                fit: BoxFit.cover,
-                              ),
-                              borderRadius: BorderRadius.circular(5),
-                              border: Border.all(
-                                color: AppColor.paragraph.withOpacity(0.2),
-                                width: 1,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(
-                            height: 10,
-                          ),
-                          // Username
-                          if (!disableUsername)
-                            SizedBox(
-                              width: 100,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.person_sharp,
-                                    color: AppColor.paragraph,
-                                    size: 20,
-                                  ),
-                                  Flexible(
-                                    child: Text(
-                                      order.ownerUsername,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColor.paragraph,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(
-                        width: 8,
-                      ),
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          // Title
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.6,
-                            child: Text(
-                              order.title,
-                              style: const TextStyle(
-                                fontSize: 17,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          if (order.details != null) ...[
-                            const SizedBox(
-                              height: 5,
-                            ),
-                            SizedBox(
-                              width: MediaQuery.of(context).size.width * 0.6,
-                              child: Text(
-                                order.details!,
-                                style: TextStyle(fontSize: 12, color: AppColor.paragraph),
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            const SizedBox(
-                              height: 5,
-                            ),
-                          ],
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.6,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                // Location
-                                SizedBox(
-                                  width: MediaQuery.of(context).size.width * 0.34,
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      // No circle dot icon in flutter default library
-                                      order.address?.radius != 0 && order.address != null
-                                          ? Padding(
-                                              padding: const EdgeInsets.only(top: 3.0),
-                                              child: ColorFiltered(
-                                                colorFilter: ColorFilter.mode(
-                                                  AppColor.primary,
-                                                  BlendMode.srcIn,
-                                                ),
-                                                child: Image.asset(
-                                                  'assets/images/circle-dot.png',
-                                                  height: 12,
-                                                ),
-                                              ),
-                                            )
-                                          : Padding(
-                                              padding: const EdgeInsets.only(top: 3.5),
-                                              child: Icon(
-                                                Icons.location_pin,
-                                                color: AppColor.primary,
-                                                size: 14,
-                                              ),
-                                            ),
-                                      const SizedBox(
-                                        width: 2,
-                                      ),
-                                      Expanded(
-                                        child: Text(
-                                          order.approxAddress ?? L10n.of(context)!.anyLocation,
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: AppColor.primary,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          softWrap: false,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                // Price
-                                Expanded(
-                                  child: Text(
-                                    priceFormat(
-                                      context: context,
-                                      price: order.price,
-                                      locale: Localizations.localeOf(context).toString(),
-                                    ),
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      color: AppColor.secondary,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                    textAlign: TextAlign.end,
-                                  ),
-                                )
-                              ],
-                            ),
-                          ),
-                          order.statusId == 14 &&
-                                  order.remindedTime != null &&
-                                  order.ownerId == user.id &&
-                                  enableReminder
-                              ? Container(
-                                  padding: const EdgeInsets.only(top: 10),
-                                  width: MediaQuery.of(context).size.width * 0.62,
-                                  child: Text(
-                                    L10n.of(context)!.doerComplete,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: AppColor.primary,
-                                    ),
-                                    textAlign: TextAlign.end,
-                                  ),
-                                )
-                              : Container(),
-                          const SizedBox(
-                            height: 15,
-                          ),
-                          if (buttonsOnPressed != null) ...[
-                            SizedBox(
-                              width: MediaQuery.of(context).size.width * 0.62,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  for (int i = 0; i < buttonsOnPressed!.length; i++) ...[
-                                    const SizedBox(
-                                      width: 2.5,
-                                    ),
-                                    OutlinedButton(
-                                      onPressed: buttonsOnPressed![i],
-                                      style: ButtonStyle(
-                                        shape: MaterialStateProperty.all(
-                                          RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(5.0),
-                                          ),
-                                        ),
-                                        padding: MaterialStateProperty.all(
-                                          const EdgeInsets.symmetric(horizontal: 10),
-                                        ),
-                                        minimumSize: MaterialStateProperty.all(
-                                          const Size(0, 30),
-                                        ),
-                                        side: MaterialStateProperty.all(
-                                          BorderSide(
-                                            color: buttonsColors![i],
-                                          ),
-                                        ),
-                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                        backgroundColor: (buttonOutlined?[i] ?? true)
-                                            ? null
-                                            : MaterialStateProperty.all(
-                                                buttonsColors![i],
-                                              ),
-                                      ),
-                                      child: Text(
-                                        capitalize(buttonsTexts![i]),
-                                        style: TextStyle(
-                                          color: (buttonOutlined?[i] ?? true) ? buttonsColors![i] : Colors.white,
-                                          fontSize: 13,
-                                        ),
-                                        textAlign: TextAlign.center,
-                                      ),
-                                    ),
-                                    const SizedBox(
-                                      width: 2.5,
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            )
-                          ],
-                        ],
-                      ),
-                    ],
-                    if (noImage) ...[
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
+                          if (noImage) ...[
                             Text(
                               order.title,
                               overflow: TextOverflow.ellipsis,
@@ -478,63 +241,249 @@ class DealRecord extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            if (buttonsOnPressed != null) ...[
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  for (int i = 0; i < buttonsOnPressed!.length; i++) ...[
-                                    const SizedBox(
-                                      width: 2.5,
+                          ] else ...[
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Column(
+                                  children: [
+                                    // Image
+                                    Container(
+                                      height: 100,
+                                      width: 100,
+                                      decoration: BoxDecoration(
+                                        image: DecorationImage(
+                                          image: order.imageUrls.isEmpty
+                                              ? const AssetImage('assets/images/default_post_icon.png')
+                                              : NetworkImage(
+                                                  order.thumbUrls.isEmpty
+                                                      ? order.imageUrls[0].toString()
+                                                      : order.thumbUrls[0].toString(),
+                                                ) as ImageProvider,
+                                          fit: BoxFit.cover,
+                                        ),
+                                        borderRadius: BorderRadius.circular(5),
+                                        border: Border.all(
+                                          color: AppColor.paragraph.withOpacity(0.2),
+                                          width: 1,
+                                        ),
+                                      ),
                                     ),
-                                    OutlinedButton(
-                                      onPressed: buttonsOnPressed![i],
-                                      style: ButtonStyle(
-                                        shape: MaterialStateProperty.all(
-                                          RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(5.0),
-                                          ),
-                                        ),
-                                        side: MaterialStateProperty.all(
-                                          BorderSide(
-                                            color: buttonsColors![i],
-                                          ),
-                                        ),
-                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                        backgroundColor: (buttonOutlined?[i] ?? true)
-                                            ? null
-                                            : MaterialStateProperty.all(
-                                                buttonsColors![i],
+                                    const SizedBox(
+                                      height: 10,
+                                    ),
+                                    // Username
+                                    if (!disableUsername)
+                                      SizedBox(
+                                        width: 100,
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            Icon(
+                                              Icons.person_sharp,
+                                              color: AppColor.paragraph,
+                                              size: 20,
+                                            ),
+                                            Flexible(
+                                              child: Text(
+                                                order.ownerUsername,
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: AppColor.paragraph,
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
                                               ),
-                                        padding: MaterialStateProperty.all(
-                                          const EdgeInsets.symmetric(horizontal: 10),
-                                        ),
-                                        minimumSize: MaterialStateProperty.all(
-                                          const Size(0, 30),
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                      child: Text(
-                                        capitalize(buttonsTexts![i]),
-                                        style: TextStyle(
-                                          color: (buttonOutlined?[i] ?? true) ? buttonsColors![i] : Colors.white,
-                                          fontSize: 13,
-                                        ),
-                                        textAlign: TextAlign.center,
-                                      ),
-                                    ),
-                                    const SizedBox(
-                                      width: 2.5,
-                                    ),
                                   ],
-                                ],
-                              )
-                            ],
+                                ),
+                                const SizedBox(
+                                  width: 8,
+                                ),
+                                Column(
+                                  children: [
+                                    // Title
+                                    SizedBox(
+                                      width: MediaQuery.of(context).size.width * 0.6,
+                                      child: Text(
+                                        order.title,
+                                        style: const TextStyle(
+                                          fontSize: 17,
+                                        ),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    if (order.details != null) ...[
+                                      const SizedBox(
+                                        height: 5,
+                                      ),
+                                      SizedBox(
+                                        width: MediaQuery.of(context).size.width * 0.6,
+                                        child: Text(
+                                          order.details!,
+                                          style: TextStyle(fontSize: 12, color: AppColor.paragraph),
+                                          maxLines: 3,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      const SizedBox(
+                                        height: 5,
+                                      ),
+                                    ],
+                                    SizedBox(
+                                      width: MediaQuery.of(context).size.width * 0.6,
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          // Location
+                                          SizedBox(
+                                            width: MediaQuery.of(context).size.width * 0.34,
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                // No circle dot icon in flutter default library
+                                                order.address?.radius != 0 && order.address != null
+                                                    ? Padding(
+                                                        padding: const EdgeInsets.only(top: 3.0),
+                                                        child: ColorFiltered(
+                                                          colorFilter: ColorFilter.mode(
+                                                            AppColor.primary,
+                                                            BlendMode.srcIn,
+                                                          ),
+                                                          child: Image.asset(
+                                                            'assets/images/circle-dot.png',
+                                                            height: 12,
+                                                          ),
+                                                        ),
+                                                      )
+                                                    : Padding(
+                                                        padding: const EdgeInsets.only(top: 3.5),
+                                                        child: Icon(
+                                                          Icons.location_pin,
+                                                          color: AppColor.primary,
+                                                          size: 14,
+                                                        ),
+                                                      ),
+                                                const SizedBox(
+                                                  width: 2,
+                                                ),
+                                                Expanded(
+                                                  child: Text(
+                                                    order.approxAddress ?? L10n.of(context)!.anyLocation,
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      color: AppColor.primary,
+                                                    ),
+                                                    maxLines: 1,
+                                                    overflow: TextOverflow.ellipsis,
+                                                    softWrap: false,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          // Price
+                                          Expanded(
+                                            child: Text(
+                                              priceFormat(
+                                                context: context,
+                                                price: order.price,
+                                                locale: Localizations.localeOf(context).toString(),
+                                              ),
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                color: AppColor.secondary,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                              textAlign: TextAlign.end,
+                                            ),
+                                          )
+                                        ],
+                                      ),
+                                    ),
+                                    order.statusId == 14 &&
+                                            order.remindedTime != null &&
+                                            order.ownerId == user.id &&
+                                            enableReminder
+                                        ? Container(
+                                            padding: const EdgeInsets.only(top: 10),
+                                            width: MediaQuery.of(context).size.width * 0.62,
+                                            child: Text(
+                                              L10n.of(context)!.doerComplete,
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: AppColor.primary,
+                                              ),
+                                              textAlign: TextAlign.end,
+                                            ),
+                                          )
+                                        : Container(),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ],
-                        ),
+                          if (buttonsOnPressed != null) ...[
+                            const SizedBox(
+                              height: 15,
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                for (int i = 0; i < buttonsOnPressed!.length; i++) ...[
+                                  const SizedBox(
+                                    width: 2.5,
+                                  ),
+                                  OutlinedButton(
+                                    onPressed: buttonsOnPressed![i],
+                                    style: ButtonStyle(
+                                      shape: MaterialStateProperty.all(
+                                        RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(5.0),
+                                        ),
+                                      ),
+                                      side: MaterialStateProperty.all(
+                                        BorderSide(
+                                          color: buttonsColors![i],
+                                        ),
+                                      ),
+                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                      backgroundColor: (buttonOutlined?[i] ?? true)
+                                          ? null
+                                          : MaterialStateProperty.all(
+                                              buttonsColors![i],
+                                            ),
+                                      padding: MaterialStateProperty.all(
+                                        const EdgeInsets.symmetric(horizontal: 10),
+                                      ),
+                                      minimumSize: MaterialStateProperty.all(
+                                        const Size(0, 30),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      capitalize(buttonsTexts![i]),
+                                      style: TextStyle(
+                                        color: (buttonOutlined?[i] ?? true) ? buttonsColors![i] : Colors.white,
+                                        fontSize: 13,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                                  i == 0 && buttonsOnPressed!.length == 3
+                                      ? Expanded(child: Container())
+                                      : const SizedBox(
+                                          width: 2.5,
+                                        ),
+                                ],
+                              ],
+                            )
+                          ],
+                        ],
                       ),
-                    ]
+                    ),
                   ],
                 ),
               ],

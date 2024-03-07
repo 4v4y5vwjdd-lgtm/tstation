@@ -13,10 +13,10 @@ packages:
     dependency: "direct main"
     description:
       name: app_links
-      sha256: "4e392b5eba997df356ca6021f28431ce1cfeb16758699553a94b13add874a3bb"
+      sha256: "3ced568a5d9e309e99af71285666f1f3117bddd0bd5b3317979dccc1a40cada4"
       url: "https://pub.dev"
     source: hosted
-    version: "3.5.0"
+    version: "3.5.1"
   archive:
     dependency: transitive
     description:
@@ -524,26 +524,26 @@ packages:
     dependency: "direct main"
     description:
       name: hl_image_picker
-      sha256: eb08f4942a662a6afb2ff5215f354a0f9774571d32d683a7c13d921d100cba30
+      sha256: "2b4fc719c1cb63fa974f3d6818085051a72531bf6599afb8ed89b59b930b8a08"
       url: "https://pub.dev"
     source: hosted
-    version: "1.2.12"
+    version: "1.2.13"
   hl_image_picker_android:
     dependency: transitive
     description:
       name: hl_image_picker_android
-      sha256: "58a385416ace3604180cbf7388ff979088da3dbdc96137787d8595ec7e35a707"
+      sha256: "39afe90896ca00f93af2e142de1304678392070ba880d6d70a20e953a3a67717"
       url: "https://pub.dev"
     source: hosted
-    version: "1.2.7"
+    version: "1.2.8"
   hl_image_picker_ios:
     dependency: transitive
     description:
       name: hl_image_picker_ios
-      sha256: f1ea32af52246629820d004cb08c3da9ea4e71b5dd15f0a95de84b4431c3c0bb
+      sha256: bf6ed0413c16fb5a8ad152fe4fdddf7364ab302e9b948f1ea7712f13a6c2b4d9
       url: "https://pub.dev"
     source: hosted
-    version: "1.2.8"
+    version: "1.2.9"
   hl_image_picker_platform_interface:
     dependency: transitive
     description:

@@ -227,7 +227,7 @@
   "networkError": "網絡錯誤",
   "enterPhoneNumber": "請先輸入電話號碼",
   "noResult": "沒有結果",
-  "cannotApply": "無法申請",
+  "cannotApply": "未能申請",
   "cannotApplyTip": "您已兩次取消申請或取消合作此任務",
   "priceLimit": "任務金額不得少於1元",
   "timeout": "操作逾時",
@@ -379,5 +379,13 @@
   "confirmPayment": "確認付款",
   "paymentDetails2": "付款資料",
   "paymentProcess": "收費細明",
-  "confirming": "待確認"
+  "confirming": "待確認",
+  "back": "返回",
+  "dealInactive": "任務已關閉或下架",
+  "refresh": "立即刷新",
+  "newVersionDeal": "任務有更新的版本",
+  "dealerEdited": "發單者更改了任務資料",
+  "cantSave": "未能儲存",
+  "userApplying": "任務有用戶申請中",
+  "checkNow": "立即查看"
 }

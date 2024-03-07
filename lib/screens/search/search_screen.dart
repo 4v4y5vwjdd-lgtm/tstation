@@ -26,12 +26,14 @@ class SearchScreen extends StatefulWidget {
   final Address? address;
   final double? radius;
   final dynamic keyword;
+  final Map<SortingOption, SortingOrder>? sortingOptions;
   const SearchScreen({
     super.key,
     this.tags,
     this.address,
     this.radius,
     this.keyword,
+    this.sortingOptions,
   });
 
   @override
@@ -85,7 +87,7 @@ class _SearchScreenState extends State<SearchScreen> {
             height: 5,
           ),
           SortingToggleButton(
-            values: _query.sortingOptions!,
+            values: widget.sortingOptions ?? _query.sortingOptions!,
             onChanged: (option, ordering) {
               setState(() {
                 _updateSortingOption(option, ordering);

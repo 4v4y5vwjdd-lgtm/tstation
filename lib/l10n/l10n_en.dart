@@ -1164,4 +1164,28 @@ class L10nEn extends L10n {
 
   @override
   String get confirming => 'Confirm';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get dealInactive => 'This deal is inactive or has been deleted.';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get newVersionDeal => 'This deal has a newer version';
+
+  @override
+  String get dealerEdited => 'The dealer has edited the deal.';
+
+  @override
+  String get cantSave => 'Cannot save changes';
+
+  @override
+  String get userApplying => 'There are users applying for this deal.';
+
+  @override
+  String get checkNow => 'Check Now';
 }

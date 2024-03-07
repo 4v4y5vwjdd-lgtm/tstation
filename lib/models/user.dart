@@ -65,7 +65,7 @@ class User {
     if (remember) _lstorage.write(key: 'userToken', value: token);
   }
 
-  void logout() async {
+  Future<void> logout() async {
     await Api()
         .get(
       path: '/api/user/logout',
@@ -77,6 +77,9 @@ class User {
     id = null;
     _loggedIn = false;
     _lstorage.delete(key: 'userToken');
+    await Future.delayed(
+      const Duration(milliseconds: 500),
+    );
   }
 
   static Future<void> initialize(

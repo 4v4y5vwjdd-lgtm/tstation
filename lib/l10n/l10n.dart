@@ -2289,6 +2289,54 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Confirm'**
   String get confirming;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @dealInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'This deal is inactive or has been deleted.'**
+  String get dealInactive;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @newVersionDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'This deal has a newer version'**
+  String get newVersionDeal;
+
+  /// No description provided for @dealerEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'The dealer has edited the deal.'**
+  String get dealerEdited;
+
+  /// No description provided for @cantSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot save changes'**
+  String get cantSave;
+
+  /// No description provided for @userApplying.
+  ///
+  /// In en, this message translates to:
+  /// **'There are users applying for this deal.'**
+  String get userApplying;
+
+  /// No description provided for @checkNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Now'**
+  String get checkNow;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

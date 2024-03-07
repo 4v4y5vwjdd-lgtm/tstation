@@ -11,12 +11,14 @@ import '../enums/verify_status.dart';
 import '../l10n/l10n.dart';
 import '../services/api.dart';
 
+import '../utils/dialog.dart';
 import '../utils/misc.dart';
 import 'order_address.dart';
 import 'paginated_data.dart';
 import 'partner.dart';
 import 'payment.dart';
 import 'review.dart';
+import 'search_query.dart';
 import 'tag.dart';
 
 /// A dataclass representing table "deals"/deal JSON response.
@@ -243,17 +245,20 @@ class Order {
     }
   }
 
-  static Future<void> viewDeal({
+  static Future<bool> viewDeal({
+    required BuildContext context,
     required int id,
   }) async {
     var res = await Api().get(
       path: '/api/order/view/$id',
     );
     if (!(res?.success ?? false)) {
-      /// Error message not useful for frontend user.
       /// For this particular function, not logged in should be ignored,
       /// and deal not found will be handled before entering this function.
+      if (context.mounted) applyFailedDialog(context);
+      return false;
     }
+    return true;
   }
 
   static Future<void> publishDeal(
@@ -341,16 +346,40 @@ class Order {
     }
   }
 
-  static Future<void> applyDeal({
+  static Future<bool> applyDeal({
+    required BuildContext context,
     required int id,
+    SearchQuery? query,
   }) async {
-    var res = await Api().get(
-      path: '/api/order/do/apply/$id',
-    );
-    if (res?.success ?? false) {
-      AppToast.success(res?.message ?? '');
+    bool newVersion = false;
+    await Order.getDealById(
+      context: context,
+      ids: id,
+    ).then((deal) {
+      if (Global.dealUpdateTime != null && (deal.updateTime as DateTime).isAfter(Global.dealUpdateTime!)) {
+        Navigator.of(context).pop();
+        newVersionDealDialog(
+          context,
+          order: deal,
+          query: query,
+        );
+        newVersion = true;
+      }
+    });
+    if (newVersion) {
+      return false;
     } else {
-      AppToast.alert(res?.message ?? '');
+      var res = await Api().get(
+        path: '/api/order/do/apply/$id',
+      );
+      if (res?.success ?? false) {
+        AppToast.success(res?.message ?? '');
+        return true;
+      } else {
+        if (context.mounted) Navigator.of(context).pop();
+        if (context.mounted) applyFailedDialog(context);
+        return false;
+      }
     }
   }
 

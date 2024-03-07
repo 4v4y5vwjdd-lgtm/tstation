@@ -70,6 +70,12 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
   final ScrollController _scrollController = ScrollController();
   bool canScroll = true;
 
+  void _updateSortingOption(SortingOption option, SortingOrder ordering) {
+    for (SortingOption key in _query.sortingOptions!.keys) {
+      _query.sortingOptions![key] = option == key ? ordering : SortingOrder.none;
+    }
+  }
+
   int _filterCount() {
     var count = 0;
     if (_query.keyword != null && _query.keyword!.isNotEmpty) count += 1;
@@ -224,6 +230,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                         applyConfirmationDialog(
                           context: context,
                           order: order,
+                          query: _query,
                         );
                       }
                 : null,
@@ -302,7 +309,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                   child: SortingToggleButton(
                     values: _query.sortingOptions!,
                     onChanged: (option, ordering) {
-                      widget.onQueryChanged?.call(option, ordering);
+                      _updateSortingOption(option, ordering);
                       for (SortingOption key in _query.sortingOptions!.keys) {
                         _query.sortingOptions![key] = option == key ? ordering : SortingOrder.none;
                       }

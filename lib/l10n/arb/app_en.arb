@@ -382,5 +382,13 @@
   "confirmPayment": "Confirm Payment",
   "paymentDetails2": "Payment Details",
   "paymentProcess": "Payment process details",
-  "confirming": "Confirm"
+  "confirming": "Confirm",
+  "back": "Back",
+  "dealInactive": "This deal is inactive or has been deleted.",
+  "refresh": "Refresh",
+  "newVersionDeal": "This deal has a newer version",
+  "dealerEdited": "The dealer has edited the deal.",
+  "cantSave": "Cannot save changes",
+  "userApplying": "There are users applying for this deal.",
+  "checkNow": "Check Now"
 }

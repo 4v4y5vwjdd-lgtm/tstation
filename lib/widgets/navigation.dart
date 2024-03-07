@@ -43,21 +43,25 @@ class DealAppLayout extends StatefulWidget {
     this.address,
     this.radius,
     this.keyword,
+    this.sortingOptions,
   });
   final int index;
   final int? lastIndex;
 
-  /// Initial values of [tags] search page when filter is clicked
+  /// Initial values of [tags] for search page when filter is clicked
   final List<Tag>? tags;
 
-  /// Initial values of [address] search page when filter is clicked
+  /// Initial values of [address] for search page when filter is clicked
   final Address? address;
 
-  /// Initial values of [radius] search page when filter is clicked
+  /// Initial values of [radius] for search page when filter is clicked
   final double? radius;
 
-  /// Initial values of [keyword] search page when filter is clicked
+  /// Initial values of [keyword] for search page when filter is clicked
   final dynamic keyword;
+
+  /// Initial values of [sortingOptions] for search page if refreshed
+  final Map<SortingOption, SortingOrder>? sortingOptions;
 
   late final List<Widget> pages = [
     const HomeScreen(),
@@ -66,6 +70,7 @@ class DealAppLayout extends StatefulWidget {
       address: address,
       radius: radius,
       keyword: keyword,
+      sortingOptions: sortingOptions,
     ),
     Container(), // Order screen
     const NearbyScreen(),
@@ -254,10 +259,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         PopupMenuItem(
           value: 4,
           onTap: () async {
-            _user.logout();
-            await Future.delayed(
-              const Duration(milliseconds: 500),
-            ).then((value) {
+            await _user.logout().then((value) {
               Navigator.of(context).pushAndRemoveUntil(
                 MaterialPageRoute(
                   builder: (context) => DealAppLayout(index: 0),

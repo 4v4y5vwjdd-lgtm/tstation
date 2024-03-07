@@ -409,12 +409,12 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                       ],
                                                       buttonsTexts: [
                                                         L10n.of(context)!.deleteDeal,
-                                                        L10n.of(context)!.edit,
+                                                        L10n.of(context)!.editDeal,
                                                         L10n.of(context)!.publish,
                                                       ],
                                                       buttonsColors: [
-                                                        AppColor.paragraph.withOpacity(0.7),
-                                                        AppColor.primary,
+                                                        AppColor.paragraph,
+                                                        AppColor.paragraph,
                                                         AppColor.primary,
                                                       ],
                                                       buttonOutlined: const [
@@ -429,7 +429,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                               order: order,
                                                               deletable: true,
                                                               floatingButtonText: Text(
-                                                                L10n.of(context)!.edit,
+                                                                L10n.of(context)!.editDeal,
                                                                 style: const TextStyle(
                                                                   color: Colors.white,
                                                                   fontSize: 14,
@@ -513,6 +513,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                         applied
                                                             ? L10n.of(context)!.userCloseDeal
                                                             : L10n.of(context)!.unpublish,
+                                                        L10n.of(context)!.editDeal,
                                                         applied
                                                             ? L10n.of(context)!.application(
                                                                 (order.applicantsId?.length ?? 0) +
@@ -520,11 +521,13 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                             : L10n.of(context)!.extraFee,
                                                       ],
                                                       buttonsColors: [
-                                                        AppColor.paragraph.withOpacity(0.7),
+                                                        AppColor.paragraph,
+                                                        AppColor.paragraph,
                                                         AppColor.primary,
                                                       ],
                                                       buttonOutlined: const [
                                                         true,
+                                                        false,
                                                         false,
                                                       ],
                                                       buttonsOnPressed: [
@@ -544,6 +547,15 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                               context: context,
                                                             );
                                                           }
+                                                        },
+                                                        () {
+                                                          Navigator.of(context).push(
+                                                            MaterialPageRoute(
+                                                              builder: (context) => OrderScreen(
+                                                                order: order,
+                                                              ),
+                                                            ),
+                                                          );
                                                         },
                                                         () {
                                                           if (applied) {
@@ -571,31 +583,21 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                               return ViewOrderScreen(
                                                                 order: order,
                                                                 floatingButtonText: Text(
-                                                                  applied
-                                                                      ? L10n.of(context)!.userCloseDeal
-                                                                      : L10n.of(context)!.unpublish,
+                                                                  L10n.of(context)!.editDeal,
                                                                   style: const TextStyle(
                                                                     color: Colors.white,
                                                                     fontSize: 14,
                                                                   ),
                                                                 ),
                                                                 floatingButtonColor: AppColor.paragraph,
-                                                                floatingButtonAction: () async {
-                                                                  if (applied) {
-                                                                    final TextEditingController controller =
-                                                                        TextEditingController();
-                                                                    closeDealDialog(
-                                                                      context: context,
-                                                                      controller: controller,
-                                                                      formKey: formKey as GlobalKey<FormState>,
-                                                                      order: order,
-                                                                    );
-                                                                  } else {
-                                                                    unpublishDealDialog(
-                                                                      order: order,
-                                                                      context: context,
-                                                                    );
-                                                                  }
+                                                                floatingButtonAction: () {
+                                                                  Navigator.of(context).push(
+                                                                    MaterialPageRoute(
+                                                                      builder: (context) => OrderScreen(
+                                                                        order: order,
+                                                                      ),
+                                                                    ),
+                                                                  );
                                                                 },
                                                                 secondaryButtonText: applied
                                                                     ? Text(

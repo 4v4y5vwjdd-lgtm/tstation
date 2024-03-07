@@ -50,6 +50,7 @@ class _OrderScreenState extends State<OrderScreen> {
   List<File>? _selectedImages = [];
   Address? _selectedAddress;
   bool _isLoading = true;
+  bool _notUpdated = false;
 
   NewOrder _getOrder() {
     return NewOrder(
@@ -311,8 +312,9 @@ class _OrderScreenState extends State<OrderScreen> {
                                 if (!_formKey.currentState!.validate()) return;
                                 context.loaderOverlay.show();
                                 await updateDeal(context).then((dealId) async {
-                                  if (dealId != null) {
-                                    if (context.mounted) {
+                                  if (!_notUpdated) {
+                                    if (dealId != null) {
+                                      if (!context.mounted) return;
                                       await Order.unpublishDeal(
                                         context,
                                         id: dealId,
@@ -320,15 +322,15 @@ class _OrderScreenState extends State<OrderScreen> {
                                         edit: widget.order != null,
                                       );
                                     }
-                                  }
-                                  if (context.mounted) {
+
+                                    if (!context.mounted) return;
                                     Navigator.of(context).pushReplacement(
                                       MaterialPageRoute(
                                         builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
                                       ),
                                     );
-                                    context.loaderOverlay.hide();
                                   }
+                                  context.loaderOverlay.hide();
                                 });
                               },
                         heroTag: null,
@@ -356,8 +358,9 @@ class _OrderScreenState extends State<OrderScreen> {
                                   if (!_formKey.currentState!.validate()) return;
                                   context.loaderOverlay.show();
                                   await updateDeal(context).then((dealId) async {
-                                    if (dealId != null) {
-                                      if (context.mounted) {
+                                    if (!_notUpdated) {
+                                      if (dealId != null) {
+                                        if (!context.mounted) return;
                                         await Order.publishDeal(
                                           context,
                                           id: dealId,
@@ -365,15 +368,14 @@ class _OrderScreenState extends State<OrderScreen> {
                                           edit: widget.order != null,
                                         );
                                       }
-                                    }
-                                    if (context.mounted) {
+                                      if (!context.mounted) return;
                                       Navigator.of(context).pushReplacement(
                                         MaterialPageRoute(
                                           builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
                                         ),
                                       );
-                                      context.loaderOverlay.hide();
                                     }
+                                    context.loaderOverlay.hide();
                                   });
                                 },
                           heroTag: null,
@@ -441,6 +443,18 @@ class _OrderScreenState extends State<OrderScreen> {
         completer.complete(null);
       }
     } else {
+      await Order.getDealById(
+        context: context,
+        ids: widget.order!.id,
+      ).then((deal) {
+        if (deal.applicantsId != null && deal.applicantsId!.isNotEmpty) {
+          context.loaderOverlay.hide();
+          cannotEditDialog(context, order: deal);
+          setState(() {
+            _notUpdated = true;
+          });
+        }
+      });
       var order = _getOrder().toJson()..removeWhere((k, v) => v == null);
       order['id'] = widget.order!.id;
       if (const DeepCollectionEquality().equals(_getOrder().address?.toJson(), widget.order?.address?.toJson())) {

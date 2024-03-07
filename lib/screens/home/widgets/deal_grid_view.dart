@@ -178,66 +178,72 @@ class _DealGridViewState extends State<DealGridView> {
                             );
                           });
                         }
-                      : () {
-                          Order.viewDeal(id: order.id);
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => ViewOrderScreen(
-                                order: order,
-                                floatingButtonColor: !isOwner
-                                    ? apply || cancelledDeal
-                                        ? AppColor.paragraph.withOpacity(0.2)
-                                        : AppColor.primary
-                                    : null,
-                                reportable: true,
-                                floatingButtonText: !isOwner
-                                    ? apply
-                                        ? Text(
-                                            L10n.of(context)!.applied,
-                                            style: TextStyle(
-                                              color: AppColor.paragraph.withOpacity(0.5),
-                                              fontSize: 14,
-                                            ),
-                                          )
-                                        : cancelledDeal
+                      : () async {
+                          await Order.viewDeal(
+                            id: order.id,
+                            context: context,
+                          ).then((success) {
+                            if (success) {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => ViewOrderScreen(
+                                    order: order,
+                                    floatingButtonColor: !isOwner
+                                        ? apply || cancelledDeal
+                                            ? AppColor.paragraph.withOpacity(0.2)
+                                            : AppColor.primary
+                                        : null,
+                                    reportable: true,
+                                    floatingButtonText: !isOwner
+                                        ? apply
                                             ? Text(
-                                                L10n.of(context)!.cannotApply,
+                                                L10n.of(context)!.applied,
                                                 style: TextStyle(
                                                   color: AppColor.paragraph.withOpacity(0.5),
                                                   fontSize: 14,
                                                 ),
                                               )
-                                            : Text(
-                                                L10n.of(context)!.apply,
-                                                style: const TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 14,
-                                                ),
-                                              )
-                                    : null,
-                                floatingButtonAction: !isOwner
-                                    ? apply || cancelledDeal
-                                        ? null
-                                        : () async {
-                                            if (!_user.isLoggedIn) {
-                                              AppToast.warn(L10n.of(context)!.notLoggedIn);
-                                              Navigator.of(context).push(
-                                                MaterialPageRoute(
-                                                  builder: (context) => const AuthenticationScreen(),
-                                                ),
-                                              );
-                                              return;
-                                            }
-                                            applyConfirmationDialog(
-                                              context: context,
-                                              order: order,
-                                            );
-                                          }
-                                    : null,
-                                btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
-                              ),
-                            ),
-                          );
+                                            : cancelledDeal
+                                                ? Text(
+                                                    L10n.of(context)!.cannotApply,
+                                                    style: TextStyle(
+                                                      color: AppColor.paragraph.withOpacity(0.5),
+                                                      fontSize: 14,
+                                                    ),
+                                                  )
+                                                : Text(
+                                                    L10n.of(context)!.apply,
+                                                    style: const TextStyle(
+                                                      color: Colors.white,
+                                                      fontSize: 14,
+                                                    ),
+                                                  )
+                                        : null,
+                                    floatingButtonAction: !isOwner
+                                        ? apply || cancelledDeal
+                                            ? null
+                                            : () async {
+                                                if (!_user.isLoggedIn) {
+                                                  AppToast.warn(L10n.of(context)!.notLoggedIn);
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                      builder: (context) => const AuthenticationScreen(),
+                                                    ),
+                                                  );
+                                                  return;
+                                                }
+                                                applyConfirmationDialog(
+                                                  context: context,
+                                                  order: order,
+                                                );
+                                              }
+                                        : null,
+                                    btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
+                                  ),
+                                ),
+                              );
+                            }
+                          });
                         },
                 );
               },

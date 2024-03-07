@@ -1145,6 +1145,30 @@ class L10nZh extends L10n {
 
   @override
   String get confirming => '待确认';
+
+  @override
+  String get back => '返回';
+
+  @override
+  String get dealInactive => '任务已关闭或下架';
+
+  @override
+  String get refresh => '立即刷新';
+
+  @override
+  String get newVersionDeal => '任务有更新的版本';
+
+  @override
+  String get dealerEdited => '发单者更改了任务资料';
+
+  @override
+  String get cantSave => '未能储存';
+
+  @override
+  String get userApplying => '任务有用户申请中';
+
+  @override
+  String get checkNow => '立即查看';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1848,7 +1872,7 @@ class L10nZhHk extends L10nZh {
   String get enterPhoneNumber => '請先輸入電話號碼';
 
   @override
-  String get cannotApply => '無法申請';
+  String get cannotApply => '未能申請';
 
   @override
   String get cannotApplyTip => '您已兩次取消申請或取消合作此任務';
@@ -2290,4 +2314,28 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get confirming => '待確認';
+
+  @override
+  String get back => '返回';
+
+  @override
+  String get dealInactive => '任務已關閉或下架';
+
+  @override
+  String get refresh => '立即刷新';
+
+  @override
+  String get newVersionDeal => '任務有更新的版本';
+
+  @override
+  String get dealerEdited => '發單者更改了任務資料';
+
+  @override
+  String get cantSave => '未能儲存';
+
+  @override
+  String get userApplying => '任務有用戶申請中';
+
+  @override
+  String get checkNow => '立即查看';
 }

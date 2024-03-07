@@ -288,12 +288,14 @@ class _SettingScreenState extends State<SettingScreen> {
                             foregroundColor: Colors.white,
                           ),
                           onPressed: () async {
-                            _user.logout();
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => DealAppLayout(index: 0),
-                              ),
-                            );
+                            await _user.logout().then((value) {
+                              Navigator.of(context).pushAndRemoveUntil(
+                                MaterialPageRoute(
+                                  builder: (context) => DealAppLayout(index: 0),
+                                ),
+                                (route) => false,
+                              );
+                            });
                           },
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,

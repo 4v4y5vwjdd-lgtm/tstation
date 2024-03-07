@@ -79,9 +79,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   bool isFavorite = false;
   late final bool canShare = widget.order.statusId == 12 &&
       (widget.order.verify == VerifyStatus.verified || widget.order.verify == VerifyStatus.pending);
+  late bool applied = widget.order.applicantsId != null && widget.order.applicantsId!.isNotEmpty;
 
   @override
   void initState() {
+    Global.dealUpdateTime = widget.order.updateTime;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       List<Map<String, dynamic>> favorites = (await User.fetchFavorites(context));
       for (var favorite in favorites) {
@@ -206,6 +208,45 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 ],
               ),
             ),
+          ],
+          if (widget.order.statusId == 12 && _user.id == widget.order.ownerId) ...[
+            const PopupMenuDivider(
+              height: 5,
+            ),
+            PopupMenuItem(
+              value: 4,
+              onTap: () async {
+                final formKey = GlobalKey<FormState>();
+
+                if (applied) {
+                  final TextEditingController controller = TextEditingController();
+                  closeDealDialog(
+                    context: context,
+                    controller: controller,
+                    formKey: formKey,
+                    order: widget.order,
+                  );
+                } else {
+                  unpublishDealDialog(
+                    order: widget.order,
+                    context: context,
+                  );
+                }
+              },
+              child: Row(
+                children: [
+                  Text.rich(TextSpan(children: [
+                    TextSpan(
+                      text: applied ? L10n.of(context)!.userCloseDeal : L10n.of(context)!.unpublish,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ])),
+                ],
+              ),
+            ),
           ]
         ];
       });
@@ -222,6 +263,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         setState(() {
           mapVisible = false;
         });
+
         return true;
       },
       child: Scaffold(

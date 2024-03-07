@@ -60,6 +60,7 @@ class AppConnectivity {
 }
 
 class Global {
+  /// Static variables
   static String? captchaImagePath;
   static String? logoImagePath;
   static bool? mapSearchActive;
@@ -69,4 +70,7 @@ class Global {
   static TextTheme? customTextTheme;
   static String? commissionPercentage;
   static String? paymentDetails;
+
+  /// Temp variables
+  static DateTime? dealUpdateTime;
 }

@@ -379,5 +379,13 @@
   "confirmPayment": "确认付款",
   "paymentDetails2": "付款资料",
   "paymentProcess": "收费细明",
-  "confirming": "待确认"
+  "confirming": "待确认",
+  "back": "返回",
+  "dealInactive": "任务已关闭或下架",
+  "refresh": "立即刷新",
+  "newVersionDeal": "任务有更新的版本",
+  "dealerEdited": "发单者更改了任务资料",
+  "cantSave": "未能储存",
+  "userApplying": "任务有用户申请中",
+  "checkNow": "立即查看"
 }

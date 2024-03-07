@@ -20,9 +20,13 @@ import '../main.dart';
 import '../models/partner.dart';
 import '../models/payment.dart';
 import '../models/review.dart';
+import '../models/search_query.dart';
 import '../models/translation.dart';
 import '../models/user.dart';
+import '../screens/authentication/authentication_screen.dart';
+import '../screens/search/search_result_screen.dart';
 import '../screens/user_profile/deal_record/all_record_screen.dart';
+import '../screens/user_profile/deal_record/application_selection/application_selection_screen.dart';
 import '../screens/user_profile/deal_record/cancel_deal_screen.dart';
 import '../screens/user_profile/deal_record/not_complete_screen.dart';
 import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
@@ -31,6 +35,7 @@ import '../services/local_storage.dart';
 import '../styles/color.dart';
 import '../widgets/navigation.dart';
 
+import '../widgets/screen/view_order_screen.dart';
 import 'location.dart';
 
 /// Every dialogs / modals used in this project
@@ -533,6 +538,7 @@ void showDistanceLimitationDialog({
 void applyConfirmationDialog({
   required BuildContext context,
   required Order order,
+  SearchQuery? query,
 }) async {
   double? myLat;
   double? myLng;
@@ -629,13 +635,19 @@ void applyConfirmationDialog({
                     ),
                     onPressed: () async {
                       context.loaderOverlay.show();
-                      await Order.applyDeal(id: order.id).then((value) {
-                        Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute(
-                            builder: (context) => DealAppLayout(index: 0),
-                          ),
-                          (route) => false,
-                        );
+                      await Order.applyDeal(
+                        id: order.id,
+                        context: context,
+                        query: query,
+                      ).then((success) {
+                        if (success) {
+                          Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(
+                              builder: (context) => DealAppLayout(index: 0),
+                            ),
+                            (route) => false,
+                          );
+                        }
                         context.loaderOverlay.hide();
                       });
                     },
@@ -702,13 +714,19 @@ void applyConfirmationDialog({
                   ),
                   onPressed: () async {
                     context.loaderOverlay.show();
-                    await Order.applyDeal(id: order.id).then((value) {
-                      Navigator.of(context).pushAndRemoveUntil(
-                        MaterialPageRoute(
-                          builder: (context) => DealAppLayout(index: 0),
-                        ),
-                        (route) => false,
-                      );
+                    await Order.applyDeal(
+                      id: order.id,
+                      context: context,
+                      query: query,
+                    ).then((success) {
+                      if (success) {
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(
+                            builder: (context) => DealAppLayout(index: 0),
+                          ),
+                          (route) => false,
+                        );
+                      }
                       context.loaderOverlay.hide();
                     });
                   },
@@ -1646,6 +1664,185 @@ void unpublishedReviewDialog({
             ),
           ),
         ],
+      ),
+    ],
+  );
+}
+
+void applyFailedDialog(BuildContext context) {
+  Dialogs.materialDialog(
+    context: context,
+    title: L10n.of(context)!.cannotApply,
+    msg: L10n.of(context)!.dealInactive,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    actions: [
+      ElevatedButton(
+        onPressed: () {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (context) => DealAppLayout(index: 0),
+            ),
+            (route) => false,
+          );
+        },
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          backgroundColor: AppColor.primary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(5),
+          ),
+          padding: EdgeInsets.zero,
+          fixedSize: const Size(75, 5),
+        ),
+        child: Text(
+          L10n.of(context)!.back,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+void cannotEditDialog(
+  BuildContext context, {
+  required Order order,
+}) {
+  Dialogs.materialDialog(
+    context: context,
+    title: L10n.of(context)!.cantSave,
+    msg: L10n.of(context)!.userApplying,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    actions: [
+      ElevatedButton(
+        onPressed: () {
+          Navigator.of(context).pop();
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder: (context) => ApplicationSelectionScreen(order: order),
+            ),
+          );
+        },
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          backgroundColor: AppColor.primary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(5),
+          ),
+          padding: EdgeInsets.zero,
+          fixedSize: const Size(75, 5),
+        ),
+        child: Text(
+          L10n.of(context)!.checkNow,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+void newVersionDealDialog(
+  BuildContext context, {
+  required Order order,
+  SearchQuery? query,
+}) async {
+  Dialogs.materialDialog(
+    context: context,
+    title: L10n.of(context)!.newVersionDeal,
+    msg: L10n.of(context)!.dealerEdited,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    actions: [
+      ElevatedButton(
+        onPressed: () {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (context) => DealAppLayout(
+                index: query != null ? 1 : 0,
+                sortingOptions: query?.sortingOptions,
+              ),
+            ),
+            (route) => false,
+          );
+          if (query != null) {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => SearchResultScreen(
+                  query: query,
+                ),
+              ),
+            );
+          }
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => ViewOrderScreen(
+                order: order,
+                floatingButtonColor: AppColor.primary,
+                reportable: true,
+                floatingButtonText: Text(
+                  L10n.of(context)!.apply,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                  ),
+                ),
+                floatingButtonAction: () async {
+                  if (!GetIt.instance.get<User>().isLoggedIn) {
+                    AppToast.warn(L10n.of(context)!.notLoggedIn);
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const AuthenticationScreen(),
+                      ),
+                    );
+                    return;
+                  }
+                  applyConfirmationDialog(
+                    context: context,
+                    order: order,
+                  );
+                },
+              ),
+            ),
+          );
+        },
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          backgroundColor: AppColor.primary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(5),
+          ),
+          padding: EdgeInsets.zero,
+          fixedSize: const Size(75, 5),
+        ),
+        child: Text(
+          L10n.of(context)!.refresh,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+          ),
+        ),
       ),
     ],
   );
