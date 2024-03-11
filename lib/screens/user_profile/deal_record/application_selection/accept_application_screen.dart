@@ -484,6 +484,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                               child: Wrap(
                                 alignment: WrapAlignment.center,
                                 spacing: 15,
+                                runSpacing: 10,
                                 children: [
                                   for (PaymentMethod method in methods)
                                     TextButton(

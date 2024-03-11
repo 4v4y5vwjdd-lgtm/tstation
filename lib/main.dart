@@ -135,6 +135,9 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       Global.mapSearchActive = settings['google_map_status'] == 'active';
       Global.dealCapacity = int.parse(settings['max_create']);
       Global.tagCapacity = int.parse(settings['tag_capacity']);
+      Global.finishTime = int.parse(settings['finish_time']);
+      Global.autoCompleteTime = int.parse(settings['complete_time']);
+      Global.autoNotCompleteTime = int.parse(settings['not_complete_time']);
       Global.captchaImagePath = settings['captcha_image'];
       await Api().get(path: '/api/settings/pages')?.then((value) {
         var paymentPage = (value.data!['pages'] as List).where((e) => e['remark'] == 'Price Info').firstOrNull;
