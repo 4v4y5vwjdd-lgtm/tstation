@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../config/definition.dart';
-import '../../../l10n/l10n.dart';
+import '../../../enums/page_component.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../widgets/layout_box.dart';
@@ -22,7 +22,7 @@ class PaymentProcessDetailScreen extends StatelessWidget {
           },
         ),
         title: Text(
-          L10n.of(context)!.paymentProcess,
+          Global.paymentPage[PageComponent.title]?.get(AppLocalization.currentLocale!) ?? '',
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -41,7 +41,7 @@ class PaymentProcessDetailScreen extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            Global.paymentDetails ?? '',
+                            Global.paymentPage[PageComponent.details]?.get(AppLocalization.currentLocale!) ?? '',
                             style: TextStyle(
                               color: AppColor.title,
                             ),

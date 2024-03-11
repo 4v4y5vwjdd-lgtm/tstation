@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:intl_phone_field/countries.dart' as intl_phone;
 import 'package:intl_phone_field/countries.dart';
+import '../enums/page_component.dart';
 import '../enums/supported_locale.dart';
 import '../main.dart';
+import '../models/translation.dart';
 import '../services/api.dart';
 
 class AppLocalization {
@@ -69,7 +71,7 @@ class Global {
   static int? tagCapacity;
   static TextTheme? customTextTheme;
   static String? commissionPercentage;
-  static String? paymentDetails;
+  static Map<PageComponent, Translation> paymentPage = {};
 
   /// Temp variables
   static DateTime? dealUpdateTime;

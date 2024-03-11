@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:photo_view/photo_view.dart';
 
 import '../../../../config/definition.dart';
@@ -9,7 +9,6 @@ import '../../../../enums/supported_locale.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
 import '../../../../models/partner.dart';
-import '../../../../models/payment.dart';
 import '../../../../models/payment_method.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
@@ -18,7 +17,6 @@ import '../../../../widgets/layout_box.dart';
 import '../../widgets/deal_record.dart';
 
 import '../waiting_deal_screen.dart';
-import 'payment_method_screen.dart';
 
 class AcceptApplicationScreen extends StatefulWidget {
   final Order order;
@@ -37,9 +35,21 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
   PaymentMethod? _selectedPaymentMethod;
   final GlobalKey<FormState> _formKey = GlobalKey();
   final GlobalKey<FormFieldState> _formFieldKey = GlobalKey();
-  final TextEditingController _textEditingController = TextEditingController();
+  // final TextEditingController _textEditingController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   late final InfoPopupController _controller;
+  List<PaymentMethod> methods = [];
+
+  @override
+  void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      context.loaderOverlay.show();
+      methods.addAll(await PaymentMethod.fetch());
+      if (context.mounted) context.loaderOverlay.hide();
+      setState(() {});
+    });
+    super.initState();
+  }
 
   @override
   void dispose() {
@@ -94,28 +104,22 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   dealId: widget.order.id,
                   applicantId: widget.partner.id,
                   paymentMethod: _selectedPaymentMethod!.id,
-                );
-                if (context.mounted) {
-                  Payment? payment = await Payment.fetchPaymentDetails(
-                    id: widget.order.id,
-                  );
+                ).then((value) async {
+                  Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
                   if (context.mounted) {
-                    Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
-                    if (context.mounted) {
-                      Navigator.of(context).pushReplacement(
-                        MaterialPageRoute(
-                          builder: (context) => WaitingDealScreen(
-                            order: newOrder ?? widget.order,
-                            partner: widget.partner,
-                            isOwner: true,
-                            payment: payment,
-                            replyDetails: null,
-                          ),
+                    Navigator.of(context).pushReplacement(
+                      MaterialPageRoute(
+                        builder: (context) => WaitingDealScreen(
+                          order: newOrder ?? widget.order,
+                          partner: widget.partner,
+                          isOwner: true,
+                          payment: newOrder?.payment ?? widget.order.payment,
+                          replyDetails: null,
                         ),
-                      );
-                    }
+                      ),
+                    );
                   }
-                }
+                });
               },
               label: Text(
                 L10n.of(context)!.confirmPayment,
@@ -366,7 +370,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                 LayoutBox(
                   title: L10n.of(context)!.paymentDetails2,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 5, 8, 15),
+                    padding: const EdgeInsets.fromLTRB(8, 15, 8, 15),
                     child: Column(
                       children: [
                         Row(
@@ -392,13 +396,13 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           ],
                         ),
                         const SizedBox(
-                          height: 5,
+                          height: 10,
                         ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              '平台費 (${Global.commissionPercentage}%)',
+                              '平台費',
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.title,
@@ -418,6 +422,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                         ),
                         Divider(
                           color: AppColor.title,
+                          height: 25,
                         ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -444,78 +449,270 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                         const SizedBox(
                           height: 20,
                         ),
-                        GestureDetector(
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => PaymentMethodScreen(
-                                  initialValue: _selectedPaymentMethod?.id,
-                                  onSubmitted: (method) {
-                                    setState(() {
-                                      _selectedPaymentMethod = method;
-                                      _textEditingController.text = method.name.get(AppLocalization.currentLocale!);
-                                      (_formKey.currentState as FormState).validate();
-                                    });
-                                  },
-                                ),
-                              ),
-                            );
-                          },
-                          child: Form(
-                            key: _formKey,
-                            child: TextFormField(
-                              autovalidateMode: AutovalidateMode.always,
-                              key: _formFieldKey,
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return L10n.of(context)!.selectPaymentMethodException;
-                                }
-                                return null;
-                              },
-                              controller: _textEditingController,
+                        Form(
+                          key: _formKey,
+                          child: FormField(
+                            key: _formFieldKey,
+                            autovalidateMode: AutovalidateMode.onUserInteraction,
+                            validator: (value) {
+                              if (value == null) {
+                                return L10n.of(context)!.selectPaymentMethodException;
+                              }
+                              return null;
+                            },
+                            builder: (FormFieldState<int> field) => InputDecorator(
                               decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.only(left: 10),
-                                enabled: false,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(5),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(5),
-                                  borderSide: BorderSide(
-                                    color: AppColor.error,
-                                  ),
-                                ),
-                                hintText: '${L10n.of(context)!.selectPaymentMethod}...',
-                                hintStyle: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 14,
-                                ),
-                                prefixIcon: _selectedPaymentMethod != null
-                                    ? Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                                        child: Image.network(
-                                          _selectedPaymentMethod!.photoUrl ?? 'invalid url',
-                                          width: 45,
-                                          fit: BoxFit.contain,
-                                        ),
+                                isCollapsed: true,
+                                border: InputBorder.none,
+                                errorBorder: InputBorder.none,
+                                error: field.hasError
+                                    ? Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            field.errorText ?? '',
+                                            style: const TextStyle(
+                                              color: Colors.red,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ],
                                       )
                                     : null,
-                                suffixIcon: Icon(
-                                  Symbols.chevron_right,
-                                  color: AppColor.paragraph,
-                                  size: 20,
-                                ),
-                                errorStyle: TextStyle(
-                                  color: AppColor.error,
-                                ),
                               ),
-                              style: TextStyle(
-                                color: AppColor.title,
-                                fontSize: 14,
+                              child: Wrap(
+                                alignment: WrapAlignment.center,
+                                spacing: 15,
+                                children: [
+                                  for (PaymentMethod method in methods)
+                                    TextButton(
+                                      onPressed: () {
+                                        setState(() {
+                                          _selectedPaymentMethod = method;
+                                          field.didChange(method.id);
+                                        });
+                                      },
+                                      style: TextButton.styleFrom(
+                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        padding: EdgeInsets.zero,
+                                        splashFactory: NoSplash.splashFactory,
+                                        foregroundColor: Colors.white,
+                                      ),
+                                      child: Container(
+                                        height: 75,
+                                        width: 120,
+                                        padding: const EdgeInsets.all(5),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(5),
+                                          border: Border.all(
+                                            color: field.hasError
+                                                ? Colors.red
+                                                : field.value == method.id
+                                                    ? AppColor.primary
+                                                    : AppColor.paragraph.withOpacity(0.2),
+                                            width: 1,
+                                          ),
+                                        ),
+                                        child: Image.network(
+                                          method.photoUrl ?? 'invalid url',
+                                          fit: BoxFit.fitWidth,
+                                        ),
+                                      ),
+                                    ),
+                                ],
                               ),
                             ),
                           ),
-                        )
+                        ),
+                        // Form(
+                        //   key: _formKey,
+                        //   child: FormField(
+                        //     key: _toggleFieldKey,
+                        //     initialValue: false,
+                        //     validator: (value) {
+                        //       if (value == false) {
+                        //         return L10n.of(context)!.selectPaymentMethodException;
+                        //       }
+                        //       return null;
+                        //     },
+                        //     builder: (FormFieldState<bool> field) {
+                        //       return InputDecorator(
+                        //         decoration: InputDecoration(
+                        //           isCollapsed: true,
+                        //           border: InputBorder.none,
+                        //           errorBorder: InputBorder.none,
+                        //           error: !validate
+                        //               ? Row(
+                        //                   children: [
+                        //                     Text(
+                        //                       field.errorText ?? '',
+                        //                       style: const TextStyle(
+                        //                         color: Colors.red,
+                        //                         fontWeight: FontWeight.w500,
+                        //                         fontSize: 14,
+                        //                       ),
+                        //                     ),
+                        //                   ],
+                        //                 )
+                        //               : null,
+                        //         ),
+                        //         child: Row(
+                        //           crossAxisAlignment: CrossAxisAlignment.start,
+                        //           children: [
+                        //             TextButton(
+                        //               onPressed: () {
+                        //                 setState(() {
+                        //                   validate = true;
+                        //                   _wechatPay = false;
+                        //                   _aliPay = true;
+                        //                   field.didChange(true);
+                        //                 });
+                        //               },
+                        //               style: TextButton.styleFrom(
+                        //                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        //                 padding: EdgeInsets.zero,
+                        //                 splashFactory: NoSplash.splashFactory,
+                        //                 foregroundColor: Colors.white,
+                        //               ),
+                        //               child: Container(
+                        //                 height: 75,
+                        //                 width: 120,
+                        //                 padding: const EdgeInsets.all(5),
+                        //                 decoration: BoxDecoration(
+                        //                   borderRadius: BorderRadius.circular(5),
+                        //                   border: Border.all(
+                        //                     color: !validate
+                        //                         ? Colors.red
+                        //                         : _aliPay
+                        //                             ? AppColor.primary
+                        //                             : AppColor.paragraph.withOpacity(0.2),
+                        //                     width: 1,
+                        //                   ),
+                        //                 ),
+                        //                 child: Image.asset(
+                        //                   'assets/images/alipay.png',
+                        //                   fit: BoxFit.fitWidth,
+                        //                 ),
+                        //               ),
+                        //             ),
+                        //             const SizedBox(
+                        //               width: 10,
+                        //             ),
+                        //             TextButton(
+                        //               onPressed: () {
+                        //                 setState(() {
+                        //                   validate = true;
+                        //                   _aliPay = false;
+                        //                   _wechatPay = true;
+                        //                   field.didChange(true);
+                        //                 });
+                        //               },
+                        //               style: TextButton.styleFrom(
+                        //                 padding: EdgeInsets.zero,
+                        //                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        //                 splashFactory: NoSplash.splashFactory,
+                        //                 foregroundColor: Colors.white,
+                        //               ),
+                        //               child: Container(
+                        //                 height: 75,
+                        //                 width: 120,
+                        //                 padding: const EdgeInsets.all(5),
+                        //                 decoration: BoxDecoration(
+                        //                   borderRadius: BorderRadius.circular(5),
+                        //                   border: Border.all(
+                        //                     color: !validate
+                        //                         ? Colors.red
+                        //                         : _wechatPay
+                        //                             ? AppColor.primary
+                        //                             : AppColor.paragraph.withOpacity(0.2),
+                        //                     width: 1,
+                        //                   ),
+                        //                 ),
+                        //                 child: Image.asset(
+                        //                   'assets/images/wechatpay.jpg',
+                        //                   fit: BoxFit.contain,
+                        //                 ),
+                        //               ),
+                        //             ),
+                        //           ],
+                        //         ),
+                        //       );
+                        //     },
+                        //   ),
+                        // )
+                        // GestureDetector(
+                        //   onTap: () {
+                        //     Navigator.of(context).push(
+                        //       MaterialPageRoute(
+                        //         builder: (context) => PaymentMethodScreen(
+                        //           initialValue: _selectedPaymentMethod?.id,
+                        //           onSubmitted: (method) {
+                        //             setState(() {
+                        //               _selectedPaymentMethod = method;
+                        //               _textEditingController.text = method.name.get(AppLocalization.currentLocale!);
+                        //               (_formKey.currentState as FormState).validate();
+                        //             });
+                        //           },
+                        //         ),
+                        //       ),
+                        //     );
+                        //   },
+                        //   child: Form(
+                        //     key: _formKey,
+                        //     child: TextFormField(
+                        //       autovalidateMode: AutovalidateMode.always,
+                        //       key: _formFieldKey,
+                        //       validator: (value) {
+                        //         if (value == null || value.isEmpty) {
+                        //           return L10n.of(context)!.selectPaymentMethodException;
+                        //         }
+                        //         return null;
+                        //       },
+                        //       controller: _textEditingController,
+                        //       decoration: InputDecoration(
+                        //         contentPadding: const EdgeInsets.only(left: 10),
+                        //         enabled: false,
+                        //         border: OutlineInputBorder(
+                        //           borderRadius: BorderRadius.circular(5),
+                        //         ),
+                        //         errorBorder: OutlineInputBorder(
+                        //           borderRadius: BorderRadius.circular(5),
+                        //           borderSide: BorderSide(
+                        //             color: AppColor.error,
+                        //           ),
+                        //         ),
+                        //         hintText: '${L10n.of(context)!.selectPaymentMethod}...',
+                        //         hintStyle: TextStyle(
+                        //           color: AppColor.paragraph,
+                        //           fontSize: 14,
+                        //         ),
+                        //         prefixIcon: _selectedPaymentMethod != null
+                        //             ? Padding(
+                        //                 padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                        //                 child: Image.network(
+                        //                   _selectedPaymentMethod!.photoUrl ?? 'invalid url',
+                        //                   width: 45,
+                        //                   fit: BoxFit.contain,
+                        //                 ),
+                        //               )
+                        //             : null,
+                        //         suffixIcon: Icon(
+                        //           Symbols.chevron_right,
+                        //           color: AppColor.paragraph,
+                        //           size: 20,
+                        //         ),
+                        //         errorStyle: TextStyle(
+                        //           color: AppColor.error,
+                        //         ),
+                        //       ),
+                        //       style: TextStyle(
+                        //         color: AppColor.title,
+                        //         fontSize: 14,
+                        //       ),
+                        //     ),
+                        //   ),
+                        // )
                       ],
                     ),
                   ),

@@ -16,7 +16,9 @@ import 'package:timeago/timeago.dart' as timeago;
 import 'config/definition.dart';
 import 'config/package.dart';
 import 'config/routes.dart';
+import 'enums/page_component.dart';
 import 'l10n/l10n.dart';
+import 'models/translation.dart';
 import 'models/user.dart';
 import 'services/api.dart';
 import 'services/local_storage.dart';
@@ -134,7 +136,11 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       Global.dealCapacity = int.parse(settings['max_create']);
       Global.tagCapacity = int.parse(settings['tag_capacity']);
       Global.captchaImagePath = settings['captcha_image'];
-      Global.paymentDetails = settings['payment_details'];
+      await Api().get(path: '/api/settings/pages')?.then((value) {
+        var paymentPage = (value.data!['pages'] as List).where((e) => e['remark'] == 'Price Info').firstOrNull;
+        Global.paymentPage[PageComponent.title] = Translation.fromFieldName('page', paymentPage);
+        Global.paymentPage[PageComponent.details] = Translation.fromFieldName('details', paymentPage);
+      });
       double percentage = double.parse(settings['commission_percentage']);
       Global.commissionPercentage = percentage.toStringAsFixed(percentage.truncateToDouble() == percentage ? 0 : 1);
       AppConnectivity.shareUrl = settings['share_url'];

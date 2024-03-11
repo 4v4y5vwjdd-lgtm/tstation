@@ -10,6 +10,7 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../utils/toast.dart';
 import '../../config/definition.dart';
+import '../../enums/page_component.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
@@ -197,7 +198,7 @@ class _OrderScreenState extends State<OrderScreen> {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       Text(
-                        '*${L10n.of(context)!.paymentProcess}',
+                        '*${Global.paymentPage[PageComponent.title]?.get(AppLocalization.currentLocale!) ?? ''}',
                         style: TextStyle(
                           color: AppColor.paragraph,
                           fontSize: 12,

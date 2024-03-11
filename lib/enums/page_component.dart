@@ -1,0 +1,4 @@
+enum PageComponent {
+  title,
+  details,
+}
