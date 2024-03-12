@@ -219,7 +219,6 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                     ? null
                     : () async {
                         if (!_user.isLoggedIn) {
-                          AppToast.warn(L10n.of(context)!.notLoggedIn);
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (context) => const AuthenticationScreen(),

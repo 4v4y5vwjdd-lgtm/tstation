@@ -1169,6 +1169,15 @@ class L10nZh extends L10n {
 
   @override
   String get checkNow => '立即查看';
+
+  @override
+  String get turnOnLocation => '请开启定位';
+
+  @override
+  String get loginRegister => '登入/注册';
+
+  @override
+  String get unregisterPhoneNumber => '未注册的手机号验证通过后将自动注册';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2338,4 +2347,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get checkNow => '立即查看';
+
+  @override
+  String get turnOnLocation => '請開啟定位';
+
+  @override
+  String get loginRegister => '登入/註冊';
+
+  @override
+  String get unregisterPhoneNumber => '未註冊的手機號驗證通過後將自動註冊';
 }

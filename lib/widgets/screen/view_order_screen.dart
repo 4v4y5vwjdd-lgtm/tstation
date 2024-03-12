@@ -186,7 +186,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                   );
                 } else {
                   if (!context.mounted) return;
-                  AppToast.warn(L10n.of(context)!.notLoggedIn);
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => const AuthenticationScreen(),
@@ -962,7 +961,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     );
                                   }
                                 } else {
-                                  AppToast.warn(L10n.of(context)!.notLoggedIn);
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
                                       builder: (context) => const AuthenticationScreen(),

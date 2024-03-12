@@ -1188,4 +1188,13 @@ class L10nEn extends L10n {
 
   @override
   String get checkNow => 'Check Now';
+
+  @override
+  String get turnOnLocation => 'Please enable device\'s location permission';
+
+  @override
+  String get loginRegister => 'Login / Register';
+
+  @override
+  String get unregisterPhoneNumber => 'Unregistered phone number will be registered automatically once it is authenticated.';
 }

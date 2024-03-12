@@ -23,7 +23,6 @@ import '../models/review.dart';
 import '../models/search_query.dart';
 import '../models/translation.dart';
 import '../models/user.dart';
-import '../screens/authentication/authentication_screen.dart';
 import '../screens/search/search_result_screen.dart';
 import '../screens/user_profile/deal_record/all_record_screen.dart';
 import '../screens/user_profile/deal_record/application_selection/application_selection_screen.dart';
@@ -35,7 +34,6 @@ import '../services/local_storage.dart';
 import '../styles/color.dart';
 import '../widgets/navigation.dart';
 
-import '../widgets/screen/view_order_screen.dart';
 import 'location.dart';
 
 /// Every dialogs / modals used in this project
@@ -588,7 +586,7 @@ void applyConfirmationDialog({
           if (!context.mounted) return;
           Dialogs.materialDialog(
             context: context,
-            title: '請開啟定位',
+            title: L10n.of(context)!.turnOnLocation,
             msg: L10n.of(context)!.withinCircle,
             titleStyle: const TextStyle(
               fontSize: 16,

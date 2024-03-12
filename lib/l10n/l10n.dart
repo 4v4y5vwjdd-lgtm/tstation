@@ -2337,6 +2337,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Check Now'**
   String get checkNow;
+
+  /// No description provided for @turnOnLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enable device\'s location permission'**
+  String get turnOnLocation;
+
+  /// No description provided for @loginRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Login / Register'**
+  String get loginRegister;
+
+  /// No description provided for @unregisterPhoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Unregistered phone number will be registered automatically once it is authenticated.'**
+  String get unregisterPhoneNumber;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

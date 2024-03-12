@@ -12,6 +12,7 @@ import 'package:logger/logger.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timeago/timeago.dart' as timeago;
+import 'package:workmanager/workmanager.dart';
 
 import 'config/definition.dart';
 import 'config/package.dart';
@@ -62,7 +63,6 @@ Future<void> main() async {
   Locale locale = localeFromLocal(await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ??
       AppLocalization.defaultLocale.locale;
   Global.logoImagePath = 'https://app.udealideal.com/cms/images/app_logo.png';
-
   runApp(
     DealApp(
       locale: locale,

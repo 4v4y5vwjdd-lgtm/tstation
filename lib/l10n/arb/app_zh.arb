@@ -387,5 +387,8 @@
   "dealerEdited": "发单者更改了任务资料",
   "cantSave": "未能储存",
   "userApplying": "任务有用户申请中",
-  "checkNow": "立即查看"
+  "checkNow": "立即查看",
+  "turnOnLocation": "请开启定位",
+  "loginRegister": "登入/注册",
+  "unregisterPhoneNumber": "未注册的手机号验证通过后将自动注册"
 }
