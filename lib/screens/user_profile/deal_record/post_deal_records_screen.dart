@@ -513,7 +513,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                         applied
                                                             ? L10n.of(context)!.userCloseDeal
                                                             : L10n.of(context)!.unpublish,
-                                                        L10n.of(context)!.editDeal,
+                                                        applied ? '' : L10n.of(context)!.editDeal,
                                                         applied
                                                             ? L10n.of(context)!.application(
                                                                 (order.applicantsId?.length ?? 0) +
@@ -522,7 +522,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                       ],
                                                       buttonsColors: [
                                                         AppColor.paragraph,
-                                                        AppColor.paragraph,
+                                                        applied ? Colors.transparent : AppColor.paragraph,
                                                         AppColor.primary,
                                                       ],
                                                       buttonOutlined: const [
@@ -548,15 +548,17 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                             );
                                                           }
                                                         },
-                                                        () {
-                                                          Navigator.of(context).push(
-                                                            MaterialPageRoute(
-                                                              builder: (context) => OrderScreen(
-                                                                order: order,
-                                                              ),
-                                                            ),
-                                                          );
-                                                        },
+                                                        !applied
+                                                            ? () {
+                                                                Navigator.of(context).push(
+                                                                  MaterialPageRoute(
+                                                                    builder: (context) => OrderScreen(
+                                                                      order: order,
+                                                                    ),
+                                                                  ),
+                                                                );
+                                                              }
+                                                            : null,
                                                         () {
                                                           if (applied) {
                                                             Navigator.of(context).push(

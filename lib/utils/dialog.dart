@@ -175,15 +175,26 @@ void showPriceUpdateModal({
                           return;
                         }
                         context.loaderOverlay.show();
-                        await Order.priceUpdate(id: order.id, price: price as double);
-                        if (context.mounted) {
-                          context.loaderOverlay.hide();
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(
-                              builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
-                            ),
-                          );
-                        }
+                        await Order.getDealById(context: context, ids: order.id).then((deal) async {
+                          if ((deal as Order).applicantsId?.isEmpty ?? true) {
+                            await Order.priceUpdate(id: order.id, price: price as double);
+                            if (context.mounted) {
+                              context.loaderOverlay.hide();
+                              Navigator.of(context).pushReplacement(
+                                MaterialPageRoute(
+                                  builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
+                                ),
+                              );
+                            }
+                          } else {
+                            Navigator.of(context).pop();
+                            cannotEditDialog(
+                              navigatorKey.currentContext!,
+                              order: order,
+                            );
+                            context.loaderOverlay.hide();
+                          }
+                        });
                       },
                       child: Text(
                         L10n.of(context)!.confirm,
@@ -1780,6 +1791,7 @@ void newVersionDealDialog(
           Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute(
               builder: (context) => DealAppLayout(
+                lastIndex: Global.lastIndex,
                 index: query != null ? 1 : 0,
                 sortingOptions: query?.sortingOptions,
               ),
@@ -1795,37 +1807,37 @@ void newVersionDealDialog(
               ),
             );
           }
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => ViewOrderScreen(
-                order: order,
-                floatingButtonColor: AppColor.primary,
-                reportable: true,
-                floatingButtonText: Text(
-                  L10n.of(context)!.apply,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                  ),
-                ),
-                floatingButtonAction: () async {
-                  if (!GetIt.instance.get<User>().isLoggedIn) {
-                    AppToast.warn(L10n.of(context)!.notLoggedIn);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const AuthenticationScreen(),
-                      ),
-                    );
-                    return;
-                  }
-                  applyConfirmationDialog(
-                    context: context,
-                    order: order,
-                  );
-                },
-              ),
-            ),
-          );
+          // Navigator.of(context).push(
+          //   MaterialPageRoute(
+          //     builder: (context) => ViewOrderScreen(
+          //       order: order,
+          //       floatingButtonColor: AppColor.primary,
+          //       reportable: true,
+          //       floatingButtonText: Text(
+          //         L10n.of(context)!.apply,
+          //         style: const TextStyle(
+          //           color: Colors.white,
+          //           fontSize: 14,
+          //         ),
+          //       ),
+          //       floatingButtonAction: () async {
+          //         if (!GetIt.instance.get<User>().isLoggedIn) {
+          //           AppToast.warn(L10n.of(context)!.notLoggedIn);
+          //           Navigator.of(context).push(
+          //             MaterialPageRoute(
+          //               builder: (context) => const AuthenticationScreen(),
+          //             ),
+          //           );
+          //           return;
+          //         }
+          //         applyConfirmationDialog(
+          //           context: context,
+          //           order: order,
+          //         );
+          //       },
+          //     ),
+          //   ),
+          // );
         },
         style: ElevatedButton.styleFrom(
           elevation: 0,

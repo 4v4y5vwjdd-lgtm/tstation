@@ -20,7 +20,7 @@ class DealRecord extends StatelessWidget {
   final bool enableReminder;
   final String? displayStatus;
   final Function()? onTap;
-  final List<Function()>? buttonsOnPressed;
+  final List<Function()?>? buttonsOnPressed;
   final List<Color>? buttonsColors;
   final List<String>? buttonsTexts;
   final List<bool>? buttonOutlined;
