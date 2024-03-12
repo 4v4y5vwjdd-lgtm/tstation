@@ -291,13 +291,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           title: Global.logoImagePath != null
               ? Image.network(
                   Global.logoImagePath!,
-                  width: 40,
-                  height: 40,
+                  width: 35,
+                  height: 35,
                 )
               : Image.asset(
                   'assets/images/icon_100.png',
-                  width: 40,
-                  height: 40,
+                  width: 35,
+                  height: 35,
                 ),
           centerTitle: true,
         ),

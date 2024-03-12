@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
+import 'package:get_it/get_it.dart';
 
 import '../../../models/translation.dart';
 import '../../../utils/toast.dart';
@@ -20,6 +21,7 @@ import 'payment.dart';
 import 'review.dart';
 import 'search_query.dart';
 import 'tag.dart';
+import 'user.dart';
 
 /// A dataclass representing table "deals"/deal JSON response.
 @immutable
@@ -248,15 +250,23 @@ class Order {
   static Future<bool> viewDeal({
     required BuildContext context,
     required int id,
+    SearchQuery? query,
   }) async {
     var res = await Api().get(
       path: '/api/order/view/$id',
     );
-    if (!(res?.success ?? false)) {
-      /// For this particular function, not logged in should be ignored,
-      /// and deal not found will be handled before entering this function.
-      if (context.mounted) applyFailedDialog(context);
-      return false;
+    if (GetIt.instance.get<User>().isLoggedIn) {
+      if (!(res?.success ?? false)) {
+        /// For this particular function, not logged in should be ignored,
+        /// and deal not found will be handled before entering this function.
+        if (context.mounted) {
+          applyFailedDialog(
+            context,
+            query: query,
+          );
+        }
+        return false;
+      }
     }
     return true;
   }
@@ -346,40 +356,18 @@ class Order {
     }
   }
 
-  static Future<bool> applyDeal({
+  static Future<void> applyDeal({
     required BuildContext context,
     required int id,
-    SearchQuery? query,
   }) async {
-    bool newVersion = false;
-    await Order.getDealById(
-      context: context,
-      ids: id,
-    ).then((deal) {
-      if (Global.dealUpdateTime != null && (deal.updateTime as DateTime).isAfter(Global.dealUpdateTime!)) {
-        Navigator.of(context).pop();
-        newVersionDealDialog(
-          context,
-          order: deal,
-          query: query,
-        );
-        newVersion = true;
-      }
-    });
-    if (newVersion) {
-      return false;
+    var res = await Api().get(
+      path: '/api/order/do/apply/$id',
+    );
+    if (res?.success ?? false) {
+      AppToast.success(res?.message ?? '');
     } else {
-      var res = await Api().get(
-        path: '/api/order/do/apply/$id',
-      );
-      if (res?.success ?? false) {
-        AppToast.success(res?.message ?? '');
-        return true;
-      } else {
-        if (context.mounted) Navigator.of(context).pop();
-        if (context.mounted) applyFailedDialog(context);
-        return false;
-      }
+      if (context.mounted) Navigator.of(context).pop();
+      if (context.mounted) applyFailedDialog(context);
     }
   }
 

@@ -418,13 +418,21 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
 
                                       return DealGrid(
                                         order: order,
-                                        onTap: () {
-                                          _itemAction(
-                                            isOwner: isOwner,
-                                            order: order,
-                                            apply: apply,
-                                            cancelledDeal: cancelledDeal,
-                                          );
+                                        onTap: () async {
+                                          await Order.viewDeal(
+                                            context: context,
+                                            id: order.id,
+                                            query: _query,
+                                          ).then((success) {
+                                            if (success) {
+                                              _itemAction(
+                                                isOwner: isOwner,
+                                                order: order,
+                                                apply: apply,
+                                                cancelledDeal: cancelledDeal,
+                                              );
+                                            }
+                                          });
                                         },
                                       );
                                     },
