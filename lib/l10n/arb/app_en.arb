@@ -98,7 +98,7 @@
   "paymentTime": "Payment Time",
   "doerFinishTip": "If doer completed the deal press <Done>",
   "doerFinishTip2": "If you've completed the deal press <Complete deal>",
-  "finishTimeLimit": "You need to wait for at least 30 minutes to confirm <Complete deal>. If you've completed the deal within 30 minutes please contact the dealer to confirm.",
+  "finishTimeLimit": "The <Complete deal> button will only be available after {mins} minutes. If you've completed the deal within 30 minutes please contact the dealer to confirm.",
   "proposeCancelDeal": "Propose Cancel deal",
   "cancelDealConfirm": "Are you sure to cancel the deal?",
   "cancelDealRecordTip": "*Cancelling a deal will be recorded in your rating profile",
@@ -393,5 +393,6 @@
   "checkNow": "Check Now",
   "turnOnLocation": "Please enable device's location permission",
   "loginRegister": "Login / Register",
-  "unregisterPhoneNumber": "Unregistered phone number will be registered automatically once it is authenticated."
+  "unregisterPhoneNumber": "Unregistered phone number will be registered automatically once it is authenticated.",
+  "notification": "Notifications"
 }

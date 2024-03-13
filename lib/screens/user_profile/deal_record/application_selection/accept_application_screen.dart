@@ -45,7 +45,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       methods.addAll(await PaymentMethod.fetch());
-      if (context.mounted) context.loaderOverlay.hide();
+      if (mounted) context.loaderOverlay.hide();
       setState(() {});
     });
     super.initState();

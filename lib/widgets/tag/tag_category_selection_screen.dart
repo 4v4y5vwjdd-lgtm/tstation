@@ -96,7 +96,7 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
       _defaultOptions = await Tag.fetchDefault();
       _currentOptions = _defaultOptions;
       setState(() {});
-      if (context.mounted) context.loaderOverlay.hide();
+      if (mounted) context.loaderOverlay.hide();
     });
     _searchTagController.addListener(_onSearchChanged);
     if (widget.initialOptions != null) {

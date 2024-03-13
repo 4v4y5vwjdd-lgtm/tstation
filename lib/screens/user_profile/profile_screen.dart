@@ -86,7 +86,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
       if (_user.description == null) {
         _controller = null;
       }
-      if (!context.mounted) return;
+      if (!mounted) return;
       Map<String, List<dynamic>> criteria = (await Review.getCriteria(context));
       for (var reason in criteria['post'] ?? []) {
         postCriteria.add(
@@ -100,7 +100,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
       }
       await Future.delayed(Duration.zero, () async {
         count = await Order.getStatusCount(id: _user.id!);
-        if (context.mounted) score = await Partner.fetchPartnerScores(context, id: _user.id!);
+        if (mounted) score = await Partner.fetchPartnerScores(context, id: _user.id!);
       });
       setState(() {
         isFetching = false;

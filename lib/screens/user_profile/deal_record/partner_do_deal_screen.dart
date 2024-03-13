@@ -115,7 +115,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
     } catch (e) {
-      if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
+      if (mounted) AppToast.warn(L10n.of(context)!.noResult);
     } finally {}
   }
 
@@ -140,7 +140,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
       for (int i = 0; i < 3; i++) {
         await _fetch(_getStatusFromIndex(i));
       }
-      if (context.mounted) context.loaderOverlay.hide();
+      if (mounted) context.loaderOverlay.hide();
     });
     // Expandable Page View controls
     _tabController.addListener(() {

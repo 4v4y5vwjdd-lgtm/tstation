@@ -104,9 +104,9 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> with Single
       _scrollListener();
     } on InternetConnectionException catch (_) {
     } catch (e) {
-      if (context.mounted) AppToast.warn(L10n.of(context)!.unknownError);
+      if (mounted) AppToast.warn(L10n.of(context)!.unknownError);
     } finally {
-      if (context.mounted) {
+      if (mounted) {
         context.loaderOverlay.hide();
       }
     }

@@ -31,8 +31,7 @@ class PaymentRecord extends StatelessWidget {
             ids: payment.dealId,
           ),
           user: GetIt.instance.get<User>(),
-          isCreatedDeals: isOwner,
-          context: context,
+          context: context.mounted ? context : context,
         );
         if (!context.mounted) return;
         Navigator.of(context).push(

@@ -285,28 +285,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                               Row(
                                 children: [
                                   Text(
-                                    '${L10n.of(context)!.createdAt}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    paymentTime ?? '',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              Row(
-                                children: [
-                                  Text(
                                     '${L10n.of(context)!.startTime}: ',
                                     style: TextStyle(
                                       color: AppColor.title,
@@ -467,7 +445,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                           child: SizedBox(
                                             width: MediaQuery.of(context).size.width * 0.9,
                                             child: Text(
-                                              L10n.of(context)!.finishTimeLimit,
+                                              L10n.of(context)!.finishTimeLimit(Global.finishTime!),
                                               style: TextStyle(
                                                 fontSize: 14,
                                                 color: AppColor.secondary,

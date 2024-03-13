@@ -62,7 +62,7 @@ class _ReportScreenState extends State<ReportScreen> {
     });
     reasonText.clear();
     reasonId.clear();
-    for (var reason in (widget.partner != null && context.mounted
+    for (var reason in (widget.partner != null && mounted
         ? await Partner.getReportReason(context)
         : await Order.getReportReason())) {
       reasonText.add(

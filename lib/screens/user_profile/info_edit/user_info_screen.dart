@@ -68,7 +68,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
     File imageCopied = File('${tempDir.absolute.path}/$filename.$extension');
     imageCopied.writeAsBytesSync(File(images[0].path).readAsBytesSync());
     File finalImg = await FlutterExifRotation.rotateAndSaveImage(path: imageCopied.path);
-    if (context.mounted) context.loaderOverlay.show();
+    if (mounted) context.loaderOverlay.show();
     try {
       if (context.mounted) {
         var res = await Api().put(
@@ -84,10 +84,10 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
             errorMsg = formatErrorMap(res?.validationErrors());
           });
         } else {
-          if (context.mounted) {
+          if (mounted) {
             await _user.fetchUserData(context);
             setState(() {});
-            if (context.mounted) {
+            if (mounted) {
               AppToast.success(L10n.of(context)!.userProfUpdated);
               Navigator.of(context).pushReplacement(
                 MaterialPageRoute(
@@ -101,11 +101,11 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
         }
       }
     } on InternetConnectionException catch (_) {
-      if (context.mounted) {
+      if (mounted) {
         showNoInternetDialog(context: context);
       }
     } finally {
-      if (context.mounted) {
+      if (mounted) {
         context.loaderOverlay.hide();
       }
     }

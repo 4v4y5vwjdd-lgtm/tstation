@@ -353,28 +353,6 @@ class CancelledDealScreen extends StatelessWidget {
                               Row(
                                 children: [
                                   Text(
-                                    '${L10n.of(context)!.createdAt}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${order != null ? localTimezone(order!.createTime) : ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              Row(
-                                children: [
-                                  Text(
                                     '${L10n.of(context)!.paymentNumber}: ',
                                     style: TextStyle(
                                       color: AppColor.title,

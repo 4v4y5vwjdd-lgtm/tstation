@@ -292,7 +292,9 @@ class L10nZh extends L10n {
   String get doerFinishTip2 => '如完成任务请按<任务完成>';
 
   @override
-  String get finishTimeLimit => '需至少等待30分钟才可按下<任务完成>，如在30分钟内完成请联络发者确认完成';
+  String finishTimeLimit(Object mins) {
+    return '$mins分钟后<完成任务>按钮才显示，如$mins分钟内已完成任务可联络发单者确认。';
+  }
 
   @override
   String get proposeCancelDeal => '提出取消合作';
@@ -1178,6 +1180,9 @@ class L10nZh extends L10n {
 
   @override
   String get unregisterPhoneNumber => '未注册的手机号验证通过后将自动注册';
+
+  @override
+  String get notification => '消息';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1470,7 +1475,9 @@ class L10nZhHk extends L10nZh {
   String get doerFinishTip2 => '如完成任務請按<任務完成>';
 
   @override
-  String get finishTimeLimit => '需至少等待30分鐘才可按下<任務完成>，如在30分鐘内完成請聯絡發者確認完成';
+  String finishTimeLimit(Object mins) {
+    return '$mins分鐘後<完成任務>按鈕才顯示，如$mins分鐘內已完成任務可聯絡發單者確認。';
+  }
 
   @override
   String get proposeCancelDeal => '提出取消合作';
@@ -2356,4 +2363,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get unregisterPhoneNumber => '未註冊的手機號驗證通過後將自動註冊';
+
+  @override
+  String get notification => '消息';
 }

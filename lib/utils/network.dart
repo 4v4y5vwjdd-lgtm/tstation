@@ -80,7 +80,6 @@ void handleDeepLink(Uri deepLink) async {
     Widget page = await pagePresetByStatus(
       order: order,
       user: user,
-      isCreatedDeals: order.ownerId == user.id,
       context: navigatorKey.currentContext!,
     );
     navigatorKey.currentState!.push(

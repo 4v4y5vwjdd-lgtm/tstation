@@ -175,7 +175,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
               onTap: () async {
                 Partner? owner = await Partner.fetchPartnerById(widget.order.ownerId);
                 if (_user.isLoggedIn) {
-                  if (!context.mounted) return;
+                  if (!mounted) return;
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => ReportScreen(
@@ -185,7 +185,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     ),
                   );
                 } else {
-                  if (!context.mounted) return;
+                  if (!mounted) return;
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => const AuthenticationScreen(),

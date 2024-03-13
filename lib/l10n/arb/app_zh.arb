@@ -99,7 +99,7 @@
   "paymentTime": "付款时间",
   "doerFinishTip": "如接单者完成任务请按<确定完成>",
   "doerFinishTip2": "如完成任务请按<任务完成>",
-  "finishTimeLimit": "需至少等待30分钟才可按下<任务完成>，如在30分钟内完成请联络发者确认完成",
+  "finishTimeLimit": "{mins}分钟后<完成任务>按钮才显示，如{mins}分钟内已完成任务可联络发单者确认。",
   "proposeCancelDeal": "提出取消合作",
   "cancelDealConfirm": "确定要取消合作?",
   "cancelDealRecordTip": "*取消合作将会记录在你的个人评级档案",
@@ -390,5 +390,6 @@
   "checkNow": "立即查看",
   "turnOnLocation": "请开启定位",
   "loginRegister": "登入/注册",
-  "unregisterPhoneNumber": "未注册的手机号验证通过后将自动注册"
+  "unregisterPhoneNumber": "未注册的手机号验证通过后将自动注册",
+  "notification": "消息"
 }

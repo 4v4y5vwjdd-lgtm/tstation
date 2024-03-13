@@ -125,7 +125,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
       setState(() {
         _selectedOptions = widget.initialValue;
       });
-      if (context.mounted) context.loaderOverlay.hide();
+      if (mounted) context.loaderOverlay.hide();
     });
 
     super.initState();

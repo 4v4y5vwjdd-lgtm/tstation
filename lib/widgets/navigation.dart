@@ -1,36 +1,34 @@
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:geolocator/geolocator.dart';
 
 import 'package:get_it/get_it.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../config/definition.dart';
-import '../enums/order_status.dart';
 import '../enums/sorting_order.dart';
+import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/address.dart';
-import '../models/optional.dart';
-import '../models/search_query.dart';
+import '../models/deal_notification.dart';
 import '../models/tag.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../screens/home/home_screen.dart';
+import '../screens/notification/notification_screen.dart';
 import '../screens/order/order_screen.dart';
 import '../screens/search/enums/sorting_option.dart';
-import '../screens/search/search_result_screen.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/user_profile/profile_screen.dart';
 import '../screens/user_profile/settings/setting_screen.dart';
 import '../services/api.dart';
 import '../styles/color.dart';
-import '../utils/deal.dart';
 import '../utils/dialog.dart';
 import '../../../utils/toast.dart';
-import 'keyword_box.dart';
-import 'popup_menu.dart';
-import '../screens/home/nearby_screen.dart';
+import 'appbar.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -73,7 +71,7 @@ class DealAppLayout extends StatefulWidget {
       sortingOptions: sortingOptions,
     ),
     Container(), // Order screen
-    const NearbyScreen(),
+    const NotificationScreen(),
     const UserProfileScreen()
   ];
 
@@ -88,15 +86,19 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   final User _user = _getIt.get<User>();
   final currentCountry =
       AppLocalization.countries!.where((country) => country['code'] == AppLocalization.currentCountryCode).first;
+  int? notificationCount;
+  List<PopupMenuEntry> popupMenuItems = [];
 
   @override
   void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      notificationCount = await DealNotification.count();
+      setState(() {});
+    });
     AppLocalization.currentLocale = AppLocalization.getCurrentLocale(navigatorKey.currentContext!);
     _currentIndex = widget.index;
     super.initState();
   }
-
-  List<PopupMenuEntry> popupMenuItems = [];
 
   @override
   void didChangeDependencies() {
@@ -326,136 +328,13 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         }
       },
       child: Scaffold(
-        appBar: _currentIndex == 1
-            ? AppBar(
-                backgroundColor: AppColor.primary,
-                actions: [
-                  PopupMenu(
-                    iconColor: AppColor.primary,
-                    items: popupMenuItems,
-                  )
-                ],
-                titleSpacing: 0,
-                automaticallyImplyLeading: false,
-                leading: IconButton(
-                  icon: const Icon(
-                    Icons.arrow_back_ios,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                  onPressed: () {
-                    if (widget.lastIndex != null) {
-                      Navigator.of(context).pushAndRemoveUntil(
-                        PageRouteBuilder(
-                          pageBuilder: (context, animation1, animation2) => DealAppLayout(index: widget.lastIndex!),
-                          transitionDuration: Duration.zero,
-                          reverseTransitionDuration: Duration.zero,
-                        ),
-                        (route) => false,
-                      );
-                    }
-                  },
-                ),
-                title: Text(
-                  L10n.of(context)!.searchDeal,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                  ),
-                ),
-                centerTitle: true,
-                elevation: 2,
-              )
-            : AppBar(
-                elevation: 2,
-                backgroundColor: Colors.white,
-                titleSpacing: 0,
-                leading: GestureDetector(
-                  onTap: () {
-                    countrySwitch(context);
-                  },
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Text(
-                        displayCountryName(currentCountry),
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                          color: AppColor.title,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(right: 3.0),
-                        child: Icon(
-                          Icons.keyboard_arrow_down_outlined,
-                          color: AppColor.primary,
-                          size: 16,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                title: SizedBox(
-                  height: 40,
-                  child: KeywordBox(
-                    minListHeight: 40.0,
-                    maxListHeight: 160,
-                    hintText: L10n.of(context)!.findSomeGoodStuff,
-                    onSubmitted: (value) {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) {
-                            SearchQuery query = SearchQuery(
-                              sortingOptions: Map.fromIterable(
-                                SortingOption.values,
-                                value: (e) => SortingOrder.none,
-                              ),
-                            );
-                            query = query.copyWith(
-                              keyword: Optional(value),
-                              status: Optional(OrderStatus.dealerApply),
-                            );
-                            return SearchResultScreen(
-                              query: query,
-                              onFilter: () {
-                                Navigator.of(context).pushAndRemoveUntil(
-                                  MaterialPageRoute(
-                                    builder: (context) => DealAppLayout(
-                                      index: 1,
-                                      lastIndex: 0,
-                                      keyword: value,
-                                    ),
-                                  ),
-                                  (route) => false,
-                                );
-                              },
-                            );
-                          },
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                actions: [
-                  _currentIndex == 4
-                      ? IconButton(
-                          icon: Icon(
-                            Icons.settings,
-                            color: AppColor.primary,
-                          ),
-                          onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => const SettingScreen(),
-                            ),
-                          ),
-                        )
-                      : PopupMenu(
-                          iconColor: AppColor.primary,
-                          items: popupMenuItems,
-                        ),
-                ],
-              ),
+        appBar: buildAppBar(
+          _currentIndex,
+          popupMenuItems,
+          currentCountry,
+          lastIndex: widget.lastIndex,
+          notificationCount: notificationCount,
+        ),
         floatingActionButton: keyboardIsOpened
             ? Container()
             : SizedBox(
@@ -566,16 +445,92 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                 label: '',
               ),
               BottomNavigationBarItem(
-                icon: Image.asset(
-                  'assets/images/btn/near_inactive.png',
-                  height: 18,
+                icon: Stack(
+                  fit: StackFit.passthrough,
+                  children: [
+                    Transform.translate(
+                      offset: const Offset(0, -2),
+                      child: SizedBox(
+                        height: 18,
+                        child: Icon(
+                          Symbols.notifications,
+                          color: AppColor.paragraph,
+                          size: 22,
+                        ),
+                      ),
+                    ),
+                    if (notificationCount != null && notificationCount! > 0)
+                      Transform.translate(
+                        offset: const Offset(14, -6),
+                        child: Container(
+                          height: 16,
+                          width: 16,
+                          decoration: BoxDecoration(
+                            color: AppColor.secondary,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white,
+                            ),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            notificationCount.toString(),
+                            style: const TextStyle(color: Colors.white, fontSize: 9),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-                activeIcon: Image.asset(
-                  'assets/images/btn/near.png',
-                  height: 18,
+                activeIcon: Stack(
+                  children: [
+                    Transform.translate(
+                      offset: const Offset(0, -2),
+                      child: SizedBox(
+                        height: 18,
+                        child: Icon(
+                          Symbols.notifications,
+                          color: AppColor.primary,
+                          size: 22,
+                        ),
+                      ),
+                    ),
+                    if (notificationCount != null && notificationCount! > 0)
+                      Transform.translate(
+                        offset: const Offset(14, -6),
+                        child: Container(
+                          height: 16,
+                          width: 16,
+                          decoration: BoxDecoration(
+                            color: AppColor.secondary,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white,
+                            ),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            notificationCount.toString(),
+                            style: const TextStyle(color: Colors.white, fontSize: 9),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-                label: L10n.of(context)!.nearby,
+                label: AppLocalization.currentLocale == SupportedLocale.en
+                    ? '${L10n.of(context)!.notification.substring(0, 5)}s'
+                    : L10n.of(context)!.notification,
               ),
+              // BottomNavigationBarItem(
+              //   icon: Image.asset(
+              //     'assets/images/btn/near_inactive.png',
+              //     height: 18,
+              //   ),
+              //   activeIcon: Image.asset(
+              //     'assets/images/btn/near.png',
+              //     height: 18,
+              //   ),
+              //   label: L10n.of(context)!.nearby,
+              // ),
               BottomNavigationBarItem(
                 icon: Image.asset(
                   'assets/images/btn/user_inactive.png',
@@ -600,11 +555,12 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     if (!_getIt<User>().isLoggedIn && widget.pages[index] is UserProfileScreen) {
       Navigator.pushNamed(context, '/login');
     } else {
+      setState(() {
+        Global.lastIndex = _currentIndex;
+      });
+
       switch (index) {
         case 1:
-          setState(() {
-            Global.lastIndex = _currentIndex;
-          });
           if (!context.mounted) return;
           // To pass in the last index for the search page
           Navigator.of(context).pushAndRemoveUntil(
@@ -641,14 +597,18 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         case 3:
           final enable = await Geolocator.isLocationServiceEnabled();
           if (!enable) {
-            if (!context.mounted) return;
+            if (!mounted) return;
             AppToast.info(L10n.of(context)!.locationDisabled);
             return;
           }
       }
-      setState(() {
-        _currentIndex = index;
-      });
+      _currentIndex = index;
+      // if (Global.lastIndex == 3) {
+      //   if (!mounted) return;
+      //   DealNotification.readAll(context);
+      // }
+      notificationCount = await DealNotification.count();
+      setState(() {});
     }
   }
 }
