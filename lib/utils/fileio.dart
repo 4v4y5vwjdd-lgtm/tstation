@@ -14,3 +14,9 @@ Future<File> networkImageToTempFile(String file, String fileName) async {
   }
   return File(tempPath);
 }
+
+Future<void> settingsJson() async {
+  final directory = await getApplicationDocumentsDirectory();
+  File file = File('${directory.path}/settings.json');
+  file.writeAsString('{"id": "1"}');
+}

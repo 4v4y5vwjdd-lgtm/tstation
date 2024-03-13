@@ -57,7 +57,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
     }
     try {
       if (_ids.isEmpty) return;
-      if (context.mounted) {
+      if (mounted) {
         response = await Order.getDealById(
           context: context,
           ids: _ids,
@@ -90,7 +90,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
     } catch (e) {
-      if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
+      if (mounted) AppToast.warn(L10n.of(context)!.noResult);
     }
   }
 
@@ -112,7 +112,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       await _fetch(true);
-      if (context.mounted) context.loaderOverlay.hide();
+      if (mounted) context.loaderOverlay.hide();
     });
     super.initState();
   }
@@ -262,7 +262,6 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                                                     context: context,
                                                                     order: order,
                                                                     user: user,
-                                                                    isCreatedDeals: order.ownerId == user.id,
                                                                   );
                                                                   if (context.mounted) {
                                                                     Navigator.of(context).push(
@@ -338,7 +337,6 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                                       context: context,
                                                       order: order,
                                                       user: user,
-                                                      isCreatedDeals: order.ownerId == user.id,
                                                     );
                                                     if (context.mounted) {
                                                       Navigator.of(context).push(

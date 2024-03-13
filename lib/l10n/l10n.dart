@@ -667,8 +667,8 @@ abstract class L10n {
   /// No description provided for @finishTimeLimit.
   ///
   /// In en, this message translates to:
-  /// **'You need to wait for at least 30 minutes to confirm <Complete deal>. If you\'ve completed the deal within 30 minutes please contact the dealer to confirm.'**
-  String get finishTimeLimit;
+  /// **'The <Complete deal> button will only be available after {mins} minutes. If you\'ve completed the deal within 30 minutes please contact the dealer to confirm.'**
+  String finishTimeLimit(Object mins);
 
   /// No description provided for @proposeCancelDeal.
   ///
@@ -2355,6 +2355,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Unregistered phone number will be registered automatically once it is authenticated.'**
   String get unregisterPhoneNumber;
+
+  /// No description provided for @notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notification;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

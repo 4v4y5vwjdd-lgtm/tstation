@@ -72,7 +72,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
     } catch (e) {
-      if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
+      if (mounted) AppToast.warn(L10n.of(context)!.noResult);
     }
   }
 
@@ -99,7 +99,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       await _fetch();
-      if (context.mounted) context.loaderOverlay.hide();
+      if (mounted) context.loaderOverlay.hide();
     });
     super.initState();
   }

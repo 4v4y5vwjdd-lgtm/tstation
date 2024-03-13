@@ -119,7 +119,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
     } catch (e) {
-      if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
+      if (mounted) AppToast.warn(L10n.of(context)!.noResult);
     }
   }
 
@@ -144,7 +144,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
       for (int i = 0; i < 5; i++) {
         await _fetch(_getStatusFromIndex(i));
       }
-      if (context.mounted) context.loaderOverlay.hide();
+      if (mounted) context.loaderOverlay.hide();
     });
     // Expandable Page View controls
     _tabController.addListener(() {

@@ -292,7 +292,9 @@ class L10nEn extends L10n {
   String get doerFinishTip2 => 'If you\'ve completed the deal press <Complete deal>';
 
   @override
-  String get finishTimeLimit => 'You need to wait for at least 30 minutes to confirm <Complete deal>. If you\'ve completed the deal within 30 minutes please contact the dealer to confirm.';
+  String finishTimeLimit(Object mins) {
+    return 'The <Complete deal> button will only be available after $mins minutes. If you\'ve completed the deal within 30 minutes please contact the dealer to confirm.';
+  }
 
   @override
   String get proposeCancelDeal => 'Propose Cancel deal';
@@ -1197,4 +1199,7 @@ class L10nEn extends L10n {
 
   @override
   String get unregisterPhoneNumber => 'Unregistered phone number will be registered automatically once it is authenticated.';
+
+  @override
+  String get notification => 'Notifications';
 }

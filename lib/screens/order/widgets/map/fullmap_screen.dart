@@ -271,7 +271,7 @@ class FullMapScreenState extends State<FullMapScreen> {
     _markers['1'] = widget.orderMarker;
     setState(() {});
     final currentposition = await getCurrentPosition();
-    if (!context.mounted) return;
+    if (!mounted) return;
     Map<String, dynamic> data = {
       'id': '2',
       'position': LatLng(currentposition!.latitude, currentposition.longitude),

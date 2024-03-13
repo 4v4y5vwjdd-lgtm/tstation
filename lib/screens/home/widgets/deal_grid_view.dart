@@ -98,9 +98,9 @@ class _DealGridViewState extends State<DealGridView> {
       _scrollListener();
     } on InternetConnectionException catch (_) {
     } catch (e) {
-      if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
+      if (mounted) AppToast.warn(L10n.of(context)!.noResult);
     } finally {
-      if (context.mounted) {
+      if (mounted) {
         context.loaderOverlay.hide();
       }
     }
@@ -169,7 +169,6 @@ class _DealGridViewState extends State<DealGridView> {
                             context: context,
                             order: order,
                             user: _user,
-                            isCreatedDeals: true,
                           ).then((page) {
                             Navigator.of(context).push(
                               MaterialPageRoute(

@@ -130,25 +130,6 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                             Row(
                               children: [
                                 Text(
-                                  '${L10n.of(context)!.createdAt}: ',
-                                  style: TextStyle(
-                                    color: AppColor.title,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  '${localTimezone(widget.order.createTime)}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            Row(
-                              children: [
-                                Text(
                                   '${L10n.of(context)!.acceptTime}: ',
                                   style: TextStyle(
                                     color: AppColor.title,

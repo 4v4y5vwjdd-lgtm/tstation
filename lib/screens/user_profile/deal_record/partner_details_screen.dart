@@ -109,7 +109,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
       _scrollListener();
     } on InternetConnectionException catch (_) {
     } catch (e) {
-      if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
+      if (mounted) AppToast.warn(L10n.of(context)!.noResult);
     }
   }
 
@@ -118,7 +118,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       await _fetch();
-      if (!context.mounted) return;
+      if (!mounted) return;
       Map<String, List<dynamic>> criteria = (await Review.getCriteria(context));
       for (var reason in criteria['post'] ?? []) {
         postCriteria.add(
@@ -132,9 +132,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
       }
       await Future.delayed(Duration.zero, () async {
         count = await Order.getStatusCount(id: widget.partner.id);
-        if (context.mounted) score = await Partner.fetchPartnerScores(context, id: widget.partner.id);
+        if (mounted) score = await Partner.fetchPartnerScores(context, id: widget.partner.id);
       });
-      if (context.mounted) context.loaderOverlay.hide();
+      if (mounted) context.loaderOverlay.hide();
       setState(() {
         isFetching = false;
       });
@@ -1196,7 +1196,6 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                 context: context,
                                                 order: order,
                                                 user: user,
-                                                isCreatedDeals: user.id == widget.partner.id,
                                               ).then((page) {
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(

@@ -124,9 +124,9 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
       if (context.mounted) AppToast.warn(l.msg);
     } catch (e, s) {
       GetIt.instance.get<Logger>().e('Failed to search.', error: e, stackTrace: s);
-      if (context.mounted) AppToast.warn(L10n.of(context)!.failedToSearch);
+      if (mounted) AppToast.warn(L10n.of(context)!.failedToSearch);
     } finally {
-      if (context.mounted) context.loaderOverlay.hide();
+      if (mounted) context.loaderOverlay.hide();
       setState(() {
         _isFetching = false;
       });
@@ -171,7 +171,6 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
         context: context,
         order: order,
         user: _user,
-        isCreatedDeals: true,
       ).then((page) {
         Navigator.of(context).push(
           MaterialPageRoute(

@@ -61,12 +61,12 @@ class AppConnectivity {
   static String? shareUrl;
 }
 
+// TODO: refactor global variables
 class Global {
   /// Static variables
   static String? captchaImagePath;
   static String? logoImagePath;
   static bool? mapSearchActive;
-  static int? lastIndex;
   static int? dealCapacity;
   static int? tagCapacity;
   static int? finishTime;
@@ -77,5 +77,6 @@ class Global {
   static Map<PageComponent, Translation> paymentPage = {};
 
   /// Temp variables
+  static int? lastIndex;
   static DateTime? dealUpdateTime;
 }

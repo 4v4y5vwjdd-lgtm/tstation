@@ -97,7 +97,7 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
           widget.onChanged?.call(null);
         }
       } on SocketException catch (_) {
-        if (context.mounted) {
+        if (mounted) {
           AppToast.alert(L10n.of(context)!.noConnection);
         }
       }

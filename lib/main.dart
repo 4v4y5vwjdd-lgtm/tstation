@@ -5,14 +5,15 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
+import 'package:global_configuration/global_configuration.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter_android/google_maps_flutter_android.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timeago/timeago.dart' as timeago;
-import 'package:workmanager/workmanager.dart';
 
 import 'config/definition.dart';
 import 'config/package.dart';
@@ -25,6 +26,7 @@ import 'services/api.dart';
 import 'services/local_storage.dart';
 import 'styles/color.dart';
 import 'styles/scroll_behavior.dart';
+import 'utils/fileio.dart';
 import 'utils/misc.dart';
 import 'utils/network.dart';
 import 'utils/package.dart';
@@ -94,7 +96,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   StreamSubscription<Uri>? _linkSubscription;
   bool initialized = false; // To avoid duplicate API call
   final NetworkStatusService _connectivity = NetworkStatusService.instance;
-
+  TextTheme? _customTextTheme;
   void setLocale(Locale value) {
     setState(() => _locale = value);
   }
@@ -107,9 +109,9 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       var res = await Api().get(path: '/api/settings');
       final settings = res!.data!['settings'];
       try {
-        Global.customTextTheme = GoogleFonts.getTextTheme(settings['google_font_family']);
+        _customTextTheme = GoogleFonts.getTextTheme(settings['google_font_family']);
       } catch (e) {
-        Global.customTextTheme = GoogleFonts.getTextTheme('Montserrat');
+        _customTextTheme = GoogleFonts.getTextTheme('Montserrat');
       }
       if (await lstorage.read(key: 'country') == null) {
         AppLocalization.currentCountryCode = settings['country_code'];
@@ -151,7 +153,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       timeago.setLocaleMessages('en', CustomEnMessages());
       timeago.setLocaleMessages('zh', CustomZhHKMessages());
       timeago.setLocaleMessages('zh_CN', CustomZhMessages());
-      if (!context.mounted) return;
+      if (!mounted) return;
       await precacheImage(
         NetworkImage(
           Global.captchaImagePath!,
@@ -165,8 +167,8 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           context,
         );
       });
-      if (context.mounted) AppLocalization.supportedCountries = await AppLocalization.getSupportedCountries(context);
-      if (context.mounted) await User.initialize(context);
+      if (mounted) AppLocalization.supportedCountries = await AppLocalization.getSupportedCountries(context);
+      if (mounted) await User.initialize(context);
     }
   }
 
@@ -227,7 +229,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
             primaryColor: AppColor.primary,
             colorScheme: const ColorScheme.light().copyWith(primary: AppColor.primary),
             useMaterial3: false,
-            textTheme: Global.customTextTheme,
+            textTheme: _customTextTheme,
           ),
           home: CustomSplashScreen(
             locale: _locale,
