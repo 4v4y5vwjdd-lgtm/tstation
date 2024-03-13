@@ -1,5 +1,7 @@
 // ignore_for_file: prefer__ructors, prefer__literals_to_create_immutables
 
+import 'dart:async';
+
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 
@@ -21,6 +23,7 @@ import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
+import '../../../utils/misc.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
@@ -75,7 +78,6 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
   final Map<OrderStatus, bool> _isFetching = Map.fromEntries(
     OrderStatus.doStatuses.map((status) => MapEntry(status, false)),
   );
-  bool canFinish = true;
 
   late int _currentPage = widget.tabIndex;
   User user = _getIt.get<User>();
@@ -439,7 +441,18 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                         itemCount: _orders[OrderStatus.doerProcessing]!.length,
                                         shrinkWrap: true,
                                         itemBuilder: (context, index) {
+                                          Timer.periodic(const Duration(seconds: 1), (timer) {
+                                            if (mounted) setState(() {});
+                                          });
                                           Order order = _orders[OrderStatus.doerProcessing]![index];
+                                          int endTime = (order.startTime!.millisecondsSinceEpoch +
+                                              (Global.finishTime ?? 0) * 60 * 1000);
+                                          bool canFinish = DateTime.now().millisecondsSinceEpoch >= endTime;
+                                          Duration timeRemaining = Duration(
+                                              milliseconds: DateTime.now()
+                                                  .difference(DateTime.fromMillisecondsSinceEpoch(endTime))
+                                                  .inMilliseconds);
+
                                           return DealRecord(
                                             order: order,
                                             showBorder: true,
@@ -469,7 +482,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                               L10n.of(context)!.cancelDeal,
                                               canFinish
                                                   ? L10n.of(context)!.completeDeal
-                                                  : L10n.of(context)!.cantComplete,
+                                                  : durationFormat(timeRemaining),
                                             ],
                                             buttonsColors: [
                                               AppColor.paragraph.withOpacity(0.7),
@@ -481,7 +494,6 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                             ],
                                             onTap: () async {
                                               context.loaderOverlay.show();
-                                              Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
                                               if (context.mounted) {
                                                 Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
                                                 if (context.mounted) {
@@ -493,7 +505,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                           order: order,
                                                           partner: partner,
                                                           replyDetails: null,
-                                                          payment: payment,
+                                                          payment: order.payment,
                                                           isOwner: false,
                                                         );
                                                       },

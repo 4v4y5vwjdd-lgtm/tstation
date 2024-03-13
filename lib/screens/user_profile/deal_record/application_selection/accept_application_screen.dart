@@ -95,7 +95,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
               elevation: 0,
               highlightElevation: 0,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-              backgroundColor: AppColor.primary,
+              backgroundColor: AppColor.primary.withOpacity(0.7),
               onPressed: () async {
                 if (!((_formKey.currentState as FormState).validate())) {
                   return;
@@ -484,6 +484,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                               child: Wrap(
                                 alignment: WrapAlignment.center,
                                 spacing: 15,
+                                runSpacing: 10,
                                 children: [
                                   for (PaymentMethod method in methods)
                                     TextButton(

@@ -60,7 +60,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
 
   @override
   void initState() {
-    endTime = (DateTime.tryParse(widget.payment!.paymentTime!)!.millisecondsSinceEpoch + 1800000);
+    endTime = (widget.order.startTime!.millisecondsSinceEpoch + (Global.finishTime ?? 0) * 60 * 1000);
     paymentId = widget.payment?.id;
     paymentMethod = widget.payment?.paymentMethod;
     paymentTime = widget.payment?.paymentTime;
@@ -983,12 +983,13 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                             controller: controller,
                                           );
                                         } else {
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(
-                                              builder: (context) => DoerFinishScreen(id: widget.order.id),
-                                            ),
-                                          );
-                                          if (time == null) {}
+                                          if (time == null) {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (context) => DoerFinishScreen(id: widget.order.id),
+                                              ),
+                                            );
+                                          }
                                         }
                                       },
                                     ),

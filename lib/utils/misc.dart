@@ -75,6 +75,13 @@ DateTime toUtc(String time) {
   return utcDateTime;
 }
 
+String durationFormat(Duration duration) {
+  String twoDigits(int n) => n.toString().padLeft(2, '0');
+  String twoDigitMinutes = twoDigits(duration.inMinutes.remainder(60).abs());
+  String twoDigitSeconds = twoDigits(duration.inSeconds.remainder(60).abs());
+  return '$twoDigitMinutes:$twoDigitSeconds';
+}
+
 Map<String, dynamic> formatErrorMap(Map<String, dynamic>? errors) {
   if (errors == null) return {};
   final formattedMap = <String, dynamic>{};

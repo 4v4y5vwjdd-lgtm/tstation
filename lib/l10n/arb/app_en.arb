@@ -390,5 +390,8 @@
   "dealerEdited": "The dealer has edited the deal.",
   "cantSave": "Cannot save changes",
   "userApplying": "There are users applying for this deal.",
-  "checkNow": "Check Now"
+  "checkNow": "Check Now",
+  "turnOnLocation": "Please enable device's location permission",
+  "loginRegister": "Login / Register",
+  "unregisterPhoneNumber": "Unregistered phone number will be registered automatically once it is authenticated."
 }

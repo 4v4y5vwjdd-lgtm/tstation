@@ -219,7 +219,6 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                     ? null
                     : () async {
                         if (!_user.isLoggedIn) {
-                          AppToast.warn(L10n.of(context)!.notLoggedIn);
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (context) => const AuthenticationScreen(),
@@ -418,13 +417,21 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
 
                                       return DealGrid(
                                         order: order,
-                                        onTap: () {
-                                          _itemAction(
-                                            isOwner: isOwner,
-                                            order: order,
-                                            apply: apply,
-                                            cancelledDeal: cancelledDeal,
-                                          );
+                                        onTap: () async {
+                                          await Order.viewDeal(
+                                            context: context,
+                                            id: order.id,
+                                            query: _query,
+                                          ).then((success) {
+                                            if (success) {
+                                              _itemAction(
+                                                isOwner: isOwner,
+                                                order: order,
+                                                apply: apply,
+                                                cancelledDeal: cancelledDeal,
+                                              );
+                                            }
+                                          });
                                         },
                                       );
                                     },

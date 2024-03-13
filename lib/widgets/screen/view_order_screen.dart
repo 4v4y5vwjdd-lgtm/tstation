@@ -186,7 +186,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                   );
                 } else {
                   if (!context.mounted) return;
-                  AppToast.warn(L10n.of(context)!.notLoggedIn);
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => const AuthenticationScreen(),
@@ -291,13 +290,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           title: Global.logoImagePath != null
               ? Image.network(
                   Global.logoImagePath!,
-                  width: 40,
-                  height: 40,
+                  width: 35,
+                  height: 35,
                 )
               : Image.asset(
                   'assets/images/icon_100.png',
-                  width: 40,
-                  height: 40,
+                  width: 35,
+                  height: 35,
                 ),
           centerTitle: true,
         ),
@@ -962,7 +961,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     );
                                   }
                                 } else {
-                                  AppToast.warn(L10n.of(context)!.notLoggedIn);
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
                                       builder: (context) => const AuthenticationScreen(),

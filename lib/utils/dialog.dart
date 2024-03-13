@@ -23,7 +23,6 @@ import '../models/review.dart';
 import '../models/search_query.dart';
 import '../models/translation.dart';
 import '../models/user.dart';
-import '../screens/authentication/authentication_screen.dart';
 import '../screens/search/search_result_screen.dart';
 import '../screens/user_profile/deal_record/all_record_screen.dart';
 import '../screens/user_profile/deal_record/application_selection/application_selection_screen.dart';
@@ -35,7 +34,6 @@ import '../services/local_storage.dart';
 import '../styles/color.dart';
 import '../widgets/navigation.dart';
 
-import '../widgets/screen/view_order_screen.dart';
 import 'location.dart';
 
 /// Every dialogs / modals used in this project
@@ -175,15 +173,26 @@ void showPriceUpdateModal({
                           return;
                         }
                         context.loaderOverlay.show();
-                        await Order.priceUpdate(id: order.id, price: price as double);
-                        if (context.mounted) {
-                          context.loaderOverlay.hide();
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(
-                              builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
-                            ),
-                          );
-                        }
+                        await Order.getDealById(context: context, ids: order.id).then((deal) async {
+                          if ((deal as Order).applicantsId?.isEmpty ?? true) {
+                            await Order.priceUpdate(id: order.id, price: price as double);
+                            if (context.mounted) {
+                              context.loaderOverlay.hide();
+                              Navigator.of(context).pushReplacement(
+                                MaterialPageRoute(
+                                  builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
+                                ),
+                              );
+                            }
+                          } else {
+                            Navigator.of(context).pop();
+                            cannotEditDialog(
+                              navigatorKey.currentContext!,
+                              order: order,
+                            );
+                            context.loaderOverlay.hide();
+                          }
+                        });
                       },
                       child: Text(
                         L10n.of(context)!.confirm,
@@ -557,194 +566,234 @@ void applyConfirmationDialog({
     return double.parse((distanceInMeters / 1000).toStringAsFixed(3));
   }
 
-  if (order.address != null && order.address?.radius != 0) {
-    context.loaderOverlay.show();
-    try {
-      myLat = await getLat();
-      myLng = await getLng();
-    } catch (error) {
-      AppToast.alert(error.toString());
-    } finally {
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
-    }
-    double distance = await calculateDistance(
-      myLat!,
-      myLng!,
-      order.address!.latitude!,
-      order.address!.longitude!,
-    );
-    double remainingDis = double.parse((distance - 0.8).toStringAsFixed(3));
-    if (distance > 0.08) {
-      if (context.mounted) {
-        await Future.delayed(
-          const Duration(milliseconds: 0),
-        ).then((value) {
-          showDistanceLimitationDialog(
-            context: context,
-            remainingDistance: remainingDis,
-          );
-        });
-      }
+  await Order.getDealById(
+    context: context,
+    ids: order.id,
+  ).then((deal) async {
+    if (Global.dealUpdateTime != null && (deal.updateTime as DateTime).isAfter(Global.dealUpdateTime!)) {
+      newVersionDealDialog(
+        context,
+        order: deal,
+        query: query,
+      );
     } else {
-      if (context.mounted) {
-        Dialogs.materialDialog(
-          context: context,
-          titleStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
-          msgStyle: TextStyle(
-            color: AppColor.paragraph,
-          ),
-          title: L10n.of(context)!.apply,
-          msg: L10n.of(context)!.sureApply,
-          msgAlign: TextAlign.center,
-          actions: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.32,
-                  height: 35,
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: Colors.transparent,
-                      foregroundColor: AppColor.paragraph,
+      if (order.address != null && order.address?.radius != 0) {
+        context.loaderOverlay.show();
+        try {
+          myLat = await getLat();
+          myLng = await getLng();
+        } catch (e) {
+          if (!context.mounted) return;
+          Dialogs.materialDialog(
+            context: context,
+            title: L10n.of(context)!.turnOnLocation,
+            msg: L10n.of(context)!.withinCircle,
+            titleStyle: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+            msgStyle: TextStyle(
+              color: AppColor.paragraph,
+            ),
+            actions: [
+              ElevatedButton(
+                onPressed: () => Navigator.of(context).pop(),
+                style: ElevatedButton.styleFrom(
+                  elevation: 0,
+                  backgroundColor: AppColor.primary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                  padding: EdgeInsets.zero,
+                  fixedSize: const Size(75, 5),
+                ),
+                child: Text(
+                  L10n.of(context)!.back,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+            ],
+          );
+        } finally {
+          if (context.mounted) {
+            context.loaderOverlay.hide();
+          }
+        }
+        double distance = await calculateDistance(
+          myLat!,
+          myLng!,
+          order.address!.latitude!,
+          order.address!.longitude!,
+        );
+        double remainingDis = double.parse((distance - 0.8).toStringAsFixed(3));
+        if (distance > 0.08) {
+          if (context.mounted) {
+            await Future.delayed(
+              const Duration(milliseconds: 0),
+            ).then((value) {
+              showDistanceLimitationDialog(
+                context: context,
+                remainingDistance: remainingDis,
+              );
+            });
+          }
+        } else {
+          if (context.mounted) {
+            Dialogs.materialDialog(
+              context: context,
+              titleStyle: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+              msgStyle: TextStyle(
+                color: AppColor.paragraph,
+              ),
+              title: L10n.of(context)!.apply,
+              msg: L10n.of(context)!.sureApply,
+              msgAlign: TextAlign.center,
+              actions: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width * 0.32,
+                      height: 35,
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          foregroundColor: AppColor.paragraph,
+                        ),
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                        },
+                        child: Text(
+                          L10n.of(context)!.close,
+                          style: TextStyle(
+                            color: AppColor.paragraph,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
                     ),
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
-                    child: Text(
-                      L10n.of(context)!.close,
-                      style: TextStyle(
-                        color: AppColor.paragraph,
-                        fontSize: 14,
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width * 0.32,
+                      height: 35,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          elevation: 0,
+                          backgroundColor: AppColor.secondary,
+                        ),
+                        onPressed: () async {
+                          context.loaderOverlay.show();
+                          await Order.applyDeal(
+                            id: order.id,
+                            context: context,
+                          ).then((success) {
+                            Navigator.of(context).pushAndRemoveUntil(
+                              MaterialPageRoute(
+                                builder: (context) => DealAppLayout(index: 0),
+                              ),
+                              (route) => false,
+                            );
+                            context.loaderOverlay.hide();
+                          });
+                        },
+                        child: Text(
+                          L10n.of(context)!.yes,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            );
+          }
+        }
+      } else {
+        if (context.mounted) {
+          Dialogs.materialDialog(
+            context: context,
+            titleStyle: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+            msgStyle: TextStyle(
+              color: AppColor.paragraph,
+            ),
+            title: L10n.of(context)!.apply,
+            msg: L10n.of(context)!.sureApply,
+            msgAlign: TextAlign.center,
+            actions: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  SizedBox(
+                    width: MediaQuery.of(context).size.width * 0.32,
+                    height: 35,
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        foregroundColor: AppColor.paragraph,
+                      ),
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
+                      child: Text(
+                        L10n.of(context)!.cancel,
+                        style: TextStyle(
+                          color: AppColor.paragraph,
+                          fontSize: 14,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.32,
-                  height: 35,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      elevation: 0,
-                      backgroundColor: AppColor.secondary,
-                    ),
-                    onPressed: () async {
-                      context.loaderOverlay.show();
-                      await Order.applyDeal(
-                        id: order.id,
-                        context: context,
-                        query: query,
-                      ).then((success) {
-                        if (success) {
+                  SizedBox(
+                    width: MediaQuery.of(context).size.width * 0.32,
+                    height: 35,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        elevation: 0,
+                        backgroundColor: AppColor.secondary,
+                      ),
+                      onPressed: () async {
+                        context.loaderOverlay.show();
+                        await Order.applyDeal(
+                          id: order.id,
+                          context: context,
+                        ).then((success) {
                           Navigator.of(context).pushAndRemoveUntil(
                             MaterialPageRoute(
                               builder: (context) => DealAppLayout(index: 0),
                             ),
                             (route) => false,
                           );
-                        }
-                        context.loaderOverlay.hide();
-                      });
-                    },
-                    child: Text(
-                      L10n.of(context)!.yes,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
+                          context.loaderOverlay.hide();
+                        });
+                      },
+                      child: Text(
+                        L10n.of(context)!.confirm,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ],
-        );
-      }
-    }
-  } else {
-    if (context.mounted) {
-      Dialogs.materialDialog(
-        context: context,
-        titleStyle: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-        ),
-        msgStyle: TextStyle(
-          color: AppColor.paragraph,
-        ),
-        title: L10n.of(context)!.apply,
-        msg: L10n.of(context)!.sureApply,
-        msgAlign: TextAlign.center,
-        actions: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              SizedBox(
-                width: MediaQuery.of(context).size.width * 0.32,
-                height: 35,
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    foregroundColor: AppColor.paragraph,
-                  ),
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                  child: Text(
-                    L10n.of(context)!.cancel,
-                    style: TextStyle(
-                      color: AppColor.paragraph,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(
-                width: MediaQuery.of(context).size.width * 0.32,
-                height: 35,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    elevation: 0,
-                    backgroundColor: AppColor.secondary,
-                  ),
-                  onPressed: () async {
-                    context.loaderOverlay.show();
-                    await Order.applyDeal(
-                      id: order.id,
-                      context: context,
-                      query: query,
-                    ).then((success) {
-                      if (success) {
-                        Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute(
-                            builder: (context) => DealAppLayout(index: 0),
-                          ),
-                          (route) => false,
-                        );
-                      }
-                      context.loaderOverlay.hide();
-                    });
-                  },
-                  child: Text(
-                    L10n.of(context)!.confirm,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
+                ],
               ),
             ],
-          ),
-        ],
-      );
+          );
+        }
+      }
     }
-  }
+  });
 }
 
 void deleteDealDialog({
@@ -1669,7 +1718,10 @@ void unpublishedReviewDialog({
   );
 }
 
-void applyFailedDialog(BuildContext context) {
+void applyFailedDialog(
+  BuildContext context, {
+  SearchQuery? query,
+}) {
   Dialogs.materialDialog(
     context: context,
     title: L10n.of(context)!.cannotApply,
@@ -1686,10 +1738,23 @@ void applyFailedDialog(BuildContext context) {
         onPressed: () {
           Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute(
-              builder: (context) => DealAppLayout(index: 0),
+              builder: (context) => DealAppLayout(
+                lastIndex: Global.lastIndex,
+                index: query != null ? 1 : 0,
+                sortingOptions: query?.sortingOptions,
+              ),
             ),
             (route) => false,
           );
+          if (query != null) {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => SearchResultScreen(
+                  query: query,
+                ),
+              ),
+            );
+          }
         },
         style: ElevatedButton.styleFrom(
           elevation: 0,
@@ -1780,6 +1845,7 @@ void newVersionDealDialog(
           Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute(
               builder: (context) => DealAppLayout(
+                lastIndex: Global.lastIndex,
                 index: query != null ? 1 : 0,
                 sortingOptions: query?.sortingOptions,
               ),
@@ -1795,37 +1861,37 @@ void newVersionDealDialog(
               ),
             );
           }
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => ViewOrderScreen(
-                order: order,
-                floatingButtonColor: AppColor.primary,
-                reportable: true,
-                floatingButtonText: Text(
-                  L10n.of(context)!.apply,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                  ),
-                ),
-                floatingButtonAction: () async {
-                  if (!GetIt.instance.get<User>().isLoggedIn) {
-                    AppToast.warn(L10n.of(context)!.notLoggedIn);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const AuthenticationScreen(),
-                      ),
-                    );
-                    return;
-                  }
-                  applyConfirmationDialog(
-                    context: context,
-                    order: order,
-                  );
-                },
-              ),
-            ),
-          );
+          // Navigator.of(context).push(
+          //   MaterialPageRoute(
+          //     builder: (context) => ViewOrderScreen(
+          //       order: order,
+          //       floatingButtonColor: AppColor.primary,
+          //       reportable: true,
+          //       floatingButtonText: Text(
+          //         L10n.of(context)!.apply,
+          //         style: const TextStyle(
+          //           color: Colors.white,
+          //           fontSize: 14,
+          //         ),
+          //       ),
+          //       floatingButtonAction: () async {
+          //         if (!GetIt.instance.get<User>().isLoggedIn) {
+          //           AppToast.warn(L10n.of(context)!.notLoggedIn);
+          //           Navigator.of(context).push(
+          //             MaterialPageRoute(
+          //               builder: (context) => const AuthenticationScreen(),
+          //             ),
+          //           );
+          //           return;
+          //         }
+          //         applyConfirmationDialog(
+          //           context: context,
+          //           order: order,
+          //         );
+          //       },
+          //     ),
+          //   ),
+          // );
         },
         style: ElevatedButton.styleFrom(
           elevation: 0,

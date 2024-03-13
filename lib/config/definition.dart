@@ -69,6 +69,9 @@ class Global {
   static int? lastIndex;
   static int? dealCapacity;
   static int? tagCapacity;
+  static int? finishTime;
+  static int? autoCompleteTime;
+  static int? autoNotCompleteTime;
   static TextTheme? customTextTheme;
   static String? commissionPercentage;
   static Map<PageComponent, Translation> paymentPage = {};

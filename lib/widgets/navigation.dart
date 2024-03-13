@@ -467,7 +467,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                     onPressed: () async {
                       print(_user.token);
                       if (!_user.isLoggedIn) {
-                        AppToast.info(L10n.of(context)!.notLoggedIn);
                         Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (context) => const AuthenticationScreen(),

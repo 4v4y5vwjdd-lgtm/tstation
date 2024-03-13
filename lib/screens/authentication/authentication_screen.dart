@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/country_picker_dialog.dart';
 
@@ -115,11 +116,15 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0.0,
         leading: IconButton(
-          icon: const Icon(Icons.close),
+          icon: const Icon(
+            Icons.close,
+            color: Colors.black,
+          ),
           onPressed: () {
             Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(
@@ -151,7 +156,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  L10n.of(context)!.welcome,
+                  L10n.of(context)!.loginRegister,
                   style: const TextStyle(fontSize: 24),
                 ),
                 const SizedBox(height: 48),
@@ -159,7 +164,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                   child: Column(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.all(8.0),
+                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
                         child: IntlPhoneField(
                           dropdownIcon: Icon(
                             Icons.arrow_drop_down,
@@ -176,9 +181,10 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                           ),
                           languageCode: AppLocalization.currentLanguageCode,
                           decoration: UlDealInputDecoration(
+                            counterText: '',
                             label: Text(L10n.of(context)!.phoneNumber),
                             errorText: errorMsg?['phone'],
-                            contentPadding: const EdgeInsets.only(bottom: 16.0),
+                            contentPadding: const EdgeInsets.only(bottom: 8.0),
                           ),
                           onChanged: (phone) {
                             setState(() {
@@ -194,6 +200,19 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                             );
                           },
                           // countries: AppLocalization.supportedCountries,
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                L10n.of(context)!.unregisterPhoneNumber,
+                                style: TextStyle(color: AppColor.paragraph, fontSize: 13),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       Row(
