@@ -5,12 +5,10 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
-import 'package:global_configuration/global_configuration.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter_android/google_maps_flutter_android.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timeago/timeago.dart' as timeago;
@@ -26,7 +24,6 @@ import 'services/api.dart';
 import 'services/local_storage.dart';
 import 'styles/color.dart';
 import 'styles/scroll_behavior.dart';
-import 'utils/fileio.dart';
 import 'utils/misc.dart';
 import 'utils/network.dart';
 import 'utils/package.dart';
@@ -64,7 +61,6 @@ Future<void> main() async {
   }
   Locale locale = localeFromLocal(await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ??
       AppLocalization.defaultLocale.locale;
-  Global.logoImagePath = 'https://app.udealideal.com/cms/images/app_logo.png';
   runApp(
     DealApp(
       locale: locale,
@@ -107,21 +103,21 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
 
       var res = await Api().get(path: '/api/settings');
-      final settings = res!.data!['settings'];
+      Global.settings = res!.data!['settings'];
       try {
-        _customTextTheme = GoogleFonts.getTextTheme(settings['google_font_family']);
+        _customTextTheme = GoogleFonts.getTextTheme(Global.settings['google_font_family']);
       } catch (e) {
         _customTextTheme = GoogleFonts.getTextTheme('Montserrat');
       }
       if (await lstorage.read(key: 'country') == null) {
-        AppLocalization.currentCountryCode = settings['country_code'];
+        AppLocalization.currentCountryCode = Global.settings['country_code'];
         lstorage.write(key: 'country', value: AppLocalization.currentCountryCode!);
       } else {
         AppLocalization.currentCountryCode = await lstorage.read(key: 'country');
       }
 
       final newColor = AppColor.key.map((k) {
-        final colorValue = settings['${k}_color']?.toString().replaceFirst(RegExp(r'#'), 'ff');
+        final colorValue = Global.settings['${k}_color']?.toString().replaceFirst(RegExp(r'#'), 'ff');
         final colorInt = int.parse(colorValue!, radix: 16);
         return Color(colorInt);
       }).toList();
@@ -134,21 +130,13 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           AppColor.setProperty(key, newColor[index]);
         }
       });
-      Global.mapSearchActive = settings['google_map_status'] == 'active';
-      Global.dealCapacity = int.parse(settings['max_create']);
-      Global.tagCapacity = int.parse(settings['tag_capacity']);
-      Global.finishTime = int.parse(settings['finish_time']);
-      Global.autoCompleteTime = int.parse(settings['complete_time']);
-      Global.autoNotCompleteTime = int.parse(settings['not_complete_time']);
-      Global.captchaImagePath = settings['captcha_image'];
       await Api().get(path: '/api/settings/pages')?.then((value) {
         var paymentPage = (value.data!['pages'] as List).where((e) => e['remark'] == 'Price Info').firstOrNull;
-        Global.paymentPage[PageComponent.title] = Translation.fromFieldName('page', paymentPage);
-        Global.paymentPage[PageComponent.details] = Translation.fromFieldName('details', paymentPage);
+        Global.settings['payment_page'] = <PageComponent, Translation>{};
+        Global.settings['payment_page'][PageComponent.title] = Translation.fromFieldName('page', paymentPage);
+        Global.settings['payment_page'][PageComponent.details] = Translation.fromFieldName('details', paymentPage);
       });
-      double percentage = double.parse(settings['commission_percentage']);
-      Global.commissionPercentage = percentage.toStringAsFixed(percentage.truncateToDouble() == percentage ? 0 : 1);
-      AppConnectivity.shareUrl = settings['share_url'];
+      AppConnectivity.shareUrl = Global.settings['share_url'];
       tz.initializeTimeZones();
       timeago.setLocaleMessages('en', CustomEnMessages());
       timeago.setLocaleMessages('zh', CustomZhHKMessages());
@@ -156,13 +144,13 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       if (!mounted) return;
       await precacheImage(
         NetworkImage(
-          Global.captchaImagePath!,
+          Global.settings['captcha_image'],
         ),
         context,
       ).then((value) async {
         await precacheImage(
-          NetworkImage(
-            Global.logoImagePath!,
+          const NetworkImage(
+            'https://app.udealideal.com/cms/images/app_logo.png',
           ),
           context,
         );

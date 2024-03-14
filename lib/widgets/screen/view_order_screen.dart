@@ -287,17 +287,16 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
               Navigator.of(context).pop();
             },
           ),
-          title: Global.logoImagePath != null
-              ? Image.network(
-                  Global.logoImagePath!,
-                  width: 35,
-                  height: 35,
-                )
-              : Image.asset(
-                  'assets/images/icon_100.png',
-                  width: 35,
-                  height: 35,
-                ),
+          title: Image.network(
+            'https://app.udealideal.com/cms/images/app_logo.png',
+            width: 50,
+            height: 50,
+            errorBuilder: (context, error, stackTrace) => Image.asset(
+              'assets/images/icon_100.png',
+              width: 50,
+              height: 50,
+            ),
+          ),
           centerTitle: true,
         ),
         body: Stack(

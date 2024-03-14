@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../config/definition.dart';
 import '../enums/order_status.dart';
 import '../enums/sorting_order.dart';
 import '../l10n/l10n.dart';
@@ -21,7 +22,6 @@ AppBar buildAppBar(
   List<PopupMenuEntry<dynamic>> popupMenuItems,
   Map<String, dynamic> currentCountry, {
   int? lastIndex,
-  int? notificationCount,
 }) {
   Map<int, AppBar> appbar = {
     0: AppBar(
@@ -172,9 +172,9 @@ AppBar buildAppBar(
                 fontSize: 18,
               ),
             ),
-            if (notificationCount != null && notificationCount > 0)
+            if (Global.notificationCount != null && Global.notificationCount! > 0)
               TextSpan(
-                text: '($notificationCount)',
+                text: ' (${Global.notificationCount})',
                 style: const TextStyle(
                   fontSize: 14,
                 ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:get_it/get_it.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
@@ -229,7 +230,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                   color: Colors.grey.shade100,
                   child: Theme(
                     data: ThemeData(
-                      textTheme: Global.customTextTheme?.merge(
+                      textTheme: GoogleFonts.getTextTheme(Global.settings['google_font_family']).merge(
                         const TextTheme(
                           bodySmall: TextStyle(letterSpacing: -0.3),
                           bodyMedium: TextStyle(letterSpacing: -0.3),
@@ -523,7 +524,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                       buttonsColors: [
                                                         AppColor.paragraph,
                                                         applied ? Colors.transparent : AppColor.paragraph,
-                                                        AppColor.primary,
+                                                        applied ? AppColor.secondary : AppColor.primary,
                                                       ],
                                                       buttonOutlined: const [
                                                         true,

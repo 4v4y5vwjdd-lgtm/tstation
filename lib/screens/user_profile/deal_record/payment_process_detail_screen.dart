@@ -22,7 +22,7 @@ class PaymentProcessDetailScreen extends StatelessWidget {
           },
         ),
         title: Text(
-          Global.paymentPage[PageComponent.title]?.get(AppLocalization.currentLocale!) ?? '',
+          Global.settings['payment_page'][PageComponent.title]?.get(AppLocalization.currentLocale!) ?? '',
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -41,7 +41,9 @@ class PaymentProcessDetailScreen extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            Global.paymentPage[PageComponent.details]?.get(AppLocalization.currentLocale!) ?? '',
+                            Global.settings['payment_page'][PageComponent.details]
+                                    ?.get(AppLocalization.currentLocale!) ??
+                                '',
                             style: TextStyle(
                               color: AppColor.title,
                             ),

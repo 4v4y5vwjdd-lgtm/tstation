@@ -11,7 +11,11 @@ import '../../utils/toast.dart';
 import 'widget/notification_tile.dart';
 
 class NotificationScreen extends StatefulWidget {
-  const NotificationScreen({super.key});
+  final Function()? onRefresh;
+  const NotificationScreen({
+    super.key,
+    this.onRefresh,
+  });
 
   @override
   State<NotificationScreen> createState() => _NotificationScreenState();
@@ -45,7 +49,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
       response = await DealNotification.fetch(page: _page);
       _response = response;
       if (_response != null) _notifs.addAll(_response!.data);
-
+      // Refresh notification count by calling setState in DealAppLayout's state
+      widget.onRefresh?.call();
       setState(() {
         _page++;
         _isFetching = false;
@@ -112,6 +117,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
             child: _isFetching
                 ? Container()
                 : ListView.builder(
+                    padding: const EdgeInsets.only(top: 5),
                     controller: _scrollController,
                     itemCount: _notifs.length,
                     itemBuilder: (context, index) {

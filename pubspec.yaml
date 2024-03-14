@@ -28,7 +28,7 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
-  app_links: ^3.5.0
+  app_links: ^4.0.0
   badges: ^3.1.1
   cached_network_image: ^3.3.0
   collection: ^1.18.0
@@ -44,7 +44,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   flutter_native_splash: ^2.3.5
-  flutter_pannable_rating_bar: ^2.7.2+1
+  flutter_rating_bar: ^4.0.1
   flutter_secure_storage: ^9.0.0
   flutter_staggered_grid_view: ^0.7.0
   fluttertoast: ^8.2.1

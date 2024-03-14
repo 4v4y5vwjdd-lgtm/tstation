@@ -60,7 +60,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
 
   @override
   void initState() {
-    endTime = (widget.order.startTime!.millisecondsSinceEpoch + (Global.finishTime ?? 0) * 60 * 1000);
+    endTime = (widget.order.startTime!.millisecondsSinceEpoch +
+        (int.tryParse(Global.settings['finish_time']) ?? 0) * 60 * 1000);
     paymentId = widget.payment?.id;
     paymentMethod = widget.payment?.paymentMethod;
     paymentTime = widget.payment?.paymentTime;
@@ -445,7 +446,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                           child: SizedBox(
                                             width: MediaQuery.of(context).size.width * 0.9,
                                             child: Text(
-                                              L10n.of(context)!.finishTimeLimit(Global.finishTime!),
+                                              L10n.of(context)!.finishTimeLimit(Global.settings['finish_time']),
                                               style: TextStyle(
                                                 fontSize: 14,
                                                 color: AppColor.secondary,

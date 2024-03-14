@@ -170,7 +170,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                       Navigator.of(context).pushReplacement(
                         MaterialPageRoute(
                           builder: (context) => TagSelectionScreen(
-                            capacity: Global.tagCapacity ?? 10,
+                            capacity: int.tryParse(Global.settings['tag_capacity']) ?? 10,
                             canSkip: true,
                             title: L10n.of(context)!.chooseInterest,
                             description: L10n.of(context)!.maxInterest(10),

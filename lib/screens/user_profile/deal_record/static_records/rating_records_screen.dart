@@ -1,5 +1,6 @@
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 
@@ -193,7 +194,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                 color: Colors.grey.shade100,
                 child: Theme(
                   data: ThemeData(
-                    textTheme: Global.customTextTheme?.merge(
+                    textTheme: GoogleFonts.getTextTheme(Global.settings['google_font_family']).merge(
                       const TextTheme(
                         bodySmall: TextStyle(letterSpacing: -0.3),
                         bodyMedium: TextStyle(letterSpacing: -0.3),

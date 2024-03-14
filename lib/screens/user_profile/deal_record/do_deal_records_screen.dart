@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:get_it/get_it.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 
@@ -232,7 +233,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                   color: Colors.grey.shade100,
                   child: Theme(
                     data: ThemeData(
-                      textTheme: Global.customTextTheme?.merge(
+                      textTheme: GoogleFonts.getTextTheme(Global.settings['google_font_family']).merge(
                         const TextTheme(
                           bodySmall: TextStyle(letterSpacing: -0.3),
                           bodyMedium: TextStyle(letterSpacing: -0.3),
@@ -446,7 +447,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                           });
                                           Order order = _orders[OrderStatus.doerProcessing]![index];
                                           int endTime = (order.startTime!.millisecondsSinceEpoch +
-                                              (Global.finishTime ?? 0) * 60 * 1000);
+                                              (int.tryParse(Global.settings['finish_time']) ?? 0) * 60 * 1000);
                                           bool canFinish = DateTime.now().millisecondsSinceEpoch >= endTime;
                                           Duration timeRemaining = Duration(
                                               milliseconds: DateTime.now()

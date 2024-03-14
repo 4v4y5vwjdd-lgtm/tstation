@@ -234,6 +234,28 @@ class _ReviewScreenState extends State<ReviewScreen> {
                               Row(
                                 children: [
                                   Text(
+                                    '${L10n.of(context)!.startTime}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    localTimezone(widget.order.startTime) ?? '',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(
+                                height: 5,
+                              ),
+                              Row(
+                                children: [
+                                  Text(
                                     '${L10n.of(context)!.finishTime}: ',
                                     style: TextStyle(
                                       color: AppColor.title,

@@ -198,7 +198,7 @@ class _OrderScreenState extends State<OrderScreen> {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       Text(
-                        '*${Global.paymentPage[PageComponent.title]?.get(AppLocalization.currentLocale!) ?? ''}',
+                        '*${Global.settings['payment_page'][PageComponent.title]?.get(AppLocalization.currentLocale!) ?? ''}',
                         style: TextStyle(
                           color: AppColor.paragraph,
                           fontSize: 12,
@@ -222,7 +222,7 @@ class _OrderScreenState extends State<OrderScreen> {
                   ),
                   field: TagFormField(
                     initialValues: widget.order?.tags,
-                    capacity: Global.tagCapacity ?? 10,
+                    capacity: int.tryParse(Global.settings['tag_capacity']) ?? 10,
                     boxHeight: 30,
                     onChanged: (values) {
                       _selectedTags = values.toList();

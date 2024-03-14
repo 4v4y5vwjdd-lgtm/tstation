@@ -86,7 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => TagSelectionScreen(
-                        capacity: Global.tagCapacity ?? 10,
+                        capacity: int.tryParse(Global.settings['tag_capacity']) ?? 10,
                         onSubmitted: (selectedOptions) {
                           SearchQuery query = SearchQuery(
                             sortingOptions: Map.fromIterable(

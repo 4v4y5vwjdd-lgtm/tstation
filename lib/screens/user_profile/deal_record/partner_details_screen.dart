@@ -1,6 +1,7 @@
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -241,17 +242,16 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                   ],
                 ),
               ],
-        title: Global.logoImagePath != null
-            ? Image.network(
-                Global.logoImagePath!,
-                width: 40,
-                height: 40,
-              )
-            : Image.asset(
-                'assets/images/icon_100.png',
-                width: 40,
-                height: 40,
-              ),
+        title: Image.network(
+          'https://app.udealideal.com/cms/images/app_logo.png',
+          width: 50,
+          height: 50,
+          errorBuilder: (context, error, stackTrace) => Image.asset(
+            'assets/images/icon_100.png',
+            width: 50,
+            height: 50,
+          ),
+        ),
         centerTitle: true,
       ),
       // Dismiss popup when tap anywhere on screen other than the popup content
@@ -497,7 +497,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                       alignment: Alignment.center,
                       child: Theme(
                         data: ThemeData(
-                          textTheme: Global.customTextTheme?.merge(
+                          textTheme: GoogleFonts.getTextTheme(Global.settings['google_font_family']).merge(
                             const TextTheme(
                               bodySmall: TextStyle(letterSpacing: -0.3),
                               bodyMedium: TextStyle(letterSpacing: -0.3),

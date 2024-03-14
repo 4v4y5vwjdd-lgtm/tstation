@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../l10n/l10n.dart';
 import '../services/api.dart';
 import '../utils/misc.dart';
 import '../utils/toast.dart';

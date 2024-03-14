@@ -21,7 +21,7 @@ class NotificationTile extends StatelessWidget {
     final bool hasImage = notification.order.imageUrls.isNotEmpty;
     final User user = GetIt.instance.get<User>();
     return Container(
-      margin: const EdgeInsets.all(8),
+      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: GestureDetector(
         onTap: () async {
           DealNotification.read(
@@ -40,113 +40,89 @@ class NotificationTile extends StatelessWidget {
             ),
           );
         },
-        child: LayoutBox(
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (hasImage)
-                  Stack(
-                    children: [
-                      Container(
-                        height: 100,
-                        width: 100,
-                        margin: const EdgeInsets.only(right: 8),
-                        decoration: BoxDecoration(
-                          image: DecorationImage(
-                            image: NetworkImage(
-                              notification.order.thumbUrls.isEmpty
-                                  ? notification.order.imageUrls[0].toString()
-                                  : notification.order.thumbUrls[0].toString(),
+        child: Stack(
+          children: [
+            LayoutBox(
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            notification.text.get(AppLocalization.currentLocale!),
+                            style: const TextStyle(
+                              fontSize: 17,
                             ),
-                            fit: BoxFit.cover,
-                          ),
-                          borderRadius: BorderRadius.circular(5),
-                          border: Border.all(
-                            color: AppColor.paragraph.withOpacity(0.2),
-                            width: 1,
                           ),
                         ),
-                      ),
-                      if (!notification.isRead)
-                        Positioned(
-                          right: 5,
-                          top: 0,
-                          child: Transform.translate(
-                            offset: const Offset(0, -5),
-                            child: Container(
-                              height: 10,
-                              width: 10,
-                              decoration: BoxDecoration(
-                                color: AppColor.secondary,
-                                shape: BoxShape.circle,
+                        Text(
+                          timeAgoDisplay(notification.createdAt),
+                          style: const TextStyle(
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(
+                      height: 5,
+                    ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (hasImage)
+                          Container(
+                            height: 50,
+                            width: 50,
+                            margin: const EdgeInsets.only(right: 8),
+                            decoration: BoxDecoration(
+                              image: DecorationImage(
+                                image: NetworkImage(
+                                  notification.order.thumbUrls.isEmpty
+                                      ? notification.order.imageUrls[0].toString()
+                                      : notification.order.thumbUrls[0].toString(),
+                                ),
+                                fit: BoxFit.cover,
+                              ),
+                              borderRadius: BorderRadius.circular(5),
+                              border: Border.all(
+                                color: AppColor.paragraph.withOpacity(0.2),
+                                width: 1,
                               ),
                             ),
                           ),
-                        )
-                    ],
-                  ),
-                Expanded(
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          !hasImage && !notification.isRead
-                              ? Container(
-                                  height: 10,
-                                  width: 10,
-                                  decoration: BoxDecoration(
-                                    color: AppColor.secondary,
-                                    shape: BoxShape.circle,
-                                  ),
-                                )
-                              : Container(),
-                          Text(
-                            timeAgoDisplay(notification.createdAt),
-                            style: const TextStyle(
-                              fontSize: 10,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(
-                        height: 5,
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              notification.text.get(AppLocalization.currentLocale!),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(
-                        height: 5,
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          Text(
+                        Expanded(
+                          child: Text(
                             notification.order.title,
                             style: TextStyle(
                               color: AppColor.paragraph,
+                              fontSize: 12,
                             ),
                           ),
-                        ],
-                      ),
-                      const SizedBox(
-                        height: 5,
-                      ),
-                    ],
-                  ),
-                )
-              ],
+                        )
+                      ],
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ),
+            if (!notification.isRead)
+              Positioned(
+                left: 3,
+                top: 3,
+                child: Container(
+                  height: 8,
+                  width: 8,
+                  decoration: BoxDecoration(
+                    color: AppColor.secondary,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              )
+          ],
         ),
       ),
     );

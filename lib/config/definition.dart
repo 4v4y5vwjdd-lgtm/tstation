@@ -3,10 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:intl_phone_field/countries.dart' as intl_phone;
 import 'package:intl_phone_field/countries.dart';
-import '../enums/page_component.dart';
 import '../enums/supported_locale.dart';
 import '../main.dart';
-import '../models/translation.dart';
 import '../services/api.dart';
 
 class AppLocalization {
@@ -61,22 +59,12 @@ class AppConnectivity {
   static String? shareUrl;
 }
 
-// TODO: refactor global variables
 class Global {
   /// Static variables
-  static String? captchaImagePath;
-  static String? logoImagePath;
-  static bool? mapSearchActive;
-  static int? dealCapacity;
-  static int? tagCapacity;
-  static int? finishTime;
-  static int? autoCompleteTime;
-  static int? autoNotCompleteTime;
-  static TextTheme? customTextTheme;
-  static String? commissionPercentage;
-  static Map<PageComponent, Translation> paymentPage = {};
+  static Map<dynamic, dynamic> settings = {};
 
   /// Temp variables
   static int? lastIndex;
   static DateTime? dealUpdateTime;
+  static int? notificationCount;
 }

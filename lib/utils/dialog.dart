@@ -455,22 +455,23 @@ void Function()? finishDealDialog({
                     if (!((formKey.currentState as FormState).validate())) {
                       return;
                     }
-                    Payment? updatedPayment;
                     context.loaderOverlay.show();
                     await Order.finishDeal(
                       id: order.id,
                       password: controller.text,
-                    ).then((value) async {
-                      updatedPayment = (await Payment.fetchPaymentDetails(id: order.id));
-                      setState(() {});
-                    }).then((value) {
+                    );
+                    if (!context.mounted) return;
+                    await Order.getDealById(
+                      context: context,
+                      ids: order.id,
+                    ).then((newOrder) {
                       Navigator.of(context).pop();
                       Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (context) => ReviewScreen(
-                            order: order,
+                            order: newOrder as Order,
                             partner: partner,
-                            payment: updatedPayment,
+                            payment: newOrder.payment,
                             isOwner: true,
                           ),
                         ),
@@ -1537,7 +1538,7 @@ void captchaDialog({
             ),
             controller: controller,
             image: Image.network(
-              Global.captchaImagePath!,
+              Global.settings['captcha_image'],
               fit: BoxFit.fitWidth,
             ),
             colorBar: AppColor.secondary,

@@ -69,17 +69,16 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: Global.logoImagePath != null
-            ? Image.network(
-                Global.logoImagePath!,
-                width: 40,
-                height: 40,
-              )
-            : Image.asset(
-                'assets/images/icon_100.png',
-                width: 40,
-                height: 40,
-              ),
+        title: Image.network(
+          'https://app.udealideal.com/cms/images/app_logo.png',
+          width: 50,
+          height: 50,
+          errorBuilder: (context, error, stackTrace) => Image.asset(
+            'assets/images/icon_100.png',
+            width: 50,
+            height: 50,
+          ),
+        ),
         centerTitle: true,
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,

@@ -135,7 +135,7 @@ class _SearchScreenState extends State<SearchScreen> {
             field: TagFormField(
               initialValues: widget.tags,
               canCreate: false,
-              capacity: Global.tagCapacity ?? 10,
+              capacity: int.tryParse(Global.settings['tag_capacity']) ?? 10,
               boxHeight: 30,
               onChanged: (value) {
                 _tags.addAll(value);

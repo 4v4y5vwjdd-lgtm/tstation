@@ -1,8 +1,6 @@
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:geolocator/geolocator.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -33,7 +31,7 @@ import 'appbar.dart';
 GetIt _getIt = GetIt.instance;
 
 class DealAppLayout extends StatefulWidget {
-  DealAppLayout({
+  const DealAppLayout({
     super.key,
     required this.index,
     this.lastIndex,
@@ -61,38 +59,41 @@ class DealAppLayout extends StatefulWidget {
   /// Initial values of [sortingOptions] for search page if refreshed
   final Map<SortingOption, SortingOrder>? sortingOptions;
 
-  late final List<Widget> pages = [
-    const HomeScreen(),
-    SearchScreen(
-      tags: tags,
-      address: address,
-      radius: radius,
-      keyword: keyword,
-      sortingOptions: sortingOptions,
-    ),
-    Container(), // Order screen
-    const NotificationScreen(),
-    const UserProfileScreen()
-  ];
-
   @override
   State<DealAppLayout> createState() => _DealAppLayoutState();
 }
 
 class _DealAppLayoutState extends State<DealAppLayout> {
+  late final List<Widget> pages = [
+    const HomeScreen(),
+    SearchScreen(
+      tags: widget.tags,
+      address: widget.address,
+      radius: widget.radius,
+      keyword: widget.keyword,
+      sortingOptions: widget.sortingOptions,
+    ),
+    Container(), // Order screen
+    NotificationScreen(
+      onRefresh: () async {
+        Global.notificationCount = await DealNotification.count();
+        setState(() {});
+      },
+    ),
+    const UserProfileScreen()
+  ];
   int _currentIndex = 0;
   int lastTime = 0;
   DateTime? currentBackPressTime;
   final User _user = _getIt.get<User>();
   final currentCountry =
       AppLocalization.countries!.where((country) => country['code'] == AppLocalization.currentCountryCode).first;
-  int? notificationCount;
   List<PopupMenuEntry> popupMenuItems = [];
 
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      notificationCount = await DealNotification.count();
+      Global.notificationCount = await DealNotification.count();
       setState(() {});
     });
     AppLocalization.currentLocale = AppLocalization.getCurrentLocale(navigatorKey.currentContext!);
@@ -333,7 +334,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           popupMenuItems,
           currentCountry,
           lastIndex: widget.lastIndex,
-          notificationCount: notificationCount,
         ),
         floatingActionButton: keyboardIsOpened
             ? Container()
@@ -372,22 +372,21 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                     },
                     backgroundColor: Colors.transparent,
                     elevation: 0,
-                    child: Global.logoImagePath != null
-                        ? Image.network(
-                            Global.logoImagePath!,
-                            width: 50,
-                            height: 50,
-                          )
-                        : Image.asset(
-                            'assets/images/icon_100.png',
-                            width: 50,
-                            height: 50,
-                          ),
+                    child: Image.network(
+                      'https://app.udealideal.com/cms/images/app_logo.png',
+                      width: 50,
+                      height: 50,
+                      errorBuilder: (context, error, stackTrace) => Image.asset(
+                        'assets/images/icon_100.png',
+                        width: 50,
+                        height: 50,
+                      ),
+                    ),
                   ),
                 ),
               ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        body: widget.pages[_currentIndex],
+        body: pages[_currentIndex],
         resizeToAvoidBottomInset: _currentIndex == 0 ? false : true,
         bottomNavigationBar: Container(
           decoration: BoxDecoration(
@@ -459,7 +458,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                         ),
                       ),
                     ),
-                    if (notificationCount != null && notificationCount! > 0)
+                    if (Global.notificationCount != null && Global.notificationCount! > 0)
                       Transform.translate(
                         offset: const Offset(14, -6),
                         child: Container(
@@ -474,7 +473,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                           ),
                           alignment: Alignment.center,
                           child: Text(
-                            notificationCount.toString(),
+                            Global.notificationCount.toString(),
                             style: const TextStyle(color: Colors.white, fontSize: 9),
                           ),
                         ),
@@ -494,7 +493,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                         ),
                       ),
                     ),
-                    if (notificationCount != null && notificationCount! > 0)
+                    if (Global.notificationCount != null && Global.notificationCount! > 0)
                       Transform.translate(
                         offset: const Offset(14, -6),
                         child: Container(
@@ -509,7 +508,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                           ),
                           alignment: Alignment.center,
                           child: Text(
-                            notificationCount.toString(),
+                            Global.notificationCount.toString(),
                             style: const TextStyle(color: Colors.white, fontSize: 9),
                           ),
                         ),
@@ -552,7 +551,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   }
 
   void _onItemClick(int index) async {
-    if (!_getIt<User>().isLoggedIn && widget.pages[index] is UserProfileScreen) {
+    if (!_getIt<User>().isLoggedIn && pages[index] is UserProfileScreen) {
       Navigator.pushNamed(context, '/login');
     } else {
       setState(() {
@@ -594,20 +593,13 @@ class _DealAppLayoutState extends State<DealAppLayout> {
             }
           });
           return;
-        case 3:
-          final enable = await Geolocator.isLocationServiceEnabled();
-          if (!enable) {
-            if (!mounted) return;
-            AppToast.info(L10n.of(context)!.locationDisabled);
-            return;
-          }
       }
       _currentIndex = index;
       // if (Global.lastIndex == 3) {
       //   if (!mounted) return;
       //   DealNotification.readAll(context);
       // }
-      notificationCount = await DealNotification.count();
+      Global.notificationCount = await DealNotification.count();
       setState(() {});
     }
   }

@@ -7,7 +7,6 @@ import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
 import '../models/order.dart';
 import '../models/partner.dart';
-import '../models/payment.dart';
 import '../models/review.dart';
 import '../models/translation.dart';
 import '../models/user.dart';
