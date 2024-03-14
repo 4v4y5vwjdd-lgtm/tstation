@@ -157,7 +157,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           if (_user.isLoggedIn) {
             Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(
-                builder: (context) => DealAppLayout(index: 4),
+                builder: (context) => const DealAppLayout(index: 4),
               ),
               (route) => false,
             );
@@ -265,7 +265,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
             await _user.logout().then((value) {
               Navigator.of(context).pushAndRemoveUntil(
                 MaterialPageRoute(
-                  builder: (context) => DealAppLayout(index: 0),
+                  builder: (context) => const DealAppLayout(index: 0),
                 ),
                 (route) => false,
               );

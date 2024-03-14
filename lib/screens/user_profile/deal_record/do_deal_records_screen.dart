@@ -194,7 +194,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
       onWillPop: () async {
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(
-            builder: (context) => DealAppLayout(index: 4),
+            builder: (context) => const DealAppLayout(index: 4),
           ),
           (route) => false,
         );
@@ -209,7 +209,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
             onPressed: () {
               Navigator.of(context).pushAndRemoveUntil(
                 MaterialPageRoute(
-                  builder: (context) => DealAppLayout(index: 4),
+                  builder: (context) => const DealAppLayout(index: 4),
                 ),
                 (route) => false,
               );

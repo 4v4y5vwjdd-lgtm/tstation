@@ -136,7 +136,7 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                   Navigator.of(context).pushAndRemoveUntil(
                     MaterialPageRoute(
                       builder: (context) {
-                        return DealAppLayout(index: 4);
+                        return const DealAppLayout(index: 4);
                       },
                     ),
                     (route) => false,

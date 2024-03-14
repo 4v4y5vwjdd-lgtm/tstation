@@ -128,7 +128,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
             Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(
                 builder: (context) {
-                  return DealAppLayout(index: 0);
+                  return const DealAppLayout(index: 0);
                 },
               ),
               (route) => false,

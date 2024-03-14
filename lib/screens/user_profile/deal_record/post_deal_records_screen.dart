@@ -191,7 +191,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
       onWillPop: () async {
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(
-            builder: (context) => DealAppLayout(index: 4),
+            builder: (context) => const DealAppLayout(index: 4),
           ),
           (route) => false,
         );
@@ -206,7 +206,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
             onPressed: () {
               Navigator.of(context).pushAndRemoveUntil(
                 MaterialPageRoute(
-                  builder: (context) => DealAppLayout(index: 4),
+                  builder: (context) => const DealAppLayout(index: 4),
                 ),
                 (route) => false,
               );

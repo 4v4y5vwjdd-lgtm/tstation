@@ -1,12 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:get_it/get_it.dart';
 
 import '../main.dart';
-import '../models/review.dart';
-import '../models/user.dart';
-import '../services/api.dart';
-import '../utils/dialog.dart';
 import '../utils/network.dart';
 
 class CustomSplashScreen extends StatefulWidget {
@@ -71,28 +66,8 @@ class _CustomSplashScreenState extends State<CustomSplashScreen> {
         );
         // For google font to correctly identify the initial app language
         DealApp.setLocale(context, widget.locale);
-        if (GetIt.instance.get<User>().isLoggedIn) {
-          var res = await Api().get(
-            path: '/api/review/check-unpublished',
-          );
-          Review? review;
-          String? days;
-          if (res?.success ?? false) {
-            if (res?.data?['review'] != null) {
-              review = Review.fromJson(res!.data!['review']);
-            }
-            days = res?.data?['delay_days'].toString();
-          }
-          if (review != null && navigatorKey.currentContext!.mounted) {
-            unpublishedReviewDialog(
-              context: navigatorKey.currentContext!,
-              review: review,
-              days: days!,
-            );
-          }
-          if (widget.initialUri != null) {
-            handleDeepLink(widget.initialUri!);
-          }
+        if (widget.initialUri != null) {
+          handleDeepLink(widget.initialUri!);
         }
       });
     });

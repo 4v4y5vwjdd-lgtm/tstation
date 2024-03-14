@@ -394,5 +394,7 @@
   "turnOnLocation": "Please enable device's location permission",
   "loginRegister": "Login / Register",
   "unregisterPhoneNumber": "Unregistered phone number will be registered automatically once it is authenticated.",
-  "notification": "Notifications"
+  "notification": "Notifications",
+  "reviewFirst": "Please leave the other user a review before viewing",
+  "checkAfterReview": "After you review the other user, your review of this deal will be published in your personal profile."
 }

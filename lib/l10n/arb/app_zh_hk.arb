@@ -391,5 +391,7 @@
   "turnOnLocation": "請開啟定位",
   "loginRegister": "登入/註冊",
   "unregisterPhoneNumber": "未註冊的手機號驗證通過後將自動註冊",
-  "notification": "消息"
+  "notification": "消息",
+  "reviewFirst": "查看前請給對方評價",
+  "checkAfterReview": "評價對方後您得到此任務的評價會發佈在您的個人檔案。"
 }

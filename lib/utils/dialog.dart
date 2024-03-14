@@ -19,10 +19,8 @@ import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/partner.dart';
 import '../models/payment.dart';
-import '../models/review.dart';
 import '../models/search_query.dart';
 import '../models/translation.dart';
-import '../models/user.dart';
 import '../screens/search/search_result_screen.dart';
 import '../screens/user_profile/deal_record/all_record_screen.dart';
 import '../screens/user_profile/deal_record/application_selection/application_selection_screen.dart';
@@ -695,7 +693,7 @@ void applyConfirmationDialog({
                           ).then((success) {
                             Navigator.of(context).pushAndRemoveUntil(
                               MaterialPageRoute(
-                                builder: (context) => DealAppLayout(index: 0),
+                                builder: (context) => const DealAppLayout(index: 0),
                               ),
                               (route) => false,
                             );
@@ -771,7 +769,7 @@ void applyConfirmationDialog({
                         ).then((success) {
                           Navigator.of(context).pushAndRemoveUntil(
                             MaterialPageRoute(
-                              builder: (context) => DealAppLayout(index: 0),
+                              builder: (context) => const DealAppLayout(index: 0),
                             ),
                             (route) => false,
                           );
@@ -1254,7 +1252,7 @@ void languageSwitch(BuildContext context) {
             lstorage.write(key: 'lang', value: 'zhHK');
             Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(
-                builder: (context) => DealAppLayout(index: 0),
+                builder: (context) => const DealAppLayout(index: 0),
               ),
               (route) => false,
             );
@@ -1293,7 +1291,7 @@ void languageSwitch(BuildContext context) {
             lstorage.write(key: 'lang', value: 'zh');
             Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(
-                builder: (context) => DealAppLayout(index: 0),
+                builder: (context) => const DealAppLayout(index: 0),
               ),
               (route) => false,
             );
@@ -1332,7 +1330,7 @@ void languageSwitch(BuildContext context) {
             lstorage.write(key: 'lang', value: 'en');
             Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(
-                builder: (context) => DealAppLayout(index: 0),
+                builder: (context) => const DealAppLayout(index: 0),
               ),
               (route) => false,
             );
@@ -1393,7 +1391,7 @@ void countrySwitch(BuildContext context) {
                 AppLocalization.currentCountryCode = AppLocalization.countries![index]['code'];
                 Navigator.of(context).pushAndRemoveUntil(
                   MaterialPageRoute(
-                    builder: (context) => DealAppLayout(index: 0),
+                    builder: (context) => const DealAppLayout(index: 0),
                   ),
                   (route) => false,
                 );
@@ -1595,7 +1593,7 @@ void reviewSubmittedDialog({
           fixedSize: const Size(75, 5),
         ),
         child: Text(
-          L10n.of(context)!.close,
+          L10n.of(context)!.back,
           style: const TextStyle(
             color: Colors.white,
             fontSize: 13,
@@ -1614,8 +1612,8 @@ void reviewNotPublishedDialog({
 }) {
   Dialogs.materialDialog(
     context: context,
-    title: '查看前請給對方評價',
-    msg: '評價對方後您得到此任務的評價會發佈在您的個人檔案。',
+    title: L10n.of(context)!.reviewFirst,
+    msg: L10n.of(context)!.checkAfterReview,
     titleStyle: const TextStyle(
       fontSize: 16,
       fontWeight: FontWeight.w600,
@@ -1654,117 +1652,6 @@ void reviewNotPublishedDialog({
             fontSize: 13,
           ),
         ),
-      ),
-    ],
-  );
-}
-
-void unpublishedReviewDialog({
-  required BuildContext context,
-  required Review review,
-  required String days,
-}) async {
-  Order order = await Order.getDealById(context: context, ids: review.dealId);
-  bool isOwner = order.ownerId == GetIt.instance.get<User>().id;
-  if (!context.mounted) return;
-  Dialogs.materialDialog(
-    context: context,
-    customViewPosition: CustomViewPosition.BEFORE_ACTION,
-    customView: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Column(
-        children: [
-          Text.rich(
-            TextSpan(
-              style: const TextStyle(
-                color: Colors.black,
-                fontSize: 16,
-              ),
-              children: <TextSpan>[
-                TextSpan(text: L10n.of(context)!.youReceive),
-                TextSpan(text: review.reviewerName, style: const TextStyle(fontWeight: FontWeight.bold)),
-                TextSpan(text: L10n.of(context)!.reviewFrom),
-              ],
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(
-            height: 5,
-          ),
-          Text(
-            capitalize(
-              L10n.of(context)!.readReviewTip(
-                days,
-                isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer,
-              ),
-            ),
-            style: TextStyle(
-              fontSize: 14,
-              color: AppColor.paragraph,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    ),
-    actions: [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          SizedBox(
-            width: MediaQuery.of(context).size.width * 0.32,
-            child: OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                backgroundColor: Colors.transparent,
-              ),
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                L10n.of(context)!.cancel,
-                style: TextStyle(
-                  color: AppColor.paragraph,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          ),
-          SizedBox(
-            width: MediaQuery.of(context).size.width * 0.32,
-            height: 35,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                elevation: 0,
-                backgroundColor: AppColor.primary,
-              ),
-              onPressed: () async {
-                Partner? partner;
-                if (isOwner) {
-                  partner = order.finalApplicant!;
-                } else {
-                  partner = (await Order.fetchOwnerData(id: order.id))[0];
-                }
-                Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
-                if (!context.mounted) return;
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => ReviewScreen(
-                      order: order,
-                      partner: partner!,
-                      payment: payment,
-                      isOwner: isOwner,
-                    ),
-                  ),
-                );
-              },
-              child: Text(
-                L10n.of(context)!.goToReview,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     ],
   );

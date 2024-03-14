@@ -37,7 +37,7 @@ class _SettingScreenState extends State<SettingScreen> {
       onWillPop: () async {
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(
-            builder: (context) => DealAppLayout(index: 4),
+            builder: (context) => const DealAppLayout(index: 4),
           ),
           (route) => false,
         );
@@ -51,7 +51,7 @@ class _SettingScreenState extends State<SettingScreen> {
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () => Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(
-                builder: (context) => DealAppLayout(index: 4),
+                builder: (context) => const DealAppLayout(index: 4),
               ),
               (route) => false,
             ),
@@ -103,7 +103,7 @@ class _SettingScreenState extends State<SettingScreen> {
                                   action: () {
                                     Navigator.of(context).pushAndRemoveUntil(
                                       MaterialPageRoute(
-                                        builder: (context) => DealAppLayout(index: 4),
+                                        builder: (context) => const DealAppLayout(index: 4),
                                       ),
                                       (route) => false,
                                     );
@@ -291,7 +291,7 @@ class _SettingScreenState extends State<SettingScreen> {
                             await _user.logout().then((value) {
                               Navigator.of(context).pushAndRemoveUntil(
                                 MaterialPageRoute(
-                                  builder: (context) => DealAppLayout(index: 0),
+                                  builder: (context) => const DealAppLayout(index: 0),
                                 ),
                                 (route) => false,
                               );

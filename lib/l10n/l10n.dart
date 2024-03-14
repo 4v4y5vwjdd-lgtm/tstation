@@ -2361,6 +2361,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Notifications'**
   String get notification;
+
+  /// No description provided for @reviewFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Please leave the other user a review before viewing'**
+  String get reviewFirst;
+
+  /// No description provided for @checkAfterReview.
+  ///
+  /// In en, this message translates to:
+  /// **'After you review the other user, your review of this deal will be published in your personal profile.'**
+  String get checkAfterReview;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

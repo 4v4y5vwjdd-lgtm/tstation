@@ -236,7 +236,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
               ),
             ),
             future: initialize(),
-            done: DealAppLayout(index: 0),
+            done: const DealAppLayout(index: 0),
             initialUri: initLink,
           ),
           routes: routes,

@@ -48,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   GetIt.instance.get<Logger>().i(GetIt.instance.get<User>().token);
                   Navigator.of(context).pushAndRemoveUntil(
                     MaterialPageRoute(
-                      builder: (context) => DealAppLayout(
+                      builder: (context) => const DealAppLayout(
                         index: 1,
                         lastIndex: 0,
                       ),
@@ -195,7 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     // Call initState again -> refresh the page to fetch the data again when connected
                     Navigator.of(context).pushAndRemoveUntil(
                       MaterialPageRoute(
-                        builder: (context) => DealAppLayout(index: 0),
+                        builder: (context) => const DealAppLayout(index: 0),
                       ),
                       (route) => false,
                     );

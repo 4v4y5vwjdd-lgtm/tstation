@@ -30,7 +30,7 @@ class _NearbyScreenState extends State<NearbyScreen> {
               // Call initState again -> refresh the page to fetch the data again when connected
               Navigator.of(context).pushAndRemoveUntil(
                 MaterialPageRoute(
-                  builder: (context) => DealAppLayout(index: 3),
+                  builder: (context) => const DealAppLayout(index: 3),
                 ),
                 (route) => false,
               );
