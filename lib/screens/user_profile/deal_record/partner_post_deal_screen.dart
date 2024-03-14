@@ -1,5 +1,6 @@
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
@@ -16,6 +17,7 @@ import '../../../models/partner.dart';
 import '../../../models/payment.dart';
 import '../../../models/review.dart';
 import '../../../models/user.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
@@ -77,6 +79,9 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
 
   final List<bool> _canScroll = List.filled(2, false);
   final List<ScrollController> _scrollController = List.generate(2, (_) => ScrollController());
+
+  final User user = GetIt.instance.get<User>();
+
   Future<void> _fetch(OrderStatus status) async {
     if (_isFetching[status]!) return;
     _isFetching[status] = true;
@@ -331,20 +336,31 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                                 Partner doer = order.finalApplicant!;
                                                 Review? review =
                                                     await Order.getReview(recipientId: dealer.id, dealId: order.id);
-                                                if (!context.mounted) return;
-                                                Navigator.of(context).push(
-                                                  MaterialPageRoute(
-                                                    builder: (context) => CompletedDealScreen(
-                                                      order: order,
-                                                      doer: doer,
-                                                      dealer: dealer,
-                                                      review: review,
-                                                      payment: payment,
-                                                      enablePaymentDetails: false,
-                                                      doRecord: false,
+                                                // No review will be displayed in completed deal page
+                                                if (review?.published ?? true) {
+                                                  if (!context.mounted) return;
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                      builder: (context) => CompletedDealScreen(
+                                                        order: order,
+                                                        doer: doer,
+                                                        dealer: dealer,
+                                                        review: review,
+                                                        payment: payment,
+                                                        enablePaymentDetails: false,
+                                                        doRecord: false,
+                                                      ),
                                                     ),
-                                                  ),
-                                                );
+                                                  );
+                                                } else {
+                                                  if (!context.mounted) return;
+                                                  reviewNotPublishedDialog(
+                                                    context: context,
+                                                    order: order,
+                                                    partner: dealer,
+                                                    isOwner: user.id == dealer.id,
+                                                  );
+                                                }
                                                 context.loaderOverlay.hide();
                                               },
                                             )

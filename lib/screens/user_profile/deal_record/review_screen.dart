@@ -504,8 +504,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
                               if (int.parse(res!.data!['delayDays'].toString()) > 0) {
                                 reviewSubmittedDialog(
                                   context: context,
-                                  days: res.data!['delayDays'],
-                                  receipient: widget.isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer,
                                   onClosed: () {
                                     Navigator.of(context).pushReplacement(
                                       MaterialPageRoute(

@@ -1565,8 +1565,6 @@ void captchaDialog({
 
 void reviewSubmittedDialog({
   required BuildContext context,
-  required String days,
-  required String receipient,
   required Function() onClosed,
 }) {
   Dialogs.materialDialog(
@@ -1580,7 +1578,7 @@ void reviewSubmittedDialog({
     msgStyle: TextStyle(
       color: AppColor.paragraph,
     ),
-    msg: L10n.of(context)!.reviewPublish(days, receipient),
+    msg: L10n.of(context)!.reviewPublish,
     msgAlign: TextAlign.center,
     actions: [
       ElevatedButton(
@@ -1598,6 +1596,59 @@ void reviewSubmittedDialog({
         ),
         child: Text(
           L10n.of(context)!.close,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+void reviewNotPublishedDialog({
+  required BuildContext context,
+  required Order order,
+  required Partner partner,
+  required bool isOwner,
+}) {
+  Dialogs.materialDialog(
+    context: context,
+    title: '查看前請給對方評價',
+    msg: '評價對方後您得到此任務的評價會發佈在您的個人檔案。',
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    msgAlign: TextAlign.center,
+    actions: [
+      ElevatedButton(
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => ReviewScreen(
+                order: order,
+                partner: partner,
+                payment: order.payment,
+                isOwner: isOwner,
+              ),
+            ),
+          );
+        },
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          backgroundColor: AppColor.primary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(5),
+          ),
+          padding: EdgeInsets.zero,
+          fixedSize: const Size(75, 5),
+        ),
+        child: Text(
+          L10n.of(context)!.goToReview,
           style: const TextStyle(
             color: Colors.white,
             fontSize: 13,

@@ -863,7 +863,7 @@ class L10nZh extends L10n {
   String get selectRatingException => '请选择评分';
 
   @override
-  String get reviewSubmitted => '已递交评价';
+  String get reviewSubmitted => '已记录评价';
 
   @override
   String get phoneUpdated => '已更改电话号码';
@@ -1040,9 +1040,7 @@ class L10nZh extends L10n {
   String get totalRefund => '总退款';
 
   @override
-  String reviewPublish(Object count, Object user) {
-    return '您的评价将会在$count日后发布, 或在$user提交评价后发布';
-  }
+  String get reviewPublish => '对方查看先要给您评价，或等3至14天后发布在他的个人档案。';
 
   @override
   String receiveReview(Object user) {
@@ -1055,7 +1053,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get goToReview => '前往评价';
+  String get goToReview => '立即评价';
 
   @override
   String get youReceive => '您收到一则来自';
@@ -2046,7 +2044,7 @@ class L10nZhHk extends L10nZh {
   String get selectRatingException => '請選擇評分';
 
   @override
-  String get reviewSubmitted => '已遞交評價';
+  String get reviewSubmitted => '已記錄評價';
 
   @override
   String get phoneUpdated => '已更改電話號碼';
@@ -2223,9 +2221,7 @@ class L10nZhHk extends L10nZh {
   String get totalRefund => '總退款';
 
   @override
-  String reviewPublish(Object count, Object user) {
-    return '您的評價將會在$count日後發佈, 或在$user提交評價後發佈';
-  }
+  String get reviewPublish => '對方查看先要給您評價，或等3至14天後發佈在他的個人檔案。';
 
   @override
   String receiveReview(Object user) {
@@ -2238,7 +2234,7 @@ class L10nZhHk extends L10nZh {
   }
 
   @override
-  String get goToReview => '前往評價';
+  String get goToReview => '立即評價';
 
   @override
   String get youReceive => '您收到一則來自';

@@ -15,6 +15,7 @@ class Review {
   final String? rating;
   final List<int>? criteria;
   final String? description;
+  final bool published;
   final DateTime createTime;
   final DateTime updateTime;
 
@@ -27,6 +28,7 @@ class Review {
     required this.rating,
     required this.criteria,
     required this.description,
+    required this.published,
     required this.createTime,
     required this.updateTime,
   });
@@ -41,6 +43,7 @@ class Review {
       rating: json['rating'],
       criteria: [json['criteria1'], json['criteria2'], json['criteria3'], json['criteria4']],
       description: json['des'],
+      published: json['published'] == 1,
       createTime: DateTime.parse(json['created_at']),
       updateTime: DateTime.parse(json['updated_at']),
     );

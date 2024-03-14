@@ -2095,8 +2095,8 @@ abstract class L10n {
   /// No description provided for @reviewPublish.
   ///
   /// In en, this message translates to:
-  /// **'Your review will be published after {count} days, or once the {user} leaves you a review.'**
-  String reviewPublish(Object count, Object user);
+  /// **'The user needs to leave you a review first, or wait 3 to 14 days before publishing it on their personal profile.'**
+  String get reviewPublish;
 
   /// No description provided for @receiveReview.
   ///
@@ -2113,7 +2113,7 @@ abstract class L10n {
   /// No description provided for @goToReview.
   ///
   /// In en, this message translates to:
-  /// **'Review'**
+  /// **'Review Now'**
   String get goToReview;
 
   /// No description provided for @youReceive.

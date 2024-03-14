@@ -1047,9 +1047,7 @@ class L10nEn extends L10n {
   String get totalRefund => 'Total Refund Amount';
 
   @override
-  String reviewPublish(Object count, Object user) {
-    return 'Your review will be published after $count days, or once the $user leaves you a review.';
-  }
+  String get reviewPublish => 'The user needs to leave you a review first, or wait 3 to 14 days before publishing it on their personal profile.';
 
   @override
   String receiveReview(Object user) {
@@ -1062,7 +1060,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get goToReview => 'Review';
+  String get goToReview => 'Review Now';
 
   @override
   String get youReceive => 'You have received a review from ';

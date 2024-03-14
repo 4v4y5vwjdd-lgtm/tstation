@@ -1243,7 +1243,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                       ),
                                       child: Text(
-                                        '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${count['dealer_done'] ?? 0}',
+                                        '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${(count['dealer_done'] ?? 0) + (count['dealer_rate'] ?? 0)}',
                                         style: TextStyle(
                                           fontSize: 14,
                                           color: AppColor.primary,
@@ -1523,7 +1523,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                       ),
                                       child: Text(
-                                        '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${count['doer_done'] ?? 0}',
+                                        '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${(count['doer_done'] ?? 0) + (count['doer_rate'] ?? 0)}',
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           fontSize: 14,

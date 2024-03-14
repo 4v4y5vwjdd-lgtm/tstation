@@ -1,5 +1,6 @@
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
@@ -17,6 +18,7 @@ import '../../../models/review.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
@@ -76,6 +78,8 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
   final GlobalKey formKey = GlobalKey<FormState>();
   final List<bool> _canScroll = List.filled(3, false);
   final List<ScrollController> _scrollController = List.generate(3, (_) => ScrollController());
+
+  final User user = GetIt.instance.get<User>();
 
   Future<void> _fetch(OrderStatus status) async {
     if (_isFetching[status]!) return;
@@ -337,20 +341,30 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                             Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
                                             Review? review =
                                                 await Order.getReview(recipientId: doer.id, dealId: order.id);
-                                            if (!context.mounted) return;
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) => CompletedDealScreen(
-                                                  order: order,
-                                                  doer: doer,
-                                                  dealer: dealer,
-                                                  review: review,
-                                                  payment: payment,
-                                                  enablePaymentDetails: false,
-                                                  doRecord: true,
+                                            if (review?.published ?? true) {
+                                              if (!context.mounted) return;
+                                              Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (context) => CompletedDealScreen(
+                                                    order: order,
+                                                    doer: doer,
+                                                    dealer: dealer,
+                                                    review: review,
+                                                    payment: payment,
+                                                    enablePaymentDetails: false,
+                                                    doRecord: true,
+                                                  ),
                                                 ),
-                                              ),
-                                            );
+                                              );
+                                            } else {
+                                              if (!context.mounted) return;
+                                              reviewNotPublishedDialog(
+                                                context: context,
+                                                order: order,
+                                                partner: dealer,
+                                                isOwner: user.id == dealer.id,
+                                              );
+                                            }
                                             context.loaderOverlay.hide();
                                           },
                                         );
