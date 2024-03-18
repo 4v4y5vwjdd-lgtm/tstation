@@ -13,6 +13,7 @@ import '../../../../exceptions/google_map_api_disabled_exception.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/address.dart';
 import '../../../../services/google_map_api.dart';
+import '../../../../utils/dialog.dart';
 import '../../../../utils/location.dart';
 import '../../../../utils/toast.dart';
 import '../../../../widgets/place_search_box.dart';
@@ -54,7 +55,7 @@ class CreateOrderMapState extends State<CreateOrderMap> {
       context.loaderOverlay.hide();
     }).onError((error, stackTrace) {
       context.loaderOverlay.hide();
-      AppToast.info(error.toString());
+      locationDisabledDialog(context);
       if (kDebugMode) {
         // fake position for debuging
         moveCamera(updateLocation, 22.3027, 114.1772, 16.0);
@@ -110,8 +111,6 @@ class CreateOrderMapState extends State<CreateOrderMap> {
         AppToast.alert(L10n.of(context)!.googleServiceException);
         return;
       }
-      print(error);
-      print(stackTrace);
       AppToast.info(L10n.of(context)!.unknownError);
     });
   }

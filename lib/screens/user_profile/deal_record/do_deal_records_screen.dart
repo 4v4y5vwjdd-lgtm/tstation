@@ -284,7 +284,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                         ),
                         Tab(
                           child: Text(
-                            L10n.of(context)!.waitingPayment,
+                            L10n.of(context)!.confirming,
                             style: TextStyle(
                               fontSize: 12,
                               color: AppColor.paragraph,

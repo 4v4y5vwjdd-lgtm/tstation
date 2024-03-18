@@ -86,7 +86,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
           Translation.fromFieldName('name', c).get(AppLocalization.currentLocale!),
         );
       }
-      setState(() {});
+      if (mounted) setState(() {});
       if (mounted) context.loaderOverlay.hide();
     });
     super.initState();
@@ -332,6 +332,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
                               ),
                               child: Column(
                                 children: [
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
                                   Row(
                                     children: [
                                       SizedBox(
@@ -389,11 +392,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                     ],
                                   ),
                                   const SizedBox(
-                                    height: 2,
+                                    height: 5,
                                   ),
                                   for (var text in ratingTexts)
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                      padding: const EdgeInsets.symmetric(vertical: 9.0),
                                       child: TextRatingBar(
                                         text: text,
                                         onChanged: (value) {

@@ -337,7 +337,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                                 Review? review =
                                                     await Order.getReview(recipientId: dealer.id, dealId: order.id);
                                                 // No review will be displayed in completed deal page
-                                                if (review?.published ?? true) {
+                                                if ((review?.published ?? true) || user.id == review?.reviewerId) {
                                                   if (!context.mounted) return;
                                                   Navigator.of(context).push(
                                                     MaterialPageRoute(
@@ -357,7 +357,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                                   reviewNotPublishedDialog(
                                                     context: context,
                                                     order: order,
-                                                    partner: dealer,
+                                                    partner: doer,
                                                     isOwner: user.id == dealer.id,
                                                   );
                                                 }

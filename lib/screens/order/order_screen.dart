@@ -313,24 +313,25 @@ class _OrderScreenState extends State<OrderScreen> {
                                 if (!_formKey.currentState!.validate()) return;
                                 context.loaderOverlay.show();
                                 await updateDeal(context).then((dealId) async {
-                                  if (!_notUpdated) {
-                                    if (dealId != null) {
-                                      if (!context.mounted) return;
-                                      await Order.unpublishDeal(
-                                        context,
-                                        id: dealId,
-                                        fromCreate: true,
-                                        edit: widget.order != null,
-                                      );
-                                    }
-
+                                  if (!_notUpdated && dealId != null) {
                                     if (!context.mounted) return;
-                                    Navigator.of(context).pushReplacement(
-                                      MaterialPageRoute(
-                                        builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
-                                      ),
-                                    );
+                                    await Order.unpublishDeal(
+                                      context,
+                                      id: dealId,
+                                      fromCreate: true,
+                                      edit: widget.order != null,
+                                    ).then((success) {
+                                      if (success) {
+                                        if (!context.mounted) return;
+                                        Navigator.of(context).pushReplacement(
+                                          MaterialPageRoute(
+                                            builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
+                                          ),
+                                        );
+                                      }
+                                    });
                                   }
+                                  if (!context.mounted) return;
                                   context.loaderOverlay.hide();
                                 });
                               },
@@ -359,16 +360,15 @@ class _OrderScreenState extends State<OrderScreen> {
                                   if (!_formKey.currentState!.validate()) return;
                                   context.loaderOverlay.show();
                                   await updateDeal(context).then((dealId) async {
-                                    if (!_notUpdated) {
-                                      if (dealId != null) {
-                                        if (!context.mounted) return;
-                                        await Order.publishDeal(
-                                          context,
-                                          id: dealId,
-                                          fromCreate: true,
-                                          edit: widget.order != null,
-                                        );
-                                      }
+                                    if (!_notUpdated && dealId != null) {
+                                      if (!context.mounted) return;
+                                      await Order.publishDeal(
+                                        context,
+                                        id: dealId,
+                                        fromCreate: true,
+                                        edit: widget.order != null,
+                                      );
+
                                       if (!context.mounted) return;
                                       Navigator.of(context).pushReplacement(
                                         MaterialPageRoute(
@@ -450,7 +450,7 @@ class _OrderScreenState extends State<OrderScreen> {
       ).then((deal) {
         if (deal.applicantsId != null && deal.applicantsId!.isNotEmpty) {
           context.loaderOverlay.hide();
-          cannotEditDialog(context, order: deal);
+          cannotSaveDialog(context, order: deal);
           setState(() {
             _notUpdated = true;
           });

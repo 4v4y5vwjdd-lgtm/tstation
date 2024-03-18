@@ -64,7 +64,6 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
           Translation.fromFieldName('name', c).get(AppLocalization.currentLocale!),
         );
       }
-      print(widget.order.acceptStatusId);
       setState(() {});
       if (mounted) context.loaderOverlay.hide();
     });

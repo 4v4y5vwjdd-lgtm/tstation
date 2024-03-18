@@ -9,28 +9,35 @@ import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
+import '../../../models/partner.dart';
 import '../../../models/payment.dart';
 import '../../../models/translation.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
 import '../widgets/deal_record.dart';
 
 import 'do_deal_records_screen.dart';
 import 'post_deal_records_screen.dart';
+import 'reply_screen.dart';
+import 'review_screen.dart';
+import 'waiting_deal_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
 class CancelDealScreen extends StatefulWidget {
   final Order order;
+  final Partner partner;
   final bool isOwner;
   const CancelDealScreen({
     super.key,
     required this.order,
     required this.isOwner,
+    required this.partner,
   });
 
   @override
@@ -328,22 +335,77 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                         if (!validateReason) {
                           return;
                         }
-                        context.loaderOverlay.show();
-                        await Order.cancelDeal(
-                          id: widget.order.id,
-                          comment: _controller.text == '' ? null : _controller.text,
-                          reasonId: json.encode(selectedReasonIds),
-                        );
-                        if (context.mounted) {
-                          context.loaderOverlay.hide();
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(
-                              builder: (context) => widget.isOwner
-                                  ? const PostDealRecordsScreen(tabIndex: 2)
-                                  : const DoDealRecordsScreen(tabIndex: 1),
-                            ),
-                          );
-                        }
+                        await Order.getDealById(context: context, ids: widget.order.id).then((deal) async {
+                          if ((deal as Order).acceptStatusId == 22 || deal.statusId == 15) {
+                            genericDialog(
+                              context: context,
+                              title: '無法取消合作',
+                              msg: isOwner ? '接單者已完成任務' : '出單者已確認完成',
+                              buttonText: isOwner ? L10n.of(context)!.checkNow : L10n.of(context)!.goToReview,
+                              onDismissed: () {
+                                Navigator.of(context).pushReplacement(
+                                  MaterialPageRoute(
+                                    builder: (context) => isOwner
+                                        ? WaitingDealScreen(
+                                            order: deal,
+                                            partner: widget.partner,
+                                            isOwner: isOwner,
+                                            payment: deal.payment,
+                                            replyDetails: deal.replyDetails,
+                                          )
+                                        : ReviewScreen(
+                                            order: deal,
+                                            partner: widget.partner,
+                                            payment: deal.payment,
+                                            isOwner: isOwner,
+                                          ),
+                                  ),
+                                );
+                              },
+                            );
+                          } else if (deal.acceptStatusId == null) {
+                            genericDialog(
+                              context: context,
+                              title: '無法取消合作',
+                              msg: '對方已提出取消合作',
+                              buttonText: '前往回應',
+                              onDismissed: () async {
+                                await Order.getCancellation(id: deal.id).then((cancelledOrder) {
+                                  Navigator.of(context).pushReplacement(
+                                    MaterialPageRoute(
+                                      builder: (context) => ReplyScreen(
+                                        order: deal,
+                                        partner: widget.partner,
+                                        payment: deal.payment,
+                                        cancelledOrder: cancelledOrder,
+                                        replyDetails: cancelledOrder?.replyDetails,
+                                        isOwner: isOwner,
+                                      ),
+                                    ),
+                                  );
+                                });
+                              },
+                            );
+                          } else {
+                            if (!context.mounted) return;
+                            context.loaderOverlay.show();
+                            await Order.cancelDeal(
+                              id: deal.id,
+                              comment: _controller.text == '' ? null : _controller.text,
+                              reasonId: json.encode(selectedReasonIds),
+                            );
+                            if (context.mounted) {
+                              context.loaderOverlay.hide();
+                              Navigator.of(context).pushReplacement(
+                                MaterialPageRoute(
+                                  builder: (context) => widget.isOwner
+                                      ? const PostDealRecordsScreen(tabIndex: 2)
+                                      : const DoDealRecordsScreen(tabIndex: 1),
+                                ),
+                              );
+                            }
+                          }
+                        });
                       },
                     ),
                   ),

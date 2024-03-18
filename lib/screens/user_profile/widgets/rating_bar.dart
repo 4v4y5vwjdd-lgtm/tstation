@@ -57,7 +57,7 @@ class _TextRatingBarState extends State<TextRatingBar> {
                 initialRating: rating ?? 0.0,
                 ignoreGestures: widget.initialValue != null,
                 itemSize: 25,
-                itemPadding: const EdgeInsets.only(right: 3),
+                itemPadding: const EdgeInsets.only(right: 6),
                 glowColor: Colors.transparent,
                 itemBuilder: (context, index) => Icon(
                   Symbols.kid_star_rounded,
@@ -71,33 +71,6 @@ class _TextRatingBarState extends State<TextRatingBar> {
                   widget.onChanged?.call(value);
                 },
               ),
-              // child: PannableRatingBar(
-              //   spacing: 3,
-              //   rate: rating ?? 0.0,
-              //   valueTransformer:
-              //       widget.initialValue != null ? rawValueTransformer : (value) => value.round().toDouble(),
-              //   gestureType: GestureType.tapOnly,
-              //   items: List.generate(
-              //     5,
-              //     (index) => RatingWidget(
-              //       selectedColor: AppColor.secondary,
-              //       unSelectedColor: Colors.grey,
-              //       child: const Icon(
-              //         Symbols.kid_star_rounded,
-              //         size: 20,
-              //         fill: 1,
-              //       ),
-              //     ),
-              //   ),
-              //   onChanged: widget.initialValue != null
-              //       ? null
-              //       : (value) {
-              //           setState(() {
-              //             rating = value;
-              //           });
-              //           widget.onChanged?.call(value);
-              //         },
-              // ),
             ),
           ],
         );

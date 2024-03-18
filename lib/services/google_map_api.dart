@@ -33,7 +33,7 @@ Future<Iterable<MapAddress>> textSearch(
   String? region,
   String? type,
 }) {
-  if (!(Global.settings['google_map_status'] ?? false)) {
+  if (!(Global.settings['google_map_status'] == 'active')) {
     throw GoogleMapApiDisabledException();
   }
   return http

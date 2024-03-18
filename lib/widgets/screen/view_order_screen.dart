@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -93,6 +94,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         }
       }
       setState(() {});
+      await Future.delayed(
+        const Duration(seconds: 1),
+      );
+      if (!mounted) return;
+      context.loaderOverlay.hide();
       await Future.delayed(Duration.zero, () {
         popupMenuButtons = [
           if (widget.floatingButtonText != null)
@@ -998,15 +1004,23 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             ),
                             SmallIconTextButton(
                               onTap: () async {
-                                var res = await Api().get(
-                                  path: '/api/user/favorites/${widget.order.id}',
-                                );
-                                if (res?.success ?? false) {
-                                  AppToast.success(res!.message);
+                                if (_user.isLoggedIn) {
+                                  var res = await Api().get(
+                                    path: '/api/user/favorites/${widget.order.id}',
+                                  );
+                                  if (res?.success ?? false) {
+                                    AppToast.success(res!.message);
+                                  }
+                                  setState(() {
+                                    isFavorite = !isFavorite;
+                                  });
+                                } else {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => const AuthenticationScreen(),
+                                    ),
+                                  );
                                 }
-                                setState(() {
-                                  isFavorite = !isFavorite;
-                                });
                               },
                               text: isFavorite ? L10n.of(context)!.favorited : L10n.of(context)!.favorite,
                               child: Icon(

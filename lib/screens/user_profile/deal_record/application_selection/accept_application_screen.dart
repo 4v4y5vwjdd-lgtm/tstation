@@ -17,6 +17,7 @@ import '../../../../widgets/layout_box.dart';
 import '../../widgets/deal_record.dart';
 
 import '../waiting_deal_screen.dart';
+import 'application_selection_screen.dart';
 
 class AcceptApplicationScreen extends StatefulWidget {
   final Order order;
@@ -103,18 +104,28 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   dealId: widget.order.id,
                   applicantId: widget.partner.id,
                   paymentMethod: _selectedPaymentMethod!.id,
-                ).then((value) async {
+                ).then((success) async {
                   Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
-                  if (context.mounted) {
+                  if (success) {
+                    if (context.mounted) {
+                      Navigator.of(context).pushReplacement(
+                        MaterialPageRoute(
+                          builder: (context) => WaitingDealScreen(
+                            order: newOrder ?? widget.order,
+                            partner: widget.partner,
+                            isOwner: true,
+                            payment: newOrder?.payment ?? widget.order.payment,
+                            replyDetails: null,
+                          ),
+                        ),
+                      );
+                    }
+                  } else {
+                    if (!context.mounted) return;
+                    Navigator.of(context).pop();
                     Navigator.of(context).pushReplacement(
                       MaterialPageRoute(
-                        builder: (context) => WaitingDealScreen(
-                          order: newOrder ?? widget.order,
-                          partner: widget.partner,
-                          isOwner: true,
-                          payment: newOrder?.payment ?? widget.order.payment,
-                          replyDetails: null,
-                        ),
+                        builder: (context) => ApplicationSelectionScreen(order: newOrder ?? widget.order),
                       ),
                     );
                   }

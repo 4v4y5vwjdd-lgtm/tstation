@@ -5,6 +5,7 @@ import '../enums/order_status.dart';
 import '../enums/sorting_order.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
+import '../models/deal_notification.dart';
 import '../models/optional.dart';
 import '../models/search_query.dart';
 import '../screens/search/enums/sorting_option.dart';
@@ -156,10 +157,25 @@ AppBar buildAppBar(
     3: AppBar(
       backgroundColor: AppColor.primary,
       actions: [
-        PopupMenu(
-          iconColor: AppColor.primary,
-          items: popupMenuItems,
-        )
+        TextButton(
+          onPressed: () async {
+            await DealNotification.read(navigatorKey.currentContext!).then((value) {
+              Navigator.of(navigatorKey.currentContext!).pushAndRemoveUntil(
+                MaterialPageRoute(
+                  builder: (context) => const DealAppLayout(index: 3),
+                ),
+                (route) => false,
+              );
+            });
+          },
+          child: const Text(
+            '全部已讀',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+            ),
+          ),
+        ),
       ],
       titleSpacing: 0,
       automaticallyImplyLeading: false,

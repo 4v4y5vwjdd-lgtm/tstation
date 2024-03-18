@@ -344,7 +344,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                   child: FloatingActionButton(
                     heroTag: null,
                     onPressed: () async {
-                      print(_user.token);
                       if (!_user.isLoggedIn) {
                         Navigator.of(context).push(
                           MaterialPageRoute(

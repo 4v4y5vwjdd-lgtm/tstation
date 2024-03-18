@@ -306,7 +306,7 @@ class DealRecord extends StatelessWidget {
                                   children: [
                                     // Title
                                     SizedBox(
-                                      width: MediaQuery.of(context).size.width * 0.6,
+                                      width: MediaQuery.of(context).size.width * 0.62,
                                       child: Text(
                                         order.title,
                                         style: const TextStyle(
@@ -321,7 +321,7 @@ class DealRecord extends StatelessWidget {
                                         height: 5,
                                       ),
                                       SizedBox(
-                                        width: MediaQuery.of(context).size.width * 0.6,
+                                        width: MediaQuery.of(context).size.width * 0.62,
                                         child: Text(
                                           order.details!,
                                           style: TextStyle(fontSize: 12, color: AppColor.paragraph),
@@ -329,12 +329,12 @@ class DealRecord extends StatelessWidget {
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
-                                      const SizedBox(
-                                        height: 5,
-                                      ),
                                     ],
+                                    const SizedBox(
+                                      height: 5,
+                                    ),
                                     SizedBox(
-                                      width: MediaQuery.of(context).size.width * 0.6,
+                                      width: MediaQuery.of(context).size.width * 0.62,
                                       child: Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [

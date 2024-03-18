@@ -286,7 +286,7 @@ class Order {
       },
     );
     if (!(res?.success ?? false)) {
-      AppToast.alert(res?.message ?? '');
+      // AppToast.alert(res?.message ?? '');
     } else {
       if (fromCreate) {
         AppToast.success(res?.message ?? '');
@@ -298,7 +298,7 @@ class Order {
     }
   }
 
-  static Future<void> unpublishDeal(
+  static Future<bool> unpublishDeal(
     BuildContext context, {
     required int id,
     required bool fromCreate,
@@ -313,7 +313,7 @@ class Order {
       },
     );
     if (!(res?.success ?? false)) {
-      AppToast.alert(res?.message ?? '');
+      return false;
     } else {
       if (fromCreate) {
         AppToast.success(res?.message ?? '');
@@ -322,6 +322,7 @@ class Order {
           AppToast.success(L10n.of(context)!.unpublished);
         }
       }
+      return true;
     }
   }
 
@@ -356,7 +357,7 @@ class Order {
     }
   }
 
-  static Future<void> applyDeal({
+  static Future<bool> applyDeal({
     required BuildContext context,
     required int id,
   }) async {
@@ -365,9 +366,11 @@ class Order {
     );
     if (res?.success ?? false) {
       AppToast.success(res?.message ?? '');
+      return true;
     } else {
       if (context.mounted) Navigator.of(context).pop();
       if (context.mounted) applyFailedDialog(context);
+      return false;
     }
   }
 
@@ -424,7 +427,7 @@ class Order {
     }
   }
 
-  static Future<void> acceptDeal({
+  static Future<bool> acceptDeal({
     required int dealId,
     required int applicantId,
     required int paymentMethod,
@@ -439,8 +442,10 @@ class Order {
     );
     if (res?.success ?? false) {
       AppToast.success(res?.message ?? '');
+      return true;
     } else {
       AppToast.alert(res?.message ?? '');
+      return false;
     }
   }
 
@@ -561,7 +566,7 @@ class Order {
     }
   }
 
-  static Future<void> cancelApplication({
+  static Future<bool> cancelApplication({
     required int id,
   }) async {
     var res = await Api().get(
@@ -569,8 +574,22 @@ class Order {
     );
     if (res?.success ?? false) {
       AppToast.success(res?.message ?? '');
+      return true;
     } else {
-      AppToast.alert(res?.message ?? '');
+      return false;
+    }
+  }
+
+  static Future<Order?> getCancellation({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/order/cancel/$id',
+    );
+    if (res?.success ?? false) {
+      return Order.fromJson(res!.data!['deal']);
+    } else {
+      return null;
     }
   }
 

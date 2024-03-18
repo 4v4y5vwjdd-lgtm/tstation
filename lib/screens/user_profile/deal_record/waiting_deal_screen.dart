@@ -145,15 +145,21 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
               PopupMenuItem(
                 value: 1,
                 onTap: widget.isOwner
-                    ? () {
+                    ? () async {
                         final GlobalKey formKey = GlobalKey<FormState>();
-                        finishDealDialog(
-                          context: context,
-                          order: widget.order,
-                          partner: widget.partner,
-                          formKey: formKey as GlobalKey<FormState>,
-                          controller: controller,
-                        );
+                        await Order.getDealById(context: context, ids: widget.order.id).then((deal) {
+                          if ((deal as Order).acceptStatusId == null) {
+                            cancelledDealDialog(context);
+                          } else {
+                            finishDealDialog(
+                              context: context,
+                              order: deal,
+                              partner: deal.finalApplicant!,
+                              formKey: formKey as GlobalKey<FormState>,
+                              controller: controller,
+                            );
+                          }
+                        });
                       }
                     : canFinish
                         ? () {
@@ -364,6 +370,32 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     ),
                                     Text(
                                       paymentTime ?? '',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              ],
+                              if (widget.isOwner &&
+                                  widget.order.evident == null &&
+                                  widget.order.completeTime != null) ...[
+                                const SizedBox(
+                                  height: 5,
+                                ),
+                                Row(
+                                  children: [
+                                    Text(
+                                      '${L10n.of(context)!.finishTime}: ',
+                                      style: TextStyle(
+                                        color: AppColor.title,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    Text(
+                                      localTimezone(widget.order.completeTime)!,
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -951,16 +983,23 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                                   : AppColor.paragraph.withOpacity(0.5),
                                         ),
                                       ),
-                                      onPressed: () {
+                                      onPressed: () async {
                                         if (widget.isOwner) {
                                           final GlobalKey formKey = GlobalKey<FormState>();
-                                          finishDealDialog(
-                                            context: context,
-                                            order: widget.order,
-                                            partner: widget.partner,
-                                            formKey: formKey as GlobalKey<FormState>,
-                                            controller: controller,
-                                          );
+                                          await Order.getDealById(context: context, ids: widget.order.id).then((deal) {
+                                            if ((deal as Order).acceptStatusId == null) {
+                                              // Order cancelled -> accept status set to null
+                                              cancelledDealDialog(context);
+                                            } else {
+                                              finishDealDialog(
+                                                context: context,
+                                                order: deal,
+                                                partner: deal.finalApplicant!,
+                                                formKey: formKey as GlobalKey<FormState>,
+                                                controller: controller,
+                                              );
+                                            }
+                                          });
                                         } else {
                                           if (time == null) {
                                             Navigator.of(context).push(

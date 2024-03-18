@@ -220,9 +220,10 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                                   counterStyle: TextStyle(
                                     color: AppColor.paragraph,
                                   ),
-                                  suffixIcon: _currentOptions != null &&
-                                          _currentOptions!.isEmpty &&
+                                  suffixIcon: !(_currentOptions?.length == 1 &&
+                                              _searchTagController.text == _currentOptions?.first.text) &&
                                           widget.canCreate &&
+                                          _searchTagController.text.isNotEmpty &&
                                           _selectedOptions.where((e) => e.text == _searchTagController.text).isEmpty
                                       ? Container(
                                           margin: const EdgeInsets.all(10),

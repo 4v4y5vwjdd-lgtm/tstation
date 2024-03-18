@@ -710,14 +710,21 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                         );
                                                       }
                                                     },
-                                                    () {
-                                                      finishDealDialog(
-                                                        context: context,
-                                                        order: order,
-                                                        partner: order.finalApplicant!,
-                                                        formKey: dialogFormKey as GlobalKey<FormState>,
-                                                        controller: controller,
-                                                      );
+                                                    () async {
+                                                      await Order.getDealById(context: context, ids: order.id)
+                                                          .then((deal) {
+                                                        if ((deal as Order).acceptStatusId == null) {
+                                                          cancelledDealDialog(context);
+                                                        } else {
+                                                          finishDealDialog(
+                                                            context: context,
+                                                            order: deal,
+                                                            partner: deal.finalApplicant!,
+                                                            formKey: dialogFormKey as GlobalKey<FormState>,
+                                                            controller: controller,
+                                                          );
+                                                        }
+                                                      });
                                                     },
                                                   ],
                                                   buttonsColors: [
