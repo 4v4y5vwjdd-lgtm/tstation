@@ -14,7 +14,6 @@ import '../../models/search_query.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
-import '../../utils/dialog.dart';
 import '../../utils/network.dart';
 import '../../widgets/navigation.dart';
 import '../../widgets/network_aware.dart';

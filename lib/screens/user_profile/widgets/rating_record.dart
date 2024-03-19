@@ -67,8 +67,8 @@ class _RatingRecordState extends State<RatingRecord> {
           onTap: () async {
             if (snapshot.data != null) {
               context.loaderOverlay.show();
-              dealer = (await Order.fetchOwnerData(id: snapshot.data!.id))[0];
               doer = snapshot.data!.finalApplicant!;
+              dealer = snapshot.data!.owner!;
               if (context.mounted) {
                 Navigator.of(context).push(
                   MaterialPageRoute(

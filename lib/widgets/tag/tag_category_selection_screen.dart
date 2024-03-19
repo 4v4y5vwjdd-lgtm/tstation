@@ -224,6 +224,7 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                                               _searchTagController.text == _currentOptions?.first.text) &&
                                           widget.canCreate &&
                                           _searchTagController.text.isNotEmpty &&
+                                          _searchTagController.text.length > 1 &&
                                           _selectedOptions.where((e) => e.text == _searchTagController.text).isEmpty
                                       ? Container(
                                           margin: const EdgeInsets.all(10),

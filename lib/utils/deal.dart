@@ -229,14 +229,13 @@ Future<Widget> pagePresetByStatus({
 
       Review? review = (await Order.getReview(recipientId: user.id!, dealId: order.id));
 
-      Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
       Partner doer = order.finalApplicant!;
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
       return CompletedDealScreen(
         order: order,
-        dealer: dealer,
+        dealer: order.owner!,
         doer: doer,
         payment: order.payment,
         review: review,
@@ -254,7 +253,6 @@ Future<Widget> pagePresetByStatus({
         if (context.mounted) {
           cancelledOrder = (await Order.getDealById(context: context, ids: replyDetails['deal_id']));
         }
-        Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
 
         Partner doer = order.finalApplicant!;
         if (context.mounted) {
@@ -264,7 +262,7 @@ Future<Widget> pagePresetByStatus({
           order: cancelledOrder,
           payment: order.payment,
           replyDetails: replyDetails,
-          dealer: dealer,
+          dealer: order.owner!,
           doer: doer,
           isPost: true,
         );
@@ -290,29 +288,20 @@ Future<Widget> pagePresetByStatus({
         context.loaderOverlay.show();
       }
 
-      Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
       return WaitingDealScreen(
         order: order,
-        partner: partner,
+        partner: order.owner!,
         replyDetails: null,
         payment: order.payment,
         isOwner: false,
       );
     case 22:
-      if (context.mounted) {
-        context.loaderOverlay.show();
-      }
-
-      Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
       return WaitingDealScreen(
         order: order,
-        partner: partner,
+        partner: order.owner!,
         replyDetails: null,
         payment: order.payment,
         isOwner: false,
@@ -320,17 +309,9 @@ Future<Widget> pagePresetByStatus({
       );
 
     case 23:
-      if (context.mounted) {
-        context.loaderOverlay.show();
-      }
-      Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
-
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
       return ReviewScreen(
         order: order,
-        partner: partner,
+        partner: order.owner!,
         isOwner: false,
         payment: order.payment,
       );
@@ -344,7 +325,6 @@ Future<Widget> pagePresetByStatus({
         if (context.mounted) {
           cancelledOrder = (await Order.getDealById(context: context, ids: replyDetails['deal_id']));
         }
-        Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
 
         Partner doer = order.finalApplicant!;
         if (context.mounted) {
@@ -354,7 +334,7 @@ Future<Widget> pagePresetByStatus({
           order: cancelledOrder,
           payment: order.payment,
           replyDetails: replyDetails,
-          dealer: dealer,
+          dealer: order.owner!,
           doer: doer,
           isPost: false,
         );
@@ -385,7 +365,6 @@ Future<Widget> pagePresetByStatus({
 
       Review? review = (await Order.getReview(recipientId: user.id!, dealId: order.id));
 
-      Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
       Partner doer = order.finalApplicant!;
 
       if (context.mounted) {
@@ -394,7 +373,7 @@ Future<Widget> pagePresetByStatus({
       return CompletedDealScreen(
         order: order,
         doer: doer,
-        dealer: dealer,
+        dealer: order.owner!,
         payment: order.payment,
         review: review,
         doRecord: true,
@@ -429,13 +408,13 @@ Future<Widget> pagePresetByStatus({
           cancelledOrder =
               order.statusId == 19 ? (await Order.getDealById(context: context, ids: replyDetails['deal_id'])) : null;
         }
-        Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
+
         if (context.mounted) {
           context.loaderOverlay.hide();
         }
         return ReplyScreen(
           order: order,
-          partner: partner,
+          partner: order.owner!,
           payment: order.payment,
           replyDetails: replyDetails,
           cancelledOrder: cancelledOrder,

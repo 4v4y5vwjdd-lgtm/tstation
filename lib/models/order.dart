@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../../models/translation.dart';
@@ -451,20 +450,6 @@ class Order {
       AppToast.alert(res?.message ?? '');
     }
     return null;
-  }
-
-  static Future<List<Partner>> fetchOwnerData({
-    required int id,
-  }) async {
-    var res = await Api().get(
-      path: '/api/order/owner/$id',
-    );
-    if (res?.success ?? false) {
-      return [Partner.fromJson(res!.data!)];
-    } else {
-      AppToast.alert(res?.message ?? '');
-      return [];
-    }
   }
 
   static Future<bool> acceptDeal({

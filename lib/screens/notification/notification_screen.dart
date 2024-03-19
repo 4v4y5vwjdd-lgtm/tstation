@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
@@ -11,10 +13,10 @@ import '../../utils/toast.dart';
 import 'widget/notification_tile.dart';
 
 class NotificationScreen extends StatefulWidget {
-  final Function()? onRefresh;
+  final Function(int?)? onRead;
   const NotificationScreen({
     super.key,
-    this.onRefresh,
+    this.onRead,
   });
 
   @override
@@ -50,7 +52,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
       _response = response;
       if (_response != null) _notifs.addAll(_response!.data);
       // Refresh notification count by calling setState in DealAppLayout's state
-      widget.onRefresh?.call();
+      widget.onRead?.call(null);
+
       setState(() {
         _page++;
         _isFetching = false;
@@ -123,6 +126,9 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     itemBuilder: (context, index) {
                       return NotificationTile(
                         notification: _notifs[index],
+                        onRead: (count) {
+                          widget.onRead?.call(count);
+                        },
                       );
                     },
                   ),

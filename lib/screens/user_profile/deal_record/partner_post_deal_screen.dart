@@ -333,10 +333,9 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                               onTap: () async {
                                                 context.loaderOverlay.show();
                                                 Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
-                                                Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
                                                 Partner doer = order.finalApplicant!;
-                                                Review? review =
-                                                    await Order.getReview(recipientId: dealer.id, dealId: order.id);
+                                                Review? review = await Order.getReview(
+                                                    recipientId: order.owner!.id, dealId: order.id);
                                                 // No review will be displayed in completed deal page
                                                 if ((review?.published ?? true) || user.id == review?.reviewerId) {
                                                   if (!context.mounted) return;
@@ -345,7 +344,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                                       builder: (context) => CompletedDealScreen(
                                                         order: order,
                                                         doer: doer,
-                                                        dealer: dealer,
+                                                        dealer: order.owner!,
                                                         review: review,
                                                         payment: payment,
                                                         enablePaymentDetails: false,
@@ -367,7 +366,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                                             order: order,
                                                             partner: doer,
                                                             payment: order.payment,
-                                                            isOwner: user.id == dealer.id,
+                                                            isOwner: user.id == order.owner!.id,
                                                           ),
                                                         ),
                                                       );
@@ -419,7 +418,6 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                                 Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
                                                 Map<String, dynamic>? replyDetails =
                                                     await Order.getDealReplyDetails(id: order.id);
-                                                Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
                                                 Partner doer = order.finalApplicant!;
                                                 if (!context.mounted) return;
                                                 Navigator.of(context).push(
@@ -428,7 +426,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                                       order: order,
                                                       payment: payment,
                                                       replyDetails: replyDetails ?? {},
-                                                      dealer: dealer,
+                                                      dealer: order.owner!,
                                                       doer: doer,
                                                       enablePaymentDetails: false,
                                                       isPost: true,

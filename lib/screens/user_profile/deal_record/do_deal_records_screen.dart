@@ -496,23 +496,20 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                             onTap: () async {
                                               context.loaderOverlay.show();
                                               if (context.mounted) {
-                                                Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
-                                                if (context.mounted) {
-                                                  context.loaderOverlay.hide();
-                                                  Navigator.of(context).push(
-                                                    MaterialPageRoute(
-                                                      builder: (context) {
-                                                        return WaitingDealScreen(
-                                                          order: order,
-                                                          partner: partner,
-                                                          replyDetails: null,
-                                                          payment: order.payment,
-                                                          isOwner: false,
-                                                        );
-                                                      },
-                                                    ),
-                                                  );
-                                                }
+                                                context.loaderOverlay.hide();
+                                                Navigator.of(context).push(
+                                                  MaterialPageRoute(
+                                                    builder: (context) {
+                                                      return WaitingDealScreen(
+                                                        order: order,
+                                                        partner: order.owner!,
+                                                        replyDetails: null,
+                                                        payment: order.payment,
+                                                        isOwner: false,
+                                                      );
+                                                    },
+                                                  ),
+                                                );
                                               }
                                             },
                                           );
@@ -550,7 +547,6 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                               () async {
                                                 await Order.getDealById(context: context, ids: order.id)
                                                     .then((deal) async {
-                                                  Partner dealer = (await Order.fetchOwnerData(id: deal.id))[0];
                                                   if ((deal as Order).statusId == 14 && deal.acceptStatusId == 22) {
                                                     await Order.finishDealreminder(id: deal.id).then(
                                                       (res) => genericDialog(
@@ -571,7 +567,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                           MaterialPageRoute(
                                                             builder: (context) => ReplyScreen(
                                                               order: deal,
-                                                              partner: dealer,
+                                                              partner: deal.owner!,
                                                               payment: deal.payment,
                                                               isOwner: false,
                                                               replyDetails: deal.replyDetails,
@@ -592,7 +588,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                           MaterialPageRoute(
                                                             builder: (context) => ReviewScreen(
                                                               order: deal,
-                                                              partner: dealer,
+                                                              partner: deal.owner!,
                                                               payment: deal.payment,
                                                               isOwner: false,
                                                             ),
@@ -616,24 +612,21 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                             onTap: () async {
                                               context.loaderOverlay.show();
                                               if (context.mounted) {
-                                                Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
-                                                if (context.mounted) {
-                                                  context.loaderOverlay.hide();
-                                                  Navigator.of(context).push(
-                                                    MaterialPageRoute(
-                                                      builder: (context) {
-                                                        return WaitingDealScreen(
-                                                          order: order,
-                                                          partner: partner,
-                                                          replyDetails: null,
-                                                          payment: order.payment,
-                                                          isOwner: false,
-                                                          enableReminder: true,
-                                                        );
-                                                      },
-                                                    ),
-                                                  );
-                                                }
+                                                context.loaderOverlay.hide();
+                                                Navigator.of(context).push(
+                                                  MaterialPageRoute(
+                                                    builder: (context) {
+                                                      return WaitingDealScreen(
+                                                        order: order,
+                                                        partner: order.owner!,
+                                                        replyDetails: null,
+                                                        payment: order.payment,
+                                                        isOwner: false,
+                                                        enableReminder: true,
+                                                      );
+                                                    },
+                                                  ),
+                                                );
                                               }
                                             },
                                           );
@@ -669,7 +662,6 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                             showBorder: true,
                                             onTap: () async {
                                               context.loaderOverlay.show();
-                                              Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
 
                                               if (context.mounted) {
                                                 Navigator.of(context).push(
@@ -677,7 +669,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                     builder: (context) {
                                                       return ReviewScreen(
                                                         order: order,
-                                                        partner: partner,
+                                                        partner: order.owner!,
                                                         isOwner: false,
                                                         payment: order.payment,
                                                       );
@@ -723,38 +715,33 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                               Map<String, dynamic>? replyDetails = order.replyDetails;
                                               Payment? payment;
                                               Order? cancelledOrder;
-                                              if (context.mounted) {
-                                                if (replyDetails != null) {
-                                                  payment = await Payment.fetchPaymentDetails(
-                                                    id: replyDetails['deal_id'],
-                                                  );
-                                                  if (context.mounted) {
-                                                    cancelledOrder = order.statusId == 19
-                                                        ? (await Order.getDealById(
-                                                            context: context, ids: replyDetails['deal_id']))
-                                                        : null;
-                                                  }
-                                                }
+                                              if (replyDetails != null) {
+                                                payment = await Payment.fetchPaymentDetails(
+                                                  id: replyDetails['deal_id'],
+                                                );
                                                 if (context.mounted) {
-                                                  Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
-                                                  if (context.mounted) {
-                                                    Navigator.of(context).push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) {
-                                                          return ReplyScreen(
-                                                            order: order,
-                                                            partner: partner,
-                                                            payment: payment,
-                                                            replyDetails: replyDetails,
-                                                            cancelledOrder: cancelledOrder,
-                                                            isOwner: false,
-                                                          );
-                                                        },
-                                                      ),
-                                                    );
-                                                    context.loaderOverlay.hide();
-                                                  }
+                                                  cancelledOrder = order.statusId == 19
+                                                      ? (await Order.getDealById(
+                                                          context: context, ids: replyDetails['deal_id']))
+                                                      : null;
                                                 }
+                                              }
+                                              if (context.mounted) {
+                                                Navigator.of(context).push(
+                                                  MaterialPageRoute(
+                                                    builder: (context) {
+                                                      return ReplyScreen(
+                                                        order: order,
+                                                        partner: order.owner!,
+                                                        payment: payment,
+                                                        replyDetails: replyDetails,
+                                                        cancelledOrder: cancelledOrder,
+                                                        isOwner: false,
+                                                      );
+                                                    },
+                                                  ),
+                                                );
+                                                context.loaderOverlay.hide();
                                               }
                                             },
                                           );

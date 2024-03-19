@@ -1,44 +1,93 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../config/definition.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/deal_notification.dart';
+import '../../../models/order.dart';
+import '../../../models/partner.dart';
+import '../../../models/review.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../utils/deal.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/package.dart';
 import '../../../widgets/layout_box.dart';
+import '../../user_profile/deal_record/review_screen.dart';
 
-class NotificationTile extends StatelessWidget {
+class NotificationTile extends StatefulWidget {
   final DealNotification notification;
+  final Function(int?)? onRead;
   const NotificationTile({
     super.key,
     required this.notification,
+    this.onRead,
   });
 
   @override
+  State<NotificationTile> createState() => _NotificationTileState();
+}
+
+class _NotificationTileState extends State<NotificationTile> {
+  @override
   Widget build(BuildContext context) {
-    final bool hasImage = notification.order.imageUrls.isNotEmpty;
+    final bool hasImage = widget.notification.order.imageUrls.isNotEmpty;
     final User user = GetIt.instance.get<User>();
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: GestureDetector(
         onTap: () async {
-          DealNotification.read(
-            context,
-            id: notification.id,
-          );
-          Widget page = await pagePresetByStatus(
-            order: notification.order,
-            user: user,
-            context: context,
-          );
-          if (!context.mounted) return;
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => page,
+          Review? review = await Order.getReview(recipientId: user.id!, dealId: widget.notification.order.id);
+          if ((widget.notification.order.acceptStatusId == 29 || widget.notification.order.statusId == 18) &&
+              !(review?.published ?? true)) {
+            if (!context.mounted) return;
+            context.loaderOverlay.show();
+            Partner doer = widget.notification.order.finalApplicant!;
+            Partner dealer = widget.notification.order.owner!;
+            bool isOwner = user.id == dealer.id;
+            if (!context.mounted) return;
+            context.loaderOverlay.hide();
+            genericDialog(
+              context: context,
+              title: L10n.of(context)!.reviewFirst,
+              msg: L10n.of(context)!.checkAfterReview,
+              buttonText: L10n.of(context)!.goToReview,
+              onDismissed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => ReviewScreen(
+                      order: widget.notification.order,
+                      partner: isOwner ? doer : dealer,
+                      payment: widget.notification.order.payment,
+                      isOwner: isOwner,
+                    ),
+                  ),
+                );
+              },
+            );
+          } else {
+            if (!context.mounted) return;
+            Widget page = await pagePresetByStatus(
+              order: widget.notification.order,
+              user: user,
+              context: context,
+            );
+            if (!context.mounted) return;
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => page,
+              ),
+            );
+          }
+          widget.onRead?.call(
+            await DealNotification.read(
+              context,
+              id: widget.notification.id,
             ),
           );
+          widget.notification.isRead = true;
+          setState(() {});
         },
         child: Stack(
           children: [
@@ -52,14 +101,14 @@ class NotificationTile extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            notification.text.get(AppLocalization.currentLocale!),
+                            widget.notification.text.get(AppLocalization.currentLocale!),
                             style: const TextStyle(
                               fontSize: 17,
                             ),
                           ),
                         ),
                         Text(
-                          timeAgoDisplay(notification.createdAt),
+                          timeAgoDisplay(widget.notification.createdAt),
                           style: const TextStyle(
                             fontSize: 10,
                           ),
@@ -81,9 +130,9 @@ class NotificationTile extends StatelessWidget {
                             decoration: BoxDecoration(
                               image: DecorationImage(
                                 image: NetworkImage(
-                                  notification.order.thumbUrls.isEmpty
-                                      ? notification.order.imageUrls[0].toString()
-                                      : notification.order.thumbUrls[0].toString(),
+                                  widget.notification.order.thumbUrls.isEmpty
+                                      ? widget.notification.order.imageUrls[0].toString()
+                                      : widget.notification.order.thumbUrls[0].toString(),
                                 ),
                                 fit: BoxFit.cover,
                               ),
@@ -96,7 +145,7 @@ class NotificationTile extends StatelessWidget {
                           ),
                         Expanded(
                           child: Text(
-                            notification.order.title,
+                            widget.notification.order.title,
                             style: TextStyle(
                               color: AppColor.paragraph,
                               fontSize: 12,
@@ -109,7 +158,7 @@ class NotificationTile extends StatelessWidget {
                 ),
               ),
             ),
-            if (!notification.isRead)
+            if (!widget.notification.isRead)
               Positioned(
                 left: 3,
                 top: 3,

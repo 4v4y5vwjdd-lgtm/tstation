@@ -339,7 +339,6 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                             context.loaderOverlay.show();
                                             Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
                                             Partner doer = order.finalApplicant!;
-                                            Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
                                             Review? review =
                                                 await Order.getReview(recipientId: doer.id, dealId: order.id);
                                             if (review?.published ?? true) {
@@ -349,7 +348,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                                   builder: (context) => CompletedDealScreen(
                                                     order: order,
                                                     doer: doer,
-                                                    dealer: dealer,
+                                                    dealer: order.owner!,
                                                     review: review,
                                                     payment: payment,
                                                     enablePaymentDetails: false,
@@ -369,9 +368,9 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                                     MaterialPageRoute(
                                                       builder: (context) => ReviewScreen(
                                                         order: order,
-                                                        partner: dealer,
+                                                        partner: order.owner!,
                                                         payment: order.payment,
-                                                        isOwner: user.id == dealer.id,
+                                                        isOwner: user.id == order.owner!.id,
                                                       ),
                                                     ),
                                                   );
@@ -470,7 +469,6 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                             Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
                                             Map<String, dynamic>? replyDetails =
                                                 await Order.getDealReplyDetails(id: order.id);
-                                            Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
                                             Partner doer = order.finalApplicant!;
                                             if (!context.mounted) return;
                                             Navigator.of(context).push(
@@ -479,7 +477,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                                   order: order,
                                                   payment: payment,
                                                   replyDetails: replyDetails ?? {},
-                                                  dealer: dealer,
+                                                  dealer: order.owner!,
                                                   doer: doer,
                                                   enablePaymentDetails: false,
                                                   isPost: false,

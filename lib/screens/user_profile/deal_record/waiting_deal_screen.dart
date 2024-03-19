@@ -82,7 +82,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                 value: 0,
                 onTap: () async {
                   await Order.getDealById(context: context, ids: widget.order.id).then((deal) async {
-                    Partner dealer = (await Order.fetchOwnerData(id: deal.id))[0];
                     if ((deal as Order).statusId == 14 && deal.acceptStatusId == 22) {
                       await Order.finishDealreminder(id: deal.id).then(
                         (res) => genericDialog(
@@ -103,7 +102,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                             MaterialPageRoute(
                               builder: (context) => ReplyScreen(
                                 order: deal,
-                                partner: dealer,
+                                partner: deal.owner!,
                                 payment: deal.payment,
                                 isOwner: false,
                                 replyDetails: deal.replyDetails,
@@ -124,7 +123,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                             MaterialPageRoute(
                               builder: (context) => ReviewScreen(
                                 order: deal,
-                                partner: dealer,
+                                partner: deal.owner!,
                                 payment: deal.payment,
                                 isOwner: false,
                               ),
@@ -1107,7 +1106,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                               ),
                               onPressed: () async {
                                 await Order.getDealById(context: context, ids: widget.order.id).then((deal) async {
-                                  Partner dealer = (await Order.fetchOwnerData(id: deal.id))[0];
                                   if ((deal as Order).statusId == 14 && deal.acceptStatusId == 22) {
                                     await Order.finishDealreminder(id: deal.id).then(
                                       (res) => genericDialog(
@@ -1128,7 +1126,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                           MaterialPageRoute(
                                             builder: (context) => ReplyScreen(
                                               order: deal,
-                                              partner: dealer,
+                                              partner: deal.owner!,
                                               payment: deal.payment,
                                               isOwner: false,
                                               replyDetails: deal.replyDetails,
@@ -1149,7 +1147,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                           MaterialPageRoute(
                                             builder: (context) => ReviewScreen(
                                               order: deal,
-                                              partner: dealer,
+                                              partner: deal.owner!,
                                               payment: deal.payment,
                                               isOwner: false,
                                             ),

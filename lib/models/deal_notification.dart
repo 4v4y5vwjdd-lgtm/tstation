@@ -10,7 +10,7 @@ import 'translation.dart';
 class DealNotification {
   final int id;
   final Translation text;
-  final bool isRead;
+  bool isRead;
   final Order order;
   final DateTime createdAt;
 
@@ -51,7 +51,7 @@ class DealNotification {
     return null;
   }
 
-  static Future<void> read(
+  static Future<int?> read(
     BuildContext context, {
     int? id,
   }) async {
@@ -59,9 +59,11 @@ class DealNotification {
       path: id != null ? '/api/notification/read/$id' : '/api/notification/read',
     );
     if (!(res?.success ?? true)) {
-      if (!context.mounted) return;
       AppToast.alert(res!.message);
+    } else {
+      return res!.data!['counts'];
     }
+    return null;
   }
 
   static Future<int> count() async {
