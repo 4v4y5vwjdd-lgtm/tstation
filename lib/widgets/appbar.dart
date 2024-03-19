@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../config/definition.dart';
 import '../enums/order_status.dart';
@@ -161,8 +162,10 @@ AppBar buildAppBar(
           onPressed: () async {
             await DealNotification.read(navigatorKey.currentContext!).then((value) {
               Navigator.of(navigatorKey.currentContext!).pushAndRemoveUntil(
-                MaterialPageRoute(
-                  builder: (context) => const DealAppLayout(index: 3),
+                PageRouteBuilder(
+                  pageBuilder: (context, animation, secondaryAnimation) => const DealAppLayout(index: 3),
+                  transitionDuration: Duration.zero,
+                  reverseTransitionDuration: Duration.zero,
                 ),
                 (route) => false,
               );

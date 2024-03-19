@@ -24,6 +24,8 @@ import 'do_deal_records_screen.dart';
 import 'doer_finish_screen.dart';
 import 'post_deal_records_screen.dart';
 import 'partner_details_screen.dart';
+import 'reply_screen.dart';
+import 'review_screen.dart';
 
 class WaitingDealScreen extends StatefulWidget {
   final Order order;
@@ -79,12 +81,58 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
               PopupMenuItem(
                 value: 0,
                 onTap: () async {
-                  await Order.finishDealreminder(id: widget.order.id).then(
-                    (res) => reminderDialog(
-                      context: context,
-                      msg: res,
-                    ),
-                  );
+                  await Order.getDealById(context: context, ids: widget.order.id).then((deal) async {
+                    Partner dealer = (await Order.fetchOwnerData(id: deal.id))[0];
+                    if ((deal as Order).statusId == 14 && deal.acceptStatusId == 22) {
+                      await Order.finishDealreminder(id: deal.id).then(
+                        (res) => reminderDialog(
+                          context: context,
+                          msg: res,
+                        ),
+                      );
+                    } else if (deal.acceptStatusId == 32) {
+                      if (!mounted) return;
+                      genericDialog(
+                        context: context,
+                        title: '無法提醒',
+                        msg: '出單者已提出沒有完成',
+                        buttonText: '前往回應',
+                        onDismissed: () async {
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(
+                              builder: (context) => ReplyScreen(
+                                order: deal,
+                                partner: dealer,
+                                payment: deal.payment,
+                                isOwner: false,
+                                replyDetails: deal.replyDetails,
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    } else if (deal.statusId == 15) {
+                      if (!mounted) return;
+                      genericDialog(
+                        context: context,
+                        title: '無法提醒',
+                        msg: '出單者已確認完成',
+                        buttonText: L10n.of(context)!.goToReview,
+                        onDismissed: () async {
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(
+                              builder: (context) => ReviewScreen(
+                                order: deal,
+                                partner: dealer,
+                                payment: deal.payment,
+                                isOwner: false,
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    }
+                  });
                 },
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
@@ -1033,12 +1081,58 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                 style: const TextStyle(color: Colors.white),
                               ),
                               onPressed: () async {
-                                await Order.finishDealreminder(id: widget.order.id).then(
-                                  (res) => reminderDialog(
-                                    context: context,
-                                    msg: res,
-                                  ),
-                                );
+                                await Order.getDealById(context: context, ids: widget.order.id).then((deal) async {
+                                  Partner dealer = (await Order.fetchOwnerData(id: deal.id))[0];
+                                  if ((deal as Order).statusId == 14 && deal.acceptStatusId == 22) {
+                                    await Order.finishDealreminder(id: deal.id).then(
+                                      (res) => reminderDialog(
+                                        context: context,
+                                        msg: res,
+                                      ),
+                                    );
+                                  } else if (deal.acceptStatusId == 32) {
+                                    if (!context.mounted) return;
+                                    genericDialog(
+                                      context: context,
+                                      title: '無法提醒',
+                                      msg: '出單者已提出沒有完成',
+                                      buttonText: '前往回應',
+                                      onDismissed: () async {
+                                        Navigator.of(context).pushReplacement(
+                                          MaterialPageRoute(
+                                            builder: (context) => ReplyScreen(
+                                              order: deal,
+                                              partner: dealer,
+                                              payment: deal.payment,
+                                              isOwner: false,
+                                              replyDetails: deal.replyDetails,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    );
+                                  } else if (deal.statusId == 15) {
+                                    if (!context.mounted) return;
+                                    genericDialog(
+                                      context: context,
+                                      title: '無法提醒',
+                                      msg: '出單者已確認完成',
+                                      buttonText: L10n.of(context)!.goToReview,
+                                      onDismissed: () async {
+                                        Navigator.of(context).pushReplacement(
+                                          MaterialPageRoute(
+                                            builder: (context) => ReviewScreen(
+                                              order: deal,
+                                              partner: dealer,
+                                              payment: deal.payment,
+                                              isOwner: false,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    );
+                                  }
+                                });
                               },
                             ),
                           ),

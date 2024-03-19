@@ -104,7 +104,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
       behavior: DisableScrollGlow(),
       child: SingleChildScrollView(
         child: SizedBox(
-          height: MediaQuery.of(context).size.height * 0.9 - 40,
+          height: MediaQuery.of(context).size.height * 0.9 - 60,
           child: SmartRefresher(
             controller: _refreshController,
             enablePullDown: true,

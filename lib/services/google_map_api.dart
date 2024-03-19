@@ -74,7 +74,7 @@ Future<Iterable<MapAddress>> rGeocoding(
   String? resultType,
   String? locationType,
 }) {
-  if (!(Global.settings['google_map_status'] ?? false)) {
+  if (!(Global.settings['google_map_status'] == 'active')) {
     throw GoogleMapApiDisabledException();
   }
   return http

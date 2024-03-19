@@ -299,9 +299,6 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               const SizedBox(
                                 height: 5,
                               ),
-                              const SizedBox(
-                                height: 5,
-                              ),
                               Row(
                                 children: [
                                   Text(
@@ -352,7 +349,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                   L10n.of(context)!.noRespondTip,
                                   style: TextStyle(
                                     fontSize: 14,
-                                    color: AppColor.primary,
+                                    color: AppColor.secondary,
                                   ),
                                   maxLines: 2,
                                 ),
@@ -490,7 +487,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                           ),
                         ),
                         const SizedBox(
-                          height: 10,
+                          height: 8,
                         ),
                         Row(
                           children: [
@@ -560,7 +557,10 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             ),
                           ],
                         ),
-                        if (widget.cancelledOrder == null)
+                        if (widget.cancelledOrder == null) ...[
+                          const SizedBox(
+                            height: 5,
+                          ),
                           Text(
                             '*${L10n.of(context)!.agreeNotCompleteTip}',
                             style: TextStyle(
@@ -569,6 +569,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               fontStyle: FontStyle.italic,
                             ),
                           ),
+                        ],
                         const SizedBox(
                           height: 10,
                         ),

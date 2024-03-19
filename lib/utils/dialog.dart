@@ -18,7 +18,6 @@ import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/partner.dart';
-import '../models/payment.dart';
 import '../models/search_query.dart';
 import '../models/translation.dart';
 import '../models/user.dart';
@@ -470,20 +469,21 @@ void Function()? finishDealDialog({
                           await Order.finishDeal(
                             id: deal.id,
                             password: controller.text,
-                          );
-                          if (!context.mounted) return;
-                          Navigator.of(context).pop();
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => ReviewScreen(
-                                order: deal,
-                                partner: partner,
-                                payment: deal.payment,
-                                isOwner: true,
+                          ).then((newDeal) {
+                            if (!context.mounted) return;
+                            Navigator.of(context).pop();
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => ReviewScreen(
+                                  order: newDeal ?? deal,
+                                  partner: partner,
+                                  payment: deal.payment,
+                                  isOwner: true,
+                                ),
                               ),
-                            ),
-                          );
-                          context.loaderOverlay.hide();
+                            );
+                            context.loaderOverlay.hide();
+                          });
                         }
                       },
                     );
@@ -1026,29 +1026,41 @@ void dealDisputeDialog({
                 if (context.mounted) {
                   Navigator.of(context).pop();
                   await Order.getDealById(context: context, ids: order.id).then((deal) {
-                    if ((deal as Order).acceptStatusId == 22 || deal.statusId == 15) {
+                    if ((deal as Order).acceptStatusId == 23 && deal.statusId == 15) {
                       genericDialog(
                         context: context,
                         title: '無法取消合作',
-                        msg: isOwner ? '接單者已完成任務' : '出單者已確認完成',
+                        msg: '出單者已確認完成',
                         buttonText: isOwner ? L10n.of(context)!.checkNow : L10n.of(context)!.goToReview,
                         onDismissed: () {
                           Navigator.of(context).pushReplacement(
                             MaterialPageRoute(
-                              builder: (context) => isOwner
-                                  ? WaitingDealScreen(
-                                      order: deal,
-                                      partner: partner,
-                                      isOwner: isOwner,
-                                      payment: deal.payment,
-                                      replyDetails: deal.replyDetails,
-                                    )
-                                  : ReviewScreen(
-                                      order: deal,
-                                      partner: partner,
-                                      payment: deal.payment,
-                                      isOwner: isOwner,
-                                    ),
+                              builder: (context) => ReviewScreen(
+                                order: deal,
+                                partner: partner,
+                                payment: deal.payment,
+                                isOwner: isOwner,
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    } else if (!((doerFinish ?? false) && isOwner) && deal.acceptStatusId == 22) {
+                      genericDialog(
+                        context: context,
+                        title: '無法取消合作',
+                        msg: '接單者已完成任務',
+                        buttonText: isOwner ? L10n.of(context)!.checkNow : L10n.of(context)!.goToReview,
+                        onDismissed: () {
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(
+                              builder: (context) => WaitingDealScreen(
+                                order: deal,
+                                partner: partner,
+                                isOwner: isOwner,
+                                payment: deal.payment,
+                                replyDetails: deal.replyDetails,
+                              ),
                             ),
                           );
                         },
@@ -2012,9 +2024,6 @@ void genericDialog({
   Function()? onDismissed,
 }) {
   Dialogs.materialDialog(
-    onClose: (value) {
-      onDismissed?.call();
-    },
     context: context,
     title: title,
     msg: msg,

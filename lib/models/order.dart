@@ -469,7 +469,7 @@ class Order {
     return null;
   }
 
-  static Future<void> finishDeal({
+  static Future<Order?> finishDeal({
     required int id,
     required String password,
   }) async {
@@ -479,6 +479,7 @@ class Order {
     });
     if (res?.success ?? false) {
       AppToast.success(res?.message ?? '');
+      return Order.fromJson(res!.data!['deal']);
     } else {
       throw Exception(res?.message ?? '');
     }

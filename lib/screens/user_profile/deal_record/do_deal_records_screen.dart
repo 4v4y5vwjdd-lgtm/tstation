@@ -548,12 +548,59 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                             showBorder: true,
                                             buttonsOnPressed: [
                                               () async {
-                                                await Order.finishDealreminder(id: order.id).then(
-                                                  (res) => reminderDialog(
-                                                    context: context,
-                                                    msg: res,
-                                                  ),
-                                                );
+                                                await Order.getDealById(context: context, ids: order.id)
+                                                    .then((deal) async {
+                                                  Partner dealer = (await Order.fetchOwnerData(id: deal.id))[0];
+                                                  if ((deal as Order).statusId == 14 && deal.acceptStatusId == 22) {
+                                                    await Order.finishDealreminder(id: deal.id).then(
+                                                      (res) => reminderDialog(
+                                                        context: context,
+                                                        msg: res,
+                                                      ),
+                                                    );
+                                                  } else if (deal.acceptStatusId == 32) {
+                                                    if (!context.mounted) return;
+                                                    genericDialog(
+                                                      context: context,
+                                                      title: '無法提醒',
+                                                      msg: '出單者已提出沒有完成',
+                                                      buttonText: '前往回應',
+                                                      onDismissed: () async {
+                                                        Navigator.of(context).pushReplacement(
+                                                          MaterialPageRoute(
+                                                            builder: (context) => ReplyScreen(
+                                                              order: deal,
+                                                              partner: dealer,
+                                                              payment: deal.payment,
+                                                              isOwner: false,
+                                                              replyDetails: deal.replyDetails,
+                                                            ),
+                                                          ),
+                                                        );
+                                                      },
+                                                    );
+                                                  } else if (deal.statusId == 15) {
+                                                    if (!context.mounted) return;
+                                                    genericDialog(
+                                                      context: context,
+                                                      title: '無法提醒',
+                                                      msg: '出單者已確認完成',
+                                                      buttonText: L10n.of(context)!.goToReview,
+                                                      onDismissed: () async {
+                                                        Navigator.of(context).pushReplacement(
+                                                          MaterialPageRoute(
+                                                            builder: (context) => ReviewScreen(
+                                                              order: deal,
+                                                              partner: dealer,
+                                                              payment: deal.payment,
+                                                              isOwner: false,
+                                                            ),
+                                                          ),
+                                                        );
+                                                      },
+                                                    );
+                                                  }
+                                                });
                                               }
                                             ],
                                             buttonsTexts: [
