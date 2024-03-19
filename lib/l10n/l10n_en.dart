@@ -1206,4 +1206,16 @@ class L10nEn extends L10n {
 
   @override
   String get checkAfterReview => 'After you review the other user, your review of this deal will be published in your personal profile.';
+
+  @override
+  String get cannotCancelApply => 'Cannot Cancel Application';
+
+  @override
+  String get selectedAsDoer => 'You have been selected as the doer.';
+
+  @override
+  String get cannotFinishDeal => 'Cannot Finish Deal';
+
+  @override
+  String get doerCancelled => 'The doer has cancelled the deal.';
 }

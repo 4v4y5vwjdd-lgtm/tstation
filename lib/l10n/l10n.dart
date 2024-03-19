@@ -2373,6 +2373,30 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'After you review the other user, your review of this deal will be published in your personal profile.'**
   String get checkAfterReview;
+
+  /// No description provided for @cannotCancelApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot Cancel Application'**
+  String get cannotCancelApply;
+
+  /// No description provided for @selectedAsDoer.
+  ///
+  /// In en, this message translates to:
+  /// **'You have been selected as the doer.'**
+  String get selectedAsDoer;
+
+  /// No description provided for @cannotFinishDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot Finish Deal'**
+  String get cannotFinishDeal;
+
+  /// No description provided for @doerCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The doer has cancelled the deal.'**
+  String get doerCancelled;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

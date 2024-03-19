@@ -14,6 +14,7 @@ import '../../models/search_query.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
+import '../../utils/dialog.dart';
 import '../../utils/network.dart';
 import '../../widgets/navigation.dart';
 import '../../widgets/network_aware.dart';
@@ -46,15 +47,17 @@ class _HomeScreenState extends State<HomeScreen> {
               ElevatedButton(
                 onPressed: () {
                   GetIt.instance.get<Logger>().i(GetIt.instance.get<User>().token);
-                  Navigator.of(context).pushAndRemoveUntil(
-                    MaterialPageRoute(
-                      builder: (context) => const DealAppLayout(
-                        index: 1,
-                        lastIndex: 0,
-                      ),
-                    ),
-                    (route) => false,
-                  );
+                  // Navigator.of(context).pushAndRemoveUntil(
+                  //   MaterialPageRoute(
+                  //     builder: (context) => const DealAppLayout(
+                  //       index: 1,
+                  //       lastIndex: 0,
+                  //     ),
+                  //   ),
+                  //   (route) => false,
+                  // );
+
+                  // reviewSubmittedDialog(context: context, onClosed: () {});
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white,

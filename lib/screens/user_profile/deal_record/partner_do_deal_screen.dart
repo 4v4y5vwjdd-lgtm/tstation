@@ -25,6 +25,7 @@ import '../../../utils/toast.dart';
 import '../../../widgets/network_aware.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
+import 'review_screen.dart';
 import 'static_records/cancelled_deal_screen.dart';
 import 'static_records/completed_deal_screen.dart';
 import 'static_records/failed_deal_screen.dart';
@@ -358,11 +359,23 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                               );
                                             } else {
                                               if (!context.mounted) return;
-                                              reviewNotPublishedDialog(
+                                              genericDialog(
                                                 context: context,
-                                                order: order,
-                                                partner: dealer,
-                                                isOwner: user.id == dealer.id,
+                                                title: L10n.of(context)!.reviewFirst,
+                                                msg: L10n.of(context)!.checkAfterReview,
+                                                buttonText: L10n.of(context)!.goToReview,
+                                                onDismissed: () {
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                      builder: (context) => ReviewScreen(
+                                                        order: order,
+                                                        partner: dealer,
+                                                        payment: order.payment,
+                                                        isOwner: user.id == dealer.id,
+                                                      ),
+                                                    ),
+                                                  );
+                                                },
                                               );
                                             }
                                             context.loaderOverlay.hide();

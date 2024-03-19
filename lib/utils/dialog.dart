@@ -38,9 +38,53 @@ import '../widgets/navigation.dart';
 import '../widgets/screen/view_order_screen.dart';
 import 'location.dart';
 
-/// Every dialogs / modals used in this project
+/// Dialogs / modals used in this project
 
-// TODO refactor generic dialogs
+void genericDialog({
+  required BuildContext context,
+  required String title,
+  required String msg,
+  String? buttonText,
+  Function()? onDismissed,
+}) {
+  Dialogs.materialDialog(
+    context: context,
+    title: title,
+    msg: msg,
+    msgAlign: TextAlign.center,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    actions: [
+      ElevatedButton(
+        onPressed: () {
+          Navigator.of(navigatorKey.currentContext!).pop();
+          onDismissed?.call();
+        },
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          backgroundColor: AppColor.primary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(5),
+          ),
+          padding: EdgeInsets.zero,
+          fixedSize: const Size(75, 5),
+        ),
+        child: Text(
+          buttonText ?? L10n.of(context)!.close,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+          ),
+        ),
+      ),
+    ],
+  );
+}
 
 void showPriceUpdateModal({
   required Order order,
@@ -190,9 +234,20 @@ void showPriceUpdateModal({
                             }
                           } else {
                             Navigator.of(context).pop();
-                            cannotSaveDialog(
-                              navigatorKey.currentContext!,
-                              order: order,
+                            genericDialog(
+                              context: context,
+                              title: L10n.of(context)!.cantSave,
+                              msg: L10n.of(context)!.userApplying,
+                              buttonText: L10n.of(context)!.checkNow,
+                              onDismissed: () async {
+                                await Order.getDealById(context: context, ids: deal.id).then((newOrder) {
+                                  Navigator.of(context).pushReplacement(
+                                    MaterialPageRoute(
+                                      builder: (context) => ApplicationSelectionScreen(order: newOrder),
+                                    ),
+                                  );
+                                });
+                              },
                             );
                             context.loaderOverlay.hide();
                           }
@@ -464,7 +519,19 @@ void Function()? finishDealDialog({
                       (deal) async {
                         if ((deal as Order).acceptStatusId == null) {
                           // Order cancelled -> accept status set to null
-                          cancelledDealDialog(context);
+                          genericDialog(
+                            context: context,
+                            title: L10n.of(context)!.cannotFinishDeal,
+                            msg: L10n.of(context)!.doerCancelled,
+                            onDismissed: () {
+                              Navigator.of(context).pop();
+                              Navigator.of(context).pushReplacement(
+                                MaterialPageRoute(
+                                  builder: (context) => const PostDealRecordsScreen(tabIndex: 4),
+                                ),
+                              );
+                            },
+                          );
                         } else {
                           await Order.finishDeal(
                             id: deal.id,
@@ -506,48 +573,6 @@ void Function()? finishDealDialog({
   return null;
 }
 
-void showDistanceLimitationDialog({
-  required BuildContext context,
-  required double remainingDistance,
-}) {
-  Dialogs.materialDialog(
-    context: context,
-    title: L10n.of(context)!.apply800Alert,
-    titleStyle: const TextStyle(
-      fontSize: 16,
-      fontWeight: FontWeight.w600,
-    ),
-    msgStyle: TextStyle(
-      color: AppColor.paragraph,
-    ),
-    msg: '${remainingDistance.abs()} Km ${L10n.of(context)!.enter800Area}',
-    msgAlign: TextAlign.center,
-    actions: [
-      ElevatedButton(
-        onPressed: () {
-          Navigator.of(context).pop();
-        },
-        style: ElevatedButton.styleFrom(
-          elevation: 0,
-          backgroundColor: AppColor.primary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(5),
-          ),
-          padding: EdgeInsets.zero,
-          fixedSize: const Size(75, 5),
-        ),
-        child: Text(
-          L10n.of(context)!.close,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 13,
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
 void applyConfirmationDialog({
   required BuildContext context,
   required Order order,
@@ -555,15 +580,6 @@ void applyConfirmationDialog({
 }) async {
   double? myLat;
   double? myLng;
-  Future<double?> getLat() async {
-    final position = await getCurrentPosition();
-    return position?.latitude;
-  }
-
-  Future<double?> getLng() async {
-    final position = await getCurrentPosition();
-    return position?.longitude;
-  }
 
   Future<double> calculateDistance(double lat1, double lon1, double lat2, double lon2) async {
     double distanceInMeters = Geolocator.distanceBetween(lat1, lon1, lat2, lon2);
@@ -575,17 +591,72 @@ void applyConfirmationDialog({
     ids: order.id,
   ).then((deal) async {
     if (Global.dealUpdateTime != null && (deal.updateTime as DateTime).isAfter(Global.dealUpdateTime!)) {
-      newVersionDealDialog(
-        context,
-        order: deal,
-        query: query,
+      genericDialog(
+        context: context,
+        title: L10n.of(context)!.newVersionDeal,
+        msg: L10n.of(context)!.dealerEdited,
+        buttonText: L10n.of(context)!.refresh,
+        onDismissed: () {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (context) => DealAppLayout(
+                lastIndex: Global.lastIndex,
+                index: query != null ? 1 : 0,
+                sortingOptions: query?.sortingOptions,
+              ),
+            ),
+            (route) => false,
+          );
+          if (query != null) {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => SearchResultScreen(
+                  query: query,
+                ),
+              ),
+            );
+          }
+          context.loaderOverlay.show();
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => ViewOrderScreen(
+                order: deal,
+                floatingButtonColor: AppColor.primary,
+                reportable: true,
+                floatingButtonText: Text(
+                  L10n.of(context)!.apply,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                  ),
+                ),
+                floatingButtonAction: () async {
+                  if (!GetIt.instance.get<User>().isLoggedIn) {
+                    AppToast.warn(L10n.of(context)!.notLoggedIn);
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const AuthenticationScreen(),
+                      ),
+                    );
+                    return;
+                  }
+                  applyConfirmationDialog(
+                    context: context,
+                    order: deal,
+                  );
+                },
+              ),
+            ),
+          );
+        },
       );
     } else {
       if (order.address != null && order.address?.radius != 0) {
         context.loaderOverlay.show();
         try {
-          myLat = await getLat();
-          myLng = await getLng();
+          Position? position = await getCurrentPosition();
+          myLat = position?.latitude;
+          myLng = position?.longitude;
         } catch (e) {
           if (!context.mounted) return;
           Dialogs.materialDialog(
@@ -638,9 +709,10 @@ void applyConfirmationDialog({
             await Future.delayed(
               const Duration(milliseconds: 0),
             ).then((value) {
-              showDistanceLimitationDialog(
+              genericDialog(
                 context: context,
-                remainingDistance: remainingDis,
+                title: L10n.of(context)!.apply800Alert,
+                msg: '${remainingDis.abs()} Km ${L10n.of(context)!.enter800Area}',
               );
             });
           }
@@ -942,9 +1014,20 @@ void unpublishDealDialog({
                       ),
                     );
                   } else {
-                    cannotSaveDialog(
-                      context,
-                      order: order,
+                    genericDialog(
+                      context: context,
+                      title: L10n.of(context)!.cantSave,
+                      msg: L10n.of(context)!.userApplying,
+                      buttonText: L10n.of(context)!.checkNow,
+                      onDismissed: () async {
+                        await Order.getDealById(context: context, ids: order.id).then((newOrder) {
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(
+                              builder: (context) => ApplicationSelectionScreen(order: newOrder),
+                            ),
+                          );
+                        });
+                      },
                     );
                   }
                 });
@@ -1161,43 +1244,6 @@ void maxNotCompleteCountDialog({
           ),
         ],
       )
-    ],
-  );
-}
-
-void reminderDialog({
-  required String msg,
-  required BuildContext context,
-}) {
-  Dialogs.materialDialog(
-    context: context,
-    titleStyle: const TextStyle(
-      fontSize: 16,
-      fontWeight: FontWeight.w600,
-    ),
-    msgStyle: TextStyle(
-      color: AppColor.paragraph,
-    ),
-    title: L10n.of(context)!.reminded,
-    msg: msg,
-    msgAlign: TextAlign.center,
-    actions: [
-      OutlinedButton(
-        style: OutlinedButton.styleFrom(
-          backgroundColor: AppColor.primary,
-          fixedSize: const Size(75, 5),
-        ),
-        onPressed: () {
-          Navigator.of(context).pop();
-        },
-        child: Text(
-          L10n.of(context)!.close,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 14,
-          ),
-        ),
-      ),
     ],
   );
 }
@@ -1524,8 +1570,8 @@ void cancelApplyDialog({
                   } else {
                     genericDialog(
                       context: context,
-                      title: '無法取消申請',
-                      msg: '您已經被選中為接單者',
+                      title: L10n.of(context)!.cannotCancelApply,
+                      msg: L10n.of(context)!.selectedAsDoer,
                       onDismissed: () {
                         Navigator.of(context).pushReplacement(
                           MaterialPageRoute(
@@ -1547,45 +1593,6 @@ void cancelApplyDialog({
             ),
           ),
         ],
-      ),
-    ],
-  );
-}
-
-void reportDialog(BuildContext context) {
-  Dialogs.materialDialog(
-    context: context,
-    title: L10n.of(context)!.reportSubmitted,
-    titleStyle: const TextStyle(
-      fontSize: 16,
-      fontWeight: FontWeight.w600,
-    ),
-    msgStyle: TextStyle(
-      color: AppColor.paragraph,
-    ),
-    msg: L10n.of(context)!.reportTip,
-    msgAlign: TextAlign.center,
-    actions: [
-      ElevatedButton(
-        onPressed: () async {
-          Navigator.pop(navigatorKey.currentContext!);
-        },
-        style: ElevatedButton.styleFrom(
-          elevation: 0,
-          backgroundColor: AppColor.primary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(5),
-          ),
-          padding: EdgeInsets.zero,
-          fixedSize: const Size(75, 5),
-        ),
-        child: Text(
-          L10n.of(context)!.close,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 13,
-          ),
-        ),
       ),
     ],
   );
@@ -1637,426 +1644,5 @@ void captchaDialog({
         }),
       ),
     ),
-  );
-}
-
-void reviewSubmittedDialog({
-  required BuildContext context,
-  required Function() onClosed,
-}) {
-  Dialogs.materialDialog(
-    context: context,
-    customViewPosition: CustomViewPosition.BEFORE_ACTION,
-    title: L10n.of(context)!.reviewSubmitted,
-    titleStyle: const TextStyle(
-      fontSize: 16,
-      fontWeight: FontWeight.w600,
-    ),
-    msgStyle: TextStyle(
-      color: AppColor.paragraph,
-    ),
-    msg: L10n.of(context)!.reviewPublish,
-    msgAlign: TextAlign.center,
-    actions: [
-      ElevatedButton(
-        onPressed: () {
-          onClosed.call();
-        },
-        style: ElevatedButton.styleFrom(
-          elevation: 0,
-          backgroundColor: AppColor.primary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(5),
-          ),
-          padding: EdgeInsets.zero,
-          fixedSize: const Size(75, 5),
-        ),
-        child: Text(
-          L10n.of(context)!.back,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 13,
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-void reviewNotPublishedDialog({
-  required BuildContext context,
-  required Order order,
-  required Partner partner,
-  required bool isOwner,
-}) {
-  Dialogs.materialDialog(
-    context: context,
-    title: L10n.of(context)!.reviewFirst,
-    msg: L10n.of(context)!.checkAfterReview,
-    titleStyle: const TextStyle(
-      fontSize: 16,
-      fontWeight: FontWeight.w600,
-    ),
-    msgStyle: TextStyle(
-      color: AppColor.paragraph,
-    ),
-    msgAlign: TextAlign.center,
-    actions: [
-      ElevatedButton(
-        onPressed: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => ReviewScreen(
-                order: order,
-                partner: partner,
-                payment: order.payment,
-                isOwner: isOwner,
-              ),
-            ),
-          );
-        },
-        style: ElevatedButton.styleFrom(
-          elevation: 0,
-          backgroundColor: AppColor.primary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(5),
-          ),
-          padding: EdgeInsets.zero,
-          fixedSize: const Size(75, 5),
-        ),
-        child: Text(
-          L10n.of(context)!.goToReview,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 13,
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-void applyFailedDialog(
-  BuildContext context, {
-  SearchQuery? query,
-}) {
-  Dialogs.materialDialog(
-    context: context,
-    title: L10n.of(context)!.cannotApply,
-    msg: L10n.of(context)!.dealInactive,
-    titleStyle: const TextStyle(
-      fontSize: 16,
-      fontWeight: FontWeight.w600,
-    ),
-    msgStyle: TextStyle(
-      color: AppColor.paragraph,
-    ),
-    actions: [
-      ElevatedButton(
-        onPressed: () {
-          Navigator.of(context).pop();
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(
-              builder: (context) => DealAppLayout(
-                lastIndex: Global.lastIndex,
-                index: query != null ? 1 : 0,
-                sortingOptions: query?.sortingOptions,
-              ),
-            ),
-            (route) => false,
-          );
-          if (query != null) {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => SearchResultScreen(
-                  query: query,
-                ),
-              ),
-            );
-          }
-        },
-        style: ElevatedButton.styleFrom(
-          elevation: 0,
-          backgroundColor: AppColor.primary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(5),
-          ),
-          padding: EdgeInsets.zero,
-          fixedSize: const Size(75, 5),
-        ),
-        child: Text(
-          L10n.of(context)!.back,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 13,
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-void cannotSaveDialog(
-  BuildContext context, {
-  required Order order,
-}) {
-  Dialogs.materialDialog(
-    context: context,
-    title: L10n.of(context)!.cantSave,
-    msg: L10n.of(context)!.userApplying,
-    titleStyle: const TextStyle(
-      fontSize: 16,
-      fontWeight: FontWeight.w600,
-    ),
-    msgStyle: TextStyle(
-      color: AppColor.paragraph,
-    ),
-    actions: [
-      ElevatedButton(
-        onPressed: () async {
-          Navigator.of(context).pop();
-          await Order.getDealById(context: context, ids: order.id).then((newOrder) {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(
-                builder: (context) => ApplicationSelectionScreen(order: newOrder),
-              ),
-            );
-          });
-        },
-        style: ElevatedButton.styleFrom(
-          elevation: 0,
-          backgroundColor: AppColor.primary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(5),
-          ),
-          padding: EdgeInsets.zero,
-          fixedSize: const Size(75, 5),
-        ),
-        child: Text(
-          L10n.of(context)!.checkNow,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 13,
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-void newVersionDealDialog(
-  BuildContext context, {
-  required Order order,
-  SearchQuery? query,
-}) async {
-  Dialogs.materialDialog(
-    context: context,
-    title: L10n.of(context)!.newVersionDeal,
-    msg: L10n.of(context)!.dealerEdited,
-    titleStyle: const TextStyle(
-      fontSize: 16,
-      fontWeight: FontWeight.w600,
-    ),
-    msgStyle: TextStyle(
-      color: AppColor.paragraph,
-    ),
-    actions: [
-      ElevatedButton(
-        onPressed: () {
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(
-              builder: (context) => DealAppLayout(
-                lastIndex: Global.lastIndex,
-                index: query != null ? 1 : 0,
-                sortingOptions: query?.sortingOptions,
-              ),
-            ),
-            (route) => false,
-          );
-          if (query != null) {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => SearchResultScreen(
-                  query: query,
-                ),
-              ),
-            );
-          }
-          context.loaderOverlay.show();
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => ViewOrderScreen(
-                order: order,
-                floatingButtonColor: AppColor.primary,
-                reportable: true,
-                floatingButtonText: Text(
-                  L10n.of(context)!.apply,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                  ),
-                ),
-                floatingButtonAction: () async {
-                  if (!GetIt.instance.get<User>().isLoggedIn) {
-                    AppToast.warn(L10n.of(context)!.notLoggedIn);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const AuthenticationScreen(),
-                      ),
-                    );
-                    return;
-                  }
-                  applyConfirmationDialog(
-                    context: context,
-                    order: order,
-                  );
-                },
-              ),
-            ),
-          );
-        },
-        style: ElevatedButton.styleFrom(
-          elevation: 0,
-          backgroundColor: AppColor.primary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(5),
-          ),
-          padding: EdgeInsets.zero,
-          fixedSize: const Size(75, 5),
-        ),
-        child: Text(
-          L10n.of(context)!.refresh,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 13,
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-void locationDisabledDialog(BuildContext context) {
-  Dialogs.materialDialog(
-    context: context,
-    title: L10n.of(context)!.locationDisabled,
-    msg: L10n.of(context)!.turnOnLocation,
-    titleStyle: const TextStyle(
-      fontSize: 16,
-      fontWeight: FontWeight.w600,
-    ),
-    msgStyle: TextStyle(
-      color: AppColor.paragraph,
-    ),
-    actions: [
-      ElevatedButton(
-        onPressed: () => Navigator.of(context).pop(),
-        style: ElevatedButton.styleFrom(
-          elevation: 0,
-          backgroundColor: AppColor.primary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(5),
-          ),
-          padding: EdgeInsets.zero,
-          fixedSize: const Size(75, 5),
-        ),
-        child: Text(
-          L10n.of(context)!.close,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 13,
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-void cancelledDealDialog(BuildContext context) {
-  Dialogs.materialDialog(
-    context: context,
-    title: '無法完成',
-    msg: '接單者已取消合作',
-    titleStyle: const TextStyle(
-      fontSize: 16,
-      fontWeight: FontWeight.w600,
-    ),
-    msgStyle: TextStyle(
-      color: AppColor.paragraph,
-    ),
-    actions: [
-      ElevatedButton(
-        onPressed: () {
-          Navigator.of(context).pop();
-          Navigator.of(context).pop();
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-              builder: (context) => const PostDealRecordsScreen(tabIndex: 4),
-            ),
-          );
-        },
-        style: ElevatedButton.styleFrom(
-          elevation: 0,
-          backgroundColor: AppColor.primary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(5),
-          ),
-          padding: EdgeInsets.zero,
-          fixedSize: const Size(75, 5),
-        ),
-        child: Text(
-          L10n.of(context)!.close,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 13,
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-void genericDialog({
-  required BuildContext context,
-  required String title,
-  required String msg,
-  String? buttonText,
-  Function()? onDismissed,
-}) {
-  Dialogs.materialDialog(
-    context: context,
-    title: title,
-    msg: msg,
-    titleStyle: const TextStyle(
-      fontSize: 16,
-      fontWeight: FontWeight.w600,
-    ),
-    msgStyle: TextStyle(
-      color: AppColor.paragraph,
-    ),
-    actions: [
-      ElevatedButton(
-        onPressed: () {
-          Navigator.of(context).pop();
-          onDismissed?.call();
-        },
-        style: ElevatedButton.styleFrom(
-          elevation: 0,
-          backgroundColor: AppColor.primary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(5),
-          ),
-          padding: EdgeInsets.zero,
-          fixedSize: const Size(75, 5),
-        ),
-        child: Text(
-          buttonText ?? L10n.of(context)!.close,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 13,
-          ),
-        ),
-      ),
-    ],
   );
 }

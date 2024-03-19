@@ -714,7 +714,20 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                       await Order.getDealById(context: context, ids: order.id)
                                                           .then((deal) {
                                                         if ((deal as Order).acceptStatusId == null) {
-                                                          cancelledDealDialog(context);
+                                                          genericDialog(
+                                                            context: context,
+                                                            title: L10n.of(context)!.cannotFinishDeal,
+                                                            msg: L10n.of(context)!.doerCancelled,
+                                                            onDismissed: () {
+                                                              Navigator.of(context).pop();
+                                                              Navigator.of(context).pushReplacement(
+                                                                MaterialPageRoute(
+                                                                  builder: (context) =>
+                                                                      const PostDealRecordsScreen(tabIndex: 4),
+                                                                ),
+                                                              );
+                                                            },
+                                                          );
                                                         } else {
                                                           finishDealDialog(
                                                             context: context,

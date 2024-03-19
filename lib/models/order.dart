@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 
@@ -10,10 +11,12 @@ import '../config/definition.dart';
 import '../enums/supported_locale.dart';
 import '../enums/verify_status.dart';
 import '../l10n/l10n.dart';
+import '../screens/search/search_result_screen.dart';
 import '../services/api.dart';
 
 import '../utils/dialog.dart';
 import '../utils/misc.dart';
+import '../widgets/navigation.dart';
 import 'order_address.dart';
 import 'paginated_data.dart';
 import 'partner.dart';
@@ -260,9 +263,31 @@ class Order {
         /// For this particular function, not logged in should be ignored,
         /// and deal not found will be handled before entering this function.
         if (context.mounted) {
-          applyFailedDialog(
-            context,
-            query: query,
+          genericDialog(
+            context: context,
+            title: L10n.of(context)!.cannotApply,
+            msg: L10n.of(context)!.dealInactive,
+            onDismissed: () {
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(
+                  builder: (context) => DealAppLayout(
+                    lastIndex: Global.lastIndex,
+                    index: query != null ? 1 : 0,
+                    sortingOptions: query?.sortingOptions,
+                  ),
+                ),
+                (route) => false,
+              );
+              if (query != null) {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => SearchResultScreen(
+                      query: query,
+                    ),
+                  ),
+                );
+              }
+            },
           );
         }
         return false;
@@ -369,7 +394,22 @@ class Order {
       return true;
     } else {
       if (context.mounted) Navigator.of(context).pop();
-      if (context.mounted) applyFailedDialog(context);
+      if (context.mounted) {
+        genericDialog(
+          context: context,
+          title: L10n.of(context)!.cannotApply,
+          msg: L10n.of(context)!.dealInactive,
+          buttonText: L10n.of(context)!.back,
+          onDismissed: () {
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => const DealAppLayout(index: 0),
+              ),
+              (route) => false,
+            );
+          },
+        );
+      }
       return false;
     }
   }

@@ -553,8 +553,9 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                   Partner dealer = (await Order.fetchOwnerData(id: deal.id))[0];
                                                   if ((deal as Order).statusId == 14 && deal.acceptStatusId == 22) {
                                                     await Order.finishDealreminder(id: deal.id).then(
-                                                      (res) => reminderDialog(
+                                                      (res) => genericDialog(
                                                         context: context,
+                                                        title: L10n.of(context)!.reminded,
                                                         msg: res,
                                                       ),
                                                     );

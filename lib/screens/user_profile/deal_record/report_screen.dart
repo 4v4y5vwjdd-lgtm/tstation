@@ -445,10 +445,14 @@ class _ReportScreenState extends State<ReportScreen> {
                                 comment: _controller.text,
                                 reasonId: json.encode(selectedReasonIds),
                                 images: _selectedImages?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
-                              ).then((value) {
+                              ).then((success) {
                                 Navigator.of(context).pop();
-                                if (value) {
-                                  reportDialog(context);
+                                if (success) {
+                                  genericDialog(
+                                    context: context,
+                                    title: L10n.of(context)!.reportSubmitted,
+                                    msg: L10n.of(context)!.reportTip,
+                                  );
                                 }
                                 context.loaderOverlay.hide();
                               });
@@ -465,10 +469,14 @@ class _ReportScreenState extends State<ReportScreen> {
                                 comment: _controller.text,
                                 reasonId: json.encode(selectedReasonIds),
                                 images: _selectedImages?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
-                              ).then((value) {
+                              ).then((success) {
                                 Navigator.of(context).pop();
-                                if (value) {
-                                  reportDialog(context);
+                                if (success) {
+                                  genericDialog(
+                                    context: context,
+                                    title: L10n.of(context)!.reportSubmitted,
+                                    msg: L10n.of(context)!.reportTip,
+                                  );
                                 }
                                 context.loaderOverlay.hide();
                               });

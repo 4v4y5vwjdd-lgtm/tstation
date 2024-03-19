@@ -85,8 +85,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                     Partner dealer = (await Order.fetchOwnerData(id: deal.id))[0];
                     if ((deal as Order).statusId == 14 && deal.acceptStatusId == 22) {
                       await Order.finishDealreminder(id: deal.id).then(
-                        (res) => reminderDialog(
+                        (res) => genericDialog(
                           context: context,
+                          title: L10n.of(context)!.reminded,
                           msg: res,
                         ),
                       );
@@ -197,7 +198,19 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                         final GlobalKey formKey = GlobalKey<FormState>();
                         await Order.getDealById(context: context, ids: widget.order.id).then((deal) {
                           if ((deal as Order).acceptStatusId == null) {
-                            cancelledDealDialog(context);
+                            genericDialog(
+                              context: context,
+                              title: L10n.of(context)!.cannotFinishDeal,
+                              msg: L10n.of(context)!.doerCancelled,
+                              onDismissed: () {
+                                Navigator.of(context).pop();
+                                Navigator.of(context).pushReplacement(
+                                  MaterialPageRoute(
+                                    builder: (context) => const PostDealRecordsScreen(tabIndex: 4),
+                                  ),
+                                );
+                              },
+                            );
                           } else {
                             finishDealDialog(
                               context: context,
@@ -1037,7 +1050,19 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                           await Order.getDealById(context: context, ids: widget.order.id).then((deal) {
                                             if ((deal as Order).acceptStatusId == null) {
                                               // Order cancelled -> accept status set to null
-                                              cancelledDealDialog(context);
+                                              genericDialog(
+                                                context: context,
+                                                title: L10n.of(context)!.cannotFinishDeal,
+                                                msg: L10n.of(context)!.doerCancelled,
+                                                onDismissed: () {
+                                                  Navigator.of(context).pop();
+                                                  Navigator.of(context).pushReplacement(
+                                                    MaterialPageRoute(
+                                                      builder: (context) => const PostDealRecordsScreen(tabIndex: 4),
+                                                    ),
+                                                  );
+                                                },
+                                              );
                                             } else {
                                               finishDealDialog(
                                                 context: context,
@@ -1085,8 +1110,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   Partner dealer = (await Order.fetchOwnerData(id: deal.id))[0];
                                   if ((deal as Order).statusId == 14 && deal.acceptStatusId == 22) {
                                     await Order.finishDealreminder(id: deal.id).then(
-                                      (res) => reminderDialog(
+                                      (res) => genericDialog(
                                         context: context,
+                                        title: L10n.of(context)!.reminded,
                                         msg: res,
                                       ),
                                     );

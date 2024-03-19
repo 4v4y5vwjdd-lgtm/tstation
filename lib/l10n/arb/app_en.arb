@@ -396,5 +396,9 @@
   "unregisterPhoneNumber": "Unregistered phone number will be registered automatically once it is authenticated.",
   "notification": "Notifications",
   "reviewFirst": "Please leave the other user a review before viewing",
-  "checkAfterReview": "After you review the other user, your review of this deal will be published in your personal profile."
+  "checkAfterReview": "After you review the other user, your review of this deal will be published in your personal profile.",
+  "cannotCancelApply": "Cannot Cancel Application",
+  "selectedAsDoer": "You have been selected as the doer.",
+  "cannotFinishDeal": "Cannot Finish Deal",
+  "doerCancelled": "The doer has cancelled the deal."
 }

@@ -26,6 +26,7 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../widgets/network_aware.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
+import 'review_screen.dart';
 import 'static_records/cancelled_deal_screen.dart';
 import 'static_records/completed_deal_screen.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
@@ -354,11 +355,23 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                                   );
                                                 } else {
                                                   if (!context.mounted) return;
-                                                  reviewNotPublishedDialog(
+                                                  genericDialog(
                                                     context: context,
-                                                    order: order,
-                                                    partner: doer,
-                                                    isOwner: user.id == dealer.id,
+                                                    title: L10n.of(context)!.reviewFirst,
+                                                    msg: L10n.of(context)!.checkAfterReview,
+                                                    buttonText: L10n.of(context)!.goToReview,
+                                                    onDismissed: () {
+                                                      Navigator.of(context).push(
+                                                        MaterialPageRoute(
+                                                          builder: (context) => ReviewScreen(
+                                                            order: order,
+                                                            partner: doer,
+                                                            payment: order.payment,
+                                                            isOwner: user.id == dealer.id,
+                                                          ),
+                                                        ),
+                                                      );
+                                                    },
                                                   );
                                                 }
                                                 context.loaderOverlay.hide();

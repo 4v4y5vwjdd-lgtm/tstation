@@ -24,6 +24,7 @@ import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/validation.dart';
 import '../../widgets/tag/component/tag_form_field.dart';
+import '../user_profile/deal_record/application_selection/application_selection_screen.dart';
 import '../user_profile/deal_record/payment_process_detail_screen.dart';
 import '../user_profile/deal_record/post_deal_records_screen.dart';
 
@@ -450,7 +451,21 @@ class _OrderScreenState extends State<OrderScreen> {
       ).then((deal) {
         if (deal.applicantsId != null && deal.applicantsId!.isNotEmpty) {
           context.loaderOverlay.hide();
-          cannotSaveDialog(context, order: deal);
+          genericDialog(
+            context: context,
+            title: L10n.of(context)!.cantSave,
+            msg: L10n.of(context)!.userApplying,
+            buttonText: L10n.of(context)!.checkNow,
+            onDismissed: () async {
+              await Order.getDealById(context: context, ids: deal.id).then((newOrder) {
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(
+                    builder: (context) => ApplicationSelectionScreen(order: newOrder),
+                  ),
+                );
+              });
+            },
+          );
           setState(() {
             _notUpdated = true;
           });

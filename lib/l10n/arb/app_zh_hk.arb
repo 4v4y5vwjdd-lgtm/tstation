@@ -393,5 +393,9 @@
   "unregisterPhoneNumber": "未註冊的手機號驗證通過後將自動註冊",
   "notification": "消息",
   "reviewFirst": "查看前請給對方評價",
-  "checkAfterReview": "評價對方後您得到此任務的評價會發佈在您的個人檔案。"
+  "checkAfterReview": "評價對方後您得到此任務的評價會發佈在您的個人檔案。",
+  "cannotCancelApply": "無法取消申請",
+  "selectedAsDoer": "您已經被選中為接單者",
+  "cannotFinishDeal": "無法完成",
+  "doerCancelled": "接單者已提出取消合作"
 }

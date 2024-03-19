@@ -1187,6 +1187,18 @@ class L10nZh extends L10n {
 
   @override
   String get checkAfterReview => '评价对方后您得到此任务的评价会发布在您的个人档案。';
+
+  @override
+  String get cannotCancelApply => '无法取消申请';
+
+  @override
+  String get selectedAsDoer => '您已经被选中为接单者';
+
+  @override
+  String get cannotFinishDeal => '无法完成';
+
+  @override
+  String get doerCancelled => '接单者已提出取消合作';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2374,4 +2386,16 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get checkAfterReview => '評價對方後您得到此任務的評價會發佈在您的個人檔案。';
+
+  @override
+  String get cannotCancelApply => '無法取消申請';
+
+  @override
+  String get selectedAsDoer => '您已經被選中為接單者';
+
+  @override
+  String get cannotFinishDeal => '無法完成';
+
+  @override
+  String get doerCancelled => '接單者已提出取消合作';
 }
