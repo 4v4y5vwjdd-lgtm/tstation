@@ -103,7 +103,7 @@ class DealRecord extends StatelessWidget {
                               text: order.statusId == 12 &&
                                       order.applicantsId?.length != null &&
                                       order.applicantsId!.isNotEmpty &&
-                                      user.id == order.ownerId
+                                      user.id == order.owner?.id
                                   ? L10n.of(context)!.toBeAccepted
                                   : displayStatus!.replaceAll(RegExp(r'\.'), ''),
                               style: TextStyle(
@@ -166,7 +166,7 @@ class DealRecord extends StatelessWidget {
                                   ),
                                   Flexible(
                                     child: Text(
-                                      order.ownerUsername,
+                                      order.owner?.username ?? '',
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: AppColor.paragraph,
@@ -286,7 +286,7 @@ class DealRecord extends StatelessWidget {
                                             ),
                                             Flexible(
                                               child: Text(
-                                                order.ownerUsername,
+                                                order.owner?.username ?? '',
                                                 style: TextStyle(
                                                   fontSize: 12,
                                                   color: AppColor.paragraph,
@@ -406,7 +406,7 @@ class DealRecord extends StatelessWidget {
                                     ),
                                     order.statusId == 14 &&
                                             order.remindedTime != null &&
-                                            order.ownerId == user.id &&
+                                            order.owner?.id == user.id &&
                                             enableReminder
                                         ? Container(
                                             padding: const EdgeInsets.only(top: 10),

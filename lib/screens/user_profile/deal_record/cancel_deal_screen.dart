@@ -23,8 +23,8 @@ import '../widgets/deal_record.dart';
 
 import 'do_deal_records_screen.dart';
 import 'post_deal_records_screen.dart';
-import 'reply_screen.dart';
 import 'review_screen.dart';
+import 'static_records/cancelled_deal_screen.dart';
 import 'waiting_deal_screen.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -93,7 +93,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
 
   @override
   Widget build(BuildContext context) {
-    bool isOwner = widget.order.ownerId == _user.id;
+    bool isOwner = widget.order.owner?.id == _user.id;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.primary,
@@ -351,7 +351,6 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                             partner: widget.partner,
                                             isOwner: isOwner,
                                             payment: deal.payment,
-                                            replyDetails: deal.replyDetails,
                                           )
                                         : ReviewScreen(
                                             order: deal,
@@ -368,18 +367,21 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                               context: context,
                               title: '無法取消合作',
                               msg: '對方已提出取消合作',
-                              buttonText: '前往回應',
+                              buttonText: L10n.of(context)!.checkNow,
                               onDismissed: () async {
-                                await Order.getCancellation(id: deal.id).then((cancelledOrder) {
+                                await Order.getDealById(context: context, ids: deal.id).then((newOrder) async {
+                                  Map<String, dynamic>? reply =
+                                      await Order.fetchCancellation(id: (newOrder as Order).cancelId!);
+                                  Partner? partner = await Partner.fetchPartnerById(newOrder.cancelledUserId!);
+                                  if (!context.mounted) return;
                                   Navigator.of(context).pushReplacement(
                                     MaterialPageRoute(
-                                      builder: (context) => ReplyScreen(
-                                        order: deal,
-                                        partner: widget.partner,
-                                        payment: deal.payment,
-                                        cancelledOrder: cancelledOrder,
-                                        replyDetails: cancelledOrder?.replyDetails,
-                                        isOwner: isOwner,
+                                      builder: (context) => CancelledDealScreen(
+                                        order: newOrder,
+                                        payment: newOrder.payment,
+                                        replyDetails: reply!,
+                                        partner: partner!,
+                                        isPost: partner.id == newOrder.owner?.id,
                                       ),
                                     ),
                                   );

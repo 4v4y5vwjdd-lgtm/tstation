@@ -95,7 +95,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
-                if (user.id == widget.order.ownerId || user.id == widget.doer.id) ...[
+                if (user.id == widget.order.owner?.id || user.id == widget.doer.id) ...[
                   LayoutBox(
                     title: L10n.of(context)!.completedDeal,
                     child: Padding(

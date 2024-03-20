@@ -400,5 +400,6 @@
   "cannotCancelApply": "Cannot Cancel Application",
   "selectedAsDoer": "You have been selected as the doer.",
   "cannotFinishDeal": "Cannot Finish Deal",
-  "doerCancelled": "The doer has cancelled the deal."
+  "doerCancelled": "The doer has cancelled the deal.",
+  "entire": "Entire "
 }

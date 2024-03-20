@@ -374,7 +374,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                     itemCount: _orders.length,
                                     itemBuilder: (context, index) {
                                       Order order = _orders[index];
-                                      bool isOwner = order.ownerId == _user.id;
+                                      bool isOwner = order.owner?.id == _user.id;
                                       bool apply = isApplying(
                                         order.applicantsId,
                                         _user.id,
@@ -404,7 +404,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                     ),
                                     itemBuilder: (context, index) {
                                       Order order = _orders[index];
-                                      bool isOwner = order.ownerId == _user.id;
+                                      bool isOwner = order.owner?.id == _user.id;
                                       bool apply = isApplying(
                                         order.applicantsId,
                                         _user.id,

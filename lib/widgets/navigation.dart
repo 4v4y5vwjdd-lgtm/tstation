@@ -1,4 +1,3 @@
-
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -78,7 +77,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     NotificationScreen(
       onRead: (count) async {
         Global.notificationCount = count ?? await DealNotification.count();
-        print(count);
         setState(() {});
       },
     ),

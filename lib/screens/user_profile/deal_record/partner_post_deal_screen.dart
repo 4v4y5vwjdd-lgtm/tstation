@@ -117,7 +117,8 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
       _scrollListener();
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
-    } catch (e) {
+    } catch (e, s) {
+      debugPrintStack(stackTrace: s);
       if (mounted) AppToast.warn(L10n.of(context)!.noResult);
     } finally {}
   }
@@ -412,23 +413,24 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                               order: order,
                                               showBorder: true,
                                               disableUsername: true,
-                                              customTime: DateTime.parse(order.replyDetails?['created_at']),
+                                              customTime: order.cancelTime,
                                               onTap: () async {
                                                 context.loaderOverlay.show();
-                                                Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
+                                                Partner? partner;
                                                 Map<String, dynamic>? replyDetails =
-                                                    await Order.getDealReplyDetails(id: order.id);
-                                                Partner doer = order.finalApplicant!;
+                                                    await Order.fetchCancellation(id: order.cancelId!);
+                                                if (order.cancelledUserId != null) {
+                                                  partner = await Partner.fetchPartnerById(order.cancelledUserId!);
+                                                  partner = await Partner.fetchPartnerById(order.cancelledUserId!);
+                                                }
                                                 if (!context.mounted) return;
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
                                                     builder: (context) => CancelledDealScreen(
                                                       order: order,
-                                                      payment: payment,
+                                                      payment: order.payment,
                                                       replyDetails: replyDetails ?? {},
-                                                      dealer: order.owner!,
-                                                      doer: doer,
-                                                      enablePaymentDetails: false,
+                                                      partner: partner!,
                                                       isPost: true,
                                                     ),
                                                   ),

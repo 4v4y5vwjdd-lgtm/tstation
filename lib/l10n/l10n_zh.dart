@@ -250,7 +250,7 @@ class L10nZh extends L10n {
   String get edit => '更改资料';
 
   @override
-  String get cancelDeal => '取消合作';
+  String get cancelDeal => '提出取消';
 
   @override
   String get done => '确定完成';
@@ -297,13 +297,13 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get proposeCancelDeal => '提出取消合作';
+  String get proposeCancelDeal => '提出取消';
 
   @override
-  String get cancelDealConfirm => '确定要取消合作?';
+  String get cancelDealConfirm => '确定要提出取消合作?';
 
   @override
-  String get cancelDealRecordTip => '*取消合作将会记录在你的个人评级档案';
+  String get cancelDealRecordTip => '*提出取消将会记录在你的个人评级档案';
 
   @override
   String get no => '否';
@@ -312,7 +312,7 @@ class L10nZh extends L10n {
   String get yes => '是';
 
   @override
-  String get afterCancelDealTip => '递交取消合作后系统会为你把任务转为<待申请>';
+  String get afterCancelDealTip => '提出取消后系统会为你把任务转为<待申请>';
 
   @override
   String get cancelReasons => '取消原因';
@@ -931,7 +931,7 @@ class L10nZh extends L10n {
   String get searchDeal => '搜寻任务';
 
   @override
-  String get cancelledDeal => '取消合作';
+  String get cancelledDeal => '提出取消';
 
   @override
   String get locationDisabled => '位置权限未开启';
@@ -1199,6 +1199,9 @@ class L10nZh extends L10n {
 
   @override
   String get doerCancelled => '接单者已提出取消合作';
+
+  @override
+  String get entire => '全';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1449,7 +1452,7 @@ class L10nZhHk extends L10nZh {
   String get edit => '更改資料';
 
   @override
-  String get cancelDeal => '取消合作';
+  String get cancelDeal => '提出取消';
 
   @override
   String get done => '確定完成';
@@ -1496,13 +1499,13 @@ class L10nZhHk extends L10nZh {
   }
 
   @override
-  String get proposeCancelDeal => '提出取消合作';
+  String get proposeCancelDeal => '提出取消';
 
   @override
-  String get cancelDealConfirm => '確定要取消合作?';
+  String get cancelDealConfirm => '確定要提出取消合作?';
 
   @override
-  String get cancelDealRecordTip => '*取消合作將會記錄在你的個人評級檔案';
+  String get cancelDealRecordTip => '*提出取消將會記錄在你的個人評級檔案';
 
   @override
   String get no => '否';
@@ -1511,7 +1514,7 @@ class L10nZhHk extends L10nZh {
   String get yes => '是';
 
   @override
-  String get afterCancelDealTip => '遞交取消合作後系統會為你把任務轉為<待申請>';
+  String get afterCancelDealTip => '提出取消後系統會為你把任務轉為<待申請>';
 
   @override
   String get cancelReasons => '取消原因';
@@ -2130,7 +2133,7 @@ class L10nZhHk extends L10nZh {
   String get searchDeal => '搜尋任務';
 
   @override
-  String get cancelledDeal => '取消合作';
+  String get cancelledDeal => '提出取消';
 
   @override
   String get locationDisabled => '位置權限未開啟';
@@ -2398,4 +2401,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get doerCancelled => '接單者已提出取消合作';
+
+  @override
+  String get entire => '全';
 }

@@ -15,7 +15,6 @@ import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
-import '../../../models/payment.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -696,7 +695,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                     () {
                                                       if (doerFinish && order.acceptStatusId == 32) {
                                                         return;
-                                                      } else if (order.replyDetails?['count'] != 2) {
+                                                      } else if ({}['count'] != 2) {
                                                         dealDisputeDialog(
                                                           context: context,
                                                           order: order,
@@ -761,7 +760,6 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                           return WaitingDealScreen(
                                                             order: order,
                                                             payment: order.payment,
-                                                            replyDetails: order.replyDetails,
                                                             partner: order.finalApplicant!,
                                                             isOwner: true,
                                                           );
@@ -855,32 +853,23 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                       showBorder: true,
                                                       onTap: () async {
                                                         context.loaderOverlay.show();
-                                                        Map<String, dynamic>? replyDetails = order.replyDetails;
-                                                        Payment? payment;
-                                                        Order? cancelledOrder;
-                                                        if (replyDetails != null) {
-                                                          payment = await Payment.fetchPaymentDetails(
-                                                              id: replyDetails['deal_id']);
-                                                          if (!context.mounted) return;
-                                                          cancelledOrder = (await Order.getDealById(
-                                                              context: context, ids: replyDetails['deal_id']));
-                                                          if (!context.mounted) return;
-                                                          Navigator.of(context).push(
-                                                            MaterialPageRoute(
-                                                              builder: (context) {
-                                                                return ReplyScreen(
-                                                                  order: order,
-                                                                  partner: order.finalApplicant!,
-                                                                  payment: payment,
-                                                                  replyDetails: replyDetails,
-                                                                  cancelledOrder: cancelledOrder,
-                                                                  isOwner: true,
-                                                                );
-                                                              },
-                                                            ),
-                                                          );
-                                                          context.loaderOverlay.hide();
-                                                        }
+                                                        Map<String, dynamic>? replyDetails =
+                                                            await Order.fetchCancellation(id: order.id);
+                                                        if (!context.mounted) return;
+                                                        Navigator.of(context).push(
+                                                          MaterialPageRoute(
+                                                            builder: (context) {
+                                                              return ReplyScreen(
+                                                                order: order,
+                                                                partner: order.finalApplicant!,
+                                                                payment: order.payment,
+                                                                replyDetails: replyDetails,
+                                                                isOwner: true,
+                                                              );
+                                                            },
+                                                          ),
+                                                        );
+                                                        context.loaderOverlay.hide();
                                                       },
                                                     ),
                                                   ],

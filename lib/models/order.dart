@@ -30,8 +30,6 @@ import 'user.dart';
 class Order {
   const Order({
     required this.id,
-    required this.ownerId,
-    required this.ownerUsername,
     required this.title,
     required this.priceHistory,
     required this.price,
@@ -55,7 +53,8 @@ class Order {
     this.verify,
     this.views,
     this.payment,
-    this.replyDetails,
+    this.cancelId,
+    this.cancelledUserId,
     this.owner,
     required this.reviews,
     required this.createTime,
@@ -64,12 +63,11 @@ class Order {
     required this.confirmedTime,
     required this.remindedTime,
     required this.startTime,
+    required this.cancelTime,
     required this.completedRemarks,
   });
 
   final int id;
-  final int ownerId;
-  final String ownerUsername;
   final String title;
   final num price;
   final num finalPrice;
@@ -92,7 +90,8 @@ class Order {
   final VerifyStatus? verify;
   final int? views;
   final Payment? payment;
-  final Map<String, dynamic>? replyDetails;
+  final int? cancelId;
+  final int? cancelledUserId;
   final Partner? finalApplicant;
   final Partner? owner;
   final List<Tag>? tags;
@@ -102,13 +101,12 @@ class Order {
   final DateTime? completeTime;
   final DateTime? confirmedTime;
   final DateTime? startTime;
+  final DateTime? cancelTime;
   final String? completedRemarks;
 
   static Order fromJson(Map<String, dynamic> json) {
     return Order(
       id: json['id'],
-      ownerId: json['user']['id'],
-      ownerUsername: json['user']['username'],
       title: json['title'],
       price: json['price'],
       priceHistory: (json['price_history'] as List).map((e) => Map<String, num>.from(e)).toList(),
@@ -167,7 +165,8 @@ class Order {
       verify: VerifyStatus.fromFieldName(json['verify']),
       views: json['views'],
       payment: json['payment'] == null ? null : Payment.fromJson(json['payment']),
-      replyDetails: json['reply'],
+      cancelId: json['cancel_id'],
+      cancelledUserId: json['cancelled_user_id'],
       owner: json['owner'] == null ? null : Partner.fromJson(json['owner']),
       finalApplicant: json['final_applicant'] == null ? null : Partner.fromJson(json['final_applicant']),
       reviews: (json['reviews'] as List).isNotEmpty
@@ -178,6 +177,7 @@ class Order {
       completeTime: json['completed_at'] != null ? toUtc(json['completed_at']) : null,
       confirmedTime: json['confirmed_at'] != null ? toUtc(json['confirmed_at']) : null,
       startTime: json['started_at'] != null ? toUtc(json['started_at']) : null,
+      cancelTime: json['cancelled_at'] != null ? toUtc(json['cancelled_at']) : null,
       remindedTime: json['reminded_at'] != null ? toUtc(json['reminded_at']) : null,
       completedRemarks: json['completed_remarks'],
     );
@@ -518,7 +518,7 @@ class Order {
     var res = await Api().post(path: '/api/order/cancel', payload: {
       'id': id,
       'comment': comment,
-      'reason_id': reasonId,
+      'reason': reasonId,
     });
     if (res?.success ?? false) {
       AppToast.success(res?.message ?? '');
@@ -606,19 +606,6 @@ class Order {
     }
   }
 
-  static Future<Order?> getCancellation({
-    required int id,
-  }) async {
-    var res = await Api().get(
-      path: '/api/order/cancel/$id',
-    );
-    if (res?.success ?? false) {
-      return Order.fromJson(res!.data!['deal']);
-    } else {
-      return null;
-    }
-  }
-
   static Future<List<dynamic>> getCancellationReason({
     required int id,
   }) async {
@@ -657,11 +644,11 @@ class Order {
     }
   }
 
-  static Future<Map<String, dynamic>?> getDealReplyDetails({
+  static Future<Map<String, dynamic>?> fetchCancellation({
     required int id,
   }) async {
     var res = await Api().get(
-      path: '/api/order/reply/$id',
+      path: '/api/order/cancel/$id',
     );
     if (res?.success ?? false) {
       return res?.data!;

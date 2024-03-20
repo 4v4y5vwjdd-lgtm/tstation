@@ -18,8 +18,6 @@ import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
-import '../../../models/partner.dart';
-import '../../../models/payment.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -503,7 +501,6 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                       return WaitingDealScreen(
                                                         order: order,
                                                         partner: order.owner!,
-                                                        replyDetails: null,
                                                         payment: order.payment,
                                                         isOwner: false,
                                                       );
@@ -557,23 +554,24 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                     );
                                                   } else if (deal.acceptStatusId == 32) {
                                                     if (!context.mounted) return;
+
                                                     genericDialog(
                                                       context: context,
                                                       title: '無法提醒',
                                                       msg: '出單者已提出沒有完成',
-                                                      buttonText: '前往回應',
+                                                      buttonText: L10n.of(context)!.checkNow,
                                                       onDismissed: () async {
-                                                        Navigator.of(context).pushReplacement(
-                                                          MaterialPageRoute(
-                                                            builder: (context) => ReplyScreen(
-                                                              order: deal,
-                                                              partner: deal.owner!,
-                                                              payment: deal.payment,
-                                                              isOwner: false,
-                                                              replyDetails: deal.replyDetails,
-                                                            ),
-                                                          ),
-                                                        );
+                                                        // Navigator.of(context).pushReplacement(
+                                                        //   MaterialPageRoute(
+                                                        //     builder: (context) => ReplyScreen(
+                                                        //       order: deal,
+                                                        //       partner: deal.owner!,
+                                                        //       payment: deal.payment,
+                                                        //       isOwner: false,
+                                                        //       replyDetails: {},
+                                                        //     ),
+                                                        //   ),
+                                                        // );
                                                       },
                                                     );
                                                   } else if (deal.statusId == 15) {
@@ -619,7 +617,6 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                       return WaitingDealScreen(
                                                         order: order,
                                                         partner: order.owner!,
-                                                        replyDetails: null,
                                                         payment: order.payment,
                                                         isOwner: false,
                                                         enableReminder: true,
@@ -712,20 +709,6 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                             showBorder: true,
                                             onTap: () async {
                                               context.loaderOverlay.show();
-                                              Map<String, dynamic>? replyDetails = order.replyDetails;
-                                              Payment? payment;
-                                              Order? cancelledOrder;
-                                              if (replyDetails != null) {
-                                                payment = await Payment.fetchPaymentDetails(
-                                                  id: replyDetails['deal_id'],
-                                                );
-                                                if (context.mounted) {
-                                                  cancelledOrder = order.statusId == 19
-                                                      ? (await Order.getDealById(
-                                                          context: context, ids: replyDetails['deal_id']))
-                                                      : null;
-                                                }
-                                              }
                                               if (context.mounted) {
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
@@ -733,9 +716,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                       return ReplyScreen(
                                                         order: order,
                                                         partner: order.owner!,
-                                                        payment: payment,
-                                                        replyDetails: replyDetails,
-                                                        cancelledOrder: cancelledOrder,
+                                                        payment: order.payment,
                                                         isOwner: false,
                                                       );
                                                     },

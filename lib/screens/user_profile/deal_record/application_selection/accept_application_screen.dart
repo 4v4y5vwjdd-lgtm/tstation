@@ -115,7 +115,6 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                             partner: widget.partner,
                             isOwner: true,
                             payment: newOrder?.payment ?? widget.order.payment,
-                            replyDetails: null,
                           ),
                         ),
                       );

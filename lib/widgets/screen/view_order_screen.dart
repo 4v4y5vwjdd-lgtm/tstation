@@ -179,7 +179,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             PopupMenuItem(
               value: 3,
               onTap: () async {
-                Partner? owner = await Partner.fetchPartnerById(widget.order.ownerId);
+                Partner? owner = await Partner.fetchPartnerById(widget.order.owner!.id);
                 if (_user.isLoggedIn) {
                   if (!mounted) return;
                   Navigator.of(context).push(
@@ -214,7 +214,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
               ),
             ),
           ],
-          if (widget.order.statusId == 12 && _user.id == widget.order.ownerId) ...[
+          if (widget.order.statusId == 12 && _user.id == widget.order.owner?.id) ...[
             const PopupMenuDivider(
               height: 5,
             ),
@@ -456,7 +456,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 width: 3,
                               ),
                               Text(
-                                widget.order.ownerId != _user.id
+                                widget.order.owner?.id != _user.id
                                     ? L10n.of(context)!.dealWarned
                                     : L10n.of(context)!.dealInvisible,
                                 style: TextStyle(
@@ -959,7 +959,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       MaterialPageRoute(
                                         builder: (context) => PartnerDetailsScreen(
                                           partner: widget.order.owner!,
-                                          isUser: widget.order.ownerId == _user.id,
+                                          isUser: widget.order.owner?.id == _user.id,
                                         ),
                                       ),
                                     );

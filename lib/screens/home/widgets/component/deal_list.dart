@@ -71,7 +71,7 @@ class DealList extends StatelessWidget {
                               text: order.statusId == 12 &&
                                       order.applicantsId?.length != null &&
                                       order.applicantsId!.isNotEmpty &&
-                                      GetIt.instance.get<User>().id == order.ownerId
+                                      GetIt.instance.get<User>().id == order.owner?.id
                                   ? L10n.of(context)!.toBeAccepted
                                   : displayStatus!.replaceAll(RegExp(r'\.'), ''),
                               style: TextStyle(
@@ -131,7 +131,7 @@ class DealList extends StatelessWidget {
                                 ),
                                 Flexible(
                                   child: Text(
-                                    order.ownerUsername,
+                                    order.owner?.username ?? '',
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: AppColor.paragraph,
@@ -213,7 +213,7 @@ class DealList extends StatelessWidget {
                                     size: 16,
                                   ),
                                   Text(
-                                    order.ownerUsername,
+                                    order.owner?.username ?? '',
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: AppColor.paragraph,

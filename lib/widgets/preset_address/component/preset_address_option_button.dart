@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../models/address.dart';
 import '../../../styles/color.dart';
 
@@ -53,8 +54,7 @@ class _PresetAddressOptionButtonState extends State<PresetAddressOptionButton> {
         ),
         padding: const EdgeInsets.all(8),
         child: Text(
-          // widget.all ? '全${widget.option!.name}' : widget.option!.name,
-          widget.option!.name,
+          widget.all ? '${L10n.of(context)!.entire}${widget.option!.name}' : widget.option!.name,
           style: TextStyle(
             color: _isSelected ? Colors.white : AppColor.primary,
             fontSize: 14,

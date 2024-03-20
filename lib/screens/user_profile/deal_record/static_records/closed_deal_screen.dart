@@ -40,7 +40,7 @@ class ClosedDealScreen extends StatelessWidget {
           },
         ),
         title: Text(
-          order.ownerId == user.id ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
+          order.owner?.id == user.id ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -158,7 +158,7 @@ class ClosedDealScreen extends StatelessWidget {
                 const SizedBox(
                   height: 20,
                 ),
-                if (order.verify == VerifyStatus.warning && order.ownerId == user.id)
+                if (order.verify == VerifyStatus.warning && order.owner?.id == user.id)
                   SizedBox(
                     width: 300,
                     child: Padding(

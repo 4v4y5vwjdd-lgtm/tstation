@@ -345,7 +345,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                           reasonId: json.encode(selectedReasonIds),
                         ).then((value) async {
                           newOrder = await Order.getDealById(context: context, ids: widget.order.id);
-                          replyDetails = await Order.getDealReplyDetails(id: widget.order.id);
+                          replyDetails = await Order.fetchCancellation(id: widget.order.id);
 
                           setState(() {});
                         });

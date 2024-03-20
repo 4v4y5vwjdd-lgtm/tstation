@@ -1218,4 +1218,7 @@ class L10nEn extends L10n {
 
   @override
   String get doerCancelled => 'The doer has cancelled the deal.';
+
+  @override
+  String get entire => 'Entire ';
 }

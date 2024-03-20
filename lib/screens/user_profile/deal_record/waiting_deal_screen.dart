@@ -41,7 +41,7 @@ class WaitingDealScreen extends StatefulWidget {
     required this.isOwner,
     this.enableReminder = false,
     required this.payment,
-    required this.replyDetails,
+    this.replyDetails,
   });
 
   @override
@@ -105,7 +105,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                 partner: deal.owner!,
                                 payment: deal.payment,
                                 isOwner: false,
-                                replyDetails: deal.replyDetails,
+                                replyDetails: const {},
                               ),
                             ),
                           );
@@ -1129,7 +1129,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                               partner: deal.owner!,
                                               payment: deal.payment,
                                               isOwner: false,
-                                              replyDetails: deal.replyDetails,
+                                              replyDetails: const {},
                                             ),
                                           ),
                                         );

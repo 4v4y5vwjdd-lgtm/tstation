@@ -1142,7 +1142,6 @@ void dealDisputeDialog({
                                 partner: partner,
                                 isOwner: isOwner,
                                 payment: deal.payment,
-                                replyDetails: deal.replyDetails,
                               ),
                             ),
                           );

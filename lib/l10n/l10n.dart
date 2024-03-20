@@ -2397,6 +2397,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'The doer has cancelled the deal.'**
   String get doerCancelled;
+
+  /// No description provided for @entire.
+  ///
+  /// In en, this message translates to:
+  /// **'Entire '**
+  String get entire;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

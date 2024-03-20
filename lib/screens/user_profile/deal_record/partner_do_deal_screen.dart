@@ -411,13 +411,13 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                         return DealRecord(
                                           order: order,
                                           showBorder: true,
-                                          customTime: DateTime.parse(order.replyDetails?['created_at']),
+                                          customTime: DateTime.parse({}['created_at']),
                                           onTap: () async {
                                             context.loaderOverlay.show();
                                             Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
 
                                             Map<String, dynamic>? replyDetails =
-                                                await Order.getDealReplyDetails(id: order.id);
+                                                await Order.fetchCancellation(id: order.id);
                                             if (!context.mounted) return;
                                             Navigator.of(context).push(
                                               MaterialPageRoute(
@@ -463,24 +463,21 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                         return DealRecord(
                                           order: order,
                                           showBorder: true,
-                                          customTime: DateTime.parse(order.replyDetails?['created_at']),
+                                          customTime: order.cancelTime,
                                           onTap: () async {
                                             context.loaderOverlay.show();
-                                            Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
                                             Map<String, dynamic>? replyDetails =
-                                                await Order.getDealReplyDetails(id: order.id);
-                                            Partner doer = order.finalApplicant!;
+                                                await Order.fetchCancellation(id: order.cancelId!);
+                                            Partner? partner = await Partner.fetchPartnerById(order.cancelledUserId!);
                                             if (!context.mounted) return;
                                             Navigator.of(context).push(
                                               MaterialPageRoute(
                                                 builder: (context) => CancelledDealScreen(
                                                   order: order,
-                                                  payment: payment,
+                                                  payment: order.payment,
                                                   replyDetails: replyDetails ?? {},
-                                                  dealer: order.owner!,
-                                                  doer: doer,
-                                                  enablePaymentDetails: false,
-                                                  isPost: false,
+                                                  partner: partner!,
+                                                  isPost: partner.id == order.owner?.id,
                                                 ),
                                               ),
                                             );
