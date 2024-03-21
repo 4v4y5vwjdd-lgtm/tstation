@@ -101,7 +101,10 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
       context.loaderOverlay.hide();
       await Future.delayed(Duration.zero, () {
         popupMenuButtons = [
-          if (widget.floatingButtonText != null)
+          if (widget.floatingButtonText != null) ...[
+            const PopupMenuDivider(
+              height: 5,
+            ),
             PopupMenuItem(
               value: 0,
               onTap: () {
@@ -121,6 +124,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 ],
               ),
             ),
+          ],
           if (widget.secondaryButtonText != null) ...[
             const PopupMenuDivider(
               height: 5,
@@ -255,6 +259,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           ]
         ];
       });
+      if (widget.reversePopup) popupMenuButtons.removeAt(0);
       setState(() {});
     });
     numberOfImg = widget.order.imageUrls.length;

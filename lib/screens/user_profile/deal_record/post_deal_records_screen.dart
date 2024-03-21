@@ -512,16 +512,18 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                     DealRecord(
                                                       order: order,
                                                       showBorder: true,
-                                                      buttonsTexts: [
-                                                        applied
-                                                            ? L10n.of(context)!.userCloseDeal
-                                                            : L10n.of(context)!.unpublish,
-                                                        applied ? '' : L10n.of(context)!.editDeal,
-                                                        applied
-                                                            ? L10n.of(context)!
-                                                                .application(order.applicantsId?.length ?? 0)
-                                                            : L10n.of(context)!.extraFee,
-                                                      ],
+                                                      buttonsTexts: applied
+                                                          ? [
+                                                              L10n.of(context)!.userCloseDeal,
+                                                              '',
+                                                              L10n.of(context)!
+                                                                  .application(order.applicantsId?.length ?? 0),
+                                                            ]
+                                                          : [
+                                                              L10n.of(context)!.unpublish,
+                                                              L10n.of(context)!.editDeal,
+                                                              L10n.of(context)!.extraFee,
+                                                            ],
                                                       buttonsColors: [
                                                         AppColor.paragraph,
                                                         applied ? Colors.transparent : AppColor.paragraph,
@@ -586,23 +588,28 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                             builder: (context) {
                                                               return ViewOrderScreen(
                                                                 order: order,
-                                                                floatingButtonText: Text(
-                                                                  L10n.of(context)!.editDeal,
-                                                                  style: const TextStyle(
-                                                                    color: Colors.white,
-                                                                    fontSize: 14,
-                                                                  ),
-                                                                ),
-                                                                floatingButtonColor: AppColor.paragraph,
-                                                                floatingButtonAction: () {
-                                                                  Navigator.of(context).push(
-                                                                    MaterialPageRoute(
-                                                                      builder: (context) => OrderScreen(
-                                                                        order: order,
+                                                                floatingButtonText: applied
+                                                                    ? null
+                                                                    : Text(
+                                                                        L10n.of(context)!.editDeal,
+                                                                        style: const TextStyle(
+                                                                          color: Colors.white,
+                                                                          fontSize: 14,
+                                                                        ),
                                                                       ),
-                                                                    ),
-                                                                  );
-                                                                },
+                                                                floatingButtonColor:
+                                                                    applied ? null : AppColor.paragraph,
+                                                                floatingButtonAction: applied
+                                                                    ? null
+                                                                    : () {
+                                                                        Navigator.of(context).push(
+                                                                          MaterialPageRoute(
+                                                                            builder: (context) => OrderScreen(
+                                                                              order: order,
+                                                                            ),
+                                                                          ),
+                                                                        );
+                                                                      },
                                                                 secondaryButtonText: applied
                                                                     ? Text(
                                                                         L10n.of(context)!.application(
