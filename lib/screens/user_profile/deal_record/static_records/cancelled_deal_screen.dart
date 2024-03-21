@@ -1,4 +1,3 @@
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -21,6 +20,7 @@ GetIt _getIt = GetIt.instance;
 
 class CancelledDealScreen extends StatelessWidget {
   final Order? order;
+  final Partner cancelUser;
   final Partner partner;
   final Payment? payment;
   final Map<String, dynamic> replyDetails;
@@ -30,6 +30,7 @@ class CancelledDealScreen extends StatelessWidget {
     required this.order,
     required this.payment,
     required this.replyDetails,
+    required this.cancelUser,
     required this.partner,
     required this.isPost,
   });
@@ -88,7 +89,7 @@ class CancelledDealScreen extends StatelessWidget {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (context) => PartnerDetailsScreen(
-                                      partner: partner,
+                                      partner: cancelUser,
                                     ),
                                   ),
                                 );
@@ -102,7 +103,7 @@ class CancelledDealScreen extends StatelessWidget {
                                     size: 18,
                                   ),
                                   Text(
-                                    partner.username,
+                                    cancelUser.username,
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,

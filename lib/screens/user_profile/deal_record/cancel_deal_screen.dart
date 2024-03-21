@@ -8,6 +8,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/cancellation.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
@@ -370,18 +371,18 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                               buttonText: L10n.of(context)!.checkNow,
                               onDismissed: () async {
                                 await Order.getDealById(context: context, ids: deal.id).then((newOrder) async {
-                                  Map<String, dynamic>? reply =
-                                      await Order.fetchCancellation(id: (newOrder as Order).cancelId!);
-                                  Partner? partner = await Partner.fetchPartnerById(newOrder.cancelledUserId!);
+                                  Cancellation? cancellation =
+                                      await Cancellation.fetchById(id: (newOrder as Order).cancelId!);
                                   if (!context.mounted) return;
                                   Navigator.of(context).pushReplacement(
                                     MaterialPageRoute(
                                       builder: (context) => CancelledDealScreen(
                                         order: newOrder,
                                         payment: newOrder.payment,
-                                        replyDetails: reply!,
-                                        partner: partner!,
-                                        isPost: partner.id == newOrder.owner?.id,
+                                        replyDetails: cancellation!.details,
+                                        cancelUser: cancellation.cancelUser,
+                                        partner: cancellation.partner,
+                                        isPost: cancellation.partner.id == newOrder.owner?.id,
                                       ),
                                     ),
                                   );

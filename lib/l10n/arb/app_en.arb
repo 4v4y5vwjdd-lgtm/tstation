@@ -98,7 +98,7 @@
   "paymentTime": "Payment Time",
   "doerFinishTip": "If doer completed the deal press <Done>",
   "doerFinishTip2": "If you've completed the deal press <Complete deal>",
-  "finishTimeLimit": "The <Complete deal> button will only be available after {mins} minutes. If you've completed the deal within 30 minutes please contact the dealer to confirm.",
+  "finishTimeLimit": "The <Complete deal> button will only be available after {mins} minutes. If you've completed the deal within {mins} minutes please contact the dealer to confirm.",
   "proposeCancelDeal": "Propose Cancel deal",
   "cancelDealConfirm": "Are you sure to cancel the deal?",
   "cancelDealRecordTip": "*Cancelling a deal will be recorded in your rating profile",
@@ -401,5 +401,6 @@
   "selectedAsDoer": "You have been selected as the doer.",
   "cannotFinishDeal": "Cannot Finish Deal",
   "doerCancelled": "The doer has cancelled the deal.",
-  "entire": "Entire "
+  "entire": "Entire ",
+  "notCompleteTimeLimit": "The <Not Completed> button will only be available after {mins} minutes."
 }

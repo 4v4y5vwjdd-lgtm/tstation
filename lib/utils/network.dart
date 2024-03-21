@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
@@ -26,24 +25,19 @@ class NetworkStatusService {
   Stream<NetworkStatus> get networkStream => controller.stream;
 
   void initialize() async {
-    ConnectivityResult result = await connectivity.checkConnectivity();
+    List<ConnectivityResult> result = await connectivity.checkConnectivity();
     _checkStatus(result);
     connectivity.onConnectivityChanged.listen((result) {
       _checkStatus(result);
     });
   }
 
-  void _checkStatus(ConnectivityResult result) async {
+  void _checkStatus(List<ConnectivityResult> result) async {
     NetworkStatus isOnline = NetworkStatus.online;
-    try {
-      final result = await InternetAddress.lookup('google.com');
-      if (result.isNotEmpty && result[0].rawAddress.isNotEmpty) {
-        isOnline = NetworkStatus.offline;
-      } else {
-        isOnline = NetworkStatus.online;
-      }
-    } on SocketException catch (_) {
+    if (result.contains(ConnectivityResult.none)) {
       isOnline = NetworkStatus.offline;
+    } else {
+      isOnline = NetworkStatus.online;
     }
     controller.sink.add(isOnline);
   }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 
@@ -19,6 +21,7 @@ import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
+import '../../../utils/misc.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
@@ -509,17 +512,18 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                     DealRecord(
                                                       order: order,
                                                       showBorder: true,
-                                                      buttonsTexts: [
-                                                        applied
-                                                            ? L10n.of(context)!.userCloseDeal
-                                                            : L10n.of(context)!.unpublish,
-                                                        applied ? '' : L10n.of(context)!.editDeal,
-                                                        applied
-                                                            ? L10n.of(context)!.application(
-                                                                (order.applicantsId?.length ?? 0) +
-                                                                    (order.cancelApplicantsId?.length ?? 0))
-                                                            : L10n.of(context)!.extraFee,
-                                                      ],
+                                                      buttonsTexts: applied
+                                                          ? [
+                                                              L10n.of(context)!.userCloseDeal,
+                                                              '',
+                                                              L10n.of(context)!
+                                                                  .application(order.applicantsId?.length ?? 0),
+                                                            ]
+                                                          : [
+                                                              L10n.of(context)!.unpublish,
+                                                              L10n.of(context)!.editDeal,
+                                                              L10n.of(context)!.extraFee,
+                                                            ],
                                                       buttonsColors: [
                                                         AppColor.paragraph,
                                                         applied ? Colors.transparent : AppColor.paragraph,
@@ -584,23 +588,28 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                             builder: (context) {
                                                               return ViewOrderScreen(
                                                                 order: order,
-                                                                floatingButtonText: Text(
-                                                                  L10n.of(context)!.editDeal,
-                                                                  style: const TextStyle(
-                                                                    color: Colors.white,
-                                                                    fontSize: 14,
-                                                                  ),
-                                                                ),
-                                                                floatingButtonColor: AppColor.paragraph,
-                                                                floatingButtonAction: () {
-                                                                  Navigator.of(context).push(
-                                                                    MaterialPageRoute(
-                                                                      builder: (context) => OrderScreen(
-                                                                        order: order,
+                                                                floatingButtonText: applied
+                                                                    ? null
+                                                                    : Text(
+                                                                        L10n.of(context)!.editDeal,
+                                                                        style: const TextStyle(
+                                                                          color: Colors.white,
+                                                                          fontSize: 14,
+                                                                        ),
                                                                       ),
-                                                                    ),
-                                                                  );
-                                                                },
+                                                                floatingButtonColor:
+                                                                    applied ? null : AppColor.paragraph,
+                                                                floatingButtonAction: applied
+                                                                    ? null
+                                                                    : () {
+                                                                        Navigator.of(context).push(
+                                                                          MaterialPageRoute(
+                                                                            builder: (context) => OrderScreen(
+                                                                              order: order,
+                                                                            ),
+                                                                          ),
+                                                                        );
+                                                                      },
                                                                 secondaryButtonText: applied
                                                                     ? Text(
                                                                         L10n.of(context)!.application(
@@ -676,38 +685,53 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                               itemCount: _orders[OrderStatus.dealerWaiting]!.length,
                                               itemBuilder: (context, index) {
                                                 Order order = _orders[OrderStatus.dealerWaiting]![index];
-                                                bool doerFinish = order.completeTime != null;
                                                 final GlobalKey dialogFormKey = GlobalKey<FormState>();
                                                 final TextEditingController controller = TextEditingController();
+                                                Timer.periodic(const Duration(seconds: 1), (timer) {
+                                                  if (mounted) setState(() {});
+                                                });
+                                                int endTime = (order.startTime!.millisecondsSinceEpoch +
+                                                    (int.tryParse(Global.settings['finish_time']) ?? 0) * 60 * 1000);
+                                                bool countdownEnded = DateTime.now().millisecondsSinceEpoch >= endTime;
+                                                Duration timeRemaining = Duration(
+                                                    milliseconds: DateTime.now()
+                                                        .difference(DateTime.fromMillisecondsSinceEpoch(endTime))
+                                                        .inMilliseconds);
                                                 return DealRecord(
                                                   order: order,
                                                   enableReminder: true,
                                                   showBorder: true,
                                                   buttonsTexts: [
-                                                    doerFinish
+                                                    countdownEnded
                                                         ? order.acceptStatusId == 32
                                                             ? L10n.of(context)!.waitForRespond2
                                                             : L10n.of(context)!.notComplete
-                                                        : L10n.of(context)!.cancelDeal,
+                                                        : durationFormat(timeRemaining),
+                                                    L10n.of(context)!.cancelDeal,
                                                     L10n.of(context)!.done,
                                                   ],
                                                   buttonsOnPressed: [
                                                     () {
-                                                      if (doerFinish && order.acceptStatusId == 32) {
+                                                      if (order.acceptStatusId == 32) {
                                                         return;
-                                                      } else if ({}['count'] != 2) {
+                                                      } else if (countdownEnded) {
                                                         dealDisputeDialog(
                                                           context: context,
                                                           order: order,
                                                           partner: order.finalApplicant!,
                                                           isOwner: true,
-                                                          doerFinish: doerFinish,
-                                                        );
-                                                      } else {
-                                                        maxNotCompleteCountDialog(
-                                                          context: context,
+                                                          notComplete: true,
                                                         );
                                                       }
+                                                    },
+                                                    () {
+                                                      dealDisputeDialog(
+                                                        context: context,
+                                                        order: order,
+                                                        partner: order.finalApplicant!,
+                                                        isOwner: true,
+                                                        notComplete: false,
+                                                      );
                                                     },
                                                     () async {
                                                       await Order.getDealById(context: context, ids: order.id)
@@ -740,13 +764,17 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                     },
                                                   ],
                                                   buttonsColors: [
-                                                    doerFinish && order.acceptStatusId == 32
+                                                    !countdownEnded
                                                         ? AppColor.paragraph.withOpacity(0.3)
-                                                        : AppColor.paragraph.withOpacity(0.7),
+                                                        : AppColor.paragraph,
+                                                    order.acceptStatusId == 32
+                                                        ? AppColor.paragraph.withOpacity(0.3)
+                                                        : AppColor.paragraph,
                                                     AppColor.primary,
                                                   ],
                                                   buttonOutlined: const [
                                                     true,
+                                                    false,
                                                     false,
                                                   ],
                                                   onTap: () async {
@@ -854,7 +882,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                       onTap: () async {
                                                         context.loaderOverlay.show();
                                                         Map<String, dynamic>? replyDetails =
-                                                            await Order.fetchCancellation(id: order.id);
+                                                            await Order.fetchNotCompleted(id: order.id);
                                                         if (!context.mounted) return;
                                                         Navigator.of(context).push(
                                                           MaterialPageRoute(
@@ -863,7 +891,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                 order: order,
                                                                 partner: order.finalApplicant!,
                                                                 payment: order.payment,
-                                                                replyDetails: replyDetails,
+                                                                replyDetails: replyDetails!,
                                                                 isOwner: true,
                                                               );
                                                             },

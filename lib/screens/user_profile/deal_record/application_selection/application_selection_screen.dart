@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
@@ -35,8 +36,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
   final List<Partner> _applicants = [];
   int _page = 1;
   bool _isFetching = false;
-  late int applicantListLength =
-      (widget.order.applicantsId?.length ?? 0) + (widget.order.cancelApplicantsId?.length ?? 0);
+  late int applicantListLength = widget.order.applicantsId?.length ?? 0;
 
   PaginatedData<List<Partner>>? _response;
 
@@ -152,6 +152,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                         child: ptr.SmartRefresher(
                           enablePullDown: true,
                           enablePullUp: true,
+                          dragStartBehavior: DragStartBehavior.down,
                           onRefresh: _refresh,
                           onLoading: _fetch,
                           controller: _refreshController,
@@ -160,7 +161,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                           ),
                           child: _isFetching
                               ? Container()
-                              : applicantListLength == 0
+                              : _applicants.isEmpty
                                   ? const NoRecord()
                                   : ListView.builder(
                                       controller: _scrollController,

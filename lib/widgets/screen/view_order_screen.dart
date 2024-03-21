@@ -94,168 +94,173 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         }
       }
       setState(() {});
+
       await Future.delayed(
         const Duration(seconds: 1),
       );
       if (!mounted) return;
       context.loaderOverlay.hide();
-      await Future.delayed(Duration.zero, () {
-        popupMenuButtons = [
-          if (widget.floatingButtonText != null)
-            PopupMenuItem(
-              value: 0,
-              onTap: () {
-                widget.floatingButtonAction?.call();
-              },
-              child: Row(
-                children: [
-                  Text.rich(
-                    TextSpan(
-                      text: widget.floatingButtonText?.data ?? '',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                      ),
+    });
+    Future.delayed(Duration.zero, () {
+      popupMenuButtons = [
+        if (widget.floatingButtonText != null) ...[
+          const PopupMenuDivider(
+            height: 5,
+          ),
+          PopupMenuItem(
+            value: 0,
+            onTap: () {
+              widget.floatingButtonAction?.call();
+            },
+            child: Row(
+              children: [
+                Text.rich(
+                  TextSpan(
+                    text: widget.floatingButtonText?.data ?? '',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          if (widget.secondaryButtonText != null) ...[
-            const PopupMenuDivider(
-              height: 5,
-            ),
-            PopupMenuItem(
-              value: 1,
-              onTap: () {
-                widget.secondaryButtonAction?.call();
-              },
-              child: Row(
-                children: [
-                  Text.rich(
-                    TextSpan(
-                      text: widget.secondaryButtonText?.data ?? '',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                      ),
+          ),
+        ],
+        if (widget.secondaryButtonText != null) ...[
+          const PopupMenuDivider(
+            height: 5,
+          ),
+          PopupMenuItem(
+            value: 1,
+            onTap: () {
+              widget.secondaryButtonAction?.call();
+            },
+            child: Row(
+              children: [
+                Text.rich(
+                  TextSpan(
+                    text: widget.secondaryButtonText?.data ?? '',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-          if (widget.deletable) ...[
-            const PopupMenuDivider(
-              height: 5,
+          ),
+        ],
+        if (widget.deletable) ...[
+          const PopupMenuDivider(
+            height: 5,
+          ),
+          PopupMenuItem(
+            value: 2,
+            onTap: () {
+              deleteDealDialog(
+                context: context,
+                order: widget.order,
+              );
+            },
+            child: Row(
+              children: [
+                Text.rich(
+                  TextSpan(
+                    text: L10n.of(context)!.deleteDeal,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            PopupMenuItem(
-              value: 2,
-              onTap: () {
-                deleteDealDialog(
+          ),
+        ],
+        if (widget.reportable) ...[
+          const PopupMenuDivider(
+            height: 5,
+          ),
+          PopupMenuItem(
+            value: 3,
+            onTap: () async {
+              Partner? owner = await Partner.fetchPartnerById(widget.order.owner!.id);
+              if (_user.isLoggedIn) {
+                if (!mounted) return;
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => ReportScreen(
+                      order: widget.order,
+                      partner: owner,
+                    ),
+                  ),
+                );
+              } else {
+                if (!mounted) return;
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const AuthenticationScreen(),
+                  ),
+                );
+              }
+            },
+            child: Row(
+              children: [
+                Text.rich(TextSpan(children: [
+                  TextSpan(
+                    text: L10n.of(context)!.report,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ])),
+              ],
+            ),
+          ),
+        ],
+        if (widget.order.statusId == 12 && _user.id == widget.order.owner?.id) ...[
+          const PopupMenuDivider(
+            height: 5,
+          ),
+          PopupMenuItem(
+            value: 4,
+            onTap: () async {
+              final formKey = GlobalKey<FormState>();
+
+              if (applied) {
+                final TextEditingController controller = TextEditingController();
+                closeDealDialog(
                   context: context,
+                  controller: controller,
+                  formKey: formKey,
                   order: widget.order,
                 );
-              },
-              child: Row(
-                children: [
-                  Text.rich(
-                    TextSpan(
-                      text: L10n.of(context)!.deleteDeal,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                      ),
+              } else {
+                unpublishDealDialog(
+                  order: widget.order,
+                  context: context,
+                );
+              }
+            },
+            child: Row(
+              children: [
+                Text.rich(TextSpan(children: [
+                  TextSpan(
+                    text: applied ? L10n.of(context)!.userCloseDeal : L10n.of(context)!.unpublish,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
                     ),
                   ),
-                ],
-              ),
+                ])),
+              ],
             ),
-          ],
-          if (widget.reportable) ...[
-            const PopupMenuDivider(
-              height: 5,
-            ),
-            PopupMenuItem(
-              value: 3,
-              onTap: () async {
-                Partner? owner = await Partner.fetchPartnerById(widget.order.owner!.id);
-                if (_user.isLoggedIn) {
-                  if (!mounted) return;
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => ReportScreen(
-                        order: widget.order,
-                        partner: owner,
-                      ),
-                    ),
-                  );
-                } else {
-                  if (!mounted) return;
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => const AuthenticationScreen(),
-                    ),
-                  );
-                }
-              },
-              child: Row(
-                children: [
-                  Text.rich(TextSpan(children: [
-                    TextSpan(
-                      text: L10n.of(context)!.report,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                  ])),
-                ],
-              ),
-            ),
-          ],
-          if (widget.order.statusId == 12 && _user.id == widget.order.owner?.id) ...[
-            const PopupMenuDivider(
-              height: 5,
-            ),
-            PopupMenuItem(
-              value: 4,
-              onTap: () async {
-                final formKey = GlobalKey<FormState>();
-
-                if (applied) {
-                  final TextEditingController controller = TextEditingController();
-                  closeDealDialog(
-                    context: context,
-                    controller: controller,
-                    formKey: formKey,
-                    order: widget.order,
-                  );
-                } else {
-                  unpublishDealDialog(
-                    order: widget.order,
-                    context: context,
-                  );
-                }
-              },
-              child: Row(
-                children: [
-                  Text.rich(TextSpan(children: [
-                    TextSpan(
-                      text: applied ? L10n.of(context)!.userCloseDeal : L10n.of(context)!.unpublish,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                  ])),
-                ],
-              ),
-            ),
-          ]
-        ];
-      });
-      setState(() {});
+          ),
+        ]
+      ];
+      if (widget.reversePopup) popupMenuButtons.removeAt(0);
     });
     numberOfImg = widget.order.imageUrls.length;
     super.initState();

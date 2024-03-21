@@ -293,7 +293,7 @@ class L10nEn extends L10n {
 
   @override
   String finishTimeLimit(Object mins) {
-    return 'The <Complete deal> button will only be available after $mins minutes. If you\'ve completed the deal within 30 minutes please contact the dealer to confirm.';
+    return 'The <Complete deal> button will only be available after $mins minutes. If you\'ve completed the deal within $mins minutes please contact the dealer to confirm.';
   }
 
   @override
@@ -1221,4 +1221,9 @@ class L10nEn extends L10n {
 
   @override
   String get entire => 'Entire ';
+
+  @override
+  String notCompleteTimeLimit(Object mins) {
+    return 'The <Not Completed> button will only be available after $mins minutes.';
+  }
 }

@@ -124,8 +124,8 @@ class Api {
     Map<String, dynamic>? queries,
     Map<String, dynamic>? payload,
   }) async {
-    ConnectivityResult status = await Connectivity().checkConnectivity();
-    if (status == ConnectivityResult.none) {
+    List<ConnectivityResult> status = await Connectivity().checkConnectivity();
+    if (status.contains(ConnectivityResult.none)) {
       throw InternetConnectionException();
     }
     var uri = Uri.https(host, pathPrefix + path, queries);

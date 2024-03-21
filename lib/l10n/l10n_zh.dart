@@ -1202,6 +1202,11 @@ class L10nZh extends L10n {
 
   @override
   String get entire => '全';
+
+  @override
+  String notCompleteTimeLimit(Object mins) {
+    return '$mins分钟后<没有完成>按钮才显示';
+  }
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2404,4 +2409,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get entire => '全';
+
+  @override
+  String notCompleteTimeLimit(Object mins) {
+    return '$mins分鐘後<沒有完成>按鈕才顯示';
+  }
 }
