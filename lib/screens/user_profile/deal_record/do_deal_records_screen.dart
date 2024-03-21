@@ -462,7 +462,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                   order: order,
                                                   partner: order.owner!,
                                                   isOwner: false,
-                                                  doerFinish: order.completeTime != null,
+                                                  notComplete: order.completeTime != null,
                                                 );
                                               },
                                               () {
@@ -553,25 +553,27 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                       ),
                                                     );
                                                   } else if (deal.acceptStatusId == 32) {
-                                                    if (!context.mounted) return;
+                                                    Map<String, dynamic>? notCompleted =
+                                                        await Order.fetchNotCompleted(id: deal.id);
 
+                                                    if (!context.mounted) return;
                                                     genericDialog(
                                                       context: context,
                                                       title: '無法提醒',
                                                       msg: '出單者已提出沒有完成',
                                                       buttonText: L10n.of(context)!.checkNow,
                                                       onDismissed: () async {
-                                                        // Navigator.of(context).pushReplacement(
-                                                        //   MaterialPageRoute(
-                                                        //     builder: (context) => ReplyScreen(
-                                                        //       order: deal,
-                                                        //       partner: deal.owner!,
-                                                        //       payment: deal.payment,
-                                                        //       isOwner: false,
-                                                        //       replyDetails: {},
-                                                        //     ),
-                                                        //   ),
-                                                        // );
+                                                        Navigator.of(context).pushReplacement(
+                                                          MaterialPageRoute(
+                                                            builder: (context) => ReplyScreen(
+                                                              order: deal,
+                                                              partner: deal.owner!,
+                                                              payment: deal.payment,
+                                                              isOwner: false,
+                                                              replyDetails: notCompleted!,
+                                                            ),
+                                                          ),
+                                                        );
                                                       },
                                                     );
                                                   } else if (deal.statusId == 15) {
@@ -709,6 +711,8 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                             showBorder: true,
                                             onTap: () async {
                                               context.loaderOverlay.show();
+                                              Map<String, dynamic>? notCompleted =
+                                                  await Order.fetchNotCompleted(id: order.id);
                                               if (context.mounted) {
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
@@ -718,6 +722,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                         partner: order.owner!,
                                                         payment: order.payment,
                                                         isOwner: false,
+                                                        replyDetails: notCompleted!,
                                                       );
                                                     },
                                                   ),

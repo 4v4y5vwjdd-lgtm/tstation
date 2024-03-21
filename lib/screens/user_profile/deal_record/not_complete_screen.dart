@@ -127,17 +127,20 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                                 ),
                               ],
                             ),
+                            const SizedBox(
+                              height: 5,
+                            ),
                             Row(
                               children: [
                                 Text(
-                                  '${L10n.of(context)!.acceptTime}: ',
+                                  '${L10n.of(context)!.startTime}: ',
                                   style: TextStyle(
                                     color: AppColor.title,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  widget.payment?.paymentTime ?? '',
+                                  localTimezone(widget.order.startTime) ?? '',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -146,25 +149,30 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                                 ),
                               ],
                             ),
-                            Row(
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.finishTime}: ',
-                                  style: TextStyle(
-                                    color: AppColor.title,
-                                    fontSize: 14,
+                            if (widget.order.completeTime != null) ...[
+                              const SizedBox(
+                                height: 5,
+                              ),
+                              Row(
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.finishTime}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  localTimezone(widget.order.completeTime) ?? '',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                    height: 1.4,
+                                  Text(
+                                    localTimezone(widget.order.completeTime) ?? '',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
+                                ],
+                              ),
+                            ]
                           ],
                         )
                       ],
@@ -345,7 +353,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                           reasonId: json.encode(selectedReasonIds),
                         ).then((value) async {
                           newOrder = await Order.getDealById(context: context, ids: widget.order.id);
-                          replyDetails = await Order.fetchCancellation(id: widget.order.id);
+                          replyDetails = await Order.fetchNotCompleted(id: widget.order.id);
 
                           setState(() {});
                         });

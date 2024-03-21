@@ -5,6 +5,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 import '../config/definition.dart';
 import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
+import '../models/cancellation.dart';
 import '../models/order.dart';
 import '../models/partner.dart';
 import '../models/review.dart';
@@ -28,10 +29,24 @@ import 'dialog.dart';
 Future<Widget> pagePresetByStatus({
   required Order order,
   required User user,
+  int? cancelId,
   required BuildContext context,
 }) async {
   bool isOwner = order.owner?.id == user.id;
   int? statusId = isOwner ? order.statusId : order.acceptStatusId;
+  if (cancelledBefore(order.cancelRecord, user.id, isOwner: isOwner)) {
+    context.loaderOverlay.show();
+    Cancellation? cancellation = await Cancellation.fetchById(id: cancelId!);
+    if (context.mounted) context.loaderOverlay.hide();
+    return CancelledDealScreen(
+      order: order,
+      payment: order.payment,
+      replyDetails: cancellation!.details,
+      cancelUser: cancellation.cancelUser,
+      partner: cancellation.partner,
+      isPost: cancellation.partner.id == order.owner?.id,
+    );
+  }
   switch (statusId) {
     case 11:
       return ViewOrderScreen(
@@ -176,11 +191,13 @@ Future<Widget> pagePresetByStatus({
 
     case 16:
       Partner partner = order.finalApplicant!;
+      Map<String, dynamic>? notCompleted = await Order.fetchNotCompleted(id: order.id);
       return ReplyScreen(
         order: order,
         partner: partner,
         payment: order.payment,
         isOwner: true,
+        replyDetails: notCompleted!,
       );
 
     case 17:
@@ -220,17 +237,17 @@ Future<Widget> pagePresetByStatus({
 
     case 19:
       context.loaderOverlay.show();
-      Map<String, dynamic>? replyDetails = await Order.fetchCancellation(id: order.cancelId!);
-      Partner? partner = await Partner.fetchPartnerById(order.cancelledUserId!);
+      Cancellation? cancellation = await Cancellation.fetchById(id: order.cancelId!);
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
       return CancelledDealScreen(
         order: order,
         payment: order.payment,
-        replyDetails: replyDetails ?? {},
-        partner: partner!,
-        isPost: true,
+        replyDetails: cancellation!.details,
+        cancelUser: cancellation.cancelUser,
+        partner: cancellation.partner,
+        isPost: cancellation.partner.id == order.owner?.id,
       );
 
     case 20:
@@ -280,26 +297,25 @@ Future<Widget> pagePresetByStatus({
       );
     case 26:
       context.loaderOverlay.show();
-      Map<String, dynamic>? replyDetails = await Order.fetchCancellation(id: order.cancelId!);
-      Partner? partner = await Partner.fetchPartnerById(order.cancelledUserId!);
+      Cancellation? cancellation = await Cancellation.fetchById(id: order.cancelId!);
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
       return CancelledDealScreen(
         order: order,
         payment: order.payment,
-        replyDetails: replyDetails ?? {},
-        partner: partner!,
-        isPost: false,
+        replyDetails: cancellation!.details,
+        cancelUser: cancellation.cancelUser,
+        partner: cancellation.partner,
+        isPost: cancellation.partner.id == order.owner?.id,
       );
 
     case 28:
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Map<String, dynamic>? replyDetails = await Order.fetchCancellation(id: order.id);
-
-      if (replyDetails != null) {
+      Map<String, dynamic>? notCompleted = await Order.fetchNotCompleted(id: order.id);
+      if (notCompleted != null) {
         if (context.mounted) {
           context.loaderOverlay.hide();
         }
@@ -307,7 +323,7 @@ Future<Widget> pagePresetByStatus({
           order: order,
           payment: order.payment,
           isOwner: true,
-          replyDetails: replyDetails,
+          replyDetails: notCompleted,
         );
       }
 
@@ -336,9 +352,9 @@ Future<Widget> pagePresetByStatus({
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Map<String, dynamic>? replyDetails = await Order.fetchCancellation(id: order.id);
+      Map<String, dynamic>? notCompleted = await Order.fetchNotCompleted(id: order.id);
 
-      if (replyDetails != null) {
+      if (notCompleted != null) {
         if (context.mounted) {
           context.loaderOverlay.hide();
         }
@@ -346,13 +362,13 @@ Future<Widget> pagePresetByStatus({
           order: order,
           payment: order.payment,
           isOwner: false,
-          replyDetails: replyDetails,
+          replyDetails: notCompleted,
         );
       }
 
     case 32:
       context.loaderOverlay.show();
-      Map<String, dynamic>? replyDetails = await Order.fetchCancellation(id: order.id);
+      Map<String, dynamic>? notCompleted = await Order.fetchNotCompleted(id: order.id);
 
       if (context.mounted) {
         context.loaderOverlay.hide();
@@ -361,7 +377,7 @@ Future<Widget> pagePresetByStatus({
         order: order,
         partner: order.owner!,
         payment: order.payment,
-        replyDetails: replyDetails,
+        replyDetails: notCompleted!,
         isOwner: false,
       );
 
@@ -372,11 +388,12 @@ Future<Widget> pagePresetByStatus({
       );
     default:
       final User user = GetIt.instance.get<User>();
-      bool apply = isApplying(
+      bool apply = applied(
         order.applicantsId,
         user.id,
       );
-      bool cancelledDeal = isCancelledDeal(
+      bool cancelledDeal = cannotApply(
+        order.cancelRecord,
         order.cancelApplicantsId,
         user.id,
       );
@@ -430,7 +447,7 @@ Future<Widget> pagePresetByStatus({
   return Container();
 }
 
-bool isApplying(List<Map<String, num>>? applicantsId, int? userId) {
+bool applied(List<Map<String, num>>? applicantsId, int? userId) {
   if (applicantsId == null) {
     return false;
   }
@@ -438,15 +455,26 @@ bool isApplying(List<Map<String, num>>? applicantsId, int? userId) {
   return applicantsId.any((applicantId) => applicantId.containsValue(userId));
 }
 
-bool isCancelledDeal(List<Map<String, num>>? cancelapplicantsId, int? userId) {
-  if (cancelapplicantsId == null) {
-    return false;
-  }
-
-  int count = cancelapplicantsId
+bool cannotApply(List<Map<String, dynamic>>? cancelRecord, List<Map<String, num>>? cancelapplicantsId, int? userId) {
+  int count = (cancelapplicantsId ?? [])
       .where((cancelapplicantId) => cancelapplicantId.containsKey('id') && cancelapplicantId['id'] == userId)
       .length;
-  return count >= 2;
+  bool cancelled = cancelledBefore(cancelRecord, userId);
+  return count >= 2 || cancelled;
+}
+
+bool cancelledBefore(List<Map<String, dynamic>>? cancelRecord, int? userId, {bool isOwner = false}) {
+  bool cancelled = false;
+  if (cancelRecord != null) {
+    if (isOwner) {
+      cancelled = true;
+    } else {
+      cancelled = cancelRecord.where((record) {
+        return record.containsKey('doer_id') && record['doer_id'] == userId;
+      }).isNotEmpty;
+    }
+  }
+  return cancelled;
 }
 
 String displayCountryName(Map<String, dynamic> country) {

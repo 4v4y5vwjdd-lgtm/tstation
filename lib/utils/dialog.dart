@@ -1050,25 +1050,21 @@ void dealDisputeDialog({
   required Order order,
   required Partner partner,
   required bool isOwner,
-  required bool? doerFinish,
+  required bool notComplete,
   required BuildContext context,
 }) {
   Dialogs.materialDialog(
     context: context,
-    title: doerFinish != null
-        ? (doerFinish && isOwner)
-            ? '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}'
-            : L10n.of(context)!.proposeCancelDeal
-        : '',
+    title: (notComplete && isOwner)
+        ? '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}'
+        : L10n.of(context)!.proposeCancelDeal,
     titleStyle: const TextStyle(
       fontSize: 16,
       fontWeight: FontWeight.w600,
     ),
-    msg: doerFinish != null
-        ? (doerFinish && isOwner)
-            ? '${L10n.of(context)!.sureNotComplete}\n*${L10n.of(context)!.notCompleteLimitTip}'
-            : '${L10n.of(context)!.cancelDealConfirm}\n${L10n.of(context)!.cancelDealRecordTip}'
-        : '',
+    msg: (notComplete && isOwner)
+        ? L10n.of(context)!.sureNotComplete
+        : '${L10n.of(context)!.cancelDealConfirm}\n${L10n.of(context)!.cancelDealRecordTip}',
     msgStyle: TextStyle(
       color: AppColor.paragraph,
     ),
@@ -1128,7 +1124,7 @@ void dealDisputeDialog({
                           );
                         },
                       );
-                    } else if (!((doerFinish ?? false) && isOwner) && deal.acceptStatusId == 22) {
+                    } else if (!(notComplete && isOwner) && deal.acceptStatusId == 22) {
                       genericDialog(
                         context: context,
                         title: '無法取消合作',
@@ -1150,19 +1146,17 @@ void dealDisputeDialog({
                     } else {
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (context) => doerFinish != null
-                              ? (doerFinish && isOwner)
-                                  ? NotCompleteScreen(
-                                      order: deal,
-                                      partner: partner,
-                                      payment: deal.payment,
-                                    )
-                                  : CancelDealScreen(
-                                      order: deal,
-                                      isOwner: true,
-                                      partner: partner,
-                                    )
-                              : Container(),
+                          builder: (context) => (notComplete && isOwner)
+                              ? NotCompleteScreen(
+                                  order: deal,
+                                  partner: partner,
+                                  payment: deal.payment,
+                                )
+                              : CancelDealScreen(
+                                  order: deal,
+                                  isOwner: true,
+                                  partner: partner,
+                                ),
                         ),
                       );
                     }
@@ -1275,8 +1269,8 @@ void showNoInternetDialog({
               timer.cancel();
               context.loaderOverlay.hide();
             } else {
-              ConnectivityResult res = await Connectivity().checkConnectivity();
-              if (res != ConnectivityResult.none && context.mounted) {
+              List<ConnectivityResult> res = await Connectivity().checkConnectivity();
+              if (!res.contains(ConnectivityResult.none) && context.mounted) {
                 timer.cancel(); // Stop the timer if connection is available
                 if (action != null) {
                   action.call();

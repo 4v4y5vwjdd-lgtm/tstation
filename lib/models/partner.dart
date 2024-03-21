@@ -44,7 +44,7 @@ class Partner {
   });
 
   static Partner fromJson(Map<String, dynamic> json) {
-    Map<String, dynamic> userData = json['user'];
+    Map<String, dynamic> userData = json['user'] ?? json;
     return Partner(
       id: userData['id'],
       username: userData['username'],

@@ -71,6 +71,7 @@ class _NotificationTileState extends State<NotificationTile> {
             Widget page = await pagePresetByStatus(
               order: widget.notification.order,
               user: user,
+              cancelId: widget.notification.cancelId,
               context: context,
             );
             if (!context.mounted) return;
@@ -98,12 +99,16 @@ class _NotificationTileState extends State<NotificationTile> {
                   children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: Text(
-                            widget.notification.text.get(AppLocalization.currentLocale!),
-                            style: const TextStyle(
-                              fontSize: 17,
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: Text(
+                              widget.notification.text.get(AppLocalization.currentLocale!),
+                              style: const TextStyle(
+                                fontSize: 17,
+                              ),
                             ),
                           ),
                         ),

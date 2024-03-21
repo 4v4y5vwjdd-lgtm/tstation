@@ -375,11 +375,12 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                     itemBuilder: (context, index) {
                                       Order order = _orders[index];
                                       bool isOwner = order.owner?.id == _user.id;
-                                      bool apply = isApplying(
+                                      bool apply = applied(
                                         order.applicantsId,
                                         _user.id,
                                       );
-                                      bool cancelledDeal = isCancelledDeal(
+                                      bool cancelledDeal = cannotApply(
+                                        order.cancelRecord,
                                         order.cancelApplicantsId,
                                         _user.id,
                                       );
@@ -405,11 +406,12 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                     itemBuilder: (context, index) {
                                       Order order = _orders[index];
                                       bool isOwner = order.owner?.id == _user.id;
-                                      bool apply = isApplying(
+                                      bool apply = applied(
                                         order.applicantsId,
                                         _user.id,
                                       );
-                                      bool cancelledDeal = isCancelledDeal(
+                                      bool cancelledDeal = cannotApply(
+                                        order.cancelRecord,
                                         order.cancelApplicantsId,
                                         _user.id,
                                       );

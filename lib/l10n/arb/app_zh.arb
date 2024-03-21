@@ -398,5 +398,6 @@
   "selectedAsDoer": "您已经被选中为接单者",
   "cannotFinishDeal": "无法完成",
   "doerCancelled": "接单者已提出取消合作",
-  "entire": "全"
+  "entire": "全",
+  "notCompleteTimeLimit": "{mins}分钟后<没有完成>按钮才显示"
 }

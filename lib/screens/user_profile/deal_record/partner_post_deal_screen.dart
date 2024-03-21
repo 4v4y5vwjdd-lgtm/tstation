@@ -11,6 +11,7 @@ import '../../../enums/network_status.dart';
 import '../../../enums/order_status.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/cancellation.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/partner.dart';
@@ -92,7 +93,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
         response = await User.fetchUserDealHistory(
           context,
           userId: widget.partnerId,
-          status: status,
+          status: status == OrderStatus.dealerCancelDealing ? null : status,
           page: _page[status]!,
           sort: status == OrderStatus.dealerCancelDealing ? 'reply' : 'review',
         );
@@ -416,22 +417,18 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                               customTime: order.cancelTime,
                                               onTap: () async {
                                                 context.loaderOverlay.show();
-                                                Partner? partner;
-                                                Map<String, dynamic>? replyDetails =
-                                                    await Order.fetchCancellation(id: order.cancelId!);
-                                                if (order.cancelledUserId != null) {
-                                                  partner = await Partner.fetchPartnerById(order.cancelledUserId!);
-                                                  partner = await Partner.fetchPartnerById(order.cancelledUserId!);
-                                                }
+                                                Cancellation? cancellation =
+                                                    await Cancellation.fetchById(id: order.cancelId!);
                                                 if (!context.mounted) return;
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
                                                     builder: (context) => CancelledDealScreen(
                                                       order: order,
                                                       payment: order.payment,
-                                                      replyDetails: replyDetails ?? {},
-                                                      partner: partner!,
-                                                      isPost: true,
+                                                      replyDetails: cancellation!.details,
+                                                      cancelUser: cancellation.cancelUser,
+                                                      partner: cancellation.partner,
+                                                      isPost: cancellation.partner.id == order.owner?.id,
                                                     ),
                                                   ),
                                                 );

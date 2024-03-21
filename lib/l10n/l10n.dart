@@ -667,7 +667,7 @@ abstract class L10n {
   /// No description provided for @finishTimeLimit.
   ///
   /// In en, this message translates to:
-  /// **'The <Complete deal> button will only be available after {mins} minutes. If you\'ve completed the deal within 30 minutes please contact the dealer to confirm.'**
+  /// **'The <Complete deal> button will only be available after {mins} minutes. If you\'ve completed the deal within {mins} minutes please contact the dealer to confirm.'**
   String finishTimeLimit(Object mins);
 
   /// No description provided for @proposeCancelDeal.
@@ -2403,6 +2403,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Entire '**
   String get entire;
+
+  /// No description provided for @notCompleteTimeLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The <Not Completed> button will only be available after {mins} minutes.'**
+  String notCompleteTimeLimit(Object mins);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -53,8 +53,10 @@ class Order {
     this.verify,
     this.views,
     this.payment,
+    this.cancelRecord,
     this.cancelId,
-    this.cancelledUserId,
+    this.cancelUserId,
+    this.opposingUserId,
     this.owner,
     required this.reviews,
     required this.createTime,
@@ -90,8 +92,10 @@ class Order {
   final VerifyStatus? verify;
   final int? views;
   final Payment? payment;
+  final List<Map<String, dynamic>>? cancelRecord;
   final int? cancelId;
-  final int? cancelledUserId;
+  final int? cancelUserId;
+  final int? opposingUserId;
   final Partner? finalApplicant;
   final Partner? owner;
   final List<Tag>? tags;
@@ -165,8 +169,11 @@ class Order {
       verify: VerifyStatus.fromFieldName(json['verify']),
       views: json['views'],
       payment: json['payment'] == null ? null : Payment.fromJson(json['payment']),
+      cancelRecord:
+          json['cancel_record'] == null ? null : List<Map<String, dynamic>>.from(jsonDecode(json['cancel_record'])),
       cancelId: json['cancel_id'],
-      cancelledUserId: json['cancelled_user_id'],
+      cancelUserId: json['cancel_user_id'],
+      opposingUserId: json['partner_id'],
       owner: json['owner'] == null ? null : Partner.fromJson(json['owner']),
       finalApplicant: json['final_applicant'] == null ? null : Partner.fromJson(json['final_applicant']),
       reviews: (json['reviews'] as List).isNotEmpty
@@ -644,11 +651,11 @@ class Order {
     }
   }
 
-  static Future<Map<String, dynamic>?> fetchCancellation({
+  static Future<Map<String, dynamic>?> fetchNotCompleted({
     required int id,
   }) async {
     var res = await Api().get(
-      path: '/api/order/cancel/$id',
+      path: '/api/order/not-completed/$id',
     );
     if (res?.success ?? false) {
       return res?.data!;

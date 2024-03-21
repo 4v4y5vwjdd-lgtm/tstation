@@ -9,6 +9,7 @@ import 'translation.dart';
 
 class DealNotification {
   final int id;
+  final int? cancelId;
   final Translation text;
   bool isRead;
   final Order order;
@@ -16,6 +17,7 @@ class DealNotification {
 
   DealNotification({
     required this.id,
+    this.cancelId,
     required this.text,
     required this.isRead,
     required this.order,
@@ -25,6 +27,7 @@ class DealNotification {
   static DealNotification fromJson(Map<String, dynamic> json) {
     return DealNotification(
       id: json['id'],
+      cancelId: json['cancel_id'],
       text: Translation.fromFieldName('name', json['notice']),
       isRead: json['read'] == 1,
       order: Order.fromJson(json['deal']),
